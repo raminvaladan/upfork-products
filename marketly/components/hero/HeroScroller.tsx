@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { hero } from "@/data/copy";
 import { useElementSize, useInView, useMediaQuery, usePrefersReducedMotion } from "@/lib/hooks";
+import { DarkTop } from "@/components/layout/DarkTop";
 import { EarthSceneLazy as EarthScene } from "./EarthSceneLazy";
 import { FloatingPill } from "./FloatingPill";
 import { HeroCopy } from "./HeroCopy";
@@ -19,8 +20,8 @@ const FRAME_START_GAP = 32; // the frame starts just below the fold
 /**
  * The pinned "scrollytelling" hero: a black track (1,880px on desktop) with a sticky stage. Scene 1 (headline, CTA,
  * the story pill) parallaxes away; scene 2 (the Supercharts title and the glass video frame) comes in from above
- * and below and pins; the Earth stays put the whole time, then the stage scrolls off with the page. With reduced
- * motion both scenes are laid out statically.
+ * and below and pins while the Earth softens into a warm, blurred glow behind it; the stage then scrolls off with
+ * the page. With reduced motion both scenes are laid out statically.
  */
 export function HeroScroller() {
   const trackRef = useRef<HTMLElement>(null);
@@ -36,21 +37,31 @@ export function HeroScroller() {
   const copyOpacity = useTransform(scrollY, [140, 300], [1, 0]);
   const pillOpacity = useTransform(scrollY, [60, 240], [1, 0]);
   const titleY = useTransform(scrollY, [250, 650], [0, TITLE_END - TITLE_START]);
+  const titleOpacity = useTransform(scrollY, [250, 600], [0.35, 1]);
   const frameEnd = isDesktop ? FRAME_END_DESKTOP : FRAME_END_MOBILE;
   const frameY = useTransform(scrollY, [0, 900], [0, -(stageH + FRAME_START_GAP - frameEnd)]);
-
-  // The page behind the hero is black until the white sheet, including the overscroll area.
-  useEffect(() => {
-    document.documentElement.setAttribute("data-landing", "");
-    return () => document.documentElement.removeAttribute("data-landing");
-  }, []);
+  // Scene 2: the Earth blurs into a bokeh and warms up, the way the reference's footage does.
+  const earthFilter = useTransform(scrollY, [250, 750], ["blur(0px) saturate(1) brightness(1)", "blur(16px) saturate(1.35) brightness(1.15)"]);
+  const glowOpacity = useTransform(scrollY, [250, 700], [0, 1]);
 
   if (reduced) return <StaticHero />;
 
   return (
     <section ref={trackRef} className="relative bg-hero h-[1500px] lg:h-[1880px]" aria-label="Introduction">
+      <DarkTop />
       <div ref={stageRef} className="sticky top-16 h-[calc(100vh-64px)] overflow-hidden">
-        <EarthScene active={inView} className="absolute inset-0" />
+        <motion.div style={{ filter: earthFilter }} className="absolute inset-0 will-change-[filter]">
+          <EarthScene active={inView} className="absolute inset-0" />
+        </motion.div>
+        {/* The footage's warm bokeh for scene 2, over the blurred Earth. */}
+        <motion.div
+          aria-hidden
+          style={{ opacity: glowOpacity }}
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_52%_46%_at_50%_58%,rgba(255,150,80,0.55),rgba(255,110,60,0.22)_45%,rgba(0,0,0,0)_75%)]"
+        />
+        {/* The stage fades into black at the top (under the header) and at the bottom (into the sheet). */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[200px] bg-[linear-gradient(to_top,#000,rgba(0,0,0,0.9)_15%,rgba(0,0,0,0.7)_30%,rgba(0,0,0,0.45)_50%,rgba(0,0,0,0.2)_72%,rgba(0,0,0,0))]" />
 
         {/* Scene 1 */}
         <motion.div style={{ y: copyY, opacity: copyOpacity }} className="absolute inset-x-0 top-20">
@@ -61,7 +72,7 @@ export function HeroScroller() {
         </motion.div>
 
         {/* Scene 2 */}
-        <motion.div style={{ y: titleY, top: TITLE_START }} className="absolute inset-x-0">
+        <motion.div style={{ y: titleY, top: TITLE_START, opacity: titleOpacity }} className="absolute inset-x-0">
           <SuperchartsTitle />
         </motion.div>
         <motion.div
@@ -79,8 +90,10 @@ export function HeroScroller() {
 function StaticHero() {
   return (
     <section className="relative bg-hero" aria-label="Introduction">
+      <DarkTop />
       <div className="relative min-h-[calc(100vh-64px)] overflow-hidden">
         <EarthScene active={false} className="absolute inset-0" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[260px] bg-gradient-to-t from-black to-transparent" />
         <div className="relative pt-20 pb-40">
           <HeroCopy />
         </div>

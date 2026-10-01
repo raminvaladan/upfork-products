@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Sheet } from "@/components/layout/Sheet";
 import { NewsContent } from "@/components/pages/NewsContent";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { pages } from "@/data/copy";
@@ -12,7 +13,9 @@ export default async function NewsPage() {
   return (
     <>
       <PageHeader title={pages.news.title} subtitle={pages.news.subtitle} />
-      <NewsContent byCategory={byCategory} top={top} />
+      <Sheet>
+        <NewsContent byCategory={byCategory} top={top} />
+      </Sheet>
     </>
   );
 }

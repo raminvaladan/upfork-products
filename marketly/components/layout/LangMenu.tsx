@@ -16,7 +16,7 @@ export function LangMenu({ className }: { className?: string }) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={`${header.languageLabel}: ${current}`}
-        className={cn("inline-flex h-10 items-center gap-1 rounded-nav-pill px-3 text-meta font-medium text-white transition-colors duration-150 hover:bg-nav-hover aria-expanded:bg-nav-hover focus-ring-light", className)}
+        className={cn("hdr-focus inline-flex h-10 items-center gap-1 rounded-nav-pill px-3 text-meta font-medium text-(--hdr-fg) transition-colors duration-150 hover:bg-(--hdr-hover) aria-expanded:bg-(--hdr-hover)", className)}
       >
         <Globe aria-hidden className="size-5" strokeWidth={1.75} />
         <span>{header.language}</span>

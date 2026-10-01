@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Check } from "lucide-react";
 import { GlassFrame } from "@/components/hero/SuperchartsScene";
+import { Sheet } from "@/components/layout/Sheet";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SlashButton } from "@/components/ui/SlashButton";
 import { pages } from "@/data/copy";
@@ -22,7 +23,7 @@ export default function FeaturesPage() {
         </div>
       </PageHeader>
 
-      <div className="page-gutter mt-16 flex flex-col gap-20 pb-20 lg:gap-28">
+      <Sheet className="page-gutter flex flex-col gap-20 pt-16 pb-20 lg:gap-28">
         {copy.rows.map((row, i) => (
           <section key={row.title} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
             <div className={cn("overflow-hidden rounded-card border border-border-subtle bg-chip", i % 2 === 1 && "lg:order-2")}>
@@ -42,7 +43,7 @@ export default function FeaturesPage() {
             </div>
           </section>
         ))}
-      </div>
+      </Sheet>
 
       <section className="bg-hero py-20 text-white lg:py-28" aria-labelledby="features-band">
         <div className="page-gutter flex flex-col items-center text-center">

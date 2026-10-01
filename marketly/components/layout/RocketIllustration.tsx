@@ -7,14 +7,14 @@ export function RocketIllustration({ className }: { className?: string }) {
     <svg viewBox="0 0 720 620" className={className} aria-hidden fill="none">
       <defs>
         <linearGradient id="trail" x1="360" y1="620" x2="580" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffb060" stopOpacity="0" />
-          <stop offset="0.35" stopColor="#ffb060" stopOpacity="0.55" />
-          <stop offset="0.8" stopColor="#ffe3c2" stopOpacity="0.95" />
+          <stop offset="0" stopColor="#ffd2b0" stopOpacity="0" />
+          <stop offset="0.35" stopColor="#ffd2b0" stopOpacity="0.45" />
+          <stop offset="0.8" stopColor="#fff1e4" stopOpacity="0.9" />
           <stop offset="1" stopColor="#ffffff" />
         </linearGradient>
         <radialGradient id="base" cx="0.5" cy="1" r="0.7">
-          <stop offset="0" stopColor="#ffb060" stopOpacity="0.5" />
-          <stop offset="0.5" stopColor="#ffd9a8" stopOpacity="0.18" />
+          <stop offset="0" stopColor="#ffd2b0" stopOpacity="0.35" />
+          <stop offset="0.5" stopColor="#ffe9d6" stopOpacity="0.14" />
           <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="tip" cx="0.5" cy="0.5" r="0.5">

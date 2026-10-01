@@ -221,7 +221,7 @@
     scroll-behavior: smooth;
     text-rendering: optimizeLegibility;
   }
-  html[data-landing] {
+  html[data-dark-top] {
     background: var(--bg-page-dark-hero);
   }
   body {
@@ -306,6 +306,38 @@
 
 /* ---- Components --------------------------------------------------------------------------------------------- */
 @layer components {
+  /*
+   * The header's two modes. Over a dark surface it is transparent with white text and the gradient backdrop; over
+   * the white sheet it is white with the page's text colors. Components inside it only use these variables.
+   */
+  .site-header {
+    --hdr-fg: var(--color-white);
+    --hdr-fg-2: var(--search-fg-dark);
+    --hdr-pill: var(--search-bg-dark);
+    --hdr-pill-hover: var(--search-bg-dark-hover);
+    --hdr-hover: var(--nav-hover);
+    transition: background-color 150ms ease;
+  }
+  .site-header[data-mode="light"] {
+    --hdr-fg: var(--fg-primary);
+    --hdr-fg-2: var(--fg-secondary);
+    --hdr-pill: var(--chip-bg);
+    --hdr-pill-hover: var(--color-cold-gray-150);
+    --hdr-hover: rgba(0, 0, 0, 0.06);
+    background: var(--bg-page);
+  }
+  [data-theme="dark"] .site-header[data-mode="light"] {
+    --hdr-pill-hover: var(--color-cold-gray-750);
+    --hdr-hover: rgba(255, 255, 255, 0.08);
+  }
+  .site-header[data-mode="light"] .hdr-backdrop {
+    opacity: 0;
+  }
+  .hdr-focus:focus-visible {
+    outline: 2px solid var(--hdr-fg);
+    outline-offset: 2px;
+  }
+
   /*
    * The slash button: a straight left edge, a slanted right edge. The label sits in a clipped box; behind it one
    * skewed layer is positioned so its left slant is clipped away and its right slant shows exactly in full.

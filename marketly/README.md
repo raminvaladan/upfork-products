@@ -8,7 +8,8 @@ and all copy lives in one file.
 | --- | --- |
 | **Stack** | Next.js 16 (App Router, TypeScript strict) · React 19 · Tailwind CSS 4 · shadcn/ui (Base UI) · framer-motion · three + @react-three/fiber + @react-three/drei · embla-carousel · d3-geo + world-atlas · lucide-react · flag-icons |
 | **Pages** | `/` landing · `/pricing` · `/markets` · `/ideas` · `/brokers` · `/features` · `/news` · `/signin` · 404 |
-| **Hero** | A pinned scrollytelling block: a procedurally rendered Earth (day/night textures, city lights, sunrise flare, atmosphere, stars, animated "trading lines"), the headline scene parallaxing away while the Supercharts title and a glass video frame pin |
+| **Hero** | A pinned scrollytelling block: a procedurally rendered Earth (day/night textures, city lights, sunrise flare, atmosphere, stars, animated "price lines"), the headline scene parallaxing away while the Earth blurs into a warm bokeh and the Supercharts title and a glass video frame pin |
+| **Header** | Transparent with white text over dark surfaces (the hero, the sub-pages' black bands); turns white with dark text the moment the page's white sheet scrolls under it |
 | **Themes** | Light and dark (`data-theme` on `<html>`, persisted, no flash); the hero stays black in both |
 | **Responsive** | 390px phones to 1920px desktops; header collapses to a full-screen drawer below 1024px |
 | **A11y** | Keyboard-navigable menus and carousels, `aria-expanded`/`role="menu"`, visible focus rings, `prefers-reduced-motion` honoured (no parallax, no rotation), RTL-ready logical properties |
@@ -81,7 +82,9 @@ Logos are described, not uploaded: `{ kind: "text", text: "500", bg: "#cc2f3c" }
 ## The Earth
 
 `components/hero/EarthScene.tsx`. Camera, sun direction, tilt, rotation speed, atmosphere color, flare size and the
-two chart lines are constants at the top of the file. The scene pauses when the hero leaves the viewport, renders a
+two price lines are constants at the top of the file; the lines are laid out in screen space (start and end as
+normalized coordinates) and projected onto the planet, so moving them is a matter of changing two points. They
+draw in over six seconds, hold, fade and draw again. The scene pauses when the hero leaves the viewport, renders a
 single still with `prefers-reduced-motion`, and hands over to `EarthFallbackVideo` when WebGL is unavailable or
 `navigator.deviceMemory < 4`. Textures (2k) are in `public/textures/`. `EarthSceneLazy` loads the three.js chunk
 separately and mounts the scene after the first idle moment, so the headline and the rest of the page come first.

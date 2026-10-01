@@ -29,7 +29,7 @@ export function GainersLosers({ title, href, tabs, lists, seeAll, loading = fals
       </SectionHeading>
       <PillTabs tabs={tabs} value={tab} onChange={setTab} className="mt-6" label={title} />
       <div className="mt-4">
-        {loading ? Array.from({ length: 5 }, (_, i) => <SkeletonRow key={i} quote />) : rows.length ? rows.map((s) => <SymbolRow key={s.ticker} symbol={s} quote />) : <Empty />}
+        {loading ? Array.from({ length: 5 }, (_, i) => <SkeletonRow key={i} quote />) : rows.length ? rows.map((s) => <SymbolRow key={s.ticker} symbol={s} quote="columns" />) : <Empty />}
       </div>
       <SeeAllLink href={href} className="mt-4">
         {seeAll}

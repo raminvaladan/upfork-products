@@ -25,8 +25,8 @@ export function SectionHeading({ as: Tag = "h2", size = "section", href, icon, c
       {href && (
         <ChevronRight
           aria-hidden
-          className={cn("ms-1 inline-block shrink-0 transition-transform duration-150 ease-tv group-hover:translate-x-0.5", size === "category" ? "size-6" : "size-[18px]")}
-          strokeWidth={2.5}
+          className={cn("ms-0.5 inline-block shrink-0 transition-transform duration-150 ease-tv group-hover:translate-x-0.5", size === "category" ? "size-7" : "size-[22px]")}
+          strokeWidth={2.75}
         />
       )}
     </>

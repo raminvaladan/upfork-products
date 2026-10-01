@@ -17,7 +17,7 @@ export function UserMenu({ className }: { className?: string }) {
     <Popover>
       <PopoverTrigger
         aria-label={header.account}
-        className={cn("inline-flex size-10 items-center justify-center rounded-full text-white transition-colors duration-150 hover:bg-nav-hover aria-expanded:bg-nav-hover focus-ring-light", className)}
+        className={cn("hdr-focus inline-flex size-10 items-center justify-center rounded-full text-(--hdr-fg) transition-colors duration-150 hover:bg-(--hdr-hover) aria-expanded:bg-(--hdr-hover)", className)}
       >
         <User aria-hidden className="size-5" strokeWidth={1.75} />
       </PopoverTrigger>

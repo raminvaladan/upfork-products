@@ -24,6 +24,12 @@ export interface Symbol {
   spark?: number[];
   /** Labels under the spark's x-axis, when the chart is big enough to show them. */
   axis?: string[];
+  /** The unit shown after the price in small type: "POINT" for an index, a currency code otherwise. */
+  unit?: string;
+  /** Delayed data (the small orange "D" after the name). */
+  delayed?: boolean;
+  /** Whether the market is trading now (the green dot on the big card). */
+  marketOpen?: boolean;
   currency?: string;
   href?: string;
 }

@@ -14,7 +14,7 @@ export function Footer() {
   const allGroups = footerColumns.flat();
   return (
     <footer className="relative overflow-hidden border-t border-border-subtle bg-page">
-      <RocketIllustration className="pointer-events-none absolute end-0 bottom-[120px] z-0 hidden w-[720px] lg:block" />
+      <RocketIllustration className="pointer-events-none absolute end-0 bottom-[120px] z-0 hidden w-[720px] opacity-80 lg:block" />
       <div className="page-gutter relative z-[1] pt-14">
         <div className="grid gap-8 lg:grid-cols-[330px_repeat(4,1fr)] lg:gap-6">
           <div>

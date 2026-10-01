@@ -8,8 +8,8 @@ import { TickerChip } from "./TickerChip";
 
 type Props = {
   symbol: Symbol;
-  /** Show price and change on the end side (the gainers / losers lists). */
-  quote?: boolean;
+  /** Show the quote on the end side: `stacked` (price over change, as in the summary cards) or `columns` (side by side, as in the movers lists). */
+  quote?: "stacked" | "columns" | false;
   /** Ticker first, name under it (the trend cards and calendars use the other order). */
   compact?: boolean;
   className?: string;
@@ -31,15 +31,45 @@ export function SymbolRow({ symbol, quote = false, compact = false, className }:
     >
       <SymbolLogo logo={symbol.logo} name={symbol.name} size={36} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-body">{symbol.name}</span>
+        <span className="truncate text-body font-medium">
+          {symbol.name}
+          {symbol.delayed && <DelayedMark />}
+        </span>
         <TickerChip className="self-start">{symbol.ticker}</TickerChip>
       </span>
-      {quote && (
+      {quote === "stacked" && (
+        <span className="flex shrink-0 flex-col items-end gap-0.5 tnum">
+          <Price value={symbol.price} unit={symbol.unit} />
+          <Change value={symbol.changePct ?? 0} className="text-body font-medium" />
+        </span>
+      )}
+      {quote === "columns" && (
         <span className="flex shrink-0 items-center gap-6 tnum">
-          <span className="w-20 text-end text-body">{formatPrice(symbol.price)}</span>
-          <Change value={symbol.changePct ?? 0} className="w-20 text-end text-body" />
+          <span className="w-24 text-end text-body">
+            <Price value={symbol.price} unit={symbol.unit} />
+          </span>
+          <Change value={symbol.changePct ?? 0} className="w-20 text-end text-body font-medium" />
         </span>
       )}
     </Link>
+  );
+}
+
+/** A price with its unit in small type after it. */
+export function Price({ value, unit, className }: { value?: number; unit?: string; className?: string }) {
+  return (
+    <span className={cn("text-body font-medium tnum", className)}>
+      {formatPrice(value)}
+      {unit && <span className="ms-1 text-label font-normal uppercase text-fg-primary">{unit}</span>}
+    </span>
+  );
+}
+
+/** The small orange "D": delayed data. */
+export function DelayedMark() {
+  return (
+    <sup className="ms-1 text-[10px] font-semibold leading-none text-warn" title="Delayed data" aria-label="Delayed data">
+      D
+    </sup>
   );
 }

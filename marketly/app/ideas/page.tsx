@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Sheet } from "@/components/layout/Sheet";
 import { IdeasGrid } from "@/components/pages/IdeasGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { pages } from "@/data/copy";
@@ -11,7 +12,9 @@ export default async function IdeasPage() {
   return (
     <>
       <PageHeader title={pages.ideas.title} subtitle={pages.ideas.subtitle} />
-      <IdeasGrid ideas={ideas} />
+      <Sheet>
+        <IdeasGrid ideas={ideas} />
+      </Sheet>
     </>
   );
 }

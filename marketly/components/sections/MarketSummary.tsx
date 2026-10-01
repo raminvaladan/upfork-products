@@ -6,18 +6,29 @@ import { SeeAllLink } from "@/components/ui/SeeAllLink";
 import { Skeleton, SkeletonRow } from "@/components/ui/Skeleton";
 import { Sparkline } from "@/components/ui/Sparkline";
 import { SymbolLogo } from "@/components/ui/SymbolLogo";
-import { SymbolRow } from "@/components/ui/SymbolRow";
+import { DelayedMark, SymbolRow } from "@/components/ui/SymbolRow";
 import { TickerChip } from "@/components/ui/TickerChip";
 import { sections } from "@/data/copy";
 import type { MarketSummaryData, Symbol } from "@/data/types";
 import { cn } from "@/lib/cn";
+import { formatPrice, signClass } from "@/lib/format";
 
 const dotClass = { bitcoin: "bg-dot-bitcoin", ethereum: "bg-dot-ethereum", others: "bg-dot-others" } as const;
+
+/* The mock's month of closes ends on the site's "today"; one label per point for the chart's tooltip. */
+function monthLabels(count: number, end = new Date("2026-10-01T17:01:00Z")): string[] {
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(end);
+    d.setUTCDate(end.getUTCDate() - (count - 1 - i));
+    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit", timeZone: "UTC" }).replace(/ (\d\d)$/, " '$1");
+  });
+}
 
 /** The first block in the sheet: the index chart, major indices, three movers and three themed cards. */
 export function MarketSummary({ data, loading = false }: { data: MarketSummaryData; loading?: boolean }) {
   const { hero, majorIndices, trio, dominance, crypto, commodities, inflation } = data;
-  const majorRows = loading ? Array.from({ length: 6 }, (_, i) => <SkeletonRow key={i} />) : majorIndices.map((s) => <SymbolRow key={s.ticker} symbol={s} />);
+  const majorRows = loading ? Array.from({ length: 6 }, (_, i) => <SkeletonRow key={i} quote />) : majorIndices.map((s) => <SymbolRow key={s.ticker} symbol={s} quote="stacked" />);
+  const heroTone = (hero.changePct ?? 0) >= 0 ? "up" : "down";
 
   return (
     <section aria-labelledby="market-summary" className="page-gutter">
@@ -27,13 +38,44 @@ export function MarketSummary({ data, loading = false }: { data: MarketSummaryDa
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_437px]">
         <Card className="flex min-h-[420px] flex-col lg:min-h-[567px]">
-          <div className="flex items-center gap-3">
+          <div className="flex items-start gap-3">
             <SymbolLogo logo={hero.logo} name={hero.name} size={56} />
-            <span className="text-lead font-semibold">{hero.name}</span>
-            <TickerChip>{hero.ticker}</TickerChip>
+            <div className="flex min-w-0 flex-col">
+              <div className="flex items-center gap-2">
+                <span className="text-lead font-semibold">{hero.name}</span>
+                <TickerChip>{hero.ticker}</TickerChip>
+                {hero.marketOpen !== undefined && (
+                  <span
+                    className={cn("ms-1 inline-flex size-6 items-center justify-center rounded-full", hero.marketOpen ? "bg-minty-green-500/15" : "bg-chip")}
+                    title={hero.marketOpen ? "Market open" : "Market closed"}
+                    aria-label={hero.marketOpen ? "Market open" : "Market closed"}
+                  >
+                    <span className={cn("size-2 rounded-full", hero.marketOpen ? "bg-up" : "bg-fg-muted")} />
+                  </span>
+                )}
+              </div>
+              {loading ? (
+                <Skeleton className="mt-2 h-7 w-40" />
+              ) : (
+                <div className="mt-1 flex flex-wrap items-baseline gap-x-2 tnum">
+                  <span className={cn("text-h2", signClass(hero.changePct))}>
+                    {formatPrice(hero.price, 2)}
+                    {hero.delayed && <DelayedMark />}
+                  </span>
+                  {hero.unit && <span className="text-label uppercase text-fg-primary">{hero.unit}</span>}
+                  <Change value={hero.changePct ?? 0} className="text-lead font-semibold" />
+                </div>
+              )}
+            </div>
           </div>
           <div className="mt-4 min-h-0 flex-1">
-            <Sparkline points={hero.spark ?? []} variant={loading ? "outline" : "line"} axis={loading ? Array(7).fill(null) : hero.axis} />
+            <Sparkline
+              points={hero.spark ?? []}
+              variant={loading ? "outline" : "line"}
+              tone={heroTone}
+              axis={loading ? Array(7).fill(null) : hero.axis}
+              labels={loading ? undefined : monthLabels(hero.spark?.length ?? 0)}
+            />
           </div>
         </Card>
 
@@ -70,14 +112,14 @@ export function MarketSummary({ data, loading = false }: { data: MarketSummaryDa
           ) : (
             <StackedBar className="mt-4" segments={dominance.map((d) => ({ pct: d.pct, className: dotClass[d.color], label: d.label }))} />
           )}
-          <div className="mt-5 flex-1">{loading ? [0, 1].map((i) => <SkeletonRow key={i} />) : crypto.map((s) => <SymbolRow key={s.ticker} symbol={s} />)}</div>
+          <div className="mt-5 flex-1">{loading ? [0, 1].map((i) => <SkeletonRow key={i} quote />) : crypto.map((s) => <SymbolRow key={s.ticker} symbol={s} quote="stacked" />)}</div>
           <SeeAllLink href={sections.dominance.href} className="mt-4">
             {sections.dominance.seeAll}
           </SeeAllLink>
         </Card>
 
         <Card className="flex flex-col">
-          <div className="flex-1">{loading ? [0, 1, 2, 3].map((i) => <SkeletonRow key={i} />) : commodities.map((s) => <SymbolRow key={s.ticker} symbol={s} />)}</div>
+          <div className="flex-1">{loading ? [0, 1, 2, 3].map((i) => <SkeletonRow key={i} quote />) : commodities.map((s) => <SymbolRow key={s.ticker} symbol={s} quote="stacked" />)}</div>
           <SeeAllLink href={sections.commodities.href} className="mt-4">
             {sections.commodities.seeAll}
           </SeeAllLink>

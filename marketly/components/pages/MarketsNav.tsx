@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 /** The region tabs under the page title (a template: they only record the choice). */
 export function RegionTabs() {
   const [region, setRegion] = useState(pages.markets.regions[0]);
-  return <PillTabs tabs={pages.markets.regions} value={region} onChange={setRegion} className="mt-6" label="Regions" />;
+  return <PillTabs tabs={pages.markets.regions} value={region} onChange={setRegion} label="Regions" />;
 }
 
 /** The sticky anchor list beside the market blocks (from the xl breakpoint): the block in view is blue. */

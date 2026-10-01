@@ -11,18 +11,25 @@ import { Starfield } from "./Starfield";
 /* ---- Scene geometry (world units; the planet has radius 1) ---------------------------------------------------- */
 /*
  * The camera floats a quarter radius above the night side and looks down at the horizon, so the limb runs as a wide,
- * gently curved line across the lower part of the frame. The sun sits behind the planet, up and to the right.
+ * gently curved line across the lower part of the frame. The sun sits behind the planet, just under the horizon at
+ * the center, so the limb glows, a thin crescent of lit clouds shows along it, and the rest is night.
  */
 const PLANET = new THREE.Vector3(0, -1.25, 0);
 const CAMERA_REST = new THREE.Vector3(0, 0, 0);
 const CAMERA_INTRO = new THREE.Vector3(0, 0.45, 1.3);
 const LOOK_AT = new THREE.Vector3(0, -0.675, -1);
-/* Direction from the planet's center to the sun: below and behind it from where the camera sits, a little to the
- * right, so only a thin crescent along the horizon is lit and the rest is night. */
-const SUN = new THREE.Vector3(0.5, -0.5, -0.75);
+const FOV = 38;
+/** The aspect ratio the lines are laid out for (the design's 1440×836 stage); other sizes shift them a little. */
+const DESIGN_ASPECT = 1440 / 836;
+/** Direction from the planet's center to the sun. */
+const SUN = new THREE.Vector3(0.12, -0.42, -0.9);
 const TILT = -0.12;
 const INTRO_SECONDS = 2.2;
+/* The price lines draw in, hold, fade and draw again. */
 const DRAW_SECONDS = 6;
+const HOLD_SECONDS = 5;
+const FADE_SECONDS = 1.2;
+const CYCLE_SECONDS = DRAW_SECONDS + HOLD_SECONDS + FADE_SECONDS;
 
 const TEXTURES = ["/textures/earth_day.jpg", "/textures/earth_night.jpg", "/textures/earth_clouds.webp", "/textures/earth_normal.jpg"];
 
@@ -32,14 +39,12 @@ type Props = {
   /** False while the hero is off screen: the loop pauses. */
   active?: boolean;
   className?: string;
-  /** Post-processing bloom is left off by default for performance; the hook is here for later. */
-  bloom?: boolean;
 };
 
 /**
- * The rotating Earth: night side toward us, city lights glowing amber, the sun just rising over the limb slightly
- * right of center, a thin blue atmosphere, stars, and two "trading lines" drawing themselves across the horizon.
- * Falls back to a still (or a video, when one is supplied) without WebGL or on low-memory devices.
+ * The rotating Earth: night side toward us lit faintly blue, city lights glowing amber, the sun rising behind the
+ * horizon with a bright core, a lens streak and a warm haze, a thick blue atmosphere, stars, and two jagged
+ * "price lines" drawing themselves across the surface. Falls back to a still without WebGL or on low-memory devices.
  */
 export function EarthScene({ active = true, className }: Props) {
   const reduced = usePrefersReducedMotion();
@@ -54,7 +59,7 @@ export function EarthScene({ active = true, className }: Props) {
       <Canvas
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-        camera={{ fov: 38, near: 0.1, far: 100, position: CAMERA_INTRO.toArray() }}
+        camera={{ fov: FOV, near: 0.1, far: 100, position: CAMERA_INTRO.toArray() }}
         frameloop={active && !reduced ? "always" : "demand"}
         style={{ pointerEvents: "none" }}
       >
@@ -93,6 +98,12 @@ function lowMemory(): boolean {
 
 /* ---- The scene ----------------------------------------------------------------------------------------------- */
 
+const LINE_LAYERS = [
+  { width: 2.4, opacity: 1 },
+  { width: 8, opacity: 0.2 },
+  { width: 20, opacity: 0.06 },
+];
+
 function Scene({ reduced }: { reduced: boolean }) {
   const [day, night, clouds, normal] = useTexture(TEXTURES, (textures) => {
     const [d, n] = textures as THREE.Texture[];
@@ -107,25 +118,29 @@ function Scene({ reduced }: { reduced: boolean }) {
   const started = useRef<number | null>(null);
   const { camera } = useThree();
 
-  const limb = useMemo(() => limbFrame(), []);
+  /* The lines are laid out on screen (like the reference footage) and projected onto the planet. */
   const lines = useMemo(
     () => [
-      { color: "#e91e63", points: chartLine(limb, 2.4, 1.62, 11, 0.42, 0.08) },
-      { color: "#6b5bff", points: chartLine(limb, 1.55, 0.8, 7, 0.38, 0.06) },
+      // Magenta: from the lower left up to just under the horizon, left of center.
+      { color: "#ff2d9b", points: screenChartLine([-0.86, -0.92], [0.1, -0.3], 11, 1.0) },
+      // Blue: from below the center up to the horizon on the right.
+      { color: "#5b8bff", points: screenChartLine([-0.12, -0.78], [0.62, -0.22], 7, 0.85) },
     ],
-    [limb],
+    [],
   );
   const lengths = useMemo(() => lines.map((l) => polylineLength(l.points)), [lines]);
-  const flarePosition = useMemo(() => limbPoint(limb, 1.25, 0.0, 1.015), [limb]);
+  const sunOnLimb = useMemo(() => limbPoint(limbFrame(), Math.PI / 2 - 0.08, -0.03, 1.0), []);
   const sun = useMemo(() => ({ position: PLANET.clone().add(SUN.clone().normalize().multiplyScalar(6)), target: new THREE.Object3D() }), []);
   sun.target.position.copy(PLANET);
+  const fill = useMemo(() => ({ position: CAMERA_REST.clone().add(new THREE.Vector3(-0.6, 0.8, 0.4)), target: new THREE.Object3D() }), []);
+  fill.target.position.copy(PLANET);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     if (started.current === null) started.current = t;
     const elapsed = t - started.current;
 
-    // Intro: the camera eases in from afar while the flare fades up.
+    // Intro: the camera eases in from afar while the sun fades up.
     const k = reduced ? 1 : Math.min(elapsed / INTRO_SECONDS, 1);
     const eased = k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
     camera.position.lerpVectors(CAMERA_INTRO, CAMERA_REST, eased);
@@ -142,19 +157,29 @@ function Scene({ reduced }: { reduced: boolean }) {
       if (cloudsRef.current) cloudsRef.current.rotation.y += delta * 0.012 * 1.3;
     }
 
-    // The trading lines draw in over six seconds, then hold.
-    const drawn = reduced ? 1 : Math.min(Math.max(elapsed - 0.6, 0) / DRAW_SECONDS, 1);
+    // The price lines: draw in, hold, fade, and draw again; with reduced motion they are simply there.
+    let drawn = 1;
+    let fade = 1;
+    if (!reduced) {
+      const cycle = Math.max(elapsed - 0.6, 0) % CYCLE_SECONDS;
+      if (cycle < DRAW_SECONDS) drawn = easeOutCubic(cycle / DRAW_SECONDS);
+      else if (cycle > DRAW_SECONDS + HOLD_SECONDS) fade = 1 - (cycle - DRAW_SECONDS - HOLD_SECONDS) / FADE_SECONDS;
+    }
     lineRefs.current.forEach((line, i) => {
       if (!line) return;
       const length = lengths[i % lengths.length];
-      line.material.dashOffset = length * (1 - easeOutCubic(drawn));
+      line.material.dashOffset = length * (1 - drawn);
+      line.material.opacity = LINE_LAYERS[Math.floor(i / lengths.length)].opacity * fade;
     });
   });
 
   return (
     <>
-      <ambientLight intensity={0.06} />
-      <directionalLight position={sun.position.toArray()} target={sun.target} color="#fff5e6" intensity={2.4} />
+      {/* The night side is never black: a faint cool fill from above the camera reads as moonlit ocean. */}
+      <ambientLight intensity={0.05} color="#9fb4ff" />
+      <directionalLight position={fill.position.toArray()} target={fill.target} color="#163460" intensity={0.4} />
+      <primitive object={fill.target} />
+      <directionalLight position={sun.position.toArray()} target={sun.target} color="#fff1dc" intensity={3} />
       <primitive object={sun.target} />
       <Starfield radius={60} depth={20} count={2500} />
 
@@ -164,37 +189,43 @@ function Scene({ reduced }: { reduced: boolean }) {
           <meshStandardMaterial
             map={day}
             emissiveMap={night}
-            emissive="#ffb060"
-            emissiveIntensity={1.6}
+            emissive="#ffb766"
+            emissiveIntensity={3.8}
             normalMap={normal}
-            normalScale={new THREE.Vector2(0.55, 0.55)}
-            roughness={0.92}
+            normalScale={new THREE.Vector2(0.4, 0.4)}
+            roughness={0.9}
             metalness={0}
           />
         </mesh>
         <mesh ref={cloudsRef} rotation={[0, 1.1, 0]}>
           <sphereGeometry args={[1.012, 96, 96]} />
-          <meshStandardMaterial alphaMap={clouds} color="#ffffff" transparent opacity={0.35} depthWrite={false} roughness={1} />
+          <meshStandardMaterial alphaMap={clouds} color="#ffffff" transparent opacity={0.45} depthWrite={false} roughness={1} />
         </mesh>
-        <Atmosphere />
+        <Atmosphere radius={1.02} inner="#3399ff" outer="#b4ecff" power={3} edge={0.56} opacity={1} />
+        <Atmosphere radius={1.085} inner="#1a5fe0" outer="#6fb4ff" power={5} edge={0.42} opacity={0.7} />
       </group>
 
-      <group ref={flareRef} position={flarePosition.toArray()}>
-        <Flare scale={0.16} opacity={0.95} />
-        <Flare scale={0.7} opacity={0.3} />
+      {/* The sun, just behind the horizon: a hot core, a streak along the limb, a soft ray and a warm haze. */}
+      <group ref={flareRef} position={sunOnLimb.toArray()}>
+        <Flare kind="core" scale={[0.16, 0.16]} opacity={1} />
+        <Flare kind="streak" scale={[1.6, 0.1]} opacity={0.6} />
+        <Flare kind="ray" scale={[0.07, 0.7]} opacity={0.1} position={[0, 0.22, 0]} />
+        <Flare kind="haze" scale={[1.3, 0.9]} opacity={0.22} position={[0, 0.2, 0]} />
+        <Flare kind="haze" scale={[0.7, 0.5]} opacity={0.4} position={[0, 0.08, 0]} />
       </group>
 
-      {lines.map((line, i) => (
-        <group key={line.color}>
+      {LINE_LAYERS.map((layer, l) =>
+        lines.map((line, i) => (
           <Line
+            key={`${l}-${i}`}
             ref={(el) => {
-              lineRefs.current[i] = el;
+              lineRefs.current[l * lines.length + i] = el;
             }}
             points={line.points}
             color={line.color}
-            lineWidth={1.5}
+            lineWidth={layer.width}
             transparent
-            opacity={0.9}
+            opacity={layer.opacity}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
             dashed
@@ -202,37 +233,25 @@ function Scene({ reduced }: { reduced: boolean }) {
             gapSize={lengths[i]}
             dashOffset={lengths[i]}
           />
-          <Line
-            ref={(el) => {
-              lineRefs.current[i + 2] = el;
-            }}
-            points={line.points}
-            color={line.color}
-            lineWidth={5}
-            transparent
-            opacity={0.15}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-            dashed
-            dashSize={lengths[i]}
-            gapSize={lengths[i]}
-            dashOffset={lengths[i]}
-          />
-        </group>
-      ))}
+        )),
+      )}
     </>
   );
 }
 
-/** The thin blue glow along the limb: a slightly larger back-faced sphere with a fresnel falloff, added on top. */
-function Atmosphere() {
+type AtmosphereProps = { radius: number; inner: string; outer: string; power: number; edge: number; opacity: number };
+
+/** A glow along the limb: a slightly larger back-faced sphere with a fresnel falloff, added on top. */
+function Atmosphere({ radius, inner, outer, power, edge, opacity }: AtmosphereProps) {
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
         uniforms: {
-          colorA: { value: new THREE.Color("#4aa8ff") },
-          colorB: { value: new THREE.Color("#7ad0ff") },
-          opacity: { value: 0.85 },
+          colorA: { value: new THREE.Color(inner) },
+          colorB: { value: new THREE.Color(outer) },
+          opacity: { value: opacity },
+          power: { value: power },
+          edge: { value: edge },
         },
         vertexShader: `
           varying vec3 vNormal;
@@ -245,9 +264,11 @@ function Atmosphere() {
           uniform vec3 colorA;
           uniform vec3 colorB;
           uniform float opacity;
+          uniform float power;
+          uniform float edge;
           varying vec3 vNormal;
           void main() {
-            float rim = pow(clamp(0.55 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 3.5);
+            float rim = pow(clamp(edge - dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), power);
             vec3 color = mix(colorA, colorB, rim);
             gl_FragColor = vec4(color, rim * opacity);
           }
@@ -257,21 +278,23 @@ function Atmosphere() {
         transparent: true,
         depthWrite: false,
       }),
-    [],
+    [inner, outer, opacity, power, edge],
   );
   return (
     <mesh material={material}>
-      <sphereGeometry args={[1.02, 96, 96]} />
+      <sphereGeometry args={[radius, 96, 96]} />
     </mesh>
   );
 }
 
-/** A soft radial sprite, always facing the camera, drawn over everything (no depth test) so it sits on the limb. */
-function Flare({ scale, opacity }: { scale: number; opacity: number }) {
-  const texture = useMemo(() => radialTexture(512), []);
+type FlareKind = "core" | "streak" | "ray" | "haze";
+
+/** A soft sprite that always faces the camera, drawn over everything (no depth test) so it sits on the limb. */
+function Flare({ kind, scale, opacity, position = [0, 0, 0] }: { kind: FlareKind; scale: [number, number]; opacity: number; position?: [number, number, number] }) {
+  const texture = useMemo(() => flareTexture(kind), [kind]);
   return (
-    <Billboard>
-      <sprite scale={[scale, scale, 1]} userData={{ opacity }}>
+    <Billboard position={position}>
+      <sprite scale={[scale[0], scale[1], 1]} userData={{ opacity }}>
         <spriteMaterial map={texture} transparent opacity={0} blending={THREE.AdditiveBlending} depthTest={false} depthWrite={false} />
       </sprite>
     </Billboard>
@@ -280,20 +303,38 @@ function Flare({ scale, opacity }: { scale: number; opacity: number }) {
 
 /* ---- Helpers ------------------------------------------------------------------------------------------------- */
 
-function radialTexture(size: number): THREE.Texture {
+const flareTextures = new Map<FlareKind, THREE.Texture>();
+
+/** Radial gradients drawn once per kind: a white-hot core, a warm streak, a soft ray and the orange haze. */
+function flareTexture(kind: FlareKind): THREE.Texture {
+  const cached = flareTextures.get(kind);
+  if (cached) return cached;
+  const size = 512;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d")!;
   const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  gradient.addColorStop(0, "rgba(255,255,255,1)");
-  gradient.addColorStop(0.08, "rgba(255,244,224,0.95)");
-  gradient.addColorStop(0.25, "rgba(255,190,120,0.45)");
-  gradient.addColorStop(0.6, "rgba(255,150,80,0.08)");
-  gradient.addColorStop(1, "rgba(255,150,80,0)");
+  if (kind === "core") {
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(0.18, "rgba(255,248,230,0.95)");
+    gradient.addColorStop(0.42, "rgba(255,205,140,0.35)");
+    gradient.addColorStop(1, "rgba(255,170,90,0)");
+  } else if (kind === "streak" || kind === "ray") {
+    gradient.addColorStop(0, "rgba(255,246,228,0.9)");
+    gradient.addColorStop(0.3, "rgba(255,215,160,0.4)");
+    gradient.addColorStop(1, "rgba(255,180,110,0)");
+  } else {
+    gradient.addColorStop(0, "rgba(255,160,80,0.8)");
+    gradient.addColorStop(0.3, "rgba(255,130,60,0.3)");
+    gradient.addColorStop(0.6, "rgba(200,90,50,0.05)");
+    gradient.addColorStop(0.75, "rgba(120,50,40,0)");
+    gradient.addColorStop(1, "rgba(120,50,40,0)");
+  }
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, size, size);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  flareTextures.set(kind, texture);
   return texture;
 }
 
@@ -325,22 +366,42 @@ function limbPoint(frame: LimbFrame, theta: number, phi: number, radius = 1): TH
   return frame.center.clone().add(rotated.multiplyScalar(radius));
 }
 
+/** The resting camera, for projecting screen positions onto the planet. */
+function designCamera(): THREE.PerspectiveCamera {
+  const cam = new THREE.PerspectiveCamera(FOV, DESIGN_ASPECT, 0.1, 100);
+  cam.position.copy(CAMERA_REST);
+  cam.lookAt(LOOK_AT);
+  cam.updateMatrixWorld();
+  return cam;
+}
+
+/** Where the ray through a screen position (NDC, -1..1) meets the planet's surface, slightly above it; null if it misses. */
+function screenToSurface(cam: THREE.PerspectiveCamera, x: number, y: number, radius = 1.007): THREE.Vector3 | null {
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(x, y), cam);
+  const sphere = new THREE.Sphere(PLANET, radius);
+  const hit = new THREE.Vector3();
+  return ray.ray.intersectSphere(sphere, hit) ? hit : null;
+}
+
 /**
- * A price-chart-like random walk across the planet's surface: theta runs from `from` to `to` around the limb while
- * phi (how far down from the horizon) trends from `phiFrom` to `phiTo`, with jagged noise and the odd spike.
+ * A price-chart-like walk laid out on screen, from `from` to `to` (NDC), with jagged noise and the odd spike
+ * (`amplitude` scales them), projected onto the planet; parts that would leave the planet are dropped.
  */
-function chartLine(frame: LimbFrame, from: number, to: number, seed: number, phiFrom: number, phiTo: number): THREE.Vector3[] {
+function screenChartLine(from: [number, number], to: [number, number], seed: number, amplitude: number): THREE.Vector3[] {
+  const cam = designCamera();
   const random = mulberry32(seed);
-  const steps = 110;
+  const steps = 150;
   const points: THREE.Vector3[] = [];
   let wander = 0;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    const theta = from + (to - from) * t;
-    wander = wander * 0.82 + (random() - 0.5) * 0.028;
-    const spike = random() > 0.93 ? (random() - 0.5) * 0.05 : 0;
-    const phi = Math.max(0.02, phiFrom + (phiTo - phiFrom) * t + wander + spike);
-    points.push(limbPoint(frame, theta, phi, 1.006));
+    wander = wander * 0.8 + (random() - 0.5) * 0.045 * amplitude;
+    const spike = random() > 0.9 ? (random() - 0.5) * 0.1 * amplitude : 0;
+    const x = from[0] + (to[0] - from[0]) * t;
+    const y = from[1] + (to[1] - from[1]) * t + wander + spike;
+    const hit = screenToSurface(cam, x, y);
+    if (hit) points.push(hit);
   }
   return points;
 }

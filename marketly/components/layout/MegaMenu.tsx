@@ -128,7 +128,7 @@ export function MegaMenu({ item }: { item: NavItem }) {
         aria-controls={open ? `${id}-menu` : undefined}
         onFocus={openNow}
         onKeyDown={onTriggerKeyDown}
-        className="inline-flex h-10 items-center rounded-nav-pill px-4 text-nav text-white no-underline transition-colors duration-150 hover:bg-nav-hover aria-expanded:bg-nav-hover focus-ring-light"
+        className="hdr-focus inline-flex h-10 items-center rounded-nav-pill px-4 text-nav text-(--hdr-fg) no-underline transition-colors duration-150 hover:bg-(--hdr-hover) aria-expanded:bg-(--hdr-hover)"
       >
         {item.label}
         {item.srSuffix && <span className="sr-only"> {item.srSuffix}</span>}

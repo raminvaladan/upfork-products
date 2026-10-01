@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Sheet } from "@/components/layout/Sheet";
 import { BrokersContent } from "@/components/pages/BrokersContent";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { pages } from "@/data/copy";
@@ -11,7 +12,9 @@ export default async function BrokersPage() {
   return (
     <>
       <PageHeader title={pages.brokers.title} subtitle={pages.brokers.subtitle} />
-      <BrokersContent brokers={brokers} />
+      <Sheet>
+        <BrokersContent brokers={brokers} />
+      </Sheet>
     </>
   );
 }

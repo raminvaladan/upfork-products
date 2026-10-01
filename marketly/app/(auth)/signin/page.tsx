@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/layout/Logo";
+import { Sheet } from "@/components/layout/Sheet";
 import { BrandIcon, type Brand } from "@/components/ui/BrandIcon";
 import { SlashButton } from "@/components/ui/SlashButton";
 import { pages } from "@/data/copy";
@@ -14,7 +15,7 @@ const input = "h-10 w-full rounded-chip border border-border-hover bg-elevated p
 export default function SignInPage() {
   const copy = pages.signin;
   return (
-    <div className="page-gutter flex justify-center py-16 lg:py-24">
+    <Sheet className="page-gutter mt-0 flex justify-center rounded-none py-16 lg:py-24">
       <div className="w-full max-w-[420px] rounded-card border border-border-subtle bg-elevated p-8">
         <Logo height={24} />
         <h1 className="mt-6 text-h3">{copy.title}</h1>
@@ -51,6 +52,6 @@ export default function SignInPage() {
           <Link href="#" className="text-link no-underline hover:text-link-hover">{copy.create}</Link>
         </p>
       </div>
-    </div>
+    </Sheet>
   );
 }

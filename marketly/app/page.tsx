@@ -1,4 +1,5 @@
 import { HeroScroller } from "@/components/hero/HeroScroller";
+import { Sheet } from "@/components/layout/Sheet";
 import { Economy } from "@/components/sections/Economy";
 import { FeaturedIpos } from "@/components/sections/FeaturedIpos";
 import { IdeasSection } from "@/components/sections/IdeasSection";
@@ -25,7 +26,7 @@ export default async function Home() {
   return (
     <>
       <HeroScroller />
-      <div className="relative z-10 -mt-8 rounded-t-sheet-m bg-page pt-14 pb-24 lg:rounded-t-sheet lg:pt-16">
+      <Sheet className="pt-14 pb-24 lg:pt-16">
         <div className="flex flex-col gap-16">
           <MarketSummary data={summary} />
           <FeaturedIpos events={ipos} />
@@ -55,7 +56,7 @@ export default async function Home() {
           <Economy inflation={inflation} calendar={calendar} />
           <TradingBrokers brokers={brokers} />
         </div>
-      </div>
+      </Sheet>
     </>
   );
 }

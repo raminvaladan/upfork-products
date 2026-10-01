@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { SlashButton } from "@/components/ui/SlashButton";
 import { header as copy } from "@/data/copy";
@@ -14,14 +15,50 @@ import { SearchDialog, type SearchData } from "./SearchDialog";
 import { SearchTrigger } from "./SearchTrigger";
 import { UserMenu } from "./UserMenu";
 
+const HEADER_HEIGHT = 64;
+
+/** Over dark surfaces the header is transparent with white text; once the white sheet reaches it, it turns white. */
+type Mode = "dark" | "light";
+
+function subscribe(listener: () => void) {
+  let frame = 0;
+  const onChange = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(listener);
+  };
+  window.addEventListener("scroll", onChange, { passive: true });
+  window.addEventListener("resize", onChange);
+  return () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("scroll", onChange);
+    window.removeEventListener("resize", onChange);
+  };
+}
+
+function readMode(): Mode {
+  const sheet = document.querySelector("[data-sheet]");
+  if (!sheet) return "dark";
+  return sheet.getBoundingClientRect().top <= HEADER_HEIGHT ? "light" : "dark";
+}
+
 /**
- * The 64px sticky header: always transparent with white text, readable thanks to the gradient backdrop behind it.
- * From the lg breakpoint: logo, search pill, mega menus, language, account and the CTA; below it: hamburger, mark,
- * search icon and the CTA.
+ * The 64px sticky header: transparent with white text over the hero and the dark bands, readable thanks to the
+ * gradient backdrop behind it; white with dark text once the page's sheet has scrolled under it. From the lg
+ * breakpoint: logo, search pill, mega menus, language, account and the CTA; below it: hamburger, mark, search
+ * icon and the CTA.
  */
 export function Header({ searchData }: { searchData: SearchData }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const pathname = usePathname();
+  const getSnapshot = useCallback(() => readMode(), []);
+  const mode = useSyncExternalStore(subscribe, getSnapshot, () => "dark" as Mode);
+  // A route change moves the sheet without a scroll event: re-read on the next frame.
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => bump((n) => n + 1));
+    return () => cancelAnimationFrame(id);
+  }, [pathname]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -35,7 +72,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-[101] h-16 text-white">
+    <header data-mode={mode} className="site-header sticky top-0 z-[101] h-16 text-(--hdr-fg)">
       <HeaderBackdrop />
       <div className="page-gutter flex h-16 items-center">
         <button
@@ -43,11 +80,11 @@ export function Header({ searchData }: { searchData: SearchData }) {
           onClick={() => setDrawerOpen(true)}
           aria-label={copy.menu}
           aria-expanded={drawerOpen}
-          className="-ms-2 me-2 inline-flex size-10 items-center justify-center rounded-full transition-colors hover:bg-nav-hover focus-ring-light lg:hidden"
+          className="hdr-focus -ms-2 me-2 inline-flex size-10 items-center justify-center rounded-full transition-colors hover:bg-(--hdr-hover) lg:hidden"
         >
           <Menu aria-hidden className="size-6" strokeWidth={1.75} />
         </button>
-        <Logo wordmarkFromXl className="focus-ring-light rounded-xs" />
+        <Logo wordmarkFromXl className="hdr-focus rounded-xs" />
         <SearchTrigger onOpen={() => setSearchOpen(true)} className="ms-auto lg:ms-6 xl:ms-[120px]" />
         <nav aria-label="Main" className="ms-2 hidden items-center lg:flex">
           {nav.map((item) => (
@@ -57,7 +94,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
         <div className="ms-1 flex items-center gap-1 lg:ms-auto">
           <LangMenu className="hidden lg:inline-flex" />
           <UserMenu className="hidden lg:inline-flex" />
-          <SlashButton size="sm" variant="gradient" href={copy.ctaHref} onDark className="ms-1">
+          <SlashButton size="sm" variant="gradient" href={copy.ctaHref} className="hdr-focus ms-1">
             {copy.cta}
           </SlashButton>
         </div>

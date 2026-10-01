@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Sheet } from "@/components/layout/Sheet";
 import { PricingContent } from "@/components/pages/PricingContent";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { pages } from "@/data/copy";
@@ -11,7 +12,9 @@ export default async function PricingPage() {
   return (
     <>
       <PageHeader title={pages.pricing.title} subtitle={pages.pricing.subtitle} centered />
-      <PricingContent plans={plans} comparison={comparison} faq={faq} />
+      <Sheet>
+        <PricingContent plans={plans} comparison={comparison} faq={faq} />
+      </Sheet>
     </>
   );
 }
