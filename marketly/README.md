@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Marketly
 
-## Getting Started
+A TradingView-style **landing page template with its dependent pages**, built to be re-skinned: every color,
+type size, radius and shadow is a design token, every section is a data-driven component fed by typed mock JSON,
+and all copy lives in one file.
 
-First, run the development server:
+| | |
+| --- | --- |
+| **Stack** | Next.js 16 (App Router, TypeScript strict) · React 19 · Tailwind CSS 4 · shadcn/ui (Base UI) · framer-motion · three + @react-three/fiber + @react-three/drei · embla-carousel · d3-geo + world-atlas · lucide-react · flag-icons |
+| **Pages** | `/` landing · `/pricing` · `/markets` · `/ideas` · `/brokers` · `/features` · `/news` · `/signin` · 404 |
+| **Hero** | A pinned scrollytelling block: a procedurally rendered Earth (day/night textures, city lights, sunrise flare, atmosphere, stars, animated "trading lines"), the headline scene parallaxing away while the Supercharts title and a glass video frame pin |
+| **Themes** | Light and dark (`data-theme` on `<html>`, persisted, no flash); the hero stays black in both |
+| **Responsive** | 390px phones to 1920px desktops; header collapses to a full-screen drawer below 1024px |
+| **A11y** | Keyboard-navigable menus and carousels, `aria-expanded`/`role="menu"`, visible focus rings, `prefers-reduced-motion` honoured (no parallax, no rotation), RTL-ready logical properties |
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm lint && pnpm build && pnpm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Node.js 20.9+ (22 recommended) and pnpm. The build fetches the Plus Jakarta Sans font from Google Fonts once; to
+go fully offline, switch `app/layout.tsx` to `next/font/local`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project layout
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/                  routes: layout (fonts, theme, header, footer), the landing, the sub-pages, not-found
+components/
+  layout/             Header, HeaderBackdrop, MegaMenu, MobileDrawer, LangMenu, UserMenu, Search*, Footer, Logo, ThemeProvider
+  hero/               HeroScroller (scroll choreography), EarthScene (R3F), Starfield, FloatingPill, PlatformVideo, …
+  ui/                 the kit: SlashButton, Card, SymbolRow, SymbolLogo, TickerChip, PillTabs, Carousel, Sparkline, bars, Skeleton, Empty, …
+  sections/           MarketSummary, FeaturedIpos, IdeasSection, NewsList, MarketCategory, GainersLosers, EarningsCalendar,
+                      PerformanceBars, Economy (WorldMap, EconomicCalendar), TradingBrokers
+  pages/              the sub-pages' interactive parts (pricing toggle, ideas grid, brokers filters, news tabs, markets anchors)
+data/                 types.ts, copy.ts (all text), nav.ts (menus, languages, footer), *.json (mock data), markets/*.json
+lib/                  api.ts (data layer stubs), format.ts (numbers, %, time ago), hooks.ts, cn.ts
+styles/               globals.css (tokens + utilities + the slash button), themes.css (light/dark aliases)
+scripts/              generators for the idea thumbnails and the platform poster
+public/               textures/, ideas/, hero/, avatars/
+```
 
-## Learn More
+## Re-skin it
 
-To learn more about Next.js, take a look at the following resources:
+1. **Brand.** `data/copy.ts` → `brand` (name, tagline, legal name). The logo mark is `components/layout/Logo.tsx`
+   (`LogoMark`); the browser icon is `app/icon.svg`.
+2. **Palette.** `styles/globals.css` → the `@theme` block holds the raw scales (`--color-cold-gray-*`,
+   `--color-tv-blue-*`, market greens and reds). `styles/themes.css` maps them onto roles (`--bg-page`,
+   `--fg-primary`, `--link`, `--border-subtle` …) for light and dark. Change the roles to re-color the whole site;
+   change a scale to swap the brand hue. Components never carry a hex.
+3. **Fonts.** `app/layout.tsx` loads the display font (`--font-plus-jakarta`); the body stack is `--font-body` in
+   `globals.css`. Type sizes are `--text-*` tokens (`text-display`, `text-h1`, `text-h2`, `text-body`, `text-meta` …).
+4. **Spacing and shape.** Radii (`--radius-card`, `--radius-chip`, `--radius-pill` …), the gutter
+   (`--spacing-gutter`, 40px desktop / 16px phones) and shadows are tokens too.
+5. **Copy.** Everything a visitor reads is in `data/copy.ts`; menus, languages and footer columns in `data/nav.ts`.
+6. **Direction.** The layout uses logical properties (`ps-`, `pe-`, `start-`, `end-`): set `dir="rtl"` on `<html>`
+   in `app/layout.tsx` for a right-to-left language.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Replace the mock data
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`lib/api.ts` exposes the data the way a backend would (`getMarketSummary()`, `getMarketCategory("crypto")`,
+`getNews("top")`, `getBrokers()` …) and currently returns the JSON under `data/`. Replace the function bodies
+with fetches (CoinGecko, Binance, Finnhub …) and keep the return types from `data/types.ts`; no component changes.
+Every section also takes a `loading` prop that renders its skeleton at the same height, and shows "No data here
+yet" when a list is empty.
 
-## Deploy on Vercel
+Logos are described, not uploaded: `{ kind: "text", text: "500", bg: "#cc2f3c" }`, `{ kind: "icon", icon: "gold" }`,
+`{ kind: "flag", country: "us" }`, `{ kind: "flags", countries: ["eu", "us"] }` or `{ kind: "image", src }`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Media placeholders
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| What | Where | Replace with |
+| --- | --- | --- |
+| Platform demo (the glass frame) | `public/hero/supercharts-poster.png` (generated by `scripts/gen-supercharts-poster.mjs`) | Your `platform.mp4` / `.webm` + poster: set the paths in `data/copy.ts` → `hero.platformDemo` |
+| Earth fallback (no WebGL / low memory) | `public/hero/earth-poster.jpg` (a render of the 3D scene) | Any earth-from-orbit clip: `hero.earthFallback` |
+| Story pill portrait | `public/avatars/placeholder.svg` | A 44×44 photo: `hero.avatar` |
+| Idea thumbnails | `public/ideas/idea-0*.png` (generated by `scripts/gen-idea-thumbs.mjs`) | Real chart screenshots, referenced from the ideas JSON |
+
+## The Earth
+
+`components/hero/EarthScene.tsx`. Camera, sun direction, tilt, rotation speed, atmosphere color, flare size and the
+two chart lines are constants at the top of the file. The scene pauses when the hero leaves the viewport, renders a
+single still with `prefers-reduced-motion`, and hands over to `EarthFallbackVideo` when WebGL is unavailable or
+`navigator.deviceMemory < 4`. Textures (2k) are in `public/textures/`.
+
+## Licenses
+
+- **Earth textures** (`public/textures/`): from the [three.js](https://github.com/mrdoob/three.js) examples
+  (MIT), themselves derived from NASA's Blue Marble and Earth at Night imagery (public domain).
+- **Country flags**: [flag-icons](https://github.com/lipis/flag-icons) (MIT). **Brand marks**:
+  [simple-icons](https://simpleicons.org) (CC0). **Icons**: [lucide](https://lucide.dev) (ISC).
+- **World map**: [world-atlas](https://github.com/topojson/world-atlas) (ISC), Natural Earth data (public domain).
+- **Font**: Plus Jakarta Sans (SIL Open Font License), via `next/font/google`.
+- Everything else in this folder is the template itself. The brand name "Marketly", its mark, the mock data and the
+  generated images are placeholders for you to replace.
