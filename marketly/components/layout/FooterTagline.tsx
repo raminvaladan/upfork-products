@@ -16,9 +16,9 @@ export function FooterTagline({ className }: { className?: string }) {
           textLength="1360"
           lengthAdjust="spacing"
           fontSize="84"
-          fontWeight="700"
+          fontWeight="600"
           fill="currentColor"
-          style={{ fontFamily: "var(--font-display)", letterSpacing: "0.3em" }}
+          style={{ fontFamily: "var(--font-display)", letterSpacing: "0.32em" }}
         >
           {text}
         </text>

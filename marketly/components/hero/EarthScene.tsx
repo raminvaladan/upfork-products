@@ -4,6 +4,7 @@ import { Suspense, useMemo, useRef, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Billboard, Line, useTexture } from "@react-three/drei";
+import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { usePrefersReducedMotion } from "@/lib/hooks";
 import { EarthFallbackVideo } from "./EarthFallbackVideo";
 import { Starfield } from "./Starfield";
@@ -19,8 +20,6 @@ const CAMERA_REST = new THREE.Vector3(0, 0, 0);
 const CAMERA_INTRO = new THREE.Vector3(0, 0.45, 1.3);
 const LOOK_AT = new THREE.Vector3(0, -0.675, -1);
 const FOV = 38;
-/** The aspect ratio the lines are laid out for (the design's 1440×836 stage); other sizes shift them a little. */
-const DESIGN_ASPECT = 1440 / 836;
 /** Direction from the planet's center to the sun. */
 const SUN = new THREE.Vector3(0.12, -0.42, -0.9);
 const TILT = -0.12;
@@ -54,6 +53,10 @@ export function EarthScene({ active = true, className }: Props) {
   if (capable === false) return <EarthFallbackVideo className={className} />;
   if (capable === null) return <div className={className} aria-hidden />;
 
+  // The bloom pass makes the city lights, the price lines and the sun glow; it is skipped on phones and very dense
+  // screens, where it costs more than it shows.
+  const bloom = !reduced && window.innerWidth >= 768 && window.devicePixelRatio <= 2;
+
   return (
     <div className={className} aria-hidden>
       <Canvas
@@ -67,6 +70,11 @@ export function EarthScene({ active = true, className }: Props) {
         <color attach="background" args={["#000000"]} />
         <Suspense fallback={null}>
           <Scene reduced={reduced} />
+          {bloom && (
+            <EffectComposer multisampling={0}>
+              <Bloom mipmapBlur luminanceThreshold={0.5} luminanceSmoothing={0.25} intensity={0.85} radius={0.65} />
+            </EffectComposer>
+          )}
         </Suspense>
       </Canvas>
     </div>
@@ -101,7 +109,7 @@ function lowMemory(): boolean {
 const LINE_LAYERS = [
   { width: 2.4, opacity: 1 },
   { width: 8, opacity: 0.2 },
-  { width: 20, opacity: 0.06 },
+  { width: 14, opacity: 0.05 },
 ];
 
 function Scene({ reduced }: { reduced: boolean }) {
@@ -116,17 +124,21 @@ function Scene({ reduced }: { reduced: boolean }) {
   const flareRef = useRef<THREE.Group>(null);
   const lineRefs = useRef<(LineHandle | null)[]>([]);
   const started = useRef<number | null>(null);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const aspect = size.width / Math.max(size.height, 1);
 
-  /* The lines are laid out on screen (like the reference footage) and projected onto the planet. */
+  /*
+   * The lines are laid out on screen as fractions of the viewport (x from the left, y from the top), like the
+   * reference footage, and projected onto the planet for the stage's real aspect ratio.
+   */
   const lines = useMemo(
     () => [
       // Magenta: from the lower left up to just under the horizon, left of center.
-      { color: "#ff2d9b", points: screenChartLine([-0.86, -0.92], [0.1, -0.3], 11, 1.0) },
+      { color: "#ff2d9b", points: screenChartLine(aspect, [0.08, 0.98], [0.43, 0.72], 11, 1.0) },
       // Blue: from below the center up to the horizon on the right.
-      { color: "#5b8bff", points: screenChartLine([-0.12, -0.78], [0.62, -0.22], 7, 0.85) },
+      { color: "#5b8bff", points: screenChartLine(aspect, [0.53, 0.94], [0.88, 0.71], 7, 0.85) },
     ],
-    [],
+    [aspect],
   );
   const lengths = useMemo(() => lines.map((l) => polylineLength(l.points)), [lines]);
   const sunOnLimb = useMemo(() => limbPoint(limbFrame(), Math.PI / 2 - 0.08, -0.03, 1.0), []);
@@ -176,12 +188,12 @@ function Scene({ reduced }: { reduced: boolean }) {
   return (
     <>
       {/* The night side is never black: a faint cool fill from above the camera reads as moonlit ocean. */}
-      <ambientLight intensity={0.05} color="#9fb4ff" />
-      <directionalLight position={fill.position.toArray()} target={fill.target} color="#163460" intensity={0.4} />
+      <ambientLight intensity={0.04} color="#9fb4ff" />
+      <directionalLight position={fill.position.toArray()} target={fill.target} color="#163460" intensity={0.25} />
       <primitive object={fill.target} />
       <directionalLight position={sun.position.toArray()} target={sun.target} color="#fff1dc" intensity={3} />
       <primitive object={sun.target} />
-      <Starfield radius={60} depth={20} count={2500} />
+      <Starfield radius={60} depth={20} count={2200} size={1.8} opacity={0.55} />
 
       <group position={PLANET.toArray()} rotation={[0, 0, TILT]}>
         <mesh ref={planetRef} rotation={[0, 2.4, 0]}>
@@ -199,19 +211,18 @@ function Scene({ reduced }: { reduced: boolean }) {
         </mesh>
         <mesh ref={cloudsRef} rotation={[0, 1.1, 0]}>
           <sphereGeometry args={[1.012, 96, 96]} />
-          <meshStandardMaterial alphaMap={clouds} color="#ffffff" transparent opacity={0.45} depthWrite={false} roughness={1} />
+          <meshStandardMaterial alphaMap={clouds} color="#9fb0c4" transparent opacity={0.32} depthWrite={false} roughness={1} />
         </mesh>
-        <Atmosphere radius={1.02} inner="#3399ff" outer="#b4ecff" power={3} edge={0.56} opacity={1} />
-        <Atmosphere radius={1.085} inner="#1a5fe0" outer="#6fb4ff" power={5} edge={0.42} opacity={0.7} />
+        <Atmosphere radius={1.012} inner="#4fb2ff" outer="#e6fbff" power={4} edge={0.6} opacity={1.1} />
+        <Atmosphere radius={1.07} inner="#1a5fe0" outer="#7cc0ff" power={5} edge={0.42} opacity={0.5} />
       </group>
 
-      {/* The sun, just behind the horizon: a hot core, a streak along the limb, a soft ray and a warm haze. */}
+      {/* The sun, just behind the horizon: a hot core, a streak along the limb and a warm haze that stays near it. */}
       <group ref={flareRef} position={sunOnLimb.toArray()}>
-        <Flare kind="core" scale={[0.16, 0.16]} opacity={1} />
-        <Flare kind="streak" scale={[1.6, 0.1]} opacity={0.6} />
-        <Flare kind="ray" scale={[0.07, 0.7]} opacity={0.1} position={[0, 0.22, 0]} />
-        <Flare kind="haze" scale={[1.3, 0.9]} opacity={0.22} position={[0, 0.2, 0]} />
-        <Flare kind="haze" scale={[0.7, 0.5]} opacity={0.4} position={[0, 0.08, 0]} />
+        <Flare kind="core" scale={[0.13, 0.13]} opacity={0.95} />
+        <Flare kind="streak" scale={[0.8, 0.045]} opacity={0.4} />
+        <Flare kind="haze" scale={[0.62, 0.34]} opacity={0.5} position={[0, 0.05, 0]} />
+        <Flare kind="haze" scale={[1.3, 0.55]} opacity={0.14} position={[0, 0.08, 0]} />
       </group>
 
       {LINE_LAYERS.map((layer, l) =>
@@ -241,7 +252,10 @@ function Scene({ reduced }: { reduced: boolean }) {
 
 type AtmosphereProps = { radius: number; inner: string; outer: string; power: number; edge: number; opacity: number };
 
-/** A glow along the limb: a slightly larger back-faced sphere with a fresnel falloff, added on top. */
+/**
+ * A glow along the limb: a slightly larger back-faced sphere with a fresnel falloff, added on top. It is brightest
+ * where the limb faces the sun and fades toward the sides, so the horizon reads as lit from behind the center.
+ */
 function Atmosphere({ radius, inner, outer, power, edge, opacity }: AtmosphereProps) {
   const material = useMemo(
     () =>
@@ -252,11 +266,14 @@ function Atmosphere({ radius, inner, outer, power, edge, opacity }: AtmospherePr
           opacity: { value: opacity },
           power: { value: power },
           edge: { value: edge },
+          sunDir: { value: SUN.clone().normalize() },
         },
         vertexShader: `
           varying vec3 vNormal;
+          varying vec3 vWorldNormal;
           void main() {
             vNormal = normalize(normalMatrix * normal);
+            vWorldNormal = normalize(mat3(modelMatrix) * normal);
             gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
           }
         `,
@@ -266,11 +283,15 @@ function Atmosphere({ radius, inner, outer, power, edge, opacity }: AtmospherePr
           uniform float opacity;
           uniform float power;
           uniform float edge;
+          uniform vec3 sunDir;
           varying vec3 vNormal;
+          varying vec3 vWorldNormal;
           void main() {
             float rim = pow(clamp(edge - dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), power);
-            vec3 color = mix(colorA, colorB, rim);
-            gl_FragColor = vec4(color, rim * opacity);
+            float toward = clamp(dot(vWorldNormal, sunDir) * 0.5 + 0.5, 0.0, 1.0);
+            float lit = 0.22 + 0.78 * pow(toward, 2.2);
+            vec3 color = mix(colorA, colorB, rim * lit);
+            gl_FragColor = vec4(color, rim * lit * opacity);
           }
         `,
         blending: THREE.AdditiveBlending,
@@ -287,7 +308,7 @@ function Atmosphere({ radius, inner, outer, power, edge, opacity }: AtmospherePr
   );
 }
 
-type FlareKind = "core" | "streak" | "ray" | "haze";
+type FlareKind = "core" | "streak" | "haze";
 
 /** A soft sprite that always faces the camera, drawn over everything (no depth test) so it sits on the limb. */
 function Flare({ kind, scale, opacity, position = [0, 0, 0] }: { kind: FlareKind; scale: [number, number]; opacity: number; position?: [number, number, number] }) {
@@ -305,7 +326,7 @@ function Flare({ kind, scale, opacity, position = [0, 0, 0] }: { kind: FlareKind
 
 const flareTextures = new Map<FlareKind, THREE.Texture>();
 
-/** Radial gradients drawn once per kind: a white-hot core, a warm streak, a soft ray and the orange haze. */
+/** Radial gradients drawn once per kind: a white-hot core, a warm streak and the orange haze. */
 function flareTexture(kind: FlareKind): THREE.Texture {
   const cached = flareTextures.get(kind);
   if (cached) return cached;
@@ -319,7 +340,7 @@ function flareTexture(kind: FlareKind): THREE.Texture {
     gradient.addColorStop(0.18, "rgba(255,248,230,0.95)");
     gradient.addColorStop(0.42, "rgba(255,205,140,0.35)");
     gradient.addColorStop(1, "rgba(255,170,90,0)");
-  } else if (kind === "streak" || kind === "ray") {
+  } else if (kind === "streak") {
     gradient.addColorStop(0, "rgba(255,246,228,0.9)");
     gradient.addColorStop(0.3, "rgba(255,215,160,0.4)");
     gradient.addColorStop(1, "rgba(255,180,110,0)");
@@ -366,9 +387,9 @@ function limbPoint(frame: LimbFrame, theta: number, phi: number, radius = 1): TH
   return frame.center.clone().add(rotated.multiplyScalar(radius));
 }
 
-/** The resting camera, for projecting screen positions onto the planet. */
-function designCamera(): THREE.PerspectiveCamera {
-  const cam = new THREE.PerspectiveCamera(FOV, DESIGN_ASPECT, 0.1, 100);
+/** The resting camera at the stage's aspect ratio, for projecting screen positions onto the planet. */
+function restCamera(aspect: number): THREE.PerspectiveCamera {
+  const cam = new THREE.PerspectiveCamera(FOV, aspect, 0.1, 100);
   cam.position.copy(CAMERA_REST);
   cam.lookAt(LOOK_AT);
   cam.updateMatrixWorld();
@@ -385,22 +406,23 @@ function screenToSurface(cam: THREE.PerspectiveCamera, x: number, y: number, rad
 }
 
 /**
- * A price-chart-like walk laid out on screen, from `from` to `to` (NDC), with jagged noise and the odd spike
- * (`amplitude` scales them), projected onto the planet; parts that would leave the planet are dropped.
+ * A price-chart-like walk laid out on screen, from `from` to `to` (fractions of the viewport, y from the top), with
+ * jagged noise and the odd spike (`amplitude` scales them), projected onto the planet; parts that would leave the
+ * planet are dropped.
  */
-function screenChartLine(from: [number, number], to: [number, number], seed: number, amplitude: number): THREE.Vector3[] {
-  const cam = designCamera();
+function screenChartLine(aspect: number, from: [number, number], to: [number, number], seed: number, amplitude: number): THREE.Vector3[] {
+  const cam = restCamera(aspect);
   const random = mulberry32(seed);
   const steps = 150;
   const points: THREE.Vector3[] = [];
   let wander = 0;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    wander = wander * 0.8 + (random() - 0.5) * 0.045 * amplitude;
-    const spike = random() > 0.9 ? (random() - 0.5) * 0.1 * amplitude : 0;
-    const x = from[0] + (to[0] - from[0]) * t;
-    const y = from[1] + (to[1] - from[1]) * t + wander + spike;
-    const hit = screenToSurface(cam, x, y);
+    wander = wander * 0.8 + (random() - 0.5) * 0.022 * amplitude;
+    const spike = random() > 0.9 ? (random() - 0.5) * 0.05 * amplitude : 0;
+    const fx = from[0] + (to[0] - from[0]) * t;
+    const fy = from[1] + (to[1] - from[1]) * t + wander + spike;
+    const hit = screenToSurface(cam, fx * 2 - 1, 1 - fy * 2);
     if (hit) points.push(hit);
   }
   return points;

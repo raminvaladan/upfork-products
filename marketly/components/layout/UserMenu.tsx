@@ -19,7 +19,7 @@ export function UserMenu({ className }: { className?: string }) {
         aria-label={header.account}
         className={cn("hdr-focus inline-flex size-10 items-center justify-center rounded-full text-(--hdr-fg) transition-colors duration-150 hover:bg-(--hdr-hover) aria-expanded:bg-(--hdr-hover)", className)}
       >
-        <User aria-hidden className="size-5" strokeWidth={1.75} />
+        <User aria-hidden className="size-6" strokeWidth={1.5} />
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={8} className="w-[232px] gap-0 rounded-menu p-2 text-fg-primary shadow-dropdown ring-0">
         <Link href="/signin" className={cn(rowClass, "font-medium text-link hover:text-link")}>

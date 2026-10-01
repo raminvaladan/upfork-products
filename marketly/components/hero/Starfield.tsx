@@ -7,7 +7,7 @@ import * as THREE from "three";
  * A plain star field: points scattered on a shell around the camera, drawn as soft white dots of a fixed pixel
  * size, slightly brighter near the horizon's glow. Deterministic, so every visitor sees the same sky.
  */
-export function Starfield({ count = 2500, radius = 60, depth = 20, size = 2.2 }: { count?: number; radius?: number; depth?: number; size?: number }) {
+export function Starfield({ count = 2500, radius = 60, depth = 20, size = 2.2, opacity = 0.85 }: { count?: number; radius?: number; depth?: number; size?: number; opacity?: number }) {
   const { positions, texture } = useMemo(() => {
     const random = mulberry32(2026);
     const positions = new Float32Array(count * 3);
@@ -37,7 +37,7 @@ export function Starfield({ count = 2500, radius = 60, depth = 20, size = 2.2 }:
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial map={texture} color="#ffffff" size={size} sizeAttenuation={false} transparent opacity={0.85} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <pointsMaterial map={texture} color="#ffffff" size={size} sizeAttenuation={false} transparent opacity={opacity} depthWrite={false} blending={THREE.AdditiveBlending} />
     </points>
   );
 }

@@ -7,7 +7,7 @@ import { pages } from "@/data/copy";
 export default function NotFound() {
   const copy = pages.notFound;
   return (
-    <section className="relative -mt-16 flex min-h-[calc(100vh-64px)] flex-col items-center justify-center overflow-hidden bg-hero pt-16 text-center text-white">
+    <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-hero pt-16 text-center text-white">
       <DarkTop />
       <EarthScene active className="absolute inset-0" />
       <div className="relative page-gutter flex flex-col items-center">

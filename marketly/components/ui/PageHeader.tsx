@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
  */
 export function PageHeader({ title, subtitle, centered = false, className, children }: { title: string; subtitle?: string; centered?: boolean; className?: string; children?: React.ReactNode }) {
   return (
-    <div className={cn("bg-hero pt-12 pb-16 text-white lg:pt-16 lg:pb-[72px]", className)}>
+    <div className={cn("bg-hero pt-[112px] pb-16 text-white lg:pt-[128px] lg:pb-[72px]", className)}>
       <DarkTop />
       <div className={cn("page-gutter", centered && "text-center")}>
         <h1 className="font-display text-h1 text-balance lg:text-[44px] lg:leading-[52px]">{title}</h1>

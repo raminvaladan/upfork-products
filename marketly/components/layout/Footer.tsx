@@ -14,9 +14,9 @@ export function Footer() {
   const allGroups = footerColumns.flat();
   return (
     <footer className="relative overflow-hidden border-t border-border-subtle bg-page">
-      <RocketIllustration className="pointer-events-none absolute end-0 bottom-[120px] z-0 hidden w-[720px] opacity-80 lg:block" />
-      <div className="page-gutter relative z-[1] pt-14">
-        <div className="grid gap-8 lg:grid-cols-[330px_repeat(4,1fr)] lg:gap-6">
+      <RocketIllustration className="pointer-events-none absolute bottom-[140px] -end-[7.5%] z-0 hidden h-[715px] w-[980px] lg:block" />
+      <div className="page-gutter relative z-[1] pt-12">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,402px)_repeat(4,1fr)] lg:gap-6">
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <Logo height={28} />
@@ -39,7 +39,7 @@ export function Footer() {
               {copy.language}
               <ChevronDown aria-hidden className="size-3.5" strokeWidth={2} />
             </button>
-            <div className="mt-7 flex flex-col gap-3 text-legal text-fg-secondary">
+            <div className="mt-7 flex max-w-[330px] flex-col gap-3 text-legal text-fg-secondary">
               {copy.legal.map((line, i) => (
                 <p key={i}>
                   {line.text}
@@ -65,7 +65,7 @@ export function Footer() {
           <Accordion className="lg:hidden" multiple>
             {allGroups.map((group) => (
               <AccordionItem key={group.label} value={group.label} className="border-border-divider">
-                <AccordionTrigger className="h-12 items-center rounded-none px-0 text-label uppercase tracking-wide text-fg-secondary hover:no-underline">
+                <AccordionTrigger className="h-12 items-center rounded-none px-0 text-label uppercase text-fg-secondary hover:no-underline">
                   {group.label}
                 </AccordionTrigger>
                 <AccordionContent className="pb-3">
@@ -94,8 +94,8 @@ function Links({ group }: { group: FooterGroup }) {
   return (
     <ul className="flex flex-col gap-1">
       {group.links.map((link) => (
-        <li key={link.label}>
-          <Link href={link.href} className="-ms-2 inline-block rounded-xs px-2 py-px text-meta text-fg-primary no-underline transition-colors hover:bg-chip">
+        <li key={link.label} className="leading-[18px]">
+          <Link href={link.href} className="-ms-2 inline-block rounded-xs px-2 py-px text-meta leading-[18px] text-fg-primary no-underline transition-colors hover:bg-chip">
             {link.label}
           </Link>
         </li>

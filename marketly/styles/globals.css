@@ -110,10 +110,10 @@
   --text-tiny--line-height: 18px;
   --text-legal: 12px;
   --text-legal--line-height: 16px;
-  --text-label: 11px;
+  --text-label: 12px;
   --text-label--line-height: 16px;
-  --text-label--font-weight: 500;
-  --text-label--letter-spacing: 0.5px;
+  --text-label--font-weight: 400;
+  --text-label--letter-spacing: 0.4px;
   --text-chip: 12px;
   --text-chip--line-height: 16px;
   --text-chip--font-weight: 700;

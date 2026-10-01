@@ -26,7 +26,7 @@ type Props = {
 /** Mark + wordmark as a link home. The wordmark is the brand name in the display font. */
 export function Logo({ className, href = "/", markOnly = false, wordmarkFromXl = false, height = 28 }: Props) {
   return (
-    <Link href={href} aria-label={`${brand.name} home`} className={cn("inline-flex items-center gap-2.5 text-current no-underline", className)}>
+    <Link href={href} aria-label={`${brand.name} home`} className={cn("inline-flex items-center gap-2.5 text-current no-underline", wordmarkFromXl && "xl:min-w-[189px]", className)}>
       <LogoMark height={height} />
       {!markOnly && (
         <span
