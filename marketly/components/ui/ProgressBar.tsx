@@ -19,25 +19,68 @@ export function CenteredBar({ value, max, className }: { value: number; max: num
   );
 }
 
-/** A stacked horizontal bar (the Bitcoin dominance split). */
+/** A stacked horizontal bar (the Bitcoin dominance split): rounded ends, a sliver of the surface between segments. */
 export function StackedBar({ segments, className }: { segments: { pct: number; className: string; label: string }[]; className?: string }) {
   return (
-    <div className={cn("flex h-3 w-full gap-px overflow-hidden rounded-pill bg-chip", className)} role="img" aria-label={segments.map((s) => `${s.label} ${s.pct}%`).join(", ")}>
+    <div className={cn("flex h-3 w-full gap-0.5 overflow-hidden rounded-pill", className)} role="img" aria-label={segments.map((s) => `${s.label} ${s.pct}%`).join(", ")}>
       {segments.map((s) => (
-        <div key={s.label} className={cn("h-full", s.className)} style={{ width: `${s.pct}%` }} />
+        <div key={s.label} className={cn("h-full rounded-[2px]", s.className)} style={{ width: `${s.pct}%` }} />
       ))}
     </div>
   );
 }
 
-/** Small vertical bars (the inflation mini chart): 12 bars, blue with data, gray while loading. */
-export function MiniBars({ values, loading = false, className }: { values: number[]; loading?: boolean; className?: string }) {
-  const max = Math.max(...values, 0.0001);
+type AxisBarsProps = {
+  values: number[];
+  /** The value at the top gridline; a bar above it rises past the line. */
+  max: number;
+  /** Gridline labels, top to bottom ("4%", "2%", "0%"). */
+  yTicks: string[];
+  /** Labels under the bars, by bar index. */
+  xTicks: { at: number; label: string; strong?: boolean }[];
+  loading?: boolean;
+  className?: string;
+};
+
+/**
+ * A small bar chart with its scale: hairline gridlines, their values on the end side and a few labels under the bars
+ * (the monthly inflation chart). Gray bars and placeholders while loading.
+ */
+export function AxisBars({ values, max, yTicks, xTicks, loading = false, className }: AxisBarsProps) {
+  const lines = Math.max(yTicks.length - 1, 1);
   return (
-    <div className={cn("flex h-24 items-end gap-[6px]", className)} aria-hidden>
-      {values.map((v, i) => (
-        <div key={i} className={cn("flex-1 rounded-xs", loading ? "bg-skeleton" : "bg-link")} style={{ height: `${Math.max((v / max) * 100, 6)}%` }} />
-      ))}
+    <div className={cn("flex gap-3 pt-2", className)} aria-hidden>
+      <div className="min-w-0 flex-1">
+        <div className="relative h-[100px]">
+          {yTicks.map((tick, i) => (
+            <span key={tick} className="absolute inset-x-0 border-t border-border-divider" style={{ top: `${(i / lines) * 100}%` }} />
+          ))}
+          <div className="absolute inset-0 flex items-end gap-[3px] border-b border-border-hover px-1">
+            {values.map((v, i) => (
+              <div key={i} className={cn("flex-1 rounded-t-[2px]", loading ? "bg-skeleton" : "bg-tv-blue-400")} style={{ height: `${Math.max((v / max) * 100, 2)}%` }} />
+            ))}
+          </div>
+        </div>
+        <div className="relative mt-2 h-4 px-1 text-legal text-fg-primary tnum">
+          {!loading &&
+            xTicks.map((tick) => (
+              <span key={tick.label} className={cn("absolute top-0 -translate-x-1/2", tick.strong && "font-semibold")} style={{ left: `${((tick.at + 0.5) / values.length) * 100}%` }}>
+                {tick.label}
+              </span>
+            ))}
+        </div>
+      </div>
+      <div className="relative h-[100px] w-6 shrink-0 text-legal text-fg-primary tnum">
+        {yTicks.map((tick, i) =>
+          loading ? (
+            <span key={tick} className="absolute start-0 h-2.5 w-6 -translate-y-1/2 rounded-xs bg-skeleton" style={{ top: `${(i / lines) * 100}%` }} />
+          ) : (
+            <span key={tick} className="absolute start-0 -translate-y-1/2" style={{ top: `${(i / lines) * 100}%` }}>
+              {tick}
+            </span>
+          ),
+        )}
+      </div>
     </div>
   );
 }

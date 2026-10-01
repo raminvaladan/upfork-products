@@ -46,6 +46,7 @@
   --color-tv-blue-50: #e3effd;
   --color-tv-blue-100: #bbd9fb;
   --color-tv-blue-300: #5b9cf6;
+  --color-tv-blue-400: #3179f5;
   --color-tv-blue-500: #2962ff;
   --color-tv-blue-700: #1848cc;
   --color-tv-blue-900: #0c3299;
@@ -165,6 +166,8 @@
   --color-chip: var(--chip-bg);
   --color-tab-active: var(--tab-active-bg);
   --color-row-hover: var(--row-hover);
+  --color-block-hover: var(--block-hover);
+  --color-chip-hover: var(--chip-hover);
   --color-skeleton: var(--skeleton);
   --color-link: var(--link);
   --color-link-hover: var(--link-hover);
@@ -300,9 +303,6 @@
 @utility bg-gradient-cta {
   background: var(--gradient-cta);
 }
-@utility bg-featured-card {
-  background: var(--featured-card);
-}
 
 /* ---- Components --------------------------------------------------------------------------------------------- */
 @layer components {
@@ -407,6 +407,114 @@
   .slash-dark {
     --slash-bg: var(--color-black);
     color: var(--color-white);
+  }
+
+  /*
+   * A broker card. The hairline is a masked layer so it can be a gradient; the fill fades to the hover tint, and on
+   * the featured card a deeper wash fades in over the resting one (gradients cannot be transitioned directly).
+   */
+  .broker-card {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-elevated);
+    transition: background-color 280ms var(--ease-tv);
+  }
+  .broker-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--border-subtle);
+    mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+    pointer-events: none;
+  }
+  .broker-card[data-featured] {
+    background-image: var(--broker-featured);
+  }
+  .broker-card[data-featured]::before {
+    background: var(--broker-featured-border);
+  }
+  .broker-card[data-featured]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--bg-elevated);
+    background-image: var(--broker-featured-hover);
+    opacity: 0;
+    transition: opacity 320ms var(--ease-tv);
+    pointer-events: none;
+  }
+  @media (any-hover: hover) {
+    .broker-card:not([data-featured]):hover {
+      background-color: var(--block-hover);
+    }
+    .broker-card[data-featured]:hover::after {
+      opacity: 1;
+    }
+    .broker-card[data-featured]:hover::before {
+      background: var(--broker-featured-border-hover);
+    }
+    .broker-card:hover .broker-logo-layer[data-layer="2"] {
+      transform: rotate(13deg);
+    }
+    .broker-card:hover .broker-logo-layer[data-layer="3"] {
+      transform: rotate(26deg);
+    }
+  }
+
+  /*
+   * A broker's logo: a rounded tile with two more tiles of its own color fanned out behind it, the way a stack of
+   * cards sits. The layers turn around a point under the tile's left edge and open a little further on hover.
+   */
+  .broker-logo {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 86px;
+    height: 80px;
+  }
+  .broker-logo > * {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 13px;
+  }
+  .broker-logo-layer {
+    transform-origin: 23.6% 120%;
+    transition: transform 360ms var(--ease-tv);
+  }
+  .broker-logo-layer[data-layer="2"] {
+    opacity: 0.5;
+    transform: rotate(10deg);
+  }
+  .broker-logo-layer[data-layer="3"] {
+    opacity: 0.4;
+    transform: rotate(20deg);
+  }
+  .broker-logo-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  }
+  .badge-gold {
+    background: var(--badge-gold);
+    color: var(--badge-gold-fg);
+    box-shadow: inset 0 0 0 1px rgb(120 80 0 / 0.25);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .broker-card,
+    .broker-card::after,
+    .broker-logo-layer {
+      transition: none;
+    }
   }
 
   /* The dark floating pill used in the hero: smoked glass, the scene showing through it blurred. */

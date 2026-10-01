@@ -22,9 +22,11 @@ export interface Symbol {
   exchange?: string;
   /** Spark points (closes), oldest first. */
   spark?: number[];
-  /** Labels under the spark's x-axis, when the chart is big enough to show them. */
-  axis?: string[];
-  /** The unit shown after the price in small type: "POINT" for an index, a currency code otherwise. */
+  /** When the spark is one trading day: the time of the first point ("16:30") and the minutes between points. */
+  session?: { start: string; stepMinutes: number };
+  /** Fraction digits of the price, when the default (2, or 4 under 1) is not what the market quotes. */
+  digits?: number;
+  /** The unit shown after the price in small type: "POINT" for an index, a currency code, or "USD / barrel". */
   unit?: string;
   /** Delayed data (the small orange "D" after the name). */
   delayed?: boolean;
@@ -144,9 +146,21 @@ export interface MarketCategoryData {
 export interface MarketSummaryData {
   hero: Symbol;
   majorIndices: Symbol[];
+  /** The symbols whose one-month chart heads the three cards under the big chart: crypto, futures, economy. */
   trio: Symbol[];
   dominance: { label: string; pct: number; color: "bitcoin" | "ethereum" | "others" }[];
   crypto: Symbol[];
   commodities: Symbol[];
-  inflation: { symbol: Symbol; bars: number[]; rateLabel: string; stats: { label: string; value: string }[] };
+  inflation: {
+    symbol: Symbol;
+    /** One value per month, oldest first. */
+    bars: number[];
+    /** The value at the top gridline, and the labels of the gridlines from top to bottom. */
+    yMax: number;
+    yTicks: string[];
+    /** Labels under the bars: `at` is the bar's index; `strong` marks a year. */
+    xTicks: { at: number; label: string; strong?: boolean }[];
+    rateLabel: string;
+    stats: { label: string; value: string }[];
+  };
 }

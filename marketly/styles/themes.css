@@ -31,7 +31,15 @@
   --pill-dark-border: rgba(255, 255, 255, 0.12);
   --glass-frame-bg: rgba(255, 255, 255, 0.1);
   --gradient-cta: linear-gradient(75deg, #00bce6 0%, #2962ff 50.31%, #d500f9 100%);
-  --featured-card: linear-gradient(135deg, #e9e6ff 0%, #ffffff 45%, #d9f0ff 100%);
+  --block-hover: var(--color-cold-gray-100);
+  --chip-hover: var(--color-cold-gray-150);
+  /* The featured broker card: a soft violet-to-sky wash, deeper under the pointer, inside a border of the same hues. */
+  --broker-featured: linear-gradient(311deg, oklch(0.8943 0.0801 318.16) -6.47%, oklch(0.905 0.0586 228.74 / 0.6) 20.71%, oklch(1 0 0 / 0) 47.87%, oklch(1 0 0 / 0) 66.81%, oklch(0.8915 0.05605 288.56 / 0.55) 86.9%, oklch(0.8943 0.0801 318.16 / 0.7) 104.04%);
+  --broker-featured-hover: linear-gradient(311deg, oklch(0.7703 0.182 317.62) -6.47%, oklch(0.8168 0.1214 226.04 / 0.6) 20.71%, oklch(1 0 0 / 0) 47.87%, oklch(0.8572 0.0628 222.34 / 0.28) 66.81%, oklch(0.7764 0.1229 290.62 / 0.55) 86.9%, oklch(0.7703 0.182 317.62 / 0.7) 104.04%);
+  --broker-featured-border: linear-gradient(160deg, rgb(243 204 255) -1.28%, rgb(255 255 255) 47.78%, rgb(217 214 255) 96.84%);
+  --broker-featured-border-hover: linear-gradient(160deg, rgb(227 139 255) -1.28%, rgb(255 255 255) 47.78%, rgb(182 168 255) 96.84%);
+  --badge-gold: linear-gradient(100deg, #f9e2a8 0%, #eebf63 100%);
+  --badge-gold-fg: #4a3305;
 
   /* shadcn/ui's roles, on the same tokens */
   --background: var(--bg-page);
@@ -74,5 +82,10 @@
   --link-hover: var(--color-tv-blue-100);
   --link-soft: rgba(91, 156, 246, 0.16);
   --input: var(--color-cold-gray-750);
-  --featured-card: linear-gradient(135deg, #1e1b3a 0%, #1f1f1f 45%, #16283a 100%);
+  --block-hover: var(--color-cold-gray-800);
+  --chip-hover: var(--color-cold-gray-750);
+  --broker-featured: linear-gradient(311deg, oklch(0.6151 0.2106 349.16 / 0.85) -6.47%, oklch(0.3526 0.171 276.67 / 0.6) 20.71%, oklch(0.3168 0.1111 301.57 / 0) 47.87%, oklch(0.3168 0.1111 301.57 / 0.275) 67.38%, oklch(0.477 0.2983 273.76 / 0.55) 86.9%, oklch(0.6151 0.2106 349.16 / 0.7) 104.04%);
+  --broker-featured-hover: linear-gradient(311deg, oklch(0.6105 0.2471 358.98 / 0.85) -9.43%, oklch(0.4518 0.2423 289.27 / 0.5) 25.23%, oklch(0.3008 0.1528 291.47 / 0.2988) 44.8%, oklch(0 0 0 / 0.05) 49.28%, oklch(0.224 0.1263 290.54 / 0.2482) 51.2%, oklch(0.3962 0.2283 286.71 / 0.5) 69.82%, oklch(0.6105 0.2471 358.98 / 0.7) 101.38%);
+  --broker-featured-border: linear-gradient(160deg, rgb(189 51 206) -1.28%, rgb(27 27 27 / 0) 47.78%, rgb(189 51 206) 96.84%);
+  --broker-featured-border-hover: linear-gradient(160deg, rgb(224 96 240) -1.28%, rgb(27 27 27 / 0) 47.78%, rgb(224 96 240) 96.84%);
 }

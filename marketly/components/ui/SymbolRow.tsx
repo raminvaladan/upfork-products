@@ -39,14 +39,14 @@ export function SymbolRow({ symbol, quote = false, compact = false, className }:
       </span>
       {quote === "stacked" && (
         <span className="flex shrink-0 flex-col items-end gap-0.5 tnum">
-          <Price value={symbol.price} unit={symbol.unit} />
+          <Price value={symbol.price} unit={symbol.unit} digits={symbol.digits} />
           <Change value={symbol.changePct ?? 0} className="text-body font-medium" />
         </span>
       )}
       {quote === "columns" && (
         <span className="flex shrink-0 items-center gap-6 tnum">
           <span className="w-24 text-end text-body">
-            <Price value={symbol.price} unit={symbol.unit} />
+            <Price value={symbol.price} unit={symbol.unit} digits={symbol.digits} />
           </span>
           <Change value={symbol.changePct ?? 0} className="w-20 text-end text-body font-medium" />
         </span>
@@ -55,12 +55,12 @@ export function SymbolRow({ symbol, quote = false, compact = false, className }:
   );
 }
 
-/** A price with its unit in small type after it. */
-export function Price({ value, unit, className }: { value?: number; unit?: string; className?: string }) {
+/** A price with its unit in small type after it ("POINT", "USD", "USD / barrel"), written as the data gives it. */
+export function Price({ value, unit, digits, className }: { value?: number; unit?: string; digits?: number; className?: string }) {
   return (
     <span className={cn("text-body font-medium tnum", className)}>
-      {formatPrice(value)}
-      {unit && <span className="ms-1 text-label font-normal uppercase text-fg-primary">{unit}</span>}
+      {formatPrice(value, digits)}
+      {unit && <span className="ms-1 text-label font-normal text-fg-primary">{unit}</span>}
     </span>
   );
 }

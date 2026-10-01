@@ -39,7 +39,7 @@ components/
 data/                 types.ts, copy.ts (all text), nav.ts (menus, languages, footer), *.json (mock data), markets/*.json
 lib/                  api.ts (data layer stubs), format.ts (numbers, %, time ago), hooks.ts, cn.ts
 styles/               globals.css (tokens + utilities + the slash button), themes.css (light/dark aliases)
-scripts/              generators for the idea thumbnails and the platform poster
+scripts/              generators for the idea thumbnails, the platform poster and the market summary's series
 public/               textures/, ideas/, hero/, avatars/
 ```
 
@@ -64,7 +64,10 @@ public/               textures/, ideas/, hero/, avatars/
 `lib/api.ts` exposes the data the way a backend would (`getMarketSummary()`, `getMarketCategory("crypto")`,
 `getNews("top")`, `getBrokers()` …) and currently returns the JSON under `data/`. Replace the function bodies
 with fetches (CoinGecko, Binance, Finnhub …) and keep the return types from `data/types.ts`; no component changes.
-Every section also takes a `loading` prop that renders its skeleton at the same height, and shows "No data here
+The Market summary's charts read plain number lists: the big one is a trading day (`hero.spark` with
+`hero.session`: the time of the first point and the minutes between points, from which the hourly axis and the
+tooltip times are derived), the three small ones a month each. `node scripts/gen-market-series.mjs` regenerates the
+mock curves. Every section also takes a `loading` prop that renders its skeleton at the same height, and shows "No data here
 yet" when a list is empty.
 
 Logos are described, not uploaded: `{ kind: "text", text: "500", bg: "#cc2f3c" }`, `{ kind: "icon", icon: "gold" }`,

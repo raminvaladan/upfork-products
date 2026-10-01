@@ -63,12 +63,15 @@ export function Carousel({ children, gap = 32, className, label = "Carousel", ar
   );
 }
 
-/** One slide: a fixed width on desktop, 1.15 cards per screen on phones (the next one peeks). */
-export function Slide({ children, width, className }: { children: React.ReactNode; width: number; className?: string }) {
+/**
+ * One slide: a fixed width on desktop, 1.15 cards per screen on phones (the next one peeks). Pass `basis` instead of
+ * `width` for slides that share the row evenly (the classes that set `flex-basis` at each breakpoint).
+ */
+export function Slide({ children, width, basis, className }: { children: React.ReactNode; width?: number; basis?: string; className?: string }) {
   return (
     <div
-      className={cn("min-w-0 shrink-0 grow-0 basis-[86%] sm:basis-[var(--slide)]", className)}
-      style={{ "--slide": `${width}px` } as React.CSSProperties}
+      className={cn("min-w-0 shrink-0 grow-0", basis ?? "basis-[86%] sm:basis-[var(--slide)]", className)}
+      style={width ? ({ "--slide": `${width}px` } as React.CSSProperties) : undefined}
     >
       {children}
     </div>
