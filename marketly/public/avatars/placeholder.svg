@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#3b3f5c"/>
+      <stop offset="1" stop-color="#0f1020"/>
+    </radialGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7ad0ff"/>
+      <stop offset="0.5" stop-color="#2962ff"/>
+      <stop offset="1" stop-color="#d500f9"/>
+    </linearGradient>
+    <linearGradient id="helmet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfd3e0"/>
+    </linearGradient>
+    <clipPath id="round"><circle cx="44" cy="44" r="44"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="88" height="88" fill="url(#bg)"/>
+    <circle cx="16" cy="18" r="1.2" fill="#fff" opacity="0.8"/>
+    <circle cx="70" cy="12" r="0.9" fill="#fff" opacity="0.7"/>
+    <circle cx="78" cy="30" r="1.1" fill="#fff" opacity="0.6"/>
+    <circle cx="10" cy="40" r="0.8" fill="#fff" opacity="0.5"/>
+    <path d="M14 96 C14 70 26 60 44 60 C62 60 74 70 74 96 Z" fill="#e8eaf2"/>
+    <path d="M20 96 C20 76 30 66 44 66 C58 66 68 76 68 96 Z" fill="#ff7a3d" opacity="0.9"/>
+    <circle cx="44" cy="38" r="24" fill="url(#helmet)"/>
+    <ellipse cx="44" cy="38" rx="17" ry="18" fill="url(#visor)"/>
+    <path d="M31 30 C34 23 42 20 50 23 C45 22 37 24 33 31 Z" fill="#fff" opacity="0.6"/>
+    <circle cx="44" cy="38" r="24" fill="none" stroke="#9aa0b8" stroke-width="1.5"/>
+  </g>
+</svg>
