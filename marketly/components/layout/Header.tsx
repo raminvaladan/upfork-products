@@ -21,17 +21,13 @@ const HEADER_HEIGHT = 64;
 type Mode = "dark" | "light";
 
 function subscribe(listener: () => void) {
-  let frame = 0;
-  const onChange = () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(listener);
-  };
-  window.addEventListener("scroll", onChange, { passive: true });
-  window.addEventListener("resize", onChange);
+  // Scroll and resize already arrive once per frame; reading the sheet's position right away keeps the switch
+  // on the same frame as the scroll instead of one behind it.
+  window.addEventListener("scroll", listener, { passive: true });
+  window.addEventListener("resize", listener);
   return () => {
-    cancelAnimationFrame(frame);
-    window.removeEventListener("scroll", onChange);
-    window.removeEventListener("resize", onChange);
+    window.removeEventListener("scroll", listener);
+    window.removeEventListener("resize", listener);
   };
 }
 

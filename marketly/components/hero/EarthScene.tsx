@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useRef, useSyncExternalStore } from "react";
+import { Suspense, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Billboard, Line, useTexture } from "@react-three/drei";
@@ -13,7 +13,8 @@ import { Starfield } from "./Starfield";
 /*
  * The camera floats a quarter radius above the night side and looks down at the horizon, so the limb runs as a wide,
  * gently curved line across the lower part of the frame. The sun sits behind the planet, just under the horizon at
- * the center, so the limb glows, a thin crescent of lit clouds shows along it, and the rest is night.
+ * the center: the band of the planet nearest the limb is its day side seen through the atmosphere (blue), the rest is
+ * night with the city lights on.
  */
 const PLANET = new THREE.Vector3(0, -1.25, 0);
 const CAMERA_REST = new THREE.Vector3(0, 0, 0);
@@ -22,15 +23,24 @@ const LOOK_AT = new THREE.Vector3(0, -0.675, -1);
 const FOV = 38;
 /** Direction from the planet's center to the sun. */
 const SUN = new THREE.Vector3(0.12, -0.42, -0.9);
+const SUN_DIR = SUN.clone().normalize();
 const TILT = -0.12;
 const INTRO_SECONDS = 2.2;
-/* The price lines draw in, hold, fade and draw again. */
+/* The price lines draw in, hold, fade, and draw again between two other cities. */
 const DRAW_SECONDS = 6;
 const HOLD_SECONDS = 5;
 const FADE_SECONDS = 1.2;
 const CYCLE_SECONDS = DRAW_SECONDS + HOLD_SECONDS + FADE_SECONDS;
+const LINE_COLORS = ["#ff2d9b", "#5b8bff"];
 
 const TEXTURES = ["/textures/earth_day.jpg", "/textures/earth_night.jpg", "/textures/earth_clouds.webp", "/textures/earth_normal.jpg"];
+
+/*
+ * The planet's pole is tipped toward the horizon and the spin runs around it, so mid-latitudes (where the cities
+ * are) face the camera and cross the terminator as the planet turns. The spin starts over Europe.
+ */
+const PLANET_TILT = -0.9;
+const PLANET_SPIN_START = 4.4;
 
 type LineHandle = React.ComponentRef<typeof Line>;
 
@@ -41,9 +51,10 @@ type Props = {
 };
 
 /**
- * The rotating Earth: night side toward us lit faintly blue, city lights glowing amber, the sun rising behind the
- * horizon with a bright core, a lens streak and a warm haze, a thick blue atmosphere, stars, and two jagged
- * "price lines" drawing themselves across the surface. Falls back to a still without WebGL or on low-memory devices.
+ * The rotating Earth: a blue day-side band under the horizon, the night side toward us with amber city lights that
+ * come on as the planet turns them past the terminator, the sun rising behind the horizon with a bright core and a
+ * warm haze, a thin atmosphere brightest toward the sun, stars, and two jagged "price lines" drawing themselves from
+ * one city's lights to another's. Falls back to a still without WebGL or on low-memory devices.
  */
 export function EarthScene({ active = true, className }: Props) {
   const reduced = usePrefersReducedMotion();
@@ -72,7 +83,7 @@ export function EarthScene({ active = true, className }: Props) {
           <Scene reduced={reduced} />
           {bloom && (
             <EffectComposer multisampling={0}>
-              <Bloom mipmapBlur luminanceThreshold={0.5} luminanceSmoothing={0.25} intensity={0.85} radius={0.65} />
+              <Bloom mipmapBlur luminanceThreshold={0.7} luminanceSmoothing={0.2} intensity={0.6} radius={0.5} />
             </EffectComposer>
           )}
         </Suspense>
@@ -112,6 +123,8 @@ const LINE_LAYERS = [
   { width: 14, opacity: 0.05 },
 ];
 
+type Segment = { color: string; points: THREE.Vector3[]; length: number };
+
 function Scene({ reduced }: { reduced: boolean }) {
   const [day, night, clouds, normal] = useTexture(TEXTURES, (textures) => {
     const [d, n] = textures as THREE.Texture[];
@@ -121,28 +134,19 @@ function Scene({ reduced }: { reduced: boolean }) {
   });
   const planetRef = useRef<THREE.Mesh>(null);
   const cloudsRef = useRef<THREE.Mesh>(null);
+  const lineGroupRef = useRef<THREE.Group>(null);
   const flareRef = useRef<THREE.Group>(null);
   const lineRefs = useRef<(LineHandle | null)[]>([]);
   const started = useRef<number | null>(null);
+  const cycleRef = useRef(-1);
+  const [segments, setSegments] = useState<Segment[]>([]);
   const { camera, size } = useThree();
-  const aspect = size.width / Math.max(size.height, 1);
+  const restView = useMemo(() => restCamera(size.width / Math.max(size.height, 1)), [size.width, size.height]);
 
-  /*
-   * The lines are laid out on screen as fractions of the viewport (x from the left, y from the top), like the
-   * reference footage, and projected onto the planet for the stage's real aspect ratio.
-   */
-  const lines = useMemo(
-    () => [
-      // Magenta: from the lower left up to just under the horizon, left of center.
-      { color: "#ff2d9b", points: screenChartLine(aspect, [0.08, 0.98], [0.43, 0.72], 11, 1.0) },
-      // Blue: from below the center up to the horizon on the right.
-      { color: "#5b8bff", points: screenChartLine(aspect, [0.53, 0.94], [0.88, 0.71], 7, 0.85) },
-    ],
-    [aspect],
-  );
-  const lengths = useMemo(() => lines.map((l) => polylineLength(l.points)), [lines]);
+  const planetMaterial = useMemo(() => nightMaskedMaterial(day, night, normal), [day, night, normal]);
+  const spots = useMemo(() => brightSpots(night), [night]);
   const sunOnLimb = useMemo(() => limbPoint(limbFrame(), Math.PI / 2 - 0.08, -0.03, 1.0), []);
-  const sun = useMemo(() => ({ position: PLANET.clone().add(SUN.clone().normalize().multiplyScalar(6)), target: new THREE.Object3D() }), []);
+  const sun = useMemo(() => ({ position: PLANET.clone().add(SUN_DIR.clone().multiplyScalar(6)), target: new THREE.Object3D() }), []);
   sun.target.position.copy(PLANET);
   const fill = useMemo(() => ({ position: CAMERA_REST.clone().add(new THREE.Vector3(-0.6, 0.8, 0.4)), target: new THREE.Object3D() }), []);
   fill.target.position.copy(PLANET);
@@ -166,22 +170,31 @@ function Scene({ reduced }: { reduced: boolean }) {
     // Idle loop.
     if (!reduced) {
       if (planetRef.current) planetRef.current.rotation.y += delta * 0.012;
+      if (planetRef.current && lineGroupRef.current) lineGroupRef.current.rotation.copy(planetRef.current.rotation);
       if (cloudsRef.current) cloudsRef.current.rotation.y += delta * 0.012 * 1.3;
     }
 
-    // The price lines: draw in, hold, fade, and draw again; with reduced motion they are simply there.
+    // The price lines: at the start of every cycle pick two pairs of cities on the night side facing us, then
+    // draw in, hold and fade; with reduced motion one pair is simply there.
+    const planet = planetRef.current;
+    const cycle = Math.floor(Math.max(elapsed - 0.6, 0) / CYCLE_SECONDS);
+    if (planet && cycle !== cycleRef.current && (!reduced || cycleRef.current < 0)) {
+      cycleRef.current = cycle;
+      setSegments(pickSegments(spots, planet, restView, cycle));
+    }
     let drawn = 1;
     let fade = 1;
     if (!reduced) {
-      const cycle = Math.max(elapsed - 0.6, 0) % CYCLE_SECONDS;
-      if (cycle < DRAW_SECONDS) drawn = easeOutCubic(cycle / DRAW_SECONDS);
-      else if (cycle > DRAW_SECONDS + HOLD_SECONDS) fade = 1 - (cycle - DRAW_SECONDS - HOLD_SECONDS) / FADE_SECONDS;
+      const phase = Math.max(elapsed - 0.6, 0) % CYCLE_SECONDS;
+      if (phase < DRAW_SECONDS) drawn = easeOutCubic(phase / DRAW_SECONDS);
+      else if (phase > DRAW_SECONDS + HOLD_SECONDS) fade = 1 - (phase - DRAW_SECONDS - HOLD_SECONDS) / FADE_SECONDS;
     }
     lineRefs.current.forEach((line, i) => {
       if (!line) return;
-      const length = lengths[i % lengths.length];
-      line.material.dashOffset = length * (1 - drawn);
-      line.material.opacity = LINE_LAYERS[Math.floor(i / lengths.length)].opacity * fade;
+      const segment = segments[i % Math.max(segments.length, 1)];
+      if (!segment) return;
+      line.material.dashOffset = segment.length * (1 - drawn);
+      line.material.opacity = LINE_LAYERS[Math.floor(i / Math.max(segments.length, 1))].opacity * fade;
     });
   });
 
@@ -196,25 +209,42 @@ function Scene({ reduced }: { reduced: boolean }) {
       <Starfield radius={60} depth={20} count={2200} size={1.8} opacity={0.55} />
 
       <group position={PLANET.toArray()} rotation={[0, 0, TILT]}>
-        <mesh ref={planetRef} rotation={[0, 2.4, 0]}>
+        <mesh ref={planetRef} rotation={[PLANET_TILT, PLANET_SPIN_START, 0]} material={planetMaterial}>
           <sphereGeometry args={[1, 128, 128]} />
-          <meshStandardMaterial
-            map={day}
-            emissiveMap={night}
-            emissive="#ffb766"
-            emissiveIntensity={3.8}
-            normalMap={normal}
-            normalScale={new THREE.Vector2(0.4, 0.4)}
-            roughness={0.9}
-            metalness={0}
-          />
         </mesh>
-        <mesh ref={cloudsRef} rotation={[0, 1.1, 0]}>
+        {/* The lines follow the planet's rotation, so they stay on the cities they join. */}
+        <group ref={lineGroupRef} rotation={[PLANET_TILT, PLANET_SPIN_START, 0]}>
+          {LINE_LAYERS.map((layer, l) =>
+            segments.map((segment, i) => (
+              <Line
+                key={`${l}-${i}-${segment.length.toFixed(4)}`}
+                ref={(el) => {
+                  lineRefs.current[l * segments.length + i] = el;
+                }}
+                points={segment.points}
+                color={segment.color}
+                lineWidth={layer.width}
+                transparent
+                opacity={0}
+                blending={THREE.AdditiveBlending}
+                depthWrite={false}
+                dashed
+                dashSize={segment.length}
+                gapSize={segment.length}
+                dashOffset={segment.length}
+              />
+            )),
+          )}
+        </group>
+        <mesh ref={cloudsRef} rotation={[PLANET_TILT, 1.1, 0]}>
           <sphereGeometry args={[1.012, 96, 96]} />
           <meshStandardMaterial alphaMap={clouds} color="#9fb0c4" transparent opacity={0.32} depthWrite={false} roughness={1} />
         </mesh>
-        <Atmosphere radius={1.012} inner="#4fb2ff" outer="#e6fbff" power={4} edge={0.6} opacity={1.1} />
-        <Atmosphere radius={1.07} inner="#1a5fe0" outer="#7cc0ff" power={5} edge={0.42} opacity={0.5} />
+        {/* The day side seen through the air: a blue band over the planet's edge, brightest toward the sun. */}
+        <Atmosphere radius={1.003} inner="#0b3f9e" outer="#58b4ff" power={1.7} edge={1} opacity={0.72} side="front" sunWeight={0.92} />
+        {/* The thin bright limb and the wide soft halo beyond it. */}
+        <Atmosphere radius={1.012} inner="#4fb2ff" outer="#e6fbff" power={4} edge={0.6} opacity={1.1} side="back" />
+        <Atmosphere radius={1.07} inner="#1a5fe0" outer="#7cc0ff" power={5} edge={0.42} opacity={0.5} side="back" />
       </group>
 
       {/* The sun, just behind the horizon: a hot core, a streak along the limb and a warm haze that stays near it. */}
@@ -224,39 +254,59 @@ function Scene({ reduced }: { reduced: boolean }) {
         <Flare kind="haze" scale={[0.62, 0.34]} opacity={0.5} position={[0, 0.05, 0]} />
         <Flare kind="haze" scale={[1.3, 0.55]} opacity={0.14} position={[0, 0.08, 0]} />
       </group>
-
-      {LINE_LAYERS.map((layer, l) =>
-        lines.map((line, i) => (
-          <Line
-            key={`${l}-${i}`}
-            ref={(el) => {
-              lineRefs.current[l * lines.length + i] = el;
-            }}
-            points={line.points}
-            color={line.color}
-            lineWidth={layer.width}
-            transparent
-            opacity={layer.opacity}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-            dashed
-            dashSize={lengths[i]}
-            gapSize={lengths[i]}
-            dashOffset={lengths[i]}
-          />
-        )),
-      )}
     </>
   );
 }
 
-type AtmosphereProps = { radius: number; inner: string; outer: string; power: number; edge: number; opacity: number };
+/**
+ * The planet's material: the day texture lit by the sun, and the city lights as emission that only shows on the
+ * night side, so lights switch on as the planet turns them past the terminator.
+ */
+function nightMaskedMaterial(day: THREE.Texture, night: THREE.Texture, normal: THREE.Texture): THREE.MeshStandardMaterial {
+  const material = new THREE.MeshStandardMaterial({
+    map: day,
+    emissiveMap: night,
+    emissive: new THREE.Color("#ffcf8a"),
+    emissiveIntensity: 1.6,
+    normalMap: normal,
+    normalScale: new THREE.Vector2(0.4, 0.4),
+    roughness: 0.9,
+    metalness: 0,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSunDir = { value: SUN_DIR };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWorldNormalM;")
+      .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nvWorldNormalM = normalize(mat3(modelMatrix) * objectNormal);");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWorldNormalM;\nuniform vec3 uSunDir;")
+      .replace(
+        "#include <emissivemap_fragment>",
+        "#include <emissivemap_fragment>\nfloat dayness = dot(normalize(vWorldNormalM), uSunDir);\ntotalEmissiveRadiance *= smoothstep(0.12, -0.1, dayness);",
+      );
+  };
+  material.customProgramCacheKey = () => "marketly-night-mask";
+  return material;
+}
+
+type AtmosphereProps = {
+  radius: number;
+  inner: string;
+  outer: string;
+  power: number;
+  edge: number;
+  opacity: number;
+  /** `back` glows beyond the limb (a halo); `front` tints the planet's own surface toward its edge. */
+  side: "front" | "back";
+  /** How much the glow favours the side facing the sun: 0 is even all round, 1 is dark away from the sun. */
+  sunWeight?: number;
+};
 
 /**
- * A glow along the limb: a slightly larger back-faced sphere with a fresnel falloff, added on top. It is brightest
- * where the limb faces the sun and fades toward the sides, so the horizon reads as lit from behind the center.
+ * A glow with a fresnel falloff, added on top: brightest where the surface faces the sun and fading toward the
+ * sides, so the horizon reads as lit from behind the center.
  */
-function Atmosphere({ radius, inner, outer, power, edge, opacity }: AtmosphereProps) {
+function Atmosphere({ radius, inner, outer, power, edge, opacity, side, sunWeight = 0.78 }: AtmosphereProps) {
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -266,7 +316,8 @@ function Atmosphere({ radius, inner, outer, power, edge, opacity }: AtmospherePr
           opacity: { value: opacity },
           power: { value: power },
           edge: { value: edge },
-          sunDir: { value: SUN.clone().normalize() },
+          sunDir: { value: SUN_DIR },
+          sunWeight: { value: sunWeight },
         },
         vertexShader: `
           varying vec3 vNormal;
@@ -284,22 +335,24 @@ function Atmosphere({ radius, inner, outer, power, edge, opacity }: AtmospherePr
           uniform float power;
           uniform float edge;
           uniform vec3 sunDir;
+          uniform float sunWeight;
           varying vec3 vNormal;
           varying vec3 vWorldNormal;
           void main() {
-            float rim = pow(clamp(edge - dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), power);
+            float facing = ${side === "front" ? "dot(vNormal, vec3(0.0, 0.0, 1.0))" : "dot(vNormal, vec3(0.0, 0.0, 1.0))"};
+            float rim = pow(clamp(edge - facing, 0.0, 1.0), power);
             float toward = clamp(dot(vWorldNormal, sunDir) * 0.5 + 0.5, 0.0, 1.0);
-            float lit = 0.22 + 0.78 * pow(toward, 2.2);
+            float lit = (1.0 - sunWeight) + sunWeight * pow(toward, 2.2);
             vec3 color = mix(colorA, colorB, rim * lit);
             gl_FragColor = vec4(color, rim * lit * opacity);
           }
         `,
         blending: THREE.AdditiveBlending,
-        side: THREE.BackSide,
+        side: side === "front" ? THREE.FrontSide : THREE.BackSide,
         transparent: true,
         depthWrite: false,
       }),
-    [inner, outer, opacity, power, edge],
+    [inner, outer, opacity, power, edge, side, sunWeight],
   );
   return (
     <mesh material={material}>
@@ -387,7 +440,7 @@ function limbPoint(frame: LimbFrame, theta: number, phi: number, radius = 1): TH
   return frame.center.clone().add(rotated.multiplyScalar(radius));
 }
 
-/** The resting camera at the stage's aspect ratio, for projecting screen positions onto the planet. */
+/** The camera at rest, for deciding what is in the frame once the intro has settled. */
 function restCamera(aspect: number): THREE.PerspectiveCamera {
   const cam = new THREE.PerspectiveCamera(FOV, aspect, 0.1, 100);
   cam.position.copy(CAMERA_REST);
@@ -396,34 +449,142 @@ function restCamera(aspect: number): THREE.PerspectiveCamera {
   return cam;
 }
 
-/** Where the ray through a screen position (NDC, -1..1) meets the planet's surface, slightly above it; null if it misses. */
-function screenToSurface(cam: THREE.PerspectiveCamera, x: number, y: number, radius = 1.007): THREE.Vector3 | null {
-  const ray = new THREE.Raycaster();
-  ray.setFromCamera(new THREE.Vector2(x, y), cam);
-  const sphere = new THREE.Sphere(PLANET, radius);
-  const hit = new THREE.Vector3();
-  return ray.ray.intersectSphere(sphere, hit) ? hit : null;
+type Spot = { local: THREE.Vector3; bright: number };
+
+/**
+ * A point on the unit sphere, in the planet mesh's own space, from latitude and longitude, using the same mapping
+ * as three.js's SphereGeometry gives the equirectangular textures (longitude −180° at the texture's left edge).
+ */
+function surfacePoint(lat: number, lon: number): THREE.Vector3 {
+  const phi = ((lon + 180) * Math.PI) / 180;
+  const theta = ((90 - lat) * Math.PI) / 180;
+  return new THREE.Vector3(-Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta));
 }
 
 /**
- * A price-chart-like walk laid out on screen, from `from` to `to` (fractions of the viewport, y from the top), with
- * jagged noise and the odd spike (`amplitude` scales them), projected onto the planet; parts that would leave the
- * planet are dropped.
+ * The lit places of the night texture: the image is read at a modest size, every cell keeps its brightest texel if
+ * it is bright enough, and each becomes a point on the planet. These are where the price lines start and end.
  */
-function screenChartLine(aspect: number, from: [number, number], to: [number, number], seed: number, amplitude: number): THREE.Vector3[] {
-  const cam = restCamera(aspect);
+function brightSpots(night: THREE.Texture): Spot[] {
+  const image = night.image as CanvasImageSource & { width?: number; height?: number };
+  const w = 1024;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx || !image) return [];
+  try {
+    ctx.drawImage(image, 0, 0, w, h);
+  } catch {
+    return [];
+  }
+  const data = ctx.getImageData(0, 0, w, h).data;
+  const cell = 6;
+  const spots: Spot[] = [];
+  for (let cy = 0; cy < h; cy += cell) {
+    for (let cx = 0; cx < w; cx += cell) {
+      let best = 0;
+      let bx = cx;
+      let by = cy;
+      for (let y = cy; y < Math.min(cy + cell, h); y++) {
+        for (let x = cx; x < Math.min(cx + cell, w); x++) {
+          const i = (y * w + x) * 4;
+          const lum = data[i] * 0.4 + data[i + 1] * 0.45 + data[i + 2] * 0.15;
+          if (lum > best) {
+            best = lum;
+            bx = x;
+            by = y;
+          }
+        }
+      }
+      if (best > 120) {
+        const lat = 90 - ((by + 0.5) / h) * 180;
+        const lon = ((bx + 0.5) / w) * 360 - 180;
+        spots.push({ local: surfacePoint(lat, lon), bright: best / 255 });
+      }
+    }
+  }
+  return spots;
+}
+
+/** Where the ray through a point of the frame (NDC) meets the planet, in the planet's own space; null if it misses. */
+function surfaceUnderFrame(x: number, y: number, camera: THREE.PerspectiveCamera, planet: THREE.Object3D): THREE.Vector3 | null {
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(x, y), camera);
+  const hit = new THREE.Vector3();
+  if (!ray.ray.intersectSphere(new THREE.Sphere(PLANET, 1), hit)) return null;
+  return planet.worldToLocal(hit).normalize();
+}
+
+/**
+ * Two pairs of lit places for this cycle: both on the night side, both in the frame and facing the camera well
+ * inside the planet's disc, a few degrees to a quarter planet apart; then a jagged line from one to the other.
+ * Over open ocean, where nothing is lit, the lines run between points of the visible surface instead.
+ */
+function pickSegments(spots: Spot[], planet: THREE.Object3D, camera: THREE.PerspectiveCamera, cycle: number): Segment[] {
+  const random = mulberry32(1000 + cycle);
+  const world = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  const toCamera = new THREE.Vector3();
+  const ndc = new THREE.Vector3();
+  const usable = (local: THREE.Vector3) => {
+    planet.localToWorld(world.copy(local));
+    normal.copy(world).sub(PLANET).normalize();
+    toCamera.copy(camera.position).sub(world).normalize();
+    ndc.copy(world).project(camera);
+    const inFrame = ndc.z < 1 && Math.abs(ndc.x) < 0.9 && ndc.y > -0.95 && ndc.y < 0.05;
+    return inFrame && normal.dot(toCamera) > 0.18 && normal.dot(SUN_DIR) < 0.05;
+  };
+  const pool: THREE.Vector3[] = spots.filter((spot) => usable(spot.local)).map((spot) => spot.local);
+  if (pool.length < 6) {
+    for (let k = 0; k < 24; k++) {
+      const point = surfaceUnderFrame(-0.8 + random() * 1.6, -0.9 + random() * 0.85, camera, planet);
+      if (point && usable(point)) pool.push(point);
+    }
+  }
+  const used: THREE.Vector3[] = [];
+  const segments: Segment[] = [];
+  for (let attempt = 0; attempt < 120 && segments.length < 2; attempt++) {
+    const a = pool[Math.floor(random() * pool.length)];
+    const b = pool[Math.floor(random() * pool.length)];
+    if (!a || !b || a === b) continue;
+    const angle = a.angleTo(b);
+    if (angle < 0.14 || angle > 0.9) continue;
+    // Keep the two lines apart from each other.
+    if (used.some((u) => u.angleTo(a) < 0.08 || u.angleTo(b) < 0.08)) continue;
+    used.push(a, b);
+    const points = surfaceChartLine(a, b, 7919 * (cycle + 1) + segments.length * 31);
+    segments.push({ color: LINE_COLORS[segments.length], points, length: polylineLength(points) });
+  }
+  return segments;
+}
+
+/**
+ * A price-chart-like walk over the planet's surface from `a` to `b` (unit vectors in the planet's space): the great
+ * circle between them, pushed sideways by a jagged random walk with the odd spike, a hair above the surface.
+ */
+function surfaceChartLine(a: THREE.Vector3, b: THREE.Vector3, seed: number): THREE.Vector3[] {
   const random = mulberry32(seed);
-  const steps = 150;
+  const steps = 140;
   const points: THREE.Vector3[] = [];
+  const axis = new THREE.Vector3().crossVectors(a, b).normalize();
+  const angle = a.angleTo(b);
+  const q = new THREE.Quaternion();
   let wander = 0;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    wander = wander * 0.8 + (random() - 0.5) * 0.022 * amplitude;
-    const spike = random() > 0.9 ? (random() - 0.5) * 0.05 * amplitude : 0;
-    const fx = from[0] + (to[0] - from[0]) * t;
-    const fy = from[1] + (to[1] - from[1]) * t + wander + spike;
-    const hit = screenToSurface(cam, fx * 2 - 1, 1 - fy * 2);
-    if (hit) points.push(hit);
+    const onArc = a.clone().applyQuaternion(q.setFromAxisAngle(axis, angle * t)).normalize();
+    // Sideways is the tangent perpendicular to the path: the axis itself, projected onto the tangent plane.
+    const side = axis.clone().sub(onArc.clone().multiplyScalar(axis.dot(onArc))).normalize();
+    // Jaggedness scales with the distance, so a short hop between neighbours stays legible.
+    const scale = Math.min(angle / 0.6, 1);
+    wander = wander * 0.8 + (random() - 0.5) * 0.012 * scale;
+    const spike = random() > 0.9 ? (random() - 0.5) * 0.035 * scale : 0;
+    // Both ends sit exactly on their cities.
+    const envelope = Math.sin(Math.PI * t);
+    const offset = (wander + spike) * envelope * 3;
+    points.push(onArc.add(side.multiplyScalar(offset)).normalize().multiplyScalar(1.006));
   }
   return points;
 }

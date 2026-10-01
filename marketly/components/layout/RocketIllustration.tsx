@@ -7,6 +7,12 @@ export function RocketIllustration({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 980 715" className={className} aria-hidden fill="none" preserveAspectRatio="xMidYMax slice">
       <defs>
+        <radialGradient id="rk-sky" cx="0.55" cy="0.6" r="0.6">
+          <stop offset="0" stopColor="#b9cde6" stopOpacity="0.95" />
+          <stop offset="0.45" stopColor="#cbdaec" stopOpacity="0.82" />
+          <stop offset="0.75" stopColor="#e0e9f4" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
         <radialGradient id="rk-cloud" cx="0.5" cy="1" r="0.75">
           <stop offset="0" stopColor="#ffffff" stopOpacity="1" />
           <stop offset="0.2" stopColor="#e4ecf7" stopOpacity="0.95" />
@@ -46,6 +52,8 @@ export function RocketIllustration({ className }: { className?: string }) {
         </filter>
       </defs>
 
+      {/* The sky of the photograph: a soft blue-grey haze that fills the corner and fades out toward the page. */}
+      <ellipse cx="620" cy="520" rx="640" ry="520" fill="url(#rk-sky)" />
       {/* The exhaust cloud at the pad: a wide cool-white haze with a warm heart. */}
       <ellipse cx="540" cy="715" rx="440" ry="290" fill="url(#rk-cloud)" />
       <ellipse cx="530" cy="715" rx="210" ry="140" fill="url(#rk-warm)" filter="url(#rk-blur-l)" />

@@ -81,18 +81,24 @@ Logos are described, not uploaded: `{ kind: "text", text: "500", bg: "#cc2f3c" }
 
 ## The Earth
 
-`components/hero/EarthScene.tsx`. Camera, sun direction, tilt, rotation speed, atmosphere color, flare size and the
-two price lines are constants at the top of the file; the lines are laid out in screen space (start and end as
-normalized coordinates) and projected onto the planet, so moving them is a matter of changing two points. They
-draw in over six seconds, hold, fade and draw again. The scene pauses when the hero leaves the viewport, renders a
-single still with `prefers-reduced-motion`, and hands over to `EarthFallbackVideo` when WebGL is unavailable or
-`navigator.deviceMemory < 4`. Textures (2k) are in `public/textures/`. `EarthSceneLazy` loads the three.js chunk
-separately and mounts the scene after the first idle moment, so the headline and the rest of the page come first.
+`components/hero/EarthScene.tsx`. Camera, sun direction, tilt, rotation speed, atmosphere colors, flare size and
+the line colors are constants at the top of the file. The planet is lit by one sun just behind the horizon: the
+day side shows through a blue band of air along the limb, the night side shows the city lights of NASA's Black
+Marble, and the terminator between them moves across the globe as it turns, so towns light up as they pass into
+night. The "price lines" start at one lit place and end at another: the lit spots are read from the night texture
+itself, pairs are picked on the visible night side, and each line follows the surface (a jittered great circle a
+hair above the ground), draws in over six seconds, holds, fades and starts again elsewhere. The scene pauses when
+the hero leaves the viewport, renders a single still with `prefers-reduced-motion`, and hands over to
+`EarthFallbackVideo` when WebGL is unavailable or `navigator.deviceMemory < 4`. Textures are in `public/textures/`
+(day, clouds and normal at 2k; night lights at 4k). `EarthSceneLazy` loads the three.js chunk separately and
+mounts the scene after the first idle moment, so the headline and the rest of the page come first.
 
 ## Licenses
 
-- **Earth textures** (`public/textures/`): from the [three.js](https://github.com/mrdoob/three.js) examples
-  (MIT), themselves derived from NASA's Blue Marble and Earth at Night imagery (public domain).
+- **Earth textures** (`public/textures/`): the day, clouds and normal maps from the
+  [three.js](https://github.com/mrdoob/three.js) examples (MIT), themselves derived from NASA's Blue Marble; the
+  night lights downscaled from NASA's [Black Marble 2016](https://earthobservatory.nasa.gov/features/NightLights)
+  (public domain).
 - **Country flags**: [flag-icons](https://github.com/lipis/flag-icons) (MIT). **Brand marks**:
   [simple-icons](https://simpleicons.org) (CC0). **Icons**: [lucide](https://lucide.dev) (ISC).
 - **World map**: [world-atlas](https://github.com/topojson/world-atlas) (ISC), Natural Earth data (public domain).
