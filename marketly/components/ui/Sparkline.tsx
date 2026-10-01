@@ -47,7 +47,7 @@ export function Sparkline({ points, variant = "line", className, axis, tone = "l
         <div className="mt-3 flex justify-between px-2" aria-hidden>
           {axis.map((label, i) =>
             label ? (
-              <span key={i} className="rounded-xs bg-chip px-1.5 text-legal text-fg-secondary tnum">{label}</span>
+              <span key={i} className="rounded-xs bg-chip px-1.5 text-legal text-fg-on-chip tnum">{label}</span>
             ) : (
               <span key={i} className="h-4 w-9 rounded-xs bg-skeleton" />
             ),

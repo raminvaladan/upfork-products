@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { hero } from "@/data/copy";
 import { useElementSize, useInView, useMediaQuery, usePrefersReducedMotion } from "@/lib/hooks";
-import { EarthScene } from "./EarthScene";
+import { EarthSceneLazy as EarthScene } from "./EarthSceneLazy";
 import { FloatingPill } from "./FloatingPill";
 import { HeroCopy } from "./HeroCopy";
 import { GlassFrame, SuperchartsTitle } from "./SuperchartsScene";

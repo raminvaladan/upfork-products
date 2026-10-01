@@ -1,4 +1,4 @@
-import { EarthScene } from "@/components/hero/EarthScene";
+import { EarthSceneLazy as EarthScene } from "@/components/hero/EarthSceneLazy";
 import { SlashButton } from "@/components/ui/SlashButton";
 import { pages } from "@/data/copy";
 

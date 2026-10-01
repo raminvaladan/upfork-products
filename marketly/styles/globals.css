@@ -158,6 +158,7 @@
   --color-fg-muted: var(--fg-muted);
   --color-on-dark: var(--fg-on-dark);
   --color-on-dark-secondary: var(--fg-on-dark-secondary);
+  --color-fg-on-chip: var(--fg-on-chip);
   --color-border-subtle: var(--border-subtle);
   --color-border-divider: var(--border-divider);
   --color-border-hover: var(--border-hover);

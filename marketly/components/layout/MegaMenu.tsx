@@ -131,6 +131,7 @@ export function MegaMenu({ item }: { item: NavItem }) {
         className="inline-flex h-10 items-center rounded-nav-pill px-4 text-nav text-white no-underline transition-colors duration-150 hover:bg-nav-hover aria-expanded:bg-nav-hover focus-ring-light"
       >
         {item.label}
+        {item.srSuffix && <span className="sr-only"> {item.srSuffix}</span>}
       </Link>
       {mounted &&
         open &&

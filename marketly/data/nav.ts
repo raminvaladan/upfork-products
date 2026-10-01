@@ -32,6 +32,8 @@ export interface FeaturedBroker {
 
 export interface NavItem {
   label: string;
+  /** Read by screen readers (and search engines) after the visible label, when the label alone says little. */
+  srSuffix?: string;
   href: string;
   sections: MenuSection[];
   featuredBrokers?: { label: string; brokers: FeaturedBroker[] };
@@ -135,6 +137,7 @@ export const nav: NavItem[] = [
   },
   {
     label: "More",
+    srSuffix: "about Marketly",
     href: "/features",
     sections: [
       {

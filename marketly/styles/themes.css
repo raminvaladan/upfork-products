@@ -11,6 +11,7 @@
   --fg-muted: var(--color-cold-gray-450);
   --fg-on-dark: #fff;
   --fg-on-dark-secondary: var(--color-cold-gray-200);
+  --fg-on-chip: var(--color-cold-gray-600); /* small text on the chip background: 5.3:1 */
   --border-subtle: var(--color-cold-gray-150);
   --border-divider: var(--color-cold-gray-100);
   --border-hover: var(--color-cold-gray-200);
@@ -61,6 +62,7 @@
   --fg-primary: var(--color-cold-gray-200);
   --fg-secondary: var(--color-cold-gray-450);
   --fg-muted: var(--color-cold-gray-550);
+  --fg-on-chip: var(--color-cold-gray-300);
   --border-subtle: var(--color-cold-gray-800);
   --border-divider: var(--color-cold-gray-800);
   --border-hover: var(--color-cold-gray-750);

@@ -108,7 +108,7 @@ export function MarketSummary({ data, loading = false }: { data: MarketSummaryDa
                 <Skeleton key={stat.label} className="h-5 w-28" />
               ) : (
                 <span key={stat.label} className="inline-flex h-7 items-center gap-1.5 rounded-xs bg-chip px-2 text-meta">
-                  <span className="text-fg-secondary">{stat.label}</span>
+                  <span className="text-fg-on-chip">{stat.label}</span>
                   <span className="font-semibold tnum">{stat.value}</span>
                 </span>
               ),

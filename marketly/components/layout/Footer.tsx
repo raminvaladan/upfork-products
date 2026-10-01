@@ -45,7 +45,7 @@ export function Footer() {
                   {line.text}
                   {"link" in line && line.link && (
                     <>
-                      <a href={line.link.href} className="text-link no-underline hover:text-link-hover">{line.link.label}</a>
+                      <a href={line.link.href} className="text-link underline underline-offset-2 hover:text-link-hover">{line.link.label}</a>
                       {line.after}
                     </>
                   )}

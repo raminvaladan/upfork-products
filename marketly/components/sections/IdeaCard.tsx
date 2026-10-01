@@ -24,7 +24,8 @@ type Props = {
 export function IdeaCard({ idea, ribbon = false, badge = false, meta = false, className }: Props) {
   return (
     <article className={cn("group flex flex-col", className)}>
-      <Link href="/ideas" className="relative block aspect-[421/237] overflow-hidden rounded-chip border border-border-subtle bg-chip" aria-label={idea.title}>
+      {/* The picture repeats the title's link; it is hidden from assistive tech so the title is the one link. */}
+      <Link href="/ideas" tabIndex={-1} aria-hidden className="relative block aspect-[421/237] overflow-hidden rounded-chip border border-border-subtle bg-chip">
         <Image src={idea.thumb} alt="" fill sizes="(min-width: 1024px) 421px, 86vw" className="object-cover" />
         {ribbon && idea.editorsPick && (
           <span

@@ -24,7 +24,7 @@ const TILT = -0.12;
 const INTRO_SECONDS = 2.2;
 const DRAW_SECONDS = 6;
 
-const TEXTURES = ["/textures/earth_day.jpg", "/textures/earth_night.png", "/textures/earth_clouds.png", "/textures/earth_normal.jpg"];
+const TEXTURES = ["/textures/earth_day.jpg", "/textures/earth_night.jpg", "/textures/earth_clouds.webp", "/textures/earth_normal.jpg"];
 
 type LineHandle = React.ComponentRef<typeof Line>;
 
@@ -98,7 +98,7 @@ function Scene({ reduced }: { reduced: boolean }) {
     const [d, n] = textures as THREE.Texture[];
     d.colorSpace = THREE.SRGBColorSpace;
     n.colorSpace = THREE.SRGBColorSpace;
-    for (const t of textures as THREE.Texture[]) t.anisotropy = 8;
+    for (const t of textures as THREE.Texture[]) t.anisotropy = 4;
   });
   const planetRef = useRef<THREE.Mesh>(null);
   const cloudsRef = useRef<THREE.Mesh>(null);

@@ -83,7 +83,8 @@ Logos are described, not uploaded: `{ kind: "text", text: "500", bg: "#cc2f3c" }
 `components/hero/EarthScene.tsx`. Camera, sun direction, tilt, rotation speed, atmosphere color, flare size and the
 two chart lines are constants at the top of the file. The scene pauses when the hero leaves the viewport, renders a
 single still with `prefers-reduced-motion`, and hands over to `EarthFallbackVideo` when WebGL is unavailable or
-`navigator.deviceMemory < 4`. Textures (2k) are in `public/textures/`.
+`navigator.deviceMemory < 4`. Textures (2k) are in `public/textures/`. `EarthSceneLazy` loads the three.js chunk
+separately and mounts the scene after the first idle moment, so the headline and the rest of the page come first.
 
 ## Licenses
 
