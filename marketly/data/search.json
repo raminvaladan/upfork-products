@@ -1,0 +1,18 @@
+{
+  "tabs": ["All", "Stocks", "Funds", "Futures", "Forex", "Crypto", "Indices", "Bonds", "Economy"],
+  "recent": [
+    { "ticker": "SPX", "name": "S&P 500", "exchange": "SP", "logo": { "kind": "text", "text": "500", "bg": "#cc2f3c" } },
+    { "ticker": "BTCUSD", "name": "Bitcoin / U.S. Dollar", "exchange": "BITSTAMP", "logo": { "kind": "text", "text": "₿", "bg": "#f7931a" } },
+    { "ticker": "EURUSD", "name": "Euro / U.S. Dollar", "exchange": "FX", "logo": { "kind": "flags", "countries": ["eu", "us"] } }
+  ],
+  "trending": [
+    { "ticker": "NVDA", "name": "NVIDIA Corporation", "exchange": "NASDAQ", "logo": { "kind": "text", "text": "N", "bg": "#76b900" } },
+    { "ticker": "MU", "name": "Micron Technology, Inc.", "exchange": "NASDAQ", "logo": { "kind": "text", "text": "MU", "bg": "#1f3a7a" } },
+    { "ticker": "TSLA", "name": "Tesla, Inc.", "exchange": "NASDAQ", "logo": { "kind": "text", "text": "T", "bg": "#e82127" } },
+    { "ticker": "GC1!", "name": "Gold Futures", "exchange": "COMEX", "logo": { "kind": "icon", "icon": "gold", "bg": "#e0a200" } },
+    { "ticker": "ETHUSD", "name": "Ethereum / U.S. Dollar", "exchange": "COINBASE", "logo": { "kind": "text", "text": "Ξ", "bg": "#5b6ad0" } },
+    { "ticker": "USDJPY", "name": "U.S. Dollar / Japanese Yen", "exchange": "FX", "logo": { "kind": "flags", "countries": ["us", "jp"] } },
+    { "ticker": "US10Y", "name": "US Government Bonds 10 YR Yield", "exchange": "TVC", "logo": { "kind": "flag", "country": "us" } },
+    { "ticker": "AAPL", "name": "Apple Inc.", "exchange": "NASDAQ", "logo": { "kind": "text", "text": "A", "bg": "#0f0f0f" } }
+  ]
+}

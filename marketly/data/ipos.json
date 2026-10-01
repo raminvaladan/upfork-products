@@ -1,0 +1,10 @@
+[
+  { "symbol": { "ticker": "ANTHROPIC", "name": "Anthropic PBC", "logo": { "kind": "text", "text": "A", "bg": "#d97757" } }, "exchange": "NASDAQ", "offerPrice": null, "date": "2026-10-14" },
+  { "symbol": { "ticker": "OPENAI", "name": "OpenAI Group", "logo": { "kind": "text", "text": "O", "bg": "#0f0f0f" } }, "exchange": "NYSE", "offerPrice": null, "date": "2026-10-16" },
+  { "symbol": { "ticker": "ANDURIL", "name": "Anduril Industries", "logo": { "kind": "text", "text": "AN", "bg": "#2e2e2e" } }, "exchange": "NYSE", "offerPrice": "48.00 USD", "date": "2026-10-21" },
+  { "symbol": { "ticker": "REVOLUT", "name": "Revolut Ltd.", "logo": { "kind": "text", "text": "R", "bg": "#191c1f" } }, "exchange": "LSE", "offerPrice": "—", "date": "2026-10-23" },
+  { "symbol": { "ticker": "STRIPE", "name": "Stripe, Inc.", "logo": { "kind": "text", "text": "S", "bg": "#635bff" } }, "exchange": "NASDAQ", "offerPrice": null, "date": "2026-10-28" },
+  { "symbol": { "ticker": "DATABRICKS", "name": "Databricks, Inc.", "logo": { "kind": "text", "text": "D", "bg": "#ff3621" } }, "exchange": "NASDAQ", "offerPrice": "92.00 USD", "date": "2026-11-04" },
+  { "symbol": { "ticker": "CANVA", "name": "Canva Pty Ltd", "logo": { "kind": "text", "text": "C", "bg": "#00c4cc" } }, "exchange": "NASDAQ", "offerPrice": null, "date": "2026-11-06" },
+  { "symbol": { "ticker": "SHEIN", "name": "Shein Group", "logo": { "kind": "text", "text": "SH", "bg": "#0f0f0f" } }, "exchange": "HKEX", "offerPrice": "—", "date": "2026-11-12" }
+]

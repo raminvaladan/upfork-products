@@ -1,0 +1,61 @@
+{
+  "id": "futures",
+  "title": "Futures and commodities",
+  "href": "/markets",
+  "icon": { "kind": "icon", "icon": "barrel", "bg": "#3d3d3d" },
+  "trends": [
+    { "ticker": "GC1!", "name": "Gold Futures", "logo": { "kind": "icon", "icon": "gold", "bg": "#e0a200" } },
+    { "ticker": "CL1!", "name": "Light Crude Oil Futures", "logo": { "kind": "icon", "icon": "droplet", "bg": "#0f0f0f" } },
+    { "ticker": "ES1!", "name": "E-mini S&P 500 Futures", "logo": { "kind": "text", "text": "500", "bg": "#cc2f3c" } },
+    { "ticker": "NG1!", "name": "Natural Gas Futures", "logo": { "kind": "icon", "icon": "flame", "bg": "#2a8df5" } },
+    { "ticker": "SI1!", "name": "Silver Futures", "logo": { "kind": "text", "text": "Ag", "bg": "#9c9c9c" } }
+  ],
+  "ideas": [
+    {
+      "id": "fu-i1", "kind": "idea", "editorsPick": false, "boosts": 176, "comments": 22, "publishedAt": "2026-10-01T05:40:00Z", "direction": "long",
+      "title": "Gold: 4,000 is a magnet, not a ceiling",
+      "excerpt": "Momentum has not diverged once since the summer breakout. Pullbacks to the 10-day have been bought every time. Target 4,050, then reassess.",
+      "author": "MetalsDesk", "thumb": "/ideas/idea-07.png", "symbols": [{ "kind": "icon", "icon": "gold", "bg": "#e0a200" }]
+    },
+    {
+      "id": "fu-i2", "kind": "idea", "editorsPick": false, "boosts": 128, "comments": 13, "publishedAt": "2026-10-01T01:10:00Z", "direction": "short",
+      "title": "Crude: the range is the trade",
+      "excerpt": "WTI has spent eight weeks between 60 and 66. Until OPEC+ changes its tune, selling the top of the range with a tight stop has paid every time.",
+      "author": "BarrelCount", "thumb": "/ideas/idea-08.png", "symbols": [{ "kind": "icon", "icon": "droplet", "bg": "#0f0f0f" }]
+    },
+    {
+      "id": "fu-i3", "kind": "idea", "editorsPick": false, "boosts": 84, "comments": 7, "publishedAt": "2026-09-30T20:30:00Z", "direction": "long",
+      "title": "ES: quarter-end flows and the gap above",
+      "excerpt": "E-mini futures left an unfilled gap at 6,740. Dealers are long gamma into the print, which should keep dips shallow until Friday's payrolls.",
+      "author": "GammaGuide", "thumb": "/ideas/idea-09.png", "symbols": [{ "kind": "text", "text": "500", "bg": "#cc2f3c" }]
+    }
+  ],
+  "lists": [
+    {
+      "title": "Energy futures", "href": "/markets",
+      "rows": [
+        { "ticker": "CL1!", "name": "Light Crude Oil", "logo": { "kind": "icon", "icon": "droplet", "bg": "#0f0f0f" }, "price": 62.41, "changePct": -0.8 },
+        { "ticker": "BRN1!", "name": "Brent Crude Oil", "logo": { "kind": "icon", "icon": "droplet", "bg": "#2e2e2e" }, "price": 66.12, "changePct": -0.6 },
+        { "ticker": "NG1!", "name": "Natural Gas", "logo": { "kind": "icon", "icon": "flame", "bg": "#2a8df5" }, "price": 3.31, "changePct": 4.2 },
+        { "ticker": "RB1!", "name": "RBOB Gasoline", "logo": { "kind": "icon", "icon": "droplet", "bg": "#f23645" }, "price": 1.92, "changePct": -1.1 },
+        { "ticker": "HO1!", "name": "Heating Oil", "logo": { "kind": "icon", "icon": "droplet", "bg": "#ff9800" }, "price": 2.28, "changePct": -0.4 },
+        { "ticker": "TTF1!", "name": "Dutch TTF Gas", "logo": { "kind": "icon", "icon": "flame", "bg": "#1a9c5a" }, "price": 32.4, "changePct": 1.7 }
+      ],
+      "seeAll": { "label": "See all energy futures", "href": "/markets" }
+    },
+    {
+      "title": "Metals futures", "href": "/markets",
+      "rows": [
+        { "ticker": "GC1!", "name": "Gold", "logo": { "kind": "icon", "icon": "gold", "bg": "#e0a200" }, "price": 3871.2, "changePct": 0.6 },
+        { "ticker": "SI1!", "name": "Silver", "logo": { "kind": "text", "text": "Ag", "bg": "#9c9c9c" }, "price": 47.1, "changePct": 1.4 },
+        { "ticker": "HG1!", "name": "Copper", "logo": { "kind": "icon", "icon": "copper", "bg": "#c2572b" }, "price": 4.86, "changePct": -0.3 },
+        { "ticker": "PL1!", "name": "Platinum", "logo": { "kind": "text", "text": "Pt", "bg": "#636363" }, "price": 1588.4, "changePct": 2.2 },
+        { "ticker": "PA1!", "name": "Palladium", "logo": { "kind": "text", "text": "Pd", "bg": "#4a4a4a" }, "price": 1264.5, "changePct": 1.1 },
+        { "ticker": "ALI1!", "name": "Aluminum", "logo": { "kind": "text", "text": "Al", "bg": "#808080" }, "price": 2674.0, "changePct": 0.8 }
+      ],
+      "seeAll": { "label": "See all metals futures", "href": "/markets" }
+    }
+  ],
+  "newsTitle": "Futures news",
+  "news": []
+}

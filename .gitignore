@@ -1,0 +1,21 @@
+# Dependencies and build output, in every product
+node_modules/
+.next/
+out/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Editors and systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

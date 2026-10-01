@@ -1,0 +1,58 @@
+{
+  "hero": {
+    "ticker": "SPX",
+    "name": "S&P 500",
+    "logo": { "kind": "text", "text": "500", "bg": "#cc2f3c" },
+    "price": 6712.2,
+    "changePct": 0.41,
+    "spark": [6421, 6433, 6418, 6452, 6470, 6465, 6488, 6512, 6498, 6530, 6549, 6540, 6571, 6565, 6590, 6602, 6584, 6611, 6629, 6618, 6640, 6655, 6648, 6672, 6690, 6681, 6703, 6698, 6718, 6712],
+    "axis": ["Sep 2", "Sep 7", "Sep 11", "Sep 16", "Sep 21", "Sep 26", "Oct 1"]
+  },
+  "majorIndices": [
+    { "ticker": "NDX", "name": "Nasdaq 100", "logo": { "kind": "text", "text": "100", "bg": "#0b7bd8" }, "price": 24731.5, "changePct": 0.62 },
+    { "ticker": "NI225", "name": "Japan 225", "logo": { "kind": "text", "text": "225", "bg": "#1f3a7a" }, "price": 44932.6, "changePct": -0.18 },
+    { "ticker": "000001", "name": "SSE Composite", "logo": { "kind": "text", "text": "SSE", "bg": "#1f1f1f" }, "price": 3882.8, "changePct": 0.52 },
+    { "ticker": "UKX", "name": "FTSE 100", "logo": { "kind": "text", "text": "100", "bg": "#1e4a8c" }, "price": 9428.3, "changePct": 0.27 },
+    { "ticker": "DAX", "name": "DAX", "logo": { "kind": "text", "text": "X", "bg": "#0a66c2" }, "price": 24118.1, "changePct": -0.34 },
+    { "ticker": "PX1", "name": "CAC 40", "logo": { "kind": "text", "text": "40", "bg": "#1a9c5a" }, "price": 7975.4, "changePct": 0.11 }
+  ],
+  "trio": [
+    {
+      "ticker": "TOTAL", "name": "Crypto market cap", "logo": { "kind": "icon", "icon": "globe", "bg": "#2962ff" }, "changePct": 8.43,
+      "spark": [3.62, 3.58, 3.61, 3.55, 3.49, 3.52, 3.57, 3.6, 3.66, 3.63, 3.71, 3.75, 3.73, 3.8, 3.78, 3.84, 3.9, 3.87, 3.94, 3.92]
+    },
+    {
+      "ticker": "DXY", "name": "US Dollar index", "logo": { "kind": "icon", "icon": "dollar", "bg": "#089950" }, "changePct": 2.39,
+      "spark": [97.2, 97.4, 97.1, 97.6, 97.9, 97.7, 98.1, 98.3, 98.0, 98.4, 98.7, 98.6, 98.9, 99.1, 98.8, 99.2, 99.4, 99.3, 99.6, 99.5]
+    },
+    {
+      "ticker": "US10Y", "name": "US 10Y yield", "logo": { "kind": "flag", "country": "us" }, "changePct": 11.1,
+      "spark": [3.82, 3.85, 3.8, 3.88, 3.92, 3.9, 3.95, 4.0, 3.97, 4.03, 4.08, 4.05, 4.1, 4.14, 4.11, 4.17, 4.2, 4.18, 4.23, 4.24]
+    }
+  ],
+  "dominance": [
+    { "label": "Bitcoin", "pct": 57.8, "color": "bitcoin" },
+    { "label": "Ethereum", "pct": 13.1, "color": "ethereum" },
+    { "label": "Others", "pct": 29.1, "color": "others" }
+  ],
+  "crypto": [
+    { "ticker": "BTCUSD", "name": "Bitcoin", "logo": { "kind": "text", "text": "₿", "bg": "#f7931a" }, "price": 117420, "changePct": 2.1 },
+    { "ticker": "ETHUSD", "name": "Ethereum", "logo": { "kind": "text", "text": "Ξ", "bg": "#5b6ad0" }, "price": 4215.6, "changePct": 3.4 }
+  ],
+  "commodities": [
+    { "ticker": "CL1!", "name": "Light crude oil", "logo": { "kind": "icon", "icon": "droplet", "bg": "#0f0f0f" }, "price": 62.41, "changePct": -0.8 },
+    { "ticker": "NG1!", "name": "Natural gas", "logo": { "kind": "icon", "icon": "flame", "bg": "#2a8df5" }, "price": 3.31, "changePct": 1.2 },
+    { "ticker": "GC1!", "name": "Gold", "logo": { "kind": "icon", "icon": "gold", "bg": "#e0a200" }, "price": 3871.2, "changePct": 0.6 },
+    { "ticker": "HG1!", "name": "Copper", "logo": { "kind": "icon", "icon": "copper", "bg": "#c2572b" }, "price": 4.86, "changePct": -0.3 }
+  ],
+  "inflation": {
+    "symbol": { "ticker": "USIRYY", "name": "US annual inflation rate", "price": 2.9, "changePct": 0 },
+    "bars": [3.0, 3.2, 3.1, 2.9, 2.8, 2.7, 2.9, 3.0, 3.1, 2.9, 2.8, 2.9],
+    "rateLabel": "US interest rate",
+    "stats": [
+      { "label": "Fed funds", "value": "4.25%" },
+      { "label": "Next meeting", "value": "Oct 29" },
+      { "label": "Probability of cut", "value": "68%" }
+    ]
+  }
+}

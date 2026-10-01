@@ -1,0 +1,418 @@
+/*
+ * Marketly design tokens. Every color, type size, radius, shadow and easing the components use is defined here (the
+ * palette) or in themes.css (the semantic aliases that switch between light and dark). Components never carry a hex.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./themes.css";
+/* Country flags (round, see components/ui/Flag.tsx), kept below the utilities layer so classes can position them. */
+@import "flag-icons/css/flag-icons.min.css" layer(base);
+
+/* Dark theme follows `data-theme` on <html> (persisted by ThemeProvider), not the system setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  /* ---- Palette (extracted from the reference site; use exactly) ---------------------------------------------- */
+  --color-*: initial;
+
+  --color-white: #fff;
+  --color-black: #000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Cold gray: the one neutral scale */
+  --color-cold-gray-50: #f9f9f9;
+  --color-cold-gray-100: #f2f2f2;
+  --color-cold-gray-150: #ebebeb;
+  --color-cold-gray-200: #dbdbdb;
+  --color-cold-gray-250: #c9c9c9;
+  --color-cold-gray-300: #b8b8b8;
+  --color-cold-gray-350: #a8a8a8;
+  --color-cold-gray-400: #9c9c9c;
+  --color-cold-gray-450: #8c8c8c;
+  --color-cold-gray-500: #808080;
+  --color-cold-gray-550: #707070;
+  --color-cold-gray-600: #636363;
+  --color-cold-gray-650: #575757;
+  --color-cold-gray-700: #4a4a4a;
+  --color-cold-gray-750: #3d3d3d;
+  --color-cold-gray-800: #2e2e2e;
+  --color-cold-gray-850: #1f1f1f;
+  --color-cold-gray-900: #0f0f0f;
+  --color-cold-gray-950: #000;
+
+  /* Brand blue */
+  --color-tv-blue-50: #e3effd;
+  --color-tv-blue-100: #bbd9fb;
+  --color-tv-blue-300: #5b9cf6;
+  --color-tv-blue-500: #2962ff;
+  --color-tv-blue-700: #1848cc;
+  --color-tv-blue-900: #0c3299;
+
+  /* Semantic market colors */
+  --color-minty-green-300: #42bda8;
+  --color-minty-green-500: #089981;
+  --color-minty-green-700: #056656;
+  --color-ripe-red-300: #f77c80;
+  --color-ripe-red-500: #f23645;
+  --color-ripe-red-600: #cc2f3c;
+  --color-ripe-red-700: #b22833;
+  --color-tan-orange-100: #ffe0b2;
+  --color-tan-orange-500: #ff9800;
+  --color-forest-green-500: #089950;
+  --color-iguana-green-500: #4caf50;
+  --color-banana-yellow-500: #ffeb3b;
+  --color-grapes-purple-500: #9c27b0;
+  --color-berry-pink-500: #e91e63;
+  --color-sky-blue-500: #00bcd4;
+  --color-deep-blue-500: #673ab7;
+  --color-violet-500: #6b5bff;
+
+  /* ---- Typography -------------------------------------------------------------------------------------------- */
+  --font-body: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, Ubuntu, sans-serif;
+
+  --text-*: initial;
+  --text-display: 56px;
+  --text-display--line-height: 64px;
+  --text-display--font-weight: 600;
+  --text-display-m: 36px;
+  --text-display-m--line-height: 42px;
+  --text-display-m--font-weight: 600;
+  --text-h1: 36px;
+  --text-h1--line-height: 44px;
+  --text-h1--font-weight: 600;
+  --text-h2: 28px;
+  --text-h2--line-height: 36px;
+  --text-h2--font-weight: 600;
+  --text-h3: 24px;
+  --text-h3--line-height: 32px;
+  --text-h3--font-weight: 600;
+  --text-card-h: 20px;
+  --text-card-h--line-height: 28px;
+  --text-card-h--font-weight: 600;
+  --text-hero-sub: 20px;
+  --text-hero-sub--line-height: 30px;
+  --text-lead: 18px;
+  --text-lead--line-height: 26px;
+  --text-cta: 18px;
+  --text-cta--line-height: 24px;
+  --text-cta--font-weight: 600;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-nav: 16px;
+  --text-nav--line-height: 24px;
+  --text-nav--font-weight: 500;
+  --text-nav--letter-spacing: 0.3px;
+  --text-meta: 14px;
+  --text-meta--line-height: 18px;
+  --text-tiny: 13px;
+  --text-tiny--line-height: 18px;
+  --text-legal: 12px;
+  --text-legal--line-height: 16px;
+  --text-label: 11px;
+  --text-label--line-height: 16px;
+  --text-label--font-weight: 500;
+  --text-label--letter-spacing: 0.5px;
+  --text-chip: 12px;
+  --text-chip--line-height: 16px;
+  --text-chip--font-weight: 700;
+  --text-price: 40px;
+  --text-price--line-height: 48px;
+  --text-price--font-weight: 700;
+
+  /* ---- Radii ------------------------------------------------------------------------------------------------- */
+  --radius-xs: 4px;
+  --radius-chip: 8px;
+  --radius-menu: 8px;
+  --radius-cta: 12px;
+  --radius-card: 16px;
+  --radius-glass: 20px;
+  --radius-sheet-m: 24px;
+  --radius-sheet: 32px;
+  --radius-nav-pill: 36px;
+  --radius-search: 40px;
+  --radius-pill: 999px;
+
+  /* ---- Shadows, easing, gutters ------------------------------------------------------------------------------ */
+  --shadow-dropdown: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-arrow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.12);
+  --ease-tv: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --spacing-gutter: 40px;
+  --spacing-gutter-m: 16px;
+  --container-page: 1840px;
+}
+
+@theme inline {
+  /* Fonts that depend on next/font's variable */
+  --font-display: var(--font-plus-jakarta), var(--font-body);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+
+  /* Semantic colors: the values live in themes.css and switch with data-theme */
+  --color-page: var(--bg-page);
+  --color-hero: var(--bg-page-dark-hero);
+  --color-elevated: var(--bg-elevated);
+  --color-fg-primary: var(--fg-primary);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+  --color-on-dark: var(--fg-on-dark);
+  --color-on-dark-secondary: var(--fg-on-dark-secondary);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-divider: var(--border-divider);
+  --color-border-hover: var(--border-hover);
+  --color-chip: var(--chip-bg);
+  --color-tab-active: var(--tab-active-bg);
+  --color-row-hover: var(--row-hover);
+  --color-skeleton: var(--skeleton);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-link-soft: var(--link-soft);
+  --color-search-dark: var(--search-bg-dark);
+  --color-search-dark-hover: var(--search-bg-dark-hover);
+  --color-search-fg-dark: var(--search-fg-dark);
+  --color-nav-hover: var(--nav-hover);
+  --color-pill-dark: var(--pill-dark-bg);
+  --color-pill-dark-border: var(--pill-dark-border);
+  --color-glass: var(--glass-frame-bg);
+  --color-up: var(--color-minty-green-500);
+  --color-down: var(--color-ripe-red-500);
+  --color-warn: var(--color-tan-orange-500);
+  --color-dot-bitcoin: var(--color-tv-blue-500);
+  --color-dot-ethereum: var(--color-minty-green-500);
+  --color-dot-others: var(--color-ripe-red-500);
+
+  /* shadcn/ui's names, mapped onto the same tokens so its components match the rest */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ---- Base ------------------------------------------------------------------------------------------------------ */
+@layer base {
+  * {
+    @apply border-border-subtle;
+  }
+  html {
+    @apply font-body bg-page text-fg-primary antialiased;
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+  }
+  html[data-landing] {
+    background: var(--bg-page-dark-hero);
+  }
+  body {
+    @apply bg-page text-body text-fg-primary min-h-screen;
+  }
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---- Utilities ------------------------------------------------------------------------------------------------- */
+
+/* The page gutter: 16px on phones, 40px from the lg breakpoint, fluid up to 1840px of content. */
+@utility page-gutter {
+  padding-inline: var(--spacing-gutter-m);
+  margin-inline: auto;
+  width: 100%;
+  max-width: calc(var(--container-page) + 2 * var(--spacing-gutter));
+  @media (width >= 64rem) {
+    padding-inline: var(--spacing-gutter);
+  }
+}
+
+/* Numeric columns line up. */
+@utility tnum {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Focus ring for controls on dark surfaces (white outline). */
+@utility focus-ring-light {
+  &:focus-visible {
+    outline: 2px solid var(--fg-on-dark);
+    outline-offset: 2px;
+  }
+}
+
+/* A card: white, hairline border, 16px radius, 16px padding, no shadow; hover darkens the border only. */
+@utility card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 16px;
+}
+@utility card-hover {
+  transition: border-color 150ms ease;
+  &:hover {
+    border-color: var(--border-hover);
+  }
+}
+
+/* Header backdrop and the dark hero stay black in both themes. */
+@utility bg-header-backdrop {
+  background: var(--header-backdrop);
+}
+@utility bg-gradient-cta {
+  background: var(--gradient-cta);
+}
+@utility bg-featured-card {
+  background: var(--featured-card);
+}
+
+/* ---- Components --------------------------------------------------------------------------------------------- */
+@layer components {
+  /*
+   * The slash button: a straight left edge, a slanted right edge. The label sits in a clipped box; behind it one
+   * skewed layer is positioned so its left slant is clipped away and its right slant shows exactly in full.
+   * --slash-h is the height, --slash-r the radius; the slant is tan(22deg) * height.
+   */
+  .slash {
+    --slash-h: 40px;
+    --slash-r: 8px;
+    --slash-s: calc(var(--slash-h) * 0.404 / 2);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--slash-h);
+    overflow: hidden;
+    border-start-start-radius: var(--slash-r);
+    border-end-start-radius: var(--slash-r);
+    isolation: isolate;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: filter 150ms ease;
+  }
+  .slash::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: calc(-2 * var(--slash-s));
+    inset-inline-end: var(--slash-s);
+    border-radius: var(--slash-r);
+    transform: skewX(-22deg);
+    background: var(--slash-bg);
+  }
+  [dir="rtl"] .slash::after {
+    transform: skewX(22deg);
+  }
+  .slash:hover {
+    filter: brightness(1.08);
+  }
+  .slash:active {
+    filter: brightness(0.95);
+  }
+  .slash-sm {
+    --slash-h: 40px;
+    --slash-r: 8px;
+    padding-inline: 16px calc(22px + var(--slash-s) * 2);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+  .slash-lg {
+    --slash-h: 56px;
+    --slash-r: 12px;
+    padding-inline: 32px calc(45px + var(--slash-s) * 2);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .slash-gradient {
+    --slash-bg: var(--gradient-cta);
+    color: var(--color-white);
+  }
+  .slash-light {
+    --slash-bg: var(--color-cold-gray-100);
+    color: var(--color-cold-gray-900);
+  }
+  .slash-dark {
+    --slash-bg: var(--color-black);
+    color: var(--color-white);
+  }
+
+  /* The dark floating pill used in the hero */
+  .pill-dark {
+    background: var(--pill-dark-bg);
+    border: 1px solid var(--pill-dark-border);
+    border-radius: var(--radius-pill);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--color-white);
+  }
+
+  /* The glass frame around the platform video */
+  .glass-frame {
+    border: 8px solid transparent;
+    border-radius: var(--radius-glass);
+    background:
+      linear-gradient(var(--glass-frame-bg), var(--glass-frame-bg)) padding-box,
+      linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent) border-box,
+      linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)) border-box;
+  }
+
+  /* Menu rows share one shape */
+  .menu-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding-inline: 20px;
+    color: var(--fg-primary);
+    font-size: 16px;
+    line-height: 24px;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+  }
+  .menu-row:hover,
+  .menu-row[data-active="true"],
+  .menu-row:focus-visible {
+    background: var(--chip-bg);
+    outline: none;
+  }
+}

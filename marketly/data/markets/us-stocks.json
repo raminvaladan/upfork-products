@@ -1,0 +1,105 @@
+{
+  "id": "us-stocks",
+  "title": "US stocks",
+  "href": "/markets",
+  "icon": { "kind": "flag", "country": "us" },
+  "trends": [
+    { "ticker": "MU", "name": "Micron Technology, Inc.", "logo": { "kind": "text", "text": "MU", "bg": "#1f3a7a" } },
+    { "ticker": "GOOG", "name": "Alphabet Inc (Google) Class C", "logo": { "kind": "text", "text": "G", "bg": "#4285f4" } },
+    { "ticker": "HPE", "name": "Hewlett Packard Enterprise Company", "logo": { "kind": "text", "text": "H", "bg": "#01a982" } },
+    { "ticker": "TGE", "name": "The Generation Essentials Group", "logo": { "kind": "text", "text": "TG", "bg": "#2e2e2e" } },
+    { "ticker": "TNON", "name": "Tenon Medical, Inc.", "logo": { "kind": "text", "text": "T", "bg": "#8c8c8c" } }
+  ],
+  "ideas": [
+    {
+      "id": "us-i1", "kind": "idea", "editorsPick": false, "boosts": 254, "comments": 31, "publishedAt": "2026-10-01T05:00:00Z", "direction": "long",
+      "title": "RIOT: Meltdown or meltup?",
+      "excerpt": "The recent two strong moves have put the bull case for RIOT front and center. However, we still have only a 3-wave move so far. The 9/29 price drop below the trendline is the tell to watch.",
+      "author": "WaveCounter", "thumb": "/ideas/idea-01.png", "symbols": [{ "kind": "text", "text": "R", "bg": "#ff6a00" }]
+    },
+    {
+      "id": "us-i2", "kind": "idea", "editorsPick": false, "boosts": 189, "comments": 14, "publishedAt": "2026-10-01T03:00:00Z", "direction": "long",
+      "title": "AAPL — Rising Trendline Holds as 380 Liquidity Comes Into Focus",
+      "excerpt": "AAPL is maintaining a broader bullish market structure, with price forming higher highs and higher lows along the rising trendline. Liquidity above 380 is the magnet.",
+      "author": "LiquidityLens", "thumb": "/ideas/idea-02.png", "symbols": [{ "kind": "text", "text": "", "bg": "#0f0f0f" }]
+    },
+    {
+      "id": "us-i3", "kind": "idea", "editorsPick": false, "boosts": 97, "comments": 8, "publishedAt": "2026-09-30T22:00:00Z", "direction": "long",
+      "title": "$WAY IPO Inverse Head & Shoulders",
+      "excerpt": "This has a very structurally sound inverse head and shoulders forming at the IPO levels. Price is currently consolidating over the EMAs on lower volume as the right shoulder completes.",
+      "author": "PatternPilot", "thumb": "/ideas/idea-03.png", "symbols": [{ "kind": "text", "text": "W", "bg": "#ff9800" }]
+    }
+  ],
+  "lists": [
+    {
+      "title": "Highest volume stocks", "href": "/markets",
+      "rows": [
+        { "ticker": "MU", "name": "Micron Technology, Inc.", "logo": { "kind": "text", "text": "MU", "bg": "#1f3a7a" } },
+        { "ticker": "NVDA", "name": "NVIDIA Corporation", "logo": { "kind": "text", "text": "N", "bg": "#76b900" } },
+        { "ticker": "AAPL", "name": "Apple Inc.", "logo": { "kind": "text", "text": "A", "bg": "#0f0f0f" } },
+        { "ticker": "META", "name": "Meta Platforms, Inc.", "logo": { "kind": "text", "text": "M", "bg": "#0866ff" } },
+        { "ticker": "MSFT", "name": "Microsoft Corporation", "logo": { "kind": "text", "text": "MS", "bg": "#737373" } },
+        { "ticker": "TSLA", "name": "Tesla, Inc.", "logo": { "kind": "text", "text": "T", "bg": "#e82127" } }
+      ],
+      "seeAll": { "label": "See all most actively traded stocks", "href": "/markets" }
+    },
+    {
+      "title": "Most volatile stocks", "href": "/markets",
+      "rows": [
+        { "ticker": "LQDA", "name": "Liquidia Corporation", "logo": { "kind": "text", "text": "L", "bg": "#2962ff" } },
+        { "ticker": "NIVF", "name": "NewGenIvf Group Limited", "logo": { "kind": "text", "text": "N", "bg": "#8c8c8c" } },
+        { "ticker": "TGE", "name": "The Generation Essentials Group", "logo": { "kind": "text", "text": "TG", "bg": "#2e2e2e" } },
+        { "ticker": "CMCT", "name": "Creative Media & Community Trust", "logo": { "kind": "text", "text": "C", "bg": "#5a3b1a" } },
+        { "ticker": "GOW", "name": "GOWell Energy Technology", "logo": { "kind": "text", "text": "G", "bg": "#8c8c8c" } },
+        { "ticker": "CHGA", "name": "Change Agents Corporation", "logo": { "kind": "text", "text": "C", "bg": "#8c8c8c" } }
+      ],
+      "seeAll": { "label": "See all stocks with biggest price changes", "href": "/markets" }
+    }
+  ],
+  "gainers": {
+    "regular": [
+      { "ticker": "LQDA", "name": "Liquidia Corporation", "logo": { "kind": "text", "text": "L", "bg": "#2962ff" }, "price": 24.18, "changePct": 31.4 },
+      { "ticker": "ANAB", "name": "AnaptysBio, Inc.", "logo": { "kind": "text", "text": "A", "bg": "#089981" }, "price": 41.02, "changePct": 18.9 },
+      { "ticker": "RIOT", "name": "Riot Platforms, Inc.", "logo": { "kind": "text", "text": "R", "bg": "#ff6a00" }, "price": 19.77, "changePct": 12.6 },
+      { "ticker": "WAY", "name": "Waystar Holding Corp.", "logo": { "kind": "text", "text": "W", "bg": "#ff9800" }, "price": 38.9, "changePct": 9.8 },
+      { "ticker": "HPE", "name": "Hewlett Packard Enterprise", "logo": { "kind": "text", "text": "H", "bg": "#01a982" }, "price": 25.31, "changePct": 7.2 }
+    ],
+    "preMarket": [
+      { "ticker": "NKE", "name": "Nike, Inc.", "logo": { "kind": "text", "text": "N", "bg": "#0f0f0f" }, "price": 74.3, "changePct": 6.1 },
+      { "ticker": "AMD", "name": "Advanced Micro Devices", "logo": { "kind": "text", "text": "A", "bg": "#ed1c24" }, "price": 168.2, "changePct": 3.4 },
+      { "ticker": "BA", "name": "The Boeing Company", "logo": { "kind": "text", "text": "B", "bg": "#0a66c2" }, "price": 221.5, "changePct": 2.9 },
+      { "ticker": "COST", "name": "Costco Wholesale", "logo": { "kind": "text", "text": "C", "bg": "#e31837" }, "price": 942.1, "changePct": 1.8 },
+      { "ticker": "MU", "name": "Micron Technology, Inc.", "logo": { "kind": "text", "text": "MU", "bg": "#1f3a7a" }, "price": 171.4, "changePct": 1.2 }
+    ]
+  },
+  "losers": {
+    "regular": [
+      { "ticker": "NIVF", "name": "NewGenIvf Group Limited", "logo": { "kind": "text", "text": "N", "bg": "#8c8c8c" }, "price": 0.84, "changePct": -27.3 },
+      { "ticker": "CMCT", "name": "Creative Media & Community Trust", "logo": { "kind": "text", "text": "C", "bg": "#5a3b1a" }, "price": 2.11, "changePct": -19.6 },
+      { "ticker": "GOW", "name": "GOWell Energy Technology", "logo": { "kind": "text", "text": "G", "bg": "#8c8c8c" }, "price": 3.42, "changePct": -15.2 },
+      { "ticker": "CHGA", "name": "Change Agents Corporation", "logo": { "kind": "text", "text": "C", "bg": "#8c8c8c" }, "price": 1.07, "changePct": -12.8 },
+      { "ticker": "SBUX", "name": "Starbucks Corporation", "logo": { "kind": "text", "text": "S", "bg": "#00704a" }, "price": 83.6, "changePct": -4.1 }
+    ],
+    "preMarket": [
+      { "ticker": "TSLA", "name": "Tesla, Inc.", "logo": { "kind": "text", "text": "T", "bg": "#e82127" }, "price": 428.7, "changePct": -2.4 },
+      { "ticker": "META", "name": "Meta Platforms, Inc.", "logo": { "kind": "text", "text": "M", "bg": "#0866ff" }, "price": 731.2, "changePct": -1.6 },
+      { "ticker": "GS", "name": "The Goldman Sachs Group", "logo": { "kind": "text", "text": "GS", "bg": "#7399c6" }, "price": 784.5, "changePct": -1.1 },
+      { "ticker": "JPM", "name": "JPMorgan Chase & Co.", "logo": { "kind": "text", "text": "J", "bg": "#5a3b1a" }, "price": 312.3, "changePct": -0.9 },
+      { "ticker": "XOM", "name": "Exxon Mobil Corporation", "logo": { "kind": "text", "text": "X", "bg": "#f23645" }, "price": 112.8, "changePct": -0.7 }
+    ]
+  },
+  "earnings": [
+    { "symbol": { "ticker": "AYI", "name": "Acuity Inc.", "logo": { "kind": "text", "text": "A", "bg": "#3d3d3d" } }, "when": "Today", "session": "pre", "actual": 5.77, "estimate": 5.57, "currency": "USD" },
+    { "symbol": { "ticker": "MKC", "name": "McCormick & Company, Incorporated", "logo": { "kind": "text", "text": "Mc", "bg": "#c8102e" } }, "when": "Today", "session": "pre", "actual": 0.86, "estimate": 0.76, "currency": "USD" },
+    { "symbol": { "ticker": "ACN", "name": "Accenture plc", "logo": { "kind": "text", "text": ">", "bg": "#a100ff" } }, "when": "Today", "session": "pre", "actual": 3.03, "estimate": 3.18, "currency": "USD" },
+    { "symbol": { "ticker": "VFS", "name": "VinFast Auto Ltd.", "logo": { "kind": "text", "text": "V", "bg": "#4a5a7a" } }, "when": "Today", "session": "after", "actual": null, "estimate": -0.27, "currency": "USD" }
+  ],
+  "ipos": [
+    { "symbol": { "ticker": "ANTHROPIC", "name": "Anthropic PBC", "logo": { "kind": "text", "text": "A", "bg": "#d97757" } }, "exchange": "NASDAQ", "offerPrice": null, "date": "2026-10-14" },
+    { "symbol": { "ticker": "OPENAI", "name": "OpenAI Group", "logo": { "kind": "text", "text": "O", "bg": "#0f0f0f" } }, "exchange": "NYSE", "offerPrice": null, "date": "2026-10-16" },
+    { "symbol": { "ticker": "ANDURIL", "name": "Anduril Industries", "logo": { "kind": "text", "text": "AN", "bg": "#2e2e2e" } }, "exchange": "NYSE", "offerPrice": "48.00 USD", "date": "2026-10-21" },
+    { "symbol": { "ticker": "STRIPE", "name": "Stripe, Inc.", "logo": { "kind": "text", "text": "S", "bg": "#635bff" } }, "exchange": "NASDAQ", "offerPrice": null, "date": "2026-10-28" }
+  ],
+  "newsTitle": "US stocks news",
+  "news": []
+}

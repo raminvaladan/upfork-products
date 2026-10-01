@@ -1,0 +1,29 @@
+{
+  "plans": [
+    { "id": "essential", "name": "Essential", "monthly": 14.95, "yearly": 12.95, "tagline": "For the trader who is getting serious.", "features": ["2 charts per tab", "5 indicators per chart", "20 price alerts", "10K historical bars", "Volume profile", "Ad-free experience"] },
+    { "id": "plus", "name": "Plus", "monthly": 29.95, "yearly": 24.95, "tagline": "More screens, more signals, more speed.", "features": ["4 charts per tab", "10 indicators per chart", "100 price alerts", "10K historical bars", "Custom timeframes", "Bar replay on intraday", "Multiple watchlists"], "highlighted": true },
+    { "id": "premium", "name": "Premium", "monthly": 59.95, "yearly": 49.95, "tagline": "The full terminal for professionals.", "features": ["8 charts per tab", "25 indicators per chart", "400 price alerts", "20K historical bars", "Second-based intervals", "Alerts that never expire", "Priority support"] },
+    { "id": "ultimate", "name": "Ultimate", "monthly": 199.95, "yearly": 159.95, "tagline": "Every tool, no limits.", "features": ["16 charts per tab", "50 indicators per chart", "1000 price alerts", "40K historical bars", "Tick-based intervals", "Dedicated servers", "Early access to features"] }
+  ],
+  "comparison": [
+    { "feature": "Charts per tab", "values": ["2", "4", "8", "16"] },
+    { "feature": "Indicators per chart", "values": ["5", "10", "25", "50"] },
+    { "feature": "Price alerts", "values": ["20", "100", "400", "1000"] },
+    { "feature": "Historical bars", "values": ["10K", "10K", "20K", "40K"] },
+    { "feature": "Custom timeframes", "values": ["—", "✓", "✓", "✓"] },
+    { "feature": "Second-based intervals", "values": ["—", "—", "✓", "✓"] },
+    { "feature": "Tick-based intervals", "values": ["—", "—", "—", "✓"] },
+    { "feature": "Bar replay", "values": ["Daily", "Intraday", "Intraday", "Intraday"] },
+    { "feature": "Volume profile", "values": ["✓", "✓", "✓", "✓"] },
+    { "feature": "Export chart data", "values": ["—", "✓", "✓", "✓"] },
+    { "feature": "Priority support", "values": ["—", "—", "✓", "✓"] },
+    { "feature": "Dedicated servers", "values": ["—", "—", "—", "✓"] }
+  ],
+  "faq": [
+    { "q": "Can I try a plan before paying?", "a": "Yes. Every paid plan starts with a 30-day free trial. You can cancel at any time during the trial and you won't be charged." },
+    { "q": "What happens when I downgrade?", "a": "Your plan changes at the end of the current billing period. Charts, alerts and layouts above the new plan's limits are kept but become read-only until you remove some." },
+    { "q": "Do you offer refunds?", "a": "Yearly plans can be refunded within 14 days of purchase. Monthly plans are not refundable, but you keep access until the period ends." },
+    { "q": "Is market data included?", "a": "Delayed data for every exchange is included in all plans. Real-time data for specific exchanges is sold separately, priced by the exchange." },
+    { "q": "Can I pay with crypto?", "a": "Yearly plans can be paid in USDT and USDC. Monthly plans require a card." }
+  ]
+}

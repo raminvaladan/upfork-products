@@ -1,0 +1,76 @@
+/*
+ * Semantic aliases: what each role looks like in the light theme, and how the dark theme ([data-theme="dark"] on
+ * <html>) overrides it. The hero and the Supercharts stage are always black, whatever the theme.
+ */
+:root {
+  --bg-page: #fff;
+  --bg-page-dark-hero: #000;
+  --bg-elevated: #fff;
+  --fg-primary: var(--color-cold-gray-900);
+  --fg-secondary: var(--color-cold-gray-550);
+  --fg-muted: var(--color-cold-gray-450);
+  --fg-on-dark: #fff;
+  --fg-on-dark-secondary: var(--color-cold-gray-200);
+  --border-subtle: var(--color-cold-gray-150);
+  --border-divider: var(--color-cold-gray-100);
+  --border-hover: var(--color-cold-gray-200);
+  --chip-bg: var(--color-cold-gray-100);
+  --tab-active-bg: var(--color-cold-gray-100);
+  --row-hover: var(--color-cold-gray-50);
+  --skeleton: var(--color-cold-gray-100);
+  --link: var(--color-tv-blue-500);
+  --link-hover: var(--color-tv-blue-700);
+  --link-soft: var(--color-tv-blue-50);
+  --search-bg-dark: var(--color-cold-gray-800);
+  --search-bg-dark-hover: var(--color-cold-gray-750);
+  --search-fg-dark: var(--color-cold-gray-450);
+  --nav-hover: rgba(255, 255, 255, 0.12);
+  --header-backdrop: linear-gradient(#0f0f0f, rgba(15, 15, 15, 0));
+  --pill-dark-bg: rgba(18, 16, 16, 0.92);
+  --pill-dark-border: rgba(255, 255, 255, 0.08);
+  --glass-frame-bg: rgba(255, 255, 255, 0.1);
+  --gradient-cta: linear-gradient(75deg, #00bce6 0%, #2962ff 50.31%, #d500f9 100%);
+  --featured-card: linear-gradient(135deg, #e9e6ff 0%, #ffffff 45%, #d9f0ff 100%);
+
+  /* shadcn/ui's roles, on the same tokens */
+  --background: var(--bg-page);
+  --foreground: var(--fg-primary);
+  --card: var(--bg-elevated);
+  --card-foreground: var(--fg-primary);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--fg-primary);
+  --primary: var(--link);
+  --primary-foreground: #fff;
+  --secondary: var(--chip-bg);
+  --secondary-foreground: var(--fg-primary);
+  --muted: var(--chip-bg);
+  --muted-foreground: var(--fg-secondary);
+  --accent: var(--chip-bg);
+  --accent-foreground: var(--fg-primary);
+  --destructive: var(--color-ripe-red-500);
+  --border: var(--border-subtle);
+  --input: var(--color-cold-gray-200);
+  --ring: var(--link);
+  --radius: 8px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: var(--color-cold-gray-900);
+  --bg-elevated: var(--color-cold-gray-850);
+  --fg-primary: var(--color-cold-gray-200);
+  --fg-secondary: var(--color-cold-gray-450);
+  --fg-muted: var(--color-cold-gray-550);
+  --border-subtle: var(--color-cold-gray-800);
+  --border-divider: var(--color-cold-gray-800);
+  --border-hover: var(--color-cold-gray-750);
+  --chip-bg: var(--color-cold-gray-800);
+  --tab-active-bg: var(--color-cold-gray-800);
+  --row-hover: var(--color-cold-gray-850);
+  --skeleton: var(--color-cold-gray-800);
+  --link: var(--color-tv-blue-300);
+  --link-hover: var(--color-tv-blue-100);
+  --link-soft: rgba(91, 156, 246, 0.16);
+  --input: var(--color-cold-gray-750);
+  --featured-card: linear-gradient(135deg, #1e1b3a 0%, #1f1f1f 45%, #16283a 100%);
+}

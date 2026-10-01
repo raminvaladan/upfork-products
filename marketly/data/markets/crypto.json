@@ -1,0 +1,61 @@
+{
+  "id": "crypto",
+  "title": "Crypto",
+  "href": "/markets",
+  "icon": { "kind": "text", "text": "₿", "bg": "#f7931a" },
+  "trends": [
+    { "ticker": "MOVRUSDT.P", "name": "MOVR / TetherUS PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "M", "bg": "#53cbc8" } },
+    { "ticker": "STXUSDT", "name": "Stacks / TetherUS", "logo": { "kind": "text", "text": "S", "bg": "#fc6432" } },
+    { "ticker": "MONUSDT.P", "name": "MON / TetherUS PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "◆", "bg": "#836ef9" } },
+    { "ticker": "NIGHTUSDT.P", "name": "NIGHT / TetherUS PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "N", "bg": "#0f0f0f" } },
+    { "ticker": "FETUSDT", "name": "Fetch.AI / TetherUS", "logo": { "kind": "text", "text": "F", "bg": "#1f2a7a" } }
+  ],
+  "ideas": [
+    {
+      "id": "cr-i1", "kind": "idea", "editorsPick": false, "boosts": 322, "comments": 44, "publishedAt": "2026-10-01T05:30:00Z", "direction": "long",
+      "title": "Bitcoin Price Update – Clean & Clear Explanation",
+      "excerpt": "Bitcoin is currently trading around 115,330, consolidating above the 114,200–114,300 support zone after a strong rejection from the higher resistance area. The key level to watch is 118k.",
+      "author": "ClearCharts", "thumb": "/ideas/idea-04.png", "symbols": [{ "kind": "text", "text": "₿", "bg": "#f7931a" }]
+    },
+    {
+      "id": "cr-i2", "kind": "idea", "editorsPick": false, "boosts": 211, "comments": 19, "publishedAt": "2026-10-01T02:30:00Z", "direction": "long",
+      "title": "ETHUSDT - Consolidation (correction) on a bullish trend",
+      "excerpt": "ETHUSDT.P is consolidating in the range of 4,100–4,300. The market maintains a bullish trend, and a breakout above the range would open the way to the previous highs.",
+      "author": "RangeRider", "thumb": "/ideas/idea-05.png", "symbols": [{ "kind": "text", "text": "Ξ", "bg": "#5b6ad0" }]
+    },
+    {
+      "id": "cr-i3", "kind": "idea", "editorsPick": false, "boosts": 148, "comments": 11, "publishedAt": "2026-09-30T21:30:00Z", "direction": "short",
+      "title": "Bitcoin Rejected at the Highs: A Deeper Retracement Could Follow",
+      "excerpt": "Hello traders! Here's my technical outlook based on the current BTCUSDT (1H) chart structure. The seller zone held again, and the lower timeframe trend has turned.",
+      "author": "TrendTeller", "thumb": "/ideas/idea-06.png", "symbols": [{ "kind": "text", "text": "₿", "bg": "#f7931a" }]
+    }
+  ],
+  "lists": [
+    {
+      "title": "Crypto gainers", "href": "/markets",
+      "rows": [
+        { "ticker": "MOVRUSDT", "name": "Moonriver", "logo": { "kind": "text", "text": "M", "bg": "#53cbc8" }, "changePct": 42.1 },
+        { "ticker": "STXUSDT", "name": "Stacks", "logo": { "kind": "text", "text": "S", "bg": "#fc6432" }, "changePct": 18.4 },
+        { "ticker": "FETUSDT", "name": "Fetch.AI", "logo": { "kind": "text", "text": "F", "bg": "#1f2a7a" }, "changePct": 12.9 },
+        { "ticker": "RENDERUSDT", "name": "Render", "logo": { "kind": "text", "text": "R", "bg": "#0f0f0f" }, "changePct": 9.7 },
+        { "ticker": "INJUSDT", "name": "Injective", "logo": { "kind": "text", "text": "I", "bg": "#00f2fe", "fg": "#0f0f0f" }, "changePct": 8.1 },
+        { "ticker": "SUIUSDT", "name": "Sui", "logo": { "kind": "text", "text": "S", "bg": "#4da2ff" }, "changePct": 6.3 }
+      ],
+      "seeAll": { "label": "See all crypto gainers", "href": "/markets" }
+    },
+    {
+      "title": "Crypto losers", "href": "/markets",
+      "rows": [
+        { "ticker": "NIGHTUSDT", "name": "Midnight", "logo": { "kind": "text", "text": "N", "bg": "#0f0f0f" }, "changePct": -21.6 },
+        { "ticker": "MONUSDT", "name": "Monad", "logo": { "kind": "text", "text": "◆", "bg": "#836ef9" }, "changePct": -14.2 },
+        { "ticker": "PEPEUSDT", "name": "Pepe", "logo": { "kind": "text", "text": "P", "bg": "#3d8a2e" }, "changePct": -9.8 },
+        { "ticker": "WIFUSDT", "name": "dogwifhat", "logo": { "kind": "text", "text": "W", "bg": "#b5835a" }, "changePct": -7.4 },
+        { "ticker": "ARBUSDT", "name": "Arbitrum", "logo": { "kind": "text", "text": "A", "bg": "#2d374b" }, "changePct": -5.1 },
+        { "ticker": "OPUSDT", "name": "Optimism", "logo": { "kind": "text", "text": "OP", "bg": "#ff0420" }, "changePct": -4.6 }
+      ],
+      "seeAll": { "label": "See all crypto losers", "href": "/markets" }
+    }
+  ],
+  "newsTitle": "Crypto news",
+  "news": []
+}

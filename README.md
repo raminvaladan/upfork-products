@@ -1,0 +1,19 @@
+# UpFork products
+
+The source of the products UpFork sells under its own name on [upfork.dev](https://upfork.dev): one folder per
+product, each a complete, self-contained project with its own README. The marketplace itself lives in
+[myclover-win/upfork](https://github.com/myclover-win/upfork); nothing here is part of the site.
+
+This repository is private: the products are sold, and a buyer gets a product's source through UpFork, not from
+here.
+
+| Folder | Product | Kind | What it is |
+| --- | --- | --- | --- |
+| [`marketly/`](marketly/) | Marketly | Landing page (template) | A TradingView-style market landing page with its dependent pages: Next.js, Tailwind CSS, shadcn/ui, a Three.js Earth hero |
+
+## Adding a product
+
+1. Make a folder named after the product's slug on UpFork (`animated-pricing-table`, not `Animated Pricing Table`).
+2. Put a complete project in it, with a README that says what it is, how to run it, how to re-skin it and where
+   its mock data lives.
+3. Commit it, then publish it on UpFork from Admin → Products → New.

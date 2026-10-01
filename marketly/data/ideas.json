@@ -1,0 +1,104 @@
+{
+  "community": {
+    "editorsPicks": [
+      {
+        "id": "idea-1", "kind": "idea", "editorsPick": true, "boosts": 412, "comments": 38, "publishedAt": "2026-10-01T06:10:00Z",
+        "title": "Micron's Memory Business Is Booming. Why the Stock Stayed Flat.",
+        "excerpt": "Micron just had a remarkable quarter. The stock didn't care. Memory pricing is firm, HBM capacity is sold out through next year, yet the chart keeps hugging the 20-day. Here's what the tape is telling us before earnings.",
+        "author": "Marketly", "thumb": "/ideas/idea-01.png", "symbols": [{ "kind": "text", "text": "MU", "bg": "#1f3a7a" }]
+      },
+      {
+        "id": "idea-2", "kind": "idea", "editorsPick": true, "boosts": 286, "comments": 21, "publishedAt": "2026-10-01T04:40:00Z",
+        "title": "AUD/USD Slips as RBA Hike Meets 5% U.S. Yields",
+        "excerpt": "AUD/USD traded lower on Tuesday even as the RBA unanimously raised the cash rate by 25 bps. With the US 10-year yield holding above 4.2%, carry still favors the dollar. Watching 0.6480 for a reaction.",
+        "author": "tastyfx", "thumb": "/ideas/idea-02.png", "symbols": [{ "kind": "flags", "countries": ["au", "us"] }]
+      },
+      {
+        "id": "idea-3", "kind": "idea", "editorsPick": true, "boosts": 198, "comments": 17, "publishedAt": "2026-09-30T21:15:00Z",
+        "title": "EUR/USD Fresh Yearly Low - Most Oversold Since March",
+        "excerpt": "The USD rally has continued and DXY is nearing a major resistance level at 101.80. But perhaps more interesting is how stretched EUR/USD has become on the daily RSI: the most oversold reading since March.",
+        "author": "FOREX.com", "thumb": "/ideas/idea-03.png", "symbols": [{ "kind": "flags", "countries": ["eu", "us"] }]
+      },
+      {
+        "id": "idea-4", "kind": "idea", "editorsPick": true, "boosts": 171, "comments": 9, "publishedAt": "2026-09-30T18:00:00Z",
+        "title": "Gold: the breakout nobody wanted to chase",
+        "excerpt": "Gold cleared 3,800 with barely a pullback. Positioning is crowded, but every dip since July has been bought within two sessions. A measured move from the summer base points to 4,050.",
+        "author": "Marketly", "thumb": "/ideas/idea-04.png", "symbols": [{ "kind": "icon", "icon": "gold", "bg": "#e0a200" }]
+      },
+      {
+        "id": "idea-5", "kind": "idea", "editorsPick": true, "boosts": 143, "comments": 12, "publishedAt": "2026-09-30T15:30:00Z",
+        "title": "NVDA: consolidation under the all-time high, again",
+        "excerpt": "Third week inside a tight range below 190. Volume is drying up, which is what you want to see before a continuation. Invalidation is a daily close under 176.",
+        "author": "ChartMind", "thumb": "/ideas/idea-05.png", "symbols": [{ "kind": "text", "text": "NV", "bg": "#76b900" }]
+      },
+      {
+        "id": "idea-6", "kind": "idea", "editorsPick": true, "boosts": 120, "comments": 6, "publishedAt": "2026-09-30T12:00:00Z",
+        "title": "BTC: 110k is the line in the sand",
+        "excerpt": "Bitcoin reclaimed the weekly open after a shallow dip to 109,800. Funding reset to neutral, open interest flushed. The structure favors a retest of the highs as long as 110k holds on a daily close.",
+        "author": "CryptoCartographer", "thumb": "/ideas/idea-06.png", "symbols": [{ "kind": "text", "text": "₿", "bg": "#f7931a" }]
+      }
+    ],
+    "popular": [
+      {
+        "id": "idea-7", "kind": "idea", "editorsPick": false, "boosts": 1204, "comments": 211, "publishedAt": "2026-09-29T09:00:00Z",
+        "title": "TSLA: the wedge that decides Q4",
+        "excerpt": "A rising wedge into robotaxi headlines. Either the market pays for the story or the pattern resolves lower. Levels: 430 resistance, 395 support, 368 invalidation.",
+        "author": "WaveRider", "thumb": "/ideas/idea-07.png", "symbols": [{ "kind": "text", "text": "T", "bg": "#e82127" }]
+      },
+      {
+        "id": "idea-8", "kind": "idea", "editorsPick": false, "boosts": 988, "comments": 143, "publishedAt": "2026-09-29T07:30:00Z",
+        "title": "ETH/BTC: the ratio turns",
+        "excerpt": "ETH/BTC printed its first higher high on the weekly since 2023. Rotation trades take time, but the ratio chart rarely lies this early in a cycle.",
+        "author": "LayerTwo", "thumb": "/ideas/idea-08.png", "symbols": [{ "kind": "text", "text": "Ξ", "bg": "#5b6ad0" }, { "kind": "text", "text": "₿", "bg": "#f7931a" }]
+      },
+      {
+        "id": "idea-9", "kind": "idea", "editorsPick": false, "boosts": 802, "comments": 97, "publishedAt": "2026-09-28T20:00:00Z",
+        "title": "USD/JPY: 150 and the intervention zone",
+        "excerpt": "Every approach to 150 since 2022 has met official pushback. Price is there again. Short-dated vols are rising, which is the market saying it remembers.",
+        "author": "MacroMatt", "thumb": "/ideas/idea-09.png", "symbols": [{ "kind": "flags", "countries": ["us", "jp"] }]
+      }
+    ]
+  },
+  "indicators": {
+    "editorsPicks": [
+      {
+        "id": "ind-1", "kind": "indicator", "editorsPick": true, "boosts": 2310, "comments": 164, "publishedAt": "2026-09-27T10:00:00Z",
+        "title": "RedK Multi-Modal TrailingStop (RedK MMTStop)",
+        "excerpt": "RedK MMTStop is a multi-modal trailing stop: ATR, percentage or swing-based, switchable per market. Let's quickly explore the trailing-stop concept, then the three modes and how to tune each.",
+        "author": "RedKTrader", "thumb": "/ideas/idea-04.png", "symbols": [{ "kind": "text", "text": "R", "bg": "#f23645" }]
+      },
+      {
+        "id": "ind-2", "kind": "indicator", "editorsPick": true, "boosts": 1876, "comments": 120, "publishedAt": "2026-09-26T14:00:00Z",
+        "title": "Trend Target Ribbon [BOSWaves]",
+        "excerpt": "Trend Target Ribbon: ALMA conviction trend detection with integrated structure-based position planning and R-multiple target tracking. The ribbon colors by conviction and projects targets from the latest swing.",
+        "author": "BOSWaves", "thumb": "/ideas/idea-05.png", "symbols": [{ "kind": "text", "text": "B", "bg": "#089981" }]
+      },
+      {
+        "id": "ind-3", "kind": "strategy", "editorsPick": true, "boosts": 1402, "comments": 88, "publishedAt": "2026-09-25T09:00:00Z",
+        "title": "Wyckoff [theUltimator5]",
+        "excerpt": "This indicator was designed to be a comprehensive, intuitive, overly engineered algorithm that plots Wyckoff accumulation and distribution phases on the chart as they form, with labels for each event.",
+        "author": "TheUltimator5", "thumb": "/ideas/idea-06.png", "symbols": [{ "kind": "text", "text": "W", "bg": "#2962ff" }]
+      }
+    ],
+    "popular": [
+      {
+        "id": "ind-4", "kind": "indicator", "editorsPick": false, "boosts": 5120, "comments": 402, "publishedAt": "2026-09-20T09:00:00Z",
+        "title": "Volume Profile Visible Range Pro",
+        "excerpt": "A visible-range volume profile with value area, POC and naked levels carried forward. Fast on intraday charts, configurable row count and alerts for POC touches.",
+        "author": "ProfileLabs", "thumb": "/ideas/idea-07.png", "symbols": [{ "kind": "text", "text": "V", "bg": "#9c27b0" }]
+      },
+      {
+        "id": "ind-5", "kind": "strategy", "editorsPick": false, "boosts": 3980, "comments": 310, "publishedAt": "2026-09-19T09:00:00Z",
+        "title": "Mean Reversion Bands Strategy",
+        "excerpt": "Enters against two-sigma extensions with a volatility filter and exits at the mean. Backtested across 40 liquid symbols; parameters are exposed for walk-forward testing.",
+        "author": "QuantNook", "thumb": "/ideas/idea-08.png", "symbols": [{ "kind": "text", "text": "M", "bg": "#00bcd4" }]
+      },
+      {
+        "id": "ind-6", "kind": "indicator", "editorsPick": false, "boosts": 2744, "comments": 199, "publishedAt": "2026-09-18T09:00:00Z",
+        "title": "Session Levels & Opening Range",
+        "excerpt": "Plots Asia, London and New York session highs and lows, the opening range and its extensions. Everything is toggleable, nothing repaints.",
+        "author": "SessionCraft", "thumb": "/ideas/idea-09.png", "symbols": [{ "kind": "text", "text": "S", "bg": "#ff9800" }]
+      }
+    ]
+  }
+}

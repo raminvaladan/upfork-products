@@ -1,0 +1,50 @@
+"use client";
+
+import { useState } from "react";
+import { Globe } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { header } from "@/data/copy";
+import { languages } from "@/data/nav";
+import { cn } from "@/lib/cn";
+
+/** The `EN` globe button and its list of languages (a template: picking one only records the choice). */
+export function LangMenu({ className }: { className?: string }) {
+  const [current, setCurrent] = useState(languages[0]);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        aria-label={`${header.languageLabel}: ${current}`}
+        className={cn("inline-flex h-10 items-center gap-1 rounded-nav-pill px-3 text-meta font-medium text-white transition-colors duration-150 hover:bg-nav-hover aria-expanded:bg-nav-hover focus-ring-light", className)}
+      >
+        <Globe aria-hidden className="size-5" strokeWidth={1.75} />
+        <span>{header.language}</span>
+      </PopoverTrigger>
+      <PopoverContent align="end" sideOffset={8} className="w-[232px] gap-0 rounded-menu p-2 text-fg-primary shadow-dropdown ring-0">
+        <ul role="listbox" aria-label={header.languageLabel} className="max-h-[640px] overflow-y-auto">
+          {languages.map((lang) => {
+            const selected = lang === current;
+            return (
+              <li key={lang} role="option" aria-selected={selected}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrent(lang);
+                    setOpen(false);
+                  }}
+                  className={cn(
+                    "flex h-8 w-full items-center rounded-chip px-3 text-start text-meta text-fg-primary transition-colors duration-150 hover:bg-chip",
+                    selected && "ring-1 ring-inset ring-fg-primary",
+                  )}
+                >
+                  {lang}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
