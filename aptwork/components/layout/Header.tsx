@@ -94,9 +94,9 @@ export function Header() {
   return (
     <header
       id="site-header"
-      className="js-reveal pointer-events-none fixed inset-x-0 top-0 z-[1000] flex flex-col items-center px-2 md:px-6 xl:px-10"
+      className="js-reveal pointer-events-none fixed inset-x-0 top-0 z-[1000] flex flex-col items-center px-2 md:px-6 lg:px-[calc(4vw-16px)]"
     >
-      <div ref={barRef} className="pointer-events-auto flex w-full max-w-layout flex-col items-center">
+      <div ref={barRef} className="pointer-events-auto flex w-full flex-col items-center">
         <Collapse open={atTop && !menuOpen} className="w-full">
           <div className="card card--announce w-full rounded-b-2xl">
             <div className="flex items-center justify-center gap-4 px-4 py-2.5 text-[13px] text-white md:text-sm lg:text-md">
@@ -110,26 +110,26 @@ export function Header() {
 
         <div className="navbar-glass relative mt-2 flex w-full flex-col rounded-2xl md:mt-3 lg:mt-2">
           <nav aria-label="Global navigation" className="flex min-h-[58px] w-full items-center justify-between gap-x-2 px-3 md:px-4">
-            <span className="flex justify-start xl:w-[28%]">
+            <span className="flex flex-1 justify-start">
               <Logo />
             </span>
 
-            <ul role="menubar" className="hidden items-center justify-center lg:flex">
+            <ul role="menubar" className="hidden shrink-0 items-center justify-center lg:flex">
               {menu.map((item) => (
                 <DesktopItem key={item.id} item={item} open={openId === item.id} setOpenId={setOpenId} />
               ))}
             </ul>
 
-            <div className="flex items-center justify-end gap-2 xl:w-[28%]">
+            <div className="flex flex-1 items-center justify-end gap-2">
               <a
                 href={brand.github.href}
-                className="flex min-h-8 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 pr-3 pl-2 text-sm text-white transition-colors hover:bg-white/15 max-md:hidden"
+                className="flex min-h-8 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 pr-3 pl-2 text-sm text-white transition-colors hover:bg-white/15 max-md:hidden lg:max-xl:hidden"
                 aria-label={`Star ${brand.name} on GitHub`}
               >
                 <img src="/icons/github.svg" width={18} height={18} alt="" />
                 {brand.github.stars.toLocaleString("en-US")}
               </a>
-              <a href="#" className="px-3 text-sm text-white/80 transition-colors hover:text-white max-sm:hidden">
+              <a href="#" className="px-3 text-sm whitespace-nowrap text-white/80 transition-colors hover:text-white max-sm:hidden">
                 {headerActions.signIn}
               </a>
               <RollButton href="#pricing" size="sm">
@@ -194,7 +194,7 @@ function DesktopItem({
           }
         }}
         className={cn(
-          "relative z-10 flex min-h-[58px] items-center gap-1 px-3 text-nav whitespace-nowrap text-white transition-opacity duration-300",
+          "relative z-10 flex min-h-[58px] items-center gap-1 px-2.5 text-nav whitespace-nowrap text-white transition-opacity duration-300 xl:px-3",
           open ? "opacity-100" : "opacity-70 hover:opacity-100",
         )}
       >

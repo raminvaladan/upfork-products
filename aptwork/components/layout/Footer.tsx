@@ -73,7 +73,7 @@ export function Footer() {
       </div>
 
       {/* the horizon, its stars and the glass card */}
-      <div className="relative isolate px-2 pb-6 md:px-6 xl:px-10">
+      <div className="relative isolate px-2 pb-6 md:px-6 lg:px-[4vw]">
         <span className="footer-horizon" aria-hidden />
         <FooterWave />
         <img
@@ -85,7 +85,7 @@ export function Footer() {
           className="footer-stars pointer-events-none absolute top-[-10rem] left-1/2 z-10 w-[1500px] max-w-none -translate-x-1/2 xl:w-full"
         />
 
-        <div ref={cardRef} className="relative z-20 mx-auto max-w-layout">
+        <div ref={cardRef} className="relative z-20 mx-auto w-full">
           <div className="flex flex-col gap-14 rounded-[2rem] border border-white/25 bg-black/[0.08] px-12 py-12 backdrop-blur-2xl max-lg:gap-10 max-lg:px-8 max-lg:py-14 max-md:px-6">
             <div className="flex items-start justify-between gap-16 max-lg:flex-col-reverse max-lg:items-center max-lg:gap-10">
               <Logo href="#top" size="1em" className="text-[13vw] lg:text-[clamp(56px,7.6vw,148px)]" />

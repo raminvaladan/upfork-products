@@ -221,7 +221,7 @@ export function Hero() {
           className="pointer-events-none absolute inset-0 z-[4] rounded-[inherit] opacity-0 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.12),inset_0_3px_0_0_rgba(255,142,93,0.45)]"
         />
 
-        <div ref={textRef} className="container-page relative z-[3] flex h-full max-w-[1800px] flex-col pt-[clamp(140px,17vh,184px)] pb-[clamp(20px,4.2vh,44px)] max-lg:pt-[26vw] max-md:pt-[34vw]">
+        <div ref={textRef} className="container-page relative z-[3] flex h-full flex-col pt-[clamp(140px,17vh,184px)] pb-[clamp(20px,4.2vh,44px)] max-lg:pt-[26vw] max-md:pt-[34vw]">
           <div className="flex w-full justify-between gap-8 max-lg:flex-col">
             <div className="w-[56%] max-lg:w-[88%] max-md:w-full">
               <TextReveal start={titleStart} onScroll={false} stagger={0.016} duration={0.7}>

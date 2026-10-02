@@ -84,7 +84,7 @@ export function Workflows() {
               {items.map((item, i) => (
                 <li key={item.id} className="relative flex h-[7vw] items-start gap-[1.3vw]">
                   <span data-dot className="relative z-10 mt-[0.55vw] size-2.5 shrink-0 rounded-full border bg-fire-500" />
-                  <div className={cn("transition-opacity duration-500", active === i ? "opacity-100" : "opacity-60")}>
+                  <div className={cn("transition-opacity duration-500", active === i ? "opacity-100" : "opacity-[0.68]")}>
                     <h3 className="text-[1.55vw] leading-[1.2] tracking-[-0.01em]">{item.title}</h3>
                     <p className="mt-[0.45vw] font-mono text-[0.78vw] tracking-[0.08em] text-white/75 uppercase">{item.meta}</p>
                   </div>
