@@ -5,6 +5,8 @@
  * All names, companies, people, figures and quotes are fictional placeholders.
  */
 
+import type { PaletteName } from "@/components/hero/terrain/palettes";
+
 export const brand = {
   name: "Aptwork",
   /** The wordmark is drawn in two tones: the first part bright, the second dimmed. */
@@ -113,6 +115,8 @@ export const hero = {
   secondary: "Talk to sales",
   logosLabel: "Running the busywork at",
   scrollHint: "Scroll",
+  /** Colours of the 3D terrain behind the headline: "ember" (matches the page) or "ocean" (blue-teal). */
+  scene: "ember" as PaletteName,
 };
 
 export const customerLogos = [

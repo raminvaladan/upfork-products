@@ -9,7 +9,7 @@ pictures, they **run** in front of the visitor.
 
 | | |
 | --- | --- |
-| **Stack** | Next.js 16 (App Router, TypeScript strict) · React 19 · Tailwind CSS 4 · GSAP 3.15 (ScrollTrigger, SplitText, Flip, MotionPath) · Lenis smooth scroll · lucide-react |
+| **Stack** | Next.js 16 (App Router, TypeScript strict) · React 19 · Tailwind CSS 4 · GSAP 3.15 (ScrollTrigger, SplitText, Flip, MotionPath) · Lenis smooth scroll · three.js (the hero scene, custom GLSL) · lucide-react |
 | **Page** | Header · Hero · Workflows ("Watch it work") · Principles + proof · Building blocks · AI grid · Code & debug stack · Integrations · Results · Enterprise · Testimonials · Pricing · FAQ · Footer · "Talk to sales" dialog |
 | **Responsive** | 360px phones to 1920px+ desktops; editorial type scales with the viewport and is clamped at both ends |
 | **A11y** | One `h1`, labelled landmarks, keyboard menus (`role="menubar"`/`menu`, `aria-expanded`), accordion and dialog semantics, focus trap and restore, `inert` closed panels, visible focus rings |
@@ -30,8 +30,8 @@ go fully offline, switch `app/layout.tsx` to `next/font/local`.
 
 | Section | What it does |
 | --- | --- |
-| **Intro** | Scrolling waits about two seconds: the AI core wipes in diagonally, the headline rises letter by letter, the side notes and buttons follow, the header drops in, then scrolling unlocks. The core and headline drift with the mouse at different depths. |
-| **Hero** (300vh) | An AI core drawn in code: a glowing spark that breathes, with the tools of a workflow orbiting it on two tilted rings; each tool that swings to the front sends a pulse into the core, which flares, while embers drift up around it. On scroll the card shrinks to half size and rounds into a card while a wall of running automations sharpens behind it. Customer logos roll like a slot machine. |
+| **Intro** | Scrolling waits about two seconds: the headline rises letter by letter, the side notes and buttons follow, the header drops in, then scrolling unlocks, while the 3D terrain rises out of a flat, dark field and its data pins start firing. |
+| **Hero** (300vh) | A 3D "data terrain" (three.js, custom shaders): about 45,000 dots in rows form a landscape of light that flows slowly toward the viewer, with a glowing peak whose crest burns white-hot. Data pins shoot up from the surface like runs firing (some in "succeeded" green), sparks rise off the ridge, and the field bulges and brightens under the pointer while the camera drifts with it. Pins and sparks fade out wherever the text is. On scroll the card shrinks to half size and rounds into a card while a wall of running automations sharpens behind it, and the camera glides in. Customer logos roll like a slot machine. |
 | **Watch it work** (400vh) | A fire dome rises over the wall, the section pins, and every scroll step snaps to the next use case: its product window slides up, the previous one dims, and the window on top *runs its workflow* — steps light up, a data packet travels along the edges, checks pop in, an approval note appears, and the execution log fills in with timings. On phones the canvas is zoomed and the camera follows the run. |
 | **Principles** | Three promises; hovering one draws a fire line under it from the left and wipes it away to the right. Proof tiles below. |
 | **Building blocks** (275vh) | A rail of five cards slides sideways while pinned; fire grows from the centre of the card you hover. |
@@ -51,7 +51,9 @@ go fully offline, switch `app/layout.tsx` to `next/font/local`.
 app/                 layout (fonts, metadata), page (section order), globals.css (tokens + effects), icon.svg
 components/
   brand/             Logo, Mark (an AI spark with a run looping round it)
-  hero/              Hero (intro, shrink, wall), HeroCore (the orbiting AI core + embers), LogoSlots
+  hero/              Hero (intro, shrink, wall), DataTerrain (loads the 3D scene), LogoSlots
+    terrain/         scene.ts (three.js setup, layouts per screen shape, pointer, scroll), shaders.ts (GLSL),
+                     palettes.ts (colour presets)
   workflow/          WorkflowWindow (the run timeline, incl. fail + re-run), WorkflowCanvas (the SVG),
                      CodeStepWindow (a code step that runs), HintArea
   sections/          Workflows, Principles, Blocks, AiGrid (+ OrchestratorArt), FeatureStack (the deck),
@@ -72,7 +74,10 @@ public/              images/ (workflow diagrams, illustrations, star fields), lo
 1. **Brand.** `data/site.ts` → `brand` (name, two-part wordmark, legal name, contacts, GitHub stars). The mark is
    `components/brand/Logo.tsx` (the spark takes the fire gradient, the loop and its node take the text color); the
    browser icon is `app/icon.svg`; the share image is `public/og-image.jpg` (1200×630). The hero core's tools are
-   `NODES` at the top of `components/hero/HeroCore.tsx` (any lucide icon and a color).
+   The hero scene's colours are a preset: `data/site.ts` → `hero.scene` is `"ember"` (matches the page) or `"ocean"`
+   (blue-teal); add your own in `components/hero/terrain/palettes.ts`. For a fully cool hero, also change the warm
+   tints of `.hero-card-bg` in `globals.css`. Its composition per screen shape (camera, peak position, dot density,
+   where the text is) is `layoutFor()` in `components/hero/terrain/scene.ts`.
 2. **Palette.** `app/globals.css` → the `@theme` block: surfaces (`ink`, `night`, `navy-*`), fire (`fire-*`),
    electric (`volt-*`) and text roles. `bg-fire` / `text-fire` are the brand gradient. Components never carry a hex
    (the workflow SVG's node tints live at the top of `WorkflowCanvas.tsx`).
@@ -91,7 +96,7 @@ public/              images/ (workflow diagrams, illustrations, star fields), lo
 
 | What | Where | Replace with |
 | --- | --- | --- |
-| Hero core, mark, product views | Drawn in code (SVG, HTML, one canvas): nothing to replace, everything re-colors with the tokens | Change the tools in `HeroCore.tsx`, the flows in `data/workflows.ts`, the code in `CodeStepWindow.tsx` |
+| Hero scene, mark, product views | Drawn in code (three.js + GLSL, SVG, HTML): nothing to replace, everything re-colours with the presets and tokens | Pick a palette in `data/site.ts`, change the flows in `data/workflows.ts`, the code in `CodeStepWindow.tsx` |
 | Wall snapshots | `public/images/workflows/*.svg`, `data/site.ts → wallTiles`, `wallCode`, `wallLog` | Your own screens |
 | Customers, case studies | `public/logos/*.svg` (white wordmarks) | Real logos once you have permission |
 | People | Initials avatars drawn in code (`InitialsAvatar`) | Photos, if you have the rights |
@@ -108,8 +113,13 @@ nothing implies an affiliation.
 - **Sound.** The strings in Results synthesize a plucked note with the Web Audio API (no audio files). Browsers only
   allow sound after a user gesture, so the strings stay silent until the visitor has clicked or pressed a key once.
 - **No video, no heavy images.** The hero, the logo, the console and every product view are drawn in code, so they
-  stay sharp at any size and the page ships under 1 MB of static assets. Everything that animates pauses while it
-  is off screen.
-- **Licenses.** Host Grotesk and Geist Mono: SIL Open Font License. lucide: ISC. Lenis: MIT. GSAP and its plugins:
+  stay sharp at any size and the page ships under 1 MB of static assets. three.js (about 140 KB gzipped) loads after
+  the page has painted. Everything that animates pauses while it is off screen.
+- **The hero scene** runs at 60 fps on an integrated laptop GPU (Intel Iris Plus, tested). It draws about 45,000 dots
+  on desktops and 16,000 on phones, caps the pixel ratio (1.75 desktop, 1.5 phones), stops rendering when the hero is
+  off screen or the tab is hidden, draws one still frame for `prefers-reduced-motion`, and falls back to its soft
+  CSS light when WebGL is unavailable.
+- **Licenses.** Host Grotesk and Geist Mono: SIL Open Font License. lucide: ISC. Lenis: MIT. three.js: MIT. The
+  simplex noise in `shaders.ts` is Ashima Arts / Stefan Gustavson's (MIT). GSAP and its plugins:
   GSAP's standard no-charge license (commercial use allowed; see gsap.com/standard-license). The images, videos,
   logos and icons in `public/` were made for this template.

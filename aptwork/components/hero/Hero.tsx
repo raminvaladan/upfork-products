@@ -11,14 +11,14 @@ import { customerLogos, hero, wallCode, wallLog, wallTiles } from "@/data/site";
 import { cn } from "@/lib/cn";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useMediaQuery } from "@/lib/hooks";
-import { HeroCore } from "./HeroCore";
+import { DataTerrain } from "./DataTerrain";
 import { LogoSlots } from "./LogoSlots";
 
 /**
- * 300vh of scroll. A sticky night-sky card holds the headline and the AI core with its orbiting
- * tools; as you scroll it shrinks to half size, rounding into a card, while the wall of running
- * automations behind it comes into focus. On load the emblem wipes in diagonally, the headline
- * rises letter by letter, then the header drops in and scrolling unlocks.
+ * 300vh of scroll. A sticky night-sky card holds the headline over a 3D landscape of light (the data
+ * terrain); as you scroll it shrinks to half size, rounding into a card, while the wall of running
+ * automations behind it comes into focus. On load the terrain rises out of a flat field, the
+ * headline rises letter by letter, then the header drops in and scrolling unlocks.
  */
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -29,6 +29,7 @@ export function Hero() {
   const introDone = useRef(false);
   const [titleStart, setTitleStart] = useState(false);
   const [sideStart, setSideStart] = useState(false);
+  const [terrainPlay, setTerrainPlay] = useState(false);
   const lenis = useLenis();
   const lenisRef = useRef(lenis);
   useEffect(() => {
@@ -42,7 +43,7 @@ export function Hero() {
     if (lenis && !introDone.current) lenis.stop();
   }, [lenis]);
 
-  // intro: diagonal wipe, headline, side texts, the rest, then the header and scrolling
+  // intro: the terrain rises, headline, side texts, the rest, then the header and scrolling
   useGSAP(
     () => {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,8 +62,8 @@ export function Hero() {
       };
 
       if (reduced || deepLink) {
-        art.style.setProperty("--reveal", "125%");
         gsap.set([art, ...fades, header].filter(Boolean), { opacity: 1 });
+        setTerrainPlay(true);
         setTitleStart(true);
         setSideStart(true);
         unlock();
@@ -72,10 +73,9 @@ export function Hero() {
       introDone.current = false;
       lenisRef.current?.stop();
       document.documentElement.classList.add("intro-lock");
-      const s = { reveal: -40 };
       const tl = gsap.timeline({ delay: 0.15 });
-      tl.to(s, { reveal: 125, duration: 3.2, ease: "power2.out", onUpdate: () => art.style.setProperty("--reveal", `${s.reveal}%`) }, 0)
-        .fromTo(art, { opacity: 0 }, { opacity: 1, duration: 1.5, ease: "power2.out" }, 0)
+      tl.call(() => setTerrainPlay(true), undefined, 0)
+        .fromTo(art, { opacity: 0 }, { opacity: 1, duration: 1.4, ease: "power2.out" }, 0)
         .call(() => setTitleStart(true), undefined, 0.55)
         .call(() => setSideStart(true), undefined, 0.95)
         .fromTo(fades, { y: 25, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.13, duration: 0.6, ease: "power2.out" }, 1.05);
@@ -96,6 +96,7 @@ export function Hero() {
         unlock();
         setTitleStart(false);
         setSideStart(false);
+        setTerrainPlay(false);
       };
     },
     { scope: sectionRef },
@@ -172,8 +173,8 @@ export function Hero() {
         ref={cardRef}
         className="hero-card-bg sticky top-0 z-[2] h-[100svh] w-full origin-center overflow-hidden will-change-transform"
       >
-        <div ref={artRef} className="mask-diagonal pointer-events-none absolute inset-0 z-[1] opacity-0" aria-hidden>
-          <HeroCore />
+        <div ref={artRef} className="pointer-events-none absolute inset-0 z-[1] opacity-0" aria-hidden>
+          <DataTerrain play={terrainPlay} palette={hero.scene} />
         </div>
         <span className="hero-cover pointer-events-none absolute inset-0 z-[2]" aria-hidden />
         {/* as the card shrinks it gains the platform cards' hairline and warm top edge */}
