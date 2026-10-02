@@ -1,6 +1,6 @@
 /*
  * Semantic aliases: what each role looks like in the light theme, and how the dark theme ([data-theme="dark"] on
- * <html>) overrides it. The hero and the Supercharts stage are always black, whatever the theme.
+ * <html>) overrides it. The hero and the showcase stage are always black, whatever the theme.
  */
 :root {
   --bg-page: #fff;
@@ -19,9 +19,9 @@
   --tab-active-bg: var(--color-cold-gray-100);
   --row-hover: var(--color-cold-gray-50);
   --skeleton: var(--color-cold-gray-100);
-  --link: var(--color-tv-blue-500);
-  --link-hover: var(--color-tv-blue-700);
-  --link-soft: var(--color-tv-blue-50);
+  --link: var(--color-brand-500);
+  --link-hover: var(--color-brand-700);
+  --link-soft: var(--color-brand-50);
   --search-bg-dark: var(--color-cold-gray-800);
   --search-bg-dark-hover: var(--color-cold-gray-750);
   --search-fg-dark: var(--color-cold-gray-450);
@@ -78,8 +78,8 @@
   --tab-active-bg: var(--color-cold-gray-800);
   --row-hover: var(--color-cold-gray-850);
   --skeleton: var(--color-cold-gray-800);
-  --link: var(--color-tv-blue-300);
-  --link-hover: var(--color-tv-blue-100);
+  --link: var(--color-brand-300);
+  --link-hover: var(--color-brand-100);
   --link-soft: rgba(91, 156, 246, 0.16);
   --input: var(--color-cold-gray-750);
   --block-hover: var(--color-cold-gray-800);

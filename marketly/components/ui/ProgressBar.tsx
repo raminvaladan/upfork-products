@@ -57,7 +57,7 @@ export function AxisBars({ values, max, yTicks, xTicks, loading = false, classNa
           ))}
           <div className="absolute inset-0 flex items-end gap-[3px] border-b border-border-hover px-1">
             {values.map((v, i) => (
-              <div key={i} className={cn("flex-1 rounded-t-[2px]", loading ? "bg-skeleton" : "bg-tv-blue-400")} style={{ height: `${Math.max((v / max) * 100, 2)}%` }} />
+              <div key={i} className={cn("flex-1 rounded-t-[2px]", loading ? "bg-skeleton" : "bg-brand-400")} style={{ height: `${Math.max((v / max) * 100, 2)}%` }} />
             ))}
           </div>
         </div>

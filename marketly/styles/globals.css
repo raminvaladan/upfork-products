@@ -13,7 +13,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* ---- Palette (extracted from the reference site; use exactly) ---------------------------------------------- */
+  /* ---- Palette: the raw scales; styles/themes.css maps them onto roles ------------------------------------ */
   --color-*: initial;
 
   --color-white: #fff;
@@ -43,13 +43,13 @@
   --color-cold-gray-950: #000;
 
   /* Brand blue */
-  --color-tv-blue-50: #e3effd;
-  --color-tv-blue-100: #bbd9fb;
-  --color-tv-blue-300: #5b9cf6;
-  --color-tv-blue-400: #3179f5;
-  --color-tv-blue-500: #2962ff;
-  --color-tv-blue-700: #1848cc;
-  --color-tv-blue-900: #0c3299;
+  --color-brand-50: #e3effd;
+  --color-brand-100: #bbd9fb;
+  --color-brand-300: #5b9cf6;
+  --color-brand-400: #3179f5;
+  --color-brand-500: #2962ff;
+  --color-brand-700: #1848cc;
+  --color-brand-900: #0c3299;
 
   /* Semantic market colors */
   --color-minty-green-300: #42bda8;
@@ -138,7 +138,7 @@
   /* ---- Shadows, easing, gutters ------------------------------------------------------------------------------ */
   --shadow-dropdown: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.12);
   --shadow-arrow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.12);
-  --ease-tv: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
   --spacing-gutter: 40px;
   --spacing-gutter-m: 16px;
   --container-page: 1840px;
@@ -182,7 +182,7 @@
   --color-up: var(--color-minty-green-500);
   --color-down: var(--color-ripe-red-500);
   --color-warn: var(--color-tan-orange-500);
-  --color-dot-bitcoin: var(--color-tv-blue-500);
+  --color-dot-bitcoin: var(--color-brand-500);
   --color-dot-ethereum: var(--color-minty-green-500);
   --color-dot-others: var(--color-ripe-red-500);
 
@@ -418,7 +418,7 @@
     isolation: isolate;
     border-radius: var(--radius-card);
     background-color: var(--bg-elevated);
-    transition: background-color 280ms var(--ease-tv);
+    transition: background-color 280ms var(--ease-soft);
   }
   .broker-card::before {
     content: "";
@@ -445,7 +445,7 @@
     background-color: var(--bg-elevated);
     background-image: var(--broker-featured-hover);
     opacity: 0;
-    transition: opacity 320ms var(--ease-tv);
+    transition: opacity 320ms var(--ease-soft);
     pointer-events: none;
   }
   @media (any-hover: hover) {
@@ -487,7 +487,7 @@
   }
   .broker-logo-layer {
     transform-origin: 23.6% 120%;
-    transition: transform 360ms var(--ease-tv);
+    transition: transform 360ms var(--ease-soft);
   }
   .broker-logo-layer[data-layer="2"] {
     opacity: 0.5;

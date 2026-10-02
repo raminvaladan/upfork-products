@@ -1,6 +1,7 @@
-// Generates the placeholder poster for the hero's platform demo: public/hero/supercharts-poster.svg (2310×1300), a
+// Generates the placeholder poster for the hero's platform demo: public/hero/platform-poster.svg (2310×1300), a
 // dark charting UI with a left toolbar, two panes (candles with a volume/TPO profile, candles with ribbon lines) and a
-// right-hand layout picker. Rasterize with `node scripts/rasterize.mjs`. Replace with a real clip when you have one.
+// right-hand layout picker. The page shows platform-poster.png: render the SVG at its own size with any SVG tool (a
+// browser screenshot will do). Replace both with a real clip and its poster when you have one.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,11 +41,11 @@ rect(24, 18, 36, 36, C.blue, 'rx="8"');
   text(x + 16, 42, label, 20, "#dbdbdb");
 });
 rect(W - 420, 18, 150, 36, "#1c1c20", 'rx="8"');
-text(W - 404, 42, "Supercharts", 20, "#dbdbdb");
+text(W - 404, 42, "Layout 1", 20, "#dbdbdb");
 rect(W - 250, 18, 90, 36, "#1c1c20", 'rx="8"');
 text(W - 232, 42, "Trade", 20, "#dbdbdb");
 rect(W - 140, 18, 110, 36, "#f5f5f5", 'rx="8"');
-text(W - 118, 42, "Publish", 20, "#0f0f0f");
+text(W - 112, 42, "Share", 20, "#0f0f0f");
 
 // Left toolbar
 rect(0, 72, 72, H - 72, C.panel);
@@ -155,5 +156,5 @@ text(px + 20, paneBottom - 180, "SYNC IN LAYOUT", 14, C.textDim);
   rect(px + 220, paneBottom - 154 + i * 30, 44, 20, i < 2 ? C.blue : "#3d3d3d", 'rx="10"');
 });
 
-writeFileSync(join(out, "supercharts-poster.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${parts.join("")}</svg>`);
-console.log("wrote public/hero/supercharts-poster.svg");
+writeFileSync(join(out, "platform-poster.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${parts.join("")}</svg>`);
+console.log("wrote public/hero/platform-poster.svg");

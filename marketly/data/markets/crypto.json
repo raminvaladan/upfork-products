@@ -13,20 +13,20 @@
   "ideas": [
     {
       "id": "cr-i1", "kind": "idea", "editorsPick": false, "boosts": 322, "comments": 44, "publishedAt": "2026-10-01T05:30:00Z", "direction": "long",
-      "title": "Bitcoin Price Update – Clean & Clear Explanation",
-      "excerpt": "Bitcoin is currently trading around 115,330, consolidating above the 114,200–114,300 support zone after a strong rejection from the higher resistance area. The key level to watch is 118k.",
+      "title": "BTC: holding the 114k shelf",
+      "excerpt": "Bitcoin keeps closing above the 114k shelf after a sharp rejection from the highs. While that floor holds, the range favors another run at 118k; a daily close below it opens the way to 111k.",
       "author": "ClearCharts", "thumb": "/ideas/idea-04.png", "symbols": [{ "kind": "text", "text": "₿", "bg": "#f7931a" }]
     },
     {
       "id": "cr-i2", "kind": "idea", "editorsPick": false, "boosts": 211, "comments": 19, "publishedAt": "2026-10-01T02:30:00Z", "direction": "long",
-      "title": "ETHUSDT - Consolidation (correction) on a bullish trend",
-      "excerpt": "ETHUSDT.P is consolidating in the range of 4,100–4,300. The market maintains a bullish trend, and a breakout above the range would open the way to the previous highs.",
+      "title": "ETH/USDT: a pause inside the uptrend",
+      "excerpt": "Ether has spent two weeks between 4,100 and 4,300 without losing its higher lows. A break above the range targets the previous high; below 4,100 the pause turns into a deeper pullback.",
       "author": "RangeRider", "thumb": "/ideas/idea-05.png", "symbols": [{ "kind": "text", "text": "Ξ", "bg": "#5b6ad0" }]
     },
     {
       "id": "cr-i3", "kind": "idea", "editorsPick": false, "boosts": 148, "comments": 11, "publishedAt": "2026-09-30T21:30:00Z", "direction": "short",
-      "title": "Bitcoin Rejected at the Highs: A Deeper Retracement Could Follow",
-      "excerpt": "Hello traders! Here's my technical outlook based on the current BTCUSDT (1H) chart structure. The seller zone held again, and the lower timeframe trend has turned.",
+      "title": "BTC: sellers defend the highs again",
+      "excerpt": "On the hourly chart the supply zone near the highs held for a third time and the short-term trend has turned down. A retest of 112k looks likely before buyers try again.",
       "author": "TrendTeller", "thumb": "/ideas/idea-06.png", "symbols": [{ "kind": "text", "text": "₿", "bg": "#f7931a" }]
     }
   ],

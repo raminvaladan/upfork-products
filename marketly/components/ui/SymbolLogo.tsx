@@ -9,7 +9,7 @@ export type LogoSize = 20 | 24 | 28 | 36 | 44 | 56 | 72;
 
 /**
  * A symbol's logo at a fixed size: an image, a colored disc with text or an icon, a flag or a currency pair. Without a
- * logo it falls back to the first letter of the name on a light disc, the way the reference site does.
+ * logo it falls back to the first letter of the name on a light disc.
  */
 export function SymbolLogo({ logo, name, size = 36, className }: { logo?: Logo; name: string; size?: LogoSize; className?: string }) {
   const base = cn("inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full select-none", className);

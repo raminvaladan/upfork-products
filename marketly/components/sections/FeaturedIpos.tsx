@@ -5,7 +5,7 @@ import { sections } from "@/data/copy";
 import type { IpoEvent } from "@/data/types";
 import { IpoCard, IpoCardSkeleton } from "./IpoCard";
 
-/** A carousel of upcoming listings; "See more events" shows only on phones, as on the reference site. */
+/** A carousel of upcoming listings; "See more events" shows only on phones, where the carousel ends sooner. */
 export function FeaturedIpos({ events, loading = false }: { events: IpoEvent[]; loading?: boolean }) {
   return (
     <section aria-labelledby="featured-ipos" className="page-gutter">

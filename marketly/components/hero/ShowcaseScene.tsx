@@ -4,10 +4,10 @@ import { FloatingPill } from "./FloatingPill";
 import { PlatformVideo } from "./PlatformVideo";
 
 /** Scene 2's headline, two lines in the display font. */
-export function SuperchartsTitle({ className }: { className?: string }) {
+export function ShowcaseTitle({ className }: { className?: string }) {
   return (
     <h2 className={cn("text-center font-display text-display-m text-white lg:text-display", className)}>
-      {hero.superchartsTitle.map((line) => (
+      {hero.showcaseTitle.map((line) => (
         <span key={line} className="block">
           {line}
         </span>

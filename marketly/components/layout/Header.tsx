@@ -69,7 +69,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
 
   return (
     // The negative bottom margin pulls the page up under the header, so the header floats over the hero and the
-    // dark bands (the reference does the same) instead of sitting on a strip of page background.
+    // dark bands instead of sitting on a strip of page background.
     <header data-mode={mode} className="site-header sticky top-0 z-[101] -mb-16 h-16 text-(--hdr-fg)">
       <HeaderBackdrop />
       <div className="page-gutter flex h-16 items-center">

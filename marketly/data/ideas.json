@@ -3,21 +3,21 @@
     "editorsPicks": [
       {
         "id": "idea-1", "kind": "idea", "editorsPick": true, "boosts": 412, "comments": 38, "publishedAt": "2026-10-01T06:10:00Z",
-        "title": "Micron's Memory Business Is Booming. Why the Stock Stayed Flat.",
-        "excerpt": "Micron just had a remarkable quarter. The stock didn't care. Memory pricing is firm, HBM capacity is sold out through next year, yet the chart keeps hugging the 20-day. Here's what the tape is telling us before earnings.",
+        "title": "MU: record memory sales, a sleepy stock",
+        "excerpt": "Micron just posted a record quarter and the stock barely moved. Memory prices are firm and high-bandwidth memory is sold out into next year, yet price keeps hugging the 20-day average. Here's what that usually means.",
         "author": "Marketly", "thumb": "/ideas/idea-01.png", "symbols": [{ "kind": "text", "text": "MU", "bg": "#1f3a7a" }]
       },
       {
         "id": "idea-2", "kind": "idea", "editorsPick": true, "boosts": 286, "comments": 21, "publishedAt": "2026-10-01T04:40:00Z",
-        "title": "AUD/USD Slips as RBA Hike Meets 5% U.S. Yields",
-        "excerpt": "AUD/USD traded lower on Tuesday even as the RBA unanimously raised the cash rate by 25 bps. With the US 10-year yield holding above 4.2%, carry still favors the dollar. Watching 0.6480 for a reaction.",
-        "author": "tastyfx", "thumb": "/ideas/idea-02.png", "symbols": [{ "kind": "flags", "countries": ["au", "us"] }]
+        "title": "AUD/USD: a rate hike the market shrugged off",
+        "excerpt": "The RBA raised rates by 25 bps and the Aussie still slipped. With US yields holding firm, carry keeps favoring the dollar. The level to watch is 0.6480.",
+        "author": "AussieDesk", "thumb": "/ideas/idea-02.png", "symbols": [{ "kind": "flags", "countries": ["au", "us"] }]
       },
       {
         "id": "idea-3", "kind": "idea", "editorsPick": true, "boosts": 198, "comments": 17, "publishedAt": "2026-09-30T21:15:00Z",
-        "title": "EUR/USD Fresh Yearly Low - Most Oversold Since March",
-        "excerpt": "The USD rally has continued and DXY is nearing a major resistance level at 101.80. But perhaps more interesting is how stretched EUR/USD has become on the daily RSI: the most oversold reading since March.",
-        "author": "FOREX.com", "thumb": "/ideas/idea-03.png", "symbols": [{ "kind": "flags", "countries": ["eu", "us"] }]
+        "title": "EUR/USD: stretched at a yearly low",
+        "excerpt": "The dollar rally has pushed DXY toward resistance at 101.80, and EUR/USD now shows its most oversold daily RSI in months. Moves this stretched rarely last, but they can run further than you think.",
+        "author": "EuroWatch", "thumb": "/ideas/idea-03.png", "symbols": [{ "kind": "flags", "countries": ["eu", "us"] }]
       },
       {
         "id": "idea-4", "kind": "idea", "editorsPick": true, "boosts": 171, "comments": 9, "publishedAt": "2026-09-30T18:00:00Z",
@@ -63,21 +63,21 @@
     "editorsPicks": [
       {
         "id": "ind-1", "kind": "indicator", "editorsPick": true, "boosts": 2310, "comments": 164, "publishedAt": "2026-09-27T10:00:00Z",
-        "title": "RedK Multi-Modal TrailingStop (RedK MMTStop)",
-        "excerpt": "RedK MMTStop is a multi-modal trailing stop: ATR, percentage or swing-based, switchable per market. Let's quickly explore the trailing-stop concept, then the three modes and how to tune each.",
-        "author": "RedKTrader", "thumb": "/ideas/idea-04.png", "symbols": [{ "kind": "text", "text": "R", "bg": "#f23645" }]
+        "title": "Adaptive Trailing Stop",
+        "excerpt": "A trailing stop that switches between ATR, percentage and swing modes for each market. The guide walks through every mode and how to tune it for your timeframe.",
+        "author": "StopLogic", "thumb": "/ideas/idea-04.png", "symbols": [{ "kind": "text", "text": "A", "bg": "#f23645" }]
       },
       {
         "id": "ind-2", "kind": "indicator", "editorsPick": true, "boosts": 1876, "comments": 120, "publishedAt": "2026-09-26T14:00:00Z",
-        "title": "Trend Target Ribbon [BOSWaves]",
-        "excerpt": "Trend Target Ribbon: ALMA conviction trend detection with integrated structure-based position planning and R-multiple target tracking. The ribbon colors by conviction and projects targets from the latest swing.",
-        "author": "BOSWaves", "thumb": "/ideas/idea-05.png", "symbols": [{ "kind": "text", "text": "B", "bg": "#089981" }]
+        "title": "Conviction Trend Ribbon",
+        "excerpt": "A moving-average ribbon that colors by trend strength and projects targets from the latest swing, with risk-to-reward levels drawn right on the chart.",
+        "author": "RibbonWorks", "thumb": "/ideas/idea-05.png", "symbols": [{ "kind": "text", "text": "C", "bg": "#089981" }]
       },
       {
         "id": "ind-3", "kind": "strategy", "editorsPick": true, "boosts": 1402, "comments": 88, "publishedAt": "2026-09-25T09:00:00Z",
-        "title": "Wyckoff [theUltimator5]",
-        "excerpt": "This indicator was designed to be a comprehensive, intuitive, overly engineered algorithm that plots Wyckoff accumulation and distribution phases on the chart as they form, with labels for each event.",
-        "author": "TheUltimator5", "thumb": "/ideas/idea-06.png", "symbols": [{ "kind": "text", "text": "W", "bg": "#2962ff" }]
+        "title": "Wyckoff Phase Mapper",
+        "excerpt": "Marks Wyckoff accumulation and distribution phases as they form, labels each event on the chart, and alerts you when a spring or an upthrust appears.",
+        "author": "PhaseFinder", "thumb": "/ideas/idea-06.png", "symbols": [{ "kind": "text", "text": "W", "bg": "#2962ff" }]
       }
     ],
     "popular": [

@@ -8,7 +8,7 @@ import { DarkTop } from "@/components/layout/DarkTop";
 import { EarthSceneLazy as EarthScene } from "./EarthSceneLazy";
 import { FloatingPill } from "./FloatingPill";
 import { HeroCopy } from "./HeroCopy";
-import { GlassFrame, SuperchartsTitle } from "./SuperchartsScene";
+import { GlassFrame, ShowcaseTitle } from "./ShowcaseScene";
 
 /*
  * The stage is the whole viewport (the header floats over it), so these are viewport positions: where things come
@@ -22,7 +22,7 @@ const FRAME_START_GAP = 32; // the frame starts just below the fold
 
 /**
  * The pinned "scrollytelling" hero: a black track (1,880px on desktop) with a sticky, viewport-tall stage. Scene 1
- * (headline, CTA, the story pill) parallaxes away; scene 2 (the Supercharts title and the glass video frame) comes
+ * (headline, CTA, the story pill) parallaxes away; scene 2 (the showcase title and the glass video frame) comes
  * in from above and below and pins while the Earth softens into a warm, blurred glow behind it; the stage then
  * scrolls off with the page. With reduced motion both scenes are laid out statically.
  */
@@ -43,7 +43,7 @@ export function HeroScroller() {
   const titleOpacity = useTransform(scrollY, [250, 600], [0.35, 1]);
   const frameEnd = isDesktop ? FRAME_END_DESKTOP : FRAME_END_MOBILE;
   const frameY = useTransform(scrollY, [0, 900], [0, -(stageH + FRAME_START_GAP - frameEnd)]);
-  // Scene 2: the Earth blurs into a bokeh and warms up, the way the reference's footage does.
+  // Scene 2: the Earth blurs into a bokeh and warms up, like footage shot through a long lens.
   const earthFilter = useTransform(scrollY, [250, 750], ["blur(0px) saturate(1) brightness(1)", "blur(16px) saturate(1.35) brightness(1.15)"]);
   const glowOpacity = useTransform(scrollY, [250, 700], [0, 1]);
 
@@ -76,7 +76,7 @@ export function HeroScroller() {
 
         {/* Scene 2 */}
         <motion.div style={{ y: titleY, top: TITLE_START, opacity: titleOpacity }} className="absolute inset-x-0">
-          <SuperchartsTitle />
+          <ShowcaseTitle />
         </motion.div>
         <motion.div
           style={{ y: frameY, top: `calc(100% + ${FRAME_START_GAP}px)` }}
@@ -105,7 +105,7 @@ function StaticHero() {
         </div>
       </div>
       <div className="page-gutter flex flex-col items-center pt-16 pb-24">
-        <SuperchartsTitle />
+        <ShowcaseTitle />
         <GlassFrame className="mt-10 w-full max-w-[1117px]" />
       </div>
     </section>

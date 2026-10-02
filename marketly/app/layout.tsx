@@ -4,7 +4,7 @@ import "@/styles/globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { ThemeProvider, themeScript } from "@/components/layout/ThemeProvider";
-import { brand } from "@/data/copy";
+import { brand, hero } from "@/data/copy";
 import { getSearchData } from "@/lib/api";
 
 const display = Plus_Jakarta_Sans({
@@ -16,8 +16,8 @@ const display = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-  title: { default: `${brand.name} — Where the world does markets`, template: `%s · ${brand.name}` },
-  description: "Charts, data, ideas and brokers for every market, in one place. A landing page template by UpFork.",
+  title: { default: `${brand.name} — ${hero.title}`, template: `%s · ${brand.name}` },
+  description: "Charts, data, ideas and brokers for every market, in one place.",
   openGraph: { siteName: brand.name, type: "website" },
 };
 

@@ -10,7 +10,7 @@ export function SeeAllLink({ href, children, className }: { href: string; childr
       className={cn("group inline-flex max-w-full items-center gap-1 rounded-xs text-body font-semibold text-link no-underline transition-colors duration-150 hover:text-link-hover", className)}
     >
       <span className="min-w-0">{children}</span>
-      <ChevronRight aria-hidden className="size-4 shrink-0 transition-transform duration-150 ease-tv group-hover:translate-x-0.5" strokeWidth={2.5} />
+      <ChevronRight aria-hidden className="size-4 shrink-0 transition-transform duration-150 ease-soft group-hover:translate-x-0.5" strokeWidth={2.5} />
     </Link>
   );
 }

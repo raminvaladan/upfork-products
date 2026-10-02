@@ -1,19 +1,19 @@
 {
   "plans": [
-    { "id": "essential", "name": "Essential", "monthly": 14.95, "yearly": 12.95, "tagline": "For the trader who is getting serious.", "features": ["2 charts per tab", "5 indicators per chart", "20 price alerts", "10K historical bars", "Volume profile", "Ad-free experience"] },
-    { "id": "plus", "name": "Plus", "monthly": 29.95, "yearly": 24.95, "tagline": "More screens, more signals, more speed.", "features": ["4 charts per tab", "10 indicators per chart", "100 price alerts", "10K historical bars", "Custom timeframes", "Bar replay on intraday", "Multiple watchlists"], "highlighted": true },
-    { "id": "premium", "name": "Premium", "monthly": 59.95, "yearly": 49.95, "tagline": "The full terminal for professionals.", "features": ["8 charts per tab", "25 indicators per chart", "400 price alerts", "20K historical bars", "Second-based intervals", "Alerts that never expire", "Priority support"] },
-    { "id": "ultimate", "name": "Ultimate", "monthly": 199.95, "yearly": 159.95, "tagline": "Every tool, no limits.", "features": ["16 charts per tab", "50 indicators per chart", "1000 price alerts", "40K historical bars", "Tick-based intervals", "Dedicated servers", "Early access to features"] }
+    { "id": "starter", "name": "Starter", "monthly": 12.49, "yearly": 10.49, "tagline": "For the trader who is getting serious.", "features": ["2 charts per layout", "5 indicators per chart", "25 price alerts", "5K historical bars", "Volume profile", "Ad-free experience"] },
+    { "id": "trader", "name": "Trader", "monthly": 24.99, "yearly": 20.99, "tagline": "More screens, more signals, more speed.", "features": ["4 charts per layout", "12 indicators per chart", "150 price alerts", "15K historical bars", "Custom timeframes", "Market replay on intraday", "Multiple watchlists"], "highlighted": true },
+    { "id": "pro", "name": "Pro", "monthly": 49.99, "yearly": 41.99, "tagline": "The full terminal for professionals.", "features": ["6 charts per layout", "30 indicators per chart", "500 price alerts", "30K historical bars", "Seconds charts", "Alerts that never expire", "Priority support"] },
+    { "id": "elite", "name": "Elite", "monthly": 149.99, "yearly": 125.99, "tagline": "Every tool, no limits.", "features": ["12 charts per layout", "60 indicators per chart", "1500 price alerts", "50K historical bars", "Tick charts", "Dedicated servers", "Early access to features"] }
   ],
   "comparison": [
-    { "feature": "Charts per tab", "values": ["2", "4", "8", "16"] },
-    { "feature": "Indicators per chart", "values": ["5", "10", "25", "50"] },
-    { "feature": "Price alerts", "values": ["20", "100", "400", "1000"] },
-    { "feature": "Historical bars", "values": ["10K", "10K", "20K", "40K"] },
+    { "feature": "Charts per layout", "values": ["2", "4", "6", "12"] },
+    { "feature": "Indicators per chart", "values": ["5", "12", "30", "60"] },
+    { "feature": "Price alerts", "values": ["25", "150", "500", "1500"] },
+    { "feature": "Historical bars", "values": ["5K", "15K", "30K", "50K"] },
     { "feature": "Custom timeframes", "values": ["—", "✓", "✓", "✓"] },
-    { "feature": "Second-based intervals", "values": ["—", "—", "✓", "✓"] },
-    { "feature": "Tick-based intervals", "values": ["—", "—", "—", "✓"] },
-    { "feature": "Bar replay", "values": ["Daily", "Intraday", "Intraday", "Intraday"] },
+    { "feature": "Seconds charts", "values": ["—", "—", "✓", "✓"] },
+    { "feature": "Tick charts", "values": ["—", "—", "—", "✓"] },
+    { "feature": "Market replay", "values": ["Daily", "Intraday", "Intraday", "Intraday"] },
     { "feature": "Volume profile", "values": ["✓", "✓", "✓", "✓"] },
     { "feature": "Export chart data", "values": ["—", "✓", "✓", "✓"] },
     { "feature": "Priority support", "values": ["—", "—", "✓", "✓"] },

@@ -9,7 +9,7 @@ here.
 
 | Folder | Product | Kind | What it is |
 | --- | --- | --- | --- |
-| [`marketly/`](marketly/) | Marketly | Landing page (template) | A TradingView-style market landing page with its dependent pages: Next.js, Tailwind CSS, shadcn/ui, a Three.js Earth hero |
+| [`marketly/`](marketly/) | Marketly | Landing page (template) | A market-data landing page with its dependent pages: Next.js, Tailwind CSS, shadcn/ui, a Three.js Earth hero |
 
 ## Adding a product
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Check } from "lucide-react";
-import { GlassFrame } from "@/components/hero/SuperchartsScene";
+import { GlassFrame } from "@/components/hero/ShowcaseScene";
 import { Sheet } from "@/components/layout/Sheet";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SlashButton } from "@/components/ui/SlashButton";

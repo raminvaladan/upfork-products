@@ -13,20 +13,20 @@
   "ideas": [
     {
       "id": "us-i1", "kind": "idea", "editorsPick": false, "boosts": 254, "comments": 31, "publishedAt": "2026-10-01T05:00:00Z", "direction": "long",
-      "title": "RIOT: Meltdown or meltup?",
-      "excerpt": "The recent two strong moves have put the bull case for RIOT front and center. However, we still have only a 3-wave move so far. The 9/29 price drop below the trendline is the tell to watch.",
+      "title": "RIOT: breakout or blow-off?",
+      "excerpt": "Two strong legs up have put the bulls in charge, but the move still counts as three waves. Holding above the last breakout keeps the trend intact; losing it would make this a blow-off top.",
       "author": "WaveCounter", "thumb": "/ideas/idea-01.png", "symbols": [{ "kind": "text", "text": "R", "bg": "#ff6a00" }]
     },
     {
       "id": "us-i2", "kind": "idea", "editorsPick": false, "boosts": 189, "comments": 14, "publishedAt": "2026-10-01T03:00:00Z", "direction": "long",
-      "title": "AAPL — Rising Trendline Holds as 380 Liquidity Comes Into Focus",
-      "excerpt": "AAPL is maintaining a broader bullish market structure, with price forming higher highs and higher lows along the rising trendline. Liquidity above 380 is the magnet.",
+      "title": "AAPL: the rising trendline still holds",
+      "excerpt": "Apple keeps printing higher highs and higher lows along its rising trendline. The liquidity above 380 is the obvious magnet; a close below the line would put that view on hold.",
       "author": "LiquidityLens", "thumb": "/ideas/idea-02.png", "symbols": [{ "kind": "text", "text": "", "bg": "#0f0f0f" }]
     },
     {
       "id": "us-i3", "kind": "idea", "editorsPick": false, "boosts": 97, "comments": 8, "publishedAt": "2026-09-30T22:00:00Z", "direction": "long",
-      "title": "$WAY IPO Inverse Head & Shoulders",
-      "excerpt": "This has a very structurally sound inverse head and shoulders forming at the IPO levels. Price is currently consolidating over the EMAs on lower volume as the right shoulder completes.",
+      "title": "WAY: a textbook base after the IPO",
+      "excerpt": "An inverse head and shoulders is forming right at the IPO price, with the stock resting on its moving averages on light volume. A push through the neckline would confirm the base.",
       "author": "PatternPilot", "thumb": "/ideas/idea-03.png", "symbols": [{ "kind": "text", "text": "W", "bg": "#ff9800" }]
     }
   ],

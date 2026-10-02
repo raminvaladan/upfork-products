@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-/** A static gray placeholder block (no shimmer, like the reference site). Shape by radius: `xs`, `chip`, `full`. */
+/** A static gray placeholder block (no shimmer, so loading stays calm). Shape by radius: `xs`, `chip`, `full`. */
 export function Skeleton({ className, radius = "xs", style }: { className?: string; radius?: "xs" | "chip" | "full"; style?: React.CSSProperties }) {
   return (
     <span

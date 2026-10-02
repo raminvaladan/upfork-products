@@ -32,7 +32,7 @@ export function FloatingPill({ title, sub, href, avatar, icon, className }: Prop
       <span className="flex min-w-0 flex-col">
         <span className="flex items-center text-card-h text-white">
           <span className="truncate">{title}</span>
-          <ChevronRight aria-hidden className="ms-1 size-4 shrink-0 transition-transform duration-150 ease-tv group-hover:translate-x-1" strokeWidth={2.5} />
+          <ChevronRight aria-hidden className="ms-1 size-4 shrink-0 transition-transform duration-150 ease-soft group-hover:translate-x-1" strokeWidth={2.5} />
         </span>
         <span className="truncate text-meta text-on-dark-secondary">{sub}</span>
       </span>

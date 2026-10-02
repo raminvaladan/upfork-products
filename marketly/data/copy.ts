@@ -3,7 +3,7 @@
  */
 export const brand = {
   name: "Marketly",
-  tagline: ["LOOK CLOSER /", "MOVE FIRST."],
+  tagline: ["CLEAR CHARTS /", "BOLD MOVES."],
   legalName: "Marketly, Inc.",
   year: 2026,
 };
@@ -26,16 +26,16 @@ export const header = {
 };
 
 export const hero = {
-  title: "Where the world does markets",
-  subtitle: "Join 100 million traders and investors taking the future into their own hands.",
+  title: "Every market, in sharp focus",
+  subtitle: "Charts, ideas and market data for traders and investors who plan every move.",
   cta: "Get started for free",
   ctaHref: "/pricing",
-  note: "$0 forever, no credit card needed",
-  story: { title: "See our space story", sub: "With our founding team", href: "/features" },
-  superchartsTitle: ["Supercharged", "Supercharts"],
-  explore: { title: "Explore all features", sub: "For every level of analysis", href: "/features" },
+  note: "Free plan, no credit card needed",
+  story: { title: "Watch our story", sub: "Two minutes with the founders", href: "/features" },
+  showcaseTitle: ["One screen.", "Every signal."],
+  explore: { title: "Explore all features", sub: "From quick looks to deep dives", href: "/features" },
   /** Video placeholders: when a file is missing the poster shows on its own. Drop your clips into /public/video. */
-  platformDemo: { poster: "/hero/supercharts-poster.png", mp4: null as string | null, webm: null as string | null },
+  platformDemo: { poster: "/hero/platform-poster.png", mp4: null as string | null, webm: null as string | null },
   earthFallback: { poster: "/hero/earth-poster.jpg", mp4: null as string | null, webm: null as string | null },
   avatar: "/avatars/placeholder.svg",
 };
@@ -64,7 +64,7 @@ export const sections = {
   brokers: {
     title: "Trading and brokers",
     href: "/brokers",
-    intro: "Trade directly on Supercharts through our supported, fully-verified, and user-reviewed brokers.",
+    intro: "Trade straight from your charts with brokers we have vetted and traders have rated.",
     open: "Open account",
     featured: "Featured",
   },
@@ -78,20 +78,21 @@ export const sections = {
 };
 
 export const footer = {
-  madeBy: "Made by humans",
+  madeBy: "Built for traders",
   language: "English",
+  /** Placeholders: name your own data providers here. */
   legal: [
-    { text: "Select market data provided by ", link: { label: "ICE Data Services", href: "#" }, after: "." },
-    { text: "Select reference data provided by FactSet. Copyright © 2026 FactSet Research Systems Inc." },
-    { text: "Copyright © 2026, American Bankers Association. CUSIP Database provided by FactSet Research Systems Inc. All rights reserved." },
-    { text: "SEC filings and other documents provided by ", link: { label: "Quartr", href: "#" }, after: "." },
-    { text: `© 2026 ${brand.legalName}` },
+    { text: "Market data provided by ", link: { label: "your data provider", href: "#" }, after: "." },
+    { text: "Quotes are delayed by at least 15 minutes unless marked as real-time." },
+    { text: "Nothing on this site is investment advice. Trading involves risk, including the loss of your capital." },
+    { text: "Company filings provided by ", link: { label: "your filings provider", href: "#" }, after: "." },
+    { text: `© ${brand.year} ${brand.legalName}` },
   ],
 };
 
 export const pages = {
   pricing: {
-    title: "Plans for every level of trader",
+    title: "A plan for every kind of trader",
     subtitle: "Start free, upgrade when the market asks for more. Cancel anytime.",
     billing: ["Monthly", "Yearly (save 16%)"],
     mostPopular: "Most popular",
@@ -122,16 +123,16 @@ export const pages = {
     columns: ["Broker", "Rating", "Markets", "Min. deposit", ""],
   },
   features: {
-    title: "Supercharts",
-    subtitle: "The one terminal to rule them all: charting, analysis and trading in a single screen.",
+    title: `${brand.name} Charts`,
+    subtitle: "Charting, analysis and trading on one screen, for every market you follow.",
     bandTitle: "See it in motion",
     bandSub: "Every tool, every market, at the speed of your decisions.",
-    cta: "Try Supercharts free",
+    cta: `Try ${brand.name} Charts free`,
     rows: [
       {
         title: "Charts that keep up with you",
         text: "Candles, bars, Renko, Kagi, point and figure, and more, on any timeframe from a second to a year. Every drawing tool you know, synced across layouts.",
-        bullets: ["100+ built-in indicators", "Bar replay on every plan", "Layouts that sync across devices"],
+        bullets: ["100+ built-in indicators", "Market replay on every plan", "Layouts that sync across devices"],
         image: "/ideas/idea-02.png",
       },
       {

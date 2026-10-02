@@ -1,7 +1,7 @@
 /**
  * The footer's launch: a near-vertical, white-hot trail rising from a soft cloud of exhaust at the bottom to a tiny
- * rocket near the top, drawn in SVG so it scales and weighs nothing. Laid out for a 980×715 box, like the reference
- * photograph it stands in for; swap in a photo by replacing this component.
+ * rocket near the top, drawn in SVG so it scales and weighs nothing. Laid out for a 980×715 box, the size of the
+ * photograph it can stand in for; swap in a photo by replacing this component.
  */
 export function RocketIllustration({ className }: { className?: string }) {
   return (
