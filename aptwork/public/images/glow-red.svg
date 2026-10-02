@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1074" height="600" viewBox="0 0 1074 600" preserveAspectRatio="none" fill="none">
+<defs><filter id="b" x="-400" y="-500" width="1900" height="1600" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="90"/></filter>
+<linearGradient id="o" x1="900" y1="1100" x2="-60" y2="1180" gradientUnits="userSpaceOnUse"><stop stop-color="#FD8925"/><stop offset="1" stop-color="#FF0C00"/></linearGradient></defs>
+<g opacity=".7" filter="url(#b)"><path d="M180 260C230 380-120 560-40 640c120 110 520 0 650-40 210-64 290-330 210-600C740-230 600 20 430 70 330 100-10-330-80-300c-90 40 210 410 260 560z" fill="url(#o)"/></g></svg>

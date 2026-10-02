@@ -10,6 +10,7 @@ here.
 | Folder | Product | Kind | What it is |
 | --- | --- | --- | --- |
 | [`marketly/`](marketly/) | Marketly | Landing page (template) | A market-data landing page with its dependent pages: Next.js, Tailwind CSS, shadcn/ui, a Three.js Earth hero |
+| [`aptwork/`](aptwork/) | Aptwork | Landing page (template) | An automation-product landing page with scroll-driven scenes and workflows that run live: Next.js, Tailwind CSS, GSAP, Lenis |
 
 ## Adding a product
 
