@@ -184,8 +184,8 @@ html {
   background: var(--color-ink);
   color: var(--color-fg);
   overflow-x: clip;
-  scrollbar-gutter: stable;
-  scrollbar-color: #ffffff33 var(--color-ink);
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff38 transparent;
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -377,7 +377,6 @@ html:not(.js) .js-reveal { opacity: 1 !important; }
   border: 1px solid color-mix(in oklab, #fff 16%, transparent);
   background-color: color-mix(in oklab, var(--color-night) 84%, transparent);
   backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
 }
 @media (width >= 64rem) {
   .navbar-glass::before { background-color: color-mix(in oklab, var(--color-night) 35%, transparent); }
@@ -429,18 +428,15 @@ html:not(.js) .js-reveal { opacity: 1 !important; }
 }
 .hero-cover {
   background:
-    linear-gradient(#0e0918cc, #0e091866 50%, #0e091800 64%),
-    linear-gradient(90deg, #0e0918, #0e091880 8%, #0e091800 20% 80%, #0e091880 92%, #0e0918);
+    linear-gradient(rgba(14, 9, 24, 0.82), rgba(14, 9, 24, 0.42) 48%, rgba(14, 9, 24, 0) 64%);
 }
 @media (width >= 48rem) {
   .hero-cover {
     background:
-      linear-gradient(90deg, #0e0918e6 0%, #0e091800 32% 78%, #0e09181a 90%, #0e0918cc),
-      radial-gradient(circle at 62% -10%, #0e091800, #0e091826 78%, #0e0918d9 98%);
+      linear-gradient(90deg, rgba(14, 9, 24, 0.86) 0%, rgba(14, 9, 24, 0.5) 24%, rgba(14, 9, 24, 0) 48%),
+      radial-gradient(130% 120% at 66% 42%, rgba(14, 9, 24, 0) 52%, rgba(14, 9, 24, 0.5) 100%);
   }
 }
-.hero-art { filter: brightness(108%) saturate(108%); }
-.hero-video { filter: saturate(200%) blur(2px); }
 
 /* diagonal wipe, bottom right to top left, driven by --reveal (-40% to 125%) */
 .mask-diagonal {
@@ -589,13 +585,15 @@ html:not(.js) .js-reveal { opacity: 1 !important; }
 @keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 0.7; } 100% { transform: scale(1.6); opacity: 0; } }
 @keyframes blink { 50% { opacity: 0.25; } }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes oa-ping { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.9; } }
+.oa-ping { animation: oa-ping 2.4s ease-in-out infinite; }
 
 /* ==========================================================================
    Reduced motion
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .wall-col-a, .wall-col-b { animation: none; }
+  .wall-col-a, .wall-col-b, .oa-ping { animation: none; }
   .string-hit:hover { height: 40px; top: -20px; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }

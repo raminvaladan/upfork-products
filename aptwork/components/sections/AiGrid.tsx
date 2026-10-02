@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ai } from "@/data/site";
+import { OrchestratorArt } from "./OrchestratorArt";
 import { cn } from "@/lib/cn";
 import { fadeUp, revealNow } from "@/lib/anim";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -100,7 +101,7 @@ export function AiGrid() {
                   </Button>
                 </header>
                 <div className="relative">
-                  <Image src="/images/ai/agents.png" width={744} height={736} alt="" sizes="(max-width: 767px) 90vw, 372px" className="h-[240px] w-full object-cover object-center md:h-[368px] md:object-contain" />
+                  <OrchestratorArt className="mx-auto h-[240px] w-auto md:h-[368px]" />
                   <div className="absolute inset-0 z-10 hidden flex-col justify-between py-7 lg:flex">
                     <div className="flex flex-col items-center gap-1">
                       {top.map((p, i) => (

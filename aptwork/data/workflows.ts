@@ -31,11 +31,15 @@ export type RunStep = {
   hold?: number;
   /** A note that floats above the node while it works (e.g. an approval). */
   note?: string;
+  /** The first attempt fails like this; the step is then re-run on its own and succeeds. */
+  fail?: { detail: string; took: string };
 };
 
 export type Flow = {
   id: string;
   name: string;
+  /** Canvas size in SVG units (default 1000 × 400). A short, straight flow can use a smaller canvas. */
+  view?: { w: number; h: number };
   runLabel: string;
   summary: string;
   nodes: FlowNode[];
@@ -208,6 +212,38 @@ export const flows: Flow[] = [
     ],
   },
 ];
+
+/** The flow in "Ship fast. Break nothing.": one step fails, is re-run on its own, and the run carries on. */
+export const syncFlow: Flow = {
+  id: "sync",
+  name: "Invoice sync",
+  runLabel: "Run #31,204",
+  summary: "Succeeded after 1 re-run",
+  view: { w: 840, h: 280 },
+  nodes: [
+    { id: "paid", x: 66, y: 150, shape: "trigger", icon: "webhook", tone: "fire", label: "Invoice paid", sub: "Webhook" },
+    { id: "fetch", x: 206, y: 150, shape: "square", icon: "receipt", tone: "blue", label: "Fetch invoice", sub: "Billing API" },
+    { id: "fx", x: 346, y: 150, shape: "square", icon: "landmark", tone: "violet", label: "Convert currency", sub: "FX rates" },
+    { id: "match", x: 486, y: 150, shape: "square", icon: "contact", tone: "rose", label: "Match customer", sub: "CRM" },
+    { id: "ledger", x: 626, y: 150, shape: "square", icon: "book", tone: "green", label: "Post to ledger", sub: "Accounting" },
+    { id: "notify", x: 766, y: 150, shape: "square", icon: "send", tone: "fire", label: "Notify finance", sub: "Team chat" },
+  ],
+  edges: [
+    { from: "paid", to: "fetch" },
+    { from: "fetch", to: "fx" },
+    { from: "fx", to: "match" },
+    { from: "match", to: "ledger" },
+    { from: "ledger", to: "notify" },
+  ],
+  run: [
+    { node: "paid", detail: "INV-3307 · Kelvra", took: "9 ms" },
+    { node: "fetch", detail: "8,420 EUR, 3 lines", took: "180 ms" },
+    { node: "fx", detail: "8,420 EUR → 9,138 USD", took: "640 ms", fail: { detail: "429 · rate limited", took: "1.2 s" } },
+    { node: "match", detail: "Kelvra · acct 2291", took: "95 ms" },
+    { node: "ledger", detail: "Entry JE-9014", took: "310 ms" },
+    { node: "notify", detail: "Posted in #finance", took: "120 ms" },
+  ],
+};
 
 export const NODE_SIZE = { square: 64, trigger: 64, wide: 168, height: 64, tool: 22 } as const;
 export const TOOL_Y_OFFSET = 128;

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, CircleX } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { Mark } from "@/components/brand/Logo";
 import type { Flow } from "@/data/workflows";
@@ -59,7 +59,13 @@ export function WorkflowWindow({
       };
       tl.set(lits, { opacity: 1, strokeDashoffset: (_i: number, el: SVGPathElement) => el.getTotalLength() }, 0);
       reset("[data-check]", { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" });
-      reset("[data-ring], [data-halo]", { opacity: 0 });
+      reset("[data-ring]", { opacity: 0, stroke: "#ff8a3d" });
+      reset("[data-halo]", { opacity: 0 });
+      reset("[data-fail]", { opacity: 0, scale: 0.3, transformOrigin: "50% 50%" });
+      reset("[data-rerun]", { opacity: 0, y: 8, scale: 1, transformOrigin: "50% 50%" });
+      reset("[data-face-ok]", { opacity: 0 });
+      reset("[data-face-err]", { opacity: 1 });
+      reset("[data-retag]", { opacity: 0, x: -6 });
       reset("[data-note]", { opacity: 0 });
       reset("[data-row]", { opacity: 0, y: 10 });
       reset("[data-rows]", { y: 0 });
@@ -77,8 +83,10 @@ export function WorkflowWindow({
         const view = camera.parentElement!.clientWidth;
         const cam = camera.getBoundingClientRect();
         const box = svg.getBoundingClientRect();
-        const scale = Math.min(box.width / 1000, box.height / 400);
-        const left = box.left - cam.left + (box.width - 1000 * scale) / 2;
+        const vw = flow.view?.w ?? 1000;
+        const vh = flow.view?.h ?? 400;
+        const scale = Math.min(box.width / vw, box.height / vh);
+        const left = box.left - cam.left + (box.width - vw * scale) / 2;
         return Math.min(0, Math.max(view - cam.width, view / 2 - (left + x * scale)));
       };
       if (phone && camera) tl.set(camera, { x: camX(nodeX[flow.run[0].node]) }, 0);
@@ -102,13 +110,48 @@ export function WorkflowWindow({
         const note = q(`[data-note="${step.node}"]`);
         if (note.length) tl.fromTo(note, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, t + hold * 0.5);
 
-        tl.to(q(`[data-check="${step.node}"]`), { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, t + hold)
-          .to(ring, { opacity: 0, duration: 0.3 }, t + hold)
-          .to(halo, { opacity: 0, duration: 0.4 }, t + hold)
-          .to(q(`[data-row="${i}"]`), { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, t + hold);
+        const check = q(`[data-check="${step.node}"]`);
+        const row = q(`[data-row="${i}"]`);
         const rows = phone ? PHONE_ROWS : VISIBLE_ROWS;
         if (i >= rows) tl.to(q("[data-rows]"), { y: -(i - rows + 1) * rowH, duration: 0.3, ease: "power2.out" }, t + hold);
-        t += hold + 0.12;
+
+        if (step.fail) {
+          // the first attempt fails…
+          const failBadge = q(`[data-fail="${step.node}"]`);
+          const pill = q(`[data-rerun="${step.node}"]`);
+          tl.to(ring, { stroke: "#ef4444", duration: 0.25 }, t + hold * 0.55)
+            .to(failBadge, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, t + hold)
+            .to(ring, { opacity: 0, duration: 0.3 }, t + hold)
+            .to(halo, { opacity: 0, duration: 0.4 }, t + hold)
+            .to(row, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, t + hold);
+          t += hold + 0.6;
+          // …"Re-run this step" appears and is pressed…
+          tl.to(pill, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(2)" }, t)
+            .to(pill, { scale: 0.92, duration: 0.12, ease: "power2.in" }, t + 0.95)
+            .to(pill, { scale: 1, duration: 0.25, ease: "back.out(3)" }, t + 1.07);
+          t += 1.25;
+          // …and only that step runs again
+          const again = 0.7;
+          tl.to(failBadge, { opacity: 0, scale: 0.3, duration: 0.25 }, t)
+            .set(ring, { stroke: "#ff8a3d" }, t)
+            .to(ring, { opacity: 1, duration: 0.2 }, t)
+            .to(halo, { opacity: 0.32, duration: 0.25 }, t)
+            .to(check, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, t + again)
+            .to(ring, { opacity: 0, duration: 0.3 }, t + again)
+            .to(halo, { opacity: 0, duration: 0.4 }, t + again)
+            .to(pill, { opacity: 0, y: -8, duration: 0.3 }, t + again + 0.15)
+            .to(q(`[data-row="${i}"] [data-face-err]`), { opacity: 0, duration: 0.2 }, t + again)
+            .to(q(`[data-row="${i}"] [data-face-ok]`), { opacity: 1, duration: 0.25 }, t + again + 0.08)
+            .to(q(`[data-row="${i}"] [data-retag]`), { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, t + again + 0.12)
+            .fromTo(row, { backgroundColor: "rgba(255,138,61,0.18)" }, { backgroundColor: "rgba(255,138,61,0)", duration: 1.4 }, t + again);
+          t += again + 0.12;
+        } else {
+          tl.to(check, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, t + hold)
+            .to(ring, { opacity: 0, duration: 0.3 }, t + hold)
+            .to(halo, { opacity: 0, duration: 0.4 }, t + hold)
+            .to(row, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, t + hold);
+          t += hold + 0.12;
+        }
 
         const next = flow.run[i + 1];
         const edge = next ? (one(`[data-edge="${step.node}>${next.node}"]`) as SVGPathElement | undefined) : undefined;
@@ -203,14 +246,43 @@ export function WorkflowWindow({
         </div>
         <div className="h-[calc(4*1.75rem+0.375rem)] overflow-hidden max-md:h-[calc(3*1.75rem+0.375rem)]">
           <div data-rows>
-            {flow.run.map((step, i) => (
-              <div key={step.node} data-row={i} className="flex h-7 items-center gap-2.5 px-4 text-[13px] opacity-0 max-md:text-[11px]">
-                <CircleCheck size={15} className="shrink-0 text-success" />
-                <span className="shrink-0 text-white">{labels[step.node]}</span>
-                <span className="truncate text-white/45">{step.detail}</span>
-                <span className="ml-auto shrink-0 font-mono text-[12px] text-white/50 max-md:text-[10px]">{step.took}</span>
-              </div>
-            ))}
+            {flow.run.map((step, i) =>
+              step.fail ? (
+                <div key={step.node} data-row={i} className="flex h-7 items-center gap-2.5 px-4 text-[13px] opacity-0 max-md:text-[11px]">
+                  <span className="relative size-[15px] shrink-0">
+                    <CircleCheck data-face-ok size={15} className="absolute inset-0 text-success" />
+                    <CircleX data-face-err size={15} className="absolute inset-0 text-[#f87171]" />
+                  </span>
+                  <span className="shrink-0 text-white">{labels[step.node]}</span>
+                  <span className="relative min-w-0 flex-1 truncate">
+                    <span data-face-ok className="text-white/45">
+                      {step.detail}
+                    </span>
+                    <span data-face-err className="absolute inset-0 truncate text-[#f87171]">
+                      {step.fail.detail}
+                    </span>
+                  </span>
+                  <span data-retag className="shrink-0 rounded-md bg-fire-500/15 px-1.5 py-0.5 font-mono text-[10px] text-fire-300">
+                    re-run
+                  </span>
+                  <span className="relative ml-auto shrink-0 font-mono text-[12px] max-md:text-[10px]">
+                    <span data-face-ok className="text-white/50">
+                      {step.took}
+                    </span>
+                    <span data-face-err className="absolute right-0 text-[#f87171]">
+                      {step.fail.took}
+                    </span>
+                  </span>
+                </div>
+              ) : (
+                <div key={step.node} data-row={i} className="flex h-7 items-center gap-2.5 px-4 text-[13px] opacity-0 max-md:text-[11px]">
+                  <CircleCheck size={15} className="shrink-0 text-success" />
+                  <span className="shrink-0 text-white">{labels[step.node]}</span>
+                  <span className="truncate text-white/45">{step.detail}</span>
+                  <span className="ml-auto shrink-0 font-mono text-[12px] text-white/50 max-md:text-[10px]">{step.took}</span>
+                </div>
+              ),
+            )}
           </div>
         </div>
       </div>

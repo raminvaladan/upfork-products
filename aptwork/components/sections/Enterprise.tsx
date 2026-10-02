@@ -45,7 +45,7 @@ export function Enterprise() {
           height={853}
           sizes="1120px"
           alt=""
-          className="ent-rack pointer-events-none absolute top-[6%] right-[-45%] hidden w-full opacity-0 mix-blend-luminosity brightness-[85%] saturate-[25%] [mask-image:radial-gradient(62%_60%_at_58%_46%,#000_40%,transparent_100%)] lg:block xl:top-[-16%] xl:right-[-47%]"
+          className="ent-rack pointer-events-none absolute top-[2%] right-[-16%] hidden w-[82%] opacity-0 brightness-[80%] saturate-[20%] [mask-image:radial-gradient(40%_44%_at_56%_50%,#000_0%,rgba(0,0,0,0.85)_30%,rgba(0,0,0,0.45)_62%,rgba(0,0,0,0.12)_85%,transparent_100%)] lg:block"
         />
         <div>
           <header className="mb-8 flex flex-col items-start gap-y-5">

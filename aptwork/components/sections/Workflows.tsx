@@ -42,7 +42,7 @@ export function Workflows() {
           start: "10% top",
           end: "bottom bottom",
           scrub: true,
-          snap: reduced ? undefined : { snapTo: 1 / steps, duration: { min: 0.2, max: 0.6 }, ease: "power1.inOut", delay: 0.05 },
+          snap: reduced ? undefined : { snapTo: 1 / steps, duration: { min: 0.25, max: 0.7 }, ease: "power1.inOut", delay: 0.18 },
           onUpdate: (self) => setActive(Math.min(steps, Math.round(self.progress * steps))),
         },
       });
@@ -125,10 +125,11 @@ export function Workflows() {
         </div>
       </div>
 
-      {/* a soft glow that melts the fire into the dark section below */}
-      <div className="pointer-events-none absolute bottom-[-10%] left-0 h-[60vh] w-full overflow-hidden max-lg:bottom-[-13%]" aria-hidden>
-        <div className="bg-fire absolute bottom-[35%] left-[-7.5%] z-[2] h-[40vh] w-[115%] blur-2xl max-lg:bottom-[50%] max-lg:left-[-10%] max-lg:w-[120%] max-lg:blur-lg" />
-      </div>
+      {/* the fire melts into the dark section below: same gradient, faded by a mask, no clipped blur */}
+      <div
+        className="bg-fire pointer-events-none absolute top-full left-0 z-[2] h-[42vh] w-full [mask-image:linear-gradient(to_bottom,#000_0%,rgba(0,0,0,0.86)_10%,rgba(0,0,0,0.7)_20%,rgba(0,0,0,0.55)_30%,rgba(0,0,0,0.41)_40%,rgba(0,0,0,0.29)_50%,rgba(0,0,0,0.19)_60%,rgba(0,0,0,0.11)_70%,rgba(0,0,0,0.05)_80%,rgba(0,0,0,0.015)_90%,transparent_100%)] max-lg:h-[30vh]"
+        aria-hidden
+      />
     </section>
   );
 }

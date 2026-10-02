@@ -133,11 +133,29 @@ export const customerLogos = [
 /** The wall behind the hero card: snapshots of automations already running. */
 export const wallTiles = [
   { kind: "flow", src: "/images/workflows/wf-1-onboarding.svg", title: "New hire onboarding", status: "Succeeded", time: "9 min" },
-  { kind: "shot", src: "/media/feature-code.webp", title: "Lead scoring · Editor", status: "Draft", time: "" },
+  { kind: "code", title: "Lead scoring · Code step", status: "Draft", time: "" },
   { kind: "flow", src: "/images/workflows/wf-3-api.svg", title: "Plain language to API", status: "Succeeded", time: "1.2 s" },
-  { kind: "shot", src: "/media/feature-debug.webp", title: "Lead scoring · Executions", status: "Succeeded", time: "1.9 s" },
+  { kind: "log", title: "Lead scoring · Executions", status: "Succeeded", time: "1.9 s" },
   { kind: "flow", src: "/images/workflows/wf-2-incident.svg", title: "Incident enrichment", status: "Running", time: "" },
   { kind: "flow", src: "/images/workflows/wf-4-reviews.svg", title: "Review insights", status: "Succeeded", time: "3.4 s" },
+] as const;
+
+/** What the code and log tiles on the wall show. */
+export const wallCode = [
+  [["kw", "const "], ["id", "items"], ["op", " = "], ["fn", "$input"], ["op", "."], ["fn", "all"], ["op", "();"]],
+  [["kw", "return "], ["id", "items"], ["op", "."], ["fn", "map"], ["op", "(("], ["id", "item"], ["op", ") => {"]],
+  [["op", "  "], ["kw", "const "], ["op", "{ "], ["id", "seats"], ["op", ", "], ["id", "plan"], ["op", " } = "], ["id", "item"], ["op", ".json;"]],
+  [["op", "  "], ["kw", "const "], ["id", "tier"], ["op", " = "], ["id", "seats"], ["op", " > "], ["num", "50"], ["op", " ? "], ["str", "'enterprise'"], ["op", " : "], ["id", "plan"], ["op", ";"]],
+  [["op", "  "], ["kw", "return "], ["op", "{ "], ["id", "json"], ["op", ": { "], ["id", "tier"], ["op", ", "], ["id", "score"], ["op", ": "], ["id", "seats"], ["op", " * "], ["num", "1.4"], ["op", " } };"]],
+  [["op", "});"]],
+] as const;
+
+export const wallLog = [
+  { step: "Webhook", took: "12 ms" },
+  { step: "Parse request (AI)", took: "1.4 s" },
+  { step: "Enrich company", took: "320 ms" },
+  { step: "Route by tier", took: "3 ms" },
+  { step: "Notify sales", took: "210 ms" },
 ] as const;
 
 /* -------------------------------------------------------------------------- */
@@ -245,6 +263,8 @@ export const ai = {
 /* Stacked feature cards                                                      */
 /* -------------------------------------------------------------------------- */
 
+export const stackLabel = "Build and debug";
+
 export const stack = [
   {
     id: "code",
@@ -257,8 +277,7 @@ export const stack = [
       { strong: "See inputs and outputs", rest: " beside every step's settings, without an extra click." },
       { strong: "Test AI steps on real data", rest: " and tune them before a customer notices." },
     ],
-    video: "/media/feature-code.mp4",
-    poster: "/media/feature-code.webp",
+    media: "code",
   },
   {
     id: "debug",
@@ -273,8 +292,7 @@ export const stack = [
       { strong: "Evaluate AI steps", rest: " before they reach production" },
     ],
     cta: "See the platform",
-    video: "/media/feature-debug.mp4",
-    poster: "/media/feature-debug.webp",
+    media: "rerun",
   },
 ] as const;
 

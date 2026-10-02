@@ -30,13 +30,13 @@ go fully offline, switch `app/layout.tsx` to `next/font/local`.
 
 | Section | What it does |
 | --- | --- |
-| **Intro** | Scrolling waits about two seconds: the glowing A wipes in diagonally, the headline rises letter by letter, the side notes and buttons follow, the header drops in, then scrolling unlocks. The emblem and headline drift with the mouse. |
-| **Hero** (300vh) | The night-sky card shrinks to half size and rounds into a card while a wall of running automations sharpens behind it. Customer logos roll like a slot machine. |
+| **Intro** | Scrolling waits about two seconds: the AI core wipes in diagonally, the headline rises letter by letter, the side notes and buttons follow, the header drops in, then scrolling unlocks. The core and headline drift with the mouse at different depths. |
+| **Hero** (300vh) | An AI core drawn in code: a glowing spark that breathes, with the tools of a workflow orbiting it on two tilted rings; each tool that swings to the front sends a pulse into the core, which flares, while embers drift up around it. On scroll the card shrinks to half size and rounds into a card while a wall of running automations sharpens behind it. Customer logos roll like a slot machine. |
 | **Watch it work** (400vh) | A fire dome rises over the wall, the section pins, and every scroll step snaps to the next use case: its product window slides up, the previous one dims, and the window on top *runs its workflow* — steps light up, a data packet travels along the edges, checks pop in, an approval note appears, and the execution log fills in with timings. On phones the canvas is zoomed and the camera follows the run. |
 | **Principles** | Three promises; hovering one draws a fire line under it from the left and wipes it away to the right. Proof tiles below. |
 | **Building blocks** (275vh) | A rail of five cards slides sideways while pinned; fire grows from the centre of the card you hover. |
 | **AI grid** | Agent console with status pills that pop in (hover replays them), the self-hosting stack, and a chat that rises line by line. The grid eases back to 90% as it leaves. |
-| **Code & debug** | Two sticky 600px cards; the second slides over the first, which dims and sinks. |
+| **Build & debug** (300vh) | A pinned deck of two cards. The first tilts up into place as you arrive; scrolling on, it leans back, sinks and dims while the second rises in front, its copy following, with a 01 → 02 progress line. Both product views are live: a code step whose run cursor walks the JavaScript while the input rows light up and the output fills in, and a workflow where one step fails (429, rate limited), "Re-run this step" is pressed, only that step runs again and the run carries on. Below 1024px (and with reduced motion) the cards stack. |
 | **Integrations** (240vh) | Tiles fly out of deep space, through the headline and past the camera; then two rows tilt up from the floor and run in opposite directions. |
 | **Results** | Rows split by strings you can pluck with the mouse (they play a note after the first click anywhere). A case-study card springs to the row under the cursor. |
 | **Enterprise** | Capabilities, a server rack fading in as a luminous backdrop, a quote card. |
@@ -50,27 +50,29 @@ go fully offline, switch `app/layout.tsx` to `next/font/local`.
 ```
 app/                 layout (fonts, metadata), page (section order), globals.css (tokens + effects), icon.svg
 components/
-  brand/             Logo, Mark
-  hero/              Hero (intro, shrink, wall), LogoSlots
-  workflow/          WorkflowWindow (the run timeline), WorkflowCanvas (the SVG), HintArea
-  sections/          Workflows, Principles, Blocks, AiGrid, FeatureStack, Integrations, Results, Enterprise,
-                     Testimonials, Pricing, Faq
+  brand/             Logo, Mark (an AI spark with a run looping round it)
+  hero/              Hero (intro, shrink, wall), HeroCore (the orbiting AI core + embers), LogoSlots
+  workflow/          WorkflowWindow (the run timeline, incl. fail + re-run), WorkflowCanvas (the SVG),
+                     CodeStepWindow (a code step that runs), HintArea
+  sections/          Workflows, Principles, Blocks, AiGrid (+ OrchestratorArt), FeatureStack (the deck),
+                     Integrations, Results, Enterprise, Testimonials, Pricing, Faq
   layout/            Header (menus, drawer), Footer
   modal/             ContactModal, ContactForm (with the phone country picker)
   providers/         SmoothScroll (Lenis on GSAP's ticker), ContactModalProvider
   ui/                RollButton, Button, TextReveal, SectionHeading, Collapse, StringLine, InitialsAvatar, icons
 data/
   site.ts            every word on the page, menus, plans, people, links
-  workflows.ts       the four live workflows (nodes, edges, run steps)
+  workflows.ts       the live workflows (nodes, edges, run steps, an optional failing step) and the deck's syncFlow
 lib/                 gsap (plugin registration), anim (timeline helpers), hooks, pluck (the string sound), cn
-public/              images/, media/ (two 8 s product loops + posters), videos/ (embers), logos/, icons/
+public/              images/ (workflow diagrams, illustrations, star fields), logos/, icons/, og-image.jpg
 ```
 
 ## Re-skin it
 
 1. **Brand.** `data/site.ts` → `brand` (name, two-part wordmark, legal name, contacts, GitHub stars). The mark is
-   `components/brand/Logo.tsx`; the browser icon is `app/icon.svg`; the share image is `public/og-image.jpg`
-   (1200×630).
+   `components/brand/Logo.tsx` (the spark takes the fire gradient, the loop and its node take the text color); the
+   browser icon is `app/icon.svg`; the share image is `public/og-image.jpg` (1200×630). The hero core's tools are
+   `NODES` at the top of `components/hero/HeroCore.tsx` (any lucide icon and a color).
 2. **Palette.** `app/globals.css` → the `@theme` block: surfaces (`ink`, `night`, `navy-*`), fire (`fire-*`),
    electric (`volt-*`) and text roles. `bg-fire` / `text-fire` are the brand gradient. Components never carry a hex
    (the workflow SVG's node tints live at the top of `WorkflowCanvas.tsx`).
@@ -89,10 +91,8 @@ public/              images/, media/ (two 8 s product loops + posters), videos/ 
 
 | What | Where | Replace with |
 | --- | --- | --- |
-| Hero emblem | `public/images/hero-art.webp` (2110×800, transparent) | Your own key art, same size; the emblem sits at ~58% of its width |
-| Embers | `public/videos/hero-loop.mp4` | Any loop on 50% gray (it is blended with hard-light) |
-| Product loops | `public/media/feature-code.*`, `feature-debug.*` (1280×720) | Screen recordings of your product |
-| Wall snapshots | `public/images/workflows/*.svg`, `data/site.ts → wallTiles` | Your own screens |
+| Hero core, mark, product views | Drawn in code (SVG, HTML, one canvas): nothing to replace, everything re-colors with the tokens | Change the tools in `HeroCore.tsx`, the flows in `data/workflows.ts`, the code in `CodeStepWindow.tsx` |
+| Wall snapshots | `public/images/workflows/*.svg`, `data/site.ts → wallTiles`, `wallCode`, `wallLog` | Your own screens |
 | Customers, case studies | `public/logos/*.svg` (white wordmarks) | Real logos once you have permission |
 | People | Initials avatars drawn in code (`InitialsAvatar`) | Photos, if you have the rights |
 | Integrations | `public/icons/tiles/*.svg` (generic line icons) | Your integrations' logos |
@@ -107,7 +107,9 @@ nothing implies an affiliation.
   `data-lenis-prevent`.
 - **Sound.** The strings in Results synthesize a plucked note with the Web Audio API (no audio files). Browsers only
   allow sound after a user gesture, so the strings stay silent until the visitor has clicked or pressed a key once.
-- **Videos** are muted, inline, and only play while on screen.
+- **No video, no heavy images.** The hero, the logo, the console and every product view are drawn in code, so they
+  stay sharp at any size and the page ships under 1 MB of static assets. Everything that animates pauses while it
+  is off screen.
 - **Licenses.** Host Grotesk and Geist Mono: SIL Open Font License. lucide: ISC. Lenis: MIT. GSAP and its plugins:
   GSAP's standard no-charge license (commercial use allowed; see gsap.com/standard-license). The images, videos,
   logos and icons in `public/` were made for this template.

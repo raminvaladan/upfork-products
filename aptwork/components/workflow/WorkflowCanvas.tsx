@@ -37,9 +37,15 @@ export function WorkflowCanvas({ flow, uid }: { flow: Flow; uid: string }) {
   const byId = Object.fromEntries(flow.nodes.map((n) => [n.id, n]));
 
   return (
-    <svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" className="block size-full" role="img" aria-label={`${flow.name} workflow`}>
+    <svg
+      viewBox={`0 0 ${flow.view?.w ?? 1000} ${flow.view?.h ?? 400}`}
+      preserveAspectRatio="xMidYMid meet"
+      className="block size-full"
+      role="img"
+      aria-label={`${flow.name} workflow`}
+    >
       <defs>
-        <linearGradient id={`${uid}-lit`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+        <linearGradient id={`${uid}-lit`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={flow.view?.w ?? 1000} y2="0">
           <stop stopColor="#ffc187" />
           <stop offset="0.5" stopColor="#ff8a3d" />
           <stop offset="1" stopColor="#ff4d2e" />
@@ -174,6 +180,10 @@ export function WorkflowCanvas({ flow, uid }: { flow: Flow; uid: string }) {
                 <circle r={10} fill="#22c55e" stroke="#120e1c" strokeWidth={2.5} />
                 <path d="M-4.2 0.2 -1.2 3.2 4.4 -2.8" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
               </g>
+              <g data-fail={n.id} opacity={0}>
+                <circle r={10} fill="#ef4444" stroke="#120e1c" strokeWidth={2.5} />
+                <path d="M-3.4 -3.4 3.4 3.4 M3.4 -3.4 -3.4 3.4" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" />
+              </g>
             </g>
           </g>
         );
@@ -192,6 +202,34 @@ export function WorkflowCanvas({ flow, uid }: { flow: Flow; uid: string }) {
                 <path d="M-5.5 -0.2 -2 3.3 5 -3.6" transform={`translate(${-w / 2 + 18} 0)`} fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
                 <text x={-w / 2 + 30} y={4.5} fontSize={13} fill="#fff">
                   {s.note}
+                </text>
+              </g>
+            </g>
+          );
+        })}
+
+      {/* "Re-run this step" above a step that failed */}
+      {flow.run
+        .filter((s) => s.fail)
+        .map((s) => {
+          const n = byId[s.node];
+          const w = 150;
+          return (
+            <g key={`rerun-${s.node}`} transform={`translate(${n.x} ${n.y - H / 2 - 30})`}>
+              <g data-rerun={s.node} opacity={0}>
+                <rect x={-w / 2} y={-16} width={w} height={32} rx={16} fill="#ff5a1e" />
+                <rect x={-w / 2} y={-16} width={w} height={32} rx={16} fill="none" stroke="#ffffff" strokeOpacity={0.35} />
+                <path
+                  transform={`translate(${-w / 2 + 14} -7) scale(0.6)`}
+                  d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"
+                  fill="none"
+                  stroke="#fff"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <text x={-w / 2 + 36} y={5} fontSize={14} fill="#fff">
+                  Re-run this step
                 </text>
               </g>
             </g>
