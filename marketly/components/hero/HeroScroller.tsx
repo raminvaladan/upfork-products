@@ -46,6 +46,9 @@ export function HeroScroller() {
   // Scene 2: the Earth blurs into a bokeh and warms up, like footage shot through a long lens.
   const earthFilter = useTransform(scrollY, [250, 750], ["blur(0px) saturate(1) brightness(1)", "blur(16px) saturate(1.35) brightness(1.15)"]);
   const glowOpacity = useTransform(scrollY, [250, 700], [0, 1]);
+  // At rest the planet runs to the bottom edge, so the glass pill has its lights to blur; the fade into black comes
+  // in as the page starts to move.
+  const bottomFade = useTransform(scrollY, [0, 240], [0, 1]);
 
   if (reduced) return <StaticHero />;
 
@@ -64,7 +67,11 @@ export function HeroScroller() {
         />
         {/* The stage fades into black at the top (under the header) and at the bottom (into the sheet). */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black via-black/70 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[200px] bg-[linear-gradient(to_top,#000,rgba(0,0,0,0.9)_15%,rgba(0,0,0,0.7)_30%,rgba(0,0,0,0.45)_50%,rgba(0,0,0,0.2)_72%,rgba(0,0,0,0))]" />
+        <motion.div
+          aria-hidden
+          style={{ opacity: bottomFade }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[200px] bg-[linear-gradient(to_top,#000,rgba(0,0,0,0.9)_15%,rgba(0,0,0,0.7)_30%,rgba(0,0,0,0.45)_50%,rgba(0,0,0,0.2)_72%,rgba(0,0,0,0))]"
+        />
 
         {/* Scene 1 */}
         <motion.div style={{ y: copyY, opacity: copyOpacity }} className="absolute inset-x-0 top-[112px] lg:top-[144px]">

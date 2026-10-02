@@ -85,21 +85,28 @@ Logos are described, not uploaded: `{ kind: "text", text: "500", bg: "#cc2f3c" }
 
 ## The Earth
 
-`components/hero/EarthScene.tsx`. Camera, sun direction, tilt, rotation speed, atmosphere colors, flare size and
-the line colors are constants at the top of the file. The planet is lit by one sun just behind the horizon: the
-day side shows through a blue band of air along the limb, the night side shows the city lights of NASA's Black
-Marble, and the terminator between them moves across the globe as it turns, so towns light up as they pass into
-night. The "price lines" start at one lit place and end at another: the lit spots are read from the night texture
-itself, pairs are picked on the visible night side, and each line follows the surface (a jittered great circle a
-hair above the ground), draws in over six seconds, holds, fades and starts again elsewhere. The scene pauses when
-the hero leaves the viewport, renders a single still with `prefers-reduced-motion`, and hands over to
-`EarthFallbackVideo` when WebGL is unavailable or `navigator.deviceMemory < 4`. Textures are in `public/textures/`
-(day, clouds and normal at 2k; night lights at 4k). `EarthSceneLazy` loads the three.js chunk separately and
-mounts the scene after the first idle moment, so the headline and the rest of the page come first.
+`components/hero/EarthScene.tsx`. Camera, sun direction, the spin (axis latitude, speed, starting point), atmosphere
+colors, flare size and the line colors are constants at the top of the file. The planet turns about its own axis,
+laid across the frame with north to the right: the camera hangs over 37°N looking west, the way an evening is seen
+from orbit. The ground comes over the horizon in the evening light (land, deserts and clouds showing through a blue
+veil of air), runs down the frame, crosses the terminator, and its towns light up one by one as they pass into the
+night: each cell of NASA's Black Marble switches on at its own moment in the dusk, and up close the lights break
+into points of different brightness. Along 37°N the frame sweeps the Mediterranean, Europe, the United States, Japan,
+China, India and the Middle East; it starts over the Middle East. The sun sits just behind the horizon with rays all
+round, two sets turning slowly against each other.
+
+The "price lines" are charts standing up from the planet: each leaves one lit town, climbs in a jagged rising run
+and drops onto another town's lights, which flare up as it lands. The lit spots are read from the night texture
+itself; pairs are picked on the visible night side and across the frame, two lines at a time, clear of each other;
+each draws in, holds, fades and starts again between two other towns. The scene pauses when the hero leaves the
+viewport, renders a single still with `prefers-reduced-motion`, and hands over to `EarthFallbackVideo` when WebGL is
+unavailable or `navigator.deviceMemory < 4`. Textures are in `public/textures/` (day at 2k, clouds at 1k, night
+lights at 4k). `EarthSceneLazy` loads the three.js chunk separately and mounts the scene after the first idle moment,
+so the headline and the rest of the page come first.
 
 ## Licenses
 
-- **Earth textures** (`public/textures/`): the day, clouds and normal maps from the
+- **Earth textures** (`public/textures/`): the day and clouds maps from the
   [three.js](https://github.com/mrdoob/three.js) examples (MIT), themselves derived from NASA's Blue Marble; the
   night lights downscaled from NASA's [Black Marble 2016](https://earthobservatory.nasa.gov/features/NightLights)
   (public domain).

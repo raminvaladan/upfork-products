@@ -27,7 +27,7 @@
   --search-fg-dark: var(--color-cold-gray-450);
   --nav-hover: rgba(255, 255, 255, 0.12);
   --header-backdrop: linear-gradient(#0f0f0f, rgba(15, 15, 15, 0));
-  --pill-dark-bg: rgba(18, 16, 16, 0.55);
+  --pill-dark-bg: rgba(22, 20, 20, 0.36);
   --pill-dark-border: rgba(255, 255, 255, 0.12);
   --glass-frame-bg: rgba(255, 255, 255, 0.1);
   --gradient-cta: linear-gradient(75deg, #00bce6 0%, #2962ff 50.31%, #d500f9 100%);
