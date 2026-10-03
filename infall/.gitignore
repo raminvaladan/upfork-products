@@ -1,0 +1,3 @@
+# The look target the black hole is tuned against. Its licence is unknown, so it stays on this machine and never
+# ships: /compare shows it when the file is present and says so when it is not.
+public/_reference/
