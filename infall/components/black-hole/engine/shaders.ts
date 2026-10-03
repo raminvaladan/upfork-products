@@ -357,9 +357,9 @@ vec3 shade(vec3 c, vec3 e, bool esc, int n, float rr[MAX_CROSS], float pk[MAX_CR
     // disk's full brightness and texture; the look keeps a smooth, warm crescent hugging the shadow. k ≥ 2 is the
     // photon ring, thinner than a pixel at this size, so it is off unless asked for.
     float rin = k == 1 ? uRin * uSecondaryInner : uRin;
-    vec4 s = diskSample(r * rh, r, tang, rw[k], k == 0 ? 1.0 : 0.0, k == 0 ? uInnerSoft : 0.3, rin);
+    vec4 s = diskSample(r * rh, r, tang, rw[k], k == 0 ? 1.0 : 0.0, k == 0 ? uInnerSoft : 0.08, rin);
     if (k > 0) {
-      vec3 warmTint = mix(vec3(1.0), uEmber / max(max(uEmber.r, uEmber.g), 1e-3), 0.55);
+      vec3 warmTint = mix(vec3(1.0), uEmber / max(max(uEmber.r, uEmber.g), 1e-3), 0.75);
       float w = k == 1 ? uSecondary * crescent * exp(-max(r - rin, 0.0) / uSecondaryWidth) : uPhotonRing;
       s.rgb *= warmTint * w;
     }
