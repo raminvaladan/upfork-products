@@ -12,29 +12,63 @@ type BeamSvgProps = {
 };
 
 /*
- * Every dash pattern sums to 100, the rect's pathLength, and starts with a zero-length dash and a gap of
- * 50 - length. The visible dash therefore always ends 50 units after the pattern's start: head, body and
- * tail share one leading edge, and a dash can grow or shrink (hover, loading) without its head moving.
- * Animating stroke-dashoffset from 0 to -100 moves that edge once around the real perimeter at constant
- * speed, unlike a rotating conic gradient, which races through the corners.
+ * How the beam moves: the rect has pathLength 100, and every dash pattern sums to 100 and starts with a
+ * zero-length dash and a gap of LEAD - length. The visible dash therefore always ends LEAD units after the
+ * pattern's start, so every layer of the comet shares one leading edge, and a layer can grow or shrink
+ * (hover, loading) without the head moving. Animating stroke-dashoffset from 0 to -100 carries that edge once
+ * round the real perimeter at a constant speed (a rotating conic gradient races through the corners). One
+ * registered custom property, --bb-offset, carries that animation for the whole comet; every layer reads it.
+ *
+ * How the comet looks: a continuous fade, never bands of color. It is a stack of thin layers of growing
+ * length whose opacities are solved so that, where they overlap, they add up to a smooth curve (bright at
+ * the head, nothing at the tail); a blur under a pixel removes the last trace of a step.
  */
-const dash = {
-  head:
-    "[stroke-dasharray:0_47_3_50] group-data-[hover]/bb:group-data-[state=idle]/bb:[stroke-dasharray:0_46_4_50] " +
-    "group-data-[state=loading]/bb:[stroke-dasharray:0_46_4_50]",
-  body:
-    "[stroke-dasharray:0_40_10_50] group-data-[hover]/bb:group-data-[state=idle]/bb:[stroke-dasharray:0_34_16_50] " +
-    "group-data-[state=loading]/bb:[stroke-dasharray:0_28_22_50]",
-  tail:
-    "[stroke-dasharray:0_26_24_50] group-data-[hover]/bb:group-data-[state=idle]/bb:[stroke-dasharray:0_14_36_50] " +
-    "group-data-[state=loading]/bb:[stroke-dasharray:0_8_42_50]",
-};
+const LEAD = 60;
+const SCALE = { idle: 1, hover: 1.5, loading: 1.8 };
 
-const moving =
+type Layer = { length: number; opacity: number };
+
+/**
+ * `count` layers whose lengths grow evenly up to `length`, with opacities chosen so the stacked coverage at
+ * each step follows peak × (1 - distance / length) ^ power, the shape of the fade.
+ */
+function fade(count: number, length: number, peak: number, power: number): Layer[] {
+  const target = Array.from({ length: count }, (_, k) => peak * (1 - (k + 0.5) / count) ** power);
+  const opacity = new Array<number>(count);
+  // Segment k (counted from the head) is covered by layers k..count-1: solve from the tail inward.
+  for (let k = count - 1; k >= 0; k--) {
+    const behind = k === count - 1 ? 0 : target[k + 1];
+    opacity[k] = 1 - (1 - target[k]) / (1 - behind);
+  }
+  return opacity.map((o, k) => ({ length: (length * (k + 1)) / count, opacity: Math.max(0, o) }));
+}
+
+const BODY = fade(24, 26, 0.92, 1.6); // the colored body and tail
+const HEAD = fade(4, 3.6, 0.95, 1.1); // the bright core at the front
+
+/** Dash patterns for one layer in each state, as CSS variables the classes below choose between. */
+function dashVars(length: number): CSSProperties {
+  const pattern = (scale: number) => {
+    const l = (length * scale).toFixed(2);
+    return `0 ${(LEAD - length * scale).toFixed(2)} ${l} ${100 - LEAD}`;
+  };
+  return {
+    "--bb-dash-idle": pattern(SCALE.idle),
+    "--bb-dash-hover": pattern(SCALE.hover),
+    "--bb-dash-loading": pattern(SCALE.loading),
+  } as CSSProperties;
+}
+
+/* On each comet: the one animation that moves it. */
+const travel =
   "animate-bb-beam [animation-duration:var(--bb-duration)] [animation-delay:var(--bb-delay,0s)] " +
-  "group-data-[offscreen]/bb:[animation-play-state:paused] transition-[stroke-dasharray] duration-500 ease-out";
+  "group-data-[offscreen]/bb:[animation-play-state:paused]";
+/* On each layer: its offset, and its dash for the button's state (eased when the state changes). */
+const moving =
+  "[stroke-dashoffset:var(--bb-offset)] transition-[stroke-dasharray] duration-500 ease-out " +
+  "[stroke-dasharray:var(--bb-dash-idle)] group-data-[hover]/bb:group-data-[state=idle]/bb:[stroke-dasharray:var(--bb-dash-hover)] " +
+  "group-data-[state=loading]/bb:[stroke-dasharray:var(--bb-dash-loading)]";
 
-/** The measured SVG layer that draws the beam, the focus ring and the state flashes on the border. */
 /* The success and error flash, readable on each surface. */
 const stateRing = {
   dark: "stroke-emerald-400 group-data-[state=error]/bb:stroke-red-400",
@@ -44,6 +78,7 @@ const stateRing = {
     "dark:stroke-emerald-400 dark:group-data-[state=error]/bb:stroke-red-400",
 };
 
+/** The measured SVG layer that draws the beam, the focus ring and the state flashes on the border. */
 export function BeamSvg({ targetRef, flashRef, dualBeam, surface }: BeamSvgProps) {
   const uid = useId().replace(/[^\w-]/g, "");
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -67,8 +102,11 @@ export function BeamSvg({ targetRef, flashRef, dualBeam, surface }: BeamSvgProps
   const { width, height } = size;
   const gradient = `bb-gradient-${uid}`;
   const glow = `bb-glow-${uid}`;
+  const soften = `bb-soften-${uid}`;
   // The SVG covers the border box; the rect runs along the middle of the 1px border.
   const rect = { x: 0.5, y: 0.5, width: width - 1, height: height - 1, rx: (height - 1) / 2, pathLength: 100 };
+  // Filter regions well beyond the rect, so nothing blurred is ever clipped into a box.
+  const region = { x: -24, y: -24, width: width + 48, height: height + 48, filterUnits: "userSpaceOnUse" as const };
 
   return (
     <svg
@@ -86,17 +124,11 @@ export function BeamSvg({ targetRef, flashRef, dualBeam, surface }: BeamSvgProps
           <stop offset="0" style={{ stopColor: "var(--bb-from)" }} />
           <stop offset="1" style={{ stopColor: "var(--bb-to)" }} />
         </linearGradient>
-        {/* A filter region well beyond the rect, so the blurred glow is never clipped into a box. */}
-        <filter
-          id={glow}
-          x={-24}
-          y={-24}
-          width={width + 48}
-          height={height + 48}
-          filterUnits="userSpaceOnUse"
-          colorInterpolationFilters="sRGB"
-        >
+        <filter id={glow} {...region} colorInterpolationFilters="sRGB">
           <feGaussianBlur stdDeviation="3.5" />
+        </filter>
+        <filter id={soften} {...region} colorInterpolationFilters="sRGB">
+          <feGaussianBlur stdDeviation="0.85" />
         </filter>
       </defs>
 
@@ -112,32 +144,44 @@ export function BeamSvg({ targetRef, flashRef, dualBeam, surface }: BeamSvgProps
         <g
           key={beam}
           data-beam=""
-          className="motion-reduce:hidden group-data-[disabled]/bb:hidden"
+          className={`${travel} motion-reduce:hidden group-data-[disabled]/bb:hidden`}
           style={beam ? ({ "--bb-delay": "calc(var(--bb-duration) * -0.5)" } as CSSProperties) : undefined}
         >
+          {/* The glow: the front half of the comet, blurred wide. */}
           <rect
             {...rect}
             stroke={`url(#${gradient})`}
             strokeWidth={3}
             filter={`url(#${glow})`}
-            opacity={0.55}
-            className={`${moving} ${dash.tail}`}
+            opacity={0.5}
+            className={moving}
+            style={dashVars(14)}
           />
-          <rect
-            {...rect}
-            stroke={`url(#${gradient})`}
-            strokeWidth={1}
-            opacity={0.25}
-            className={`${moving} ${dash.tail}`}
-          />
-          <rect
-            {...rect}
-            stroke={`url(#${gradient})`}
-            strokeWidth={1.5}
-            opacity={0.8}
-            className={`${moving} ${dash.body}`}
-          />
-          <rect {...rect} stroke="var(--bb-head)" strokeWidth={2} className={`${moving} ${dash.head}`} />
+          {/* The comet: a smooth fade from the bright head back to nothing. */}
+          <g filter={`url(#${soften})`}>
+            {BODY.map((layer, i) => (
+              <rect
+                key={`b${i}`}
+                {...rect}
+                stroke={`url(#${gradient})`}
+                strokeWidth={1.6}
+                opacity={layer.opacity}
+                className={moving}
+                style={dashVars(layer.length)}
+              />
+            ))}
+            {HEAD.map((layer, i) => (
+              <rect
+                key={`h${i}`}
+                {...rect}
+                stroke="var(--bb-head)"
+                strokeWidth={1.9}
+                opacity={layer.opacity}
+                className={moving}
+                style={dashVars(layer.length)}
+              />
+            ))}
+          </g>
         </g>
       ))}
 

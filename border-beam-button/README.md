@@ -4,8 +4,10 @@ A premium pill call to action for Next.js with a comet of light that travels aro
 usual rotating conic gradient, the beam moves at a **constant speed along the real rounded border**, reacts
 to the cursor, and walks through **loading, success and error** on its own when its action is async.
 
-- **The beam:** a measured SVG `rect` with `pathLength="100"`. Head, body and tail share one leading edge,
-  with a blurred copy for the glow. Optional second beam half a lap behind.
+- **The beam:** a measured SVG `rect` with `pathLength="100"`. The comet is one continuous fade, from a
+  bright head back to nothing, with no bands of color. It is built from thin layers whose opacities are solved
+  so their overlaps follow a smooth curve, and they share one leading edge and one animation. A blurred copy
+  gives the glow, and an optional second beam runs half a lap behind.
 - **Hover:** the beam eases up to 2.5× speed and grows longer (`updatePlaybackRate`, no restart). The button
   gets an accent glow, a spotlight follows the cursor and brightens the dots under it, and the stretch of
   border nearest the cursor lights up. The label rolls letter by letter and the arrow loops out and back in.
@@ -48,9 +50,10 @@ app/demo/beam-button/page.tsx, components/demo/   the demo page
 
 1. Copy `components/ui/beam-button/` into your project.
 2. Install the icons if you don't have them: `pnpm add lucide-react`.
-3. Copy the `--animate-bb-*` lines and the `@keyframes bb-*` blocks from `app/globals.css` into the `@theme`
-   block of your global CSS (Tailwind CSS 4). On Tailwind CSS 3.4, add the same keyframes and animations to
-   `theme.extend.keyframes` and `theme.extend.animation` in `tailwind.config`.
+3. Copy the `@property --bb-offset` rule (the beam's position) from `app/globals.css` into your global CSS.
+   Then copy the `--animate-bb-*` lines and the `@keyframes bb-*` blocks into the `@theme` block (Tailwind
+   CSS 4). On Tailwind CSS 3.4, add the same keyframes and animations to `theme.extend.keyframes` and
+   `theme.extend.animation` in `tailwind.config`.
 4. Use it:
 
    ```tsx

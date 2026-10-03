@@ -4,6 +4,13 @@
    default). The button's "auto" surface uses dark: variants, so media-based dark mode works too. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* The beam's position: one animated number per comet, read by every layer of it. */
+@property --bb-offset {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @theme {
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
@@ -17,13 +24,13 @@
   --animate-bb-check: bb-check 0.4s ease-out 0.1s both;
   --animate-bb-fade-in: bb-fade-in 0.4s ease-out;
 
-  /* The beam's dashes sum to 100 = the rect's pathLength, so one offset of -100 is exactly one lap. */
+  /* The beam's dashes sum to 100 = the rect's pathLength, so an offset of -100 is exactly one lap. */
   @keyframes bb-beam {
     from {
-      stroke-dashoffset: 0;
+      --bb-offset: 0;
     }
     to {
-      stroke-dashoffset: -100;
+      --bb-offset: -100;
     }
   }
   /* The dot grid is 6px, so drifting by one cell loops without a seam. */
