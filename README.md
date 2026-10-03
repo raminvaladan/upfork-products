@@ -11,6 +11,7 @@ here.
 | --- | --- | --- | --- |
 | [`marketly/`](marketly/) | Marketly | Landing page (template) | A market-data landing page with its dependent pages: Next.js, Tailwind CSS, shadcn/ui, a Three.js Earth hero |
 | [`aptwork/`](aptwork/) | Aptwork | Landing page (template) | An automation-product landing page with scroll-driven scenes and workflows that run live: Next.js, Tailwind CSS, GSAP, Lenis |
+| [`crowdwall/`](crowdwall/) | Crowdwall | Component | A community hero over an endless photo wall whose rows slide in alternating directions, light and dark: Next.js, Tailwind CSS, pure CSS motion |
 
 ## Adding a product
 
