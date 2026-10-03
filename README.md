@@ -13,6 +13,7 @@ here.
 | [`aptwork/`](aptwork/) | Aptwork | Landing page (template) | An automation-product landing page with scroll-driven scenes and workflows that run live: Next.js, Tailwind CSS, GSAP, Lenis |
 | [`crowdwall/`](crowdwall/) | Crowdwall | Component | A community hero over an endless photo wall whose rows slide in alternating directions, light and dark: Next.js, Tailwind CSS, pure CSS motion |
 | [`border-beam-button/`](border-beam-button/) | Border Beam Button | Component | A pill call to action with a comet of light on its border, cursor effects and async loading, success and error states, dark and light: Next.js, Tailwind CSS, SVG |
+| [`aurora-glass-testimonials/`](aurora-glass-testimonials/) | Aurora Glass Testimonials | Section (single HTML file) | A draggable 3D stack of glass review cards over a drifting aurora, with autoplay, JSON-LD, light and dark: Tailwind CSS and vanilla JS, no build step needed |
 
 ## Adding a product
 
