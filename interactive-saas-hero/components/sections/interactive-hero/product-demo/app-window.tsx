@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
 import { Check, Copy, Layers, Rocket, SlidersHorizontal, X } from "lucide-react";
 import { DemoProvider, useDemo } from "./use-demo-store";
 import { TitleBar } from "./title-bar";
 import { OutlinePanel } from "./outline-panel";
 import { Canvas } from "./canvas";
 import { PropertiesPanel } from "./properties-panel";
+import { GhostTour } from "./ghost-cursor";
 
 export type AppWindowProps = {
   productName?: string;
@@ -23,15 +24,42 @@ const LIVE_MS = 4000;
  * The product demo: a macOS-style window running a small working copy of the builder. Its height never
  * depends on its content: 16:10 on large screens, a fixed 560px below.
  */
-export function AppWindow({ productName = "Nebula", projectName = "Aurora" }: AppWindowProps) {
+export function AppWindow({
+  productName = "Nebula",
+  projectName = "Aurora",
+  enableTour = true,
+  enableCollaborators = true,
+}: AppWindowProps) {
   return (
-    <DemoProvider productName={productName} projectName={projectName}>
-      <Window />
+    <DemoProvider productName={productName} projectName={projectName} enableCollaborators={enableCollaborators}>
+      <Tilt>
+        <Window enableTour={enableTour} />
+      </Tilt>
     </DemoProvider>
   );
 }
 
-function Window() {
+/**
+ * The window starts tilted back in 3D and flattens as it scrolls into view (scroll-linked, spring-smoothed).
+ * With reduced motion it is simply flat: a CSS override, so it holds from the first paint, before hydration.
+ */
+function Tilt({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.35"] });
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.6 });
+  const rotateX = useTransform(progress, [0, 1], [18, 0]);
+  const scale = useTransform(progress, [0, 1], [0.92, 1]);
+  const y = useTransform(progress, [0, 1], [40, 0]);
+  return (
+    <div ref={ref} style={{ perspective: 1200 }}>
+      <motion.div style={{ rotateX, scale, y, transformOrigin: "50% 0%" }} className="motion-reduce:transform-none!">
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+function Window({ enableTour }: { enableTour: boolean }) {
   const { state, dispatch, productName, projectName } = useDemo();
   const [sheet, setSheet] = useState<"layers" | "properties" | null>(null);
   const [toast, setToast] = useState(false);
@@ -39,6 +67,7 @@ function Window() {
   const [announcement, setAnnouncement] = useState("");
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const sheetOpener = useRef<HTMLButtonElement | null>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
   const domain = `${projectName}.${productName}.app`.toLowerCase();
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -92,6 +121,7 @@ function Window() {
 
   return (
     <div
+      ref={windowRef}
       role="region"
       aria-label="Interactive product demo"
       dir="ltr"
@@ -212,6 +242,8 @@ function Window() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <GhostTour windowRef={windowRef} publish={publish} enabled={enableTour} />
 
       <p className="sr-only" aria-live="polite">
         {announcement}

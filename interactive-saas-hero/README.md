@@ -32,7 +32,7 @@ The work is in four phases, with build and lint run after each one.
    share, the video dialog, and bottom sheets on small screens. Done.
 3. **Motion polish:** the scroll tilt (motion `useScroll` + `useSpring`), particles and the magnetic call to
    action, collaborator cursors, the ghost-cursor tour driven by `data-tour-id` targets, and reduced motion
-   everywhere.
+   everywhere. Done.
 4. **Performance and accessibility:** the demo loaded with `next/dynamic` and hydrated only near the viewport
    behind a same-size skeleton, every loop paused off screen or in a hidden tab, a keyboard pass, and a clean
    `build` and `lint`.
@@ -51,9 +51,12 @@ components/sections/interactive-hero/
     hero-visual.tsx         the ring, orb and prism, CSS gradients only
     use-demo-store.tsx      the demo's state, history and context
     demo-types.ts, collaborators.ts
+    ghost-cursor.tsx        the autoplay tour runner and its cursor
+    tour-script.ts          the tour's steps, as data
+    collaborator-cursors.tsx
 ```
 
-public/videos/demo.mp4    the Watch demo video: a recording of the demo itself (H.264, no sound)
+public/videos/demo.mp4    the Watch demo video: one loop of the demo's own tour, recorded and encoded to H.264 (no sound)
 
 The demo avatars are portraits from Unsplash (Unsplash License). The product, project and people named in the
 demo are fictional.

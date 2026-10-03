@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 import { useDemo } from "./use-demo-store";
 import { BREAKPOINT_WIDTH, type Breakpoint, type NodeId, type SizeMode } from "./demo-types";
 import { HeroVisual } from "./hero-visual";
+import { CollaboratorCursors } from "./collaborator-cursors";
 
 const BREAKPOINTS: { id: Breakpoint; Icon: typeof Monitor }[] = [
   { id: "Desktop", Icon: Monitor },
@@ -26,7 +27,7 @@ const CAPTION_SIZE: Record<SizeMode, CSSProperties> = {
 
 /** The center of the studio: breakpoints, undo/redo, and a live preview frame of the page. */
 export function Canvas() {
-  const { state, dispatch, canUndo, canRedo } = useDemo();
+  const { state, dispatch, canUndo, canRedo, enableCollaborators } = useDemo();
   const width = BREAKPOINT_WIDTH[state.breakpoint];
   // The frame is as wide as the real width allows: 1200px fills the canvas, 768px is 64%, 390px is 32.5%.
   const framePercent = (width / 1200) * 100;
@@ -110,6 +111,7 @@ export function Canvas() {
           </div>
           <Selection label={`${state.selectedNode} · ${width} × Auto`} />
         </motion.div>
+        {enableCollaborators && <CollaboratorCursors />}
       </div>
     </div>
   );

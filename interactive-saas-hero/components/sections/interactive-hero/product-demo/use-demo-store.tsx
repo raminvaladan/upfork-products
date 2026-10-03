@@ -63,6 +63,7 @@ type DemoContextValue = {
   canRedo: boolean;
   productName: string;
   projectName: string;
+  enableCollaborators: boolean;
 };
 
 const DemoContext = createContext<DemoContextValue | null>(null);
@@ -70,10 +71,12 @@ const DemoContext = createContext<DemoContextValue | null>(null);
 export function DemoProvider({
   productName,
   projectName,
+  enableCollaborators = true,
   children,
 }: {
   productName: string;
   projectName: string;
+  enableCollaborators?: boolean;
   children: ReactNode;
 }) {
   const [store, dispatch] = useReducer(reducer, { state: DEFAULT_STATE, past: [], future: [] });
@@ -85,8 +88,9 @@ export function DemoProvider({
       canRedo: store.future.length > 0,
       productName,
       projectName,
+      enableCollaborators,
     }),
-    [store, productName, projectName],
+    [store, productName, projectName, enableCollaborators],
   );
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
 }
