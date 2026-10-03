@@ -16,6 +16,7 @@ here.
 | [`aurora-glass-testimonials/`](aurora-glass-testimonials/) | Aurora Glass Testimonials | Section (single HTML file) | A draggable 3D stack of glass review cards over a drifting aurora, with autoplay, JSON-LD, light and dark: Tailwind CSS and vanilla JS, no build step needed |
 | [`spotlight-bento-feature-showcase/`](spotlight-bento-feature-showcase/) | Spotlight Bento Feature Showcase | Section (single HTML file) | A timeline feature list linked to a bento image grid with a spotlight, Ken Burns and autoplay, light and dark: Tailwind CSS and vanilla JS, no build step needed |
 | [`interactive-saas-hero/`](interactive-saas-hero/) | Interactive SaaS Hero | Section (Next.js) | A cinematic hero whose app window runs a small working demo of a website builder (undo, publish, a self-playing tour), light and dark: Next.js, Tailwind CSS, motion |
+| [`pulse-bento-feature-highlights/`](pulse-bento-feature-highlights/) | Pulse Bento Feature Highlights | Section (single HTML file) | Four feature cards that are working product demos (live KPIs, a looping client list, an integration flow, a team workspace), light and dark: Tailwind CSS and vanilla JS, no build step needed |
 
 ## Adding a product
 
