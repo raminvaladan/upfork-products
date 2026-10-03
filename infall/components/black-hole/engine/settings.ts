@@ -64,11 +64,45 @@ export type BlackHoleSettings = {
   hot: string;
   warm: string;
   ember: string;
-  /** The cold outer dust. */
+  /** Cold dust in the outer disk itself (lensed with it; 0 = none). */
   dust: string;
   dustGain: number;
   dustInner: number;
   dustOuter: number;
+
+  /** Gold dust round the disk: brightness (0 = none). */
+  sparkles: number;
+  /** How many sparks (changing it re-deals them). */
+  sparkleCount: number;
+  /** Spark size (1 = a pixel or two in a 1080-row frame). */
+  sparkleSize: number;
+  /** Where the dust band starts and ends (radius). */
+  sparkleInner: number;
+  sparkleOuter: number;
+  /** Thickness of the dust band as a share of its radius. */
+  sparkleThickness: number;
+  /** Lens aperture: how far out of focus sparks nearer or farther than the hole get (0 = all sharp). */
+  bokeh: number;
+  /** Largest bokeh disc, in pixels of a 1080-row frame. */
+  bokehMax: number;
+  /** Brightness of the dust behind the hole (lifted over it by the lens), relative to the rest. */
+  sparkleFarSide: number;
+  /** Brightness of the dust well in front of or behind the hole, relative to the dust at its sides. */
+  sparkleFrontBack: number;
+  /** Spark colours (sRGB hex): most are gold, some pale, a few white. */
+  sparkleGold: string;
+  sparklePale: string;
+  sparkleWhite: string;
+
+  /** The dust lane: a broad blue-grey band along the disk's plane, far behind and around it (0 = none). */
+  haze: number;
+  hazeColor: string;
+  /** Half-width of the lane, degrees of elevation above and below the plane. */
+  hazeWidth: number;
+  /** Where the lane's middle sits, degrees above (+) or below (−) the line through the hole. */
+  hazeOffset: number;
+  /** Degrees the lane's plane is turned against the disk's (about the line of sight): it then crosses the band. */
+  hazeTilt: number;
 
   starGain: number;
   starDensity: number;
@@ -89,6 +123,11 @@ export type BlackHoleSettings = {
   vignette: number;
   grain: number;
 
+  /** How far the camera swings with the pointer: degrees round the disk, and up or down. */
+  parallaxX: number;
+  parallaxY: number;
+  /** Seconds the opening takes: stars first, then the gas lighting up from the inside out, then the dust. */
+  introDuration: number;
   /** Seconds added to the clock: which moment of the disk's turning the first frame shows. */
   timeOffset: number;
   /** Diagnostic views: 0 = off, 1 = crossings, 2 = pixel footprints. */
@@ -109,9 +148,9 @@ export const DEFAULT_SETTINGS: BlackHoleSettings = {
   shiftY: 0,
 
   innerRadius: 2.6,
-  outerRadius: 20,
+  outerRadius: 16,
   falloff: 2.3,
-  tail: 0.02,
+  tail: 0.004,
   innerSoftness: 0.6,
   limb: 1,
   diskGain: 0.4,
@@ -134,9 +173,29 @@ export const DEFAULT_SETTINGS: BlackHoleSettings = {
   warm: "#ffd9b0",
   ember: "#ec8a46",
   dust: "#3d4a68",
-  dustGain: 0.06,
+  dustGain: 0,
   dustInner: 10,
   dustOuter: 50,
+
+  sparkles: 1.1,
+  sparkleCount: 60000,
+  sparkleSize: 1,
+  sparkleInner: 10,
+  sparkleOuter: 45,
+  sparkleThickness: 0.005,
+  bokeh: 0.15,
+  bokehMax: 7,
+  sparkleFarSide: 0,
+  sparkleFrontBack: 0.12,
+  sparkleGold: "#ffa53a",
+  sparklePale: "#ffd49a",
+  sparkleWhite: "#fff1e0",
+
+  haze: 0.8,
+  hazeColor: "#4a5870",
+  hazeWidth: 6,
+  hazeOffset: 0,
+  hazeTilt: -6,
 
   starGain: 0.5,
   starDensity: 0.2,
@@ -153,6 +212,9 @@ export const DEFAULT_SETTINGS: BlackHoleSettings = {
   vignette: 0.25,
   grain: 0.02,
 
+  parallaxX: 4,
+  parallaxY: 1.5,
+  introDuration: 3.2,
   timeOffset: 0,
   debug: 0,
   renderScale: 1,

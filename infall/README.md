@@ -1,7 +1,8 @@
 # Infall — Black Hole Hero
 
-A ray-traced black hole that runs live in the browser, the centrepiece of a hero section. This is milestone 1:
-the black hole on its own. The hero around it (navigation, headline, buttons) comes in later milestones.
+A ray-traced black hole that runs live in the browser, the centrepiece of a hero section. Milestones 1 and 2:
+the black hole with its dust and its opening. The hero around it (navigation, headline, buttons) comes in
+milestone 3.
 
 - **Real light bending:** every pixel follows its ray of light round a Schwarzschild black hole. The arch over
   the top is the far side of the disk, bent up and over. The crescent under the shadow is light that went
@@ -11,6 +12,17 @@ the black hole on its own. The hero around it (navigation, headline, buttons) co
 - **Light-trail threads:** distinct bright threads with dark gaps between them. Each has its own width and a
   brightness that swells and fades along its length. Threads thinner than a pixel blur into an even glow
   instead of shimmering.
+- **Gold dust:** tens of thousands of sparks on Kepler orbits, in clusters strung along a thin band. Each is
+  bent by the thin-lens equation, so nothing behind the hole shows through its shadow. Sparks far from the
+  focus (the hole) open into soft bokeh discs. The band shows mostly to the sides of the hole, as in a
+  long-lens photograph.
+- **Dust lane:** a blue-grey band along the disk's plane, like the Milky Way seen from inside the galaxy. It is
+  drawn from each ray's elevation above that plane (tilted a little against the disk), so it stays straight
+  while the camera moves.
+- **The opening:** stars first. Then the gas lights from the inside out: the crescent under the shadow, then the
+  inner disk, then the band. The light runs on through the dust and the dust lane arrives last.
+- **Pointer swing:** with a mouse or pen, the camera leans a few degrees toward the pointer and eases back when it
+  leaves. The bending is recomputed every frame, so the arch and crescent change shape as you move.
 - **Film look:** HDR, Doppler brightening (one side runs hotter), a warm bloom pyramid, ACES or AgX tone
   mapping, grain and a one-level dither so dark gradients never band.
 - **Fast:** the light paths are tabulated once (about 0.2 s, on the CPU) and the noise is baked once (on the
@@ -18,7 +30,7 @@ the black hole on its own. The hero around it (navigation, headline, buttons) co
   rate. On an Intel Iris Plus laptop it holds 60 fps at 1440 × 900 with every pixel traced. On bigger or
   high-DPI screens it traces fewer pixels; the composite stays at full resolution.
 - **Polite:** three.js loads after the page has painted. Rendering pauses off screen and in hidden tabs.
-  With `prefers-reduced-motion` it draws a single still frame.
+  With `prefers-reduced-motion` it draws a single still frame, fully lit, with no opening and no swing.
 
 Built with Next.js 16 (App Router), React 19, three.js, Tailwind CSS 4 and TypeScript.
 
@@ -30,7 +42,7 @@ pnpm build
 pnpm start
 ```
 
-- <http://localhost:3000> shows the black hole full screen.
+- <http://localhost:3000> shows the black hole full screen, with the opening and the pointer swing.
 - <http://localhost:3000/compare> puts the live render and a reference picture in one frame, with a divider
   you can drag. **Space** flips between the two whole pictures, **S** goes back to the split, and **G** opens a
   tuning panel with every setting. *Copy changed settings* puts the values you moved on the clipboard as JSON.
@@ -51,9 +63,14 @@ import { BlackHole } from "@/components/black-hole/BlackHole";
 ```
 
 The box is sized by `className` and the canvas fills it. `settings` overrides any default in
-`components/black-hole/engine/settings.ts`, and later changes apply live. Pass `adaptive={false}` to trace every
-pixel whatever the frame rate (useful for stills). `onReady` hands you the engine (`setSettings`, `getSettings`,
-`setActive`, `dispose`) and `onStats` reports the frame rate once a second.
+`components/black-hole/engine/settings.ts`, and later changes apply live. Other props:
+
+- `intro={false}` starts fully lit.
+- `parallax={false}` keeps the camera still.
+- `adaptive={false}` traces every pixel whatever the frame rate (useful for stills).
+
+`onReady` hands you the engine (`setSettings`, `getSettings`, `setActive`, `setPointer`, `replayIntro`, `dispose`).
+`onStats` reports the frame rate once a second.
 
 ## How it works
 
@@ -61,7 +78,8 @@ pixel whatever the frame rate (useful for stills). `onReady` hands you the engin
 | --- | --- |
 | `engine/geodesics.ts` | The light-path tables. Paths from infinity are integrated with RK4 in the Binet equation `u'' = 1.5u² − u`, one per impact parameter. The rows crowd in near the critical `b = 3√3/2`, and each path is resampled along its own length. Only the camera's starting angle depends on its distance. |
 | `engine/shaders.ts` | The bake passes (thread table, slow fields), the scene pass, the bloom pyramid and the composite. Per pixel, the scene finds where the ray pierces the disk plane: every π along its path, read from the tables. It shades each crossing front to back, then the stars where the light came from. |
-| `engine/engine.ts` | three.js plumbing: render targets, the passes, the camera, the frame-rate governor and the loop. |
+| `engine/sparkles.ts` | The gold dust: clustered sparks on Kepler orbits, projected with the ray tracer's camera, bent by the thin-lens equation, drawn as points or bokeh discs into the HDR frame. |
+| `engine/engine.ts` | three.js plumbing: render targets, the passes, the camera and its pointer swing, the opening, the frame-rate governor and the loop. |
 | `engine/settings.ts` | Every setting, documented, with the tuned defaults. |
 | `BlackHole.tsx` | The React wrapper: lazy loading, pausing off screen, reduced motion. |
 

@@ -27,6 +27,7 @@ import {
 import { buildGeodesicTables, ROWS, STEPS } from "./geodesics";
 import { DEFAULT_SETTINGS, type BlackHoleSettings } from "./settings";
 import { bakeFieldsFrag, bakeThreadsFrag, compositeFrag, downFrag, fullscreenVert, sceneFrag, upFrag } from "./shaders";
+import { createSparkles } from "./sparkles";
 
 export type BlackHoleStats = {
   /** Frames per second over the last second or so. */
@@ -40,8 +41,10 @@ export type BlackHoleOptions = {
   settings?: Partial<BlackHoleSettings>;
   /** Lower the traced resolution when the frame rate drops, raise it again when there is room (default true). */
   adaptive?: boolean;
-  /** Draw still frames only (prefers-reduced-motion). */
+  /** Draw still frames only (prefers-reduced-motion): no intro, no pointer swing. */
   reduced?: boolean;
+  /** Open with the intro: stars, then the disk lighting up from the inside out (default true). */
+  intro?: boolean;
   /** Called once a second with the measured frame rate. */
   onStats?: (stats: BlackHoleStats) => void;
 };
@@ -51,6 +54,10 @@ export type BlackHoleApi = {
   setActive(active: boolean): void;
   setSettings(settings: Partial<BlackHoleSettings>): void;
   getSettings(): BlackHoleSettings;
+  /** Pointer position over the hero, -1 to 1 on each axis (0, 0 = centre or gone): the camera swings toward it. */
+  setPointer(x: number, y: number): void;
+  /** Play the opening again. */
+  replayIntro(): void;
   dispose(): void;
 };
 
@@ -188,6 +195,15 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
     uSpinDir: { value: 1 },
     uSecondaryInner: { value: 1 },
     uPhotonRing: { value: 0 },
+    uRoll: { value: 0 },
+    uIgniteR: { value: 1e4 },
+    uStarFade: { value: 1 },
+    uHazeFade: { value: 1 },
+    uHaze: { value: 0 },
+    uHazeColor: { value: new Vector3() },
+    uHazeWidth: { value: 0.1 },
+    uHazeCenter: { value: 0 },
+    uHazeNormal: { value: new Vector3(0, 1, 0) },
     uDebug: { value: 0 },
   };
   const downUniforms: Record<string, IUniform> = {
@@ -214,6 +230,22 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
     uGrain: { value: 0 },
     uFrame: { value: 0 },
   };
+  const sparkles = createSparkles({
+    uCamPos: sceneUniforms.uCamPos,
+    uCamRight: sceneUniforms.uCamRight,
+    uCamUp: sceneUniforms.uCamUp,
+    uCamFwd: sceneUniforms.uCamFwd,
+    uTanHalf: sceneUniforms.uTanHalf,
+    uShift: sceneUniforms.uShift,
+    uRes: sceneUniforms.uRes,
+    uTime: sceneUniforms.uTime,
+    uSpin: sceneUniforms.uSpin,
+    uSpinDir: sceneUniforms.uSpinDir,
+  });
+  const sparkleStage = new Scene();
+  sparkleStage.add(sparkles.points);
+  let dealt = "";
+
   const sceneMat = material(sceneFrag, sceneUniforms);
   const downMat = material(downFrag, downUniforms);
   const upMat = material(upFrag, upUniforms, true);
@@ -279,10 +311,14 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
 
   // ---------------------------------------------------------------- settings → uniforms
 
+  // pointer swing: the target follows the pointer, the camera eases toward it every frame
+  const swingTarget = new Vector2();
+  const swing = new Vector2();
+
   const applyCamera = () => {
     const s = settings;
-    const inc = (s.inclination * Math.PI) / 180;
-    const az = (s.azimuth * Math.PI) / 180;
+    const inc = (Math.min(Math.max(s.inclination - swing.y * s.parallaxY, 30), 89.5) * Math.PI) / 180;
+    const az = ((s.azimuth + swing.x * s.parallaxX) * Math.PI) / 180;
     const roll = (s.roll * Math.PI) / 180;
     const pos = new Vector3(Math.sin(inc) * Math.cos(az), Math.cos(inc), Math.sin(inc) * Math.sin(az)).multiplyScalar(
       s.distance,
@@ -301,6 +337,12 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
     const ty = Math.tan((s.fov * Math.PI) / 360);
     (sceneUniforms.uTanHalf.value as Vector2).set(ty * (res.x / res.y), ty);
     (sceneUniforms.uShift.value as Vector2).set(s.shiftX, s.shiftY);
+    sceneUniforms.uRoll.value = roll;
+    // the dust lane's plane: the disk's, turned by hazeTilt about the line of sight, centred on the hole's elevation
+    const tilt = (s.hazeTilt * Math.PI) / 180;
+    const hazeNormal = new Vector3(0, 1, 0).applyAxisAngle(fwd, tilt);
+    (sceneUniforms.uHazeNormal.value as Vector3).copy(hazeNormal);
+    sceneUniforms.uHazeCenter.value = Math.asin(fwd.dot(hazeNormal)) + (s.hazeOffset * Math.PI) / 180;
     sceneUniforms.uPixAngle.value = (2 * ty) / res.y;
     if (s.distance !== tableDistance) {
       tables.setCameraDistance(s.distance);
@@ -345,6 +387,9 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
     u.uDebug.value = s.debug;
     u.uSecondaryInner.value = s.secondaryInner;
     u.uPhotonRing.value = s.photonRing;
+    u.uHaze.value = s.haze;
+    (u.uHazeColor.value as Vector3).copy(linearColor(s.hazeColor));
+    u.uHazeWidth.value = (s.hazeWidth * Math.PI) / 180;
     const c = compositeUniforms;
     c.uBloomStrength.value = s.bloom;
     (c.uBloomTint.value as Vector3).copy(linearColor(s.bloomTint));
@@ -356,10 +401,50 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
     c.uVignette.value = s.vignette;
     c.uGrain.value = s.grain;
     upUniforms.uWeight.value = 0.35 + 0.75 * s.bloomRadius;
+    const p = sparkles.uniforms;
+    p.uGain.value = s.sparkles;
+    p.uSize.value = s.sparkleSize;
+    p.uAperture.value = s.bokeh;
+    p.uMaxBokeh.value = s.bokehMax;
+    p.uFar.value = s.sparkleFarSide;
+    p.uFrontBack.value = s.sparkleFrontBack;
+    (p.uGold.value as Vector3).copy(linearColor(s.sparkleGold));
+    (p.uPale.value as Vector3).copy(linearColor(s.sparklePale));
+    (p.uWhite.value as Vector3).copy(linearColor(s.sparkleWhite));
+    const deal = [s.sparkleCount, s.sparkleInner, s.sparkleOuter, s.sparkleThickness].join();
+    if (deal !== dealt) {
+      sparkles.rebuild(Math.round(s.sparkleCount), s.sparkleInner, s.sparkleOuter, s.sparkleThickness);
+      dealt = deal;
+    }
     applyCamera();
   };
 
   // ---------------------------------------------------------------- frames
+
+  // Intro: stars fade in, then the gas lights from the inner edge outward and the dust after it (-1 = done).
+  let introT = options.intro === false || options.reduced ? -1 : 0;
+  const setIgnite = (radius: number, stars: number) => {
+    sceneUniforms.uIgniteR.value = radius;
+    sparkles.uniforms.uIgniteR.value = radius;
+    sceneUniforms.uStarFade.value = stars;
+    // the dust lane arrives with the outer dust, after the gas
+    sceneUniforms.uHazeFade.value = Math.min(Math.max((radius - 14) / 22, 0), 1);
+  };
+  const advanceIntro = (dt: number) => {
+    if (introT < 0) return;
+    introT += dt;
+    const lead = 0.6;
+    const p = Math.min(Math.max((introT - lead) / settings.introDuration, 0), 1);
+    // the front moves evenly in log(r): the inner gas takes its time, then the light runs out through the dust
+    const ease = p * p * (3 - 2 * p);
+    const from = Math.log(Math.max(settings.innerRadius - 0.8, 1));
+    const to = Math.log(settings.sparkleOuter + 6);
+    setIgnite(Math.exp(from + (to - from) * ease), Math.min(introT / 0.8, 1));
+    if (p >= 1) {
+      introT = -1;
+      setIgnite(1e4, 1);
+    }
+  };
 
   let time = 0;
   let frame = 0;
@@ -368,8 +453,17 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
     frame++;
     sceneUniforms.uTime.value = time + settings.timeOffset;
     compositeUniforms.uFrame.value = frame % 4096;
+    advanceIntro(dt);
+    if (swing.distanceToSquared(swingTarget) > 1e-8) {
+      swing.lerp(swingTarget, 1 - Math.exp(-dt * 2.4));
+      applyCamera();
+    }
 
     draw(sceneMat, sceneTarget);
+    if (settings.sparkles > 0) {
+      renderer.setRenderTarget(sceneTarget);
+      renderer.render(sparkleStage, quadCam);
+    }
 
     // bloom pyramid: down to the smallest level, then back up adding each level's glow
     let src = sceneTarget;
@@ -460,6 +554,7 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
 
   const ro = new ResizeObserver(() => resize());
   ro.observe(container);
+  if (introT === 0) setIgnite(settings.innerRadius - 0.8, 0);
   applySettings();
   resize();
   if (options.reduced) renderFrame(0);
@@ -484,6 +579,16 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
       else if (!running) renderFrame(0);
     },
     getSettings: () => ({ ...settings }),
+    setPointer(x, y) {
+      if (options.reduced) return;
+      swingTarget.set(Math.min(Math.max(x, -1), 1), Math.min(Math.max(y, -1), 1));
+    },
+    replayIntro() {
+      if (options.reduced) return;
+      introT = 0;
+      setIgnite(settings.innerRadius - 0.8, 0);
+      if (!running) start();
+    },
     dispose() {
       stop();
       ro.disconnect();
@@ -494,6 +599,7 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
       pathsTex.dispose();
       endsTex.dispose();
       for (const m of [sceneMat, downMat, upMat, compositeMat]) m.dispose();
+      sparkles.dispose();
       geometry.dispose();
       renderer.dispose();
       canvas.remove();

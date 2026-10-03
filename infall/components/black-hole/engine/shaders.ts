@@ -139,6 +139,15 @@ uniform float uThreadWidth;
 uniform float uSpinDir;
 uniform float uSecondaryInner;
 uniform float uPhotonRing;
+uniform float uRoll;
+uniform float uIgniteR;
+uniform float uStarFade;
+uniform float uHazeFade;
+uniform float uHaze;
+uniform vec3 uHazeColor;
+uniform float uHazeWidth;
+uniform float uHazeCenter;
+uniform vec3 uHazeNormal;
 uniform int uDebug;
 
 out vec4 fragColor;
@@ -253,6 +262,9 @@ vec4 diskSample(vec3 P, float r, vec3 tang, float rw, float detail, float soft, 
   vec3 field = textureLod(uFields, vec2(slow, r / 64.0), 0.0).rgb;
 
   float cosI = max(abs(tang.y), 0.02);
+  // the intro lights the gas from the inner edge outward (uIgniteR sweeps out; far beyond the disk once lit)
+  float lit = smoothstep(uIgniteR, uIgniteR * 0.72, r);
+  if (lit <= 0.0) return vec4(0.0);
   float inner = smoothstep(rin - 0.1, rin + soft, r);
   float outer = 1.0 - smoothstep(uRout * 0.55, uRout, r);
   float clump = max(1.0 + uClump * field.g, 0.05);
@@ -289,7 +301,7 @@ vec4 diskSample(vec3 P, float r, vec3 tang, float rw, float detail, float soft, 
     dAlpha = 1.0 - exp(-0.25 * uDustGain * dustEnv * wisp * dLimb);
   }
 
-  return vec4(rgb, 1.0 - (1.0 - alpha) * (1.0 - dAlpha));
+  return vec4(rgb, 1.0 - (1.0 - alpha) * (1.0 - dAlpha)) * lit;
 }
 
 // ---------------------------------------------------------------- stars
@@ -366,7 +378,7 @@ vec3 shade(vec3 c, vec3 e, bool esc, int n, float rr[MAX_CROSS], float pk[MAX_CR
     col += T * s.rgb;
     T *= 1.0 - s.a;
   }
-  if (esc && T > 0.003 && uStarGain > 0.0) col += T * stars(dStar, foot);
+  if (esc && T > 0.003 && uStarGain > 0.0) col += T * uStarFade * stars(dStar, foot);
   return col;
 }
 
@@ -422,7 +434,10 @@ void main() {
   // a window of directions round the hole (centre uCrescentAngle, half-width uCrescentSpan), brightest in the middle
   float dAng = abs(mod(atan(fromHole.y, fromHole.x) - uCrescentAngle + PI, TAU) - PI);
   float window = smoothstep(uCrescentSpan + 0.45, uCrescentSpan - 0.45, dAng) * (0.55 + 0.45 * cos(dAng));
-  float crescent = mix(1.0, window * 1.6, uCrescentBias);
+  // and only below the disk's own horizon (the screen tilt is the camera roll): above it, the ring would poke into
+  // the dark inside the arch
+  float below = smoothstep(0.03, 0.22, -sin(atan(fromHole.y, fromHole.x) + uRoll));
+  float crescent = mix(1.0, window * below * 1.6, uCrescentBias);
 
   vec3 col = shade(c, e, esc, n, rr, pk, dk, rw, dStar, foot, crescent);
 
@@ -437,6 +452,20 @@ void main() {
     vec3 other = shade(c, e, !esc, n2, rr2, pk2, dk2, rw, dStar, foot, crescent);
     float outside = clamp(0.5 + 0.5 * edge, 0.0, 1.0);
     col = esc ? mix(other, col, outside) : mix(col, other, outside);
+  }
+
+  // The dust lane: a broad blue-grey band along the disk's plane, far beyond the gas, the way the Milky Way is a band
+  // seen from inside the galaxy. It follows the elevation of each ray above its plane (so it stays straight and swings
+  // with the camera), streaked along its length, and clears away round the hole. Its plane may be tilted a little
+  // against the disk's (hazeTilt), so it crosses the band at the hole as in the reference.
+  if (uHaze > 0.0) {
+    float elev = asin(clamp(dot(dir, uHazeNormal), -1.0, 1.0)) - uHazeCenter;
+    float band = exp(-elev * elev / (uHazeWidth * uHazeWidth));
+    float az = atan(dir.z, dir.x) / TAU;
+    vec3 f = textureLod(uFields, vec2(az * 3.0, 0.3 + elev * 2.2), 0.0).rgb;
+    float streak = clamp(0.35 + 0.9 * f.b * (0.75 + 0.5 * f.g), 0.0, 1.6);
+    float clear = smoothstep(1.6 * B_CRIT, 4.5 * B_CRIT, b);
+    col += uHazeColor * (uHaze * band * streak * clear * uHazeFade);
   }
 
   fragColor = vec4(col, 1.0);

@@ -98,6 +98,24 @@ export function CompareView({ initialView, initialSplit, showUi, overrides, adap
       num(dust, "dustGain", 0, 3, 0.01);
       num(dust, "dustInner", 2, 30, 0.1);
       num(dust, "dustOuter", 10, 200, 1);
+      const sparks = g.addFolder("Gold dust");
+      num(sparks, "sparkles", 0, 3, 0.01);
+      num(sparks, "sparkleCount", 2000, 80000, 1000);
+      num(sparks, "sparkleSize", 0.3, 3, 0.01);
+      num(sparks, "sparkleInner", 3, 30, 0.1);
+      num(sparks, "sparkleOuter", 10, 90, 0.5);
+      num(sparks, "sparkleThickness", 0, 0.08, 0.001);
+      num(sparks, "bokeh", 0, 1.5, 0.01);
+      num(sparks, "bokehMax", 1, 30, 0.1);
+      num(sparks, "sparkleFarSide", 0, 1, 0.01);
+      num(sparks, "sparkleFrontBack", 0, 1, 0.01);
+      for (const key of ["sparkleGold", "sparklePale", "sparkleWhite"]) sparks.addColor(s, key).onChange(set(key));
+      const lane = g.addFolder("Dust lane");
+      num(lane, "haze", 0, 1, 0.005);
+      lane.addColor(s, "hazeColor").onChange(set("hazeColor"));
+      num(lane, "hazeWidth", 0.5, 20, 0.1);
+      num(lane, "hazeOffset", -10, 10, 0.1);
+      num(lane, "hazeTilt", -30, 30, 0.1);
       const sky = g.addFolder("Stars");
       num(sky, "starGain", 0, 5, 0.01);
       num(sky, "starDensity", 0, 4, 0.01);
@@ -113,6 +131,11 @@ export function CompareView({ initialView, initialSplit, showUi, overrides, adap
       num(post, "warmth", -1, 1, 0.01);
       num(post, "vignette", 0, 1, 0.01);
       num(post, "grain", 0, 0.15, 0.001);
+      const motion = g.addFolder("Motion (main page)");
+      num(motion, "parallaxX", 0, 15, 0.1);
+      num(motion, "parallaxY", 0, 8, 0.1);
+      num(motion, "introDuration", 0.5, 8, 0.1);
+      motion.close();
       const quality = g.addFolder("Quality");
       num(quality, "renderScale", 0.25, 1.5, 0.05);
       num(quality, "maxDpr", 0.5, 3, 0.25);
@@ -163,6 +186,8 @@ export function CompareView({ initialView, initialSplit, showUi, overrides, adap
           className="absolute inset-0"
           settings={settings}
           adaptive={adaptive}
+          intro={false}
+          parallax={false}
           onReady={setApi}
           onStats={setStats}
         />
