@@ -15,6 +15,7 @@ here.
 | [`border-beam-button/`](border-beam-button/) | Border Beam Button | Component | A pill call to action with a comet of light on its border, cursor effects and async loading, success and error states, dark and light: Next.js, Tailwind CSS, SVG |
 | [`aurora-glass-testimonials/`](aurora-glass-testimonials/) | Aurora Glass Testimonials | Section (single HTML file) | A draggable 3D stack of glass review cards over a drifting aurora, with autoplay, JSON-LD, light and dark: Tailwind CSS and vanilla JS, no build step needed |
 | [`spotlight-bento-feature-showcase/`](spotlight-bento-feature-showcase/) | Spotlight Bento Feature Showcase | Section (single HTML file) | A timeline feature list linked to a bento image grid with a spotlight, Ken Burns and autoplay, light and dark: Tailwind CSS and vanilla JS, no build step needed |
+| [`interactive-saas-hero/`](interactive-saas-hero/) | Interactive SaaS Hero | Section (Next.js) | A cinematic hero whose app window runs a small working demo of a website builder, light and dark: Next.js, Tailwind CSS, motion (in progress) |
 
 ## Adding a product
 
