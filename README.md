@@ -17,7 +17,7 @@ here.
 | [`spotlight-bento-feature-showcase/`](spotlight-bento-feature-showcase/) | Spotlight Bento Feature Showcase | Section (single HTML file) | A timeline feature list linked to a bento image grid with a spotlight, Ken Burns and autoplay, light and dark: Tailwind CSS and vanilla JS, no build step needed |
 | [`interactive-saas-hero/`](interactive-saas-hero/) | Interactive SaaS Hero | Section (Next.js) | A cinematic hero whose app window runs a small working demo of a website builder (undo, publish, a self-playing tour), light and dark: Next.js, Tailwind CSS, motion |
 | [`pulse-bento-feature-highlights/`](pulse-bento-feature-highlights/) | Pulse Bento Feature Highlights | Section (single HTML file) | Four feature cards that are working product demos (live KPIs, a looping client list, an integration flow, a team workspace), light and dark: Tailwind CSS and vanilla JS, no build step needed |
-| [`infall/`](infall/) | Infall — Black Hole Hero | Section (Next.js) | A black hole ray-traced live in the browser: real light bending, a disk of light-trail threads turning at Kepler speeds, gold dust with bokeh, a dust lane, an opening and a pointer swing: Next.js, three.js (milestones 1–2: the hero around it comes next) |
+| [`infall/`](infall/) | Infall — Black Hole Hero | Section (Next.js) | A landing hero round a black hole ray-traced live in the browser, off the main thread: real light bending, a disk of light-trail threads turning at Kepler speeds, gold dust with bokeh, a lensed backdrop word, an eclipse button that makes the disk flare, desktop, tablet and phone layouts, light, dark and auto themes: Next.js, three.js (milestones 1–3; the scroll dive comes next) |
 
 ## Adding a product
 

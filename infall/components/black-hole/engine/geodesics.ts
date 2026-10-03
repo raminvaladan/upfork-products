@@ -45,6 +45,10 @@ export type GeodesicTables = {
   logSpanOut: number;
   /** Moves the camera to a new distance from the hole (recomputes φ_start only). */
   setCameraDistance(distance: number): void;
+  /** Fills the tables (already done unless they were built deferred). */
+  compute(): void;
+  /** Takes tables filled elsewhere (a worker), so the main thread never spends the time. */
+  adopt(paths: Float32Array, ends: Float32Array): void;
 };
 
 /** Impact parameter of row `j` (0 … ROWS-1) in the fall-in (`escape` false) or escape half. */
@@ -124,34 +128,37 @@ function hermite(u0: number, v0: number, u1: number, v1: number, h: number, s: n
   return [u, v];
 }
 
-export function buildGeodesicTables(cameraDistance: number, bMax = 64): GeodesicTables {
+/** With `deferred`, the arrays are only allocated: call compute() when there is time (e.g. while shaders compile). */
+export function buildGeodesicTables(cameraDistance: number, bMax = 64, deferred = false): GeodesicTables {
   const logSpanIn = Math.log((B_CRIT - B_MIN) / DELTA_MIN);
   const logSpanOut = Math.log((bMax - B_CRIT) / DELTA_MIN);
   const paths = new Float32Array(STEPS * ROWS * 2 * 2);
   const ends = new Float32Array(ROWS * 2 * 2);
 
-  for (let half = 0; half < 2; half++) {
-    const escape = half === 1;
-    for (let j = 0; j < ROWS; j++) {
-      const row = half * ROWS + j;
-      const b = rowToB(j, escape, escape ? logSpanOut : logSpanIn);
-      const { phi, us, vs } = tracePath(b);
-      const phiEnd = phi[phi.length - 1];
-      ends[row * 2] = phiEnd;
-      // resample at STEPS evenly spaced angles along the path
-      let k = 0;
-      for (let i = 0; i < STEPS; i++) {
-        const target = (i / (STEPS - 1)) * phiEnd;
-        while (k < phi.length - 2 && phi[k + 1] < target) k++;
-        const h = phi[k + 1] - phi[k];
-        const s = h > 0 ? Math.min(Math.max((target - phi[k]) / h, 0), 1) : 0;
-        const [u, v] = hermite(us[k], vs[k], us[k + 1], vs[k + 1], h, s);
-        const o = (row * STEPS + i) * 2;
-        paths[o] = u;
-        paths[o + 1] = v;
+  const fill = () => {
+    for (let half = 0; half < 2; half++) {
+      const escape = half === 1;
+      for (let j = 0; j < ROWS; j++) {
+        const row = half * ROWS + j;
+        const b = rowToB(j, escape, escape ? logSpanOut : logSpanIn);
+        const { phi, us, vs } = tracePath(b);
+        const phiEnd = phi[phi.length - 1];
+        ends[row * 2] = phiEnd;
+        // resample at STEPS evenly spaced angles along the path
+        let k = 0;
+        for (let i = 0; i < STEPS; i++) {
+          const target = (i / (STEPS - 1)) * phiEnd;
+          while (k < phi.length - 2 && phi[k + 1] < target) k++;
+          const h = phi[k + 1] - phi[k];
+          const s = h > 0 ? Math.min(Math.max((target - phi[k]) / h, 0), 1) : 0;
+          const [u, v] = hermite(us[k], vs[k], us[k + 1], vs[k + 1], h, s);
+          const o = (row * STEPS + i) * 2;
+          paths[o] = u;
+          paths[o + 1] = v;
+        }
       }
     }
-  }
+  };
 
   const setCameraDistance = (distance: number) => {
     const u0 = 1 / Math.max(distance, 1.01);
@@ -182,7 +189,34 @@ export function buildGeodesicTables(cameraDistance: number, bMax = 64): Geodesic
       ends[row * 2 + 1] = start;
     }
   };
-  setCameraDistance(cameraDistance);
+  let distance = cameraDistance;
+  let filled = false;
+  const compute = () => {
+    if (filled) return;
+    filled = true;
+    fill();
+    setCameraDistance(distance);
+  };
+  if (!deferred) compute();
 
-  return { paths, ends, bMax, logSpanIn, logSpanOut, setCameraDistance };
+  return {
+    paths,
+    ends,
+    bMax,
+    logSpanIn,
+    logSpanOut,
+    // before the tables are filled, only remember the distance
+    setCameraDistance: (d: number) => {
+      distance = d;
+      if (filled) setCameraDistance(d);
+    },
+    compute,
+    adopt(p: Float32Array, e: Float32Array) {
+      if (filled) return;
+      filled = true;
+      paths.set(p);
+      ends.set(e);
+      setCameraDistance(distance);
+    },
+  };
 }

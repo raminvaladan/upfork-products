@@ -129,7 +129,8 @@ void main() {
   float disc = smoothstep(vRadius + 0.8, vRadius - 0.8, d) * (0.8 + 0.2 * smoothstep(0.5 * vRadius, vRadius, d));
   float a = mix(core, disc, vBokeh);
   if (a < 0.003) discard;
-  fragColor = vec4(vColor * a, 1.0);
+  // alpha 0: the frame's alpha holds the shadow mask, which the additive dust must not touch
+  fragColor = vec4(vColor * a, 0.0);
 }
 `;
 

@@ -128,6 +128,29 @@ export type BlackHoleSettings = {
   parallaxY: number;
   /** Seconds the opening takes: stars first, then the gas lighting up from the inside out, then the dust. */
   introDuration: number;
+  /** "dark": light on a night sky. "light": the same picture in ink on paper, the hole still black. */
+  theme: "dark" | "light";
+  /** Paper and inks of the light theme (sRGB hex). */
+  paper: string;
+  inkSoft: string;
+  inkDeep: string;
+  inkVoid: string;
+
+  /** A word painted on the sky far behind the hole, bent round it by the lens ("" = none). */
+  word: string;
+  /** CSS font family and weight for the word, and the gap between its letters (em). */
+  wordFont: string;
+  wordWeight: number;
+  wordSpacing: number;
+  /** How wide the word is, as a share of the frame's width. */
+  wordWidth: number;
+  /** Opacity of the word, and its colour in each theme. */
+  wordGain: number;
+  wordColor: string;
+  wordColorLight: string;
+  /** 1 = the word is bent as physics says everywhere; lower keeps it readable away from the rim. */
+  wordLens: number;
+
   /** Seconds added to the clock: which moment of the disk's turning the first frame shows. */
   timeOffset: number;
   /** Diagnostic views: 0 = off, 1 = crossings, 2 = pixel footprints. */
@@ -211,6 +234,22 @@ export const DEFAULT_SETTINGS: BlackHoleSettings = {
   warmth: 0.1,
   vignette: 0.25,
   grain: 0.02,
+
+  theme: "dark",
+  paper: "#f3eee6",
+  inkSoft: "#a07a5e",
+  inkDeep: "#4a1f0b",
+  inkVoid: "#0a0706",
+
+  word: "",
+  wordFont: "Geist, \"Helvetica Neue\", Arial, sans-serif",
+  wordWeight: 600,
+  wordSpacing: 0.3,
+  wordWidth: 0.5,
+  wordGain: 0.08,
+  wordColor: "#fff2e2",
+  wordColorLight: "#2a1a10",
+  wordLens: 0.5,
 
   parallaxX: 4,
   parallaxY: 1.5,

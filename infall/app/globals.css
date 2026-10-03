@@ -1,11 +1,17 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: dark;
+/* dark: follows a .dark class (set by the demo's theme switch, or by your site) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
 }
 
-html,
-body {
-  background: #000;
-  color: #f4ece2;
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
 }

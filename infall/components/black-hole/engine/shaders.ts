@@ -88,7 +88,8 @@ precision highp sampler2D;
 #define ROWS 512
 #define STEPS 512
 #define DELTA_MIN 1e-6
-#define MAX_CROSS 6
+// the direct image, the crescent and the first photon-ring image; more windings are thinner than a pixel
+#define MAX_CROSS 3
 
 uniform vec2 uRes;
 uniform vec3 uCamPos;
@@ -136,6 +137,10 @@ uniform float uLimb;
 uniform float uInnerSoft;
 uniform float uTail;
 uniform float uThreadWidth;
+uniform int uThreadLayers;
+uniform int uReach;
+uniform int uStarLayers;
+uniform int uMaxCross;
 uniform float uSpinDir;
 uniform float uSecondaryInner;
 uniform float uPhotonRing;
@@ -148,6 +153,12 @@ uniform vec3 uHazeColor;
 uniform float uHazeWidth;
 uniform float uHazeCenter;
 uniform vec3 uHazeNormal;
+uniform sampler2D uWord;
+uniform float uWordGain;
+uniform float uWordLens;
+uniform vec2 uWordHalf;
+uniform vec2 uWordTexels;
+uniform vec3 uWordColor;
 uniform int uDebug;
 
 out vec4 fragColor;
@@ -224,7 +235,7 @@ float threadLayer(float turns, float y, float freq, float layer, float pix) {
   float cell = floor(t);
   float acc = 0.0;
   float spread = 0.0;
-  for (int j = -1; j <= 1; j++) {
+  for (int j = -uReach; j <= uReach; j++) {
     float c = cell + float(j);
     float rc = max((c + 0.5) / (freq * uFilamentScale), 1.5);
     float a = turns - uSpinDir * mod(uSpin * inversesqrt(rc) / rc * uTime, TAU) / TAU;
@@ -241,19 +252,28 @@ float threadLayer(float turns, float y, float freq, float layer, float pix) {
 }
 
 // The disk's fine structure as bright threads with dark gaps between them, ~1 on average. turns = position round the
-// disk, warp = the threads' meander here, r = radius, rw = change of r across one pixel.
+// disk, warp = the threads' meander here, r = radius, rw = change of r across one pixel. The layers (each 2.2× finer
+// and a little fainter) run in a loop whose length is a uniform, so compilers keep it a loop instead of copying the
+// whole body four times: that alone makes the shader several times quicker to compile on Direct3D.
 float filaments(float turns, float warp, float r, float rw) {
   float y = (r + warp) * uFilamentScale;
   float ys = rw * uFilamentScale;
-  float f = threadLayer(turns, y, 2.2, 0.0, 2.2 * ys);
-  f += 0.75 * threadLayer(turns, y, 5.0, 1.0, 5.0 * ys);
-  f += 0.5 * threadLayer(turns, y, 11.0, 2.0, 11.0 * ys);
-  f += 0.32 * threadLayer(turns, y, 24.0, 3.0, 24.0 * ys);
-  return f / (0.0886 * 2.57 * uThreadWidth);
+  float f = 0.0;
+  float wsum = 0.0;
+  float freq = 2.2;
+  float w = 1.0;
+  for (int L = 0; L < uThreadLayers; L++) {
+    f += w * threadLayer(turns, y, freq, float(L), freq * ys);
+    wsum += w;
+    freq *= 2.2;
+    w *= 0.7;
+  }
+  return f / (0.0886 * max(wsum, 1e-3) * uThreadWidth);
 }
 
 // Light from one crossing of the disk: rgb already weighted, a = how much it hides what lies behind.
-vec4 diskSample(vec3 P, float r, vec3 tang, float rw, float detail, float soft, float rin) {
+// threads: false keeps the gas smooth (the crescent under the shadow) and lets the compiler drop the thread code
+vec4 diskSample(vec3 P, float r, vec3 tang, float rw, bool threads, float soft, float rin) {
   float turns = atan(P.z, P.x) / TAU;
   // large features (the threads' meander, bright patches, dust) turn rigidly at the speed of r = 6, so they never
   // wind up into noise; the threads themselves keep their own Kepler speeds (see threadLayer)
@@ -268,8 +288,8 @@ vec4 diskSample(vec3 P, float r, vec3 tang, float rw, float detail, float soft, 
   float inner = smoothstep(rin - 0.1, rin + soft, r);
   float outer = 1.0 - smoothstep(uRout * 0.55, uRout, r);
   float clump = max(1.0 + uClump * field.g, 0.05);
-  // threads bright, gaps dark (detail 0 keeps the gas smooth: the crescent under the shadow)
-  float strand = uStrands * detail > 0.0 ? mix(1.0, filaments(turns, field.r, r, rw), uStrands * detail) : 1.0;
+  // threads bright, gaps dark
+  float strand = threads && uStrands > 0.0 ? mix(1.0, filaments(turns, field.r, r, rw), uStrands) : 1.0;
 
   // colour from temperature (~ r^-3/4), shifted by the Doppler factor of the orbiting gas
   vec3 vdir = uSpinDir * vec3(-P.z, 0.0, P.x) / r;
@@ -343,43 +363,83 @@ vec3 stars(vec3 d, float foot) {
     face = d.z > 0.0 ? 4.0 : 5.0;
     uv = d.xy / ad.z;
   }
-  vec3 s = starLayer(uv, face, 70.0, 0.10, 11.0, foot, 1.5);
-  s += starLayer(uv, face, 170.0, 0.08, 23.0, foot, 1.0);
-  s += starLayer(uv, face, 400.0, 0.07, 37.0, foot, 0.8);
+  // three layers, each finer, sparser and fainter (a loop with a uniform count, so it compiles small)
+  vec3 s = vec3(0.0);
+  float n = 70.0;
+  float density = 0.10;
+  float boost = 1.5;
+  for (int L = 0; L < uStarLayers; L++) {
+    s += starLayer(uv, face, n, density, 11.0 + 12.0 * float(L), foot, boost);
+    n *= 2.4;
+    density *= 0.82;
+    boost *= 0.73;
+  }
   return s * uStarGain;
+}
+
+// ---------------------------------------------------------------- the backdrop word
+
+// A word painted on the sky far behind the hole, centred on it. d = where the light came from (bent), foot = how
+// many pixels of sky one pixel covers here, so letters squeezed into the ring round the shadow fade instead of
+// shimmering.
+vec3 backdropWord(vec3 d, float foot) {
+  float fz = dot(d, uCamFwd);
+  if (fz <= 0.0) return vec3(0.0);
+  vec2 t = vec2(dot(d, uCamRight), dot(d, uCamUp)) / fz;
+  vec2 uv = t / uWordHalf * 0.5 + 0.5;
+  if (uv.x <= 0.0 || uv.x >= 1.0 || uv.y <= 0.0 || uv.y >= 1.0) return vec3(0.0);
+  // texels of the word per screen pixel, raised by the squeeze, sets the mip level
+  float lod = log2(max(uWordTexels.x * uPixAngle * foot, 1.0));
+  float a = textureLod(uWord, uv, lod).a;
+  return uWordColor * (a * uWordGain / (foot * foot));
 }
 
 // ---------------------------------------------------------------- one path, shaded
 
-vec3 shade(vec3 c, vec3 e, bool esc, int n, float rr[MAX_CROSS], float pk[MAX_CROSS], float dk[MAX_CROSS],
-           float rw[MAX_CROSS], vec3 dStar, float foot, float crescent) {
+// Where the path pierces the disk plane at radius r, angle phiK from the camera: the point, and the direction the
+// traced ray moves there (du = du/dφ).
+vec3 crossingAt(vec3 c, vec3 e, float r, float phiK, float du, out vec3 tang) {
+  float cp = cos(phiK);
+  float sp = sin(phiK);
+  vec3 rh = cp * c + sp * e;
+  vec3 ph = -sp * c + cp * e;
+  tang = normalize(-du * rh + ph / r);
+  return r * rh;
+}
+
+// rgb = light along this path; a = 1 where the path ends in the hole (the shadow, whatever gas lies in front)
+vec4 shade(vec3 c, vec3 e, bool esc, int n, float rr[MAX_CROSS], float pk[MAX_CROSS], float dk[MAX_CROSS],
+           float rw[MAX_CROSS], vec3 dStar, float foot, vec3 dWord, float wordFoot, float crescent) {
   vec3 col = vec3(0.0);
   float T = 1.0;
   float rMax = max(uRout, uDustOuter);
-  for (int k = 0; k < MAX_CROSS; k++) {
+  // the disk seen directly, with its threads: the only crossing that carries them, which keeps the shader small
+  if (n > 0 && rr[0] >= uRin - 0.15 && rr[0] <= rMax) {
+    vec3 tang;
+    vec3 P = crossingAt(c, e, rr[0], pk[0], dk[0], tang);
+    vec4 s = diskSample(P, rr[0], tang, rw[0], true, uInnerSoft, uRin);
+    col += s.rgb;
+    T *= 1.0 - s.a;
+  }
+  // Light that went round the hole before reaching us. k = 1 is the ring under the shadow: physics gives it the
+  // disk's full brightness and texture; the look keeps a smooth, warm crescent hugging the shadow. k ≥ 2 is the
+  // photon ring, thinner than a pixel at this size, so it is off unless asked for.
+  vec3 warmTint = mix(vec3(1.0), uEmber / max(max(uEmber.r, uEmber.g), 1e-3), 0.75);
+  for (int k = 1; k < uMaxCross; k++) {
     if (k >= n || T < 0.003) break;
     float r = rr[k];
-    if (r < uRin * uSecondaryInner - 0.15 || r > rMax) continue;
-    float cp = cos(pk[k]);
-    float sp = sin(pk[k]);
-    vec3 rh = cp * c + sp * e;
-    vec3 ph = -sp * c + cp * e;
-    vec3 tang = normalize(-dk[k] * rh + ph / r);
-    // Light that went round the hole before reaching us. k = 1 is the ring under the shadow: physics gives it the
-    // disk's full brightness and texture; the look keeps a smooth, warm crescent hugging the shadow. k ≥ 2 is the
-    // photon ring, thinner than a pixel at this size, so it is off unless asked for.
     float rin = k == 1 ? uRin * uSecondaryInner : uRin;
-    vec4 s = diskSample(r * rh, r, tang, rw[k], k == 0 ? 1.0 : 0.0, k == 0 ? uInnerSoft : 0.08, rin);
-    if (k > 0) {
-      vec3 warmTint = mix(vec3(1.0), uEmber / max(max(uEmber.r, uEmber.g), 1e-3), 0.75);
-      float w = k == 1 ? uSecondary * crescent * exp(-max(r - rin, 0.0) / uSecondaryWidth) : uPhotonRing;
-      s.rgb *= warmTint * w;
-    }
-    col += T * s.rgb;
+    if (r < rin - 0.15 || r > rMax) continue;
+    vec3 tang;
+    vec3 P = crossingAt(c, e, r, pk[k], dk[k], tang);
+    vec4 s = diskSample(P, r, tang, rw[k], false, 0.08, rin);
+    float w = k == 1 ? uSecondary * crescent * exp(-max(r - rin, 0.0) / uSecondaryWidth) : uPhotonRing;
+    col += T * s.rgb * warmTint * w;
     T *= 1.0 - s.a;
   }
   if (esc && T > 0.003 && uStarGain > 0.0) col += T * uStarFade * stars(dStar, foot);
-  return col;
+  if (esc && T > 0.003 && uWordGain > 0.0) col += T * uStarFade * backdropWord(dWord, wordFoot);
+  return vec4(col, esc ? 0.0 : 1.0);
 }
 
 void main() {
@@ -416,6 +476,11 @@ void main() {
   vec3 dStar = normalize(mix(dir, dOut, lensW));
   // how much sky one pixel covers after the bend, so squeezed stars near the rim stay smooth (and dim)
   float foot = max(length(fwidth(dStar)) / uPixAngle, 1.0);
+  // the backdrop word bends the same way, with its own amount: full at the rim (its letters ring the shadow),
+  // gentler further out so it stays readable
+  float wordW = mix(uWordLens, 1.0, exp(-max(b - B_CRIT, 0.0) / 2.0));
+  vec3 dWord = normalize(mix(dir, dOut, wordW));
+  float wordFoot = max(length(fwidth(dWord)) / uPixAngle, 1.0);
 
   if (uDebug == 1) {
     // first radius hit (grey) and how many times the disk plane is crossed (hue)
@@ -439,20 +504,14 @@ void main() {
   float below = smoothstep(0.03, 0.22, -sin(atan(fromHole.y, fromHole.x) + uRoll));
   float crescent = mix(1.0, window * below * 1.6, uCrescentBias);
 
-  vec3 col = shade(c, e, esc, n, rr, pk, dk, rw, dStar, foot, crescent);
+  vec4 col = shade(c, e, esc, n, rr, pk, dk, rw, dStar, foot, dWord, wordFoot, crescent);
 
-  // the shadow's rim: blend in the other side of b_c over one pixel instead of a hard, stair-stepped edge
-  float edge = (b - B_CRIT) / max(bw, 1e-7);
-  if (abs(edge) < 1.0) {
-    float rr2[MAX_CROSS];
-    float pk2[MAX_CROSS];
-    float dk2[MAX_CROSS];
-    float phiOut2;
-    int n2 = crossings(0.0, !esc, first, rr2, pk2, dk2, phiOut2);
-    vec3 other = shade(c, e, !esc, n2, rr2, pk2, dk2, rw, dStar, foot, crescent);
-    float outside = clamp(0.5 + 0.5 * edge, 0.0, 1.0);
-    col = esc ? mix(other, col, outside) : mix(col, other, outside);
-  }
+  // the shadow's rim: the pixels it cuts are shared with the black over one pixel, not stair-stepped
+  float outside = clamp(0.5 + 0.5 * (b - B_CRIT) / max(bw, 1e-7), 0.0, 1.0);
+  if (esc) col.rgb *= outside;
+  // Alpha is the hole's "window" for the light theme: the shadow, and the dark gap between it and the disk's lensed
+  // inner edge, fading out by b_c + 1. There the light theme keeps this (night) picture instead of inking it on paper.
+  col.a = max(1.0 - outside, 1.0 - smoothstep(B_CRIT + 0.3, B_CRIT + 0.95, b));
 
   // The dust lane: a broad blue-grey band along the disk's plane, far beyond the gas, the way the Milky Way is a band
   // seen from inside the galaxy. It follows the elevation of each ray above its plane (so it stays straight and swings
@@ -465,10 +524,10 @@ void main() {
     vec3 f = textureLod(uFields, vec2(az * 3.0, 0.3 + elev * 2.2), 0.0).rgb;
     float streak = clamp(0.35 + 0.9 * f.b * (0.75 + 0.5 * f.g), 0.0, 1.6);
     float clear = smoothstep(1.6 * B_CRIT, 4.5 * B_CRIT, b);
-    col += uHazeColor * (uHaze * band * streak * clear * uHazeFade);
+    col.rgb += uHazeColor * (uHaze * band * streak * clear * uHazeFade);
   }
 
-  fragColor = vec4(col, 1.0);
+  fragColor = col;
 }
 `;
 
@@ -597,6 +656,11 @@ uniform int uTone;
 uniform float uSaturation;
 uniform float uContrast;
 uniform vec3 uWhite;
+uniform float uTheme;
+uniform vec3 uPaper;
+uniform vec3 uInkSoft;
+uniform vec3 uInkDeep;
+uniform vec3 uInkVoid;
 uniform float uVignette;
 uniform float uGrain;
 uniform float uFrame;
@@ -640,7 +704,8 @@ float ign(vec2 p) {
 
 void main() {
   // the halo is tinted (warm by default): light scattered round a hot disk reads as amber, not grey
-  vec3 hdr = texture(uScene, vUv).rgb + texture(uBloom, vUv).rgb * uBloomTint * uBloomStrength;
+  // in the light theme the halo is ink bleeding into paper: keep it short
+  vec3 hdr = texture(uScene, vUv).rgb + texture(uBloom, vUv).rgb * uBloomTint * (uBloomStrength * (1.0 - 0.55 * uTheme));
   hdr *= uExposure * uWhite;
   vec3 c = uTone == 1 ? agx(hdr) : toSrgb(aces(hdr));
 
@@ -651,6 +716,21 @@ void main() {
 
   vec2 q = vUv - 0.5;
   c *= 1.0 - uVignette * smoothstep(0.25, 0.95, dot(q, q) * 2.2);
+
+  // Light theme, "daylight eclipse": the picture drawn in ink on paper. The more light there is in the dark look, the
+  // more ink; the ink keeps a trace of the light's own hue (the blue dust lane, the gold dust). The hole and the gap
+  // round it (the scene's alpha) stay a window onto the night: black, with the band and the crescent glowing in it.
+  if (uTheme > 0.001) {
+    float night = texture(uScene, vUv).a;
+    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    vec3 hue = c / max(max(c.r, max(c.g, c.b)), 1e-3);
+    float amount = clamp(pow(l, 0.8) * 1.15, 0.0, 1.0);
+    vec3 ink = mix(uInkSoft, uInkDeep, smoothstep(0.25, 0.95, l));
+    ink = mix(ink, ink * hue * 1.15, 0.35);
+    vec3 paper = uPaper * (1.0 - 0.08 * smoothstep(0.3, 1.0, dot(q, q) * 2.2));
+    vec3 drawn = mix(mix(paper, ink, amount), max(c, uInkVoid), night);
+    c = mix(c, drawn, uTheme);
+  }
 
   // film grain (stronger in the shadows) and a one-level dither so dark gradients never band
   vec2 px = gl_FragCoord.xy;
