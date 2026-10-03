@@ -6,6 +6,7 @@ import { CreditCard, LayoutGrid, MessageSquareQuote, Monitor, PanelTop, Search, 
 import { useDemo } from "./use-demo-store";
 import { BREAKPOINT_WIDTH, NODES, VISUALS, type NodeId } from "./demo-types";
 import { HeroVisual } from "./hero-visual";
+import { onRadioKeys } from "./radio-keys";
 
 export const NODE_ICON: Record<NodeId, { Icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>; color: string }> = {
   Header: { Icon: PanelTop, color: "#38bdf8" },
@@ -106,14 +107,15 @@ export function OutlinePanel({ variant = "full" }: { variant?: "full" | "rail" }
             Primary
           </span>
         </div>
-        <ul className="mt-0.5 space-y-0.5 ps-3" role="listbox" aria-label="Layers">
+        <ul className="mt-0.5 space-y-0.5 ps-3" aria-label="Layers">
           {shown.map((node) => {
             const { Icon, color } = NODE_ICON[node];
             const active = state.selectedNode === node;
             return (
-              <li key={node} role="option" aria-selected={active}>
+              <li key={node}>
                 <button
                   type="button"
+                  aria-pressed={active}
                   onClick={() => select(node)}
                   data-tour-id={`node-${node}`}
                   className="relative flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-[12px] focus-visible:outline-2 focus-visible:outline-(--ih-selection)"
@@ -139,7 +141,7 @@ export function OutlinePanel({ variant = "full" }: { variant?: "full" | "rail" }
 
       <div className="shrink-0 border-t border-(--ih-panel-line) p-3">
         <p className="text-[11px] font-semibold tracking-wide text-(--ih-panel-text-2) uppercase">Assets</p>
-        <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Hero visual">
+        <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Hero visual" onKeyDown={onRadioKeys}>
           {VISUALS.map((visual) => {
             const active = state.heroVisual === visual;
             return (
@@ -148,6 +150,7 @@ export function OutlinePanel({ variant = "full" }: { variant?: "full" | "rail" }
                 type="button"
                 role="radio"
                 aria-checked={active}
+                tabIndex={active ? 0 : -1}
                 onClick={() => dispatch({ type: "set", patch: { heroVisual: visual } })}
                 className={`group flex cursor-pointer flex-col items-center gap-1 rounded-lg p-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-(--ih-selection) ${
                   active ? "bg-(--ih-control-active) ring-1 ring-(--ih-selection)" : "hover:bg-(--ih-control)"

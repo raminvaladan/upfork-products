@@ -6,7 +6,8 @@ import { PrimaryCta } from "./primary-cta";
 import { VideoCta } from "./demo-video-dialog";
 import { SocialProof } from "./social-proof";
 import { CursorSpotlight } from "./cursor-spotlight";
-import { AppWindow } from "./product-demo/app-window";
+import { ProductDemo } from "./product-demo/demo-loader";
+import { SectionPause } from "./section-pause";
 import "./interactive-hero.css";
 
 /**
@@ -41,6 +42,7 @@ export function InteractiveHero({
       </div>
       <div aria-hidden className="ih-dots" />
       <CursorSpotlight />
+      <SectionPause />
       <div aria-hidden className="ih-grain" />
 
       <div className="relative mx-auto max-w-6xl px-4 pt-28 text-center sm:px-6 sm:pt-36">
@@ -65,7 +67,7 @@ export function InteractiveHero({
 
       <div className="relative mx-auto mt-16 max-w-6xl px-4 pb-20 sm:px-6 sm:pb-28">
         <div aria-hidden className="ih-horizon top-0" />
-        <AppWindow
+        <ProductDemo
           productName={productName}
           projectName={projectName}
           enableTour={demo.enableTour}

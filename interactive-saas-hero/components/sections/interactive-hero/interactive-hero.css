@@ -497,6 +497,14 @@
   mix-blend-mode: var(--ih-blend, overlay);
 }
 
+/* ---- Off screen or in a hidden tab, every loop in the section holds still ------ */
+
+.ih[data-ih-paused] *,
+.ih[data-ih-paused] *::before,
+.ih[data-ih-paused] *::after {
+  animation-play-state: paused !important;
+}
+
 /* ---- Reduced motion ------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {

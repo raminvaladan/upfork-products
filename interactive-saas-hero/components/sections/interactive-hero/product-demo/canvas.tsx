@@ -7,6 +7,7 @@ import { useDemo } from "./use-demo-store";
 import { BREAKPOINT_WIDTH, type Breakpoint, type NodeId, type SizeMode } from "./demo-types";
 import { HeroVisual } from "./hero-visual";
 import { CollaboratorCursors } from "./collaborator-cursors";
+import { onRadioKeys } from "./radio-keys";
 
 const BREAKPOINTS: { id: Breakpoint; Icon: typeof Monitor }[] = [
   { id: "Desktop", Icon: Monitor },
@@ -35,7 +36,7 @@ export function Canvas() {
   return (
     <div className="flex min-h-0 min-w-0 flex-col bg-(--ih-canvas)">
       <div className="flex h-10 shrink-0 items-center gap-2 border-b border-(--ih-panel-line) bg-(--ih-panel) px-2.5">
-        <div role="radiogroup" aria-label="Breakpoint" className="flex rounded-lg bg-(--ih-control) p-0.5">
+        <div role="radiogroup" aria-label="Breakpoint" onKeyDown={onRadioKeys} className="flex rounded-lg bg-(--ih-control) p-0.5">
           {BREAKPOINTS.map(({ id, Icon }) => {
             const active = state.breakpoint === id;
             return (
@@ -44,6 +45,7 @@ export function Canvas() {
                 type="button"
                 role="radio"
                 aria-checked={active}
+                tabIndex={active ? 0 : -1}
                 aria-label={id}
                 onClick={() => dispatch({ type: "set", patch: { breakpoint: id } })}
                 data-tour-id={`bp-${id}`}

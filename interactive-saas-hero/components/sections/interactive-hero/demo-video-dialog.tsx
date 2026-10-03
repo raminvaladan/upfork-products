@@ -66,7 +66,7 @@ export function VideoCta({ label, videoSrc }: { label: string; videoSrc: string 
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Close video"
-          className="absolute -top-3 -right-3 grid size-9 cursor-pointer place-items-center rounded-full border border-white/15 bg-zinc-900 text-white shadow-lg transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:-top-4 sm:-right-4"
+          className="absolute -end-3 -top-3 grid size-9 cursor-pointer place-items-center rounded-full border border-white/15 bg-zinc-900 text-white shadow-lg transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:-end-4 sm:-top-4"
         >
           <X aria-hidden className="size-4" />
         </button>

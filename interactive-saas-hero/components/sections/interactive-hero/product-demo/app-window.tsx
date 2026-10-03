@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy, Layers, Rocket, SlidersHorizontal, X } from "lucide-react";
 import { DemoProvider, useDemo } from "./use-demo-store";
 import { TitleBar } from "./title-bar";
@@ -32,30 +32,8 @@ export function AppWindow({
 }: AppWindowProps) {
   return (
     <DemoProvider productName={productName} projectName={projectName} enableCollaborators={enableCollaborators}>
-      <Tilt>
-        <Window enableTour={enableTour} />
-      </Tilt>
+      <Window enableTour={enableTour} />
     </DemoProvider>
-  );
-}
-
-/**
- * The window starts tilted back in 3D and flattens as it scrolls into view (scroll-linked, spring-smoothed).
- * With reduced motion it is simply flat: a CSS override, so it holds from the first paint, before hydration.
- */
-function Tilt({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.35"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.6 });
-  const rotateX = useTransform(progress, [0, 1], [18, 0]);
-  const scale = useTransform(progress, [0, 1], [0.92, 1]);
-  const y = useTransform(progress, [0, 1], [40, 0]);
-  return (
-    <div ref={ref} style={{ perspective: 1200 }}>
-      <motion.div style={{ rotateX, scale, y, transformOrigin: "50% 0%" }} className="motion-reduce:transform-none!">
-        {children}
-      </motion.div>
-    </div>
   );
 }
 

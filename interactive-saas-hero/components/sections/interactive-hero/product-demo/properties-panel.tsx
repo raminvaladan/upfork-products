@@ -2,6 +2,7 @@
 
 import { useRef, type CSSProperties } from "react";
 import { designOf, useDemo, type Design } from "./use-demo-store";
+import { onRadioKeys } from "./radio-keys";
 import { BREAKPOINT_WIDTH, type Blend, type Position, type SizeMode } from "./demo-types";
 
 const POSITIONS: Position[] = ["Top", "Center", "Bottom"];
@@ -89,7 +90,7 @@ function Segmented<T extends string>({
   tourPrefix: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-lg bg-(--ih-control) p-0.5">
+    <div role="radiogroup" aria-label={label} onKeyDown={onRadioKeys} className="flex rounded-lg bg-(--ih-control) p-0.5">
       {options.map((option) => {
         const active = option === value;
         return (
@@ -98,6 +99,7 @@ function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={active}
+            tabIndex={active ? 0 : -1}
             onClick={() => onChange(option)}
             data-tour-id={`${tourPrefix}-${option}`}
             className={`h-6 flex-1 cursor-pointer rounded-md text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-(--ih-selection) ${
