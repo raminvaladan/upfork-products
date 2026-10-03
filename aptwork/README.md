@@ -39,7 +39,7 @@ go fully offline, switch `app/layout.tsx` to `next/font/local`.
 | **Build & debug** (300vh) | A pinned deck of two cards. The first tilts up into place as you arrive; scrolling on, it leans back, sinks and dims while the second rises in front, its copy following, with a 01 → 02 progress line. Both product views are live: a code step whose run cursor walks the JavaScript while the input rows light up and the output fills in, and a workflow where one step fails (429, rate limited), "Re-run this step" is pressed, only that step runs again and the run carries on. Below 1024px (and with reduced motion) the cards stack. |
 | **Integrations** (240vh) | Tiles fly out of deep space, through the headline and past the camera; then two rows tilt up from the floor and run in opposite directions. |
 | **Results** | Rows split by strings you can pluck with the mouse (they play a note after the first click anywhere). A case-study card springs to the row under the cursor. |
-| **Enterprise** | Capabilities, a server rack fading in as a luminous backdrop, a quote card. |
+| **Enterprise** | Capabilities, a row of server racks rising in over a soft light, a quote card. |
 | **Testimonials** | One voice at a time; the avatars reorder around the speaker (GSAP Flip). Arrows, avatar clicks or a drag switch quotes. |
 | **Pricing** | Monthly/yearly toggle with counting prices; the fire fill moves to whichever plan you hover. |
 | **FAQ** | Single-open accordion; the plus turns into a minus inside a fire disk. |
@@ -98,6 +98,7 @@ public/              images/ (workflow diagrams, illustrations, star fields), lo
 | --- | --- | --- |
 | Hero scene, mark, product views | Drawn in code (three.js + GLSL, SVG, HTML): nothing to replace, everything re-colours with the presets and tokens | Pick a palette in `data/site.ts`, change the flows in `data/workflows.ts`, the code in `CodeStepWindow.tsx` |
 | Wall snapshots | `public/images/workflows/*.svg`, `data/site.ts → wallTiles`, `wallCode`, `wallLog` | Your own screens |
+| Enterprise racks | `public/images/enterprise-racks.webp` (1609×1178, transparent) | Any cut-out illustration; keep a transparent background |
 | Customers, case studies | `public/logos/*.svg` (white wordmarks) | Real logos once you have permission |
 | People | Initials avatars drawn in code (`InitialsAvatar`) | Photos, if you have the rights |
 | Integrations | `public/icons/tiles/*.svg` (generic line icons) | Your integrations' logos |

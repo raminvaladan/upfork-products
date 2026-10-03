@@ -11,8 +11,8 @@ import { fadeUp, revealNow } from "@/lib/anim";
 import { gsap, useGSAP } from "@/lib/gsap";
 
 /**
- * Enterprise panel: copy, two buttons and four capability rows on the left; a server rack fades in
- * as a luminous backdrop on the right with a quote card in front of it.
+ * Enterprise panel: copy, two buttons and four capability rows on the left; a row of server racks rises
+ * in on the right over a soft light, with a quote card below it.
  */
 export function Enterprise() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -23,14 +23,14 @@ export function Enterprise() {
       const section = sectionRef.current!;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         revealNow(".ent-badge, .ent-cta, .ent-feature, .ent-quote", section);
-        gsap.set(".ent-rack", { opacity: 0.4 });
+        gsap.set(".ent-rack", { opacity: 1 });
         return;
       }
       gsap
         .timeline({ scrollTrigger: { trigger: section, start: "top 75%" } })
         .add(fadeUp(".ent-badge, .ent-cta", section))
         .add(fadeUp(".ent-feature", section, { to: { stagger: 0.1 } }), "-=0.2")
-        .fromTo(".ent-rack", { opacity: 0 }, { opacity: 0.42, duration: 0.9, ease: "power1.out" }, "-=0.8")
+        .fromTo(".ent-rack", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 1.2, ease: "power2.out" }, "-=0.8")
         .add(fadeUp(".ent-quote", section), "-=0.4");
     },
     { scope: sectionRef },
@@ -39,14 +39,17 @@ export function Enterprise() {
   return (
     <section ref={sectionRef} id="enterprise" className="relative z-[2] w-full overflow-hidden px-4 py-[8vw] text-white md:px-8" aria-labelledby="enterprise-title">
       <div className="relative mx-auto max-w-section lg:grid lg:grid-cols-2 lg:gap-x-16 xl:grid-cols-[600px_auto] xl:gap-x-28">
-        <Image
-          src="/images/server.png"
-          width={1120}
-          height={853}
-          sizes="1120px"
-          alt=""
-          className="ent-rack pointer-events-none absolute top-[2%] right-[-16%] hidden w-[82%] opacity-0 brightness-[80%] saturate-[20%] [mask-image:radial-gradient(40%_44%_at_56%_50%,#000_0%,rgba(0,0,0,0.85)_30%,rgba(0,0,0,0.45)_62%,rgba(0,0,0,0.12)_85%,transparent_100%)] lg:block"
-        />
+        {/* the server racks, with a soft light behind them so the black cabinets read against the page */}
+        <div className="ent-rack pointer-events-none absolute top-[3%] right-0 hidden w-[48%] opacity-0 lg:block xl:right-[-12%] xl:w-[57%]" aria-hidden>
+          <div
+            className="absolute inset-[-18%_-10%_-14%_-10%]"
+            style={{
+              background:
+                "radial-gradient(closest-side, rgba(255, 102, 36, 0.20), rgba(107, 33, 239, 0.10) 52%, rgba(0, 0, 0, 0) 100%)",
+            }}
+          />
+          <Image src="/images/enterprise-racks.webp" width={1609} height={1178} unoptimized alt="" className="relative h-auto w-full" />
+        </div>
         <div>
           <header className="mb-8 flex flex-col items-start gap-y-5">
             <span className="ent-badge js-reveal flex h-8 items-center gap-1 rounded-full border border-white/10 bg-white/10 py-1 pr-3 pl-1.5 text-md text-white/90">
