@@ -6,7 +6,15 @@ import { COLLABORATORS } from "./collaborators";
 import { PublishButton } from "./publish-button";
 
 /** The window's title bar: traffic lights, the studio chip, who else is here, Share and Publish. */
-export function TitleBar({ onShare }: { onShare?: () => void }) {
+export function TitleBar({
+  onShare,
+  onPublish,
+  inviteCopied = false,
+}: {
+  onShare?: () => void;
+  onPublish?: () => void;
+  inviteCopied?: boolean;
+}) {
   const { productName, projectName, state } = useDemo();
   return (
     <div className="relative flex h-11 shrink-0 items-center gap-3 border-b border-(--ih-panel-line) bg-(--ih-bar) px-3.5">
@@ -43,8 +51,16 @@ export function TitleBar({ onShare }: { onShare?: () => void }) {
           data-tour-id="share"
         >
           <Share2 aria-hidden className="size-3.5" />
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute top-full right-0 z-30 mt-2 rounded-md bg-(--ih-panel-text) px-2 py-1 text-[11px] font-medium whitespace-nowrap text-(--ih-panel) shadow-lg transition-all duration-200 ${
+              inviteCopied ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
+            }`}
+          >
+            Invite link copied
+          </span>
         </button>
-        <PublishButton />
+        <PublishButton onPublish={onPublish} />
       </div>
       {/* A thin progress line across the bar while publishing. */}
       <span

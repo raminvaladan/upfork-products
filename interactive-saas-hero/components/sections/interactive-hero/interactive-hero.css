@@ -423,6 +423,13 @@
   }
 }
 
+@keyframes ih-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
 /* ---- Hero visuals on the canvas: metallic ring, glossy orb, faceted prism -- */
 
 .ih-visual {

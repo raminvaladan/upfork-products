@@ -3,7 +3,7 @@ import type { InteractiveHeroProps } from "./types";
 import { AnnouncementBadge } from "./announcement-badge";
 import { Headline } from "./headline";
 import { PrimaryCta } from "./primary-cta";
-import { SecondaryCta } from "./secondary-cta";
+import { VideoCta } from "./demo-video-dialog";
 import { SocialProof } from "./social-proof";
 import { CursorSpotlight } from "./cursor-spotlight";
 import { AppWindow } from "./product-demo/app-window";
@@ -58,7 +58,7 @@ export function InteractiveHero({
         )}
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <PrimaryCta {...primaryCta} />
-          {secondaryCta && <SecondaryCta label={secondaryCta.label} />}
+          {secondaryCta && <VideoCta {...secondaryCta} />}
         </div>
         {socialProof && <SocialProof {...socialProof} />}
       </div>
