@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Darkwell: something massive is comin
 export default function Launch() {
   return (
     <main>
-      <InfallHero {...launchHero} />
+      <InfallHero {...launchHero} theme="auto" />
       <AfterHero copy={afterCopy.launch} />
       <ThemeSwitch />
     </main>

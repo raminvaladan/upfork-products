@@ -11,6 +11,7 @@ What goes into Admin → New product for Infall, and where its files come from.
 | Categories | Heroes, Shaders, Backgrounds |
 | Tags | hero, black hole, three.js, webgl, ray tracing, scroll animation, web worker, landing page, light and dark |
 | Plan | Your call |
+| Preview theme | Dark (the product's details: its previews open dark; viewers can switch) |
 | Files | the 17 files in `registry/components/`, imported in one go (made from the source by `node scripts/registry.mjs`) |
 | Demos | `registry/demos/`: `default` (Infall, an AI product), `launch` (Darkwell, a waiting list), `studio` (Lensmark, a design studio), `black-hole` (the black hole alone) |
 | Package | `three`, found from the imports |
@@ -35,8 +36,8 @@ shadow and the lensed stars all come from the physics. Scroll on and the camera 
   dark. It's eased, so a wheel's steps never jump, and it plays backwards too.
 - **A button that's a black hole.** Hover *Start free* and it turns into a little eclipse, while the big disk flares
   and spins faster.
-- **Light, dark or auto.** Auto follows your site's `.dark` class. The light theme draws it all in sepia ink on paper,
-  with the hole left as a window onto the night, like an eclipse.
+- **Dark by default, light or auto.** Pass `theme="light"`, or `theme="auto"` to follow your site's `.dark` class. The
+  light theme draws it all in sepia ink on paper, with the hole left as a window onto the night, like an eclipse.
 - **Three layouts.** Desktop, tablet and phone each frame the black hole their own way, with a menu on small screens.
 - **Three uses in one.** Demos for an AI product, a launch page with a waiting list and a design studio, all from
   the same props. Every word, link and readout is yours to change.

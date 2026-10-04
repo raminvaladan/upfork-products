@@ -20,7 +20,7 @@ export const infallHero: InfallHeroProps = {
   primaryCta: { label: "Start free", href: "#start" },
   secondaryCta: { label: "Watch the film", href: "#film" },
   hud: { label: "OBS-03", scrollCue: "Scroll to fall in" },
-  theme: "auto",
+  theme: "dark",
 };
 
 /** The same hero, another use: a launch page with a waiting list. Darkwell is made up too. */
@@ -40,7 +40,7 @@ export const launchHero: InfallHeroProps = {
   primaryCta: { label: "Join the waitlist", href: "#waitlist" },
   secondaryCta: { label: "Read the letter", href: "#letter" },
   hud: { label: "T-148 days", scrollCue: "Scroll to fall in" },
-  theme: "auto",
+  theme: "dark",
 };
 
 /** And a studio's front page. Lensmark is made up as well. */
@@ -60,5 +60,5 @@ export const studioHero: InfallHeroProps = {
   primaryCta: { label: "See the work", href: "#work" },
   secondaryCta: { label: "Watch the reel", href: "#reel" },
   hud: { label: "Lensmark / 2026", scrollCue: "Scroll to fall in" },
-  theme: "auto",
+  theme: "dark",
 };

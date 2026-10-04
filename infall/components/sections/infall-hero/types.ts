@@ -29,6 +29,7 @@ export type InfallHeroProps = {
   hud?: { label?: string; scrollCue?: string } | false;
   /** Optional: a word painted far behind the hole and bent round it by gravity (default: none). */
   backdropWord?: string;
+  /** "dark" (the default: the black hole at night), "light" (sepia ink on paper), or "auto" to follow the page's theme. */
   theme?: HeroTheme;
   /**
    * Scrolling on, the hero stays pinned while the camera falls into the hole, and the page carries on out of the dark

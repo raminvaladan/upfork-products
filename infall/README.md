@@ -56,7 +56,8 @@ UpFork listing.
   the stars. Off by default.
 - **Three layouts:** wide (desktop), tall (tablet) and phone. Each frames the black hole differently: field of
   view, where the hole sits, how far the disk turns, how many sparks.
-- **Light, dark or auto:** `theme="auto"` follows a `.dark` class or `data-theme="dark"` on the page. The light
+- **Dark, light or auto:** dark by default; `theme="auto"` follows a `.dark` class or `data-theme="dark"` on the page
+  (the demos use it, so the preview's switch works). The light
   theme draws the same picture in sepia ink on paper. The hole and the dark gap round it stay a window onto the
   night: black, with the band and the crescent glowing in it, like an eclipse. Switching themes cross-fades.
 
@@ -145,7 +146,7 @@ import { InfallHero } from "@/components/sections/infall-hero/infall-hero";
 | `primaryCta`, `secondaryCta` | The eclipse button and the film button. |
 | `hud` | `{ label, scrollCue }` for the corner readouts, or `false` for none. |
 | `backdropWord` | A word painted behind the hole and bent round it (default: none). |
-| `theme` | `"auto"` (default), `"light"` or `"dark"`. |
+| `theme` | `"dark"` (default), `"light"` or `"auto"` (follows the page's `.dark` class or `data-theme`). |
 | `dive` | The scroll dive (default `true`). The pinned stretch is `150svh`; set `--ifh-dive-length` on the hero to change it. |
 | `blackHole` | Overrides for any black hole setting, on top of the layout's framing. |
 | `headingAs` | `"h1"` (default) or `"h2"` if the page already has an `h1`. |

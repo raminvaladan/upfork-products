@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Lensmark: we bend attention" };
 export default function Studio() {
   return (
     <main>
-      <InfallHero {...studioHero} />
+      <InfallHero {...studioHero} theme="auto" />
       <AfterHero copy={afterCopy.studio} />
       <ThemeSwitch />
     </main>

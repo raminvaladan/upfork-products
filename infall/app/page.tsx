@@ -6,7 +6,7 @@ import { infallHero } from "@/components/sections/infall-hero/data";
 export default function Home() {
   return (
     <main>
-      <InfallHero {...infallHero} />
+      <InfallHero {...infallHero} theme="auto" />
       <AfterHero />
       <ThemeSwitch />
     </main>

@@ -71,7 +71,7 @@ export function InfallHero({
   secondaryCta,
   hud,
   backdropWord,
-  theme = "auto",
+  theme = "dark",
   dive = true,
   blackHole,
   headingAs = "h1",

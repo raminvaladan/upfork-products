@@ -22,7 +22,7 @@ export default function InfallDemo() {
     // its own scrolling layer over the whole preview, so the hero runs edge to edge
     <main className="fixed inset-0 overflow-y-auto" style={{ fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif" }}>
       <style>{FONTS}</style>
-      <InfallHero {...infallHero} />
+      <InfallHero {...infallHero} theme="auto" />
       <After />
     </main>
   );
