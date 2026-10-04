@@ -1,10 +1,11 @@
-/// <reference lib="webworker" />
 import { createCore, type CoreApi } from "@/components/infall-core";
 
 // The renderer, running in a worker on an OffscreenCanvas: the page posts sizes, settings and pointer moves, and
 // hears back the frame rate and the camera's position.
 let core: CoreApi | null = null;
-const post = (message: unknown) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(message);
+// The worker's scope, typed by what it uses here: not lib "webworker", whose /// <reference> line the shadcn CLI
+// leaves out when it installs this file.
+const post = (message: unknown) => (self as unknown as { postMessage(message: unknown): void }).postMessage(message);
 
 self.onmessage = (e: MessageEvent) => {
   const d = e.data;
