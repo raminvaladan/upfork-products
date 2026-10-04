@@ -10,8 +10,11 @@ export type BlackHoleStats = {
   height: number;
 };
 
-/** Where the camera is right now (degrees), including the pointer swing, and how far the boost has risen. */
-export type BlackHoleView = { inclination: number; azimuth: number; boost: number };
+/**
+ * Where the camera is right now, including the pointer swing and the scroll dive: its angles (degrees), its distance
+ * from the hole (Schwarzschild radii) and how far the boost has risen (0 to 1).
+ */
+export type BlackHoleView = { inclination: number; azimuth: number; distance: number; boost: number };
 
 export type BlackHoleOptions = {
   settings?: Partial<BlackHoleSettings>;
@@ -45,11 +48,16 @@ export type BlackHoleApi = {
   replayIntro(): void;
   /** 1 while a call to action is hovered: the disk flares and turns faster, easing in and out. */
   setBoost(amount: number): void;
+  /**
+   * The scroll dive, 0 to 1 (pass it already eased): the camera falls in, rising over the disk and turning round the
+   * hole, while the light reddens and dies away, until the shadow fills the frame.
+   */
+  setDive(progress: number): void;
   getView(): BlackHoleView;
   dispose(): void;
 };
 
-type Method = "setSize" | "setActive" | "setSettings" | "setPointer" | "setBoost" | "replayIntro" | "configure";
+type Method = "setSize" | "setActive" | "setSettings" | "setPointer" | "setBoost" | "setDive" | "replayIntro" | "configure";
 type Backend = { call(method: Method, args: unknown[]): void; word(image: ImageBitmap | null): void; dispose(): void };
 
 const WORD_W = 2048;
@@ -98,7 +106,7 @@ async function drawWord(s: BlackHoleSettings): Promise<ImageBitmap | null> {
  */
 export function createBlackHole(container: HTMLElement, options: BlackHoleOptions = {}): BlackHoleApi {
   let settings: BlackHoleSettings = { ...DEFAULT_SETTINGS, ...options.settings };
-  let view: BlackHoleView = { inclination: settings.inclination, azimuth: settings.azimuth, boost: 0 };
+  let view: BlackHoleView = { inclination: settings.inclination, azimuth: settings.azimuth, distance: settings.distance, boost: 0 };
   let disposed = false;
   let active = true;
   const fail = (message: string) => !disposed && options.onError?.(message);
@@ -261,6 +269,7 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
     getSettings: () => ({ ...settings }),
     setPointer: (x, y) => call("setPointer", x, y),
     setBoost: (amount) => call("setBoost", amount),
+    setDive: (progress) => call("setDive", progress),
     replayIntro: () => call("replayIntro"),
     getView: () => view,
     dispose() {

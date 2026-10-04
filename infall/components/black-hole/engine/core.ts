@@ -57,6 +57,8 @@ export type CoreApi = {
   setSettings(settings: Partial<BlackHoleSettings>): void;
   setPointer(x: number, y: number): void;
   setBoost(amount: number): void;
+  /** How far the page has scrolled the hero through its dive: 0 at rest, 1 past the horizon. */
+  setDive(progress: number): void;
   replayIntro(): void;
   /** The backdrop word, drawn by the page (where its fonts are), as an image already flipped for upload; null = none. */
   setWord(image: ImageBitmap | null): void;
@@ -70,6 +72,22 @@ export type CoreApi = {
 const START_PIXELS = 1.3e6;
 /** The governor never traces at less than this share of renderScale. */
 const MIN_QUALITY = 0.45;
+
+/** The scroll dive ends this close to the hole (Schwarzschild radii), where its shadow fills the frame. */
+const DIVE_END = 3.4;
+/** On the way in the camera rises over the disk to this inclination and turns this far round the hole (degrees). */
+const DIVE_INCLINATION = 68;
+const DIVE_TURN = -36;
+/** The light reddens toward these on its way to the horizon (linear RGB). */
+const RED_HOT = new Vector3(1, 0.3, 0.09);
+const RED_WARM = new Vector3(0.7, 0.1, 0.025);
+const RED_EMBER = new Vector3(0.3, 0.025, 0.008);
+
+/** 0 below a, 1 above b, smooth between. */
+function smooth(a: number, b: number, x: number) {
+  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+  return t * t * (3 - 2 * t);
+}
 
 const TARGET_OPTIONS = {
   type: HalfFloatType,
@@ -406,13 +424,42 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
   const swingTarget = new Vector2();
   const swing = new Vector2();
 
+  // Scroll dive: 0 at rest, 1 past the horizon. The page sets it as the hero scrolls by (already eased).
+  let dive = 0;
+
+  /** Where the camera is: where the settings put it, swung toward the pointer, and carried along the dive. */
+  const camera = () => {
+    const s = settings;
+    const end = Math.min(DIVE_END, s.distance);
+    // in log(distance), gently at first and faster as the pull grows, like a fall; the shadow fills the frame at
+    // about 0.85
+    const fall = Math.pow(dive, 1.9);
+    // rising over the disk and turning round the hole, as matter does on its way in
+    const turn = smooth(0.06, 0.95, dive);
+    // the pointer swing settles as the fall begins
+    const steady = 1 - smooth(0, 0.2, dive);
+    return {
+      distance: s.distance * Math.pow(end / s.distance, fall),
+      inclination: Math.min(
+        Math.max(s.inclination + (DIVE_INCLINATION - s.inclination) * turn - swing.y * s.parallaxY * steady, 30),
+        89.5,
+      ),
+      azimuth: s.azimuth + DIVE_TURN * turn + swing.x * s.parallaxX * steady,
+      roll: s.roll * (1 - turn),
+      // the hole comes to the middle of the frame, so the dark closes in evenly
+      shiftX: s.shiftX * (1 - smooth(0, 0.75, dive)),
+      shiftY: s.shiftY * (1 - smooth(0, 0.75, dive)),
+    };
+  };
+
   const applyCamera = () => {
     const s = settings;
-    const inc = (Math.min(Math.max(s.inclination - swing.y * s.parallaxY, 30), 89.5) * Math.PI) / 180;
-    const az = ((s.azimuth + swing.x * s.parallaxX) * Math.PI) / 180;
-    const roll = (s.roll * Math.PI) / 180;
+    const cam = camera();
+    const inc = (cam.inclination * Math.PI) / 180;
+    const az = (cam.azimuth * Math.PI) / 180;
+    const roll = (cam.roll * Math.PI) / 180;
     const pos = new Vector3(Math.sin(inc) * Math.cos(az), Math.cos(inc), Math.sin(inc) * Math.sin(az)).multiplyScalar(
-      s.distance,
+      cam.distance,
     );
     const fwd = pos.clone().multiplyScalar(-1).normalize();
     const right = new Vector3().crossVectors(fwd, new Vector3(0, 1, 0)).normalize();
@@ -427,7 +474,7 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     const res = sceneUniforms.uRes.value as Vector2;
     const ty = Math.tan((s.fov * Math.PI) / 360);
     (sceneUniforms.uTanHalf.value as Vector2).set(ty * (res.x / res.y), ty);
-    (sceneUniforms.uShift.value as Vector2).set(s.shiftX, s.shiftY);
+    (sceneUniforms.uShift.value as Vector2).set(cam.shiftX, cam.shiftY);
     sceneUniforms.uRoll.value = roll;
     // the dust lane's plane: the disk's, turned by hazeTilt about the line of sight, centred on the hole's elevation
     const tilt = (s.hazeTilt * Math.PI) / 180;
@@ -439,9 +486,10 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     (sceneUniforms.uWordHalf.value as Vector2).set(halfW, halfW * wordAspect);
     const texels = (wordTex.image as { width?: number } | null)?.width ?? 2048;
     (sceneUniforms.uWordTexels.value as Vector2).set(texels / (2 * halfW), texels / (2 * halfW));
-    if (s.distance !== tableDistance) {
-      tables.setCameraDistance(s.distance);
-      tableDistance = s.distance;
+    // only the camera's starting angle on each light path depends on its distance (about a millisecond to redo)
+    if (cam.distance !== tableDistance) {
+      tables.setCameraDistance(cam.distance);
+      tableDistance = cam.distance;
       endsTex.needsUpdate = true;
     }
   };
@@ -458,14 +506,13 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     u.uDoppler.value = s.doppler;
     u.uStrands.value = s.strands;
     u.uFilamentScale.value = s.filamentScale;
-    (u.uHot.value as Vector3).copy(linearColor(s.hot));
-    (u.uWarm.value as Vector3).copy(linearColor(s.warm));
-    (u.uEmber.value as Vector3).copy(linearColor(s.ember));
+    hotColor.copy(linearColor(s.hot));
+    warmColor.copy(linearColor(s.warm));
+    emberColor.copy(linearColor(s.ember));
     (u.uDust.value as Vector3).copy(linearColor(s.dust));
     u.uDustGain.value = s.dustGain;
     u.uDustInner.value = s.dustInner;
     u.uDustOuter.value = s.dustOuter;
-    u.uStarGain.value = s.starGain;
     u.uStarDensity.value = s.starDensity;
     u.uStarLens.value = s.starLens;
     u.uClump.value = s.clump;
@@ -488,7 +535,9 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     u.uWordLens.value = s.wordLens;
     const c = compositeUniforms;
     c.uBloomStrength.value = s.bloom;
-    (c.uBloomTint.value as Vector3).copy(linearColor(s.bloomTint));
+    bloomTint.copy(linearColor(s.bloomTint));
+    wordColor.copy(linearColor(s.wordColor));
+    wordColorLight.copy(linearColor(s.wordColorLight));
     c.uExposure.value = s.exposure;
     c.uTone.value = s.toneMapping === "agx" ? 1 : 0;
     c.uSaturation.value = s.saturation;
@@ -505,13 +554,12 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     c.uGrain.value = s.grain;
     upUniforms.uWeight.value = 0.35 + 0.75 * s.bloomRadius;
     const p = sparkles.uniforms;
-    p.uGain.value = s.sparkles;
     p.uSize.value = s.sparkleSize;
     p.uAperture.value = s.bokeh;
     p.uMaxBokeh.value = s.bokehMax;
     p.uFar.value = s.sparkleFarSide;
     p.uFrontBack.value = s.sparkleFrontBack;
-    (p.uGold.value as Vector3).copy(linearColor(s.sparkleGold));
+    goldColor.copy(linearColor(s.sparkleGold));
     (p.uPale.value as Vector3).copy(linearColor(s.sparklePale));
     (p.uWhite.value as Vector3).copy(linearColor(s.sparkleWhite));
     const deal = [s.sparkleCount, s.sparkleInner, s.sparkleOuter, s.sparkleThickness].join();
@@ -526,12 +574,13 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
 
   // Intro: stars fade in, then the gas lights from the inner edge outward and the dust after it (-1 = done).
   let introT = options.intro === false || reduced ? -1 : 0;
+  let introHaze = 1;
   const setIgnite = (radius: number, stars: number) => {
     sceneUniforms.uIgniteR.value = radius;
     sparkles.uniforms.uIgniteR.value = radius;
     sceneUniforms.uStarFade.value = stars;
     // the dust lane arrives with the outer dust, after the gas
-    sceneUniforms.uHazeFade.value = Math.min(Math.max((radius - 14) / 22, 0), 1);
+    introHaze = Math.min(Math.max((radius - 14) / 22, 0), 1);
   };
   const advanceIntro = (dt: number) => {
     if (introT < 0) return;
@@ -555,14 +604,34 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
   let boostTarget = 0;
   let theme = 0;
   let themeTarget = 0;
+  const hotColor = new Vector3();
+  const warmColor = new Vector3();
+  const emberColor = new Vector3();
+  const goldColor = new Vector3();
+  const bloomTint = new Vector3();
+  const wordColor = new Vector3();
+  const wordColorLight = new Vector3();
   const applyMood = () => {
     const s = settings;
-    sceneUniforms.uDiskGain.value = s.diskGain * (1 + 0.55 * boost);
+    // On the dive the word and the dust lane go first; then the light reddens and dies away at the horizon.
+    const fade = 1 - smooth(0.68, 0.92, dive);
+    const red = smooth(0.45, 0.88, dive);
+    // and the eye adapts as the disk fills the frame, so it never burns out to white
+    const adapt = 1 - 0.4 * smooth(0.2, 0.7, dive);
+    sceneUniforms.uDiskGain.value = s.diskGain * (1 + 0.55 * boost) * fade;
+    sceneUniforms.uStarGain.value = s.starGain * fade;
+    sparkles.uniforms.uGain.value = s.sparkles * fade;
+    sceneUniforms.uHazeFade.value = introHaze * (1 - smooth(0.05, 0.45, dive));
+    sceneUniforms.uWordGain.value = s.word && hasWord ? s.wordGain * (1 - smooth(0, 0.3, dive)) : 0;
+    (sceneUniforms.uHot.value as Vector3).copy(hotColor).lerp(RED_HOT, red);
+    (sceneUniforms.uWarm.value as Vector3).copy(warmColor).lerp(RED_WARM, red);
+    (sceneUniforms.uEmber.value as Vector3).copy(emberColor).lerp(RED_EMBER, red);
+    (sparkles.uniforms.uGold.value as Vector3).copy(goldColor).lerp(RED_WARM, red);
+    (compositeUniforms.uBloomTint.value as Vector3).copy(bloomTint).lerp(RED_WARM, red);
     compositeUniforms.uBloomStrength.value = s.bloom * (1 + 0.7 * boost);
-    compositeUniforms.uExposure.value = s.exposure * (1 + 0.12 * boost);
+    compositeUniforms.uExposure.value = s.exposure * (1 + 0.12 * boost) * adapt;
     compositeUniforms.uTheme.value = theme;
-    sceneUniforms.uWordGain.value = s.word && hasWord ? s.wordGain : 0;
-    (sceneUniforms.uWordColor.value as Vector3).copy(linearColor(s.wordColor)).lerp(linearColor(s.wordColorLight), theme);
+    (sceneUniforms.uWordColor.value as Vector3).copy(wordColor).lerp(wordColorLight, theme);
   };
 
   let diskTime = 0;
@@ -585,7 +654,7 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     }
 
     draw(sceneMat, sceneTarget);
-    if (settings.sparkles > 0) {
+    if ((sparkles.uniforms.uGain.value as number) > 0) {
       renderer.setRenderTarget(sceneTarget);
       renderer.render(sparkleStage, quadCam);
     }
@@ -646,13 +715,17 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
 
   let running = false;
   let active = true;
+  let unlitDrawn = false;
   let raf = 0;
   let last = 0;
   const loop = (now: number) => {
     raf = nextFrame(loop);
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
-    renderFrame(dt);
+    // past the horizon nothing is lit: one dark frame, then nothing to draw until the dive comes back
+    const unlit = dive >= 0.93 && introT < 0;
+    if (!unlit || !unlitDrawn) renderFrame(dt);
+    unlitDrawn = unlit;
     if (options.onView && frame % 4 === 0) options.onView(view());
     windowFrames++;
     if (!windowStart) windowStart = now;
@@ -689,11 +762,10 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
   };
 
 
-  const view = (): BlackHoleView => ({
-    inclination: Math.min(Math.max(settings.inclination - swing.y * settings.parallaxY, 30), 89.5),
-    azimuth: settings.azimuth + swing.x * settings.parallaxX,
-    boost,
-  });
+  const view = (): BlackHoleView => {
+    const cam = camera();
+    return { inclination: cam.inclination, azimuth: cam.azimuth, distance: cam.distance, boost };
+  };
 
   if (introT === 0) setIgnite(settings.innerRadius - 0.8, 0);
   applySettings();
@@ -752,6 +824,14 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     },
     setBoost(amount) {
       boostTarget = reduced ? 0 : Math.min(Math.max(amount, 0), 1);
+    },
+    setDive(progress) {
+      const next = Math.min(Math.max(progress, 0), 1);
+      if (next === dive) return;
+      dive = next;
+      applyCamera();
+      applyMood();
+      if (!running) redraw();
     },
     configure(next) {
       if (next.adaptive !== undefined) adaptive = next.adaptive;

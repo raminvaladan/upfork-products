@@ -5,14 +5,16 @@
    ========================================================================== */
 
 .ifh {
-  /* light: the same picture in ink on paper */
+  /* light: the same picture in ink on paper. While the dive is in the dark, the hero sets --ifh-night (0 to 1) and
+     the bar's and the readouts' ink turns to the dark theme's, so they stay readable on the black */
+  --ifh-night: 0;
   --ifh-bg: #f3eee6;
-  --ifh-text: #17110b;
-  --ifh-text-2: rgb(23 17 11 / 0.7);
-  --ifh-text-3: rgb(23 17 11 / 0.5);
-  --ifh-line: rgb(23 17 11 / 0.14);
+  --ifh-text: color-mix(in oklab, #17110b, #f6eee4 calc(var(--ifh-night) * 100%));
+  --ifh-text-2: color-mix(in oklab, rgb(23 17 11 / 0.7), rgb(240 228 214 / 0.76) calc(var(--ifh-night) * 100%));
+  --ifh-text-3: color-mix(in oklab, rgb(23 17 11 / 0.5), rgb(240 228 214 / 0.5) calc(var(--ifh-night) * 100%));
+  --ifh-line: color-mix(in oklab, rgb(23 17 11 / 0.14), rgb(255 226 196 / 0.16) calc(var(--ifh-night) * 100%));
   --ifh-line-strong: rgb(23 17 11 / 0.3);
-  --ifh-glass: rgb(255 255 255 / 0.42);
+  --ifh-glass: color-mix(in oklab, rgb(255 255 255 / 0.42), rgb(255 245 235 / 0.05) calc(var(--ifh-night) * 100%));
   --ifh-glass-hover: rgb(255 255 255 / 0.7);
   --ifh-menu-bg: rgb(247 243 236 / 0.82);
   --ifh-gold: #a24f16;
@@ -21,25 +23,25 @@
   --ifh-hl-b: #7a3410;
   --ifh-hl-c: #b8571c;
   --ifh-hl-d: #d97a2c;
-  --ifh-btn-a: #1d140d;
-  --ifh-btn-b: #0b0705;
-  --ifh-btn-text: #f6eee4;
+  --ifh-btn-a: color-mix(in oklab, #1d140d, #fffaf2 calc(var(--ifh-night) * 100%));
+  --ifh-btn-b: color-mix(in oklab, #0b0705, #f0e3d0 calc(var(--ifh-night) * 100%));
+  --ifh-btn-text: color-mix(in oklab, #f6eee4, #140d07 calc(var(--ifh-night) * 100%));
   --ifh-btn-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 14px 34px -16px rgb(60 30 10 / 0.6);
   --ifh-btn-shadow-sm: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 22px -12px rgb(60 30 10 / 0.55);
   --ifh-shadow: 0 1px 18px rgb(243 238 230 / 0.9);
   --ifh-glow: drop-shadow(0 1px 14px rgb(243 238 230 / 0.85));
-  --ifh-mark-a: #a24f16;
-  --ifh-mark-b: #3a1606;
+  --ifh-mark-a: color-mix(in oklab, #a24f16, #ff8a3d calc(var(--ifh-night) * 100%));
+  --ifh-mark-b: color-mix(in oklab, #3a1606, #fff1d6 calc(var(--ifh-night) * 100%));
   --ifh-mark-void: #0a0706;
   --ifh-pad: clamp(16px, 3.4vw, 48px);
   --ifh-copy-bottom: clamp(56px, 8.5vh, 110px);
+  --ifh-min-height: 620px;
 
   color-scheme: light;
+  /* the scroll track; the stage inside it is what you see. clip, not hidden, so the stage can stick */
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  height: 100svh;
-  min-height: 620px;
+  overflow: clip;
+  height: max(100svh, var(--ifh-min-height));
   background: var(--ifh-bg);
   color: var(--ifh-text);
   font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -75,10 +77,33 @@
   color-scheme: dark;
 }
 
+/* with the dive, the track is longer than the screen by the pinned stretch the camera falls through */
+.ifh[data-ifh-dive] {
+  height: calc(max(100svh, var(--ifh-min-height)) + var(--ifh-dive-length, 150svh));
+}
+.ifh-stage {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100svh;
+  min-height: var(--ifh-min-height);
+}
+
 .ifh-sky {
   position: absolute;
   inset: 0;
   z-index: 0;
+}
+/* the end of the dive: the page's own background opens out of the dark from the middle (where the next section
+   starts); --ifh-iris is set by the hero */
+.ifh-veil {
+  --ifh-iris: 0%;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 50%, var(--ifh-bg) calc(var(--ifh-iris) - 25%), transparent var(--ifh-iris));
+  pointer-events: none;
 }
 
 /* ---- Navigation ------------------------------------------------------------ */
@@ -558,10 +583,16 @@ a.ifh-eyebrow:hover svg {
     display: grid;
   }
 }
+/* the live readout needs the width; under 720 px only the scroll cue stays */
+@media (max-width: 719px) {
+  .ifh-hud-left {
+    display: none;
+  }
+}
 @media (max-width: 599px) {
   .ifh {
     --ifh-copy-bottom: 72px;
-    min-height: 640px;
+    --ifh-min-height: 640px;
   }
   .ifh-nav {
     height: 68px;
@@ -589,9 +620,6 @@ a.ifh-eyebrow:hover svg {
   .ifh-eclipse,
   .ifh-film {
     height: 46px;
-  }
-  .ifh-hud-left {
-    display: none;
   }
   .ifh-hud-right {
     inset-inline: 0;
@@ -622,5 +650,12 @@ a.ifh-eyebrow:hover svg {
   }
   .ifh-eclipse-void {
     transition: none;
+  }
+  /* no dive: the hero is one screen tall, and there is nothing to fall into */
+  .ifh[data-ifh-dive] {
+    height: max(100svh, var(--ifh-min-height));
+  }
+  .ifh-hud-right {
+    display: none;
   }
 }

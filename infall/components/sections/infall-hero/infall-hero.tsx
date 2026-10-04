@@ -26,11 +26,18 @@ function pageIsDark() {
   );
 }
 
+/** 0 below a, 1 above b, smooth between. */
+function smooth(a: number, b: number, x: number) {
+  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+  return t * t * (3 - 2 * t);
+}
+
 /**
  * A hero built round a black hole ray-traced live behind the words: the navigation over it, a line above the
  * headline, the headline with its gradient italic, a line under it, the eclipse button (which makes the black hole
  * flare) and a glass one, and live readouts in the corners. The black hole is lit by its opening, leans toward
- * the pointer and bends a word painted on the sky behind it. Light, dark, or auto (following your site).
+ * the pointer and bends a word painted on the sky behind it. Scrolling on, the hero stays pinned while the camera
+ * falls into the hole, and the page carries on out of the dark. Light, dark, or auto (following your site).
  */
 export function InfallHero({
   brand,
@@ -46,18 +53,26 @@ export function InfallHero({
   hud,
   backdropWord,
   theme = "auto",
+  dive = true,
   blackHole,
   headingAs = "h1",
   className = "",
 }: InfallHeroProps) {
-  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+  const cueRef = useRef<HTMLParagraphElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
+  const apiRef = useRef<BlackHoleApi | null>(null);
+  const diveRef = useRef(0);
   const [api, setApi] = useState<BlackHoleApi | null>(null);
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   const autoDark = useSyncExternalStore(subscribeTheme, pageIsDark, () => true);
   const dark = theme === "auto" ? autoDark : theme === "dark";
 
+  // the camera is framed for the stage (the pinned, screen-sized part), not the taller scroll track
   useEffect(() => {
-    const el = sectionRef.current;
+    const el = stageRef.current;
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => setBox({ w: entry.contentRect.width, h: entry.contentRect.height }));
     ro.observe(el);
@@ -74,10 +89,70 @@ export function InfallHero({
     };
   }, [box, dark, backdropWord, brand.name, blackHole]);
 
+  // The dive: how far the page has scrolled through the pinned stretch, eased so a wheel's steps never jump. The
+  // words rise and fade first, the camera falls in (the black hole's own part), and at the end the page's
+  // background opens out of the dark from the middle, and the next section starts from it.
+  useEffect(() => {
+    const track = trackRef.current;
+    const stage = stageRef.current;
+    if (!dive || !track || !stage || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let last = 0;
+    let eased = -1;
+    const apply = (p: number) => {
+      diveRef.current = p;
+      const out = smooth(0, 0.3, p);
+      const copy = copyRef.current;
+      if (copy) {
+        copy.style.opacity = out > 0 ? String(1 - out) : "";
+        copy.style.transform = out > 0 ? `translate3d(0, ${(-64 * out).toFixed(2)}px, 0)` : "";
+        // gone: out of the tab order and the pointer's way too
+        copy.style.visibility = out >= 0.999 ? "hidden" : "";
+      }
+      if (cueRef.current) cueRef.current.style.opacity = p > 0 ? String(1 - smooth(0, 0.08, p)) : "";
+      const iris = smooth(0.9, 1, p);
+      veilRef.current?.style.setProperty("--ifh-iris", `${(iris * 125).toFixed(2)}%`);
+      // on paper, the bar and the readouts take the dark theme's ink while the dark is behind them
+      const night = dark ? 0 : smooth(0.6, 0.78, p) * (1 - smooth(0.95, 1, p));
+      track.style.setProperty("--ifh-night", night.toFixed(3));
+      apiRef.current?.setDive(p);
+    };
+    const frame = (now: number) => {
+      raf = 0;
+      const rect = track.getBoundingClientRect();
+      const span = rect.height - stage.offsetHeight;
+      const target = span > 1 ? Math.min(Math.max(-rect.top / span, 0), 1) : 0;
+      if (eased < 0) eased = target;
+      else {
+        const dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60;
+        eased += (target - eased) * (1 - Math.exp(-dt * 7));
+        if (Math.abs(target - eased) < 4e-4) eased = target;
+      }
+      apply(eased);
+      if (eased !== target) {
+        last = now;
+        raf = requestAnimationFrame(frame);
+      } else last = 0;
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    addEventListener("scroll", kick, { passive: true });
+    addEventListener("resize", kick);
+    kick();
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("scroll", kick);
+      removeEventListener("resize", kick);
+    };
+  }, [dive, dark]);
+
   const onReady = useCallback((engine: BlackHoleApi) => {
+    apiRef.current = engine;
     setApi(engine);
+    engine.setDive(diveRef.current);
     // the word on the sky uses the hero's own sans-serif, once that font is known
-    const family = sectionRef.current ? getComputedStyle(sectionRef.current).fontFamily : "";
+    const family = trackRef.current ? getComputedStyle(trackRef.current).fontFamily : "";
     if (family) engine.setSettings({ wordFont: family });
   }, []);
   const onCtaHover = useCallback((on: boolean) => api?.setBoost(on ? 1 : 0), [api]);
@@ -85,34 +160,42 @@ export function InfallHero({
   const EyebrowTag = eyebrow?.href ? "a" : "p";
 
   return (
-    <section ref={sectionRef} data-ifh-theme={theme} className={`ifh ${className}`}>
-      {/* the sky wakes once the words are in (about two seconds), so the two entrances never fight for frames */}
-      {settings && <BlackHole className="ifh-sky" settings={settings} startAfter={2100} onReady={onReady} />}
-      <Nav brand={brand} links={nav} signIn={signIn} getStarted={getStarted} />
+    <section
+      ref={trackRef}
+      data-ifh-theme={theme}
+      data-ifh-dive={dive ? "" : undefined}
+      className={`ifh ${className}`}
+    >
+      <div ref={stageRef} className="ifh-stage">
+        {/* the sky wakes once the words are in (about two seconds), so the two entrances never fight for frames */}
+        {settings && <BlackHole className="ifh-sky" settings={settings} startAfter={2100} onReady={onReady} />}
+        <div ref={veilRef} className="ifh-veil" aria-hidden />
+        <Nav brand={brand} links={nav} signIn={signIn} getStarted={getStarted} />
 
-      <div className="ifh-copy">
-        {eyebrow && (
-          <EyebrowTag href={eyebrow.href} className="ifh-eyebrow">
-            <span className="ifh-eyebrow-dot" aria-hidden />
-            {eyebrow.tag && <b>{eyebrow.tag}</b>}
-            {eyebrow.tag && <span aria-hidden>·</span>}
-            <span>{eyebrow.text}</span>
-            {eyebrow.href && (
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden>
-                <path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            )}
-          </EyebrowTag>
-        )}
-        <Headline title={title} highlight={highlight} as={headingAs} />
-        {description && <p className="ifh-sub">{description}</p>}
-        <div className="ifh-ctas">
-          <EclipseButton {...primaryCta} onHoverChange={onCtaHover} />
-          {secondaryCta && <FilmButton {...secondaryCta} />}
+        <div ref={copyRef} className="ifh-copy">
+          {eyebrow && (
+            <EyebrowTag href={eyebrow.href} className="ifh-eyebrow">
+              <span className="ifh-eyebrow-dot" aria-hidden />
+              {eyebrow.tag && <b>{eyebrow.tag}</b>}
+              {eyebrow.tag && <span aria-hidden>·</span>}
+              <span>{eyebrow.text}</span>
+              {eyebrow.href && (
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden>
+                  <path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+            </EyebrowTag>
+          )}
+          <Headline title={title} highlight={highlight} as={headingAs} />
+          {description && <p className="ifh-sub">{description}</p>}
+          <div className="ifh-ctas">
+            <EclipseButton {...primaryCta} onHoverChange={onCtaHover} />
+            {secondaryCta && <FilmButton {...secondaryCta} />}
+          </div>
         </div>
-      </div>
 
-      {hud !== false && <Hud label={hud?.label} scrollCue={hud?.scrollCue} api={api} />}
+        {hud !== false && <Hud label={hud?.label} scrollCue={dive ? hud?.scrollCue : undefined} api={api} cueRef={cueRef} />}
+      </div>
     </section>
   );
 }

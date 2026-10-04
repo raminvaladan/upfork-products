@@ -1,8 +1,8 @@
 # Infall — Black Hole Hero
 
-A landing-page hero built round a black hole that is ray-traced live in the browser. Milestones 1 to 3: the black
+A landing-page hero built round a black hole that is ray-traced live in the browser. Milestones 1 to 3 made the black
 hole, its dust and its opening, and the hero around it (navigation, headline, buttons, readouts, three layouts, light
-and dark themes). Milestone 4, a scroll that falls into the hole, comes next.
+and dark themes). Milestone 4 adds the dive: scrolling on, the camera falls into the hole.
 
 **The black hole**
 
@@ -38,8 +38,13 @@ and dark themes). Milestone 4, a scroll that falls into the hole, comes next.
 - **The eclipse button:** an ivory button that turns into a little black hole when hovered, with a ring of light
   round it. While it is hovered, the big disk flares and turns faster, easing in and out.
 - **The film button:** a glass button with a dot orbiting its play icon.
-- **Live readouts:** the camera's inclination and the disk's speed in one corner (they follow the pointer swing
-  and the boost), a scroll cue in the other.
+- **The dive:** scrolling on, the hero stays pinned while the camera falls in. The words rise and fade; the camera
+  falls faster and faster, rising over the disk and turning round the hole as matter does on its way in, while the
+  golden ring sweeps out past the edges of the screen. The light reddens and dies at the horizon, and the page's
+  background opens out of the dark from the middle (on paper, like light at the end of a tunnel), where the next
+  section starts. It is driven by the scroll position, eased, so a wheel's steps never jump, and reversible.
+- **Live readouts:** the camera's distance (it falls during the dive), its inclination and the disk's speed in one
+  corner (they follow the pointer swing and the boost), a scroll cue in the other.
 - **A word on the sky:** a word painted far behind the hole (the brand by default) and bent round it by gravity,
   like the stars.
 - **Three layouts:** wide (desktop), tall (tablet) and phone. Each frames the black hole differently: field of
@@ -59,9 +64,10 @@ and dark themes). Milestone 4, a scroll that falls into the hole, comes next.
   the GPU), so a frame is a few texture reads per pixel. A governor trades traced resolution for a steady frame
   rate. It starts from what an Intel Iris Plus laptop holds at 60 fps and follows the measured frame rate; the
   composite always runs at full resolution.
-- **Polite:** rendering pauses off screen and in hidden tabs. The opening waits until the words are in, so the two
-  entrances never fight for the GPU. With `prefers-reduced-motion` the words appear without moving and the black
-  hole is one still frame, fully lit, with no opening and no swing.
+- **Polite:** rendering pauses off screen and in hidden tabs, and past the horizon, where nothing is lit. The opening
+  waits until the words are in, so the two entrances never fight for the GPU. With `prefers-reduced-motion` the words
+  appear without moving, the black hole is one still frame, fully lit, with no opening and no swing, and the hero is
+  one screen tall, with no dive.
 
 Built with Next.js 16 (App Router), React 19, three.js, Tailwind CSS 4 and TypeScript.
 
@@ -73,8 +79,8 @@ pnpm build
 pnpm start
 ```
 
-- <http://localhost:3000> shows the hero. The switch near the top (demo only, not part of the hero) flips
-  between light, dark and your system's theme.
+- <http://localhost:3000> shows the hero. Scroll down for the dive. The section it lands in and the switch near the
+  top (light, dark or your system's theme) are the demo's, not part of the hero.
 - <http://localhost:3000/compare> puts the live render and a reference picture in one frame, with a divider
   you can drag. **Space** flips between the two whole pictures, **S** goes back to the split, and **G** opens a
   tuning panel with every setting. *Copy changed settings* puts the values you moved on the clipboard as JSON.
@@ -116,6 +122,7 @@ import { InfallHero } from "@/components/sections/infall-hero/infall-hero";
 | `hud` | `{ label, scrollCue }` for the corner readouts, or `false` for none. |
 | `backdropWord` | The word bent round the hole (default: the brand; `""` for none). |
 | `theme` | `"auto"` (default), `"light"` or `"dark"`. |
+| `dive` | The scroll dive (default `true`). The pinned stretch is `150svh`; set `--ifh-dive-length` on the hero to change it. |
 | `blackHole` | Overrides for any black hole setting, on top of the layout's framing. |
 | `headingAs` | `"h1"` (default) or `"h2"` if the page already has an `h1`. |
 
@@ -137,7 +144,7 @@ The box is sized by `className` and the canvas fills it. `settings` overrides an
 - `adaptive={false}` traces every pixel whatever the frame rate (useful for stills).
 - `startAfter={1500}` holds the first frame until 1.5 s after the page started loading.
 
-`onReady` hands you the engine (`setSettings`, `getSettings`, `setActive`, `setPointer`, `setBoost`, `getView`,
+`onReady` hands you the engine (`setSettings`, `getSettings`, `setActive`, `setPointer`, `setBoost`, `setDive`, `getView`,
 `replayIntro`, `dispose`). `onStats` reports the frame rate once a second.
 
 ## How it works

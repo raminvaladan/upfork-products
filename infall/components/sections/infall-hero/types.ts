@@ -30,6 +30,12 @@ export type InfallHeroProps = {
   /** A word painted on the sky behind the hole and bent round it by gravity ("" for none; default: the brand). */
   backdropWord?: string;
   theme?: HeroTheme;
+  /**
+   * Scrolling on, the hero stays pinned while the camera falls into the hole, and the page carries on out of the dark
+   * (default true). The pinned stretch is 150svh; set --ifh-dive-length on the hero to change it. Off with
+   * prefers-reduced-motion.
+   */
+  dive?: boolean;
   /** Overrides for the black hole (see components/black-hole/engine/settings.ts). */
   blackHole?: Partial<BlackHoleSettings>;
   /** The headline's element: h1 on a landing page, h2 if the page already has one. */

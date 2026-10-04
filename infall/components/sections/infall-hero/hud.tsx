@@ -1,14 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type Ref } from "react";
 import type { BlackHoleApi } from "@/components/black-hole/engine/engine";
 
 /**
- * The readouts in the bottom corners. The left one is live: the camera's inclination follows the pointer swing,
- * and the disk's rotation rises while the main button is hovered. It writes straight into the DOM a few times a
- * second, so React never re-renders for it.
+ * The readouts in the bottom corners. The left one is live: the camera's distance falls as the hero scrolls into
+ * its dive, its inclination follows the pointer swing, and the disk's rotation rises while the main button is
+ * hovered. It writes straight into the DOM a few times a second, so React never re-renders for it.
  */
-export function Hud({ label, scrollCue, api }: { label?: string; scrollCue?: string; api: BlackHoleApi | null }) {
+export function Hud({
+  label,
+  scrollCue,
+  api,
+  cueRef,
+}: {
+  label?: string;
+  scrollCue?: string;
+  api: BlackHoleApi | null;
+  cueRef?: Ref<HTMLParagraphElement>;
+}) {
   const valueRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -20,7 +30,7 @@ export function Hud({ label, scrollCue, api }: { label?: string; scrollCue?: str
       if (now - last < 120 || !valueRef.current) return;
       last = now;
       const v = api.getView();
-      valueRef.current.textContent = `Inclination ${v.inclination.toFixed(1)}° · Rotation ×${(1 + 1.4 * v.boost).toFixed(2)}`;
+      valueRef.current.textContent = `Distance ${v.distance.toFixed(1)} Rs · Inclination ${v.inclination.toFixed(1)}° · Rotation ×${(1 + 1.4 * v.boost).toFixed(2)}`;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -30,10 +40,10 @@ export function Hud({ label, scrollCue, api }: { label?: string; scrollCue?: str
     <>
       <p className="ifh-hud ifh-hud-left" aria-hidden>
         {label && <span>{label}</span>}
-        <span ref={valueRef}>Inclination 84.5° · Rotation ×1.00</span>
+        <span ref={valueRef}>Distance 34.0 Rs · Inclination 84.5° · Rotation ×1.00</span>
       </p>
       {scrollCue && (
-        <p className="ifh-hud ifh-hud-right" aria-hidden>
+        <p ref={cueRef} className="ifh-hud ifh-hud-right" aria-hidden>
           {scrollCue}
           <i />
         </p>
