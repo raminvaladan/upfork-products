@@ -23,3 +23,45 @@ export const infallHero: InfallHeroProps = {
   backdropWord: "INFALL",
   theme: "auto",
 };
+
+/** The same hero, another use: a launch page with a waiting list. Darkwell is made up too. */
+export const launchHero: InfallHeroProps = {
+  brand: { name: "Darkwell", href: "/" },
+  nav: [
+    { label: "Manifesto", href: "#manifesto" },
+    { label: "Team", href: "#team" },
+    { label: "Press", href: "#press" },
+  ],
+  getStarted: { label: "Join the list", href: "#waitlist" },
+  eyebrow: { tag: "Spring 2027", text: "the waiting list is open", href: "#waitlist" },
+  title: "Something massive is coming.",
+  highlight: "is coming.",
+  description:
+    "We're building a place where everything your team has ever learned is one question away. Join the list to be first through.",
+  primaryCta: { label: "Join the waitlist", href: "#waitlist" },
+  secondaryCta: { label: "Read the letter", href: "#letter" },
+  hud: { label: "T-148 days", scrollCue: "Scroll to fall in" },
+  backdropWord: "SOON",
+  theme: "auto",
+};
+
+/** And a studio's front page. Lensmark is made up as well. */
+export const studioHero: InfallHeroProps = {
+  brand: { name: "Lensmark", href: "/" },
+  nav: [
+    { label: "Work", href: "#work" },
+    { label: "Studio", href: "#studio" },
+    { label: "Journal", href: "#journal" },
+    { label: "Contact", href: "#contact" },
+  ],
+  getStarted: { label: "Start a project", href: "#contact" },
+  eyebrow: { tag: "Now booking", text: "two projects for the new year", href: "#contact" },
+  title: "We bend attention.",
+  highlight: "bend attention.",
+  description: "Lensmark is a design and motion studio. We make launches, products and brands that people can't look away from.",
+  primaryCta: { label: "See the work", href: "#work" },
+  secondaryCta: { label: "Watch the reel", href: "#reel" },
+  hud: { label: "Lensmark / 2026", scrollCue: "Scroll to fall in" },
+  backdropWord: "LENSMARK",
+  theme: "auto",
+};

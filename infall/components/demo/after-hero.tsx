@@ -1,27 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
-const features = [
-  {
-    title: "Pulls in everything",
-    text: "Docs, repositories, tickets and threads, kept in step as they change. Nothing to export, nothing to tag.",
-  },
-  {
-    title: "Answers in a second",
-    text: "Ask in plain words. Every answer comes with the line it came from, so you can check it in one click.",
-  },
-  {
-    title: "Stays yours",
-    text: "It runs in your cloud, and every answer respects who could read the source in the first place.",
-  },
-];
+import { afterCopy, type AfterHeroCopy } from "./after-copy";
 
 /**
  * Demo only, not part of the hero: the section the dive lands in. It starts on the page's own background (where the
- * hero's veil ends) and its words rise in as they come into view.
+ * hero's dive ends) and its words rise in as they come into view.
  */
-export function AfterHero() {
+export function AfterHero({ copy = afterCopy.infall }: { copy?: AfterHeroCopy }) {
   const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
 
@@ -52,16 +38,16 @@ export function AfterHero() {
     >
       <div className="mx-auto w-full max-w-6xl">
         <p className={`font-mono text-[11px] tracking-[0.18em] text-[#a24f16] uppercase dark:text-[#ffc37a] ${rise}`}>
-          Past the horizon
+          {copy.eyebrow}
         </p>
         <h2
           id="after-hero-title"
           className={`mt-5 max-w-3xl font-serif text-[clamp(2.4rem,4vw+0.6rem,4.4rem)] leading-[1.04] tracking-[-0.01em] text-balance delay-100 ${rise}`}
         >
-          Every answer arrives <em className="text-[#a24f16] dark:text-[#ffc37a]">with its source.</em>
+          {copy.title} <em className="text-[#a24f16] dark:text-[#ffc37a]">{copy.highlight}</em>
         </h2>
         <div className="mt-16 grid gap-10 sm:grid-cols-3 sm:gap-8">
-          {features.map((f, i) => (
+          {copy.features.map((f, i) => (
             <div
               key={f.title}
               className={`border-t border-[#17110b]/15 pt-6 dark:border-white/12 ${rise}`}

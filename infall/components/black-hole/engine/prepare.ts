@@ -10,11 +10,15 @@ export function makeCanvas() {
   return canvas;
 }
 
-/** The browser can hand a page canvas to a worker. Whether the worker then gets WebGL 2 shows only when it tries. */
+/**
+ * The browser can hand a page canvas to a worker, and the bundle can find the worker's file (a single-file bundle
+ * has no import.meta.url). Whether the worker then gets WebGL 2 shows only when it tries.
+ */
 export const workersDraw = () =>
   typeof Worker === "function" &&
   typeof HTMLCanvasElement === "function" &&
-  "transferControlToOffscreen" in HTMLCanvasElement.prototype;
+  "transferControlToOffscreen" in HTMLCanvasElement.prototype &&
+  typeof import.meta.url === "string";
 
 /** Hands `canvas` to a new render worker and creates the renderer there. Throws if the browser refuses either. */
 export function startWorker(canvas: HTMLCanvasElement, options: CoreOptions): Worker {

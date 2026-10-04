@@ -2,7 +2,8 @@
 
 A landing-page hero built round a black hole that is ray-traced live in the browser. Milestones 1 to 3 made the black
 hole, its dust and its opening, and the hero around it (navigation, headline, buttons, readouts, three layouts, light
-and dark themes). Milestone 4 adds the dive: scrolling on, the camera falls into the hole.
+and dark themes). Milestone 4 added the dive (scrolling on, the camera falls into the hole), the fallbacks and the
+UpFork listing.
 
 **The black hole**
 
@@ -86,6 +87,9 @@ pnpm start
 
 - <http://localhost:3000> shows the hero. Scroll down for the dive. The section it lands in and the switch near the
   top (light, dark or your system's theme) are the demo's, not part of the hero.
+- <http://localhost:3000/launch> and <http://localhost:3000/studio> are the same hero with other words: a launch page
+  with a waiting list (Darkwell) and a design studio (Lensmark). The copy is in
+  `components/sections/infall-hero/data.ts`.
 - <http://localhost:3000/compare> puts the live render and a reference picture in one frame, with a divider
   you can drag. **Space** flips between the two whole pictures, **S** goes back to the split, and **G** opens a
   tuning panel with every setting. *Copy changed settings* puts the values you moved on the clipboard as JSON.
@@ -94,6 +98,15 @@ pnpm start
 
 `next dev` works too, but on a laptop it can take a while to compile the three.js chunk; judge motion and
 timing on the production build. `pnpm lint` runs ESLint.
+
+## The UpFork listing
+
+UpFork lists components through its code editor, which takes flat `.ts`/`.tsx` files (no CSS, no pictures, at most
+20) and builds a live preview from pasted demos. `node scripts/registry.mjs` writes that version into
+`registry/components/`: the 17 files as `components/infall-*.ts(x)`, importing each other as `@/components/infall-*`,
+the workers addressed next to the files that start them, and the hero's stylesheet as a string it renders in a
+`<style>` element. The demos are in `registry/demos/` (written by hand), and `LISTING.md` has the listing's title,
+summary, description, categories and tags. Run the script again after changing the source.
 
 ## Use it
 
@@ -167,7 +180,7 @@ The box is sized by `className` and the canvas fills it. `settings` overrides an
 | `black-hole/engine/settings.ts` | Every setting, documented, with the tuned defaults. |
 | `black-hole/BlackHole.tsx` | The React wrapper: pausing off screen, the pointer, reduced motion, the stand-in and starting again after a lost context. |
 | `black-hole/stand-in.tsx` | The drawing shown without WebGL 2 or while the black hole starts again: an SVG framed from the same settings. |
-| `sections/infall-hero/` | The hero: `infall-hero.tsx` puts it together, `layouts.ts` frames the black hole for each layout, `nav.tsx`, `headline.tsx`, `eclipse-button.tsx`, `hud.tsx` and `logo.tsx` are its parts, and `infall-hero.css` holds its styles and both themes. |
+| `sections/infall-hero/` | The hero: `infall-hero.tsx` puts it together (with the dive, and the framing for each layout), `parts.tsx` holds its parts (the mark, the bar, the headline, the two buttons, the readouts), `types.ts` its props, `data.ts` the demos' words, and `infall-hero.css` its styles and both themes. |
 
 Lengths are in Schwarzschild radii (horizon 1, photon sphere 1.5). The picture is tuned for looks where
 physics and taste disagree. The crescent under the shadow is kept smooth and shown only below the band, and the
