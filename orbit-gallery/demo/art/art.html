@@ -1,0 +1,741 @@
+<!doctype html>
+<!--
+  The demo's cover art, drawn in code. Each project's picture is a fragment shader rendered offline by
+  art/render.mjs (installed Chrome, real GPU): stills at 2x and downsampled, the two loops frame by frame.
+  Nothing here ships to the browser; only the rendered files in public/media do.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>OrbitGallery cover art</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #000;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      const PRELUDE = `#version 300 es
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uLoop;
+uniform int uSS;
+uniform float uGrain;
+out vec4 outColor;
+#define PI 3.14159265359
+#define TAU 6.28318530718
+
+float hash11(float p) { p = fract(p * .1031); p *= p + 33.33; p *= p + p; return fract(p); }
+float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+vec2 hash22(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * f * (f * (f * 6. - 15.) + 10.);
+  float a = hash12(i), b = hash12(i + vec2(1, 0)), c = hash12(i + vec2(0, 1)), d = hash12(i + vec2(1, 1));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+float fbm(vec2 p) {
+  float v = 0., a = .5;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 7; i++) { v += a * vnoise(p); p = m * p + 17.13; a *= .5; }
+  return v;
+}
+float fbm4(vec2 p) {
+  float v = 0., a = .5;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = m * p + 17.13; a *= .5; }
+  return v;
+}
+float ridged(vec2 p) {
+  float v = 0., a = .5;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 6; i++) { float n = 1. - abs(vnoise(p) * 2. - 1.); v += a * n * n; p = m * p + 9.7; a *= .5; }
+  return v;
+}
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+vec3 aces(vec3 x) { return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
+// loop phase for the animated pieces, and a point that goes once round a circle per loop
+float phase() { return uLoop > 0. ? uTime / uLoop : 0.; }
+vec2 loopCircle(float r) { float a = phase() * TAU; return r * vec2(cos(a), sin(a)); }
+
+vec3 art(vec2 frag);
+
+void main() {
+  vec2 frag = gl_FragCoord.xy;
+  vec3 col = vec3(0);
+  for (int i = 0; i < uSS; i++)
+    for (int j = 0; j < uSS; j++) {
+      vec2 o = (vec2(i, j) + .5) / float(uSS) - .5;
+      col += art(frag + o);
+    }
+  col /= float(uSS * uSS);
+  col = aces(col);
+  col = pow(col, vec3(1. / 2.2));
+  vec2 uv = frag / uRes;
+  float vig = smoothstep(1.2, .3, length((uv - .5) * vec2(1.05, 1.25)));
+  col *= mix(.78, 1., vig);
+  col += (hash12(frag + fract(uTime * 7.31) * 113.) - .5) * .022 * uGrain;
+  outColor = vec4(clamp(col, 0., 1.), 1);
+}
+`;
+
+      // Every piece draws in linear light, before tone mapping. p is centred with y in [-0.5, 0.5].
+      const ART = {
+        // ── Low Orbit: a planet's night side, its atmosphere lit edge-on, the sun just rising over the limb ──
+        orbit: `
+vec3 stars(vec2 frag) {
+  vec2 F = frag * (1400. / uRes.y);
+  vec2 cell = floor(F / 9.);
+  vec2 pos = (cell + .2 + hash22(cell) * .6) * 9.;
+  float d = length(F - pos);
+  float b = pow(hash12(cell + 3.1), 120.) * 16. + pow(hash12(cell + 7.7), 90.) * .5;
+  vec3 tint = mix(vec3(.75, .85, 1.), vec3(1., .85, .7), hash12(cell + 5.));
+  return tint * b * exp(-d * d * .8);
+}
+vec3 art(vec2 frag) {
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  vec2 C = vec2(.28, -2.06);
+  float R = 1.86;
+  vec2 d = p - C;
+  float r = length(d);
+  float h = r - R;
+  vec2 n = d / r;
+  vec2 sunDir = normalize(vec2(.24, 1.));
+  float toward = dot(n, sunDir);
+  float sunNear = pow(max(toward, 0.), 260.);
+  float lit = smoothstep(.9, 1., toward);
+  vec3 blue = vec3(.04, .2, 1.);
+  vec3 cyan = vec3(.25, .78, 1.1);
+  vec3 warm = vec3(1.2, .5, .16);
+  vec3 atm = mix(blue, cyan, smoothstep(.95, 1., toward));
+  atm = mix(atm, warm, sunNear);
+  vec3 col = vec3(0);
+  if (h > 0.) {
+    col += stars(frag) * smoothstep(.03, .16, h);
+    float thin = exp(-h / (.005 + .005 * lit));
+    float haze = exp(-h / .045);
+    float glow = exp(-h / .22);
+    col += atm * (thin * 2.6 + haze * .6) * (.06 + 1.15 * lit) + vec3(.02, .07, .25) * glow * (.15 + .7 * lit);
+  } else {
+    float depth = -h;
+    vec2 polar = vec2(atan(d.x, d.y) * R * 3., log(depth + .003) * 1.4);
+    float cloud = smoothstep(.42, .82, fbm(polar * vec2(3., 4.) + 4.));
+    float term = smoothstep(.965, 1., toward) * exp(-depth * 8.);
+    vec3 surf = vec3(.003, .005, .01);
+    surf += vec3(1., .6, .32) * cloud * term * .95;
+    surf += vec3(.12, .26, .55) * cloud * exp(-depth * 10.) * .06;
+    vec2 cityUv = polar * vec2(10., 15.);
+    float mask = smoothstep(.52, .72, fbm(polar * vec2(2., 3.) + 11.)) * (1. - smoothstep(.93, .99, toward)) * (1. - cloud * .8);
+    vec2 cc = floor(cityUv);
+    float spark = pow(hash12(cc), 18.) * mask;
+    float sd = length(fract(cityUv) - .5);
+    surf += vec3(1., .64, .3) * spark * exp(-sd * sd * 36.) * 2.2 * exp(-depth * 1.6);
+    float rim = exp(-depth / .0035);
+    surf += atm * rim * (.2 + 1.8 * lit);
+    col = surf;
+  }
+  vec2 sunPos = C + sunDir * (R + .0015);
+  vec2 sp = p - sunPos;
+  float sd2 = dot(sp, sp);
+  col += vec3(1., .88, .72) * (.000016 / (sd2 + .0000035));
+  col += vec3(1., .66, .4) * exp(-sqrt(sd2) * 26.) * .8;
+  vec2 tng = vec2(-sunDir.y, sunDir.x);
+  float along = dot(sp, tng), across = dot(sp, sunDir);
+  col += vec3(1., .74, .5) * exp(-abs(across) * 320.) * exp(-abs(along) * 9.) * 1.1;
+  col += vec3(.4, .62, 1.) * exp(-abs(across) * 90.) * exp(-abs(along) * 3.) * .12;
+  return col;
+}`,
+
+        // ── Atrium: looking up through a coffered dome at its oculus, a disc of sun on the stone ──
+        atrium: `
+vec3 art(vec2 frag) {
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  vec2 c = vec2(-.1, .06);
+  vec2 d = p - c;
+  float r = length(d);
+  float a = atan(d.y, d.x);
+  float r0 = .085;
+  vec3 col;
+  float fall = exp(-max(r - r0, 0.) * 4.4);
+  if (r < r0) {
+    col = mix(vec3(2.6, 2.5, 2.3), vec3(1.1, 1.35, 1.9), smoothstep(0., r0, r));
+  } else {
+    float lr = log(r / r0) * 2.15 - .25;
+    float ring = floor(lr);
+    float N = 20.;
+    float ca = a / TAU * N;
+    vec2 cell = vec2(fract(lr), fract(ca));
+    vec2 q = cell - .5;
+    float e1 = max(abs(q.x), abs(q.y));
+    float s1 = .34, s2 = .25;
+    float wallOut = smoothstep(s1 + .015, s1 - .015, e1);
+    float wallIn = smoothstep(s2 + .015, s2 - .015, e1);
+    float shade = 1.;
+    vec2 face = abs(q.x) > abs(q.y) ? vec2(sign(q.x), 0.) : vec2(0., sign(q.y));
+    float facing = face.x > .5 ? 1.25 : face.x < -.5 ? .35 : face.y > .5 ? .8 : .62;
+    float stepA = wallOut * (1. - wallIn);
+    shade = mix(1., facing, stepA);
+    shade *= mix(1., .78, wallIn);
+    float rose = 1. - smoothstep(.06, .03, length(q));
+    shade *= mix(1., .9 + .1 * rose, wallIn);
+    float rib = 1. - wallOut;
+    shade *= mix(1., 1.08, rib);
+    vec3 stone = mix(vec3(.6, .42, .27), vec3(.82, .64, .46), fbm(p * 14.) * .9);
+    col = stone * shade * (.012 + 1.35 * fall);
+    vec2 spot = vec2(.4, .19);
+    vec2 sq = (p - spot) * rot(.45) * vec2(1., 1.55);
+    float s = length(sq);
+    float disc = smoothstep(.12, .095, s + (fbm(p * 30.) - .5) * .01);
+    col += vec3(2.4, 1.6, .95) * disc * shade * .75;
+    col += vec3(1., .62, .32) * exp(-s * 7.) * .1;
+    col *= .92 + .16 * fbm(p * 50.);
+  }
+  float ang = atan(d.y, d.x);
+  float ray = pow(vnoise(vec2(ang * 16., 2.)), 5.) * exp(-max(r - r0, 0.) * 4.);
+  col += vec3(1., .86, .62) * ray * .1;
+  col += vec3(1., .9, .76) * exp(-max(r - r0, 0.) * 26.) * .9;
+  return col;
+}`,
+
+        // ── Monolith: a black slab on a pale floor in still fog (ray marched) ──
+        monolith: `
+float sdBox(vec3 p, vec3 b) { vec3 q = abs(p) - b; return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.) - .005; }
+float slab(vec3 p) {
+  p -= vec3(1.25, .82, -3.);
+  p.xz *= rot(-.4);
+  return sdBox(p, vec3(.2, .82, .05));
+}
+vec3 slabNormal(vec3 p) {
+  vec2 e = vec2(.0005, 0);
+  return normalize(vec3(slab(p + e.xyy) - slab(p - e.xyy), slab(p + e.yxy) - slab(p - e.yxy), slab(p + e.yyx) - slab(p - e.yyx)));
+}
+vec3 skyCol(vec3 rd) {
+  float y = rd.y;
+  float az = rd.x;
+  vec3 top = vec3(.02, .035, .12);
+  vec3 mid = vec3(.17, .15, .34);
+  vec3 low = vec3(1.25, .5, .26);
+  vec3 c = mix(mid, top, smoothstep(.06, .5, y));
+  c = mix(low * (.5 + .5 * smoothstep(.5, -.7, az)), c, smoothstep(.0, .14, y));
+  c += vec3(1.1, .45, .18) * exp(-max(y, 0.) * 30.) * smoothstep(.3, -.9, az) * .9;
+  return c;
+}
+float traceSlab(vec3 ro, vec3 rd, out float t) {
+  t = 0.;
+  for (int i = 0; i < 180; i++) {
+    float h = slab(ro + rd * t);
+    if (h < .0003) return 1.;
+    t += h;
+    if (t > 40.) break;
+  }
+  return 0.;
+}
+vec3 shadeSlab(vec3 pos, vec3 rd) {
+  vec3 n = slabNormal(pos);
+  vec3 ref = reflect(rd, n);
+  float fre = pow(1. - max(dot(-rd, n), 0.), 4.);
+  vec3 env = ref.y > 0. ? skyCol(ref) : skyCol(vec3(ref.x, -ref.y, ref.z)) * .55;
+  vec3 col = vec3(.003) + env * mix(.04, .95, fre);
+  col += vec3(1.3, .6, .28) * pow(max(dot(n, normalize(vec3(-1., .04, .15))), 0.), 8.) * .2;
+  return col;
+}
+vec3 art(vec2 frag) {
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  vec3 ro = vec3(-.3, .42, 4.);
+  vec3 ta = vec3(.35, .56, -3.);
+  vec3 ww = normalize(ta - ro), uu = normalize(cross(ww, vec3(0, 1, 0))), vv = cross(uu, ww);
+  vec3 rd = normalize(p.x * uu + p.y * vv + 1.75 * ww);
+  vec3 col = skyCol(rd);
+  float t;
+  float tFloor = rd.y < 0. ? -ro.y / rd.y : 1e9;
+  if (traceSlab(ro, rd, t) > 0. && t < tFloor) {
+    col = shadeSlab(ro + rd * t, rd);
+  } else if (rd.y < 0.) {
+    vec3 pos = ro + rd * tFloor;
+    vec2 ripple = (vec2(fbm4(pos.xz * vec2(1.4, 6.)), fbm4(pos.xz * vec2(1.4, 6.) + 4.)) - .5) * .01;
+    vec3 n = normalize(vec3(ripple.x, 1., ripple.y));
+    vec3 rr = reflect(rd, n);
+    float tr;
+    vec3 refl = traceSlab(pos + rr * .01, rr, tr) > 0. ? shadeSlab(pos + rr * (tr + .01), rr) : skyCol(rr);
+    float fre = .4 + .6 * pow(1. - max(dot(-rd, n), 0.), 3.);
+    col = mix(vec3(.015, .015, .025), refl * .85, fre);
+    float mist = 1. - exp(-tFloor * .04);
+    col = mix(col, skyCol(vec3(rd.x, .015, rd.z)) * .75, mist * .3);
+  }
+  return col;
+}`,
+
+        // ── Borealis: an aurora's curtains over a black ridge, mirrored in a still lake ──
+        borealis: `
+vec3 stars(vec2 frag) {
+  vec2 F = frag * (1400. / uRes.y);
+  vec2 cell = floor(F / 6.);
+  vec2 pos = (cell + .2 + hash22(cell) * .6) * 6.;
+  float d = length(F - pos);
+  float b = pow(hash12(cell + 3.1), 110.) * 12. + pow(hash12(cell + 9.4), 70.) * .5;
+  return vec3(.85, .9, 1.) * b * exp(-d * d * .9);
+}
+vec3 aurora(vec2 uv) {
+  vec3 acc = vec3(0);
+  for (int k = 0; k < 2; k++) {
+    float fk = float(k);
+    float x = uv.x;
+    float base = .62 - fk * .1 + .06 * sin(x * 2.6 + fk * 2.) + .12 * (fbm(vec2(x * 1.4 + fk * 7., fk)) - .5);
+    float y = uv.y - base;
+    float lower = smoothstep(-.008, .014, y);
+    float fade = exp(-max(y, 0.) * (4.2 + fk * 3.));
+    float warp = fbm(vec2(x * 3. + fk * 3., y * .6)) * 2.;
+    float rays = vnoise(vec2((x + warp * .05) * 150. + fk * 50., y * 1.4));
+    rays = .3 + .7 * pow(rays, 2.4);
+    float fold = .55 + .45 * sin(x * 20. + warp * 6.);
+    float I = lower * fade * rays * fold * (1. - fk * .5);
+    vec3 green = vec3(.06, 1., .42);
+    vec3 violet = vec3(.5, .16, 1.);
+    acc += mix(green, violet, smoothstep(.02, .24, y)) * I * 1.45;
+    acc += green * exp(-abs(y) * 55.) * .45 * lower * (1. - fk * .5);
+  }
+  return acc;
+}
+float ridge(float x) { return .3 + .14 * ridged(vec2(x * 1.9, 1.3)) - .05 * x; }
+vec3 skyAt(vec2 uv, vec2 frag) {
+  vec3 sky = mix(vec3(.01, .05, .058), vec3(.003, .005, .016), smoothstep(.25, .95, uv.y));
+  sky += stars(frag) * smoothstep(.4, .7, uv.y);
+  sky += aurora(uv);
+  return sky;
+}
+vec3 art(vec2 frag) {
+  vec2 uv = frag / uRes;
+  uv.x *= uRes.x / uRes.y;
+  float water = .2;
+  vec3 col;
+  if (uv.y > water) {
+    float m = ridge(uv.x);
+    col = skyAt(uv, frag);
+    if (uv.y < m) {
+      col = vec3(.0008, .0012, .0016) + vec3(.002, .005, .005) * fbm(uv * 30.);
+      col += vec3(.08, .55, .35) * exp(-(m - uv.y) * 200.) * .07;
+    }
+  } else {
+    vec2 m = vec2(uv.x + sin(uv.y * 700. + fbm(uv * 20.) * 4.) * .0018, 2. * water - uv.y);
+    float rm = ridge(m.x);
+    vec3 refl = m.y < rm ? vec3(.0015, .003, .004) : skyAt(m, vec2(m.x * uRes.y, m.y * uRes.y));
+    col = refl * .5 * (.8 + .2 * vnoise(uv * vec2(8., 160.)));
+    col += vec3(.08, .7, .45) * exp(-(water - uv.y) * 140.) * .025;
+  }
+  return col;
+}`,
+
+        // ── Undertow: engraved lines bent by a slow current, black and silver ──
+        undertow: `
+float f3(vec2 p) {
+  float v = 0., a = .5;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 3; i++) { v += a * vnoise(p); p = m * p + 17.13; a *= .5; }
+  return v;
+}
+vec3 art(vec2 frag) {
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  vec2 q = p * .9;
+  vec2 w = vec2(f3(q * .9 + 1.3), f3(q * .9 + 7.9));
+  float flow = f3(q * .8 + w * 1.2 + 3.1);
+  float f = (p.y + .7 * (flow - .5) + .12 * sin(p.x * 3. + w.y * 4.)) * 74.;
+  float g = fract(f) - .5;
+  float aa = fwidth(f) * .9;
+  float e = .01;
+  float flow2 = f3((q + vec2(e, 0)) * .8 + w * 1.2 + 3.1);
+  float light = clamp(.5 + (flow2 - flow) / e * .9 + .3 * p.x - .1 * p.y, 0., 1.);
+  float thick = mix(.05, .44, smoothstep(.0, 1., light));
+  float line = smoothstep(thick + aa, thick - aa, abs(g));
+  vec3 ink = mix(vec3(.42, .44, .48), vec3(1.1, 1.08, 1.05), light);
+  return mix(vec3(.004), ink, line);
+}`,
+
+        // ── Halo: an eclipse's corona breathing, a diamond of light circling the rim (loop) ──
+        halo: `
+vec3 art(vec2 frag) {
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  vec2 c = vec2(0., .02);
+  vec2 d = p - c;
+  float r = length(d);
+  float a = atan(d.y, d.x);
+  float r0 = .2;
+  vec2 ring = vec2(cos(a), sin(a));
+  vec2 drift = loopCircle(.35);
+  float streak = fbm(ring * 2.2 + drift + vec2(0., r * 2.));
+  float fil = fbm(ring * 7. + drift * 1.7 + vec2(r * 9., 0.));
+  float hOut = max(r - r0, 0.);
+  float corona = exp(-hOut / (.035 + .09 * streak)) * (.55 + .9 * streak);
+  corona += exp(-hOut / .012) * 1.4;
+  corona += pow(fil, 3.) * exp(-hOut / .22) * 1.1;
+  vec3 col = mix(vec3(1., .5, .16), vec3(1., .88, .66), exp(-hOut * 18.)) * corona;
+  col *= smoothstep(r0 * .985, r0 * 1.004, r);
+  col += vec3(1., .78, .5) * exp(-r * 1.8) * .05;
+  float ang = phase() * TAU + 1.;
+  vec2 bead = c + r0 * vec2(cos(ang), sin(ang));
+  float bd = length(p - bead);
+  col += vec3(1., .93, .8) * (.00004 / (bd * bd + .00002));
+  vec2 tng = vec2(-sin(ang), cos(ang));
+  col += vec3(1., .8, .6) * exp(-abs(dot(p - bead, vec2(cos(ang), sin(ang)))) * 400.) * exp(-abs(dot(p - bead, tng)) * 9.) * .5;
+  for (int i = 0; i < 70; i++) {
+    float fi = float(i);
+    float rr = r0 * (1.25 + 1.7 * hash11(fi * 3.1));
+    float turns = floor(1. + hash11(fi * 7.3) * 2.);
+    float aa = hash11(fi) * TAU + phase() * TAU * turns * (hash11(fi * 5.1) > .5 ? 1. : -1.) * .999999;
+    vec2 pp = c + rr * vec2(cos(aa), sin(aa) * .92);
+    float dd = length(p - pp);
+    float s = .0012 + .0022 * hash11(fi * 1.7);
+    col += vec3(1., .82, .6) * exp(-dd * dd / (s * s)) * (.3 + hash11(fi * 2.9) * .8);
+  }
+  vec2 ghost = -d * .55;
+  col += vec3(.55, .4, 1.) * exp(-length(p - c - ghost * 1.6 - vec2(.33, -.2)) * 40.) * .05;
+  return col;
+}`,
+
+        // ── Nightfall: star trails wheeling round the pole over a dark ridge at the end of dusk ──
+        nightfall: `
+vec3 art(vec2 frag) {
+  vec2 uv = frag / uRes;
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  float px = 1. / uRes.y;
+  vec2 pole = vec2(.42, .52);
+  vec2 d = p - pole;
+  float r = length(d);
+  float a = atan(d.y, d.x);
+  vec3 sky = mix(vec3(.02, .025, .07), vec3(.006, .007, .02), smoothstep(-.1, .5, p.y));
+  float horizonGlow = exp(-(p.y + .32) * 7.);
+  sky += vec3(.35, .12, .22) * horizonGlow * .35 + vec3(.9, .38, .14) * exp(-(p.y + .32) * 22.) * .3 * smoothstep(.6, -.6, p.x);
+  vec3 col = sky;
+  float N = 420.;
+  float band = r * N;
+  float k = floor(band);
+  float h = hash11(k * 1.37);
+  if (h > .58) {
+    float a0 = hash11(k * 3.11) * TAU;
+    float len = .5 + 1.4 * hash11(k * 5.7);
+    float rel = mod(a - a0, TAU);
+    float on = smoothstep(0., .05, rel) * smoothstep(len, len - .05, rel);
+    float w = fract(band) - .5;
+    float aa = N * px * 1.2;
+    float line = exp(-w * w / (aa * aa * .5));
+    float b = pow(hash11(k * 9.1), 3.) * 2.2 + .12;
+    vec3 tint = mix(vec3(.6, .72, 1.), vec3(1., .8, .62), hash11(k * 2.3));
+    tint = mix(tint, vec3(1.), .4);
+    col += tint * line * on * b * smoothstep(-.33, -.18, p.y);
+  }
+  float ridgeY = -.3 + .06 * ridged(vec2(p.x * 2.2 + 3., .5)) - .04 * p.x;
+  if (p.y < ridgeY) {
+    col = vec3(.004, .004, .008) + vec3(.02, .015, .03) * fbm(p * 30.) * .4;
+    float win = exp(-length((p - vec2(-.38, ridgeY - .02)) * vec2(1., 1.6)) * 260.);
+    col += vec3(1., .62, .3) * win * 2.;
+  } else {
+    col += vec3(.4, .2, .3) * exp(-(p.y - ridgeY) * 90.) * .06;
+  }
+  return col;
+}`,
+
+        // ── Dune: knife-edge crests at golden hour, half in sun and half in shadow ──
+        dune: `
+float duneH(vec2 xz) {
+  vec2 q = xz * .32;
+  float warp = fbm4(q * .6) * 2.2;
+  float d = q.x * .8 + q.y * .6 + warp;
+  float u = fract(d);
+  float windward = smoothstep(0., .74, u);
+  float slip = 1. - smoothstep(.74, 1., u);
+  float profile = min(windward, slip * 1.15);
+  profile = profile * profile * (3. - 2. * profile);
+  float ridgeVar = .65 + .35 * fbm4(q * 1.3 + 4.);
+  return profile * .9 * ridgeVar + fbm4(xz * 1.6) * .04;
+}
+vec3 duneNormal(vec2 xz) {
+  vec2 e = vec2(.006, 0);
+  float h = duneH(xz);
+  return normalize(vec3(h - duneH(xz + e.xy), e.x, h - duneH(xz + e.yx)));
+}
+vec3 skyCol(vec3 rd, vec3 sun) {
+  float y = max(rd.y, 0.);
+  vec3 c = mix(vec3(1.45, .66, .3), vec3(.3, .2, .34), pow(smoothstep(0., .42, y), .75));
+  float s = max(dot(rd, sun), 0.);
+  c += vec3(1.4, .8, .4) * pow(s, 8.) * .45 + vec3(2., 1.4, .8) * pow(s, 600.) * 4.;
+  return c;
+}
+vec3 art(vec2 frag) {
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  vec3 ro = vec3(0., 1.45, 0.);
+  vec3 ta = vec3(1.2, .75, -6.);
+  vec3 ww = normalize(ta - ro), uu = normalize(cross(ww, vec3(0, 1, 0))), vv = cross(uu, ww);
+  vec3 rd = normalize(p.x * uu + p.y * vv + 1.6 * ww);
+  vec3 sun = normalize(vec3(-.95, .2, -.25));
+  vec3 col = skyCol(rd, sun);
+  float t = .1;
+  bool hit = false;
+  for (int i = 0; i < 300; i++) {
+    vec3 pos = ro + rd * t;
+    float h = pos.y - duneH(pos.xz);
+    if (h < .002 * t) { hit = true; break; }
+    t += max(h * .45, .01);
+    if (t > 60.) break;
+  }
+  if (hit) {
+    vec3 pos = ro + rd * t;
+    vec3 n = duneNormal(pos.xz);
+    float sh = 1.;
+    float st = .05;
+    for (int i = 0; i < 64; i++) {
+      vec3 sp = pos + sun * st;
+      float h = sp.y - duneH(sp.xz);
+      sh = min(sh, 12. * h / st);
+      st += clamp(h, .03, .4);
+      if (sh < .001 || st > 12.) break;
+    }
+    sh = clamp(sh, 0., 1.);
+    float dif = max(dot(n, sun), 0.) * sh;
+    float sky = .5 + .5 * n.y;
+    vec3 sand = vec3(1., .44, .19);
+    col = sand * (dif * 2.7 * vec3(1.2, .8, .52) + sky * vec3(.1, .07, .17) * .9);
+    float rip = sin(dot(pos.xz, vec2(.6, .8)) * 60. + fbm4(pos.xz * 3.) * 6.) * .5 + .5;
+    col *= 1. - .06 * rip * sh;
+    float fog = 1. - exp(-t * .022);
+    col = mix(col, skyCol(normalize(vec3(rd.x, .03, rd.z)), sun) * .8, fog);
+  }
+  return col * .82;
+}`,
+
+        // ── Drift: jellyfish lit from inside, drifting down through a dark sea ──
+        drift: `
+vec3 jelly(vec2 p, vec2 at, float size, float tilt, float seed) {
+  vec2 q = (p - at) * rot(tilt) / size;
+  vec3 col = vec3(0);
+  float bell = length(q * vec2(1., 1.25 + .1 * sin(q.x * 9. + seed)));
+  float top = smoothstep(-.08, -.02, q.y);
+  float inside = smoothstep(1.0, .96, bell) * top;
+  float rim = exp(-abs(bell - 1.) * 24.) * smoothstep(-.14, .04, q.y);
+  vec3 cyan = vec3(.3, .95, 1.2);
+  vec3 pink = vec3(1.1, .35, .9);
+  col += cyan * rim * 1.05;
+  float bands = .5 + .5 * sin(atan(q.x, q.y + .2) * 14. + seed);
+  col += mix(pink, cyan, .35) * inside * (.06 + .22 * pow(bell, 3.)) * (.6 + .4 * bands);
+  col += vec3(1., .7, 1.) * exp(-length(q - vec2(0., .25)) * 7.) * .22 * top;
+  for (int i = 0; i < 9; i++) {
+    float fi = float(i);
+    float x0 = (fi / 8. - .5) * 1.5;
+    float yy = -q.y;
+    if (yy > .02) {
+      float sway = sin(yy * (5. + hash11(fi + seed) * 4.) + fi * 1.7 + seed) * .12 * yy;
+      float dx = q.x - x0 * (1. - .25 * yy) - sway;
+      float len = 1.4 + 2.2 * hash11(fi * 3.3 + seed);
+      float w = .011 + .01 * (1. - yy / len);
+      col += mix(cyan, pink, hash11(fi + seed * 2.)) * exp(-dx * dx / (w * w)) * smoothstep(len, 0., yy) * .5;
+    }
+  }
+  return col;
+}
+vec3 art(vec2 frag) {
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  vec3 col = mix(vec3(.0, .008, .022), vec3(.01, .085, .15), smoothstep(-.5, .55, p.y));
+  float shaft = 0.;
+  for (int i = 0; i < 5; i++) {
+    float fi = float(i);
+    vec2 q = p * rot(.32);
+    float x = q.x + .15 * fi - .35;
+    shaft += exp(-x * x * (90. + fi * 40.)) * (.5 + .5 * vnoise(vec2(fi * 7., q.y * 2.)));
+  }
+  col += vec3(.2, .55, .7) * shaft * .09 * smoothstep(-.6, .5, p.y);
+  col += jelly(p, vec2(.16, .1), .19, -.25, 1.);
+  col += jelly(p, vec2(-.5, .27), .085, .3, 5.) * .5;
+  col += jelly(p, vec2(.63, -.13), .06, -.5, 9.) * .35;
+  vec2 F = frag * (1400. / uRes.y);
+  vec2 cell = floor(F / 9.);
+  vec2 pos = (cell + hash22(cell)) * 9.;
+  float sn = pow(hash12(cell * 1.7), 140.) * 5.;
+  col += vec3(.6, .85, 1.) * sn * exp(-dot(F - pos, F - pos) * .25) * .5;
+  return col;
+}`,
+
+        // ── Canyon: sandstone strata folding round a beam of light falling into a slot canyon ──
+        canyon: `
+float slotX(float y) { return .06 * sin(y * 3.4 + .7) + .045 * (fbm4(vec2(y * 2.2, 1.)) - .5); }
+vec3 art(vec2 frag) {
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  float sx = slotX(p.y);
+  float side = sign(p.x - sx);
+  float width = .03 + .05 * smoothstep(-.4, .55, p.y);
+  float g = abs(p.x - sx) + .07 * (fbm(p * 2.2 + side * 3.) - .5) + .04 * sin(p.y * 7. + side);
+  float level = max(g - width * .4, 0.) / width * .9;
+  float k = floor(level);
+  float f = fract(level);
+  float face = pow(1. - f, 1.6);
+  float edge = smoothstep(.0, .06, f) * smoothstep(.0, .1, 1. - f);
+  float light = exp(-level * .32) * (.35 + .65 * smoothstep(-.6, .5, p.y));
+  light *= .55 + .45 * face;
+  light *= .82 + .18 * edge;
+  float strata = .5 + .5 * sin((p.y * 6. + fbm4(vec2(g * 4., p.y * 2.)) * 2. + g * 4.) * 30.);
+  light *= .94 + .06 * strata;
+  vec3 c0 = vec3(.03, .012, .03);
+  vec3 c1 = vec3(.28, .06, .09);
+  vec3 c2 = vec3(.95, .28, .07);
+  vec3 c3 = vec3(1.45, .75, .25);
+  vec3 c4 = vec3(2., 1.55, .95);
+  vec3 col = mix(c0, c1, smoothstep(.0, .15, light));
+  col = mix(col, c2, smoothstep(.12, .45, light));
+  col = mix(col, c3, smoothstep(.4, .8, light));
+  col = mix(col, c4, smoothstep(.78, 1.15, light));
+  float slit = smoothstep(width * .45, width * .2, abs(p.x - sx)) * smoothstep(-.1, .45, p.y);
+  col = mix(col, vec3(2.4, 2.3, 2.1), slit);
+  float beam = exp(-pow((p.x - sx - (p.y - .45) * .12) / .02, 2.)) * smoothstep(.5, -.45, p.y);
+  col += vec3(1.4, 1.05, .7) * beam * .3;
+  vec2 F = frag * (1400. / uRes.y);
+  vec2 cell = floor(F / 6.);
+  vec2 pos = (cell + hash22(cell)) * 6.;
+  col += vec3(1., .85, .6) * pow(hash12(cell), 30.) * beam * 8. * exp(-dot(F - pos, F - pos) * .4);
+  return col;
+}`,
+
+        // ── Lattice: looking up through a triangulated glass roof at a pale sky ──
+        lattice: `
+vec3 art(vec2 frag) {
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  vec3 ww = normalize(vec3(.18, .86, .48));
+  vec3 uu = normalize(cross(ww, vec3(0., 0., 1.)));
+  vec3 vv = cross(uu, ww);
+  vec3 rd = normalize(p.x * uu + p.y * vv + .95 * ww);
+  vec3 sunD = normalize(vec3(-.45, .75, -.5));
+  float s = max(dot(rd, sunD), 0.);
+  vec3 sky = mix(vec3(.18, .42, .95), vec3(.75, .86, 1.05), smoothstep(.4, 1., s));
+  sky += vec3(1.4, 1.35, 1.2) * pow(s, 60.) + vec3(.6, .65, .7) * pow(s, 8.) * .4;
+  float cl = smoothstep(.5, .85, fbm(rd.xz / max(rd.y, .08) * 1.1 + 3.));
+  sky = mix(sky, vec3(.95, .97, 1.02), cl * .45);
+  if (rd.y <= .03) return vec3(.02);
+  float t = 4. / rd.y;
+  vec2 x = (rd * t).xz;
+  x *= 1. + length(x) * .05;
+  vec2 g = x / 1.15;
+  vec3 e = vec3(g.y, dot(g, vec2(.8660254, -.5)), dot(g, vec2(-.8660254, -.5)));
+  vec3 f = abs(fract(e) - .5);
+  vec3 aa = fwidth(e);
+  float width = .038;
+  vec3 l3 = smoothstep(width + aa, width - aa, .5 - f);
+  float line = max(max(l3.x, l3.y), l3.z);
+  vec3 hl = smoothstep(width * .35 + aa, width * .35 - aa, abs(.5 - f - width * .55));
+  float highlight = max(max(hl.x * l3.x, hl.y * l3.y), hl.z * l3.z);
+  vec3 tri = floor(e);
+  float pane = hash12(tri.xy + tri.z * 7.);
+  vec3 glass = sky * mix(.7, 1., pane);
+  glass += vec3(.8, .9, 1.) * pow(pane, 14.) * .35;
+  float fog = 1. - exp(-t * .02);
+  vec3 steel = vec3(.03, .035, .045);
+  steel += vec3(.5, .55, .6) * highlight * .5;
+  steel = mix(steel, sky * .55, fog * .8);
+  vec3 col = mix(glass, steel, line);
+  return col;
+}`,
+
+        // ── Chroma: a soap bubble, thin-film colours swirling round it as it drains (loop) ──
+        chroma: `
+float f3(vec2 p) {
+  float v = 0., a = .5;
+  mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+  for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = m * p + 17.13; a *= .5; }
+  return v;
+}
+vec3 film(float t) { return .5 + .5 * cos(TAU * (t + vec3(0., .33, .67))); }
+vec3 art(vec2 frag) {
+  vec2 p = (frag - .5 * uRes) / uRes.y;
+  vec3 col = mix(vec3(.004, .005, .014), vec3(.02, .02, .045), smoothstep(-.6, .5, p.y));
+  for (int i = 0; i < 14; i++) {
+    float fi = float(i);
+    vec2 bp = vec2(hash11(fi * 3.3) * 1.7 - .85, hash11(fi * 7.1) - .5);
+    float br = .02 + .05 * hash11(fi * 1.9);
+    float bd = length(p - bp);
+    vec3 tint = film(hash11(fi * 5.7));
+    col += tint * smoothstep(br, br * .7, bd) * .05 + tint * exp(-bd / br) * .015;
+  }
+  vec2 c = vec2(.04, .01);
+  float R = .34;
+  vec2 d = (p - c) / R;
+  float rr = dot(d, d);
+  if (rr < 1.) {
+    vec3 n = vec3(d, sqrt(1. - rr));
+    vec2 o = loopCircle(.55);
+    vec2 sp = vec2(atan(n.x, n.z), n.y) * 1.3;
+    float swirl = f3(sp * 1.4 + o + vec2(f3(sp * 2. - o + 4.), 0.) * 1.4);
+    float drain = smoothstep(.4, -1., n.y);
+    float thick = swirl * 1.3 + n.y * .35 + drain * .3;
+    float fre = pow(1. - n.z, 2.2);
+    vec3 irid = film(thick);
+    irid = mix(irid, vec3(dot(irid, vec3(.333))), .25);
+    float band = .35 + .65 * smoothstep(.25, .75, swirl);
+    col = col * (.88 + .08 * n.z);
+    col += irid * (.012 + .62 * fre) * band;
+    col += irid * pow(fre, 6.) * .5;
+    vec3 refl = reflect(vec3(0, 0, -1), n);
+    float win = smoothstep(.62, .7, refl.y) * smoothstep(-.1, .05, -refl.x) * smoothstep(-.05, .15, refl.x + .45);
+    col += vec3(1.2, 1.18, 1.15) * win * (.25 + .5 * fre) * .8;
+    col += vec3(1.) * pow(max(dot(refl, normalize(vec3(.55, .45, .7))), 0.), 260.) * 2.5;
+    float rim = exp(-(1. - sqrt(rr)) * 60.);
+    col += irid * rim * .5;
+  } else {
+    float halo = exp(-(sqrt(rr) - 1.) * 9.);
+    col += vec3(.3, .35, .6) * halo * .03;
+  }
+  return col;
+}`,
+      };
+
+      const canvas = document.getElementById("c");
+      const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false });
+      const programs = {};
+
+      function compile(name) {
+        if (programs[name]) return programs[name];
+        const vs = gl.createShader(gl.VERTEX_SHADER);
+        gl.shaderSource(vs, "#version 300 es\nin vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }");
+        gl.compileShader(vs);
+        const fs = gl.createShader(gl.FRAGMENT_SHADER);
+        gl.shaderSource(fs, PRELUDE + ART[name]);
+        gl.compileShader(fs);
+        if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) throw new Error(name + ": " + gl.getShaderInfoLog(fs));
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.bindAttribLocation(prog, 0, "a");
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(name + ": " + gl.getProgramInfoLog(prog));
+        programs[name] = prog;
+        return prog;
+      }
+
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+      /** Renders one frame of a piece and returns it as a PNG data URL. */
+      window.renderArt = (name, width, height, time = 0, loop = 0, ss = 1, grain = 1) => {
+        canvas.width = width;
+        canvas.height = height;
+        gl.viewport(0, 0, width, height);
+        const prog = compile(name);
+        gl.useProgram(prog);
+        gl.uniform2f(gl.getUniformLocation(prog, "uRes"), width, height);
+        gl.uniform1f(gl.getUniformLocation(prog, "uTime"), time);
+        gl.uniform1f(gl.getUniformLocation(prog, "uLoop"), loop);
+        gl.uniform1i(gl.getUniformLocation(prog, "uSS"), ss);
+        gl.uniform1f(gl.getUniformLocation(prog, "uGrain"), grain);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.finish();
+        return canvas.toDataURL("image/png");
+      };
+      window.artNames = Object.keys(ART);
+    </script>
+  </body>
+</html>
