@@ -5,7 +5,8 @@ import type { CoreOptions } from "./core";
 
 export function makeCanvas() {
   const canvas = document.createElement("canvas");
-  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+  // hidden until its first frame: until then whatever is behind it shows (a stand-in, or the page)
+  canvas.style.cssText = "position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;visibility:hidden";
   return canvas;
 }
 

@@ -115,6 +115,8 @@ export function InfallHero({
       // on paper, the bar and the readouts take the dark theme's ink while the dark is behind them
       const night = dark ? 0 : smooth(0.6, 0.78, p) * (1 - smooth(0.95, 1, p));
       track.style.setProperty("--ifh-night", night.toFixed(3));
+      // the black hole's drawing, when it stands in for the live picture, follows the dive too
+      stage.style.setProperty("--bh-dive", p.toFixed(4));
       apiRef.current?.setDive(p);
     };
     const frame = (now: number) => {

@@ -48,6 +48,10 @@ export type CoreOptions = {
   onStats?: (stats: BlackHoleStats) => void;
   /** Called every few frames with where the camera is (for live readouts). */
   onView?: (view: BlackHoleView) => void;
+  /** Called once, when the first frame is on the canvas. */
+  onFirstFrame?: () => void;
+  /** The GPU took the context away (a driver reset, the laptop waking, too many contexts on one page): stopped. */
+  onLost?: () => void;
 };
 
 /** The renderer itself: no DOM, so it runs on the main thread or in a worker on an OffscreenCanvas. */
@@ -155,6 +159,14 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
   });
   renderer.autoClear = false;
   renderer.setPixelRatio(1);
+
+  // a lost context can't be drawn into again: stop, and say so, so the page can show its stand-in and start afresh
+  const onContextLost = (e: Event) => {
+    e.preventDefault();
+    stop();
+    options.onLost?.();
+  };
+  (canvas as EventTarget).addEventListener("webglcontextlost", onContextLost);
 
   // light paths: the tables are allocated now and filled once the shaders are compiling (see tables.compute below)
   const tables = buildGeodesicTables(settings.distance, 64, true);
@@ -678,6 +690,7 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     compositeUniforms.uBloom.value = mips[0]?.texture ?? sceneTarget.texture;
     renderer.setViewport(0, 0, canvasW, canvasH);
     draw(compositeMat, null);
+    if (frame === 1) options.onFirstFrame?.();
   };
 
   // Governor: once a second, a frame rate under 50 trims the traced resolution by 15%; three good seconds in a row
@@ -859,6 +872,7 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
       disposed = true;
       stop();
       if (still) cancelFrame(still);
+      (canvas as EventTarget).removeEventListener("webglcontextlost", onContextLost);
       for (const m of mips) m.dispose();
       sceneTarget.dispose();
       threadsTarget.dispose();

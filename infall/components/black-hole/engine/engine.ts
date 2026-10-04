@@ -35,6 +35,10 @@ export type BlackHoleOptions = {
   onStats?: (stats: BlackHoleStats) => void;
   /** WebGL 2 is missing or failed: the box keeps whatever is behind it. */
   onError?: (message: string) => void;
+  /** The first frame is on the canvas (until then the canvas is hidden and whatever is behind it shows). */
+  onFirstFrame?: () => void;
+  /** The GPU took the context away: the black hole has stopped. Dispose of it and start a new one, or keep a stand-in. */
+  onLost?: () => void;
 };
 
 export type BlackHoleApi = {
@@ -164,6 +168,17 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
     );
   };
 
+  // the canvas shows from its first frame on
+  const firstFrame = () => {
+    if (canvas) canvas.style.visibility = "";
+    if (!disposed) options.onFirstFrame?.();
+  };
+  // a lost canvas may be painted blank: hide it, so whatever stands in behind it shows
+  const lost = () => {
+    if (canvas) canvas.style.visibility = "hidden";
+    if (!disposed) options.onLost?.();
+  };
+
   const onMainThread = () => {
     const target = makeCanvas();
     mount(target);
@@ -175,6 +190,8 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
           tablesInWorker: true,
           onStats: options.onStats,
           onView: (v) => (view = v),
+          onFirstFrame: firstFrame,
+          onLost: lost,
         });
         attach({
           call: (m, a) => (core[m] as (...args: unknown[]) => void)(...a),
@@ -207,6 +224,8 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
       const d = e.data;
       if (d.type === "stats") options.onStats?.(d.stats);
       else if (d.type === "view") view = d.view;
+      else if (d.type === "first") firstFrame();
+      else if (d.type === "lost") lost();
       else if (d.type === "error") toMainThread();
     };
     worker.onerror = (e) => {
@@ -227,8 +246,7 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
     mount(claimed.canvas);
     runOnWorker(claimed.worker);
     call("configure", coreOptions());
-  } else if (wantWorker) {
-    claimed?.worker.terminate();
+  } else if (wantWorker && !claimed?.error) {
     const fresh = makeCanvas();
     mount(fresh);
     try {
@@ -238,7 +256,11 @@ export function createBlackHole(container: HTMLElement, options: BlackHoleOption
       onWorker = false;
       onMainThread();
     }
-  } else onMainThread();
+  } else {
+    // the prepared worker couldn't draw: another wouldn't either
+    claimed?.worker.terminate();
+    onMainThread();
+  }
 
   const ro = new ResizeObserver(size);
   ro.observe(container);

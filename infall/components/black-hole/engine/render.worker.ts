@@ -15,6 +15,8 @@ self.onmessage = (e: MessageEvent) => {
         tablesInWorker: false,
         onStats: (stats) => post({ type: "stats", stats }),
         onView: (view) => post({ type: "view", view }),
+        onFirstFrame: () => post({ type: "first" }),
+        onLost: () => post({ type: "lost" }),
       });
     } catch (err) {
       post({ type: "error", message: String(err) });

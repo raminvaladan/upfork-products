@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BlackHoleApi, BlackHoleStats } from "./engine/engine";
 import { prepareBlackHole } from "./engine/prepare";
 import type { BlackHoleSettings } from "./engine/settings";
+import { BlackHoleStandIn } from "./stand-in";
+
+/** How often a black hole starts again after the GPU took its context away, before it keeps the drawing. */
+const MAX_RESTARTS = 3;
 
 // As soon as this module runs in the browser (not when the box first mounts), start the render worker and fetch the
 // engine: the GPU context, the shaders and the light paths are then ready, or nearly, by the time the box mounts.
@@ -32,9 +36,10 @@ type BlackHoleProps = {
 
 /**
  * A live, ray-traced black hole: light bends round it, the disk turns (inner gas faster than outer), gold dust
- * orbits it and the stars behind are lensed. three.js loads after the page has painted; without WebGL 2 the box
- * simply stays black. Rendering pauses while the box is off screen or the tab is hidden. With
- * prefers-reduced-motion it draws one still frame: no intro, no swing.
+ * orbits it and the stars behind are lensed. three.js loads after the page has painted. Without WebGL 2 the box
+ * shows a drawing of it instead, framed the same way; if the GPU takes the context away (a driver reset, the laptop
+ * waking), the drawing stands in while it starts again. Rendering pauses while the box is off screen or the tab is
+ * hidden. With prefers-reduced-motion it draws one still frame: no intro, no swing.
  */
 export function BlackHole({
   settings,
@@ -52,6 +57,10 @@ export function BlackHole({
   const optionsRef = useRef({ adaptive, intro, parallax, startAfter });
   const onReadyRef = useRef(onReady);
   const onStatsRef = useRef(onStats);
+  // the drawing shows until the first frame, and whenever there's no live picture to show
+  const [standIn, setStandIn] = useState(false);
+  // bumped to start a new black hole after the GPU took the context away
+  const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
     onReadyRef.current = onReady;
@@ -70,7 +79,13 @@ export function BlackHole({
     const { adaptive, intro, parallax, startAfter } = optionsRef.current;
     let disposed = false;
     let onScreen = true;
+    let restart = 0;
     const sync = () => apiRef.current?.setActive(onScreen && !document.hidden);
+    const failed = (message: unknown) => {
+      if (disposed) return;
+      console.warn("Black hole: WebGL 2 isn't available here; showing a drawing of it instead.", message);
+      setStandIn(true);
+    };
 
     loadEngine()
       .then(({ createBlackHole }) => {
@@ -79,19 +94,24 @@ export function BlackHole({
           const api = createBlackHole(box, {
             settings: settingsRef.current,
             adaptive,
-            intro,
-            startAfter,
+            // after a lost context it comes straight back, fully lit
+            intro: intro && generation === 0,
+            startAfter: generation === 0 ? startAfter : 0,
             reduced,
             onStats: (s) => onStatsRef.current?.(s),
-            // no WebGL 2: keep the box empty (whatever is behind it shows)
-            onError: (message) => console.warn("Black hole: WebGL 2 is not available, showing the fallback.", message),
+            onFirstFrame: () => !disposed && setStandIn(false),
+            onError: failed,
+            onLost: () => {
+              if (disposed) return;
+              setStandIn(true);
+              if (generation < MAX_RESTARTS) restart = window.setTimeout(() => setGeneration(generation + 1), 1500);
+            },
           });
           apiRef.current = api;
           sync();
           onReadyRef.current?.(api);
         } catch (err) {
-          // no WebGL 2: keep the plain black box
-          console.warn("Black hole: WebGL 2 is not available, showing the fallback.", err);
+          failed(err);
         }
       })
       .catch(() => {});
@@ -124,6 +144,7 @@ export function BlackHole({
 
     return () => {
       disposed = true;
+      window.clearTimeout(restart);
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
       if (swing) {
@@ -133,9 +154,13 @@ export function BlackHole({
       apiRef.current?.dispose();
       apiRef.current = null;
     };
-  }, []);
+  }, [generation]);
 
-  // the box is sized and positioned by className (e.g. "absolute inset-0"); the canvas fills it. Until it has drawn,
-  // whatever is behind the box shows (the hero's own background)
-  return <div ref={boxRef} className={className} style={{ overflow: "hidden" }} aria-hidden />;
+  // The box is sized and positioned by className (e.g. "absolute inset-0"); the canvas fills it. Until the first
+  // frame, whatever is behind the box shows (the hero's own background), or the drawing when it stands in.
+  return (
+    <div ref={boxRef} className={className} style={{ overflow: "hidden" }} aria-hidden>
+      {standIn && <BlackHoleStandIn settings={settings} />}
+    </div>
+  );
 }

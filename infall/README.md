@@ -64,6 +64,11 @@ and dark themes). Milestone 4 adds the dive: scrolling on, the camera falls into
   the GPU), so a frame is a few texture reads per pixel. A governor trades traced resolution for a steady frame
   rate. It starts from what an Intel Iris Plus laptop holds at 60 fps and follows the measured frame rate; the
   composite always runs at full resolution.
+- **When it can't run:** without WebGL 2 the box shows a drawing of the black hole instead (SVG, no image files),
+  framed and themed like the live one; it follows the dive too. If the GPU takes the context away (a driver reset,
+  the laptop waking, too many WebGL pages open), the drawing stands in and the black hole starts again by itself,
+  fully lit (up to three times). The canvas stays hidden until its first frame, so a light page never shows a
+  black box while it starts.
 - **Polite:** rendering pauses off screen and in hidden tabs, and past the horizon, where nothing is lit. The opening
   waits until the words are in, so the two entrances never fight for the GPU. With `prefers-reduced-motion` the words
   appear without moving, the black hole is one still frame, fully lit, with no opening and no swing, and the hero is
@@ -160,7 +165,8 @@ The box is sized by `className` and the canvas fills it. `settings` overrides an
 | `black-hole/engine/engine.ts` | What the page talks to: takes over the prepared worker (or starts one, or falls back to the main thread), passes sizes, settings and pointer moves on, and draws the backdrop word with the page's own fonts. |
 | `black-hole/engine/tables.ts` | Works the light paths out in a worker of their own when the core runs on the page. |
 | `black-hole/engine/settings.ts` | Every setting, documented, with the tuned defaults. |
-| `black-hole/BlackHole.tsx` | The React wrapper: pausing off screen, the pointer, reduced motion. |
+| `black-hole/BlackHole.tsx` | The React wrapper: pausing off screen, the pointer, reduced motion, the stand-in and starting again after a lost context. |
+| `black-hole/stand-in.tsx` | The drawing shown without WebGL 2 or while the black hole starts again: an SVG framed from the same settings. |
 | `sections/infall-hero/` | The hero: `infall-hero.tsx` puts it together, `layouts.ts` frames the black hole for each layout, `nav.tsx`, `headline.tsx`, `eclipse-button.tsx`, `hud.tsx` and `logo.tsx` are its parts, and `infall-hero.css` holds its styles and both themes. |
 
 Lengths are in Schwarzschild radii (horizon 1, photon sphere 1.5). The picture is tuned for looks where
