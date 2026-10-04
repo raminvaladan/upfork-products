@@ -9,8 +9,9 @@ import { smoothstep } from "../math";
 import { parseColor } from "../theme";
 import type { ThemeTokens } from "../types";
 
-/** The floor plane's height: just under the cards (their bottom edge is at −0.5). */
-export const FLOOR_Y = -0.65;
+import { FLOOR_Y } from "./constants";
+
+export { FLOOR_Y };
 /** Big enough to reach the fog's horizon in every direction. */
 const FLOOR_SIZE = 160;
 /** Grid cell size (world units). */
@@ -124,11 +125,17 @@ export function ReflectiveGrid({ mode, store, shared, tokens, dark, radius, card
   }, [tokens.gridLine, radius, reducedMotion, dark]);
   useEffect(() => () => grid.dispose(), [grid]);
 
+  // The reflector multiplies its own colour by the reflection, so its colour sets how strong the reflection is (a
+  // linear 2 % toward white on the dark stage). The plain floor is just the stage, 3 % lighter in sRGB terms.
   const floorColor = useMemo(() => {
     const base = new Color(tokens.background);
-    // A touch lighter than the stage in the dark theme (so the reflection reads as a surface), a touch darker in
-    // the light one.
     return dark ? base.clone().lerp(new Color("#ffffff"), 0.02) : base.clone();
+  }, [tokens.background, dark]);
+  const plainColor = useMemo(() => {
+    const { r, g, b } = parseColor(tokens.background);
+    const k = dark ? 0.03 : -0.03;
+    const mix = (c: number) => (k > 0 ? c + (1 - c) * k : c * (1 + k));
+    return new Color().setRGB(mix(r), mix(g), mix(b), "srgb");
   }, [tokens.background, dark]);
 
   useFrame(() => {
@@ -170,7 +177,7 @@ export function ReflectiveGrid({ mode, store, shared, tokens, dark, radius, card
       ) : (
         <mesh rotation-x={-Math.PI / 2} renderOrder={-2}>
           <planeGeometry args={[FLOOR_SIZE, FLOOR_SIZE]} />
-          <meshBasicMaterial color={floorColor} toneMapped={false} />
+          <meshBasicMaterial color={plainColor} toneMapped={false} />
         </mesh>
       )}
       <mesh

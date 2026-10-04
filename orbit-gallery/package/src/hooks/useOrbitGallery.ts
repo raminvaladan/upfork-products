@@ -5,8 +5,11 @@ import { createOrbitStore, type OrbitState, type OrbitStore, type OrbitStoreConf
 
 export type UseOrbitGalleryOptions = Omit<OrbitStoreConfig, "now">;
 
-/** The store's actions and motion, plus the current discrete state (which re-renders when it changes). */
-export type OrbitGalleryController = OrbitStore & { state: OrbitState };
+/**
+ * The store's actions and motion, plus the current discrete state (which re-renders when it changes). `store` is the
+ * same object for the life of the component: pass it to effects and to the scene, so they don't re-run on every change.
+ */
+export type OrbitGalleryController = OrbitStore & { state: OrbitState; store: OrbitStore };
 
 /**
  * The headless OrbitGallery: all interaction state and physics, no rendering. `OrbitGallery` is built on it, and so
@@ -32,5 +35,5 @@ export function useOrbitGallery(options: UseOrbitGalleryOptions): OrbitGalleryCo
 
   useEffect(() => () => store.destroy(), [store]);
 
-  return useMemo(() => ({ ...store, state }), [store, state]);
+  return useMemo(() => ({ ...store, store, state }), [store, state]);
 }

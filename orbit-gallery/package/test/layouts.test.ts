@@ -158,7 +158,9 @@ describe("stack layout", () => {
     const p = params({ position: 2, infinite: false });
     const front = stackLayout(2, 12, p);
     const behind = stackLayout(3, 12, p);
-    expect(front.position).toEqual([0, 0, -0]);
+    expect(front.position[1]).toBe(0);
+    expect(Math.abs(front.position[2])).toBe(0);
+    expect(front.position[0]).toBeLessThan(0); // the deck as a whole is centred, so its front card sits left of centre
     expect(behind.position[2]).toBeLessThan(front.position[2]);
     expect(behind.position[1]).toBeGreaterThan(front.position[1]);
     expect(behind.scale[0]).toBeLessThan(front.scale[0]);

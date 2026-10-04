@@ -54,6 +54,7 @@ uniform vec2 uMapScale;
 uniform sampler2D uMap2;
 uniform vec2 uMap2Scale;
 uniform float uMix;
+uniform float uMap2Video;
 uniform vec2 uSize;
 uniform float uRadius;
 uniform vec3 uBorderColor;
@@ -103,7 +104,13 @@ void main() {
 
   vec2 uv = vUv + uParallax;
   vec3 color = picture(uMap, uv, uMapScale);
-  if (uMix > 0.001) color = mix(color, picture(uMap2, uv, uMap2Scale), uMix);
+  if (uMix > 0.001) {
+    vec3 next = picture(uMap2, uv, uMap2Scale);
+    // three.js uploads video frames without sRGB decoding (its own materials decode them in the shader), so a video
+    // in uMap2 is decoded here; pictures arrive already linear.
+    if (uMap2Video > 0.5) next = sRGBTransferEOTF(vec4(next, 1.0)).rgb;
+    color = mix(color, next, uMix);
+  }
 
   // Hover sweep: a soft diagonal band of light crossing once.
   if (uSweepStrength > 0.0) {
@@ -138,6 +145,7 @@ export type CardUniforms = {
   uMap2: { value: Texture | null };
   uMap2Scale: { value: Vector2 };
   uMix: { value: number };
+  uMap2Video: { value: number };
   uSize: { value: Vector2 };
   uRadius: { value: number };
   uBorderColor: { value: Color };
@@ -172,6 +180,7 @@ export function createCardMaterial(): ShaderMaterial & { uniforms: CardUniforms 
       uMap2: { value: null },
       uMap2Scale: { value: new Vector2(1, 1) },
       uMix: { value: 0 },
+      uMap2Video: { value: 0 },
       uSize: { value: new Vector2(1.6, 1) },
       uRadius: { value: CARD.CORNER },
       uBorderColor: { value: new Color(1, 1, 1) },

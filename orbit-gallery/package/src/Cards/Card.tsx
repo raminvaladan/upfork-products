@@ -6,6 +6,7 @@ import { arcOffset, copyTransform, createTransform, layouts, lerpTransform } fro
 import { clamp, damp, easeOutExpo, smoothstep, wrapSigned } from "../math";
 import { parseColor } from "../theme";
 import type { CardTransform, LayoutName, LayoutParams, OrbitItem, ThemeTokens } from "../types";
+import { FLOOR_Y } from "../Floor/constants";
 import { CARD, coverScale, createCardMaterial, createGlowMaterial, GLOW_MARGIN } from "./CardMaterial";
 import { CardVideo, placeholderTexture, type TextureCache, type TextureEntry } from "./useTextureLoader";
 
@@ -133,6 +134,8 @@ type Runtime = {
 export type CardsHandle = {
   /** The card under a point given in normalized device coordinates, with the point within it (-1..1). */
   pick: (ndcX: number, ndcY: number) => { item: number; key: string; u: number; v: number } | null;
+  /** A card's centre in normalized device coordinates. */
+  screenOf: (key: string) => { x: number; y: number } | null;
 };
 
 const scratch = {
@@ -214,6 +217,12 @@ export function Cards({
         }
         return best ? { item: best.item, key: best.key, u: best.u, v: best.v } : null;
       },
+      screenOf(key) {
+        const rt = runtimes.current.get(key);
+        if (!rt?.mesh) return null;
+        const p = scratch.v.setFromMatrixPosition(rt.mesh.matrixWorld).project(camera);
+        return { x: p.x, y: p.y };
+      },
     };
     return () => {
       handle.current = null;
@@ -253,6 +262,7 @@ export function Cards({
     const ring = count * copies;
     const layoutFn = layouts[s.layout];
     const view = viewSize(camera, size.width / Math.max(1, size.height));
+    const band = viewBand(camera);
     const params: LayoutParams = {
       position: m.position,
       infinite: endless,
@@ -263,6 +273,9 @@ export function Cards({
       cardHeight: config.cardHeight,
       viewWidth: view.width,
       viewHeight: view.height,
+      viewTop: band.top,
+      viewBottom: band.bottom,
+      floorY: FLOOR_Y,
     };
 
     // Where the open card goes: in front of the camera, flat, covering the viewport.
@@ -415,6 +428,7 @@ export function Cards({
       if (rt.poster && rt.poster.status === "ready" && rt.poster.texture && !rt.posterApplied) {
         rt.posterApplied = true;
         u.uMap2.value = rt.poster.texture;
+        u.uMap2Video.value = 0;
         coverScale(rt.poster.aspect, config.cardWidth / config.cardHeight, u.uMap2Scale.value);
         rt.videoMix = 0;
         u.uMix.value = 0.0001;
@@ -439,6 +453,7 @@ export function Cards({
             rt.videoMix = config.reducedMotion ? (ready ? 1 : 0) : damp(rt.videoMix, ready ? 1 : 0, 6, dt);
             if (rt.videoMix > 0.001) {
               u.uMap2.value = rt.video.texture;
+              u.uMap2Video.value = 1;
               coverScale(rt.video.aspect, config.cardWidth / config.cardHeight, u.uMap2Scale.value);
             }
             u.uMix.value = rt.videoMix;
@@ -527,6 +542,19 @@ function viewSize(camera: PerspectiveCamera, aspect: number) {
   const distance = Math.max(0.1, camera.position.z);
   const height = 2 * distance * Math.tan((camera.fov * Math.PI) / 360);
   return { width: height * aspect, height };
+}
+
+const bandScratch = { origin: new Vector3(), dir: new Vector3() };
+
+/** Highest and lowest visible y where the view meets the stage plane (z = 0). */
+function viewBand(camera: PerspectiveCamera) {
+  const at = (ndcY: number) => {
+    bandScratch.origin.setFromMatrixPosition(camera.matrixWorld);
+    bandScratch.dir.set(0, ndcY, 0.5).unproject(camera).sub(bandScratch.origin);
+    const t = -bandScratch.origin.z / (bandScratch.dir.z || -1e-6);
+    return bandScratch.origin.y + bandScratch.dir.y * t;
+  };
+  return { top: at(1), bottom: at(-1) };
 }
 
 const openPoseScratch = { position: new Vector3(), quaternion: new Quaternion(), scale: new Vector3(), forward: new Vector3() };

@@ -1,6 +1,9 @@
 "use client";
 
 import { lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Cursor, type CursorBridge } from "./dom/Cursor";
+import { DetailView } from "./dom/DetailView";
+import { Overlay } from "./dom/Overlay";
 import { arcRingSlots } from "./layouts";
 import { useInertialDrag } from "./hooks/useInertialDrag";
 import { useOrbitGallery } from "./hooks/useOrbitGallery";
@@ -9,6 +12,13 @@ import { fixedMode, themeTokens, themeVars, type ThemeMode } from "./theme";
 import type { OrbitGalleryProps, OrbitItem } from "./types";
 
 const Scene = lazy(() => import("./Scene"));
+
+/** The first title waits for the cards' intro, rising this long after the scene has drawn its first frame… */
+const TITLE_AFTER_SCENE_MS = 850;
+/** …but never longer than this after mount, so a slow GPU never hides the title (it is the page's largest text). */
+const TITLE_MAX_WAIT_MS = 1400;
+/** Without a WebGL intro (no WebGL, reduced motion) the title rises right away. */
+const TITLE_NO_INTRO_MS = 120;
 
 const DEFAULT_LABELS = {
   drag: "Drag",
@@ -45,6 +55,10 @@ export function OrbitGallery(props: OrbitGalleryProps) {
     onSelect,
     onChange,
     labels: labelProps,
+    renderDetail,
+    brand,
+    nav,
+    cta,
     wheel = "all",
     scrollSource,
     className,
@@ -81,7 +95,7 @@ export function OrbitGallery(props: OrbitGalleryProps) {
   );
 
   const rootRef = useRef<HTMLDivElement>(null);
-  useInertialDrag(rootRef, gallery, { wheel, scrollSource });
+  useInertialDrag(rootRef, gallery.store, { wheel, scrollSource });
   const focusVisible = useRef(false);
 
   const mode = useThemeMode(theme);
@@ -93,12 +107,47 @@ export function OrbitGallery(props: OrbitGalleryProps) {
   const ringMin = arcRingSlots(radius, cardWidth, gap);
   const maxCopies = useMemo(() => copiesNeeded(items, filter, ringMin), [items, filter, ringMin]);
 
+  // The first title rises with the cards' intro: when the scene draws its first frame, or after a ceiling.
+  const mountedAt = useRef(0);
+  const [revealDelay, setRevealDelay] = useState(TITLE_MAX_WAIT_MS);
+  useEffect(() => {
+    mountedAt.current = performance.now();
+  }, []);
+  useEffect(() => {
+    if (webgl === false || reducedMotion) setRevealDelay(TITLE_NO_INTRO_MS);
+  }, [webgl, reducedMotion]);
+  const onSceneReady = () => {
+    const since = performance.now() - mountedAt.current;
+    setRevealDelay((delay) => Math.min(delay, since + TITLE_AFTER_SCENE_MS));
+  };
+
+  const [accent, setAccent] = useState<string | null>(null);
+  const bridge = useRef<CursorBridge>({ hover: false, x: 0, y: 0, speed: 0 }).current;
+  const cursor = useFinePointer() && !reducedMotion;
+  const [interacted, setInteracted] = useState(false);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || interacted) return;
+    const done = () => setInteracted(true);
+    root.addEventListener("pointerdown", done, { once: true });
+    root.addEventListener("wheel", done, { once: true, passive: true });
+    root.addEventListener("keydown", done, { once: true });
+    return () => {
+      root.removeEventListener("pointerdown", done);
+      root.removeEventListener("wheel", done);
+      root.removeEventListener("keydown", done);
+    };
+  }, [interacted]);
+
   return (
     <div
       ref={rootRef}
       className={`og-root${className ? ` ${className}` : ""}`}
       data-og-theme={fixed ? fixed : "auto"}
       data-og-dragging={state.dragging ? "" : undefined}
+      data-og-webgl={webgl ? "" : undefined}
+      data-og-detail={state.mode !== "browse" ? "" : undefined}
+      data-og-cursor={cursor && webgl ? "" : undefined}
       style={{ ...(theme === "auto" ? null : themeVars(tokens)), ...style }}
       tabIndex={0}
       role="region"
@@ -117,7 +166,7 @@ export function OrbitGallery(props: OrbitGalleryProps) {
       {webgl === true && (
         <Suspense fallback={null}>
           <Scene
-            store={gallery}
+            store={gallery.store}
             cards={{
               items,
               radius,
@@ -136,9 +185,38 @@ export function OrbitGallery(props: OrbitGalleryProps) {
             effects={reducedMotion ? "off" : effects}
             quality={quality}
             focusVisible={focusVisible}
+            bridge={bridge}
+            onAccent={setAccent}
+            onReady={onSceneReady}
           />
         </Suspense>
       )}
+      <Overlay
+        items={items}
+        state={state}
+        accent={accent}
+        revealDelay={revealDelay}
+        brand={brand}
+        nav={nav}
+        cta={cta}
+        labels={labels}
+        onToggleFilter={(featured) => gallery.store.setFiltered(featured)}
+        showHint={!interacted}
+      />
+      {state.selected >= 0 && items[state.selected] && (
+        <DetailView
+          item={items[state.selected]!}
+          index={Math.max(0, state.visible.indexOf(state.selected))}
+          total={state.visible.length}
+          state={state}
+          motion={gallery.store.motion}
+          labels={labels}
+          renderDetail={renderDetail}
+          onClose={gallery.store.close}
+          returnFocus={rootRef}
+        />
+      )}
+      {cursor && webgl && <Cursor rootRef={rootRef} state={state} bridge={bridge} labels={labels} />}
     </div>
   );
 }
@@ -194,6 +272,19 @@ export function useThemeMode(theme: OrbitGalleryProps["theme"]): ThemeMode {
     () => "dark" as const,
   );
   return fixed ?? auto;
+}
+
+/** A mouse or trackpad (the custom cursor is for those only). False on the server. */
+function useFinePointer() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(hover: hover) and (pointer: fine)").matches,
+    () => false,
+  );
 }
 
 /** Whether WebGL 2 is available: null until mounted (the server and the first render draw no canvas). */

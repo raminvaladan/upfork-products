@@ -9,6 +9,7 @@ import { Cards, INTRO_SECONDS, type CardsConfig, type CardsHandle, type SceneSha
 import { TextureCache } from "./Cards/useTextureLoader";
 import { Effects } from "./Effects";
 import { FLOOR_Y, ReflectiveGrid } from "./Floor/ReflectiveGrid";
+import type { CursorBridge } from "./dom/Cursor";
 import type { OrbitStore } from "./hooks/store";
 import { damp } from "./math";
 import { CameraRig, FOV } from "./Rig/CameraRig";
@@ -27,6 +28,11 @@ const FOG_DENSITY_LIGHT = 0.032;
  */
 const MONITOR_MS = 200;
 const MONITOR_ITERATIONS = 6;
+/**
+ * Below the lower bound (fps) quality steps down, above the upper it steps back up. Wide, so a busy moment on the
+ * machine doesn't cost the reflections for good.
+ */
+const MONITOR_BOUNDS: [number, number] = [32, 55];
 /** Largest device pixel ratio per quality tier (low, medium, high). */
 const TIER_DPR = [1, 1.5, 2] as const;
 /** Reflection texture size per tier. */
@@ -53,6 +59,8 @@ export type SceneProps = {
   onAccent?: (accent: string) => void;
   /** Called once the first frame is on screen. */
   onReady?: () => void;
+  /** The custom cursor reads the hovered card's screen position from here. */
+  bridge?: CursorBridge;
 };
 
 /** The WebGL stage. Loaded lazily by OrbitGallery, after mount and only when WebGL is available. */
@@ -85,8 +93,9 @@ function initialTier(quality: QualityMode): number {
   return small || touch ? 1 : 2;
 }
 
-function SceneContents({ store, cards, floor, effects, quality, focusVisible, onAccent, onReady }: SceneProps) {
+function SceneContents({ store, cards, floor, effects, quality, focusVisible, onAccent, onReady, bridge }: SceneProps) {
   const gl = useThree((s) => s.gl);
+  const size = useThree((s) => s.size);
   const setDpr = useThree((s) => s.setDpr);
   const [tier, setTier] = useState(() => initialTier(quality));
   const cache = useMemo(() => new TextureCache(gl, TIER_TEXTURE[initialTier(quality)]!), [gl, quality]);
@@ -151,14 +160,25 @@ function SceneContents({ store, cards, floor, effects, quality, focusVisible, on
       lastAccent.current = accent;
       onAccent?.(accent);
     }
+    if (bridge) bridge.speed = shared.speed;
     if (!m.pointerInside || s.dragging || s.mode !== "browse" || !handle.current) {
       shared.hoveredKey = null;
+      if (bridge) bridge.hover = false;
       if (s.hovered !== -1) store.hover(-1);
       return;
     }
     const hit = handle.current.pick(m.pointerX, m.pointerY);
     shared.hoveredKey = hit?.key ?? null;
     store.hover(hit ? hit.item : -1, hit?.u ?? 0, hit?.v ?? 0);
+    if (bridge) {
+      bridge.hover = false;
+      const position = hit ? handle.current.screenOf(hit.key) : null;
+      if (position) {
+        bridge.hover = true;
+        bridge.x = ((position.x + 1) / 2) * size.width;
+        bridge.y = ((1 - position.y) / 2) * size.height;
+      }
+    }
   });
 
   // The first frame has been drawn by the time the second one starts: start the intro then.
@@ -184,10 +204,15 @@ function SceneContents({ store, cards, floor, effects, quality, focusVisible, on
         <PerformanceMonitor
           ms={MONITOR_MS}
           iterations={MONITOR_ITERATIONS}
-          flipflops={2}
+          bounds={() => MONITOR_BOUNDS}
+          flipflops={4}
           onDecline={() => {
             debug("quality: decline");
             setTier((t) => Math.max(0, t - 1));
+          }}
+          onIncline={() => {
+            debug("quality: incline");
+            setTier((t) => Math.min(initialTier(quality), t + 1));
           }}
           onFallback={() => setTier(0)}
         />

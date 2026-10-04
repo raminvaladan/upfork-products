@@ -133,6 +133,11 @@ export type LayoutParams = {
   /** Visible size of the stage plane (z = 0) in world units, so a layout can fit the viewport. */
   viewWidth: number;
   viewHeight: number;
+  /** Highest and lowest visible y on the stage plane (the camera looks down a little, so they aren't ±height/2). */
+  viewTop?: number;
+  viewBottom?: number;
+  /** Cards must stay above this y (the floor). */
+  floorY?: number;
 };
 
 export type LayoutFn = (i: number, n: number, params: LayoutParams, out?: CardTransform) => CardTransform;

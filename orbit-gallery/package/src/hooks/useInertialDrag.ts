@@ -99,9 +99,27 @@ export function useInertialDrag(target: RefObject<HTMLElement | null>, store: Or
       if (store.wheel(dx, dy, wheel)) event.preventDefault();
     };
 
+    // Keys work while focus is in the gallery, and also while nothing else has focus (the page itself) and the
+    // gallery is mostly on screen: a full-page gallery answers the arrow keys without a click first.
+    const visibleShare = () => {
+      const r = el.getBoundingClientRect();
+      const shown = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      return r.height > 0 ? shown / r.height : 0;
+    };
+    let inView = visibleShare() >= 0.5;
+    const visibility =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(([entry]) => {
+            inView = (entry?.intersectionRatio ?? 0) >= 0.5;
+          }, { threshold: [0, 0.5, 1] })
+        : null;
+    visibility?.observe(el);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const t = event.target as HTMLElement | null;
+      const inside = t !== null && el.contains(t);
+      const page = t === null || t === document.body || t === document.documentElement;
+      if (!inside && !(page && inView)) return;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       // Enter on a link or a button is theirs; Escape always closes.
       if (event.key === "Enter" && t && t !== el && /^(A|BUTTON)$/.test(t.tagName)) return;
@@ -121,7 +139,7 @@ export function useInertialDrag(target: RefObject<HTMLElement | null>, store: Or
     el.addEventListener("pointerenter", onPointerEnter);
     el.addEventListener("pointerleave", onPointerLeave);
     el.addEventListener("wheel", onWheel, { passive: false });
-    el.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown);
     el.addEventListener("focusin", onFocusIn);
     el.addEventListener("focusout", onFocusOut);
     document.addEventListener("visibilitychange", onVisibility);
@@ -138,7 +156,8 @@ export function useInertialDrag(target: RefObject<HTMLElement | null>, store: Or
       el.removeEventListener("pointerenter", onPointerEnter);
       el.removeEventListener("pointerleave", onPointerLeave);
       el.removeEventListener("wheel", onWheel);
-      el.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onKeyDown);
+      visibility?.disconnect();
       el.removeEventListener("focusin", onFocusIn);
       el.removeEventListener("focusout", onFocusOut);
       document.removeEventListener("visibilitychange", onVisibility);
