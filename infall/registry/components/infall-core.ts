@@ -244,6 +244,7 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     uInnerSoft: { value: 0.8 },
     uTail: { value: 0 },
     uThreadWidth: { value: 1 },
+    uShimmer: { value: 1 },
     uThreadLayers: { value: 4 },
     uReach: { value: 1 },
     uStarLayers: { value: 3 },
@@ -539,6 +540,7 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     u.uInnerSoft.value = s.innerSoftness;
     u.uTail.value = s.tail;
     u.uThreadWidth.value = s.threadWidth;
+    u.uShimmer.value = s.shimmer;
     u.uSpinDir.value = s.spinDirection < 0 ? -1 : 1;
     u.uDebug.value = s.debug;
     u.uSecondaryInner.value = s.secondaryInner;

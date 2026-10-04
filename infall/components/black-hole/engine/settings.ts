@@ -39,6 +39,8 @@ export type BlackHoleSettings = {
   density: number;
   /** Angular speed at r = 1 in rad/s; Kepler slows it as r^-1.5. */
   spin: number;
+  /** Pulses of light that run along the threads, a little faster than their gas (0 = none, 1 = the default). */
+  shimmer: number;
   /** 1 = the gas comes toward the camera on the right (that side is brighter), -1 = on the left. */
   spinDirection: 1 | -1;
   /** 0 = both sides alike, 1 = the full physical Doppler beaming and colour shift. */
@@ -184,7 +186,8 @@ export const DEFAULT_SETTINGS: BlackHoleSettings = {
   limb: 1,
   diskGain: 0.4,
   density: 1.4,
-  spin: 1.2,
+  spin: 1.8,
+  shimmer: 1,
   spinDirection: -1,
   doppler: 0.4,
   strands: 0.9,
@@ -207,7 +210,7 @@ export const DEFAULT_SETTINGS: BlackHoleSettings = {
   dustOuter: 50,
 
   sparkles: 1.1,
-  sparkleCount: 85000,
+  sparkleCount: 95000,
   sparkleSize: 1,
   sparkleInner: 10,
   sparkleOuter: 45,

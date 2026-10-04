@@ -80,6 +80,7 @@ export function CompareView({ initialView, initialSplit, showUi, overrides, adap
       num(disk, "diskGain", 0, 20, 0.05);
       num(disk, "density", 0, 5, 0.01);
       num(disk, "spin", 0, 10, 0.01);
+      num(disk, "shimmer", 0, 3, 0.01);
       disk.add(s, "spinDirection", { right: 1, left: -1 }).onChange(set("spinDirection"));
       num(disk, "doppler", 0, 1, 0.01);
       num(disk, "strands", 0, 1, 0.01);

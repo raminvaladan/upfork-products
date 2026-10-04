@@ -11,11 +11,13 @@ UpFork listing.
   the top is the far side of the disk, bent up and over. The crescent under the shadow is light that went
   round underneath. Stars behind are lensed too. All of it comes from the physics, not from a painting.
 - **A disk that turns:** inner gas laps outer gas at Kepler speeds. Each thread orbits rigidly at its own
-  speed, so the pattern never winds up into noise, however long the page stays open.
+  speed, so the pattern never winds up into noise, however long the page stays open, and soft pulses of light run
+  along each thread a little faster than its gas, so the lines flow (`shimmer`).
 - **Light-trail threads:** distinct bright threads with dark gaps between them. Each has its own width and a
   brightness that swells and fades along its length. Threads thinner than a pixel blur into an even glow
   instead of shimmering.
-- **Gold dust:** tens of thousands of sparks on Kepler orbits, in clusters strung along a thin band. Each is
+- **Gold dust:** tens of thousands of sparks on Kepler orbits along a thin band, laid out unevenly the way dust lies:
+  crowded in some stretches and thin in others, in clusters of every size drawn out into streaks. Each is
   bent by the thin-lens equation, so nothing behind the hole shows through its shadow. Sparks far from the
   focus (the hole) open into soft bokeh discs. The band shows mostly to the sides of the hole, as in a
   long-lens photograph.
@@ -36,9 +38,13 @@ UpFork listing.
 - **Headline:** a serif headline whose last words are set in a gradient italic, with a line above it (a tag and a
   phrase, optionally a link) and a line under it. Everything comes in word by word, in CSS only, so the text is in
   the server HTML and readable without JavaScript.
-- **The eclipse button:** an ivory button that turns into a little black hole when hovered, with a ring of light
-  round it. While it is hovered, the big disk flares and turns faster, easing in and out.
-- **The film button:** a glass button with a dot orbiting its play icon.
+- **The eclipse button:** an ivory button that turns into a little black hole when hovered: a dark disc grows from
+  its middle with a soft edge, a bright arc orbits its rim like light round the hole, and a crescent glows
+  underneath. While it is hovered, the big disk flares and turns faster, easing in and out.
+- **The film button:** frosted glass whose light, inside and on its rim, follows the pointer, with a gold dot
+  orbiting its play mark.
+- **Borders that hold up:** every button's border is a gradient ring cut out by a mask, so it keeps the same width
+  all the way round the curves and stays crisp at any zoom.
 - **The dive:** scrolling on, the hero stays pinned while the camera falls in. The words rise and fade; the camera
   falls faster and faster, rising over the disk and turning round the hole as matter does on its way in, while the
   golden ring sweeps out past the edges of the screen. The light reddens and dies at the horizon, and the page's

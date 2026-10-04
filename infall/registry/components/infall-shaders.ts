@@ -138,6 +138,7 @@ uniform float uLimb;
 uniform float uInnerSoft;
 uniform float uTail;
 uniform float uThreadWidth;
+uniform float uShimmer;
 uniform int uThreadLayers;
 uniform int uReach;
 uniform int uStarLayers;
@@ -246,7 +247,11 @@ float threadLayer(float turns, float y, float freq, float layer, float pix) {
     float sw = sqrt(w * w + 0.25 * pix * pix);
     spread = max(spread, sw);
     float d = (t - center) / sw;
-    acc += th.r * (w / sw) * exp(-d * d);
+    // light runs along each thread too, a little faster than its gas, so the lines flow as they turn: a few soft
+    // pulses per turn, each thread at its own pace
+    float h = fract(sin(c * 12.9898 + layer * 78.233) * 43758.5453);
+    float run = 1.0 + 0.3 * uShimmer * sin(TAU * (a * (2.0 + floor(h * 4.0)) + h) - uTime * (1.1 + 1.3 * h));
+    acc += th.r * run * (w / sw) * exp(-d * d);
   }
   // past half a cell the three nearest threads no longer cover the blur: settle on the layer's average
   return mix(acc, 0.0886 * uThreadWidth, smoothstep(0.3, 0.55, spread));

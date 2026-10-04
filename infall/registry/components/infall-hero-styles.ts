@@ -28,13 +28,16 @@ export const INFALL_HERO_CSS = `/* =============================================
   --ifh-btn-a: color-mix(in oklab, #1d140d, #fffaf2 calc(var(--ifh-night) * 100%));
   --ifh-btn-b: color-mix(in oklab, #0b0705, #f0e3d0 calc(var(--ifh-night) * 100%));
   --ifh-btn-text: color-mix(in oklab, #f6eee4, #140d07 calc(var(--ifh-night) * 100%));
-  --ifh-btn-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 14px 34px -16px rgb(60 30 10 / 0.6);
-  --ifh-btn-shadow-sm: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 22px -12px rgb(60 30 10 / 0.55);
+  --ifh-btn-ring: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.06) 55%, rgb(255 196 140 / 0.26));
+  --ifh-btn-glow: 0 1px 1px rgb(60 30 10 / 0.12), 0 10px 26px -12px rgb(60 30 10 / 0.6);
+  --ifh-btn-glow-hover: 0 1px 1px rgb(60 30 10 / 0.12), 0 0 22px -6px rgb(214 110 40 / 0.5), 0 16px 34px -14px rgb(90 40 10 / 0.7);
+  --ifh-sheen: rgb(255 236 214 / 0.32);
+  --ifh-glass-ring: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(23 17 11 / 0.1) 55%, rgb(23 17 11 / 0.2));
+  --ifh-glass-light: rgb(196 88 28 / 0.1);
+  --ifh-glass-rim: rgb(196 88 28 / 0.8);
+  --ifh-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ifh-shadow: 0 1px 18px rgb(243 238 230 / 0.9);
   --ifh-glow: drop-shadow(0 1px 14px rgb(243 238 230 / 0.85));
-  --ifh-mark-a: color-mix(in oklab, #a24f16, #ff8a3d calc(var(--ifh-night) * 100%));
-  --ifh-mark-b: color-mix(in oklab, #3a1606, #fff1d6 calc(var(--ifh-night) * 100%));
-  --ifh-mark-void: #0a0706;
   --ifh-pad: clamp(16px, 3.4vw, 48px);
   --ifh-copy-bottom: clamp(56px, 8.5vh, 110px);
   --ifh-min-height: 620px;
@@ -69,13 +72,15 @@ export const INFALL_HERO_CSS = `/* =============================================
   --ifh-btn-a: #fffaf2;
   --ifh-btn-b: #f0e3d0;
   --ifh-btn-text: #140d07;
-  --ifh-btn-shadow: inset 0 0 0 1px rgb(255 232 205 / 0.55), 0 10px 40px -12px rgb(255 150 60 / 0.75);
-  --ifh-btn-shadow-sm: inset 0 0 0 1px rgb(255 230 200 / 0.5), 0 6px 24px -10px rgb(255 150 60 / 0.6);
+  --ifh-btn-ring: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 222 186 / 0.5) 50%, rgb(226 150 86 / 0.7));
+  --ifh-btn-glow: 0 0 0 1px rgb(255 205 150 / 0.06), 0 10px 32px -12px rgb(255 140 50 / 0.55);
+  --ifh-btn-glow-hover: 0 0 0 1px rgb(255 170 90 / 0.2), 0 0 28px -4px rgb(255 150 60 / 0.6), 0 16px 44px -14px rgb(255 120 40 / 0.7);
+  --ifh-sheen: rgb(255 170 90 / 0.5);
+  --ifh-glass-ring: linear-gradient(180deg, rgb(255 240 222 / 0.44), rgb(255 240 222 / 0.08) 55%, rgb(255 240 222 / 0.2));
+  --ifh-glass-light: rgb(255 214 170 / 0.14);
+  --ifh-glass-rim: rgb(255 204 150 / 0.95);
   --ifh-shadow: 0 2px 22px rgb(0 0 0 / 0.7);
   --ifh-glow: drop-shadow(0 2px 16px rgb(0 0 0 / 0.6));
-  --ifh-mark-a: #ff8a3d;
-  --ifh-mark-b: #fff1d6;
-  --ifh-mark-void: #000;
   color-scheme: dark;
 }
 
@@ -132,8 +137,10 @@ export const INFALL_HERO_CSS = `/* =============================================
   text-decoration: none;
 }
 .ifh-brand-mark {
-  width: 26px;
-  height: 26px;
+  flex: none;
+  width: auto;
+  height: 20px;
+  aspect-ratio: 689 / 386;
 }
 .ifh-links {
   display: flex;
@@ -161,6 +168,11 @@ export const INFALL_HERO_CSS = `/* =============================================
   margin-left: 0;
 }
 .ifh-pill {
+  --ifh-on: 0;
+  --ifh-ring: var(--ifh-btn-ring);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   height: 36px;
@@ -170,21 +182,50 @@ export const INFALL_HERO_CSS = `/* =============================================
   font-weight: 500;
   color: var(--ifh-btn-text);
   background: linear-gradient(180deg, var(--ifh-btn-a), var(--ifh-btn-b));
-  box-shadow: var(--ifh-btn-shadow-sm);
+  box-shadow: var(--ifh-btn-glow);
   text-decoration: none;
-  transition: transform 0.2s;
+  transform: translateY(calc(var(--ifh-on) * -1px));
+  transition:
+    transform 0.5s var(--ifh-ease),
+    box-shadow 0.6s var(--ifh-ease);
+}
+/* a sheen that sweeps across once each time the pointer comes in */
+.ifh-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 32%, var(--ifh-sheen) 48%, transparent 64%);
+  transform: translateX(-115%);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .ifh-pill:hover {
+    --ifh-on: 1;
+    box-shadow: var(--ifh-btn-glow-hover);
+  }
+  .ifh-pill:hover::after {
+    transform: translateX(115%);
+    transition: transform 0.9s var(--ifh-ease);
+  }
 }
 .ifh-pill:active {
   transform: scale(0.97);
 }
-.ifh-nav a:focus-visible,
-.ifh-menu a:focus-visible,
-.ifh-menu-button:focus-visible {
+.ifh-nav a:not(.ifh-pill):focus-visible,
+.ifh-menu a:focus-visible {
   outline: 2px solid var(--ifh-gold);
   outline-offset: 3px;
   border-radius: 8px;
 }
+.ifh-menu-button:focus-visible {
+  outline: 2px solid var(--ifh-gold);
+  outline-offset: 3px;
+}
 .ifh-menu-button {
+  --ifh-ring: var(--ifh-glass-ring);
+  position: relative;
   display: none;
   place-items: center;
   align-content: center;
@@ -193,10 +234,21 @@ export const INFALL_HERO_CSS = `/* =============================================
   height: 40px;
   border: 0;
   border-radius: 999px;
-  background: var(--ifh-glass);
-  box-shadow: inset 0 0 0 1px var(--ifh-line);
+  background-color: var(--ifh-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: var(--ifh-text);
   cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+@media (hover: hover) {
+  .ifh-menu-button:hover {
+    background-color: var(--ifh-glass-hover);
+  }
+}
+.ifh-pill:focus-visible {
+  outline: 2px solid var(--ifh-gold);
+  outline-offset: 3px;
 }
 .ifh-menu-button span {
   display: block;
@@ -351,11 +403,44 @@ a.ifh-eyebrow:hover svg {
   animation: ifh-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 1.15s both;
 }
 
-/* ---- The eclipse button ------------------------------------------------------ */
+/* ---- Rings -------------------------------------------------------------------
+   Every button's border is a ring cut out of a gradient by a mask, not a box-shadow or a border: the same width all
+   the way round, crisp on the curves at any zoom, and free to be a gradient (light from above, warmth below). Each
+   button sets --ifh-ring. */
+
+.ifh-pill::before,
+.ifh-menu-button::before,
+.ifh-eclipse::before,
+.ifh-eclipse-ring,
+.ifh-film::before,
+.ifh-film::after,
+.ifh-film-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: var(--ifh-ring-width, 1.5px);
+  border-radius: inherit;
+  background: var(--ifh-ring);
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* ---- The eclipse button ------------------------------------------------------
+   At rest the brightest thing on the page. Hovered (or focused from the keyboard), a black disc grows from its middle
+   with a soft edge, a bright arc starts to orbit its rim like light round the hole, a crescent's glow wakes
+   underneath, and the big black hole flares with it (onHoverChange). --ifh-on runs it all: 0 at rest, 1 hovered. */
 
 .ifh-eclipse {
-  --ifh-x: 50%;
-  --ifh-y: 50%;
+  --ifh-on: 0;
+  --ifh-ring: var(--ifh-btn-ring);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -366,48 +451,89 @@ a.ifh-eyebrow:hover svg {
   border-radius: 999px;
   font-size: 15px;
   font-weight: 500;
-  color: var(--ifh-btn-text);
+  letter-spacing: -0.005em;
+  color: color-mix(in oklab, var(--ifh-btn-text), #fbefe1 calc(var(--ifh-on) * 100%));
   background: linear-gradient(180deg, var(--ifh-btn-a), var(--ifh-btn-b));
-  box-shadow: var(--ifh-btn-shadow);
+  box-shadow: var(--ifh-btn-glow);
   text-decoration: none;
+  transform: translateY(calc(var(--ifh-on) * -1px));
   transition:
-    box-shadow 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-    color 0.35s 0.05s,
-    transform 0.2s;
+    transform 0.5s var(--ifh-ease),
+    box-shadow 0.6s var(--ifh-ease),
+    color 0.35s ease;
 }
-/* the black disc that opens from where the pointer came in, with a crescent's glow from below */
-.ifh-eclipse-void {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background:
-    radial-gradient(120% 90% at 50% 135%, rgb(255 140 60 / 0.55), rgb(255 140 60 / 0) 60%),
-    radial-gradient(100% 140% at 50% 50%, #0b0705 55%, #1a0d06);
-  clip-path: circle(0px at var(--ifh-x) var(--ifh-y));
-  transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.ifh-eclipse:hover,
-.ifh-eclipse:focus-visible {
-  color: #f6eee4;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 196 130 / 0.85),
-    0 0 0 1px rgb(255 150 70 / 0.22),
-    0 0 26px -2px rgb(255 150 60 / 0.55),
-    0 0 70px -10px rgb(255 120 40 / 0.5);
-}
-.ifh-eclipse:hover .ifh-eclipse-void,
-.ifh-eclipse:focus-visible .ifh-eclipse-void {
-  clip-path: circle(170px at var(--ifh-x) var(--ifh-y));
+@media (hover: hover) {
+  .ifh-eclipse:hover {
+    --ifh-on: 1;
+    box-shadow: var(--ifh-btn-glow-hover);
+  }
+  .ifh-eclipse:hover .ifh-eclipse-ring {
+    animation-play-state: running;
+  }
 }
 .ifh-eclipse:focus-visible {
+  --ifh-on: 1;
+  box-shadow: var(--ifh-btn-glow-hover);
   outline: 2px solid var(--ifh-gold);
   outline-offset: 4px;
+}
+.ifh-eclipse:focus-visible .ifh-eclipse-ring {
+  animation-play-state: running;
 }
 .ifh-eclipse:active {
   transform: scale(0.98);
 }
+/* the resting rim gives way to the orbiting one */
+.ifh-eclipse::before {
+  opacity: calc(1 - var(--ifh-on));
+  transition: opacity 0.5s var(--ifh-ease);
+}
+/* the disc: twice the button's width, so it covers every corner, feathered at the edge; it grows slower than it goes */
+.ifh-eclipse-void {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #060403 62%, #170b05 82%, rgb(23 11 5 / 0) 100%);
+  transform: translate(-50%, -50%) scale(var(--ifh-on));
+  transition: transform calc(0.45s + 0.3s * var(--ifh-on)) var(--ifh-ease);
+  pointer-events: none;
+}
+/* the crescent's warm glow from below, once the disc has grown */
+.ifh-eclipse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(120% 95% at 50% 140%, rgb(255 140 60 / 0.6), rgb(255 140 60 / 0) 62%);
+  opacity: var(--ifh-on);
+  transition: opacity 0.45s ease calc(0.12s * var(--ifh-on));
+  pointer-events: none;
+}
+/* light orbiting the rim: a bright arc running round a faint ring */
+.ifh-eclipse-ring {
+  --ifh-ring:
+    conic-gradient(
+      from var(--ifh-spin),
+      rgb(255 176 92 / 0) 0deg,
+      rgb(255 176 92 / 0) 40deg,
+      #ffb45e 110deg,
+      #fff3df 145deg,
+      #ffb45e 180deg,
+      rgb(255 176 92 / 0) 250deg
+    ),
+    linear-gradient(rgb(255 190 120 / 0.42), rgb(255 190 120 / 0.42));
+  opacity: var(--ifh-on);
+  transition: opacity 0.5s var(--ifh-ease);
+  animation: ifh-spin 2.6s linear infinite paused;
+}
 .ifh-eclipse-label {
+  position: relative;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -415,54 +541,89 @@ a.ifh-eyebrow:hover svg {
 .ifh-eclipse-label svg {
   width: 16px;
   height: 16px;
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.ifh-eclipse:hover .ifh-eclipse-label svg {
-  transform: translateX(3px);
+  transform: translateX(calc(var(--ifh-on) * 3px));
+  transition: transform 0.5s var(--ifh-ease);
 }
 
-/* ---- The film button ------------------------------------------------------- */
+/* ---- The film button -------------------------------------------------------
+   Frosted glass. Hovered, a soft light follows the pointer inside it, the rim lights up where the pointer is
+   nearest, and the play mark brightens. */
 
 .ifh-film {
+  --ifh-on: 0;
+  --ifh-ring: var(--ifh-glass-ring);
+  --ifh-x: 50%;
+  --ifh-y: 50%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   height: 48px;
-  padding: 0 22px 0 14px;
+  padding: 0 22px 0 12px;
   border-radius: 999px;
   font-size: 15px;
   font-weight: 500;
   color: var(--ifh-text);
-  background: var(--ifh-glass);
-  box-shadow: inset 0 0 0 1px var(--ifh-line);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background-color: var(--ifh-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 12px 30px -18px rgb(0 0 0 / 0.55);
   text-decoration: none;
+  transform: translateY(calc(var(--ifh-on) * -1px));
   transition:
-    background 0.3s,
-    box-shadow 0.3s;
+    transform 0.5s var(--ifh-ease),
+    background-color 0.4s ease;
 }
-.ifh-film:hover {
-  background: var(--ifh-glass-hover);
-  box-shadow: inset 0 0 0 1px var(--ifh-line-strong);
+@media (hover: hover) {
+  .ifh-film:hover {
+    --ifh-on: 1;
+    background-color: var(--ifh-glass-hover);
+  }
 }
 .ifh-film:focus-visible {
+  --ifh-on: 1;
   outline: 2px solid var(--ifh-gold);
   outline-offset: 4px;
 }
+.ifh-film:active {
+  transform: scale(0.98);
+}
+.ifh-film-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(110px circle at var(--ifh-x) var(--ifh-y), var(--ifh-glass-light), transparent 70%);
+  opacity: var(--ifh-on);
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+/* the rim, lit where the pointer is nearest */
+.ifh-film::after {
+  --ifh-ring: radial-gradient(80px circle at var(--ifh-x) var(--ifh-y), var(--ifh-glass-rim), transparent 72%);
+  opacity: var(--ifh-on);
+  transition: opacity 0.4s ease;
+}
 .ifh-film-mark {
+  --ifh-ring: linear-gradient(180deg, var(--ifh-line-strong), var(--ifh-line));
+  --ifh-ring-width: 1.25px;
   position: relative;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--ifh-line-strong);
+  background: color-mix(in oklab, var(--ifh-glass-light), transparent calc(100% - var(--ifh-on) * 100%));
+  transition: background-color 0.4s ease;
 }
 .ifh-film-mark svg {
   width: 9px;
   height: 10px;
   margin-left: 2px;
+  transform: scale(calc(1 + var(--ifh-on) * 0.12));
+  transition: transform 0.5s var(--ifh-ease);
 }
 .ifh-film-orbit {
   position: absolute;
@@ -478,7 +639,8 @@ a.ifh-eyebrow:hover svg {
   margin-left: -2px;
   border-radius: 50%;
   background: var(--ifh-gold);
-  box-shadow: 0 0 6px var(--ifh-gold);
+  box-shadow: 0 0 calc(6px + var(--ifh-on) * 6px) var(--ifh-gold);
+  transition: box-shadow 0.4s ease;
 }
 
 /* ---- Readouts -------------------------------------------------------------- */
@@ -529,6 +691,17 @@ a.ifh-eyebrow:hover svg {
 }
 
 /* ---- Keyframes ------------------------------------------------------------- */
+
+@property --ifh-spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes ifh-spin {
+  to {
+    --ifh-spin: 360deg;
+  }
+}
 
 /* no blur in the entrances: an animated blur keeps the GPU busy just when the black hole is setting up */
 @keyframes ifh-in {
@@ -652,8 +825,21 @@ a.ifh-eyebrow:hover svg {
   .ifh-hud-right i::after {
     animation: none;
   }
-  .ifh-eclipse-void {
+  .ifh-eclipse-void,
+  .ifh-eclipse-label svg,
+  .ifh-film-mark svg {
     transition: none;
+  }
+  .ifh-eclipse,
+  .ifh-film,
+  .ifh-pill {
+    transform: none;
+  }
+  .ifh-eclipse-ring {
+    animation: none;
+  }
+  .ifh-pill::after {
+    display: none;
   }
   /* no dive: the hero is one screen tall, and there is nothing to fall into */
   .ifh[data-ifh-dive] {

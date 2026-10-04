@@ -192,7 +192,7 @@ export function createSparkles(camera: Record<string, IUniform>): SparkleField {
     const look = new Float32Array(count * 4);
     // How thickly the dust lies, round the orbit and across it: a few broad swells multiplied together, each drifting
     // round as the radius grows, so some stretches of the band are crowded with sparks and others nearly bare, as
-    // dust is in the sky. 1 is the thickest; it never falls below 0.16.
+    // dust is in the sky. 1 is the thickest; the thinnest stretches keep 0.4 of it, so none is ever bare.
     const swells = Array.from({ length: 4 }, () => ({
       k: 1 + Math.floor(rand() * 4),
       phase: rand() * Math.PI * 2,
@@ -202,7 +202,7 @@ export function createSparkles(camera: Record<string, IUniform>): SparkleField {
       const x = (r - inner) / (outer - inner);
       let d = 1;
       for (const w of swells) d *= 0.55 + 0.45 * Math.sin(w.k * th + w.phase + w.twist * x);
-      return Math.min(1, Math.max(0.16, Math.pow(d / 0.24, 0.8)));
+      return Math.min(1, Math.max(0.4, Math.pow(d / 0.22, 0.7)));
     };
     // somewhere in the annulus, more often where the dust is thick
     const place = (): [number, number] => {
