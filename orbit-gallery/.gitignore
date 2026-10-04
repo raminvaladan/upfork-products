@@ -1,0 +1,5 @@
+# Build output of the demo's prerender step, and test artifacts
+demo/dist-ssr/
+demo/test-results/
+demo/playwright-report/
+package/scripts/.size/
