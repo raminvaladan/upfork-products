@@ -190,23 +190,55 @@ export function createSparkles(camera: Record<string, IUniform>): SparkleField {
     const gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand());
     const pos = new Float32Array(count * 3);
     const look = new Float32Array(count * 4);
-    // Most sparks gather in clusters strung along the band (glitter), the rest are scattered between them.
-    const clusters = Array.from({ length: Math.max(8, Math.round(count / 120)) }, () => ({
-      r: inner + (outer - inner) * Math.pow(rand(), 0.8),
-      th: rand() * Math.PI * 2,
-      spread: 0.25 + rand() * 0.9,
+    // How thickly the dust lies, round the orbit and across it: a few broad swells multiplied together, each drifting
+    // round as the radius grows, so some stretches of the band are crowded with sparks and others nearly bare, as
+    // dust is in the sky. 1 is the thickest; it never falls below 0.16.
+    const swells = Array.from({ length: 4 }, () => ({
+      k: 1 + Math.floor(rand() * 4),
+      phase: rand() * Math.PI * 2,
+      twist: (rand() - 0.5) * 8,
     }));
+    const density = (r: number, th: number) => {
+      const x = (r - inner) / (outer - inner);
+      let d = 1;
+      for (const w of swells) d *= 0.55 + 0.45 * Math.sin(w.k * th + w.phase + w.twist * x);
+      return Math.min(1, Math.max(0.16, Math.pow(d / 0.24, 0.8)));
+    };
+    // somewhere in the annulus, more often where the dust is thick
+    const place = (): [number, number] => {
+      for (;;) {
+        const r = inner + (outer - inner) * Math.pow(rand(), 0.85);
+        const th = rand() * Math.PI * 2;
+        if (rand() < density(r, th)) return [r, th];
+      }
+    };
+    // Most sparks gather in clusters strung along the band (glitter): a few rich ones and many poor ones, each drawn
+    // out along its orbit into a streak. The rest are scattered between them.
+    const clusters = Array.from({ length: Math.max(8, Math.round(count / 110)) }, () => {
+      const [r, th] = place();
+      return { r, th, spread: 0.2 + rand() * 0.8, streak: 2 + rand() * 3.5, weight: 0.3 + Math.pow(rand(), 2.5) * 2 };
+    });
+    const totals: number[] = [];
+    clusters.reduce((sum, c) => (totals.push(sum + c.weight), sum + c.weight), 0);
+    const pick = () => {
+      const v = rand() * totals[totals.length - 1];
+      let lo = 0;
+      let hi = totals.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (totals[mid] < v) lo = mid + 1;
+        else hi = mid;
+      }
+      return clusters[lo];
+    };
     for (let i = 0; i < count; i++) {
       let r: number;
       let th: number;
-      if (rand() < 0.62) {
-        const c = clusters[Math.floor(rand() * clusters.length)];
+      if (rand() < 0.66) {
+        const c = pick();
         r = Math.max(inner, c.r + gauss() * c.spread);
-        th = c.th + (gauss() * c.spread * 1.8) / c.r;
-      } else {
-        r = inner + (outer - inner) * Math.pow(rand(), 0.85);
-        th = rand() * Math.PI * 2;
-      }
+        th = c.th + (gauss() * c.spread * c.streak) / c.r;
+      } else [r, th] = place();
       const y = gauss() * (thickness * r + 0.04);
       const bright = rand();
       pos[i * 3] = r;

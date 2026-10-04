@@ -5,7 +5,7 @@ import { BlackHole } from "@/components/infall-black-hole";
 export default function BlackHoleDemo() {
   return (
     <div className="fixed inset-0 bg-black">
-      <BlackHole className="absolute inset-0" settings={{ shiftY: 0.06, roll: -14, word: "INFALL" }} />
+      <BlackHole className="absolute inset-0" settings={{ shiftY: 0.06, roll: -14 }} />
     </div>
   );
 }

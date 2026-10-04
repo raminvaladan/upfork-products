@@ -35,7 +35,6 @@ shadow and the lensed stars all come from the physics. Scroll on and the camera 
   dark. It's eased, so a wheel's steps never jump, and it plays backwards too.
 - **A button that's a black hole.** Hover *Start free* and it turns into a little eclipse, while the big disk flares
   and spins faster.
-- **A word on the sky.** Your brand, painted far behind the hole and bent round it by gravity.
 - **Light, dark or auto.** Auto follows your site's `.dark` class. The light theme draws it all in sepia ink on paper,
   with the hole left as a window onto the night, like an eclipse.
 - **Three layouts.** Desktop, tablet and phone each frame the black hole their own way, with a menu on small screens.

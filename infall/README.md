@@ -46,8 +46,8 @@ UpFork listing.
   section starts. It is driven by the scroll position, eased, so a wheel's steps never jump, and reversible.
 - **Live readouts:** the camera's distance (it falls during the dive), its inclination and the disk's speed in one
   corner (they follow the pointer swing and the boost), a scroll cue in the other.
-- **A word on the sky:** a word painted far behind the hole (the brand by default) and bent round it by gravity,
-  like the stars.
+- **A word on the sky (optional):** `backdropWord` paints a word far behind the hole, bent round it by gravity like
+  the stars. Off by default.
 - **Three layouts:** wide (desktop), tall (tablet) and phone. Each frames the black hole differently: field of
   view, where the hole sits, how far the disk turns, how many sparks.
 - **Light, dark or auto:** `theme="auto"` follows a `.dark` class or `data-theme="dark"` on the page. The light
@@ -138,7 +138,7 @@ import { InfallHero } from "@/components/sections/infall-hero/infall-hero";
 | `description` | The line under the headline. |
 | `primaryCta`, `secondaryCta` | The eclipse button and the film button. |
 | `hud` | `{ label, scrollCue }` for the corner readouts, or `false` for none. |
-| `backdropWord` | The word bent round the hole (default: the brand; `""` for none). |
+| `backdropWord` | A word painted behind the hole and bent round it (default: none). |
 | `theme` | `"auto"` (default), `"light"` or `"dark"`. |
 | `dive` | The scroll dive (default `true`). The pinned stretch is `150svh`; set `--ifh-dive-length` on the hero to change it. |
 | `blackHole` | Overrides for any black hole setting, on top of the layout's framing. |
@@ -183,7 +183,8 @@ The box is sized by `className` and the canvas fills it. `settings` overrides an
 | `sections/infall-hero/` | The hero: `infall-hero.tsx` puts it together (with the dive, and the framing for each layout), `parts.tsx` holds its parts (the mark, the bar, the headline, the two buttons, the readouts), `types.ts` its props, `data.ts` the demos' words, and `infall-hero.css` its styles and both themes. |
 
 Lengths are in Schwarzschild radii (horizon 1, photon sphere 1.5). The picture is tuned for looks where
-physics and taste disagree. The crescent under the shadow is kept smooth and shown only below the band, and the
+physics and taste disagree. The disk is cut off well inside its hottest ring (`innerRadius` 1.7, `hotRadius` 2.6), so
+the arch over the top hugs the shadow and the ring under it carries on the same circle. The crescent under the shadow is kept smooth and shown only below the band, and the
 photon ring (thinner than a pixel at hero size) is off by default (`photonRing`). Stars are fully lensed near
 the rim, less so further out (`starLens`), because seen this close the whole frame lies inside the Einstein
 radius.

@@ -17,9 +17,14 @@ export type BlackHoleSettings = {
   shiftX: number;
   shiftY: number;
 
-  /** Where the glowing gas starts and fades out. */
+  /**
+   * Where the glowing gas starts and fades out. A low innerRadius lets the arch over the top hug the shadow, so the
+   * dark above the band and the ring under it read as one circle.
+   */
   innerRadius: number;
   outerRadius: number;
+  /** Where the gas is hottest and brightest; it cools and dims outward from here (and stays as hot inside it). */
+  hotRadius: number;
   /** How fast the disk dims outward (power of r). */
   falloff: number;
   /** A faint tail beyond the bright inner disk (0 = none), fading slowly out to outerRadius. */
@@ -170,7 +175,8 @@ export const DEFAULT_SETTINGS: BlackHoleSettings = {
   shiftX: 0.05,
   shiftY: 0,
 
-  innerRadius: 2.6,
+  innerRadius: 1.7,
+  hotRadius: 2.6,
   outerRadius: 16,
   falloff: 2.3,
   tail: 0.004,
@@ -191,7 +197,7 @@ export const DEFAULT_SETTINGS: BlackHoleSettings = {
   photonRing: 0,
   crescentBias: 1,
   crescentAngle: -72,
-  crescentSpan: 64,
+  crescentSpan: 82,
   hot: "#ffffff",
   warm: "#ffd9b0",
   ember: "#ec8a46",
@@ -201,7 +207,7 @@ export const DEFAULT_SETTINGS: BlackHoleSettings = {
   dustOuter: 50,
 
   sparkles: 1.1,
-  sparkleCount: 60000,
+  sparkleCount: 85000,
   sparkleSize: 1,
   sparkleInner: 10,
   sparkleOuter: 45,

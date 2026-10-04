@@ -109,6 +109,7 @@ uniform float uLogSpanIn;
 uniform float uLogSpanOut;
 
 uniform float uRin;
+uniform float uRhot;
 uniform float uRout;
 uniform float uFalloff;
 uniform float uDiskGain;
@@ -297,18 +298,21 @@ vec4 diskSample(vec3 P, float r, vec3 tang, float rw, bool threads, float soft, 
   float gam = inversesqrt(1.0 - beta * beta);
   float g = sqrt(max(1.0 - 1.0 / r, 0.0)) / (gam * (1.0 - beta * dot(vdir, -tang)));
   float gd = mix(1.0, g, uDoppler);
-  float temp = pow(uRin / r, 0.75) * gd;
+  // brightness and colour are measured from where the gas is hottest (uRhot), not from where the disk is cut off
+  // (uRin), and stay as they are there further in
+  float q = min(uRhot / r, 1.15);
+  float temp = pow(q, 0.75) * gd;
   vec3 col = mix(uEmber, uWarm, smoothstep(0.22, 0.62, temp));
   col = mix(col, uHot, smoothstep(0.62, 1.08, temp));
 
   // thin glowing gas: brighter where the line of sight runs through more of it (edge on), threads brighter still
   // a bright inner disk plus a faint, slowly fading tail that carries the threads out across the frame
-  float fall = pow(uRin / r, uFalloff) + uTail * pow(uRin / r, 1.1);
+  float fall = pow(q, uFalloff) + uTail * pow(q, 1.1);
   float limb = pow(min(1.0 / cosI, 14.0), uLimb);
   vec3 rgb = col * (uDiskGain * gd * gd * gd * fall * strand * clump * limb * inner * outer);
   // the gaps between threads still hold gas: the band in front of the hole stays solid instead of showing what
   // lies behind it through every gap
-  float tau = uDensity * inner * outer * clump * mix(1.0, strand, 0.4) * pow(uRin / r, 0.5 * uFalloff) / cosI;
+  float tau = uDensity * inner * outer * clump * mix(1.0, strand, 0.4) * pow(q, 0.5 * uFalloff) / cosI;
   float alpha = 1.0 - exp(-tau);
 
   // cold dust far out: faint blue-grey veils that also dim what lies behind

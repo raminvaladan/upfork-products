@@ -215,6 +215,7 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     uLogSpanIn: { value: tables.logSpanIn },
     uLogSpanOut: { value: tables.logSpanOut },
     uRin: { value: 0 },
+    uRhot: { value: 2.6 },
     uRout: { value: 0 },
     uFalloff: { value: 0 },
     uDiskGain: { value: 0 },
@@ -510,6 +511,7 @@ export function createCore(canvas: HTMLCanvasElement | OffscreenCanvas, options:
     const s = settings;
     const u = sceneUniforms;
     u.uRin.value = s.innerRadius;
+    u.uRhot.value = s.hotRadius;
     u.uRout.value = s.outerRadius;
     u.uFalloff.value = s.falloff;
     u.uDiskGain.value = s.diskGain;

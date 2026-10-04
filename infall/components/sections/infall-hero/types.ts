@@ -27,7 +27,7 @@ export type InfallHeroProps = {
   secondaryCta?: HeroLink;
   /** The readouts in the bottom corners: a label for the live camera readout, and the scroll cue. */
   hud?: { label?: string; scrollCue?: string } | false;
-  /** A word painted on the sky behind the hole and bent round it by gravity ("" for none; default: the brand). */
+  /** Optional: a word painted far behind the hole and bent round it by gravity (default: none). */
   backdropWord?: string;
   theme?: HeroTheme;
   /**

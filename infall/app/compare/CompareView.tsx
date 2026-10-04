@@ -71,6 +71,7 @@ export function CompareView({ initialView, initialSplit, showUi, overrides, adap
       num(cam, "shiftY", -1, 1, 0.005);
       const disk = g.addFolder("Disk");
       num(disk, "innerRadius", 1.6, 6, 0.01);
+      num(disk, "hotRadius", 1.6, 6, 0.01);
       num(disk, "outerRadius", 4, 60, 0.1);
       num(disk, "falloff", 0, 4, 0.01);
       num(disk, "tail", 0, 0.5, 0.001);

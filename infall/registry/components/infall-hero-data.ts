@@ -20,7 +20,6 @@ export const infallHero: InfallHeroProps = {
   primaryCta: { label: "Start free", href: "#start" },
   secondaryCta: { label: "Watch the film", href: "#film" },
   hud: { label: "OBS-03", scrollCue: "Scroll to fall in" },
-  backdropWord: "INFALL",
   theme: "auto",
 };
 
@@ -41,7 +40,6 @@ export const launchHero: InfallHeroProps = {
   primaryCta: { label: "Join the waitlist", href: "#waitlist" },
   secondaryCta: { label: "Read the letter", href: "#letter" },
   hud: { label: "T-148 days", scrollCue: "Scroll to fall in" },
-  backdropWord: "SOON",
   theme: "auto",
 };
 
@@ -62,6 +60,5 @@ export const studioHero: InfallHeroProps = {
   primaryCta: { label: "See the work", href: "#work" },
   secondaryCta: { label: "Watch the reel", href: "#reel" },
   hud: { label: "Lensmark / 2026", scrollCue: "Scroll to fall in" },
-  backdropWord: "LENSMARK",
   theme: "auto",
 };
