@@ -2,17 +2,33 @@
 @import "@fontsource/geist-mono/latin-400.css";
 @import "@fontsource/geist-mono/latin-500.css";
 
+:root {
+  color-scheme: dark;
+  --demo-bg: #000000;
+}
+:root:has(.demo[data-theme="light"]) {
+  color-scheme: light;
+  --demo-bg: #efede8;
+}
+@media (prefers-color-scheme: light) {
+  :root:has(.demo[data-theme="auto"]) {
+    color-scheme: light;
+    --demo-bg: #efede8;
+  }
+}
 html,
 body {
   margin: 0;
   height: 100%;
-  background: #000;
+  background: var(--demo-bg);
 }
 #root {
   height: 100%;
 }
 .demo {
+  position: relative;
   height: 100svh;
+  overflow: hidden;
 }
 .demo-brand {
   display: inline-flex !important;
@@ -22,7 +38,14 @@ body {
 }
 .demo-nav {
   display: flex;
+  align-items: center;
   gap: 18px;
+}
+.demo-sep {
+  width: 1px;
+  height: 12px;
+  background: currentColor;
+  opacity: 0.35;
 }
 .demo-cta span {
   display: inline-block;
@@ -30,4 +53,65 @@ body {
 }
 .demo-cta:hover span {
   transform: translate(2px, -2px);
+}
+
+/* The tuning panel (leva fills this box). */
+.demo-tune {
+  position: absolute;
+  z-index: 8;
+  top: 64px;
+  right: clamp(16px, 2.6vw, 40px);
+  width: 300px;
+  max-height: calc(100svh - 160px);
+  overflow: auto;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.demo-tune[data-open] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+@media (max-width: 640px) {
+  .demo-tune {
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}
+
+.demo-toast {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  bottom: clamp(56px, 8vh, 84px);
+  transform: translate(-50%, 8px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--demo-bg) 70%, #808080 30%);
+  color: inherit;
+  font: 500 11px/1 "Geist Mono", ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root:has(.demo[data-theme="light"]) .demo-toast {
+  color: #111;
+}
+:root:has(.demo[data-theme="dark"]) .demo-toast {
+  color: #f4f1ec;
+}
+.demo-toast[data-show] {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }

@@ -1,14 +1,16 @@
 "use client";
 
 import { lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { A11yList } from "./dom/A11yList";
 import { Cursor, type CursorBridge } from "./dom/Cursor";
+import { CssScroller } from "./fallback/CssScroller";
 import { DetailView } from "./dom/DetailView";
 import { Overlay } from "./dom/Overlay";
 import { arcRingSlots } from "./layouts";
 import { useInertialDrag } from "./hooks/useInertialDrag";
 import { useOrbitGallery } from "./hooks/useOrbitGallery";
 import { ORBIT_GALLERY_CSS } from "./styles";
-import { fixedMode, themeTokens, themeVars, type ThemeMode } from "./theme";
+import { fixedMode, overrides, themeTokens, themeVars, type ThemeMode } from "./theme";
 import type { OrbitGalleryProps, OrbitItem } from "./types";
 
 const Scene = lazy(() => import("./Scene"));
@@ -61,16 +63,19 @@ export function OrbitGallery(props: OrbitGalleryProps) {
     cta,
     wheel = "all",
     scrollSource,
+    persistFilter = true,
     className,
     style,
     ref,
   } = props;
   const labels = { ...DEFAULT_LABELS, ...labelProps };
   const reducedMotion = usePrefersReducedMotion();
+  const webgl = useWebGL();
   const gallery = useOrbitGallery({
     items,
     filter,
-    infinite: infinite ?? layout === "arc",
+    // The CSS fallback is a finite strip.
+    infinite: webgl === false ? false : (infinite ?? layout === "arc"),
     snap,
     autoplay,
     initialIndex,
@@ -95,13 +100,12 @@ export function OrbitGallery(props: OrbitGalleryProps) {
   );
 
   const rootRef = useRef<HTMLDivElement>(null);
-  useInertialDrag(rootRef, gallery.store, { wheel, scrollSource });
+  useInertialDrag(rootRef, gallery.store, { wheel, scrollSource, pointer: webgl !== false });
   const focusVisible = useRef(false);
 
   const mode = useThemeMode(theme);
   const tokens = themeTokens(theme, mode);
   const fixed = fixedMode(theme);
-  const webgl = useWebGL();
 
   const cardWidth = cardAspect;
   const ringMin = arcRingSlots(radius, cardWidth, gap);
@@ -120,6 +124,37 @@ export function OrbitGallery(props: OrbitGalleryProps) {
     const since = performance.now() - mountedAt.current;
     setRevealDelay((delay) => Math.min(delay, since + TITLE_AFTER_SCENE_MS));
   };
+
+  // Featured / Full lives in the URL hash (#featured, #full): read once after mount, written on every change.
+  // Guarded: a sandboxed frame may not allow history access, and nothing depends on it.
+  const hasFilter = Boolean(filter);
+  useEffect(() => {
+    if (!hasFilter || !persistFilter) return;
+    try {
+      const hash = window.location.hash;
+      if (hash === "#featured") gallery.store.setFiltered(true);
+      else if (hash === "#full") gallery.store.setFiltered(false);
+    } catch {
+      // no access to location
+    }
+    // only on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const filterWritten = useRef(false);
+  useEffect(() => {
+    if (!filterWritten.current) {
+      filterWritten.current = true;
+      return;
+    }
+    if (!hasFilter || !persistFilter) return;
+    try {
+      const url = new URL(window.location.href);
+      url.hash = state.filtered ? "featured" : "full";
+      window.history.replaceState(window.history.state, "", url);
+    } catch {
+      // no access to history
+    }
+  }, [state.filtered, hasFilter, persistFilter]);
 
   const [accent, setAccent] = useState<string | null>(null);
   const bridge = useRef<CursorBridge>({ hover: false, x: 0, y: 0, speed: 0 }).current;
@@ -148,7 +183,9 @@ export function OrbitGallery(props: OrbitGalleryProps) {
       data-og-webgl={webgl ? "" : undefined}
       data-og-detail={state.mode !== "browse" ? "" : undefined}
       data-og-cursor={cursor && webgl ? "" : undefined}
-      style={{ ...(theme === "auto" ? null : themeVars(tokens)), ...style }}
+      // Fixed themes set every token inline; "auto" leaves the colours to the stylesheet (no flash before hydration)
+      // and sets only the tokens you gave.
+      style={{ ...themeVars(fixed ? tokens : overrides(theme)), ...style }}
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
@@ -163,6 +200,16 @@ export function OrbitGallery(props: OrbitGalleryProps) {
       <style href="orbit-gallery" precedence="default">
         {ORBIT_GALLERY_CSS}
       </style>
+      <A11yList
+        items={items}
+        state={state}
+        store={gallery.store}
+        label={labels.carousel}
+        onFocusChange={(focused) => {
+          focusVisible.current = focused;
+        }}
+      />
+      {webgl === false && <CssScroller items={items} state={state} store={gallery.store} reducedMotion={reducedMotion} />}
       {webgl === true && (
         <Suspense fallback={null}>
           <Scene
@@ -287,20 +334,21 @@ function useFinePointer() {
   );
 }
 
+function probeWebGL() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
+}
+
 /** Whether WebGL 2 is available: null until mounted (the server and the first render draw no canvas). */
 function useWebGL() {
   const [supported, setSupported] = useState<boolean | null>(null);
   useEffect(() => {
-    let ok = false;
-    try {
-      const canvas = document.createElement("canvas");
-      const gl = canvas.getContext("webgl2");
-      ok = Boolean(gl);
-      gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    } catch {
-      ok = false;
-    }
-    setSupported(ok);
+    setSupported(probeWebGL());
   }, []);
   return supported;
 }

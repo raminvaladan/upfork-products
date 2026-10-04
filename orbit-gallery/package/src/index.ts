@@ -44,6 +44,7 @@ export type {
   QualityMode,
   ScrollSource,
   ThemeName,
+  ThemeOverrides,
   ThemeTokens,
   WheelMode,
 } from "./types";

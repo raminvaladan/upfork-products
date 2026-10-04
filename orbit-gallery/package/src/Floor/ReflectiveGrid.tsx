@@ -2,7 +2,6 @@ import { MeshReflectorMaterial } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { Color, ShaderMaterial, Vector2, type Mesh } from "three";
-import type { SceneShared } from "../Cards/Card";
 import type { OrbitStore } from "../hooks/store";
 import { arcPitch } from "../layouts";
 import { smoothstep } from "../math";
@@ -35,7 +34,6 @@ export const GRID_LAYER = 1;
 export type FloorProps = {
   mode: "reflective" | "grid";
   store: OrbitStore;
-  shared: SceneShared;
   tokens: ThemeTokens;
   dark: boolean;
   radius: number;
@@ -94,7 +92,7 @@ void main() {
 `;
 
 /** The floor: a blurred reflection (or a plain plane) with a shader grid that draws in, fades out and turns. */
-export function ReflectiveGrid({ mode, store, shared, tokens, dark, radius, cardWidth, gap, resolution, reducedMotion }: FloorProps) {
+export function ReflectiveGrid({ mode, store, tokens, dark, radius, cardWidth, gap, resolution, reducedMotion }: FloorProps) {
   const camera = useThree((s) => s.camera);
   useEffect(() => {
     camera.layers.enable(GRID_LAYER);
@@ -168,7 +166,9 @@ export function ReflectiveGrid({ mode, store, shared, tokens, dark, radius, card
             roughness={0.9}
             metalness={dark ? 0.5 : 0}
             mirror={0.4}
-            depthScale={1.1}
+            // Depth-based blur sharpens the reflection where a card meets the floor, but it leaves a fringe where a
+            // card meets the background: invisible on black, a bright jagged outline on paper.
+            depthScale={dark ? 1.1 : 0}
             minDepthThreshold={0.35}
             maxDepthThreshold={1.25}
             color={floorColor}

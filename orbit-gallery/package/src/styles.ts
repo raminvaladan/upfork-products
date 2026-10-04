@@ -37,7 +37,8 @@ export const ORBIT_GALLERY_CSS = `
   font:500 11px/1.2 var(--og-font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--og-muted);
   transition:opacity .45s ease}
 .og-corner a,.og-corner button{all:unset;color:inherit;padding:8px 0;cursor:pointer;transition:color .25s ease}
-.og-corner a:hover,.og-corner button:hover,.og-corner [aria-pressed="true"],.og-corner [aria-current]{color:var(--og-fg)}
+.og-corner a:hover,.og-corner button:hover,.og-corner [aria-pressed="true"],.og-corner [aria-expanded="true"],
+.og-corner [aria-current]{color:var(--og-fg)}
 .og-corner a:focus-visible,.og-corner button:focus-visible{outline:2px solid var(--og-fg);outline-offset:4px;border-radius:2px}
 .og-tl{top:calc(var(--og-pad) - 8px);left:var(--og-pad)}
 .og-tr{top:calc(var(--og-pad) - 8px);right:var(--og-pad)}
@@ -128,6 +129,19 @@ export const ORBIT_GALLERY_CSS = `
   font:500 11px/1 var(--og-font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--og-fg);text-decoration:none}
 .og-detail-custom{position:relative;flex:1;display:flex;flex-direction:column}
 .og-root[data-og-detail],.og-root[data-og-detail] .og-detail *{cursor:auto}
+
+.og-fallback{--og-card-w:min(66vw,760px);position:absolute;inset:0;z-index:1;display:flex;align-items:center;
+  gap:clamp(14px,2vw,28px);padding:0 calc(50% - var(--og-card-w) / 2) 14vh;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;cursor:auto}
+.og-fallback::-webkit-scrollbar{display:none}
+.og-fallback-card{flex:none;width:var(--og-card-w);aspect-ratio:16/10;margin:0;overflow:hidden;border-radius:14px;
+  border:1px solid var(--og-card-border);background:var(--og-muted) center/cover no-repeat;scroll-snap-align:center;cursor:pointer;
+  opacity:.55;transform:scale(.92);transition:opacity .5s ease,transform .7s ${EASE_OUT_EXPO}}
+.og-fallback-card[data-og-active]{opacity:1;transform:none}
+.og-fallback-card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.og-fallback-open{position:absolute;inset:0;z-index:3;opacity:var(--og-open,0);pointer-events:none}
+.og-fallback-open img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:640px){.og-fallback{--og-card-w:82vw}}
 
 @keyframes og-rise{to{transform:translateY(0)}}
 @keyframes og-leave{60%{opacity:1}to{opacity:0}}

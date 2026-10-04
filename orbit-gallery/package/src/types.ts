@@ -31,6 +31,9 @@ export type ThemeTokens = {
 };
 
 export type ThemeName = "dark" | "light" | "auto";
+/** Your own tokens over one of the presets. `mode` picks the preset ("auto" follows the page); without it, the
+ * preset follows the background you give (dark when there is none). */
+export type ThemeOverrides = Partial<ThemeTokens> & { mode?: ThemeName };
 export type LayoutName = "arc" | "grid" | "stack";
 export type FloorMode = "grid" | "reflective" | "none";
 export type EffectsPreset = "cinematic" | "balanced" | "off";
@@ -76,7 +79,7 @@ export type OrbitGalleryProps = {
   /** Seconds per card, or false. Pauses on hover, focus, any input and in hidden tabs. */
   autoplay?: number | false;
   snap?: boolean;
-  theme?: ThemeName | Partial<ThemeTokens>;
+  theme?: ThemeName | ThemeOverrides;
   floor?: FloorMode;
   effects?: EffectsPreset;
   quality?: QualityMode;

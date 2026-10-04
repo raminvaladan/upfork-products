@@ -71,6 +71,8 @@ export default function Scene(props: SceneProps) {
     <Canvas
       className="og-canvas"
       flat
+      // Nothing is drawn until every shader has compiled (see SceneContents): the first frame then costs no compile.
+      frameloop="never"
       dpr={[1, TIER_DPR[tier]!]}
       gl={{ antialias: false, alpha: false, stencil: false, powerPreference: "high-performance" }}
       camera={{ fov: FOV, near: 0.1, far: 120, position: [0, 0.42, 5.2] }}
@@ -95,6 +97,38 @@ function initialTier(quality: QualityMode): number {
 
 function SceneContents({ store, cards, floor, effects, quality, focusVisible, onAccent, onReady, bridge }: SceneProps) {
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const setFrameloop = useThree((s) => s.setFrameloop);
+  const [ready, setReady] = useState(false);
+
+  // With window.__ORBIT_GALLERY_DEBUG__ set, the renderer is reachable for checks (renderer.info in a memory audit).
+  useEffect(() => {
+    if (!isDebug()) return;
+    const w = window as Window & { __ORBIT_GALLERY__?: unknown };
+    w.__ORBIT_GALLERY__ = { gl, store };
+    return () => {
+      delete w.__ORBIT_GALLERY__;
+    };
+  }, [gl, store]);
+
+  // Compile every material in parallel, off the main thread where the browser can (KHR_parallel_shader_compile),
+  // then start the frame loop. Compiling inside the first frame instead blocked the page for 100–400 ms.
+  useEffect(() => {
+    let live = true;
+    const t0 = performance.now();
+    const start = () => {
+      if (!live) return;
+      debug("compiled in", Math.round(performance.now() - t0), "ms");
+      setFrameloop("always");
+    };
+    const compile = (gl as typeof gl & { compileAsync?: (s: typeof scene, c: typeof camera) => Promise<unknown> }).compileAsync;
+    if (compile) compile.call(gl, scene, camera).then(start, start);
+    else start();
+    return () => {
+      live = false;
+    };
+  }, [gl, scene, camera, setFrameloop]);
   const size = useThree((s) => s.size);
   const setDpr = useThree((s) => s.setDpr);
   const [tier, setTier] = useState(() => initialTier(quality));
@@ -188,8 +222,12 @@ function SceneContents({ store, cards, floor, effects, quality, focusVisible, on
       started.current = true;
       onReady?.();
       // The intro: cards come out of the fog, front first; skipped under reduced motion.
-      if (cards.reducedMotion) store.setReady();
-      else gsap.to(store.motion, { intro: 1, duration: INTRO_SECONDS, ease: "none", delay: 0.1, onComplete: () => store.setReady() });
+      const done = () => {
+        store.setReady();
+        setReady(true);
+      };
+      if (cards.reducedMotion) done();
+      else gsap.to(store.motion, { intro: 1, duration: INTRO_SECONDS, ease: "none", delay: 0.1, onComplete: done });
     }
   });
 
@@ -200,7 +238,8 @@ function SceneContents({ store, cards, floor, effects, quality, focusVisible, on
     <>
       <color attach="background" args={[background.r, background.g, background.b]} />
       <fogExp2 attach="fog" args={[background.getHex(), cards.dark ? FOG_DENSITY : FOG_DENSITY_LIGHT]} />
-      {quality === "auto" && (
+      {/* Watching starts once the intro has played: loading frames are slow on every machine. */}
+      {quality === "auto" && ready && (
         <PerformanceMonitor
           ms={MONITOR_MS}
           iterations={MONITOR_ITERATIONS}
@@ -225,7 +264,6 @@ function SceneContents({ store, cards, floor, effects, quality, focusVisible, on
         <ReflectiveGrid
           mode={floorMode}
           store={store}
-          shared={shared}
           tokens={cards.tokens}
           dark={dark}
           radius={cards.radius}
@@ -242,11 +280,13 @@ function SceneContents({ store, cards, floor, effects, quality, focusVisible, on
 
 const WHITE = new Color(1, 1, 1);
 
+function isDebug() {
+  return typeof window !== "undefined" && Boolean((window as Window & { __ORBIT_GALLERY_DEBUG__?: boolean }).__ORBIT_GALLERY_DEBUG__);
+}
+
 /** Logs only when window.__ORBIT_GALLERY_DEBUG__ is set (handy when tuning quality on a device). */
 function debug(...args: unknown[]) {
-  if (typeof window !== "undefined" && (window as Window & { __ORBIT_GALLERY_DEBUG__?: boolean }).__ORBIT_GALLERY_DEBUG__) {
-    console.info("[orbit-gallery]", ...args);
-  }
+  if (isDebug()) console.info("[orbit-gallery]", ...args);
 }
 const KEY_TINT = new Color();
 /** How much of the active card's accent the key light takes on. */

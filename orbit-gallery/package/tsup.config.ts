@@ -6,7 +6,8 @@ export default defineConfig({
   dts: true,
   sourcemap: true,
   clean: true,
-  treeshake: true,
+  // esbuild tree-shakes on its own; tsup's extra rollup pass would strip the "use client" banner below.
+  treeshake: false,
   splitting: true,
   target: "es2020",
   // Every file of the package is client code; Next.js needs the directive at the top of each output chunk.
@@ -21,8 +22,6 @@ export default defineConfig({
     "@react-three/drei",
     "@react-three/postprocessing",
     "postprocessing",
-    "maath",
-    /^maath\//,
     "gsap",
     "lenis",
   ],

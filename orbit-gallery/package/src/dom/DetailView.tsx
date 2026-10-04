@@ -59,9 +59,10 @@ export function DetailView({
   }, [state.mode]);
   useEffect(() => {
     const back = returnFocus.current;
+    const dialog = root.current;
     return () => {
-      if (back && document.activeElement && root.current?.contains(document.activeElement)) back.focus({ preventScroll: true });
-      else if (back && (document.activeElement === document.body || document.activeElement === null)) back.focus({ preventScroll: true });
+      const active = document.activeElement;
+      if (back && (active === null || active === document.body || dialog?.contains(active))) back.focus({ preventScroll: true });
     };
   }, [returnFocus]);
 

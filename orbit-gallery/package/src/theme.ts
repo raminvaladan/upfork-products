@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { ThemeName, ThemeTokens } from "./types";
+import type { ThemeName, ThemeOverrides, ThemeTokens } from "./types";
 
 const SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif';
 const MONO = 'ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace';
@@ -30,38 +30,49 @@ export const lightTheme: ThemeTokens = {
 
 export type ThemeMode = "dark" | "light";
 
-/** Tokens for a theme prop. A partial set of tokens is laid over the dark theme (or the light one when its
- * background is light). */
-export function themeTokens(theme: ThemeName | Partial<ThemeTokens> | undefined, mode: ThemeMode): ThemeTokens {
-  if (theme === undefined || theme === "auto") return mode === "light" ? lightTheme : darkTheme;
-  if (theme === "dark") return darkTheme;
-  if (theme === "light") return lightTheme;
-  const base = theme.background && luminance(parseColor(theme.background)) > 0.5 ? lightTheme : darkTheme;
-  return { ...base, ...theme };
+/** Tokens for a theme prop, in the given mode: the mode's preset with the prop's own tokens laid over it. */
+export function themeTokens(theme: ThemeName | ThemeOverrides | undefined, mode: ThemeMode): ThemeTokens {
+  const base = mode === "light" ? lightTheme : darkTheme;
+  if (theme === undefined || typeof theme === "string") return base;
+  return { ...base, ...overrides(theme) };
 }
 
-/** The mode a theme prop asks for; "auto" is decided by the page (see useThemeMode). */
-export function fixedMode(theme: ThemeName | Partial<ThemeTokens> | undefined): ThemeMode | null {
-  if (theme === "dark") return "dark";
-  if (theme === "light") return "light";
-  if (theme && typeof theme === "object") {
-    return theme.background && luminance(parseColor(theme.background)) > 0.5 ? "light" : "dark";
+/** The mode a theme prop asks for, or null for "auto" (decided by the page, see useThemeMode). */
+export function fixedMode(theme: ThemeName | ThemeOverrides | undefined): ThemeMode | null {
+  if (theme === "dark" || theme === "light") return theme;
+  if (theme === undefined) return "dark";
+  if (theme === "auto") return null;
+  if (theme.mode === "auto") return null;
+  if (theme.mode === "dark" || theme.mode === "light") return theme.mode;
+  return theme.background && luminance(parseColor(theme.background)) > 0.5 ? "light" : "dark";
+}
+
+/** Just the tokens of a theme object (without its `mode`). */
+export function overrides(theme: ThemeName | ThemeOverrides | undefined): Partial<ThemeTokens> {
+  if (theme === undefined || typeof theme === "string") return {};
+  const { mode: _mode, ...tokens } = theme;
+  return tokens;
+}
+
+const VARS: Record<keyof ThemeTokens, string> = {
+  background: "--og-bg",
+  foreground: "--og-fg",
+  muted: "--og-muted",
+  accent: "--og-accent",
+  gridLine: "--og-grid",
+  cardBorder: "--og-card-border",
+  fontDisplay: "--og-font-display",
+  fontMono: "--og-font-mono",
+};
+
+/** Tokens as the CSS custom properties the overlay is styled with (only the ones given). */
+export function themeVars(tokens: Partial<ThemeTokens>): CSSProperties {
+  const vars: Record<string, string> = {};
+  for (const [key, value] of Object.entries(tokens)) {
+    const name = VARS[key as keyof ThemeTokens];
+    if (name && typeof value === "string") vars[name] = value;
   }
-  return null;
-}
-
-/** The tokens as the CSS custom properties the overlay is styled with. */
-export function themeVars(tokens: ThemeTokens): CSSProperties {
-  return {
-    "--og-bg": tokens.background,
-    "--og-fg": tokens.foreground,
-    "--og-muted": tokens.muted,
-    "--og-accent": tokens.accent,
-    "--og-grid": tokens.gridLine,
-    "--og-card-border": tokens.cardBorder,
-    "--og-font-display": tokens.fontDisplay,
-    "--og-font-mono": tokens.fontMono,
-  } as CSSProperties;
+  return vars as CSSProperties;
 }
 
 /** The custom properties as CSS text, for the "auto" theme's stylesheet rules (no JavaScript, so no flash). */

@@ -82,15 +82,33 @@ orbit-gallery/
 | Wheel always rotates | `wheel: 'all' \| 'horizontal' \| 'off'`, default `'all'` | A gallery inside a long page must be able to hand vertical scrolling back to the page. Touch always leaves vertical swipes to the page. |
 | `OrbitItem` | adds `placeholder` (LQIP data URI or colour) | The blur-up needs a source; without one the card starts from its accent colour. |
 | MIT `LICENSE` | `LICENSE.md` with UpFork's licence | The component is sold on UpFork; an MIT licence would let anyone redistribute it. Third-party licences are listed. |
+| maath for damping | the store's own exact integrals | Velocity decay, glides and the spring are solved exactly over each step (frame-rate independent and unit-testable without three.js); maath added nothing. |
+| `MeshReflectorMaterial` mixStrength ≈ 1.2 | 60 on the dark stage | drei multiplies the floor's own colour by the reflection, so on a near-black floor 1.2 shows nothing. |
+| DepthOfField in the cinematic preset | defocus in the card shader; the real pass only with `quality="high"` | The post-processing bokeh ran at about 20 fps on an integrated GPU at 2×. A mip-bias blur in the card shader looks close and costs nothing. |
+| three (latest) | three 0.182 in the demo and dev builds (peer range ≥ 0.170) | three r183+ makes React Three Fiber 9 print a `THREE.Clock` warning; the brief asks for a silent console. |
+| picsum.photos placeholders | cover art drawn in code (`demo/art`) | Unsplash, Pexels and picsum are blocked or geo-blocked from where this was built; shader-drawn covers are original, need no licence and look of a piece. |
 
 ## Milestones
 
 Each one is verified in the installed Chrome (real GPU) with screenshots and a self-critique before the next.
 
-- [ ] **M1** Headless store + hook, pure layouts, unit tests for the math.
-- [ ] **M2** Cards on the arc: bend shader, drag / wheel / touch / keys, damping, snap, infinite wrap.
-- [ ] **M3** Floor (reflective + grid), lighting, fog, post-processing presets, adaptive quality.
-- [ ] **M4** Overlay: title reveal, index + progress arc, corner nav, magnetic cursor, intro.
-- [ ] **M5** Open transition + DetailView, filter fold, layout morph, autoplay.
-- [ ] **M6** Accessibility, A11yList, reduced motion, CSS fallback, SEO markup and prerendering in the demo.
-- [ ] **M7** Performance and memory pass, Playwright smoke test, README / CHANGELOG, screenshots, UpFork listing.
+- [x] **M1** Headless store + hook, pure layouts, unit tests for the math.
+- [x] **M2** Cards on the arc: bend shader, drag / wheel / touch / keys, damping, snap, infinite wrap.
+- [x] **M3** Floor (reflective + grid), lighting, fog, post-processing presets, adaptive quality.
+- [x] **M4** Overlay: title reveal, index + progress arc, corner nav, magnetic cursor, intro.
+- [x] **M5** Open transition + DetailView, filter fold, layout morph, autoplay.
+- [x] **M6** Accessibility, A11yList, reduced motion, CSS fallback, SEO markup and prerendering in the demo.
+- [x] **M7** Performance and memory pass, Playwright smoke test, README / CHANGELOG, screenshots, UpFork listing.
+
+## How the acceptance criteria were checked
+
+| Criterion | How | Result |
+| --- | --- | --- |
+| No seam at the wrap point; snapping never overshoots or jitters | unit tests: a card crossing the wrap point moves continuously; 300 random flings land on a card with at most one turn and never pass it | pass |
+| Hover, drag, select, filter, morph without frame drops at 2× | frame timing in the installed Chrome (Intel Iris Plus): balanced 54–85 fps uncapped at 2×, cinematic 68 | pass on this machine |
+| Open/close reversible and interruptible | unit test reverses mid-flight and spams clicks and Enter; the smoke test opens and closes | pass |
+| `effects="off"` mounts no composer, `floor="none"` no floor mesh | both are conditional renders in `Scene.tsx` | pass |
+| Lighthouse desktop: Performance ≥ 85, Accessibility ≥ 95, SEO 100 | production build, quiet machine, two runs | 91–92 / 100 / 100 (best practices 100) |
+| Zero TypeScript errors, zero console warnings, no memory growth after 20 open/close cycles | `pnpm typecheck`; console captured in the smoke test and the screenshot runs; `renderer.info` before and after 20 cycles | pass (6 geometries, 36 textures, heap 9 → 10 MB) |
+| Works in a Next.js App Router page via `next/dynamic` | a Next 16 app with the built package: `next/dynamic` page and a plain server-rendered page both build (statically) and run | pass |
+| Final screenshots | `demo/screenshots`, made by `demo/scripts/screenshots.mjs` | nine shots |

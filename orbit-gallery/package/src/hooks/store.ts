@@ -642,6 +642,15 @@ export function createOrbitStore(initial: OrbitStoreConfig) {
     }
   }
 
+  /** Put the carousel on a slot at once, without motion (the CSS fallback follows its own scroll this way). */
+  function place(slot: number) {
+    if (count() === 0) return;
+    motion.position = motion.target = bound(slot);
+    motion.velocity = 0;
+    motion.phase = "idle";
+    syncIndex();
+  }
+
   /** Autoplay waits while any reason holds: "hover", "focus", "hidden", or your own. */
   function setPaused(reason: string, paused: boolean) {
     if (paused) pauses.add(reason);
@@ -796,6 +805,7 @@ export function createOrbitStore(initial: OrbitStoreConfig) {
     key,
     setPaused,
     setReady,
+    place,
     setPicker(next: Picker | null) {
       picker = next;
     },

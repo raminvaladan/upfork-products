@@ -15,6 +15,8 @@ export type InertialDragOptions = {
   scrollSource?: ScrollSource | undefined;
   /** Off while the detail view is open, for instance. */
   enabled?: boolean;
+  /** Pointer drags and the wheel; off for the CSS fallback, which scrolls natively. Keys stay on. */
+  pointer?: boolean;
 };
 
 /**
@@ -24,7 +26,7 @@ export type InertialDragOptions = {
  * events. Touch leaves vertical swipes to the page (`touch-action: pan-y` on the element).
  */
 export function useInertialDrag(target: RefObject<HTMLElement | null>, store: OrbitStore, options: InertialDragOptions = {}) {
-  const { wheel = "all", scrollSource, enabled = true } = options;
+  const { wheel = "all", scrollSource, enabled = true, pointer = true } = options;
 
   useEffect(() => {
     const el = target.current;
@@ -132,13 +134,15 @@ export function useInertialDrag(target: RefObject<HTMLElement | null>, store: Or
     };
     const onVisibility = () => store.setPaused("hidden", document.hidden);
 
-    el.addEventListener("pointerdown", onPointerDown);
-    el.addEventListener("pointermove", onPointerMove);
-    el.addEventListener("pointerup", onPointerUp);
-    el.addEventListener("pointercancel", onPointerCancel);
-    el.addEventListener("pointerenter", onPointerEnter);
-    el.addEventListener("pointerleave", onPointerLeave);
-    el.addEventListener("wheel", onWheel, { passive: false });
+    if (pointer) {
+      el.addEventListener("pointerdown", onPointerDown);
+      el.addEventListener("pointermove", onPointerMove);
+      el.addEventListener("pointerup", onPointerUp);
+      el.addEventListener("pointercancel", onPointerCancel);
+      el.addEventListener("pointerenter", onPointerEnter);
+      el.addEventListener("pointerleave", onPointerLeave);
+      el.addEventListener("wheel", onWheel, { passive: false });
+    }
     document.addEventListener("keydown", onKeyDown);
     el.addEventListener("focusin", onFocusIn);
     el.addEventListener("focusout", onFocusOut);
@@ -163,7 +167,7 @@ export function useInertialDrag(target: RefObject<HTMLElement | null>, store: Or
       document.removeEventListener("visibilitychange", onVisibility);
       unsubscribe?.();
     };
-  }, [target, store, wheel, scrollSource, enabled]);
+  }, [target, store, wheel, scrollSource, enabled, pointer]);
 }
 
 /**

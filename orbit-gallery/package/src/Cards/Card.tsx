@@ -718,7 +718,6 @@ function CardMesh({
       }}
       geometry={geometry}
       material={runtime.material}
-      visible={false}
       frustumCulled={false}
     >
       <mesh
@@ -729,7 +728,6 @@ function CardMesh({
         material={runtime.glowMaterial}
         position={[0, 0, -0.02]}
         renderOrder={-1}
-        visible={false}
         frustumCulled={false}
       />
     </mesh>
