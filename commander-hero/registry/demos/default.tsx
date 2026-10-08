@@ -1,3 +1,4 @@
+// @upfork layout=full-page background=plain
 import { Fraunces, Manrope } from "next/font/google";
 
 // The fonts the hero is drawn in. In your own app, load them once in app/layout.tsx with the same variables.

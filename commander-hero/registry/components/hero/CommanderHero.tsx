@@ -83,19 +83,19 @@ export function CommanderHero({
                   </>
                 )}
               </p>
-              <GazeTarget name="headline" className="!mt-[clamp(16px,2.6svh,26px)]">
+              <GazeTarget name="headline" className="!mt-[clamp(16px,calc(var(--cmd-vh)*2.6),26px)]">
                 <div data-cmd-gaze="headline">
                   <HeroHeadline lines={copy.headline} underlineWord={copy.underlineWord} />
                 </div>
               </GazeTarget>
               <p className="cmd-sub">{copy.sub}</p>
-              <div style={{ "--cmd-space": "clamp(20px, 3.4svh, 34px)" } as CSSProperties}>
+              <div style={{ "--cmd-space": "clamp(20px, calc(var(--cmd-vh) * 3.4), 34px)" } as CSSProperties}>
                 <PetTypeChips categories={config.categories} label={copy.petTypesLabel} />
               </div>
               <div style={{ "--cmd-space": "12px" } as CSSProperties}>
                 <HeroSearch products={catalogue} categories={config.categories} copy={copy} />
               </div>
-              <GazeTarget name="ctas" className="cmd-ctas !mt-[clamp(14px,2.4svh,22px)]">
+              <GazeTarget name="ctas" className="cmd-ctas !mt-[clamp(14px,calc(var(--cmd-vh)*2.4),22px)]">
                 <a href={copy.ctaPrimary.href} className="cmd-btn cmd-btn-primary">
                   {copy.ctaPrimary.label}
                   <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />

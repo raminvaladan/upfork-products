@@ -39,6 +39,10 @@ async function copyTree(from, to) {
   return count;
 }
 
+// How UpFork lays the live preview out: each demo is a whole page (a desktop's width, a window tall, from the top).
+const LOOK = `// @upfork layout=full-page background=plain
+`;
+
 const FONTS = `import { Fraunces, Manrope } from "next/font/google";
 
 // The fonts the hero is drawn in. In your own app, load them once in app/layout.tsx with the same variables.
@@ -49,7 +53,7 @@ const fonts = \`\${fraunces.variable} \${manrope.variable}\`;
 
 const DEMOS = {
   // The whole page: nav, hero, trust rail, the inspection, the numbers, shop by need, the report and the footer.
-  "default.tsx": `${FONTS}
+  "default.tsx": `${LOOK}${FONTS}
 import { CommanderHero } from "../components/hero/CommanderHero";
 import { heroConfig } from "../components/hero/hero-config";
 import { TrustTicker } from "../components/hero/TrustTicker";
@@ -82,7 +86,7 @@ export default function CommanderPageDemo() {
 }
 `,
   // The hero on its own, as most sites would use it: the nav above, the trust rail below.
-  "hero.tsx": `${FONTS}
+  "hero.tsx": `${LOOK}${FONTS}
 import { CartProvider } from "../components/cart/CartProvider";
 import { CommanderHero } from "../components/hero/CommanderHero";
 import { heroConfig } from "../components/hero/hero-config";

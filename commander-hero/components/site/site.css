@@ -904,6 +904,12 @@
   outline: none;
 }
 
+/* The pill shows the field's focus: no ring round the bare input inside it, from the section's focus rule or the page's. */
+.cmd-sec .cmd-report-field input:focus,
+.cmd-sec .cmd-report-field input:focus-visible {
+  outline: none;
+}
+
 .cmd-report-field input::placeholder {
   color: rgb(244 239 230 / 0.45);
 }

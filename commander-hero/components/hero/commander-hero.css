@@ -53,7 +53,11 @@
   z-index: 2;
   isolation: isolate;
   /* The picks overlap the next section; the hero leaves room for them above the fold. */
-  height: clamp(680px, calc(100svh - var(--cmd-overlap) - 18px), 980px);
+  --cmd-h: clamp(680px, calc(100svh - var(--cmd-overlap) - 18px), 980px);
+  /* The vertical rhythm follows the hero's own height, not the window's: in a window shorter than the hero's least
+     height (a laptop with toolbars, a preview frame) it's laid out as in the shortest window it fits, never squeezed. */
+  --cmd-vh: calc((var(--cmd-h) + var(--cmd-overlap) + 18px) / 100);
+  height: var(--cmd-h);
   color: var(--cmd-ink);
   background: var(--cmd-deep);
   font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -301,7 +305,7 @@
   position: relative;
   /* Over the picks: the search's suggestions open on top of the cards. */
   z-index: 5;
-  padding-top: calc(var(--cmd-nav-h) + clamp(18px, 6.5svh, 72px));
+  padding-top: calc(var(--cmd-nav-h) + clamp(18px, 6.5 * var(--cmd-vh), 72px));
   will-change: transform;
 }
 
@@ -311,7 +315,7 @@
 }
 
 .cmd-stack > * + * {
-  margin-top: var(--cmd-space, clamp(14px, 2.5svh, 26px));
+  margin-top: var(--cmd-space, clamp(14px, 2.5 * var(--cmd-vh), 26px));
 }
 
 /*
@@ -466,7 +470,7 @@
   font-variation-settings: "SOFT" 60, "WONK" 0;
   font-optical-sizing: auto;
   /* Sized so the longer line fits the column: the head starts right after it. */
-  font-size: clamp(40px, min(var(--cmd-col) / 7.9, 8.6svh), 92px);
+  font-size: clamp(40px, min(var(--cmd-col) / 7.9, 8.6 * var(--cmd-vh)), 92px);
   line-height: 0.98;
   letter-spacing: -0.022em;
 }
@@ -520,7 +524,7 @@
 .cmd-sub {
   margin-bottom: 0;
   /* Clear of the headline's descenders. */
-  --cmd-space: clamp(22px, 3.6svh, 36px);
+  --cmd-space: clamp(22px, 3.6 * var(--cmd-vh), 36px);
   max-width: 46ch;
   font-size: clamp(16px, 1.25vw, 18px);
   line-height: 1.55;
@@ -696,6 +700,13 @@
   font: inherit;
   font-size: 16px;
   font-weight: 500;
+  outline: none;
+}
+
+/* The pill shows the field's focus (its glow and the orbiting light): no ring round the bare input inside it, from the
+   hero's own focus rule or the page's (shadcn's `outline-ring/50`, a browser's default). */
+.cmd-hero .cmd-input:focus,
+.cmd-hero .cmd-input:focus-visible {
   outline: none;
 }
 
@@ -1273,20 +1284,21 @@
   transform: scale(0.92);
 }
 
-/* ---- Desktop on short screens (laptops at 768–860px tall): tighter rhythm, compact cards ---------------------- */
+/* ---- Desktop on short screens (laptops, preview frames): tighter rhythm, compact cards ------------------------ */
 
-@media (min-width: 1180px) and (min-height: 640px) and (max-height: 859.98px) {
+/* Shorter than 726px, the hero keeps its least height (680px) and is laid out as at 726px: these still apply. */
+@media (min-width: 1180px) and (max-height: 859.98px) {
   .cmd-hero {
     --cmd-overlap: 24px;
   }
   .cmd-content {
-    padding-top: calc(var(--cmd-nav-h) + clamp(14px, 4svh, 40px));
+    padding-top: calc(var(--cmd-nav-h) + clamp(14px, 4 * var(--cmd-vh), 40px));
   }
   .cmd-h1 {
-    font-size: clamp(40px, min(var(--cmd-col) / 7.9, 8svh), 92px);
+    font-size: clamp(40px, min(var(--cmd-col) / 7.9, 8 * var(--cmd-vh)), 92px);
   }
   .cmd-sub {
-    --cmd-space: clamp(16px, 2.8svh, 30px);
+    --cmd-space: clamp(16px, 2.8 * var(--cmd-vh), 30px);
     font-size: 16px;
   }
   .cmd-btn {
@@ -1336,13 +1348,62 @@
   }
 }
 
-@media (min-width: 1180px) and (min-height: 640px) and (max-height: 759.98px) {
+@media (min-width: 1180px) and (max-height: 759.98px) {
   /* Very short: the eyebrow steps aside so the copy and the picks never meet. */
   .cmd-eyebrow {
     display: none;
   }
   .cmd-stack > .cmd-eyebrow + * {
     margin-top: 0 !important;
+  }
+}
+
+/* Shorter still (a laptop's window under its toolbars, a preview frame under the site's): the hero follows the window
+   down to 600px instead of stopping at 680px, and tightens so the picks stay above the fold. From 722px both agree. */
+@media (min-width: 1180px) and (max-height: 721.98px) {
+  .cmd-hero {
+    --cmd-h: clamp(600px, calc(100svh - var(--cmd-overlap) - 18px), 980px);
+  }
+  .cmd-content {
+    padding-top: calc(var(--cmd-nav-h) + clamp(12px, 2.4 * var(--cmd-vh), 24px));
+  }
+  .cmd-h1 {
+    font-size: clamp(40px, min(var(--cmd-col) / 7.9, 7.4 * var(--cmd-vh)), 92px);
+  }
+  .cmd-sub {
+    --cmd-space: clamp(12px, 2.2 * var(--cmd-vh), 18px);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .cmd-seg {
+    padding: 4px;
+  }
+  .cmd-seg-opt {
+    height: 34px;
+  }
+  .cmd-seg-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .cmd-field {
+    height: 50px;
+  }
+  .cmd-search-icon {
+    width: 34px;
+    height: 34px;
+    margin: 0 9px 0 8px;
+  }
+  .cmd-btn {
+    height: 44px;
+    padding: 0 22px;
+  }
+  .cmd-card {
+    height: 96px;
+  }
+  .cmd-card-inner {
+    inset: 9px;
+    grid-template-columns: 68px 1fr;
+    gap: 11px;
   }
 }
 
@@ -1376,7 +1437,8 @@
 
 /* ---- Below desktop: the cat on top, the copy underneath ------------------------------------------------------ */
 
-@media (max-width: 1179.98px), (max-height: 639.98px) {
+/* By width alone: a desktop window that's short keeps the desktop layout (the hero keeps its least height). */
+@media (max-width: 1179.98px) {
   .cmd-hero {
     --cmd-col: 100%;
     height: auto;

@@ -152,14 +152,20 @@ off; adding to the cart keeps the badge bump and the toast.
   time (a warm glow grows top left), so a crop on a flat CSS colour would have shown a seam. The plate layer carries
   the real background; measured across the crop edge, no column differs from its neighbour by more than 1.3 levels.
 - **The frame is laid out round the copy, not cover-fitted.** In this video the cat fills most of the frame; a plain
-  cover-fit would have put his face under the headline. On desktop the head starts right of the copy column; on
-  phones and tablets (below 1180px) he sits on top, framed on his head, with the copy underneath.
+  cover-fit would have put his face under the headline. On desktop (1180px wide and up, at any height) the head
+  starts right of the copy column; on phones and tablets (below 1180px) he sits on top, framed on his head, with the
+  copy underneath.
 - **Headline size from the column.** The prompt's `clamp(48px, 6.2vw, 92px)` would make "passes inspection." about
   840px wide, over the cat. The size is derived from the column width instead (about 73px at 1440×900), and the lines
   never wrap on desktop.
 - **The hero is `100svh` minus the picks' overlap**, so the cards (which overlap the next section by 28px) are whole
   above the fold. Short laptop screens get a tighter rhythm and compact cards; below 760px of height the eyebrow steps
-  aside.
+  aside, and below 722px (a laptop's window under its toolbars, a preview frame) the hero follows the window down to
+  600px, tighter still. Its vertical rhythm is set from the hero's own height (`--cmd-vh`), not the window's, so a
+  window shorter than that is never squeezed: the page scrolls a little instead.
+- **The search field shows its focus on the pill** (its glow and the orbiting light), never as a ring round the bare
+  input inside it, whatever focus ring the page sets (shadcn's `outline-ring/50`, a browser's default); the same for
+  the report sign-up's field.
 - **The headline reveal runs on load in CSS**, not after the frames: text is in the first HTML and never waits.
 - **The product cards keep their glass while their contents change.** A fading parent would switch the backdrop blur
   off and on (a visible pop), so only the inner layer cross-fades when the pet type changes.
@@ -191,8 +197,10 @@ off; adding to the cart keeps the badge bump and the toast.
 Styles (tokens, Tailwind theme and helpers, without the demo app's html/body base) and two demos, `default` (the whole
 page) and `hero` (nav, hero and trust rail), which load Fraunces and Manrope themselves. Drop the project folder, or
 `commander-hero.zip`, on Admin → New product (kind: Component): with `registry/` there, only it is listed, and the 183
-pictures in `public/hero/` come along because `components/hero/hero-manifest.ts` names their paths. Set both demos'
-layout to **Full page**. Run `npm run registry` again after changing any component.
+pictures in `public/hero/` come along because `components/hero/hero-manifest.ts` names their paths. Each demo starts
+with `// @upfork layout=full-page background=plain`, which sets its layout on every import: a whole page, drawn at a
+desktop's width on its card, its product page and its demo page alike. Run `npm run registry` again after changing any
+component.
 
 Notes for buyers installing it: load Fraunces and Manrope in your layout with the variables `--font-fraunces` and
 `--font-manrope` (as the demos do); the colours are the hero's own (`--cmd-*` tokens, `bg-brand`, `text-ink`…), so
