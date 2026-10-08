@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import type { Category, HeroCopy, Product } from "./hero.config";
 import { icons } from "./icons";
+import { PillRing } from "./PillRing";
 import { formatPrice, searchCatalog, type SearchItem } from "./search";
 import { useGazeTarget } from "./useGazeTarget";
 
@@ -119,9 +120,10 @@ export function HeroSearch({ products, categories, copy, inputId = "hero-search"
       </label>
       <div
         ref={fieldRef}
-        className="cmd-field cmd-ringed"
+        className="cmd-field"
         onAnimationEnd={(e) => e.animationName === "cmd-shake" && fieldRef.current?.removeAttribute("data-shake")}
       >
+        <PillRing id="cmd-ring-search" radius={27.25} comet />
         <span className="cmd-search-icon" aria-hidden="true">
           <Search size={17} strokeWidth={2.3} />
         </span>

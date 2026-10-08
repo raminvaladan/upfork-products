@@ -33,6 +33,9 @@
   --cmd-spot-color: 255 206 160;
   --cmd-orbit-warm: rgb(240 160 102 / 0.55);
   --cmd-orbit-hot: #ffd6b3;
+  --cmd-ring-top: rgb(255 255 255 / 0.3);
+  --cmd-ring-mid: rgb(255 255 255 / 0.09);
+  --cmd-ring-bot: rgb(255 255 255 / 0.15);
 
   /* Layout. --cmd-ar, --cmd-head-left/right, --cmd-eye-x/y, --cmd-hero-bg and the edge gradients come inline from the manifest. */
   --cmd-nav-h: 72px;
@@ -78,6 +81,9 @@
   --cmd-spot-color: 224 122 47;
   --cmd-orbit-warm: rgb(224 122 47 / 0.55);
   --cmd-orbit-hot: #e07a2f;
+  --cmd-ring-top: rgb(27 36 34 / 0.2);
+  --cmd-ring-mid: rgb(27 36 34 / 0.08);
+  --cmd-ring-bot: rgb(27 36 34 / 0.14);
 }
 
 /* ---- Stage --------------------------------------------------------------------------------------------------- */
@@ -324,7 +330,81 @@
   transition: opacity 260ms ease;
 }
 
+/*
+ * Pill borders drawn as an SVG stroke (PillRing): one even width all the way round the ends. The comet, where a
+ * control has one, is fourteen dashes sharing a leading edge; it shows on hover or focus and only runs while shown.
+ */
+.cmd-ring {
+  position: absolute;
+  inset: 0.75px;
+  width: calc(100% - 1.5px);
+  height: calc(100% - 1.5px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cmd-ring rect {
+  rx: auto;
+  ry: 50%;
+  fill: none;
+  stroke-width: 1.25px;
+}
+
+.cmd-ring-top { stop-color: var(--cmd-ring-top); }
+.cmd-ring-mid { stop-color: var(--cmd-ring-mid); }
+.cmd-ring-bot { stop-color: var(--cmd-ring-bot); }
+
+.cmd-ring-warm {
+  stroke: rgb(224 122 47 / 0.6);
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.cmd-ring-comet {
+  stroke-dashoffset: 0;
+  opacity: 0;
+  transition: opacity 380ms ease;
+  animation: cmd-ring-run 4.6s linear infinite;
+  animation-play-state: paused;
+}
+
+.cmd-ring-comet rect {
+  stroke: var(--cmd-orbit-hot);
+  stroke-opacity: 0.2;
+}
+
+.cmd-ring-comet .cmd-ring-glow {
+  stroke-width: 4px;
+  stroke-opacity: 0.5;
+  filter: blur(2.5px);
+}
+
+@keyframes cmd-ring-run {
+  to { stroke-dashoffset: -100; }
+}
+
+/* The ghost button: the comet appears under the pointer (and with keyboard focus). */
+@media (hover: hover) {
+  .cmd-btn-ghost:hover .cmd-ring-warm,
+  .cmd-btn-ghost:hover .cmd-ring-comet {
+    opacity: 1;
+  }
+  .cmd-btn-ghost:hover .cmd-ring-comet {
+    animation-play-state: running;
+  }
+}
+
+.cmd-btn-ghost:focus-visible .cmd-ring-warm,
+.cmd-btn-ghost:focus-visible .cmd-ring-comet {
+  opacity: 1;
+}
+
+.cmd-btn-ghost:focus-visible .cmd-ring-comet {
+  animation-play-state: running;
+}
+
 .cmd-eyebrow {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -443,14 +523,21 @@
 
 /* ---- Pet types: a segmented control whose accent pill slides to the choice ---------------------------------- */
 
+.cmd-seg-wrap {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  border-radius: 999px;
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight), 0 18px 40px -26px rgb(0 0 0 / 0.55);
+}
+
 .cmd-seg {
   display: inline-flex;
   max-width: 100%;
   gap: 2px;
   padding: 5px;
-  border-radius: 999px;
-  background: var(--cmd-surface);
-  box-shadow: var(--cmd-highlight), 0 18px 40px -26px rgb(0 0 0 / 0.55);
+  border-radius: inherit;
 }
 
 .cmd-seg-opt {
@@ -532,18 +619,7 @@
 
 /* ---- Search -------------------------------------------------------------------------------------------------- */
 
-@property --cmd-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
 
-/* 0–1, eased by the browser: lets a gradient warm up smoothly instead of switching. */
-@property --cmd-glow {
-  syntax: "<number>";
-  initial-value: 0;
-  inherits: false;
-}
 
 .cmd-search {
   position: relative;
@@ -562,45 +638,18 @@
   transition: box-shadow 260ms ease;
 }
 
-.cmd-field::after {
-  /* On focus a comet of accent light circles the field's border. */
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--cmd-angle),
-    rgb(224 122 47 / 0.18),
-    rgb(224 122 47 / 0.18) 50%,
-    rgb(240 160 102 / 0.6) 72%,
-    #ffd2ac 86%,
-    rgb(240 160 102 / 0.6) 94%,
-    rgb(224 122 47 / 0.18)
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 320ms ease;
-}
 
 .cmd-field:focus-within {
   box-shadow: var(--cmd-highlight), 0 0 0 5px rgb(224 122 47 / 0.12), 0 18px 46px -24px rgb(224 122 47 / 0.45);
 }
 
-.cmd-field:focus-within::before {
-  opacity: 0;
-}
-
-.cmd-field:focus-within::after {
+.cmd-field:focus-within .cmd-ring-warm,
+.cmd-field:focus-within .cmd-ring-comet {
   opacity: 1;
-  animation: cmd-orbit 3.2s linear infinite;
 }
 
-@keyframes cmd-orbit {
-  to { --cmd-angle: 360deg; }
+.cmd-field:focus-within .cmd-ring-comet {
+  animation-play-state: running;
 }
 
 .cmd-field[data-shake] {
@@ -821,37 +870,12 @@
 }
 
 .cmd-btn-ghost {
+  overflow: visible;
   background: var(--cmd-surface);
   box-shadow: var(--cmd-highlight);
   color: var(--cmd-ink);
 }
 
-/*
- * A slow light orbits the ghost button's border (one lap in 7s). Hovering warms the rest of the ring to the accent,
- * eased through --cmd-glow, so nothing switches abruptly.
- */
-.cmd-btn-ghost::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.25px;
-  background: conic-gradient(
-    from var(--cmd-angle),
-    rgb(224 122 47 / calc(0.55 * var(--cmd-glow))) 0%,
-    rgb(224 122 47 / calc(0.55 * var(--cmd-glow))) 56%,
-    var(--cmd-orbit-warm) 75%,
-    var(--cmd-orbit-hot) 87%,
-    var(--cmd-orbit-warm) 95%,
-    rgb(224 122 47 / calc(0.55 * var(--cmd-glow))) 100%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-  animation: cmd-orbit 7s linear infinite;
-  transition: --cmd-glow 480ms ease;
-}
 
 /*
  * A passing shine: every few seconds a short streak of light runs across a card's border. Cards in a row take turns
@@ -916,9 +940,6 @@
   }
   .cmd-btn-ghost:hover {
     transform: translateY(-1px);
-  }
-  .cmd-btn-ghost:hover::after {
-    --cmd-glow: 1;
   }
 }
 
@@ -1391,11 +1412,14 @@
     max-width: 680px;
   }
 
-  /* The five pet types scroll sideways when they do not fit. */
-  .cmd-seg {
+  /* The five pet types scroll sideways when they do not fit; the ring stays on the wrapper. */
+  .cmd-seg-wrap {
     display: flex;
     width: max-content;
-    max-width: 100%;
+  }
+
+  .cmd-seg {
+    display: flex;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -1495,11 +1519,10 @@
   .cmd-seg-opt {
     transition: none;
   }
-  .cmd-field:focus-within::after,
   .cmd-card:hover .cmd-stamp {
     animation: none;
   }
-  .cmd-btn-ghost::after,
+  .cmd-ring-comet,
   .cmd-sheen {
     display: none;
   }

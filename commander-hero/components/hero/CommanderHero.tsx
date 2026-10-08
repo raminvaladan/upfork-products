@@ -12,6 +12,7 @@ import { HeroSearch } from "./HeroSearch";
 import { HeroStage } from "./HeroStage";
 import { InspectedPicks } from "./InspectedPicks";
 import { PetTypeChips, PetTypeProvider } from "./PetTypeChips";
+import { PillRing } from "./PillRing";
 
 export type CommanderHeroProps = {
   /** The catalogue the picks and the search draw from: pass your own, server-side. Defaults to the config's placeholders. */
@@ -71,7 +72,8 @@ export function CommanderHero({
         <div className="cmd-content" data-cmd-parallax="">
           <div className="cmd-container">
             <div className="cmd-col cmd-stack">
-              <p className="cmd-eyebrow cmd-ringed">
+              <p className="cmd-eyebrow">
+                <PillRing id="cmd-ring-eyebrow" radius={17.25} />
                 <span className="cmd-pulse" aria-hidden="true" />
                 {eyebrowLead}
                 {eyebrowTail && (
@@ -98,7 +100,8 @@ export function CommanderHero({
                   {copy.ctaPrimary.label}
                   <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
                 </a>
-                <a href={copy.ctaSecondary.href} className="cmd-btn cmd-btn-ghost cmd-ringed">
+                <a href={copy.ctaSecondary.href} className="cmd-btn cmd-btn-ghost">
+                  <PillRing id="cmd-ring-ghost" radius={25.25} comet />
                   {copy.ctaSecondary.label}
                 </a>
               </GazeTarget>

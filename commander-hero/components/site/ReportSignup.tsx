@@ -3,6 +3,7 @@
 import { ArrowRight, BadgeCheck } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import type { SiteConfig } from "./site.config";
+import { PillRing } from "../hero/PillRing";
 import { StampSeal } from "./StampSeal";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -45,7 +46,8 @@ export function ReportSignup({ copy, seal, onSubscribe }: { copy: SiteConfig["re
                   <label htmlFor={`${id}-email`} className="sr-only">
                     {copy.label}
                   </label>
-                  <div className="cmd-report-field cmd-ringed" data-invalid={state === "invalid" ? "" : undefined}>
+                  <div className="cmd-report-field" data-invalid={state === "invalid" ? "" : undefined}>
+                    <PillRing id={`${id}-ring`} radius={29.25} />
                     <input
                       id={`${id}-email`}
                       name="email"
