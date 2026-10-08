@@ -31,6 +31,8 @@
   --cmd-card-bg: linear-gradient(180deg, rgb(26 43 44 / 0.92), rgb(12 22 23 / 0.94));
   --cmd-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
   --cmd-spot-color: 255 206 160;
+  --cmd-orbit-warm: rgb(240 160 102 / 0.55);
+  --cmd-orbit-hot: #ffd6b3;
 
   /* Layout. --cmd-ar, --cmd-head-left/right, --cmd-eye-x/y, --cmd-hero-bg and the edge gradients come inline from the manifest. */
   --cmd-nav-h: 72px;
@@ -74,6 +76,8 @@
   --cmd-card-bg: linear-gradient(180deg, #fffdf9, #f6f0e5);
   --cmd-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
   --cmd-spot-color: 224 122 47;
+  --cmd-orbit-warm: rgb(224 122 47 / 0.55);
+  --cmd-orbit-hot: #e07a2f;
 }
 
 /* ---- Stage --------------------------------------------------------------------------------------------------- */
@@ -534,6 +538,13 @@
   inherits: false;
 }
 
+/* 0–1, eased by the browser: lets a gradient warm up smoothly instead of switching. */
+@property --cmd-glow {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: false;
+}
+
 .cmd-search {
   position: relative;
   z-index: 6;
@@ -815,6 +826,74 @@
   color: var(--cmd-ink);
 }
 
+/*
+ * A slow light orbits the ghost button's border (one lap in 7s). Hovering warms the rest of the ring to the accent,
+ * eased through --cmd-glow, so nothing switches abruptly.
+ */
+.cmd-btn-ghost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: conic-gradient(
+    from var(--cmd-angle),
+    rgb(224 122 47 / calc(0.55 * var(--cmd-glow))) 0%,
+    rgb(224 122 47 / calc(0.55 * var(--cmd-glow))) 56%,
+    var(--cmd-orbit-warm) 75%,
+    var(--cmd-orbit-hot) 87%,
+    var(--cmd-orbit-warm) 95%,
+    rgb(224 122 47 / calc(0.55 * var(--cmd-glow))) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: cmd-orbit 7s linear infinite;
+  transition: --cmd-glow 480ms ease;
+}
+
+/*
+ * A passing shine: every few seconds a short streak of light runs across a card's border. Cards in a row take turns
+ * (each sets --i), so the light travels along the row like a wave. Only a transform moves.
+ */
+.cmd-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  padding: 1px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.cmd-sheen::before {
+  content: "";
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--cmd-spot-color) / 0),
+    rgb(var(--cmd-spot-color) / 0.35) 30%,
+    rgb(var(--cmd-spot-color) / 1) 50%,
+    rgb(var(--cmd-spot-color) / 0.35) 70%,
+    rgb(var(--cmd-spot-color) / 0)
+  );
+  transform: translateX(-170%) rotate(22deg);
+  animation: cmd-sheen var(--cmd-sheen-period, 7s) cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  animation-delay: calc(1.8s + var(--i, 0) * 0.55s);
+}
+
+@keyframes cmd-sheen {
+  0% { transform: translateX(-170%) rotate(22deg); }
+  24%, 100% { transform: translateX(440%) rotate(22deg); }
+}
+
 .cmd-btn svg {
   transition: transform 300ms var(--cmd-ease);
 }
@@ -836,8 +915,10 @@
     transform: translateX(4px);
   }
   .cmd-btn-ghost:hover {
-    --cmd-ring-fill: var(--cmd-ring-accent);
     transform: translateY(-1px);
+  }
+  .cmd-btn-ghost:hover::after {
+    --cmd-glow: 1;
   }
 }
 
@@ -1417,6 +1498,10 @@
   .cmd-field:focus-within::after,
   .cmd-card:hover .cmd-stamp {
     animation: none;
+  }
+  .cmd-btn-ghost::after,
+  .cmd-sheen {
+    display: none;
   }
 }
 

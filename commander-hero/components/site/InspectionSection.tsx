@@ -37,6 +37,7 @@ export function InspectionSection({ copy }: { copy: SiteConfig["inspection"] }) 
               <Spotlight as="li" key={step.title} className="cmd-step cmd-ringed" style={{ "--i": i } as CSSProperties}>
                 <span className="cmd-step-glow" aria-hidden="true" />
                 <span className="cmd-step-bar" aria-hidden="true" />
+                <span className="cmd-sheen" aria-hidden="true" />
                 <div className="cmd-step-top">
                   <span className="cmd-step-icon">
                     <Icon size={20} strokeWidth={1.9} aria-hidden="true" />

@@ -54,8 +54,9 @@ export function ProductCard({ product, copy, index }: Props) {
   const reviews = product.reviews.toLocaleString("en-US");
 
   return (
-    <li ref={ref} className="cmd-card cmd-ringed" onPointerMove={onPointerMove}>
+    <li ref={ref} className="cmd-card cmd-ringed" style={{ "--i": index } as CSSProperties} onPointerMove={onPointerMove}>
       <span className="cmd-card-glow" aria-hidden="true" />
+      <span className="cmd-sheen" aria-hidden="true" />
       <AnimatePresence initial={false}>
         <motion.div
           key={product.id}
