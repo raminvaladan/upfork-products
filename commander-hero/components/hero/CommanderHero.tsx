@@ -41,6 +41,8 @@ export function CommanderHero({
 }: CommanderHeroProps) {
   const { copy } = config;
   const catalogue = products ?? config.products;
+  // "Chief Quality Officer · On duty": the part after the dot is set apart.
+  const [eyebrowLead, eyebrowTail] = copy.eyebrow.split(" · ");
   const m = manifest;
 
   const style = {
@@ -59,7 +61,7 @@ export function CommanderHero({
         poster={{ ...m.posters, blurDataURL: m.blurDataURL }}
         motion={config.motion}
         gazeTable={config.gaze.table}
-        frameCache={config.frameCache}
+        frameMemoryMB={config.frameMemoryMB}
       />
       <div className="cmd-grain-clip" aria-hidden="true">
         <div className="cmd-grain" />
@@ -69,9 +71,15 @@ export function CommanderHero({
         <div className="cmd-content" data-cmd-parallax="">
           <div className="cmd-container">
             <div className="cmd-col cmd-stack">
-              <p className="cmd-eyebrow">
+              <p className="cmd-eyebrow cmd-ringed">
                 <span className="cmd-pulse" aria-hidden="true" />
-                {copy.eyebrow}
+                {eyebrowLead}
+                {eyebrowTail && (
+                  <>
+                    <span className="cmd-eyebrow-sep" aria-hidden="true" />
+                    <span className="cmd-eyebrow-muted">{eyebrowTail}</span>
+                  </>
+                )}
               </p>
               <GazeTarget name="headline" className="!mt-[clamp(16px,2.6svh,26px)]">
                 <div data-cmd-gaze="headline">
@@ -90,7 +98,7 @@ export function CommanderHero({
                   {copy.ctaPrimary.label}
                   <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
                 </a>
-                <a href={copy.ctaSecondary.href} className="cmd-btn cmd-btn-ghost">
+                <a href={copy.ctaSecondary.href} className="cmd-btn cmd-btn-ghost cmd-ringed">
                   {copy.ctaSecondary.label}
                 </a>
               </GazeTarget>

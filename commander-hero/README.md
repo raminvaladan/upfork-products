@@ -47,7 +47,8 @@ Checks: `pnpm typecheck`, `pnpm lint`, `pnpm test` (vitest, the engine's logic),
 | `components/hero/commander-hero.css` | The hero's styles: tokens per theme, the frame layout, atmosphere, responsive tiers |
 | `scripts/hero-frames/build.mjs` | The frame pipeline |
 | `public/hero/` | Its output: `manifest.json`, `poster.webp`, `poster-neutral.webp`, `plates.webp`, `frames/desktop|mobile/0001.webp…` |
-| `app/page.tsx` | The demo page: nav, hero, trust ticker, a placeholder section; `app/search` is a stub results page |
+| `components/site/` | The page round the hero: `InspectionSection` (four checks that light up in turn, a rotating seal), `StatsBand` (figures that count up), `NeedsBento` (monthly box, Vet Desk chat, a nutrition label that reads itself, new arrivals), `ReportSignup`, `SiteFooter`, with all their copy in `site.config.ts` and styles in `site.css` |
+| `app/page.tsx` | The demo page: nav, hero, trust rail, the sections above and the footer; `app/search` is a stub results page |
 
 ## Replace the placeholders
 
@@ -56,7 +57,9 @@ All demo data sits in `components/hero/hero.config.ts` and is marked `// PLACEHO
 - `brand.name` ("Commander & Co.");
 - `products`: names, specs, prices, ratings and review counts are invented. Give a product an `image` (a square
   photo works best) and the card shows it instead of the duotone with an icon;
-- `trust`: the ticker's claims — keep only what your shop can back.
+- `trust`: the rail's claims — keep only what your shop can back;
+- `components/site/site.config.ts`: everything below the hero (the inspection steps, the numbers, the bento's copy,
+  the report sign-up, the footer links) is demo content too.
 
 The hero also takes a catalogue from the server: `<CommanderHero products={await getFeatured()} />`. Wire your own
 cart by replacing `components/cart/CartProvider.tsx`'s state with your store (the hero only calls
@@ -114,13 +117,17 @@ second frame only), fetches the poster frame, then every 8th frame, then every 4
 as Blobs. A 2px bar at the hero's foot shows progress. When the first pass and the plates are in, the canvas fades in
 over the poster and the intro plays: he looks at the headline, then down at the picks, then the visitor takes over.
 
-**Memory.** Frames stay compressed; only up to 40 (desktop) or 24 (mobile) are decoded as `ImageBitmap`s: anchors
-every 8th frame plus a window round the current one that leans the way the head is moving. Evicted bitmaps are
-closed. Until a frame is decoded, the nearest decoded one stands in.
+**Memory.** Frames stay compressed as Blobs; a budget by the device's RAM (`frameMemoryMB`: 300 / 220 / 120 MB)
+decides how many are decoded as `ImageBitmap`s. On a typical laptop that is about 70 desktop frames: every second
+frame stays decoded for good, plus a window round the current one that leans the way the head is moving, so the
+frame drawn is never more than one away from the exact one. Phones hold all 90 mobile frames. Evicted bitmaps are
+closed.
 
-**Drawing.** Positions between frames blend the two neighbours (plates first, then crops, so the blurred layer
-never shows through the cat); off on devices with four cores or fewer. The canvas redraws only when the position
-moves by more than 0.01 of a frame or a better frame arrives; its backing store is capped at 2× (1.5× on phones).
+**Drawing.** A position between two frames blends them only when both exact frames are decoded (plates first, then
+crops, so the blurred layer never shows through the cat); otherwise the single nearest frame is drawn, sharp — a
+stand-in a few frames away would blend into a double image. Blending is off on devices with four cores or fewer.
+The canvas redraws only when the position moves by more than 0.01 of a frame or a better frame arrives; its backing
+store is capped at 2× (1.5× on phones).
 
 **Attention.** One `requestAnimationFrame` loop, paused when the stage is off screen or the tab hidden. The target,
 highest priority first: a scripted sequence (intro, nod) → a hovered/focused element → the pointer → scrolling and
@@ -158,6 +165,11 @@ off; adding to the cart keeps the badge bump and the toast.
 - Next.js 16.4, motion 14 (current majors). Frame quality 71 (desktop) / 67 (mobile) to meet the payload budgets;
   decoded-frame budget 40 on desktop (the prompt's 48 would hold about 200 MB of bitmaps at this crop size).
 - Pages for the hero's links (`/shop`, `/subscriptions`, products) are a demo placeholder route.
+- **Nothing over the canvas uses backdrop blur** (only the search suggestions, which open on demand): a blurred
+  backdrop is recomputed on every frame of the head's motion. Borders are gradient rings drawn by a masked
+  pseudo-element instead, and the pointer spotlight is a fixed disc moved by `transform`, so following the pointer
+  never repaints. Measured on an Intel Iris Plus: pointer sweeps hold 60 fps (p95 16.8 ms, no long frames).
+- The pet types are a segmented control whose accent pill slides (motion `layoutId`); on phones it scrolls sideways.
 
 ## Numbers (production build, 1440×900, localhost)
 

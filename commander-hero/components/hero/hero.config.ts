@@ -102,12 +102,12 @@ export const heroConfig = {
 
   // PLACEHOLDER — replace with real data: claims your shop can actually back.
   trust: [
-    { label: "Free delivery over $49", icon: "truck" },
-    { label: "Vet-formulated nutrition", icon: "stethoscope" },
-    { label: "30-day happy-pet returns", icon: "rotate" },
-    { label: "Same-day dispatch before 2pm", icon: "clock" },
-    { label: "Every product inspected in person", icon: "badge" },
-  ] satisfies { label: string; icon: IconName }[],
+    { label: "Free delivery", detail: "on every order over $49", icon: "truck" },
+    { label: "Vet-formulated", detail: "nutrition, read label by label", icon: "stethoscope" },
+    { label: "30-day returns", detail: "if they are not happy, nor are we", icon: "rotate" },
+    { label: "Same-day dispatch", detail: "order before 2pm", icon: "clock" },
+    { label: "Inspected in person", detail: "every product, every batch", icon: "badge" },
+  ] satisfies { label: string; detail: string; icon: IconName }[],
 
   theme: {
     ink: "#F4EFE6",
@@ -139,8 +139,13 @@ export const heroConfig = {
     scrollFrom: 0.42,
   },
 
-  /** Decoded frames kept at most, per set. */
-  frameCache: { desktop: 40, mobile: 24 },
+  /**
+   * Memory for decoded frames, by the device's RAM (8 GB+, 4 GB+, less). Every second frame stays decoded plus a
+   * window round the head, so the frame drawn is never more than one away from the exact one; raising `high` to
+   * about 400 keeps all 90 desktop frames decoded (smoothest, heavy on integrated GPUs). One desktop frame of this
+   * video is about 4.3 MB decoded, a mobile one 1.1 MB (mobile always fits all 90).
+   */
+  frameMemoryMB: { high: 300, mid: 220, low: 120 },
 
   /**
    * "auto" derives the calibration from the manifest (hero top → first frame, the eyes → neutral, hero bottom →

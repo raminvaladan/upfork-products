@@ -44,6 +44,15 @@
   --cmd-page: #f2ece1;
   --cmd-deep: #e9e1d3;
   --cmd-shadow: 0 24px 60px -28px rgb(27 36 34 / 0.35);
+  --cmd-ring: linear-gradient(180deg, rgb(27 36 34 / 0.16), rgb(27 36 34 / 0.07) 55%, rgb(27 36 34 / 0.12));
+  --cmd-ring-accent: linear-gradient(140deg, rgb(224 122 47 / 0.95), rgb(224 122 47 / 0.55) 45%, rgb(224 122 47 / 0.2));
+  --cmd-surface: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.72));
+  --cmd-card-bg: linear-gradient(180deg, #fffdf9, #f6f0e5);
+  --cmd-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --cmd-spot-color: 224 122 47;
+  --cmd-em: linear-gradient(100deg, #d9762f, #b4561a 60%, #9c4612);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --cmd-ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
@@ -58,6 +67,13 @@
   --cmd-page: #0c1617;
   --cmd-deep: #0c1617;
   --cmd-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.7);
+  --cmd-ring: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.06) 52%, rgb(255 255 255 / 0.11));
+  --cmd-ring-accent: linear-gradient(140deg, rgb(255 205 160 / 0.95), rgb(224 122 47 / 0.6) 45%, rgb(224 122 47 / 0.18));
+  --cmd-surface: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.025));
+  --cmd-card-bg: linear-gradient(180deg, rgb(24 40 41 / 0.95), rgb(13 24 25 / 0.96));
+  --cmd-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --cmd-spot-color: 255 206 160;
+  --cmd-em: linear-gradient(100deg, #f8c08e, #e07a2f 50%, #c4601f);
   color-scheme: dark;
 }
 
@@ -67,6 +83,8 @@ html {
 }
 
 body {
+  /* A safety net: nothing may widen the page sideways. */
+  overflow-x: clip;
   background: var(--cmd-page);
   color: var(--cmd-ink);
   font-family: var(--font-sans);
@@ -98,4 +116,37 @@ body {
   30% { transform: scale(1.5); }
   62% { transform: scale(0.88); }
   100% { transform: scale(1); }
+}
+
+/* Nav links: the accent underline grows from the middle. */
+.cmd-navlink {
+  position: relative;
+  display: inline-block;
+  padding: 8px 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--cmd-ink-muted);
+  text-decoration: none;
+  transition: color 220ms ease;
+}
+
+.cmd-navlink::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--cmd-accent), transparent);
+  transform: scaleX(0);
+  transition: transform 320ms var(--cmd-ease);
+}
+
+.cmd-navlink:hover {
+  color: var(--cmd-ink);
+}
+
+.cmd-navlink:hover::after {
+  transform: scaleX(1);
 }

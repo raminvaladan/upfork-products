@@ -6,6 +6,7 @@ import {
   Clock,
   Dog,
   Droplets,
+  Factory,
   Fan,
   Feather,
   Fence,
@@ -14,10 +15,12 @@ import {
   Leaf,
   Moon,
   Package,
+  PawPrint,
   Puzzle,
   Rabbit,
   RotateCcw,
   Sprout,
+  Stamp,
   Stethoscope,
   Truck,
   Wheat,
@@ -48,6 +51,9 @@ export const icons = {
   rotate: RotateCcw,
   clock: Clock,
   badge: BadgeCheck,
+  factory: Factory,
+  paw: PawPrint,
+  stamp: Stamp,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

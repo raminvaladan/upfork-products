@@ -102,39 +102,54 @@ export class FrameRenderer<B extends CanvasImageSource & Closable = ImageBitmap>
 
     const count = this.manifest.count;
     const pos = Math.min(count - 1, Math.max(0, p));
-    const blend = this.opts.crossfade;
-    const i0 = blend ? Math.floor(pos) : Math.round(pos);
+    const i0 = Math.floor(pos);
     const i1 = Math.min(count - 1, i0 + 1);
-    const f = blend ? pos - i0 : 0;
+    const f = pos - i0;
+
+    // Blend only two exact neighbours. A stand-in frame a few positions away would blend into a double image, so
+    // until the right frames are decoded, the single nearest frame is drawn, sharp.
+    let a = source.getDrawable(Math.round(pos));
+    let b: typeof a = null;
+    let t = 0;
+    if (this.opts.crossfade && f > 0.004 && i1 !== i0) {
+      const d0 = source.getDrawable(i0);
+      const d1 = source.getDrawable(i1);
+      if (d0 && d1 && d0.index === i0 && d1.index === i1) {
+        a = d0;
+        b = d1;
+        t = f;
+      }
+    }
+    const plateA = a ? a.index : Math.round(pos);
 
     const ctx = this.ctx;
     const k = this.scale;
-    const b: FrameBox = { x: box.x * k, y: box.y * k, width: box.width * k, height: box.height * k };
+    const fb: FrameBox = { x: box.x * k, y: box.y * k, width: box.width * k, height: box.height * k };
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-    this.drawPlate(sheet, i0, b, 1);
-    if (f > 0.004 && i1 !== i0) this.drawPlate(sheet, i1, b, f);
+    this.drawPlate(sheet, plateA, fb, 1);
+    if (b) this.drawPlate(sheet, b.index, fb, t);
 
-    const d0 = source.getDrawable(i0);
-    const d1 = f > 0.004 ? source.getDrawable(i1) : null;
-    const crop = cropRect(b, this.manifest.crop);
-    if (d0) {
+    const crop = cropRect(fb, this.manifest.crop);
+    if (a) {
       ctx.globalAlpha = 1;
-      ctx.drawImage(d0.bitmap, crop.x, crop.y, crop.w, crop.h);
+      ctx.drawImage(a.bitmap, crop.x, crop.y, crop.w, crop.h);
     }
-    if (d1 && d0 && d1.index !== d0.index) {
-      ctx.globalAlpha = f;
-      ctx.drawImage(d1.bitmap, crop.x, crop.y, crop.w, crop.h);
+    if (b) {
+      ctx.globalAlpha = t;
+      ctx.drawImage(b.bitmap, crop.x, crop.y, crop.w, crop.h);
     }
     ctx.globalAlpha = 1;
 
     this.lastP = p;
     this.lastVersion = source.version;
-    this.lastExact = Boolean(d0 && d0.index === i0 && (f <= 0.004 || (d1 && d1.index === i1)));
+    // Exact: the blend was drawn, or the single frame was the right one and no blend was wanted.
+    const blendWanted = this.opts.crossfade && f > 0.004 && i1 !== i0;
+    this.lastExact = b !== null || Boolean(a && a.index === Math.round(pos) && !blendWanted);
     this.dirty = false;
     return true;
   }

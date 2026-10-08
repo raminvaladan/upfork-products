@@ -2,7 +2,7 @@
 
 import { Check, Plus, Star } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { useCart } from "../cart/CartProvider";
 import { useOptionalGaze } from "./GazeProvider";
 import type { HeroCopy, Product } from "./hero.config";
@@ -29,16 +29,33 @@ export function ProductCard({ product, copy, index }: Props) {
   const cart = useCart();
   const gaze = useOptionalGaze();
 
+  const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    if (!added) return;
+    const t = window.setTimeout(() => setAdded(false), 1400);
+    return () => window.clearTimeout(t);
+  }, [added]);
+
   const add = () => {
     cart.add(product, thumbRef.current);
     gaze?.nod();
+    setAdded(true);
+  };
+
+  // The ring and the glow follow the pointer across the card (only this card repaints).
+  const onPointerMove = (e: PointerEvent<HTMLLIElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--cx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--cy", `${e.clientY - r.top}px`);
   };
 
   const Icon = icons[product.icon];
   const reviews = product.reviews.toLocaleString("en-US");
 
   return (
-    <li ref={ref} className="cmd-card">
+    <li ref={ref} className="cmd-card cmd-ringed" onPointerMove={onPointerMove}>
+      <span className="cmd-card-glow" aria-hidden="true" />
       <AnimatePresence initial={false}>
         <motion.div
           key={product.id}
@@ -81,8 +98,15 @@ export function ProductCard({ product, copy, index }: Props) {
                   </span>
                 </span>
               </div>
-              <button type="button" className="cmd-add" aria-label={copy.addToCart.replace("{name}", product.name)} onClick={add}>
-                <Plus size={20} strokeWidth={2.4} aria-hidden="true" />
+              <button
+                type="button"
+                className="cmd-add"
+                data-added={added ? "" : undefined}
+                aria-label={copy.addToCart.replace("{name}", product.name)}
+                onClick={add}
+              >
+                <Plus className="cmd-add-plus" size={20} strokeWidth={2.4} aria-hidden="true" />
+                <Check className="cmd-add-check" size={19} strokeWidth={2.8} aria-hidden="true" />
               </button>
             </div>
           </div>

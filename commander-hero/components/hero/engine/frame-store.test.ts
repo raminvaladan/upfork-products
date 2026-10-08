@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { FrameStore, chooseSet, coarseCount, isSparse, loadOrder, nearestIndex, windowIndices } from "./frame-store";
+import { FrameStore, chooseSet, coarseCount, frameBudget, isSparse, loadOrder, nearestIndex, pinPlan, windowIndices } from "./frame-store";
 import type { StageManifest } from "./manifest";
 
 describe("loadOrder", () => {
@@ -55,6 +55,36 @@ describe("windowIndices", () => {
     const w = windowIndices(89, 90, 6, 1);
     expect(w).toHaveLength(6);
     expect(Math.min(...w)).toBe(84);
+  });
+});
+
+describe("pinPlan", () => {
+  it("pins every frame when they all fit", () => {
+    expect(pinPlan(90, 90)).toEqual({ step: 1, pinned: Array.from({ length: 90 }, (_, i) => i) });
+  });
+
+  it("pins every second frame when that still leaves a window", () => {
+    const plan = pinPlan(90, 61);
+    expect(plan.step).toBe(2);
+    expect(plan.pinned).toHaveLength(46);
+    expect(plan.pinned.at(-1)).toBe(89);
+  });
+
+  it("falls back to sparser anchors on small budgets", () => {
+    expect(pinPlan(90, 40).step).toBe(4);
+    expect(pinPlan(90, 26).step).toBe(8);
+    expect(pinPlan(90, 16).pinned.length).toBeLessThanOrEqual(8);
+  });
+});
+
+describe("frameBudget", () => {
+  const budgetsMB = { high: 420, mid: 260, low: 140 };
+  const desktop = 1181 * 900 * 4;
+  it("scales with the device's memory", () => {
+    expect(frameBudget({ count: 90, frameBytes: desktop, deviceMemory: 8, budgetsMB })).toBe(90);
+    expect(frameBudget({ count: 90, frameBytes: desktop, deviceMemory: 4, budgetsMB })).toBe(64);
+    expect(frameBudget({ count: 90, frameBytes: desktop, deviceMemory: 2, budgetsMB })).toBe(34);
+    expect(frameBudget({ count: 90, frameBytes: 590 * 450 * 4, deviceMemory: 2, budgetsMB })).toBe(90);
   });
 });
 

@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import { CartProvider } from "../cart/CartProvider";
 import { heroConfig } from "../hero/hero.config";
 import { SiteNav } from "../nav/SiteNav";
+import { siteConfig } from "./site.config";
+import { SiteFooter } from "./SiteFooter";
+import "./site.css";
 
 /** The demo's page frame: the cart, the nav, and whatever page sits inside. */
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -15,6 +18,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         labels={{ search: nav.searchLabel, account: nav.accountLabel, menu: nav.menuLabel, cart: copy.cartLabel }}
       />
       {children}
+      <SiteFooter copy={siteConfig.footer} brand={brand.name} />
     </CartProvider>
   );
 }

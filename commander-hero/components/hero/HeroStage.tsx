@@ -12,7 +12,7 @@ type Props = {
   poster: { intro: string; neutral: string; width: number; height: number; blurDataURL: string };
   motion: MotionConfig;
   gazeTable: HeroConfig["gaze"]["table"];
-  frameCache: HeroConfig["frameCache"];
+  frameMemoryMB: HeroConfig["frameMemoryMB"];
   /** Slow dust in the light, desktop only. */
   motes?: boolean;
 };
@@ -49,7 +49,7 @@ const MOTES = Array.from({ length: 18 }, (_, i) => {
   } as CSSProperties;
 });
 
-export function HeroStage({ manifest, poster, motion, gazeTable, frameCache, motes = true }: Props) {
+export function HeroStage({ manifest, poster, motion, gazeTable, frameMemoryMB, motes = true }: Props) {
   const gaze = useGaze();
   const reduced = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -71,7 +71,7 @@ export function HeroStage({ manifest, poster, motion, gazeTable, frameCache, mot
     import("./engine")
       .then((engine) => {
         if (disposed) return;
-        teardown = run(engine, { manifest, motion, gazeTable, frameCache, hero, stage, inner, frame, canvas, register });
+        teardown = run(engine, { manifest, motion, gazeTable, frameMemoryMB, hero, stage, inner, frame, canvas, register });
       })
       .catch(() => {
         /* The poster stays: the hero is complete without the scrub. */
@@ -80,7 +80,7 @@ export function HeroStage({ manifest, poster, motion, gazeTable, frameCache, mot
       disposed = true;
       teardown?.();
     };
-  }, [reduced, manifest, motion, gazeTable, frameCache, heroRef, register]);
+  }, [reduced, manifest, motion, gazeTable, frameMemoryMB, heroRef, register]);
 
   const { props: img } = getImageProps({
     src: poster.intro,
@@ -131,7 +131,7 @@ type Env = {
   manifest: StageManifest;
   motion: MotionConfig;
   gazeTable: HeroConfig["gaze"]["table"];
-  frameCache: HeroConfig["frameCache"];
+  frameMemoryMB: HeroConfig["frameMemoryMB"];
   hero: HTMLElement;
   stage: HTMLElement;
   inner: HTMLElement;
@@ -141,12 +141,15 @@ type Env = {
 };
 
 type NetworkInformationLike = { saveData?: boolean; effectiveType?: string };
+type NavigatorLike = Navigator & { connection?: NetworkInformationLike; deviceMemory?: number };
 
 /** Wires the engine to the page. Returns the teardown. */
 function run(engine: typeof Engine, env: Env): () => void {
   const { manifest, motion, hero, stage, inner, frame, canvas, register } = env;
   const content = hero.querySelector<HTMLElement>("[data-cmd-parallax]");
-  const connection = (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
+  const spot = stage.querySelector<HTMLElement>(".cmd-spot");
+  const nav = navigator as NavigatorLike;
+  const connection = nav.connection;
   const hints = {
     viewportWidth: window.innerWidth,
     devicePixelRatio: window.devicePixelRatio || 1,
@@ -163,10 +166,20 @@ function run(engine: typeof Engine, env: Env): () => void {
   } catch {
     return () => {};
   }
+  const crop = manifest.sets[set].crop;
+  const params = new URLSearchParams(window.location.search);
+  const lruSize =
+    Number(params.get("frames")) ||
+    engine.frameBudget({
+      count: manifest.count,
+      frameBytes: crop.width * crop.height * 4,
+      deviceMemory: nav.deviceMemory,
+      budgetsMB: env.frameMemoryMB,
+    });
   const store = new engine.FrameStore({
     manifest,
     set,
-    lruSize: env.frameCache[set],
+    lruSize,
     sparse: engine.isSparse(hints),
     first: [manifest.posterFrame],
   });
@@ -228,8 +241,8 @@ function run(engine: typeof Engine, env: Env): () => void {
       written = key;
       inner.style.transform = `translate3d(${shift}px,0,0)`;
       if (content) content.style.transform = `translate3d(${((-px * motion.parallaxPx) / 2).toFixed(2)}px,0,0)`;
-      hero.style.setProperty("--cmd-mx", `${(mx * 100).toFixed(2)}%`);
-      hero.style.setProperty("--cmd-my", `${(my * 100).toFixed(2)}%`);
+      // The spotlight is a fixed disc moved by transform: no repaint, no restyle.
+      if (spot) spot.style.transform = `translate3d(${(mx * stageWidth).toFixed(1)}px,${(my * stageHeight).toFixed(1)}px,0)`;
     },
   });
 
@@ -339,6 +352,11 @@ function run(engine: typeof Engine, env: Env): () => void {
     clearTarget: (id) => controller.clearTarget(id),
     nod: () => void controller.nod(),
   });
+
+  // ?debug exposes the engine for inspection and tests.
+  if (params.has("debug")) {
+    (window as Window & { __commander?: unknown }).__commander = { store, controller, renderer, set, lruSize };
+  }
 
   measure();
   io.observe(stage);

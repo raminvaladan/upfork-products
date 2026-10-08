@@ -3,6 +3,7 @@
 import { Menu, Search, User, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CartButton } from "../cart/CartButton";
+import { BrandMark } from "../site/BrandMark";
 
 type NavProps = {
   brand: { name: string; href: string };
@@ -54,13 +55,14 @@ export function SiteNav({ brand, links, labels, accountHref, searchTarget = "her
       }`}
     >
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1360px] items-center gap-6 px-[clamp(20px,3.4vw,48px)] lg:h-[72px]">
-        <a href={brand.href} className="font-display text-[21px] font-semibold tracking-[-0.01em] text-ink [font-variation-settings:'SOFT'_60] lg:text-[23px]">
+        <a href={brand.href} className="flex items-center gap-2 whitespace-nowrap font-display text-[19px] font-semibold tracking-[-0.01em] text-ink [font-variation-settings:'SOFT'_60] sm:gap-2.5 sm:text-[21px] lg:text-[23px]">
+          <BrandMark size={28} className="shrink-0 drop-shadow-[0_6px_14px_rgb(0_0_0/0.3)]" />
           {brand.name}
         </a>
         <ul className="ml-4 hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="rounded-full px-3.5 py-2 text-[14.5px] font-semibold text-ink-muted transition-colors hover:text-ink">
+              <a href={l.href} className="cmd-navlink">
                 {l.label}
               </a>
             </li>

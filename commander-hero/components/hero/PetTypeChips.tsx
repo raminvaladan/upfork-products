@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig, motion } from "motion/react";
 import { createContext, useCallback, useContext, useMemo, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import type { Category, PetType } from "./hero.config";
 import { icons } from "./icons";
@@ -61,10 +62,18 @@ export function PetTypeProvider({ initial, ids, children }: { initial: PetType; 
   const value = stored && (ids as readonly string[]).includes(stored) ? (stored as PetType) : initial;
   const setValue = useCallback((v: PetType) => petStore?.set(v), []);
   const ctx = useMemo(() => ({ value, setValue }), [value, setValue]);
-  return <PetTypeContext.Provider value={ctx}>{children}</PetTypeContext.Provider>;
+  // Motion inside the hero follows the visitor's reduced-motion setting.
+  return (
+    <PetTypeContext.Provider value={ctx}>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </PetTypeContext.Provider>
+  );
 }
 
-/** A radio group: arrow keys move the choice, one tab stop for the whole row. */
+/**
+ * A segmented radio group: the accent pill slides from one choice to the next; arrow keys move the choice and the
+ * whole control is one tab stop.
+ */
 export function PetTypeChips({ categories, label }: { categories: readonly Category[]; label: string }) {
   const { value, setValue } = usePetType();
   const groupRef = useGazeTarget<HTMLDivElement>("pet-types");
@@ -74,11 +83,19 @@ export function PetTypeChips({ categories, label }: { categories: readonly Categ
     const i = (to + categories.length) % categories.length;
     setValue(categories[i].id);
     buttons.current[i]?.focus();
+    buttons.current[i]?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const current = categories.findIndex((c) => c.id === value);
-    const keys: Record<string, number> = { ArrowRight: current + 1, ArrowDown: current + 1, ArrowLeft: current - 1, ArrowUp: current - 1, Home: 0, End: categories.length - 1 };
+    const keys: Record<string, number> = {
+      ArrowRight: current + 1,
+      ArrowDown: current + 1,
+      ArrowLeft: current - 1,
+      ArrowUp: current - 1,
+      Home: 0,
+      End: categories.length - 1,
+    };
     if (e.key in keys) {
       e.preventDefault();
       move(keys[e.key]);
@@ -86,7 +103,7 @@ export function PetTypeChips({ categories, label }: { categories: readonly Categ
   };
 
   return (
-    <div ref={groupRef} role="radiogroup" aria-label={label} className="cmd-chips" onKeyDown={onKeyDown}>
+    <div ref={groupRef} role="radiogroup" aria-label={label} className="cmd-seg cmd-ringed" onKeyDown={onKeyDown}>
       {categories.map((c, i) => {
         const Icon = icons[c.icon];
         const checked = c.id === value;
@@ -100,10 +117,19 @@ export function PetTypeChips({ categories, label }: { categories: readonly Categ
             role="radio"
             aria-checked={checked}
             tabIndex={checked ? 0 : -1}
-            className="cmd-chip"
+            className="cmd-seg-opt"
             onClick={() => setValue(c.id)}
           >
-            <Icon size={18} strokeWidth={2} aria-hidden="true" />
+            {checked && (
+              <motion.span
+                layoutId="cmd-seg-pill"
+                className="cmd-seg-pill"
+                transition={{ type: "spring", stiffness: 520, damping: 42, mass: 0.9 }}
+              />
+            )}
+            <span className="cmd-seg-icon">
+              <Icon size={16} strokeWidth={2.1} aria-hidden="true" />
+            </span>
             {c.label}
           </button>
         );

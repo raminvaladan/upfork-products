@@ -1,8 +1,8 @@
 "use client";
 
-import { CornerDownLeft, Search } from "lucide-react";
+import { ArrowRight, CornerDownLeft, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import type { Category, HeroCopy, Product } from "./hero.config";
 import { icons } from "./icons";
 import { formatPrice, searchCatalog, type SearchItem } from "./search";
@@ -117,8 +117,14 @@ export function HeroSearch({ products, categories, copy, inputId = "hero-search"
       <label htmlFor={inputId} className="sr-only">
         {copy.searchLabel}
       </label>
-      <div ref={fieldRef} className="cmd-field" onAnimationEnd={() => fieldRef.current?.removeAttribute("data-shake")}>
-        <Search aria-hidden="true" size={19} strokeWidth={2} className="ml-[18px] mr-3 shrink-0 opacity-75" />
+      <div
+        ref={fieldRef}
+        className="cmd-field cmd-ringed"
+        onAnimationEnd={(e) => e.animationName === "cmd-shake" && fieldRef.current?.removeAttribute("data-shake")}
+      >
+        <span className="cmd-search-icon" aria-hidden="true">
+          <Search size={17} strokeWidth={2.3} />
+        </span>
         <div className="relative h-full min-w-0 flex-1">
           <input
             ref={inputRef}
@@ -173,7 +179,7 @@ export function HeroSearch({ products, categories, copy, inputId = "hero-search"
             onPointerDown={(e) => e.preventDefault()}
             onClick={() => go(item)}
           >
-            <Option item={item} categories={categories} />
+            <Option item={item} categories={categories} query={query} />
           </li>
         ))}
       </ul>
@@ -208,7 +214,30 @@ export function HeroSearch({ products, categories, copy, inputId = "hero-search"
   );
 }
 
-function Option({ item, categories }: { item: SearchItem; categories: readonly Category[] }) {
+/** The query's words, marked where they appear in a suggestion. */
+function highlight(text: string, query: string): ReactNode {
+  const words = query.trim().toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+  if (!words.length) return text;
+  const lower = text.toLowerCase();
+  const marks: [number, number][] = [];
+  for (const w of words) {
+    const at = lower.indexOf(w);
+    if (at >= 0) marks.push([at, at + w.length]);
+  }
+  if (!marks.length) return text;
+  marks.sort((a, b) => a[0] - b[0]);
+  const out: ReactNode[] = [];
+  let pos = 0;
+  marks.forEach(([from, to], i) => {
+    if (from < pos) return;
+    out.push(text.slice(pos, from), <mark key={i}>{text.slice(from, to)}</mark>);
+    pos = to;
+  });
+  out.push(text.slice(pos));
+  return out;
+}
+
+function Option({ item, categories, query }: { item: SearchItem; categories: readonly Category[]; query: string }) {
   if (item.kind === "category") {
     const Icon = icons[item.category.icon];
     return (
@@ -217,9 +246,10 @@ function Option({ item, categories }: { item: SearchItem; categories: readonly C
           <Icon size={18} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[14.5px] font-semibold">{item.category.label}</span>
+          <span className="block text-[14.5px] font-semibold">{highlight(item.category.label, query)}</span>
           <span className="block text-[12.5px] text-ink-muted">Category</span>
         </span>
+        <ArrowRight className="cmd-option-go" size={16} aria-hidden="true" />
       </>
     );
   }
@@ -235,12 +265,13 @@ function Option({ item, categories }: { item: SearchItem; categories: readonly C
         <Icon size={17} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14.5px] font-semibold">{p.name}</span>
+        <span className="block truncate text-[14.5px] font-semibold">{highlight(p.name, query)}</span>
         <span className="block truncate text-[12.5px] text-ink-muted">
           {category} · {p.spec}
         </span>
       </span>
       <span className="text-[14px] font-bold tabular-nums">{formatPrice(p.price, p.currency)}</span>
+      <ArrowRight className="cmd-option-go" size={16} aria-hidden="true" />
     </>
   );
 }

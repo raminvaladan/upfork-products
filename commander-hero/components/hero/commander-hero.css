@@ -24,6 +24,13 @@
   --cmd-card: rgb(255 255 255 / 0.07);
   --cmd-deep: #0c1617;
   --cmd-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.7);
+  /* Borders are gradient rings (see .cmd-ringed); surfaces are soft vertical gradients. */
+  --cmd-ring: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.07) 52%, rgb(255 255 255 / 0.12));
+  --cmd-ring-accent: linear-gradient(140deg, rgb(255 205 160 / 0.95), rgb(224 122 47 / 0.6) 45%, rgb(224 122 47 / 0.18));
+  --cmd-surface: linear-gradient(180deg, rgb(255 255 255 / 0.085), rgb(255 255 255 / 0.035));
+  --cmd-card-bg: linear-gradient(180deg, rgb(26 43 44 / 0.92), rgb(12 22 23 / 0.94));
+  --cmd-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --cmd-spot-color: 255 206 160;
 
   /* Layout. --cmd-ar, --cmd-head-left/right, --cmd-eye-x/y, --cmd-hero-bg and the edge gradients come inline from the manifest. */
   --cmd-nav-h: 72px;
@@ -37,6 +44,8 @@
 
   --cmd-overlap: 28px;
   position: relative;
+  /* Above the sections that follow, so the search's suggestions and the picks can hang over them. */
+  z-index: 2;
   isolation: isolate;
   /* The picks overlap the next section; the hero leaves room for them above the fold. */
   height: clamp(680px, calc(100svh - var(--cmd-overlap) - 18px), 980px);
@@ -59,6 +68,12 @@
   --cmd-card: rgb(255 255 255 / 0.84);
   --cmd-deep: #f2ece1;
   --cmd-shadow: 0 24px 60px -28px rgb(27 36 34 / 0.35);
+  --cmd-ring: linear-gradient(180deg, rgb(27 36 34 / 0.16), rgb(27 36 34 / 0.07) 55%, rgb(27 36 34 / 0.12));
+  --cmd-ring-accent: linear-gradient(140deg, rgb(224 122 47 / 0.95), rgb(224 122 47 / 0.55) 45%, rgb(224 122 47 / 0.2));
+  --cmd-surface: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.72));
+  --cmd-card-bg: linear-gradient(180deg, #fffdf9, #f6f0e5);
+  --cmd-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --cmd-spot-color: 224 122 47;
 }
 
 /* ---- Stage --------------------------------------------------------------------------------------------------- */
@@ -149,15 +164,17 @@
 }
 
 .cmd-spot {
+  /* A fixed soft disc moved with transform (the stage writes it), so following the pointer never repaints. */
   position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    min(52vw, 760px) circle at var(--cmd-mx, 62%) var(--cmd-my, 38%),
-    rgb(255 236 214 / 0.07),
-    rgb(255 236 214 / 0.025) 40%,
-    rgb(255 236 214 / 0) 70%
-  );
+  left: 0;
+  top: 0;
+  width: 1400px;
+  height: 1400px;
+  margin: -700px 0 0 -700px;
+  background: radial-gradient(closest-side, rgb(255 236 214 / 0.075), rgb(255 236 214 / 0.03) 42%, rgb(255 236 214 / 0) 100%);
   mix-blend-mode: screen;
+  transform: translate3d(900px, 330px, 0);
+  will-change: transform;
 }
 
 .cmd-vignette {
@@ -265,7 +282,8 @@
 
 .cmd-content {
   position: relative;
-  z-index: 3;
+  /* Over the picks: the search's suggestions open on top of the cards. */
+  z-index: 5;
   padding-top: calc(var(--cmd-nav-h) + clamp(18px, 6.5svh, 72px));
   will-change: transform;
 }
@@ -279,6 +297,29 @@
   margin-top: var(--cmd-space, clamp(14px, 2.5svh, 26px));
 }
 
+/*
+ * Gradient rings: a 1px border painted by a masked pseudo-element, light at the top and fading down, so edges read
+ * as catching the light rather than as drawn lines (an inset box-shadow thins out on the curves). No backdrop blur
+ * over the canvas: it would be recomputed on every frame of the head's motion.
+ */
+.cmd-ringed {
+  position: relative;
+}
+
+.cmd-ringed::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--cmd-ring-w, 1px);
+  background: var(--cmd-ring-fill, var(--cmd-ring));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
 .cmd-eyebrow {
   display: inline-flex;
   align-items: center;
@@ -286,13 +327,22 @@
   height: 36px;
   padding: 0 16px 0 13px;
   border-radius: 999px;
-  border: 1px solid var(--cmd-glass-border);
-  background: var(--cmd-glass);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.02em;
+}
+
+.cmd-eyebrow-sep {
+  width: 1px;
+  height: 14px;
+  background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--cmd-ink) 35%, transparent), transparent);
+}
+
+.cmd-eyebrow-muted {
+  color: var(--cmd-ink-muted);
+  font-weight: 550;
 }
 
 .cmd-pulse {
@@ -301,6 +351,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--cmd-accent);
+  box-shadow: 0 0 10px rgb(224 122 47 / 0.8);
 }
 
 .cmd-pulse::after {
@@ -386,56 +437,102 @@
   text-wrap: pretty;
 }
 
-.cmd-glass {
-  border: 1px solid var(--cmd-glass-border);
-  background: var(--cmd-glass);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
+/* ---- Pet types: a segmented control whose accent pill slides to the choice ---------------------------------- */
 
-/* ---- Pet-type chips ------------------------------------------------------------------------------------------ */
-
-.cmd-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.cmd-chip {
+.cmd-seg {
   display: inline-flex;
+  max-width: 100%;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight), 0 18px 40px -26px rgb(0 0 0 / 0.55);
+}
+
+.cmd-seg-opt {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 8px;
-  height: 44px;
-  padding: 0 16px 0 13px;
+  height: 40px;
+  padding: 0 15px 0 7px;
+  border: 0;
   border-radius: 999px;
-  border: 1px solid var(--cmd-glass-border);
-  background: var(--cmd-glass);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  color: var(--cmd-ink);
+  background: none;
+  color: var(--cmd-ink-muted);
+  font: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 220ms var(--cmd-ease);
+  transition: color 240ms ease;
+}
+
+.cmd-seg-opt::after {
+  /* Hover wash, under the label. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--cmd-ink) 7%, transparent);
+  opacity: 0;
+  transition: opacity 220ms ease;
 }
 
 @media (hover: hover) {
-  .cmd-chip:hover {
-    border-color: color-mix(in oklab, var(--cmd-accent) 55%, transparent);
+  .cmd-seg-opt:hover {
+    color: var(--cmd-ink);
+  }
+  .cmd-seg-opt:hover::after {
+    opacity: 1;
   }
 }
 
-.cmd-chip:active {
-  transform: scale(0.97);
-}
-
-.cmd-chip[aria-checked="true"] {
-  border-color: var(--cmd-accent);
-  background: var(--cmd-accent);
+.cmd-seg-opt[aria-checked="true"] {
   color: var(--cmd-accent-ink);
 }
 
+.cmd-seg-opt[aria-checked="true"]::after {
+  opacity: 0;
+}
+
+.cmd-seg-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--cmd-ink) 8%, transparent);
+  transition: background-color 260ms ease, transform 420ms var(--cmd-ease);
+}
+
+.cmd-seg-opt[aria-checked="true"] .cmd-seg-icon {
+  background: rgb(26 15 7 / 0.14);
+  transform: rotate(-8deg) scale(1.04);
+}
+
+.cmd-seg-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f39550, #e07a2f 55%, #d26b24);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.38),
+    inset 0 -1px 0 rgb(80 30 5 / 0.25),
+    0 8px 22px -8px rgb(224 122 47 / 0.75);
+}
+
 /* ---- Search -------------------------------------------------------------------------------------------------- */
+
+@property --cmd-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
 
 .cmd-search {
   position: relative;
@@ -449,16 +546,50 @@
   align-items: center;
   height: 56px;
   border-radius: 999px;
-  border: 1px solid var(--cmd-glass-border);
-  background: var(--cmd-glass);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight), 0 18px 40px -26px rgb(0 0 0 / 0.55);
+  transition: box-shadow 260ms ease;
+}
+
+.cmd-field::after {
+  /* On focus a comet of accent light circles the field's border. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--cmd-angle),
+    rgb(224 122 47 / 0.18),
+    rgb(224 122 47 / 0.18) 50%,
+    rgb(240 160 102 / 0.6) 72%,
+    #ffd2ac 86%,
+    rgb(240 160 102 / 0.6) 94%,
+    rgb(224 122 47 / 0.18)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
 }
 
 .cmd-field:focus-within {
-  border-color: color-mix(in oklab, var(--cmd-accent) 70%, transparent);
-  box-shadow: 0 0 0 4px rgb(224 122 47 / 0.16);
+  box-shadow: var(--cmd-highlight), 0 0 0 5px rgb(224 122 47 / 0.12), 0 18px 46px -24px rgb(224 122 47 / 0.45);
+}
+
+.cmd-field:focus-within::before {
+  opacity: 0;
+}
+
+.cmd-field:focus-within::after {
+  opacity: 1;
+  animation: cmd-orbit 3.2s linear infinite;
+}
+
+@keyframes cmd-orbit {
+  to { --cmd-angle: 360deg; }
 }
 
 .cmd-field[data-shake] {
@@ -473,6 +604,18 @@
   57% { transform: translateX(6px); }
   71% { transform: translateX(-3px); }
   86% { transform: translateX(3px); }
+}
+
+.cmd-search-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin: 0 10px 0 9px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--cmd-accent) 16%, transparent);
+  color: var(--cmd-accent-text);
 }
 
 .cmd-input {
@@ -495,7 +638,7 @@
 
 .cmd-placeholders {
   position: absolute;
-  inset: 0 0 0 0;
+  inset: 0;
   pointer-events: none;
   overflow: hidden;
   color: var(--cmd-ink-muted);
@@ -533,48 +676,70 @@
   margin-right: 14px;
   padding: 0 7px;
   border-radius: 8px;
-  border: 1px solid var(--cmd-glass-border);
+  background: color-mix(in oklab, var(--cmd-ink) 7%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--cmd-ink) 14%, transparent);
   color: var(--cmd-ink-muted);
   font-size: 12px;
+  font-weight: 650;
 }
 
 .cmd-listbox {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(100% + 8px);
+  top: calc(100% + 10px);
   margin: 0;
   padding: 6px;
   list-style: none;
-  border-radius: 18px;
-  border: 1px solid var(--cmd-glass-border);
+  border-radius: 20px;
   background: var(--cmd-glass-strong);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow: var(--cmd-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  box-shadow: var(--cmd-highlight), 0 30px 70px -24px rgb(0 0 0 / 0.65);
 }
 
 .cmd-option {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 48px;
+  min-height: 52px;
   padding: 6px 12px 6px 8px;
-  border-radius: 12px;
+  border-radius: 14px;
   cursor: pointer;
+  transition: background-color 160ms ease;
 }
 
 .cmd-option[aria-selected="true"] {
-  background: color-mix(in oklab, var(--cmd-accent) 18%, transparent);
+  background: color-mix(in oklab, var(--cmd-accent) 16%, transparent);
+}
+
+.cmd-option mark {
+  background: none;
+  color: var(--cmd-accent-text);
+  font-weight: 750;
 }
 
 .cmd-option-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.cmd-option-go {
+  flex: none;
+  color: var(--cmd-ink-muted);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 160ms ease, transform 200ms var(--cmd-ease);
+}
+
+.cmd-option[aria-selected="true"] .cmd-option-go {
+  opacity: 1;
+  transform: none;
 }
 
 .cmd-helper {
@@ -589,7 +754,7 @@
   background: none;
   color: var(--cmd-accent-text);
   font: inherit;
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -605,49 +770,73 @@
 
 .cmd-btn {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   height: 52px;
   padding: 0 24px;
+  overflow: hidden;
   border-radius: 999px;
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition: transform 260ms var(--cmd-ease), background-color 220ms ease, box-shadow 260ms ease, border-color 220ms ease;
+  transition: transform 300ms var(--cmd-ease), box-shadow 300ms ease;
 }
 
 .cmd-btn-primary {
-  background: var(--cmd-accent);
+  background: linear-gradient(180deg, #f39550, #e07a2f 55%, #d26b24);
   color: var(--cmd-accent-ink);
-  box-shadow: 0 10px 30px -12px rgb(224 122 47 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.28);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 -1px 0 rgb(80 30 5 / 0.25),
+    0 12px 30px -12px rgb(224 122 47 / 0.8);
+}
+
+.cmd-btn-primary::after {
+  /* A sheen that crosses the button on hover. */
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: -45%;
+  z-index: -1;
+  width: 40%;
+  background: linear-gradient(100deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.42) 50%, rgb(255 255 255 / 0));
+  transform: translateX(0) skewX(-18deg);
+  opacity: 0;
 }
 
 .cmd-btn-ghost {
-  border: 1px solid var(--cmd-glass-border);
-  background: var(--cmd-glass);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight);
   color: var(--cmd-ink);
 }
 
 .cmd-btn svg {
-  transition: transform 260ms var(--cmd-ease);
+  transition: transform 300ms var(--cmd-ease);
 }
 
 @media (hover: hover) {
   .cmd-btn-primary:hover {
-    background: #e8863b;
-    box-shadow: 0 16px 36px -12px rgb(224 122 47 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.3);
     transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -1px 0 rgb(80 30 5 / 0.25),
+      0 18px 40px -12px rgb(224 122 47 / 0.95);
+  }
+  .cmd-btn-primary:hover::after {
+    opacity: 1;
+    transform: translateX(400%) skewX(-18deg);
+    transition: transform 950ms var(--cmd-ease), opacity 200ms ease;
   }
   .cmd-btn-primary:hover svg {
-    transform: translateX(3px);
+    transform: translateX(4px);
   }
   .cmd-btn-ghost:hover {
-    border-color: color-mix(in oklab, var(--cmd-ink) 32%, transparent);
+    --cmd-ring-fill: var(--cmd-ring-accent);
     transform: translateY(-1px);
   }
 }
@@ -668,12 +857,17 @@
 
 .cmd-picks-head {
   display: flex;
-  align-items: baseline;
-  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
   margin-bottom: 12px;
+  white-space: nowrap;
 }
 
 .cmd-picks-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   font-size: 12px;
   font-weight: 700;
@@ -682,16 +876,26 @@
   color: var(--cmd-ink-muted);
 }
 
+.cmd-picks-title::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cmd-accent));
+}
+
 .cmd-picks-link {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--cmd-accent-text);
   text-decoration: none;
 }
 
-.cmd-picks-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.cmd-picks-link svg {
+  transition: transform 260ms var(--cmd-ease);
+}
+
+.cmd-picks-link:hover svg {
+  transform: translateX(3px);
 }
 
 .cmd-cards {
@@ -703,22 +907,59 @@
   list-style: none;
 }
 
+/*
+ * A card is a dark (or paper) panel with a gradient ring that catches the light at the top; under the pointer the
+ * ring lights up where the pointer is, a soft glow follows inside, and the card lifts.
+ */
 .cmd-card {
   position: relative;
   height: 132px;
-  border-radius: 14px;
-  border: 1px solid var(--cmd-glass-border);
-  background: var(--cmd-card);
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
-  backdrop-filter: blur(14px) saturate(1.15);
-  box-shadow: var(--cmd-shadow);
-  transition: transform 320ms var(--cmd-ease), border-color 240ms ease, box-shadow 320ms ease;
+  border-radius: 16px;
+  background: var(--cmd-card-bg);
+  box-shadow: var(--cmd-highlight), var(--cmd-shadow);
+  transition: transform 380ms var(--cmd-ease), box-shadow 380ms ease;
+}
+
+.cmd-card::after {
+  /* The pointer's light on the ring. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    200px circle at var(--cx, 50%) var(--cy, 0%),
+    rgb(var(--cmd-spot-color) / 1),
+    rgb(var(--cmd-spot-color) / 0.35) 35%,
+    rgb(var(--cmd-spot-color) / 0) 70%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.cmd-card-glow {
+  /* The same light, soft, inside the card. */
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at var(--cx, 50%) var(--cy, 0%), rgb(var(--cmd-spot-color) / 0.1), rgb(var(--cmd-spot-color) / 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
 }
 
 .cmd-card:is(:hover, :has(:focus-visible)) {
   transform: translateY(-4px);
-  border-color: color-mix(in oklab, var(--cmd-accent) 75%, transparent);
-  box-shadow: var(--cmd-shadow), 0 0 0 1px rgb(224 122 47 / 0.35), 0 14px 40px -16px rgb(224 122 47 / 0.55);
+  box-shadow: var(--cmd-highlight), var(--cmd-shadow), 0 22px 44px -22px rgb(224 122 47 / 0.6);
+}
+
+.cmd-card:is(:hover, :has(:focus-visible))::after,
+.cmd-card:is(:hover, :has(:focus-visible)) .cmd-card-glow {
+  opacity: 1;
 }
 
 .cmd-card-inner {
@@ -734,17 +975,25 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 10px;
-  background:
-    radial-gradient(120% 110% at 28% 18%, var(--t1), var(--t2) 78%);
+  border-radius: 11px;
+  background: radial-gradient(120% 110% at 28% 18%, var(--t1), var(--t2) 78%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
 .cmd-thumb::after {
-  /* A little paper texture on the duotone. */
+  /* A soft floor shadow and a glancing sheen on the duotone; the sheen slides across on hover. */
   content: "";
   position: absolute;
-  inset: 0;
-  background: radial-gradient(80% 60% at 70% 100%, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0));
+  inset: 0 -40%;
+  background:
+    linear-gradient(115deg, rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0.16) 50%, rgb(255 255 255 / 0) 64%),
+    radial-gradient(60% 60% at 50% 100%, rgb(0 0 0 / 0.3), rgb(0 0 0 / 0));
+  transform: translateX(-18%);
+  transition: transform 900ms var(--cmd-ease);
+}
+
+.cmd-card:hover .cmd-thumb::after {
+  transform: translateX(18%);
 }
 
 .cmd-thumb > svg {
@@ -752,6 +1001,11 @@
   z-index: 1;
   color: color-mix(in oklab, var(--t1) 40%, #fff8ee);
   filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.25));
+  transition: transform 500ms var(--cmd-ease);
+}
+
+.cmd-card:hover .cmd-thumb > svg {
+  transform: translateY(-3px) rotate(-4deg) scale(1.05);
 }
 
 .cmd-thumb img {
@@ -772,14 +1026,25 @@
   gap: 3px;
   padding: 2px 6px 2px 4px;
   border-radius: 6px;
-  border: 1.5px solid rgb(255 244 230 / 0.9);
+  border: 1.5px solid rgb(255 244 230 / 0.92);
   color: #fff4e6;
-  background: rgb(26 15 7 / 0.35);
+  background: rgb(26 15 7 / 0.38);
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   transform: rotate(-7deg);
+}
+
+/* Hovering a card stamps it again. */
+.cmd-card:hover .cmd-stamp {
+  animation: cmd-stamp 480ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes cmd-stamp {
+  0% { transform: rotate(-16deg) scale(1.6); opacity: 0; }
+  55% { transform: rotate(-5deg) scale(0.94); opacity: 1; }
+  100% { transform: rotate(-7deg) scale(1); opacity: 1; }
 }
 
 .cmd-card-body {
@@ -805,8 +1070,8 @@
   /* The whole card opens the product; the add button sits above this layer. */
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: 14px;
+  inset: -12px;
+  border-radius: 16px;
 }
 
 .cmd-card-spec {
@@ -858,17 +1123,40 @@
   height: 44px;
   border-radius: 999px;
   border: 0;
-  background: var(--cmd-accent);
+  background: linear-gradient(180deg, #f39550, #e07a2f 55%, #d26b24);
   color: var(--cmd-accent-ink);
   cursor: pointer;
-  box-shadow: 0 8px 18px -8px rgb(224 122 47 / 0.8);
-  transition: transform 220ms var(--cmd-ease), background-color 200ms ease;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(80 30 5 / 0.25), 0 8px 18px -8px rgb(224 122 47 / 0.85);
+  transition: transform 260ms var(--cmd-ease), box-shadow 260ms ease;
+}
+
+.cmd-add svg {
+  position: absolute;
+  transition: transform 380ms var(--cmd-ease), opacity 220ms ease;
+}
+
+.cmd-add .cmd-add-check {
+  opacity: 0;
+  transform: scale(0.4) rotate(-45deg);
+}
+
+.cmd-add[data-added] .cmd-add-plus {
+  opacity: 0;
+  transform: scale(0.4) rotate(90deg);
+}
+
+.cmd-add[data-added] .cmd-add-check {
+  opacity: 1;
+  transform: none;
 }
 
 @media (hover: hover) {
   .cmd-add:hover {
-    background: #e8863b;
-    transform: scale(1.06);
+    transform: scale(1.07);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(80 30 5 / 0.25), 0 12px 24px -8px rgb(224 122 47 / 1);
+  }
+  .cmd-add:hover .cmd-add-plus {
+    transform: rotate(90deg);
   }
 }
 
@@ -913,8 +1201,12 @@
     width: 34px;
     height: 34px;
   }
-  .cmd-chip {
-    height: 40px;
+  .cmd-seg-opt {
+    height: 36px;
+  }
+  .cmd-seg-icon {
+    width: 26px;
+    height: 26px;
   }
   .cmd-stamp {
     left: 4px;
@@ -926,14 +1218,11 @@
   }
 }
 
-/* Narrower desktops: the five chips stay on one row. */
+/* Narrower desktops: the five options stay on one row. */
 @media (min-width: 1180px) and (max-width: 1399.98px) {
-  .cmd-chips {
+  .cmd-seg-opt {
     gap: 6px;
-  }
-  .cmd-chip {
-    gap: 6px;
-    padding: 0 12px 0 10px;
+    padding: 0 12px 0 6px;
     font-size: 13.5px;
   }
 }
@@ -1019,6 +1308,20 @@
 
   .cmd-col {
     max-width: 680px;
+  }
+
+  /* The five pet types scroll sideways when they do not fit. */
+  .cmd-seg {
+    display: flex;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .cmd-seg::-webkit-scrollbar {
+    display: none;
   }
 
   .cmd-search {
@@ -1108,7 +1411,137 @@
   }
   .cmd-btn,
   .cmd-card,
-  .cmd-chip {
+  .cmd-seg-opt {
     transition: none;
+  }
+  .cmd-field:focus-within::after,
+  .cmd-card:hover .cmd-stamp {
+    animation: none;
+  }
+}
+
+/* ---- Trust rail (TrustTicker, under the hero) ---------------------------------------------------------------- */
+
+.cmd-rail {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.cmd-rail::before,
+.cmd-rail::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--cmd-ink) 14%, transparent) 22%,
+    color-mix(in oklab, var(--cmd-accent) 55%, transparent) 50%,
+    color-mix(in oklab, var(--cmd-ink) 14%, transparent) 78%,
+    transparent
+  );
+}
+
+.cmd-rail::before {
+  top: 0;
+}
+
+.cmd-rail::after {
+  bottom: 0;
+}
+
+.cmd-rail-track {
+  display: flex;
+  width: max-content;
+  animation: cmd-rail var(--cmd-rail-s, 56s) linear infinite;
+}
+
+.cmd-rail:hover .cmd-rail-track {
+  animation-play-state: paused;
+}
+
+@keyframes cmd-rail {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.cmd-rail-row {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmd-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: opacity 320ms ease;
+}
+
+@media (hover: hover) {
+  .cmd-rail:hover .cmd-rail-item {
+    opacity: 0.42;
+  }
+  .cmd-rail .cmd-rail-item:hover {
+    opacity: 1;
+  }
+}
+
+.cmd-rail-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--cmd-accent-text);
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight), 0 0 26px -8px rgb(224 122 47 / 0.55);
+}
+
+.cmd-rail-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cmd-rail-text strong {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--cmd-ink);
+}
+
+.cmd-rail-text span {
+  font-size: 13px;
+  color: var(--cmd-ink-muted);
+}
+
+.cmd-rail-sep {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 clamp(28px, 3.4vw, 48px);
+  fill: var(--cmd-accent);
+  opacity: 0.65;
+}
+
+@media (max-width: 760px) {
+  .cmd-rail-badge {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmd-rail-track {
+    animation: none;
   }
 }

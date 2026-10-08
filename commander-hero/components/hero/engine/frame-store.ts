@@ -88,11 +88,53 @@ export function windowIndices(focus: number, count: number, size: number, direct
   return out;
 }
 
+/** How fine a frame's position in the coarse-to-fine order is: 0 for every 8th (and the last), up to 3 for odd frames. */
+export function frameLevel(i: number, count: number): number {
+  if (i % 8 === 0 || i === count - 1) return 0;
+  if (i % 4 === 0) return 1;
+  if (i % 2 === 0) return 2;
+  return 3;
+}
+
+/**
+ * Which frames stay decoded for good. Every frame when the budget allows; otherwise every 2nd, 4th or 8th, the finest
+ * spacing that still leaves a window of `minWindow` frames round the current position. With every 2nd frame pinned,
+ * the frame drawn is never more than one away from the exact one.
+ */
+export function pinPlan(count: number, lruSize: number, minWindow = 12): { step: number; pinned: number[] } {
+  const pick = (step: number) => {
+    const out: number[] = [];
+    for (let i = 0; i < count; i += step) out.push(i);
+    if (out[out.length - 1] !== count - 1) out.push(count - 1);
+    return out;
+  };
+  if (lruSize >= count) return { step: 1, pinned: pick(1) };
+  for (const step of [2, 4, 8]) {
+    const pinned = pick(step);
+    if (pinned.length + minWindow <= lruSize) return { step, pinned };
+  }
+  return { step: 8, pinned: pick(8).slice(0, Math.max(2, Math.floor(lruSize / 2))) };
+}
+
+/** How many decoded frames fit the memory budget: a tier by the device's RAM (navigator.deviceMemory when known). */
+export function frameBudget(o: {
+  count: number;
+  frameBytes: number;
+  deviceMemory?: number;
+  budgetsMB: { high: number; mid: number; low: number };
+}): number {
+  const ram = o.deviceMemory ?? 4;
+  const mb = ram >= 8 ? o.budgetsMB.high : ram >= 4 ? o.budgetsMB.mid : o.budgetsMB.low;
+  return Math.max(16, Math.min(o.count, Math.floor((mb * 1024 * 1024) / Math.max(1, o.frameBytes))));
+}
+
 export type FrameStoreOptions<B extends Closable> = {
   manifest: StageManifest;
   set: FrameSetName;
-  /** Decoded bitmaps kept at most (48 desktop, 24 mobile in the hero). */
+  /** Decoded bitmaps kept at most (see frameBudget). */
   lruSize: number;
+  /** Decodes running at once (createImageBitmap decodes off the main thread). */
+  decodeConcurrency?: number;
   sparse?: boolean;
   /** Frames to fetch before the coarse pass, such as the poster's. */
   first?: number[];
@@ -133,6 +175,7 @@ export class FrameStore<B extends Closable = ImageBitmap> {
   private readonly used = new Map<number, number>();
   private readonly decoding = new Set<number>();
   private readonly pinned: Set<number>;
+  private readonly pinnedList: number[];
   private readonly abort = new AbortController();
   private readonly listeners: Record<StoreEvent, Set<Listener>> = { progress: new Set(), ready: new Set(), change: new Set() };
   private readonly coarse: Set<number>;
@@ -149,6 +192,7 @@ export class FrameStore<B extends Closable = ImageBitmap> {
       options.decode ?? ((blob: Blob) => createImageBitmap(blob) as unknown as Promise<B>);
     this.opts = {
       concurrency: 6,
+      decodeConcurrency: 3,
       fetchBlob: defaultFetch,
       ...options,
       decode,
@@ -161,12 +205,10 @@ export class FrameStore<B extends Closable = ImageBitmap> {
     this.coarseTotal = coarseCount(this.count, { sparse: this.opts.sparse, first: this.opts.first });
     this.coarse = new Set(this.order.slice(0, this.coarseTotal));
     this.focus = this.opts.first[0] ?? 0;
-    // Anchors: every 8th frame, while they fit in half the budget; the rest of the budget is the moving window.
-    const anchors = this.order
-      .slice(0, this.coarseTotal)
-      .filter((i) => i % 8 === 0 || i === this.count - 1)
-      .sort((a, b) => a - b);
-    this.pinned = new Set(anchors.slice(0, Math.floor(this.opts.lruSize / 2)));
+    // Frames that stay decoded (sparse sets only hold even frames); the rest of the budget is the moving window.
+    const plan = pinPlan(this.count, this.opts.lruSize);
+    this.pinnedList = plan.pinned.filter((i) => !this.opts.sparse || i % 2 === 0 || i === this.count - 1);
+    this.pinned = new Set(this.pinnedList);
   }
 
   on(event: StoreEvent, fn: Listener): () => void {
@@ -269,16 +311,20 @@ export class FrameStore<B extends Closable = ImageBitmap> {
   private wanted(): number[] {
     const windowSize = Math.max(4, this.opts.lruSize - this.pinned.size);
     const near = windowIndices(this.focus, this.count, windowSize, this.direction);
-    const anchors = [...this.pinned].sort((a, b) => Math.abs(a - this.focus) - Math.abs(b - this.focus));
-    // The focus frame first, then its closest neighbours, then the anchors, then the rest of the window.
-    return [...near.slice(0, 3), ...anchors, ...near.slice(3)];
+    // Pinned frames coarse to fine (so the whole range gets usable early), nearest first within each level.
+    const anchors = [...this.pinnedList].sort(
+      (a, b) =>
+        frameLevel(a, this.count) - frameLevel(b, this.count) || Math.abs(a - this.focus) - Math.abs(b - this.focus),
+    );
+    // The focus frame and its closest neighbours, then the anchors, then the rest of the window.
+    return [...near.slice(0, 4), ...anchors, ...near.slice(4)];
   }
 
   private pump() {
     if (this.disposed) return;
     const keep = this.wanted();
     for (const i of keep) {
-      if (this.decoding.size >= 2) break;
+      if (this.decoding.size >= this.opts.decodeConcurrency) break;
       if (!this.blobs[i] || this.bitmaps.has(i) || this.decoding.has(i)) continue;
       this.decoding.add(i);
       this.opts
