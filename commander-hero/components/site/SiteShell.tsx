@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { CartProvider } from "../cart/CartProvider";
-import { heroConfig } from "../hero/hero.config";
+import { heroConfig } from "../hero/hero-config";
 import { SiteNav } from "../nav/SiteNav";
-import { siteConfig } from "./site.config";
+import { siteConfig } from "./site-content";
 import { SiteFooter } from "./SiteFooter";
 import "./site.css";
 

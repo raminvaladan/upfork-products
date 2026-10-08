@@ -1,11 +1,11 @@
 import { CommanderHero } from "@/components/hero/CommanderHero";
-import { heroConfig } from "@/components/hero/hero.config";
+import { heroConfig } from "@/components/hero/hero-config";
 import { TrustTicker } from "@/components/hero/TrustTicker";
 import { ThemeSwitch } from "@/components/demo/ThemeSwitch";
 import { InspectionSection } from "@/components/site/InspectionSection";
 import { NeedsBento } from "@/components/site/NeedsBento";
 import { ReportSignup } from "@/components/site/ReportSignup";
-import { siteConfig } from "@/components/site/site.config";
+import { siteConfig } from "@/components/site/site-content";
 import { SiteShell } from "@/components/site/SiteShell";
 import { StatsBand } from "@/components/site/StatsBand";
 

@@ -2,7 +2,7 @@ import { ArrowRight, Check } from "lucide-react";
 import type { CSSProperties } from "react";
 import { icons } from "../hero/icons";
 import { Reveal } from "./Reveal";
-import type { SiteConfig } from "./site.config";
+import type { SiteConfig } from "./site-content";
 import { Spotlight } from "./Spotlight";
 import { StampSeal } from "./StampSeal";
 

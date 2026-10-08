@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { SiteConfig } from "./site.config";
+import type { SiteConfig } from "./site-content";
 import { BrandMark } from "./BrandMark";
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");

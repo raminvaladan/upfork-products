@@ -17,7 +17,7 @@ export function CartButton({ label, href = "/cart" }: { label: string; href?: st
       <span
         key={bump}
         aria-hidden="true"
-        className={`cmd-badge absolute right-0.5 top-0.5 grid h-[19px] min-w-[19px] place-items-center rounded-full bg-accent px-1 text-[11px] font-extrabold tabular-nums text-accent-ink ${
+        className={`cmd-badge absolute right-0.5 top-0.5 grid h-[19px] min-w-[19px] place-items-center rounded-full bg-brand px-1 text-[11px] font-extrabold tabular-nums text-accent-ink ${
           count ? "" : "scale-0"
         } ${bump ? "cmd-badge-bump" : ""}`}
       >

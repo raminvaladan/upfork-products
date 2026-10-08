@@ -35,7 +35,7 @@ Checks: `pnpm typecheck`, `pnpm lint`, `pnpm test` (vitest, the engine's logic),
 
 | Path | What |
 | --- | --- |
-| `components/hero/hero.config.ts` | **Everything the hero says and does**: brand, copy, categories, products, trust claims, colours, motion constants, gaze calibration |
+| `components/hero/hero-config.ts` | **Everything the hero says and does**: brand, copy, categories, products, trust claims, colours, motion constants, gaze calibration |
 | `components/hero/CommanderHero.tsx` | The section (server component): layout, copy, poster; takes `products`, `theme`, `config`, `manifest` |
 | `components/hero/HeroStage.tsx` | Poster, canvas, atmosphere; loads the engine with a dynamic import and wires it to the page |
 | `components/hero/engine/` | Framework-free engine: `manifest.ts`, `frame-store.ts` (loading and memory), `renderer.ts` (drawing), `gaze-controller.ts` (attention, spring, nod), with tests |
@@ -45,20 +45,21 @@ Checks: `pnpm typecheck`, `pnpm lint`, `pnpm test` (vitest, the engine's logic),
 | `components/cart/` | Demo cart: provider, fly-to-cart, badge, toast |
 | `components/nav/SiteNav.tsx` | Transparent nav that turns to glass after 24px of scroll |
 | `components/hero/commander-hero.css` | The hero's styles: tokens per theme, the frame layout, atmosphere, responsive tiers |
-| `scripts/hero-frames/build.mjs` | The frame pipeline |
-| `public/hero/` | Its output: `manifest.json`, `poster.webp`, `poster-neutral.webp`, `plates.webp`, `frames/desktop|mobile/0001.webp…` |
-| `components/site/` | The page round the hero: `InspectionSection` (four checks that light up in turn, a rotating seal), `StatsBand` (figures that count up), `NeedsBento` (monthly box, Vet Desk chat, a nutrition label that reads itself, new arrivals), `ReportSignup`, `SiteFooter`, with all their copy in `site.config.ts` and styles in `site.css` |
+| `scripts/hero-frames/build.mjs` | The frame pipeline (also writes `components/hero/hero-manifest.ts`) |
+| `registry/` | What UpFork lists, written by `npm run registry` (see “Listing on UpFork”) |
+| `public/hero/` | Its output: `manifest.json`, `poster.webp`, `poster-neutral.webp`, `plates.webp`, `frames/desktop|mobile/0001.webp…`; the hero reads the same data from `components/hero/hero-manifest.ts` |
+| `components/site/` | The page round the hero: `InspectionSection` (four checks that light up in turn, a rotating seal), `StatsBand` (figures that count up), `NeedsBento` (monthly box, Vet Desk chat, a nutrition label that reads itself, new arrivals), `ReportSignup`, `SiteFooter`, with all their copy in `site-content.ts` and styles in `site.css` |
 | `app/page.tsx` | The demo page: nav, hero, trust rail, the sections above and the footer; `app/search` is a stub results page |
 
 ## Replace the placeholders
 
-All demo data sits in `components/hero/hero.config.ts` and is marked `// PLACEHOLDER — replace with real data`:
+All demo data sits in `components/hero/hero-config.ts` and is marked `// PLACEHOLDER — replace with real data`:
 
 - `brand.name` ("Commander & Co.");
 - `products`: names, specs, prices, ratings and review counts are invented. Give a product an `image` (a square
   photo works best) and the card shows it instead of the duotone with an icon;
 - `trust`: the rail's claims — keep only what your shop can back;
-- `components/site/site.config.ts`: everything below the hero (the inspection steps, the numbers, the bento's copy,
+- `components/site/site-content.ts`: everything below the hero (the inspection steps, the numbers, the bento's copy,
   the report sign-up, the footer links) is demo content too.
 
 The hero also takes a catalogue from the server: `<CommanderHero products={await getFeatured()} />`. Wire your own
@@ -183,3 +184,17 @@ off; adding to the cart keeps the badge bump and the toast.
 - The demo cart lives in memory; the search page is a stub.
 - Ideas: a second clip (a slow blink or an ear flick) played as an idle "tell"; real product photos; a
   `registry/` export for UpFork's live preview.
+
+## Listing on UpFork
+
+`npm run registry` writes `registry/`: the components as they are (tests left out), `app/globals.css` as the product's
+Styles (tokens, Tailwind theme and helpers, without the demo app's html/body base) and two demos, `default` (the whole
+page) and `hero` (nav, hero and trust rail), which load Fraunces and Manrope themselves. Drop the project folder, or
+`commander-hero.zip`, on Admin → New product (kind: Component): with `registry/` there, only it is listed, and the 183
+pictures in `public/hero/` come along because `components/hero/hero-manifest.ts` names their paths. Set both demos'
+layout to **Full page**. Run `npm run registry` again after changing any component.
+
+Notes for buyers installing it: load Fraunces and Manrope in your layout with the variables `--font-fraunces` and
+`--font-manrope` (as the demos do); the colours are the hero's own (`--cmd-*` tokens, `bg-brand`, `text-ink`…), so
+they don't change with your shadcn theme.
+

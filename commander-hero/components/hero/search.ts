@@ -1,4 +1,4 @@
-import type { Category, Product } from "./hero.config";
+import type { Category, Product } from "./hero-config";
 
 export type SearchItem =
   | { kind: "product"; id: string; href: string; product: Product }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { heroConfig } from "@/components/hero/hero.config";
+import { heroConfig } from "@/components/hero/hero-config";
 import { icons } from "@/components/hero/icons";
 import { formatPrice, searchCatalog } from "@/components/hero/search";
 import { SiteShell } from "@/components/site/SiteShell";

@@ -2,7 +2,7 @@
 
 import { ArrowRight, BadgeCheck } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
-import type { SiteConfig } from "./site.config";
+import type { SiteConfig } from "./site-content";
 import { PillRing } from "../hero/PillRing";
 import { StampSeal } from "./StampSeal";
 

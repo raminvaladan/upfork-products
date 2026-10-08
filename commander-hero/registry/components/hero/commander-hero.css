@@ -1,0 +1,1662 @@
+/*
+ * The Commander hero.
+ *
+ * theme="dark"  full-bleed: the video frame is the hero's background and the copy sits in its open space.
+ * theme="light" the frame sits in a rounded panel on paper.
+ * theme="auto"  dark under a .dark class or data-theme="dark" on any ancestor, light otherwise.
+ *
+ * The frame's box (.cmd-frame) is laid out here, in CSS, from the stage's container units. The poster image fills
+ * it on the server-rendered page, and the canvas reads its position and draws exactly there, so the two always
+ * agree and nothing jumps when one replaces the other.
+ */
+
+.cmd-hero {
+  /* Dark tokens (the default theme). */
+  --cmd-ink: #f4efe6;
+  --cmd-ink-muted: rgb(244 239 230 / 0.74);
+  --cmd-accent: #e07a2f;
+  --cmd-accent-ink: #1a0f07;
+  --cmd-accent-text: #f0a066;
+  --cmd-steel: #a9b4b8;
+  --cmd-glass: rgb(255 255 255 / 0.06);
+  --cmd-glass-border: rgb(255 255 255 / 0.12);
+  --cmd-glass-strong: rgb(16 30 31 / 0.84);
+  --cmd-card: rgb(255 255 255 / 0.07);
+  --cmd-deep: #0c1617;
+  --cmd-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.7);
+  /* Borders are gradient rings (see .cmd-ringed); surfaces are soft vertical gradients. */
+  --cmd-ring: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.07) 52%, rgb(255 255 255 / 0.12));
+  --cmd-ring-accent: linear-gradient(140deg, rgb(255 205 160 / 0.95), rgb(224 122 47 / 0.6) 45%, rgb(224 122 47 / 0.18));
+  --cmd-surface: linear-gradient(180deg, rgb(255 255 255 / 0.085), rgb(255 255 255 / 0.035));
+  --cmd-card-bg: linear-gradient(180deg, rgb(26 43 44 / 0.92), rgb(12 22 23 / 0.94));
+  --cmd-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --cmd-spot-color: 255 206 160;
+  --cmd-orbit-warm: rgb(240 160 102 / 0.55);
+  --cmd-orbit-hot: #ffd6b3;
+  --cmd-ring-top: rgb(255 255 255 / 0.3);
+  --cmd-ring-mid: rgb(255 255 255 / 0.09);
+  --cmd-ring-bot: rgb(255 255 255 / 0.15);
+
+  /* Layout. --cmd-ar, --cmd-head-left/right, --cmd-eye-x/y, --cmd-hero-bg and the edge gradients come inline from the manifest. */
+  --cmd-nav-h: 72px;
+  --cmd-gutter: clamp(20px, 3.4vw, 48px);
+  --cmd-container: 1360px;
+  --cmd-col: clamp(400px, 40vw, 600px);
+  --cmd-gap: clamp(12px, 1.8vw, 28px);
+  --cmd-pad: 14px; /* room for the parallax on each side of the stage */
+  --cmd-left: max(var(--cmd-gutter), (100% - var(--cmd-container)) / 2 + var(--cmd-gutter));
+  --cmd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --cmd-overlap: 28px;
+  position: relative;
+  /* Above the sections that follow, so the search's suggestions and the picks can hang over them. */
+  z-index: 2;
+  isolation: isolate;
+  /* The picks overlap the next section; the hero leaves room for them above the fold. */
+  height: clamp(680px, calc(100svh - var(--cmd-overlap) - 18px), 980px);
+  color: var(--cmd-ink);
+  background: var(--cmd-deep);
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---- Light tokens ------------------------------------------------------------------------------------------- */
+
+.cmd-hero[data-cmd-theme="light"],
+.cmd-hero[data-cmd-theme="auto"]:not(:is(.dark, [data-theme="dark"]) *) {
+  --cmd-ink: #1b2422;
+  --cmd-ink-muted: rgb(27 36 34 / 0.74);
+  --cmd-accent-text: #a14b13;
+  --cmd-steel: #5d6b70;
+  --cmd-glass: rgb(255 255 255 / 0.62);
+  --cmd-glass-border: rgb(27 36 34 / 0.1);
+  --cmd-glass-strong: rgb(250 247 241 / 0.9);
+  --cmd-card: rgb(255 255 255 / 0.84);
+  --cmd-deep: #f2ece1;
+  --cmd-shadow: 0 24px 60px -28px rgb(27 36 34 / 0.35);
+  --cmd-ring: linear-gradient(180deg, rgb(27 36 34 / 0.16), rgb(27 36 34 / 0.07) 55%, rgb(27 36 34 / 0.12));
+  --cmd-ring-accent: linear-gradient(140deg, rgb(224 122 47 / 0.95), rgb(224 122 47 / 0.55) 45%, rgb(224 122 47 / 0.2));
+  --cmd-surface: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.72));
+  --cmd-card-bg: linear-gradient(180deg, #fffdf9, #f6f0e5);
+  --cmd-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --cmd-spot-color: 224 122 47;
+  --cmd-orbit-warm: rgb(224 122 47 / 0.55);
+  --cmd-orbit-hot: #e07a2f;
+  --cmd-ring-top: rgb(27 36 34 / 0.2);
+  --cmd-ring-mid: rgb(27 36 34 / 0.08);
+  --cmd-ring-bot: rgb(27 36 34 / 0.14);
+}
+
+/* A visible focus ring for the hero's own controls (the page's own rule may be anything). */
+.cmd-hero :focus-visible,
+.cmd-rail :focus-visible {
+  outline: 2px solid var(--cmd-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Stage --------------------------------------------------------------------------------------------------- */
+
+.cmd-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  container-type: size;
+  /* Before the canvas runs: the frame's own left column, continued across whatever the frame leaves bare. */
+  background: var(--cmd-edge-intro), var(--cmd-hero-bg);
+  /* The stage melts into the section below instead of ending on a line. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 150px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 150px), transparent);
+}
+
+.cmd-stage-inner {
+  position: absolute;
+  inset: 0 calc(-1 * var(--cmd-pad));
+  will-change: transform;
+}
+
+.cmd-frame {
+  --cmd-fw: calc(100cqh * var(--cmd-ar));
+  /* Where the head's left edge should land: just right of the copy column. */
+  --cmd-head-x: calc(var(--cmd-left-cq) + var(--cmd-col) + var(--cmd-gap));
+  --cmd-left-cq: max(var(--cmd-gutter), (100cqw - var(--cmd-container)) / 2 + var(--cmd-gutter));
+  position: absolute;
+  top: 0;
+  height: 100cqh;
+  width: var(--cmd-fw);
+  left: calc(var(--cmd-pad) + max(100cqw - var(--cmd-fw), var(--cmd-head-x) - var(--cmd-head-left) * var(--cmd-fw)));
+  pointer-events: none;
+}
+
+.cmd-poster,
+.cmd-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cmd-poster img {
+  /* A soft left edge, in case the frame's edge is on screen before the canvas takes over. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3%);
+  mask-image: linear-gradient(to right, transparent, #000 3%);
+  transition: opacity 320ms ease 420ms;
+}
+
+.cmd-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.cmd-hero[data-cmd-state="live"] .cmd-canvas {
+  opacity: 1;
+}
+
+.cmd-hero[data-cmd-state="live"] .cmd-poster img {
+  opacity: 0;
+}
+
+/* Warm light behind the shoulders, laid out in the frame's own coordinates. */
+.cmd-ember {
+  position: absolute;
+  left: 56%;
+  top: 14%;
+  width: 48%;
+  height: 66%;
+  background: radial-gradient(closest-side, rgb(224 122 47 / 0.34), rgb(224 122 47 / 0.12) 48%, rgb(224 122 47 / 0) 100%);
+  mix-blend-mode: screen;
+  opacity: 0.6;
+}
+
+/* ---- Atmosphere ---------------------------------------------------------------------------------------------- */
+
+.cmd-atmos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cmd-spot {
+  /* A fixed soft disc moved with transform (the stage writes it), so following the pointer never repaints. */
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1400px;
+  height: 1400px;
+  margin: -700px 0 0 -700px;
+  background: radial-gradient(closest-side, rgb(255 236 214 / 0.075), rgb(255 236 214 / 0.03) 42%, rgb(255 236 214 / 0) 100%);
+  mix-blend-mode: screen;
+  transform: translate3d(900px, 330px, 0);
+  will-change: transform;
+}
+
+.cmd-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgb(4 11 12 / 0.5), rgb(4 11 12 / 0) 18%),
+    linear-gradient(to right, rgb(4 11 12 / 0.42), rgb(4 11 12 / 0.16) 30%, rgb(4 11 12 / 0) 52%),
+    radial-gradient(130% 100% at 62% 36%, rgb(4 11 12 / 0) 52%, rgb(4 11 12 / 0.5) 100%);
+}
+
+.cmd-motes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.cmd-mote {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 238 214 / 0.85), rgb(255 238 214 / 0));
+  opacity: 0;
+  animation: cmd-mote var(--d) linear var(--delay) infinite;
+}
+
+@keyframes cmd-mote {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    opacity: var(--o, 0.5);
+  }
+  85% {
+    opacity: var(--o, 0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), var(--dy), 0);
+  }
+}
+
+.cmd-grain {
+  position: absolute;
+  inset: -50%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: cmd-grain 900ms steps(5) infinite;
+}
+
+.cmd-grain-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  /* The grain thins out towards the hero's foot, so it never ends on a line. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 220px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 220px), transparent);
+}
+
+@keyframes cmd-grain {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-6%, 4%, 0); }
+  40% { transform: translate3d(5%, -7%, 0); }
+  60% { transform: translate3d(-3%, -4%, 0); }
+  80% { transform: translate3d(7%, 6%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.cmd-loadbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  height: 2px;
+  transform-origin: left center;
+  transform: scaleX(var(--cmd-load, 0));
+  background: linear-gradient(90deg, rgb(224 122 47 / 0), var(--cmd-accent) 30%, #f3a76c);
+  transition: transform 280ms var(--cmd-ease), opacity 600ms ease 300ms;
+  pointer-events: none;
+}
+
+.cmd-hero[data-cmd-loaded] .cmd-loadbar {
+  opacity: 0;
+}
+
+/* ---- Copy ---------------------------------------------------------------------------------------------------- */
+
+.cmd-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--cmd-container);
+  margin-inline: auto;
+  padding-inline: var(--cmd-gutter);
+}
+
+.cmd-content {
+  position: relative;
+  /* Over the picks: the search's suggestions open on top of the cards. */
+  z-index: 5;
+  padding-top: calc(var(--cmd-nav-h) + clamp(18px, 6.5svh, 72px));
+  will-change: transform;
+}
+
+.cmd-col {
+  width: var(--cmd-col);
+  max-width: 100%;
+}
+
+.cmd-stack > * + * {
+  margin-top: var(--cmd-space, clamp(14px, 2.5svh, 26px));
+}
+
+/*
+ * Gradient rings: a 1px border painted by a masked pseudo-element, light at the top and fading down, so edges read
+ * as catching the light rather than as drawn lines (an inset box-shadow thins out on the curves). No backdrop blur
+ * over the canvas: it would be recomputed on every frame of the head's motion.
+ */
+.cmd-ringed {
+  position: relative;
+}
+
+.cmd-ringed::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--cmd-ring-w, 1px);
+  background: var(--cmd-ring-fill, var(--cmd-ring));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+/*
+ * Pill borders drawn as an SVG stroke (PillRing): one even width all the way round the ends. The comet, where a
+ * control has one, is fourteen dashes sharing a leading edge; it shows on hover or focus and only runs while shown.
+ */
+.cmd-ring {
+  position: absolute;
+  inset: 0.75px;
+  width: calc(100% - 1.5px);
+  height: calc(100% - 1.5px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cmd-ring rect {
+  rx: auto;
+  ry: 50%;
+  fill: none;
+  stroke-width: 1.25px;
+}
+
+.cmd-ring-top { stop-color: var(--cmd-ring-top); }
+.cmd-ring-mid { stop-color: var(--cmd-ring-mid); }
+.cmd-ring-bot { stop-color: var(--cmd-ring-bot); }
+
+.cmd-ring-warm {
+  stroke: rgb(224 122 47 / 0.6);
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.cmd-ring-comet {
+  stroke-dashoffset: 0;
+  opacity: 0;
+  transition: opacity 380ms ease;
+  animation: cmd-ring-run 4.6s linear infinite;
+  animation-play-state: paused;
+}
+
+.cmd-ring-comet rect {
+  stroke: var(--cmd-orbit-hot);
+  stroke-opacity: 0.2;
+}
+
+.cmd-ring-comet .cmd-ring-glow {
+  stroke-width: 4px;
+  stroke-opacity: 0.5;
+  filter: blur(2.5px);
+}
+
+@keyframes cmd-ring-run {
+  to { stroke-dashoffset: -100; }
+}
+
+/* The ghost button: the comet appears under the pointer (and with keyboard focus). */
+@media (hover: hover) {
+  .cmd-btn-ghost:hover .cmd-ring-warm,
+  .cmd-btn-ghost:hover .cmd-ring-comet {
+    opacity: 1;
+  }
+  .cmd-btn-ghost:hover .cmd-ring-comet {
+    animation-play-state: running;
+  }
+}
+
+.cmd-btn-ghost:focus-visible .cmd-ring-warm,
+.cmd-btn-ghost:focus-visible .cmd-ring-comet {
+  opacity: 1;
+}
+
+.cmd-btn-ghost:focus-visible .cmd-ring-comet {
+  animation-play-state: running;
+}
+
+.cmd-eyebrow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.cmd-eyebrow-sep {
+  width: 1px;
+  height: 14px;
+  background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--cmd-ink) 35%, transparent), transparent);
+}
+
+.cmd-eyebrow-muted {
+  color: var(--cmd-ink-muted);
+  font-weight: 550;
+}
+
+.cmd-pulse {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cmd-accent);
+  box-shadow: 0 0 10px rgb(224 122 47 / 0.8);
+}
+
+.cmd-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--cmd-accent);
+  animation: cmd-pulse 2.2s var(--cmd-ease) infinite;
+}
+
+@keyframes cmd-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  80%, 100% { transform: scale(3.2); opacity: 0; }
+}
+
+.cmd-h1 {
+  margin: 0;
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-weight: 620;
+  font-variation-settings: "SOFT" 60, "WONK" 0;
+  font-optical-sizing: auto;
+  /* Sized so the longer line fits the column: the head starts right after it. */
+  font-size: clamp(40px, min(var(--cmd-col) / 7.9, 8.6svh), 92px);
+  line-height: 0.98;
+  letter-spacing: -0.022em;
+}
+
+.cmd-line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  /* Room for descenders and the underline inside the mask. */
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.cmd-line > span {
+  display: inline-block;
+  animation: cmd-line-up 900ms var(--cmd-ease) both;
+  animation-delay: calc(120ms + var(--i, 0) * 90ms);
+}
+
+@keyframes cmd-line-up {
+  from { transform: translate3d(0, 110%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.cmd-underlined {
+  position: relative;
+  display: inline-block;
+}
+
+.cmd-underline {
+  position: absolute;
+  left: -2%;
+  right: -4%;
+  bottom: -0.08em;
+  width: 106%;
+  height: 0.3em;
+  overflow: visible;
+  color: var(--cmd-accent);
+}
+
+.cmd-underline path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: cmd-draw 800ms var(--cmd-ease) 1150ms forwards;
+}
+
+@keyframes cmd-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.cmd-sub {
+  margin-bottom: 0;
+  /* Clear of the headline's descenders. */
+  --cmd-space: clamp(22px, 3.6svh, 36px);
+  max-width: 46ch;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.55;
+  color: var(--cmd-ink-muted);
+  text-wrap: pretty;
+}
+
+/* ---- Pet types: a segmented control whose accent pill slides to the choice ---------------------------------- */
+
+.cmd-seg-wrap {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  border-radius: 999px;
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight), 0 18px 40px -26px rgb(0 0 0 / 0.55);
+}
+
+.cmd-seg {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 2px;
+  padding: 5px;
+  border-radius: inherit;
+}
+
+.cmd-seg-opt {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 15px 0 7px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--cmd-ink-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 240ms ease;
+}
+
+.cmd-seg-opt::after {
+  /* Hover wash, under the label. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--cmd-ink) 7%, transparent);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+@media (hover: hover) {
+  .cmd-seg-opt:hover {
+    color: var(--cmd-ink);
+  }
+  .cmd-seg-opt:hover::after {
+    opacity: 1;
+  }
+}
+
+.cmd-seg-opt[aria-checked="true"] {
+  color: var(--cmd-accent-ink);
+}
+
+.cmd-seg-opt[aria-checked="true"]::after {
+  opacity: 0;
+}
+
+.cmd-seg-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--cmd-ink) 8%, transparent);
+  transition: background-color 260ms ease, transform 420ms var(--cmd-ease);
+}
+
+.cmd-seg-opt[aria-checked="true"] .cmd-seg-icon {
+  background: rgb(26 15 7 / 0.14);
+  transform: rotate(-8deg) scale(1.04);
+}
+
+.cmd-seg-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f39550, #e07a2f 55%, #d26b24);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.38),
+    inset 0 -1px 0 rgb(80 30 5 / 0.25),
+    0 8px 22px -8px rgb(224 122 47 / 0.75);
+}
+
+/* ---- Search -------------------------------------------------------------------------------------------------- */
+
+
+
+.cmd-search {
+  position: relative;
+  z-index: 6;
+  max-width: 520px;
+}
+
+.cmd-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight), 0 18px 40px -26px rgb(0 0 0 / 0.55);
+  transition: box-shadow 260ms ease;
+}
+
+
+.cmd-field:focus-within {
+  box-shadow: var(--cmd-highlight), 0 0 0 5px rgb(224 122 47 / 0.12), 0 18px 46px -24px rgb(224 122 47 / 0.45);
+}
+
+.cmd-field:focus-within .cmd-ring-warm,
+.cmd-field:focus-within .cmd-ring-comet {
+  opacity: 1;
+}
+
+.cmd-field:focus-within .cmd-ring-comet {
+  animation-play-state: running;
+}
+
+.cmd-field[data-shake] {
+  animation: cmd-shake 420ms linear;
+}
+
+@keyframes cmd-shake {
+  0%, 100% { transform: translateX(0); }
+  14% { transform: translateX(-8px); }
+  28% { transform: translateX(8px); }
+  43% { transform: translateX(-6px); }
+  57% { transform: translateX(6px); }
+  71% { transform: translateX(-3px); }
+  86% { transform: translateX(3px); }
+}
+
+.cmd-search-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  margin: 0 10px 0 9px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--cmd-accent) 16%, transparent);
+  color: var(--cmd-accent-text);
+}
+
+.cmd-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--cmd-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  outline: none;
+}
+
+.cmd-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.cmd-placeholders {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--cmd-ink-muted);
+  font-size: 16px;
+}
+
+.cmd-placeholders > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translate3d(0, -50%, 0);
+  animation: cmd-placeholder calc(var(--n) * 2.8s) var(--cmd-ease) infinite;
+  animation-delay: calc(var(--i) * 2.8s);
+}
+
+/* Each line holds for a quarter of the cycle; the outgoing one leaves while the next arrives. */
+@keyframes cmd-placeholder {
+  0% { opacity: 0; transform: translate3d(0, 10%, 0); filter: blur(5px); }
+  3.5% { opacity: 1; transform: translate3d(0, -50%, 0); filter: blur(0); }
+  24% { opacity: 1; transform: translate3d(0, -50%, 0); filter: blur(0); }
+  28% { opacity: 0; transform: translate3d(0, -110%, 0); filter: blur(5px); }
+  100% { opacity: 0; transform: translate3d(0, -110%, 0); filter: blur(5px); }
+}
+
+.cmd-kbd {
+  display: inline-grid;
+  place-items: center;
+  height: 28px;
+  min-width: 28px;
+  margin-right: 14px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--cmd-ink) 7%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--cmd-ink) 14%, transparent);
+  color: var(--cmd-ink-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.cmd-listbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 10px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 20px;
+  background: var(--cmd-glass-strong);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  box-shadow: var(--cmd-highlight), 0 30px 70px -24px rgb(0 0 0 / 0.65);
+}
+
+.cmd-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.cmd-option[aria-selected="true"] {
+  background: color-mix(in oklab, var(--cmd-accent) 16%, transparent);
+}
+
+.cmd-option mark {
+  background: none;
+  color: var(--cmd-accent-text);
+  font-weight: 750;
+}
+
+.cmd-option-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.cmd-option-go {
+  flex: none;
+  color: var(--cmd-ink-muted);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 160ms ease, transform 200ms var(--cmd-ease);
+}
+
+.cmd-option[aria-selected="true"] .cmd-option-go {
+  opacity: 1;
+  transform: none;
+}
+
+.cmd-helper {
+  margin: 10px 0 0 4px;
+  font-size: 14px;
+  color: var(--cmd-ink-muted);
+}
+
+.cmd-helper button {
+  padding: 2px 2px;
+  border: 0;
+  background: none;
+  color: var(--cmd-accent-text);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---- Calls to action ----------------------------------------------------------------------------------------- */
+
+.cmd-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cmd-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 24px;
+  overflow: hidden;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 300ms var(--cmd-ease), box-shadow 300ms ease;
+}
+
+.cmd-btn-primary {
+  background: linear-gradient(180deg, #f39550, #e07a2f 55%, #d26b24);
+  color: var(--cmd-accent-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 -1px 0 rgb(80 30 5 / 0.25),
+    0 12px 30px -12px rgb(224 122 47 / 0.8);
+}
+
+.cmd-btn-primary::after {
+  /* A sheen that crosses the button on hover. */
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: -45%;
+  z-index: -1;
+  width: 40%;
+  background: linear-gradient(100deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.42) 50%, rgb(255 255 255 / 0));
+  transform: translateX(0) skewX(-18deg);
+  opacity: 0;
+}
+
+.cmd-btn-ghost {
+  overflow: visible;
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight);
+  color: var(--cmd-ink);
+}
+
+
+/*
+ * A passing shine: every few seconds a short streak of light runs across a card's border. Cards in a row take turns
+ * (each sets --i), so the light travels along the row like a wave. Only a transform moves.
+ */
+.cmd-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  padding: 1px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.cmd-sheen::before {
+  content: "";
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--cmd-spot-color) / 0),
+    rgb(var(--cmd-spot-color) / 0.35) 30%,
+    rgb(var(--cmd-spot-color) / 1) 50%,
+    rgb(var(--cmd-spot-color) / 0.35) 70%,
+    rgb(var(--cmd-spot-color) / 0)
+  );
+  transform: translateX(-170%) rotate(22deg);
+  animation: cmd-sheen var(--cmd-sheen-period, 7s) cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  animation-delay: calc(1.8s + var(--i, 0) * 0.55s);
+}
+
+@keyframes cmd-sheen {
+  0% { transform: translateX(-170%) rotate(22deg); }
+  24%, 100% { transform: translateX(440%) rotate(22deg); }
+}
+
+.cmd-btn svg {
+  transition: transform 300ms var(--cmd-ease);
+}
+
+@media (hover: hover) {
+  .cmd-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -1px 0 rgb(80 30 5 / 0.25),
+      0 18px 40px -12px rgb(224 122 47 / 0.95);
+  }
+  .cmd-btn-primary:hover::after {
+    opacity: 1;
+    transform: translateX(400%) skewX(-18deg);
+    transition: transform 950ms var(--cmd-ease), opacity 200ms ease;
+  }
+  .cmd-btn-primary:hover svg {
+    transform: translateX(4px);
+  }
+  .cmd-btn-ghost:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.cmd-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ---- Inspected this week ------------------------------------------------------------------------------------- */
+
+.cmd-picks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--cmd-overlap));
+  z-index: 4;
+}
+
+.cmd-picks-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 12px;
+  white-space: nowrap;
+}
+
+.cmd-picks-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cmd-ink-muted);
+}
+
+.cmd-picks-title::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cmd-accent));
+}
+
+.cmd-picks-link {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--cmd-accent-text);
+  text-decoration: none;
+}
+
+.cmd-picks-link svg {
+  transition: transform 260ms var(--cmd-ease);
+}
+
+.cmd-picks-link:hover svg {
+  transform: translateX(3px);
+}
+
+.cmd-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 300px);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * A card is a dark (or paper) panel with a gradient ring that catches the light at the top; under the pointer the
+ * ring lights up where the pointer is, a soft glow follows inside, and the card lifts.
+ */
+.cmd-card {
+  position: relative;
+  height: 132px;
+  border-radius: 16px;
+  background: var(--cmd-card-bg);
+  box-shadow: var(--cmd-highlight), var(--cmd-shadow);
+  transition: transform 380ms var(--cmd-ease), box-shadow 380ms ease;
+}
+
+.cmd-card::after {
+  /* The pointer's light on the ring. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    200px circle at var(--cx, 50%) var(--cy, 0%),
+    rgb(var(--cmd-spot-color) / 1),
+    rgb(var(--cmd-spot-color) / 0.35) 35%,
+    rgb(var(--cmd-spot-color) / 0) 70%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.cmd-card-glow {
+  /* The same light, soft, inside the card. */
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at var(--cx, 50%) var(--cy, 0%), rgb(var(--cmd-spot-color) / 0.1), rgb(var(--cmd-spot-color) / 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.cmd-card:is(:hover, :has(:focus-visible)) {
+  transform: translateY(-4px);
+  box-shadow: var(--cmd-highlight), var(--cmd-shadow), 0 22px 44px -22px rgb(224 122 47 / 0.6);
+}
+
+.cmd-card:is(:hover, :has(:focus-visible))::after,
+.cmd-card:is(:hover, :has(:focus-visible)) .cmd-card-glow {
+  opacity: 1;
+}
+
+.cmd-card-inner {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 14px;
+}
+
+.cmd-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 11px;
+  background: radial-gradient(120% 110% at 28% 18%, var(--t1), var(--t2) 78%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+.cmd-thumb::after {
+  /* A soft floor shadow and a glancing sheen on the duotone; the sheen slides across on hover. */
+  content: "";
+  position: absolute;
+  inset: 0 -40%;
+  background:
+    linear-gradient(115deg, rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0.16) 50%, rgb(255 255 255 / 0) 64%),
+    radial-gradient(60% 60% at 50% 100%, rgb(0 0 0 / 0.3), rgb(0 0 0 / 0));
+  transform: translateX(-18%);
+  transition: transform 900ms var(--cmd-ease);
+}
+
+.cmd-card:hover .cmd-thumb::after {
+  transform: translateX(18%);
+}
+
+.cmd-thumb > svg {
+  position: relative;
+  z-index: 1;
+  color: color-mix(in oklab, var(--t1) 40%, #fff8ee);
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.25));
+  transition: transform 500ms var(--cmd-ease);
+}
+
+.cmd-card:hover .cmd-thumb > svg {
+  transform: translateY(-3px) rotate(-4deg) scale(1.05);
+}
+
+.cmd-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cmd-stamp {
+  position: absolute;
+  z-index: 2;
+  left: 5px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px 2px 4px;
+  border-radius: 6px;
+  border: 1.5px solid rgb(255 244 230 / 0.92);
+  color: #fff4e6;
+  background: rgb(26 15 7 / 0.38);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+}
+
+/* Hovering a card stamps it again. */
+.cmd-card:hover .cmd-stamp {
+  animation: cmd-stamp 480ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes cmd-stamp {
+  0% { transform: rotate(-16deg) scale(1.6); opacity: 0; }
+  55% { transform: rotate(-5deg) scale(0.94); opacity: 1; }
+  100% { transform: rotate(-7deg) scale(1); opacity: 1; }
+}
+
+.cmd-card-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cmd-card-name {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--cmd-ink);
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cmd-card-name::before {
+  /* The whole card opens the product; the add button sits above this layer. */
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 16px;
+}
+
+.cmd-card-spec {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--cmd-ink-muted);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cmd-card-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.cmd-price {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.cmd-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--cmd-ink-muted);
+}
+
+.cmd-rating svg {
+  color: #f1a35c;
+  fill: currentColor;
+}
+
+.cmd-add {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(180deg, #f39550, #e07a2f 55%, #d26b24);
+  color: var(--cmd-accent-ink);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(80 30 5 / 0.25), 0 8px 18px -8px rgb(224 122 47 / 0.85);
+  transition: transform 260ms var(--cmd-ease), box-shadow 260ms ease;
+}
+
+.cmd-add svg {
+  position: absolute;
+  transition: transform 380ms var(--cmd-ease), opacity 220ms ease;
+}
+
+.cmd-add .cmd-add-check {
+  opacity: 0;
+  transform: scale(0.4) rotate(-45deg);
+}
+
+.cmd-add[data-added] .cmd-add-plus {
+  opacity: 0;
+  transform: scale(0.4) rotate(90deg);
+}
+
+.cmd-add[data-added] .cmd-add-check {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .cmd-add:hover {
+    transform: scale(1.07);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(80 30 5 / 0.25), 0 12px 24px -8px rgb(224 122 47 / 1);
+  }
+  .cmd-add:hover .cmd-add-plus {
+    transform: rotate(90deg);
+  }
+}
+
+.cmd-add:active {
+  transform: scale(0.92);
+}
+
+/* ---- Desktop on short screens (laptops at 768–860px tall): tighter rhythm, compact cards ---------------------- */
+
+@media (min-width: 1180px) and (min-height: 640px) and (max-height: 859.98px) {
+  .cmd-hero {
+    --cmd-overlap: 24px;
+  }
+  .cmd-content {
+    padding-top: calc(var(--cmd-nav-h) + clamp(14px, 4svh, 40px));
+  }
+  .cmd-h1 {
+    font-size: clamp(40px, min(var(--cmd-col) / 7.9, 8svh), 92px);
+  }
+  .cmd-sub {
+    --cmd-space: clamp(16px, 2.8svh, 30px);
+    font-size: 16px;
+  }
+  .cmd-btn {
+    height: 48px;
+  }
+  .cmd-picks-head {
+    margin-bottom: 8px;
+  }
+  .cmd-card {
+    height: 108px;
+  }
+  .cmd-card-inner {
+    inset: 10px;
+    grid-template-columns: 76px 1fr;
+    gap: 12px;
+  }
+  .cmd-card-name {
+    -webkit-line-clamp: 1;
+  }
+  .cmd-thumb > svg {
+    width: 34px;
+    height: 34px;
+  }
+  .cmd-seg-opt {
+    height: 36px;
+  }
+  .cmd-seg-icon {
+    width: 26px;
+    height: 26px;
+  }
+  .cmd-stamp {
+    left: 4px;
+    bottom: 5px;
+    gap: 2px;
+    padding: 1px 5px 1px 3px;
+    font-size: 7.5px;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* Narrower desktops: the five options stay on one row. */
+@media (min-width: 1180px) and (max-width: 1399.98px) {
+  .cmd-seg-opt {
+    gap: 6px;
+    padding: 0 12px 0 6px;
+    font-size: 13.5px;
+  }
+}
+
+@media (min-width: 1180px) and (min-height: 640px) and (max-height: 759.98px) {
+  /* Very short: the eyebrow steps aside so the copy and the picks never meet. */
+  .cmd-eyebrow {
+    display: none;
+  }
+  .cmd-stack > .cmd-eyebrow + * {
+    margin-top: 0 !important;
+  }
+}
+
+/* ---- Light theme layout -------------------------------------------------------------------------------------- */
+
+.cmd-hero[data-cmd-theme="light"] .cmd-stage,
+.cmd-hero[data-cmd-theme="auto"]:not(:is(.dark, [data-theme="dark"]) *) .cmd-stage {
+  inset: calc(var(--cmd-nav-h) + 6px) 16px 16px calc(var(--cmd-left) + var(--cmd-col) + var(--cmd-gap));
+  border-radius: 28px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  box-shadow: 0 50px 90px -50px rgb(27 36 34 / 0.55), 0 0 0 1px rgb(27 36 34 / 0.06);
+}
+
+.cmd-hero[data-cmd-theme="light"] .cmd-frame,
+.cmd-hero[data-cmd-theme="auto"]:not(:is(.dark, [data-theme="dark"]) *) .cmd-frame {
+  --cmd-head-x: 5cqw;
+}
+
+.cmd-hero[data-cmd-theme="light"] .cmd-vignette,
+.cmd-hero[data-cmd-theme="auto"]:not(:is(.dark, [data-theme="dark"]) *) .cmd-vignette {
+  background:
+    radial-gradient(130% 100% at 60% 36%, rgb(4 11 12 / 0) 50%, rgb(4 11 12 / 0.45) 100%);
+}
+
+.cmd-hero[data-cmd-theme="light"] .cmd-grain,
+.cmd-hero[data-cmd-theme="auto"]:not(:is(.dark, [data-theme="dark"]) *) .cmd-grain {
+  opacity: 0.04;
+  mix-blend-mode: multiply;
+}
+
+/* ---- Below desktop: the cat on top, the copy underneath ------------------------------------------------------ */
+
+@media (max-width: 1179.98px), (max-height: 639.98px) {
+  .cmd-hero {
+    --cmd-col: 100%;
+    height: auto;
+    padding-bottom: 28px;
+  }
+
+  .cmd-stage {
+    position: relative;
+    inset: auto;
+    height: clamp(400px, 62svh, 760px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 64%, transparent);
+    mask-image: linear-gradient(to bottom, #000 64%, transparent);
+  }
+
+  .cmd-frame {
+    --cmd-head-center: calc((var(--cmd-head-left) + var(--cmd-head-right)) / 2);
+    left: calc(var(--cmd-pad) + clamp(100cqw - var(--cmd-fw), 50cqw - var(--cmd-head-center) * var(--cmd-fw), 0px));
+  }
+
+  .cmd-vignette {
+    background:
+      linear-gradient(to bottom, rgb(4 11 12 / 0.55), rgb(4 11 12 / 0) 22%),
+      radial-gradient(140% 100% at 50% 34%, rgb(4 11 12 / 0) 55%, rgb(4 11 12 / 0.45) 100%);
+  }
+
+  .cmd-content {
+    margin-top: -15svh;
+    padding-top: 0;
+  }
+
+  .cmd-h1 {
+    font-size: clamp(38px, 10.4vw, 68px);
+  }
+
+  .cmd-line {
+    white-space: normal;
+  }
+
+  .cmd-col {
+    max-width: 680px;
+  }
+
+  /* The five pet types scroll sideways when they do not fit; the ring stays on the wrapper. */
+  .cmd-seg-wrap {
+    display: flex;
+    width: max-content;
+  }
+
+  .cmd-seg {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .cmd-seg::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cmd-search {
+    max-width: 560px;
+  }
+
+  .cmd-picks {
+    position: relative;
+    bottom: auto;
+    margin-top: 34px;
+  }
+
+  .cmd-cards {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--cmd-gutter);
+    padding: 6px var(--cmd-gutter) 14px;
+    margin-inline: calc(-1 * var(--cmd-gutter));
+    scrollbar-width: none;
+  }
+
+  .cmd-cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cmd-cards > li {
+    flex: none;
+    width: min(300px, 80vw);
+    scroll-snap-align: start;
+  }
+
+  .cmd-motes {
+    display: none;
+  }
+
+  .cmd-hero[data-cmd-theme="light"] .cmd-stage,
+  .cmd-hero[data-cmd-theme="auto"]:not(:is(.dark, [data-theme="dark"]) *) .cmd-stage {
+    inset: auto;
+    margin: calc(var(--cmd-nav-h) + 4px) 12px 0;
+    height: clamp(380px, 56svh, 700px);
+    border-radius: 24px;
+  }
+
+  .cmd-hero[data-cmd-theme="light"] .cmd-frame,
+  .cmd-hero[data-cmd-theme="auto"]:not(:is(.dark, [data-theme="dark"]) *) .cmd-frame {
+    --cmd-head-x: 0px;
+  }
+
+  .cmd-hero[data-cmd-theme="light"] .cmd-content,
+  .cmd-hero[data-cmd-theme="auto"]:not(:is(.dark, [data-theme="dark"]) *) .cmd-content {
+    margin-top: 26px;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .cmd-hero {
+    --cmd-nav-h: 64px;
+  }
+}
+
+/* ---- Reduced motion: a still portrait, text without entrances ------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .cmd-stage {
+    background: var(--cmd-edge-neutral), var(--cmd-hero-bg);
+  }
+  .cmd-line > span,
+  .cmd-underline path,
+  .cmd-pulse::after,
+  .cmd-grain,
+  .cmd-placeholders > span {
+    animation: none;
+  }
+  .cmd-underline path {
+    stroke-dashoffset: 0;
+  }
+  .cmd-placeholders > span:first-child {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0);
+  }
+  .cmd-motes,
+  .cmd-loadbar,
+  .cmd-canvas {
+    display: none;
+  }
+  .cmd-btn,
+  .cmd-card,
+  .cmd-seg-opt {
+    transition: none;
+  }
+  .cmd-card:hover .cmd-stamp {
+    animation: none;
+  }
+  .cmd-ring-comet,
+  .cmd-sheen {
+    display: none;
+  }
+}
+
+/* ---- Trust rail (TrustTicker, under the hero) ---------------------------------------------------------------- */
+
+.cmd-rail {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.cmd-rail::before,
+.cmd-rail::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--cmd-ink) 14%, transparent) 22%,
+    color-mix(in oklab, var(--cmd-accent) 55%, transparent) 50%,
+    color-mix(in oklab, var(--cmd-ink) 14%, transparent) 78%,
+    transparent
+  );
+}
+
+.cmd-rail::before {
+  top: 0;
+}
+
+.cmd-rail::after {
+  bottom: 0;
+}
+
+.cmd-rail-track {
+  display: flex;
+  width: max-content;
+  animation: cmd-rail var(--cmd-rail-s, 56s) linear infinite;
+}
+
+.cmd-rail:hover .cmd-rail-track {
+  animation-play-state: paused;
+}
+
+@keyframes cmd-rail {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.cmd-rail-row {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmd-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: opacity 320ms ease;
+}
+
+@media (hover: hover) {
+  .cmd-rail:hover .cmd-rail-item {
+    opacity: 0.42;
+  }
+  .cmd-rail .cmd-rail-item:hover {
+    opacity: 1;
+  }
+}
+
+.cmd-rail-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--cmd-accent-text);
+  background: var(--cmd-surface);
+  box-shadow: var(--cmd-highlight), 0 0 26px -8px rgb(224 122 47 / 0.55);
+}
+
+.cmd-rail-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cmd-rail-text strong {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--cmd-ink);
+}
+
+.cmd-rail-text span {
+  font-size: 13px;
+  color: var(--cmd-ink-muted);
+}
+
+.cmd-rail-sep {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 clamp(28px, 3.4vw, 48px);
+  fill: var(--cmd-accent);
+  opacity: 0.65;
+}
+
+@media (max-width: 760px) {
+  .cmd-rail-badge {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmd-rail-track {
+    animation: none;
+  }
+}

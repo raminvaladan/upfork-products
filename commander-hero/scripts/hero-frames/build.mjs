@@ -19,6 +19,7 @@ import os from "node:os";
 import path from "node:path";
 import ffmpegStatic from "ffmpeg-static";
 import sharp from "sharp";
+import { writeManifestModule } from "./module.mjs";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Options
@@ -38,6 +39,7 @@ const DEFAULTS = {
   "poster-at": 0.35,
   "poster-quality": 82,
   threshold: 10,
+  module: "components/hero/hero-manifest.ts",
 };
 
 function parseArgs(argv) {
@@ -588,6 +590,8 @@ async function main() {
       blurDataURL: `data:image/webp;base64,${blur.toString("base64")}`,
     };
     await fs.writeFile(manifestFile, JSON.stringify(manifest, null, 2) + "\n");
+    // The same data as a TypeScript module, which the hero imports (and UpFork reads for the asset paths).
+    await writeManifestModule(manifest, path.resolve(opts.module));
 
     if (opts.debug) {
       const debugDir = path.join(outDir, "..", "..", ".review", "hero-frames");

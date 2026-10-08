@@ -33,7 +33,7 @@ export function Toast({ toast, onDone }: { toast: { id: number; message: string 
             transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
             className="flex items-center gap-3 rounded-full border border-glass-border bg-[var(--cmd-glass-strong)] py-3 pl-3.5 pr-5 text-[14.5px] font-semibold text-ink shadow-[var(--cmd-shadow)] backdrop-blur-xl"
           >
-            <span className="grid size-7 place-items-center rounded-full bg-accent text-accent-ink">
+            <span className="grid size-7 place-items-center rounded-full bg-brand text-accent-ink">
               <BadgeCheck size={17} strokeWidth={2.4} aria-hidden="true" />
             </span>
             {toast.message}

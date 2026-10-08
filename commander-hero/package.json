@@ -2,6 +2,22 @@
   "name": "commander-hero",
   "version": "1.0.0",
   "private": true,
+  "description": "A pet-shop hero whose mascot, a Maine Coon in a beret filmed by AI, follows the visitor's attention: 90 video frames scrubbed live on a canvas, a search he watches you type in, a nod for every item added to the cart, and the sections of a full page round it, in light and dark.",
+  "keywords": [
+    "hero",
+    "ecommerce",
+    "pet-shop",
+    "interactive",
+    "canvas",
+    "frame-sequence",
+    "nextjs",
+    "react",
+    "tailwind",
+    "motion",
+    "dark-mode",
+    "hero-section",
+    "component"
+  ],
   "scripts": {
     "dev": "next dev",
     "dev:lan": "next dev -H 0.0.0.0",
@@ -11,7 +27,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "hero:frames": "node scripts/hero-frames/build.mjs"
+    "hero:frames": "node scripts/hero-frames/build.mjs",
+    "registry": "node scripts/registry.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.53.0",

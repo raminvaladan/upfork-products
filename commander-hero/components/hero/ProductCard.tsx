@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { useCart } from "../cart/CartProvider";
 import { useOptionalGaze } from "./GazeProvider";
-import type { HeroCopy, Product } from "./hero.config";
+import type { HeroCopy, Product } from "./hero-config";
 import { icons } from "./icons";
 import { formatPrice } from "./search";
 import { useGazeTarget } from "./useGazeTarget";

@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
-import type { HeroCopy, Product } from "./hero.config";
+import type { HeroCopy, Product } from "./hero-config";
 import { usePetType } from "./PetTypeChips";
 import { ProductCard } from "./ProductCard";
 

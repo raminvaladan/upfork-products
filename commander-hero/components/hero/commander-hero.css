@@ -86,6 +86,13 @@
   --cmd-ring-bot: rgb(27 36 34 / 0.14);
 }
 
+/* A visible focus ring for the hero's own controls (the page's own rule may be anything). */
+.cmd-hero :focus-visible,
+.cmd-rail :focus-visible {
+  outline: 2px solid var(--cmd-accent);
+  outline-offset: 2px;
+}
+
 /* ---- Stage --------------------------------------------------------------------------------------------------- */
 
 .cmd-stage {

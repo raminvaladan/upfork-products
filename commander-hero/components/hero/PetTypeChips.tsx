@@ -2,7 +2,7 @@
 
 import { MotionConfig, motion } from "motion/react";
 import { createContext, useCallback, useContext, useMemo, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
-import type { Category, PetType } from "./hero.config";
+import type { Category, PetType } from "./hero-config";
 import { icons } from "./icons";
 import { PillRing } from "./PillRing";
 import { useGazeTarget } from "./useGazeTarget";

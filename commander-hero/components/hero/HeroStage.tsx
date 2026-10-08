@@ -1,11 +1,10 @@
 "use client";
 
-import { getImageProps } from "next/image";
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import type * as Engine from "./engine";
 import type { StageManifest } from "./engine/manifest";
 import { useGaze, type GazeHandle } from "./GazeProvider";
-import type { HeroConfig, MotionConfig } from "./hero.config";
+import type { HeroConfig, MotionConfig } from "./hero-config";
 
 type Props = {
   manifest: StageManifest;
@@ -82,27 +81,25 @@ export function HeroStage({ manifest, poster, motion, gazeTable, frameMemoryMB, 
     };
   }, [reduced, manifest, motion, gazeTable, frameMemoryMB, heroRef, register]);
 
-  const { props: img } = getImageProps({
-    src: poster.intro,
-    width: poster.width,
-    height: poster.height,
-    alt: "",
-    unoptimized: true,
-    loading: "eager",
-    fetchPriority: "high",
-    placeholder: "blur",
-    blurDataURL: poster.blurDataURL,
-  });
-
   return (
     <div ref={stageRef} className="cmd-stage">
       <div ref={innerRef} className="cmd-stage-inner">
         <div ref={frameRef} className="cmd-frame">
+          {/* A plain <picture>: the reduced-motion still needs no script, and it installs in any React project. The
+              blurred placeholder sits behind the image until it arrives, and fades with it. */}
           <picture className="cmd-poster">
             <source media={REDUCE} srcSet={poster.neutral} />
             {/* The Commander is decorative: the copy says everything he does. */}
-            {/* eslint-disable-next-line jsx-a11y/alt-text -- alt="" comes from getImageProps */}
-            <img {...img} />
+            <img
+              src={poster.intro}
+              width={poster.width}
+              height={poster.height}
+              alt=""
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              style={{ backgroundImage: `url("${poster.blurDataURL}")`, backgroundSize: "cover" }}
+            />
           </picture>
         </div>
         <canvas ref={canvasRef} className="cmd-canvas" aria-hidden="true" />

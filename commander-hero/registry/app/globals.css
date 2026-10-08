@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* The demo page switches themes with a .dark class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Theme tokens as CSS variables. The page sets them for its own theme; the hero sets them again for the theme it
+ * is given, so utilities such as text-ink or bg-accent follow whichever surface they sit on.
+ */
+@theme inline {
+  --color-ink: var(--cmd-ink);
+  --color-ink-muted: var(--cmd-ink-muted);
+  /* Not --color-accent: shadcn's own accent token has that name, and UpFork leaves shadcn's names to the buyer. */
+  --color-brand: var(--cmd-accent);
+  --color-accent-ink: var(--cmd-accent-ink);
+  --color-accent-text: var(--cmd-accent-text);
+  --color-steel: var(--cmd-steel);
+  --color-glass: var(--cmd-glass);
+  --color-glass-border: var(--cmd-glass-border);
+  --color-page: var(--cmd-page);
+  --color-deep: var(--cmd-deep);
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  /* The hero's body face as its own utility (font-body): --font-sans stays the buyer's. */
+  --font-body: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 14px;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --cmd-ink: #1b2422;
+  --cmd-ink-muted: rgb(27 36 34 / 0.74);
+  --cmd-accent: #e07a2f;
+  --cmd-accent-ink: #1a0f07;
+  --cmd-accent-text: #a14b13;
+  --cmd-steel: #5d6b70;
+  --cmd-glass: rgb(255 255 255 / 0.62);
+  --cmd-glass-border: rgb(27 36 34 / 0.1);
+  --cmd-glass-strong: rgb(250 247 241 / 0.86);
+  --cmd-page: #f2ece1;
+  --cmd-deep: #e9e1d3;
+  --cmd-shadow: 0 24px 60px -28px rgb(27 36 34 / 0.35);
+  --cmd-ring: linear-gradient(180deg, rgb(27 36 34 / 0.16), rgb(27 36 34 / 0.07) 55%, rgb(27 36 34 / 0.12));
+  --cmd-ring-accent: linear-gradient(140deg, rgb(224 122 47 / 0.95), rgb(224 122 47 / 0.55) 45%, rgb(224 122 47 / 0.2));
+  --cmd-surface: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.72));
+  --cmd-card-bg: linear-gradient(180deg, #fffdf9, #f6f0e5);
+  --cmd-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --cmd-spot-color: 224 122 47;
+  --cmd-em: linear-gradient(100deg, #d9762f, #b4561a 60%, #9c4612);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --cmd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --cmd-ink: #f4efe6;
+  --cmd-ink-muted: rgb(244 239 230 / 0.72);
+  --cmd-accent-text: #f0a066;
+  --cmd-steel: #a9b4b8;
+  --cmd-glass: rgb(255 255 255 / 0.06);
+  --cmd-glass-border: rgb(255 255 255 / 0.12);
+  --cmd-glass-strong: rgb(16 30 31 / 0.82);
+  --cmd-page: #0c1617;
+  --cmd-deep: #0c1617;
+  --cmd-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.7);
+  --cmd-ring: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.06) 52%, rgb(255 255 255 / 0.11));
+  --cmd-ring-accent: linear-gradient(140deg, rgb(255 205 160 / 0.95), rgb(224 122 47 / 0.6) 45%, rgb(224 122 47 / 0.18));
+  --cmd-surface: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.025));
+  --cmd-card-bg: linear-gradient(180deg, rgb(24 40 41 / 0.95), rgb(13 24 25 / 0.96));
+  --cmd-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --cmd-spot-color: 255 206 160;
+  --cmd-em: linear-gradient(100deg, #f8c08e, #e07a2f 50%, #c4601f);
+  color-scheme: dark;
+}
+
+/* The cart badge: a bump each time a thumbnail lands. */
+.cmd-badge {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cmd-badge-bump {
+  animation: cmd-bump 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cmd-bump {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.5); }
+  62% { transform: scale(0.88); }
+  100% { transform: scale(1); }
+}
+
+/* Nav links: the accent underline grows from the middle. */
+.cmd-navlink {
+  position: relative;
+  display: inline-block;
+  padding: 8px 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--cmd-ink-muted);
+  text-decoration: none;
+  transition: color 220ms ease;
+}
+
+.cmd-navlink::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--cmd-accent), transparent);
+  transform: scaleX(0);
+  transition: transform 320ms var(--cmd-ease);
+}
+
+.cmd-navlink:hover {
+  color: var(--cmd-ink);
+}
+
+.cmd-navlink:hover::after {
+  transform: scaleX(1);
+}

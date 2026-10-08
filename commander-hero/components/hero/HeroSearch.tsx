@@ -3,7 +3,7 @@
 import { ArrowRight, CornerDownLeft, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import type { Category, HeroCopy, Product } from "./hero.config";
+import type { Category, HeroCopy, Product } from "./hero-config";
 import { icons } from "./icons";
 import { PillRing } from "./PillRing";
 import { formatPrice, searchCatalog, type SearchItem } from "./search";
@@ -244,7 +244,7 @@ function Option({ item, categories, query }: { item: SearchItem; categories: rea
     const Icon = icons[item.category.icon];
     return (
       <>
-        <span className="cmd-option-icon bg-accent/15 text-accent-text">
+        <span className="cmd-option-icon bg-brand/15 text-accent-text">
           <Icon size={18} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">

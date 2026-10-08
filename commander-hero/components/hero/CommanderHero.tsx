@@ -1,12 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import type { CSSProperties } from "react";
-import manifestJson from "@/public/hero/manifest.json";
 import "./commander-hero.css";
 import { toStageManifest, type HeroManifest } from "./engine/manifest";
 import { GazeProvider } from "./GazeProvider";
 import { GazeTarget } from "./GazeTarget";
-import { heroConfig, type HeroConfig, type HeroTheme, type Product } from "./hero.config";
+import { heroConfig, type HeroConfig, type HeroTheme, type Product } from "./hero-config";
 import { HeroHeadline } from "./HeroHeadline";
+import { heroManifest } from "./hero-manifest";
 import { HeroLoadBar } from "./HeroLoadBar";
 import { HeroSearch } from "./HeroSearch";
 import { HeroStage } from "./HeroStage";
@@ -21,7 +21,7 @@ export type CommanderHeroProps = {
   theme?: HeroTheme;
   /** Override any part of the config. */
   config?: HeroConfig;
-  /** The frame manifest written by `npm run hero:frames`. */
+  /** The frame manifest written by `npm run hero:frames` (components/hero/hero-manifest.ts). */
   manifest?: HeroManifest;
   id?: string;
 };
@@ -37,7 +37,7 @@ export function CommanderHero({
   products,
   theme = "dark",
   config = heroConfig,
-  manifest = manifestJson as unknown as HeroManifest,
+  manifest = heroManifest,
   id = "top",
 }: CommanderHeroProps) {
   const { copy } = config;

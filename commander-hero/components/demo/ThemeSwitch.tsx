@@ -71,7 +71,7 @@ export function ThemeSwitch() {
           title={label}
           onClick={() => set(id)}
           className={`grid size-9 place-items-center rounded-full transition-colors sm:size-10 ${
-            choice === id ? "bg-accent text-accent-ink" : "text-ink-muted hover:text-ink"
+            choice === id ? "bg-brand text-accent-ink" : "text-ink-muted hover:text-ink"
           }`}
         >
           <Icon size={17} strokeWidth={2} aria-hidden="true" />

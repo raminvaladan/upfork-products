@@ -1,9 +1,9 @@
 import { ArrowRight, Check, Stethoscope } from "lucide-react";
 import type { CSSProperties } from "react";
-import type { Product } from "../hero/hero.config";
+import type { Product } from "../hero/hero-config";
 import { icons } from "../hero/icons";
 import { Reveal } from "./Reveal";
-import type { SiteConfig } from "./site.config";
+import type { SiteConfig } from "./site-content";
 import { Spotlight } from "./Spotlight";
 
 /** "Shop by need": four tiles, each with a small working picture of what it offers. */
