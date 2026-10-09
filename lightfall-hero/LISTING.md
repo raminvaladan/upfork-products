@@ -5,12 +5,12 @@ What to enter in Admin → New product for Lightfall, and where its files come f
 | Field | Value |
 | --- | --- |
 | Kind | Component |
-| Title | Lightfall — WebGL Crypto Exchange Hero with Live Market Ticker for React |
-| URL name | `webgl-crypto-hero-react` |
-| Summary | A crypto exchange hero for React with a hand-written WebGL2 light shader: lanes of neon fall into an order book and race across the floor, a live market ticker whose price moves pulse the light, block-settle heartbeats, six palettes, light and dark themes. |
-| Categories | Heroes, Backgrounds, Shaders (in that order: the first shows on the card) |
-| Tags | crypto, web3, webgl, shader, hero-section, market-ticker, react, nextjs |
-| Plan | Your call |
+| Title | Lightfall — Crypto & Web3 Hero Section for React with WebGL Background |
+| URL name | `crypto-web3-hero-section-react` |
+| Summary | A crypto and Web3 hero section for React over a hand-written WebGL light background: neon lanes fall into an order book, a live price ticker pulses the light on every move, and blocks settle like a heartbeat. Six palettes, light and dark themes. |
+| Categories | Heroes, Backgrounds, Shaders, Marquees (in that order: the first shows on the card) |
+| Tags | crypto, web3, hero-section, webgl, animated-background, crypto-ticker, react, nextjs |
+| Plan | Your call (Pro suggested: it sits with Infall, OrbitGallery and the templates) |
 | Files | the 29 files in `registry/components/lightfall-hero/` (made by `node scripts/registry.mjs`) |
 | Demos | `registry/demos/`: `default` (the exchange: Ledger, live mock market, follows the site's theme), `launch` (centred, Orchid, a faster heartbeat), `light` (Glacier in the light theme), `minimal` (the plain background mode); each starts with `// @upfork layout=full-page background=plain` |
 | Assets | the 12 no-WebGL posters in `public/lightfall/` (the demos name the folder `/lightfall/`) |
@@ -23,8 +23,9 @@ out full-page, 12 assets 414 kB, no warnings) and its builder (`builder/build.mj
 Chrome in both themes with no errors; the preview is one file, so the shader falls back to the main thread there,
 as designed).
 
-The title, URL name and summary lead with what buyers search for (crypto, exchange, hero, WebGL, React, ticker); the
-URL name stays when the title changes.
+The title, URL name and summary lead with what buyers search for ("crypto hero section", "web3 hero section", "React",
+"WebGL background"); the first 48 characters of the title ("Lightfall — Crypto & Web3 Hero Section for React") carry
+them, so a truncated search result still says it. The URL name stays when the title changes.
 
 ## Description
 
