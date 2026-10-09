@@ -1,0 +1,57 @@
+{
+  "name": "perspective-cards",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A hero gallery component: image cards float in 3D round a headline, follow the cursor like a camera move, lift and turn to face you on hover, and grow into a cinematic lightbox when clicked, with light, dark and auto themes, keyboard, touch and reduced-motion support.",
+  "keywords": [
+    "gallery",
+    "hero-section",
+    "3d",
+    "perspective",
+    "parallax",
+    "lightbox",
+    "cards",
+    "react",
+    "nextjs",
+    "tailwind",
+    "motion",
+    "dark-mode",
+    "component"
+  ],
+  "scripts": {
+    "dev": "next dev",
+    "dev:lan": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start",
+    "start:lan": "next start -H 0.0.0.0",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "photos": "node scripts/photos.mjs",
+    "registry": "node scripts/registry.mjs",
+    "size": "node scripts/size.mjs"
+  },
+  "dependencies": {
+    "motion": "^14.0.0",
+    "next": "16.4.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.25.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.0",
+    "jsdom": "^26.1.0",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.0.3"
+  },
+  "packageManager": "pnpm@12.8.1"
+}

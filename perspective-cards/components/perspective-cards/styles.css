@@ -1,0 +1,969 @@
+/*
+ * Perspective Cards — the parts Tailwind can't express cleanly: theme tokens, the 3D stage, layered shadows, the
+ * grain, glass, the lightbox and the entrance keyframes. Everything is prefixed `pc-`; colours are tokens on the
+ * section (and the lightbox), so a theme is a handful of custom properties.
+ */
+
+/* ------------------------------------------------------------------ tokens */
+
+.pc-root,
+.pc-lb {
+  --pc-accent-base: #4f46e5;
+  /* Rings, links and glare: the accent, a little lighter on dark. */
+  --pc-accent: light-dark(var(--pc-accent-base), color-mix(in oklab, var(--pc-accent-base) 78%, white));
+  --pc-bg: light-dark(#faf9f7, #0b0b0d);
+  --pc-fg: light-dark(#0d0e11, #f5f5f7);
+  --pc-muted: light-dark(#5b5f69, #9a9aa3);
+  --pc-line: light-dark(rgb(13 14 17 / 0.09), rgb(255 255 255 / 0.09));
+  --pc-card-edge: light-dark(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.08));
+  --pc-shadow-color: light-dark(rgb(15 18 24), rgb(0 0 0));
+  /* Dark cards wear a hairline ring and a deep drop instead of a soft shadow you couldn't see. */
+  --pc-ring: light-dark(transparent, rgb(255 255 255 / 0.06));
+  --pc-ring-lift: light-dark(transparent, rgb(255 255 255 / 0.1));
+  --pc-drop: light-dark(transparent, rgb(0 0 0 / 0.8));
+  --pc-lift-drop: light-dark(rgb(15 18 24 / 0.4), rgb(0 0 0 / 0.9));
+  --pc-spot: light-dark(
+    color-mix(in oklab, var(--pc-accent) 6%, transparent),
+    color-mix(in oklab, color-mix(in oklab, var(--pc-accent) 55%, #ff9b54) 10%, transparent)
+  );
+  --pc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+.pc-root[data-pc-theme="dark"],
+.pc-lb[data-pc-theme="dark"],
+:is(.dark, [data-theme="dark"]) :is(.pc-root, .pc-lb)[data-pc-theme="auto"] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :is(.pc-root, .pc-lb)[data-pc-theme="auto"]:not(:is(.light, [data-theme="light"]) *) {
+    color-scheme: dark;
+  }
+}
+
+/* ------------------------------------------------------------------- stage */
+
+.pc-root {
+  position: relative;
+  isolation: isolate;
+  container: pc / inline-size;
+  /* Cards may bleed past the top and bottom a touch, never sideways. */
+  overflow-x: clip;
+  background: var(--pc-bg);
+  color: var(--pc-fg);
+}
+
+.pc-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 72% 62% at 50% 42%, var(--pc-spot), transparent 72%);
+}
+
+/* Grain: felt, not seen. */
+.pc-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.045;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.pc-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(640px, 92vh, 960px);
+  padding: 56px 24px;
+  transform-origin: 50% 45%;
+  transition:
+    transform 0.5s var(--pc-ease),
+    filter 0.5s var(--pc-ease);
+}
+
+/* While the lightbox is open the scene steps back. */
+.pc-root[data-pc-open] .pc-stage {
+  transform: scale(0.96);
+  filter: blur(4px);
+}
+
+.pc-head {
+  position: relative;
+  z-index: 2;
+  max-width: 42rem;
+  text-align: center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pc-head :is(a, button) {
+  pointer-events: auto;
+}
+
+/* One perspective for every card: they share a vanishing point. */
+.pc-cards {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  perspective: 1200px;
+  perspective-origin: 50% 45%;
+  pointer-events: none;
+}
+
+.pc-band,
+.pc-mobile {
+  display: none;
+}
+
+/* "arc" on desktop: the cards arc over a headline set low. */
+@container pc (min-width: 1024px) {
+  .pc-root[data-pc-layout="arc"] .pc-stage {
+    place-items: end center;
+    min-height: clamp(600px, 86vh, 880px);
+    padding-bottom: clamp(56px, 10vh, 112px);
+  }
+}
+
+/* Tablets: the headline on top, an arc of cards in a band under it. */
+@container pc (max-width: 1023.98px) {
+  .pc-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 0;
+    padding: 88px 24px 24px;
+  }
+
+  .pc-band {
+    display: block;
+    width: 100%;
+    height: clamp(350px, 48cqw, 470px);
+  }
+}
+
+/* Phones: the headline, a fanned deck and a snap strip. Heights are reserved so nothing shifts on hydration. */
+@container pc (max-width: 639.98px) {
+  .pc-stage {
+    padding: 72px 0 40px;
+  }
+
+  .pc-head {
+    padding: 0 20px;
+  }
+
+  .pc-band {
+    display: none;
+  }
+
+  .pc-mobile {
+    display: block;
+    width: 100%;
+    min-height: calc(36px + clamp(230px, 66cqw, 300px) + 46px + 72cqw + 76px);
+  }
+}
+
+/* ---------------------------------------------------------------- headline */
+
+.pc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  color: var(--pc-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  background: light-dark(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.04));
+  box-shadow: inset 0 0 0 1px var(--pc-line);
+  backdrop-filter: blur(8px);
+}
+
+.pc-headline {
+  margin: 0;
+  color: var(--pc-fg);
+  font-size: clamp(2.25rem, 5.2cqw, 4.25rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.pc-sub {
+  max-width: 36ch;
+  margin: 20px auto 0;
+  color: var(--pc-muted);
+  font-size: clamp(1rem, 1.35cqw, 1.125rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.pc-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+  margin-top: 32px;
+}
+
+.pc-word {
+  display: inline-block;
+  animation: pc-word-in 0.9s var(--pc-ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms + 80ms);
+}
+
+.pc-eyebrow {
+  animation: pc-rise 0.8s var(--pc-ease) both;
+}
+
+.pc-sub {
+  animation: pc-rise 0.9s var(--pc-ease) 0.36s both;
+}
+
+.pc-cta {
+  animation: pc-rise 0.9s var(--pc-ease) 0.48s both;
+}
+
+/* Not on screen yet: hold the entrance until it is. */
+.pc-root[data-pc-wait] :is(.pc-word, .pc-eyebrow, .pc-sub, .pc-cta) {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes pc-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes pc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes pc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.pc-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pc-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--pc-accent) 22%, transparent);
+}
+
+.pc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--pc-accent-base);
+  /* White or near-black, whichever reads on the accent. */
+  color: #fff;
+  color: oklch(from var(--pc-accent-base) clamp(0.13, (0.6 - l) * 1000, 1) 0 0);
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 0 0 1px color-mix(in oklab, var(--pc-accent-base) 82%, black),
+    0 10px 24px -12px color-mix(in oklab, var(--pc-accent-base) 80%, transparent);
+  transition:
+    background-color 0.16s ease,
+    transform 0.16s var(--pc-ease),
+    box-shadow 0.16s ease;
+}
+
+.pc-btn:hover {
+  background: color-mix(in oklab, var(--pc-accent-base) 88%, white);
+  transform: translateY(-1px);
+}
+
+.pc-btn:active {
+  transform: scale(0.98);
+  transition-duration: 0.08s;
+}
+
+.pc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  color: var(--pc-fg);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.pc-link svg {
+  color: var(--pc-muted);
+  transition:
+    transform 0.2s var(--pc-ease),
+    color 0.16s ease;
+}
+
+.pc-link:hover svg {
+  color: var(--pc-accent);
+  transform: translateX(3px);
+}
+
+.pc-link:active {
+  transform: scale(0.98);
+}
+
+:is(.pc-btn, .pc-link, .pc-card, .pc-strip-card, .pc-motion-pill):focus-visible {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------- cards */
+
+.pc-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.pc-card:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* will-change only while something is moving: ten permanently promoted cards cost more than they save. */
+.pc-root[data-pc-entering] .pc-card,
+.pc-card:hover,
+.pc-card:focus-visible {
+  will-change: transform;
+}
+
+[data-pc-hidden] {
+  visibility: hidden;
+}
+
+/* Two baked shadows, cross-faded by opacity: box-shadow itself never animates. */
+.pc-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.pc-shadow-rest {
+  box-shadow:
+    0 0 0 1px var(--pc-ring),
+    0 1px 2px color-mix(in srgb, var(--pc-shadow-color) 6%, transparent),
+    0 var(--pc-sh-y, 12px) var(--pc-sh-b, 28px) -12px color-mix(in srgb, var(--pc-shadow-color) calc(var(--pc-sh-a, 0.25) * 100%), transparent),
+    0 20px 50px -20px var(--pc-drop);
+}
+
+.pc-shadow-lift {
+  opacity: 0;
+  box-shadow:
+    0 0 0 1px var(--pc-ring-lift),
+    0 2px 6px color-mix(in srgb, var(--pc-shadow-color) 8%, transparent),
+    0 30px 60px -18px var(--pc-lift-drop);
+}
+
+.pc-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  isolation: isolate;
+  background: color-mix(in oklab, var(--pc-accent) 8%, var(--pc-bg));
+}
+
+/* Blur-up: the tiny placeholder (or a tint of the accent) until the photo arrives. */
+.pc-ph {
+  position: absolute;
+  inset: -12%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(12px);
+}
+
+.pc-media {
+  position: absolute;
+  inset: 0;
+}
+
+.pc-media img,
+.pc-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 0.5s ease,
+    transform 0.8s var(--pc-ease);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+[data-loaded] .pc-media img {
+  opacity: 1;
+  transform: none;
+}
+
+/* Depth of field on the two farthest cards: a static blur; a sharp copy fades up over it on hover. */
+.pc-media-soft {
+  transform: scale(1.05);
+}
+
+.pc-media-soft img {
+  filter: blur(var(--pc-blur, 0px));
+}
+
+.pc-media-sharp {
+  opacity: 0;
+}
+
+/* The printed edge: a hairline and a faint top light. */
+.pc-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--pc-card-edge);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 30%);
+}
+
+/* Glare: a pre-drawn highlight moved by transform, so following the pointer never repaints. */
+.pc-glare {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: overlay;
+  background: radial-gradient(
+    circle at center,
+    color-mix(in oklab, color-mix(in oklab, #fff 86%, var(--pc-accent)) 44%, transparent),
+    transparent 55%
+  );
+}
+
+/* Captions live in a flat layer, moved by whole device pixels, so they stay crisp. */
+.pc-caption {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 240px;
+  text-align: center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pc-caption-tilt {
+  transform-origin: 50% 0;
+}
+
+.pc-cap-rest {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--pc-muted);
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pc-cap-lift {
+  position: absolute;
+  inset: -2px 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  opacity: 0;
+}
+
+.pc-cap-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--pc-fg);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.pc-cap-arrow {
+  color: var(--pc-accent);
+}
+
+.pc-cap-desc {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--pc-muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------ phone layout */
+
+.pc-deck {
+  width: 100%;
+}
+
+.pc-fan {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(230px, 66cqw, 300px);
+  margin-top: 36px;
+  perspective: 900px;
+}
+
+.pc-fan-card {
+  position: absolute;
+  /* Smaller than the headline block, so the headline stays the page's largest paint (LCP). */
+  width: min(44cqw, 210px);
+  max-height: 94%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pc-strip-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pc-strip-card .pc-shadow-rest,
+.pc-strip-card {
+  box-shadow:
+    0 0 0 1px var(--pc-ring),
+    0 14px 30px -16px color-mix(in srgb, var(--pc-shadow-color) 30%, transparent);
+}
+
+.pc-strip {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 16px 14cqw 8px;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 14cqw;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.pc-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.pc-strip-item {
+  flex: 0 0 72cqw;
+  min-width: 0;
+  scroll-snap-align: center;
+  animation: pc-rise 0.7s var(--pc-ease) both;
+  animation-delay: calc(min(var(--i, 0), 4) * 60ms + 420ms);
+}
+
+.pc-root:not([data-pc-entered]) .pc-strip-item {
+  animation: none;
+  opacity: 0;
+}
+
+/* A row of its own under the fan, reserved even when the pill isn't offered, so nothing shifts. */
+.pc-motion-row {
+  display: flex;
+  justify-content: center;
+  height: 32px;
+  margin-top: 14px;
+}
+
+.pc-motion-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px 0 11px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--pc-fg);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: light-dark(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.07));
+  box-shadow:
+    inset 0 0 0 1px var(--pc-line),
+    0 6px 18px -10px color-mix(in srgb, var(--pc-shadow-color) 40%, transparent);
+  backdrop-filter: blur(10px) saturate(1.4);
+}
+
+.pc-motion-pill[aria-pressed="true"] svg {
+  color: var(--pc-accent);
+}
+
+
+/* ---------------------------------------------------------------- lightbox */
+
+.pc-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  color: #f5f5f7;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pc-lb-backdrop {
+  position: absolute;
+  inset: 0;
+  background: light-dark(rgb(10 10 12 / 0.72), rgb(0 0 0 / 0.8));
+  backdrop-filter: blur(24px) saturate(1.3);
+}
+
+.pc-lb-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+}
+
+.pc-lb-morph {
+  position: relative;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+.pc-lb-slide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  overflow: hidden;
+  background: #121214;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.07),
+    0 40px 120px -36px rgb(0 0 0 / 0.75);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.pc-lb-slide:active {
+  cursor: grabbing;
+}
+
+.pc-lb-slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.pc-lb-img {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.pc-lb-img[data-loaded] {
+  opacity: 1;
+}
+
+.pc-lb-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pc-lb-top {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(14px, 3vw, 28px);
+}
+
+.pc-lb-count {
+  padding: 7px 13px;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(12px) saturate(1.4);
+}
+
+.pc-lb-count span {
+  color: rgb(255 255 255 / 0.45);
+}
+
+.pc-lb-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(12px) saturate(1.4);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 0.16s ease,
+    transform 0.16s var(--pc-ease),
+    opacity 0.22s ease;
+}
+
+.pc-lb-btn:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.pc-lb-btn:active {
+  transform: scale(0.94);
+}
+
+.pc-lb-nav {
+  position: absolute;
+  margin-top: -22px;
+}
+
+/* With a mouse, the arrows show while you're over the photo (or on them, or focused); touch always sees them. */
+.pc-lb[data-pc-fine] .pc-lb-nav {
+  opacity: 0;
+}
+
+.pc-lb[data-pc-fine] .pc-lb-stage:hover ~ .pc-lb-ui .pc-lb-nav,
+.pc-lb[data-pc-fine] .pc-lb-nav:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+:is(.pc-lb-btn, .pc-lb-thumb, .pc-lb-cta):focus-visible {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: 3px;
+}
+
+.pc-lb-caption {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 0 24px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.pc-lb-caption-in {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.pc-lb-title {
+  margin: 0;
+  color: #f5f5f7;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.pc-lb-desc {
+  max-width: 52ch;
+  margin: 0;
+  color: rgb(245 245 247 / 0.76);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.pc-lb-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--pc-accent-base);
+  color: #fff;
+  color: oklch(from var(--pc-accent-base) clamp(0.13, (0.6 - l) * 1000, 1) 0 0);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  transition:
+    background-color 0.16s ease,
+    transform 0.16s var(--pc-ease);
+}
+
+.pc-lb-cta:hover {
+  background: color-mix(in oklab, var(--pc-accent-base) 88%, white);
+  transform: translateY(-1px);
+}
+
+.pc-lb-thumbs-wrap {
+  position: absolute;
+  inset: auto 0 22px;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px;
+}
+
+.pc-lb-thumbs {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px;
+  overflow-x: auto;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(14px) saturate(1.4);
+  pointer-events: auto;
+  scrollbar-width: none;
+}
+
+.pc-lb-thumb {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.08);
+  opacity: 0.6;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pc-lb-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.pc-lb-thumb:hover,
+.pc-lb-thumb[aria-current="true"] {
+  opacity: 1;
+}
+
+.pc-lb-thumb[aria-current="true"] {
+  box-shadow:
+    0 0 0 2px var(--pc-accent),
+    0 0 0 4px rgb(0 0 0 / 0.35);
+}
+
+/* ---------------------------------------------------------- reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-word,
+  .pc-eyebrow,
+  .pc-sub,
+  .pc-cta,
+  .pc-strip-item {
+    animation: pc-fade 0.2s ease both;
+    animation-delay: 0s;
+  }
+
+  .pc-root[data-pc-open] .pc-stage {
+    transform: none;
+  }
+
+  .pc-stage {
+    transition-duration: 0.2s;
+  }
+
+  .pc-media img,
+  .pc-img {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .pc-btn,
+  .pc-btn:hover,
+  .pc-link svg,
+  .pc-link:hover svg {
+    transform: none;
+  }
+}
