@@ -1,0 +1,1255 @@
+/*
+ * Lightfall — the component's own styles: theme tokens, the canvas layer, the content grid, glass, the ticker's
+ * marquee, digit flips and the entrance. Plain CSS (no Tailwind needed), every class prefixed lf-, every colour a
+ * custom property, so restyling is a handful of variables.
+ *
+ * Palette colours arrive as --lf-dc0..3 / --lf-lc0..3 (dark / light, set by the component for the first paint) and
+ * are then driven live as --lf-c0..3, --lf-accent and --lf-bg while palettes and themes crossfade.
+ */
+
+/* ------------------------------------------------------------------ theme tokens */
+
+[data-lf-theme] {
+  --lf-dark: 1;
+  --lf-c0: var(--lf-dc0, #0a0f1a);
+  --lf-c1: var(--lf-dc1, #1e3a8a);
+  --lf-c2: var(--lf-dc2, #60a5fa);
+  --lf-c3: var(--lf-dc3, #ffffff);
+  --lf-accent: var(--lf-dacc, #f59e0b);
+  --lf-bg: var(--lf-dbg, #030406);
+  --lf-fg: #f4f6fa;
+  --lf-fg-2: color-mix(in oklab, var(--lf-fg) 76%, transparent);
+  --lf-fg-3: color-mix(in oklab, var(--lf-fg) 48%, transparent);
+  --lf-glass: rgb(255 255 255 / 0.06);
+  --lf-glass-strong: color-mix(in srgb, var(--lf-bg) 58%, transparent);
+  --lf-line: rgb(255 255 255 / 0.1);
+  --lf-line-2: rgb(255 255 255 / 0.18);
+  --lf-highlight: rgb(255 255 255 / 0.08);
+  --lf-cta-bg: #ffffff;
+  --lf-cta-fg: #05070b;
+  --lf-up: #22c55e;
+  --lf-down: #ef4444;
+  --lf-shadow: rgb(0 0 0 / 0.55);
+  --lf-font-display: var(--font-display, var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif));
+  --lf-font-body: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  --lf-font-mono: var(--font-mono, ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace);
+  --lf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lf-gutter: clamp(16px, 4vw, 56px);
+  /* Gradient words: from part-way to the brightest stop (so the darker end still reads over passing light) to it. */
+  --lf-grad-a: color-mix(in oklab, var(--lf-c2) 62%, var(--lf-c3));
+  --lf-grad-b: var(--lf-c3);
+  color-scheme: dark;
+}
+
+[data-lf-theme="light"],
+:is(.light, [data-theme="light"]) [data-lf-theme="auto"] {
+  --lf-dark: 0;
+  --lf-c0: var(--lf-lc0, #b7c4da);
+  --lf-c1: var(--lf-lc1, #5b7fc8);
+  --lf-c2: var(--lf-lc2, #2f63c9);
+  --lf-c3: var(--lf-lc3, #1c3f99);
+  --lf-accent: var(--lf-lacc, #c47600);
+  --lf-bg: var(--lf-lbg, #f6f7fa);
+  --lf-fg: #0a0d14;
+  --lf-fg-2: color-mix(in oklab, var(--lf-fg) 72%, transparent);
+  --lf-fg-3: color-mix(in oklab, var(--lf-fg) 54%, transparent);
+  --lf-glass: rgb(255 255 255 / 0.6);
+  --lf-glass-strong: color-mix(in srgb, var(--lf-bg) 70%, transparent);
+  --lf-line: rgb(10 13 20 / 0.1);
+  --lf-line-2: rgb(10 13 20 / 0.18);
+  --lf-highlight: rgb(255 255 255 / 0.85);
+  --lf-cta-bg: #0a0d14;
+  --lf-cta-fg: #ffffff;
+  --lf-up: #15803d;
+  --lf-down: #c81e1e;
+  --lf-shadow: rgb(16 24 40 / 0.18);
+  /* On paper the inks are deepened for text: strokes can be pale, words can't. */
+  --lf-grad-a: color-mix(in oklab, var(--lf-c3) 70%, #000);
+  --lf-grad-b: color-mix(in oklab, var(--lf-c2) 72%, #000);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-lf-theme="auto"]:not(:is(.dark, [data-theme="dark"]) *) {
+    --lf-dark: 0;
+    --lf-c0: var(--lf-lc0, #b7c4da);
+    --lf-c1: var(--lf-lc1, #5b7fc8);
+    --lf-c2: var(--lf-lc2, #2f63c9);
+    --lf-c3: var(--lf-lc3, #1c3f99);
+    --lf-accent: var(--lf-lacc, #c47600);
+    --lf-bg: var(--lf-lbg, #f6f7fa);
+    --lf-fg: #0a0d14;
+    --lf-fg-2: color-mix(in oklab, var(--lf-fg) 72%, transparent);
+    --lf-fg-3: color-mix(in oklab, var(--lf-fg) 54%, transparent);
+    --lf-glass: rgb(255 255 255 / 0.6);
+    --lf-glass-strong: color-mix(in srgb, var(--lf-bg) 70%, transparent);
+    --lf-line: rgb(10 13 20 / 0.1);
+    --lf-line-2: rgb(10 13 20 / 0.18);
+    --lf-highlight: rgb(255 255 255 / 0.85);
+    --lf-cta-bg: #0a0d14;
+    --lf-cta-fg: #ffffff;
+    --lf-up: #15803d;
+    --lf-down: #c81e1e;
+    --lf-shadow: rgb(16 24 40 / 0.18);
+    --lf-grad-a: color-mix(in oklab, var(--lf-c3) 70%, #000);
+    --lf-grad-b: color-mix(in oklab, var(--lf-c2) 72%, #000);
+    color-scheme: light;
+  }
+}
+
+/* ------------------------------------------------------------------ the shader layer */
+
+.lf-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--lf-bg);
+}
+
+.lf-gl {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.lf-canvas[data-state="ready"] .lf-gl {
+  opacity: 1;
+}
+
+/* No WebGL2: the baked poster (if any) under two slow CSS shimmer layers that echo the composition. */
+.lf-fallback {
+  position: absolute;
+  inset: 0;
+  background: var(--lf-bg) center / cover no-repeat;
+}
+
+.lf-fallback i {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  animation: lf-shimmer 20s ease-in-out infinite alternate;
+}
+
+.lf-fallback i:first-child {
+  background: repeating-linear-gradient(90deg, transparent 0 11px, color-mix(in oklab, var(--lf-c2) 55%, transparent) 11px 12px, transparent 12px 23px, color-mix(in oklab, var(--lf-c1) 70%, transparent) 23px 25px);
+  -webkit-mask: radial-gradient(34% 70% at var(--lf-cx, 50%) 18%, #000 40%, transparent 100%);
+  mask: radial-gradient(34% 70% at var(--lf-cx, 50%) 18%, #000 40%, transparent 100%);
+}
+
+.lf-fallback i:last-child {
+  background: repeating-conic-gradient(from 90deg at var(--lf-cx, 50%) 53%, transparent 0deg 2.2deg, color-mix(in oklab, var(--lf-c2) 60%, transparent) 2.2deg 2.6deg, transparent 2.6deg 4.4deg, color-mix(in oklab, var(--lf-c1) 80%, transparent) 4.4deg 5.1deg);
+  -webkit-mask: linear-gradient(to bottom, transparent 57%, #000 72%, #000);
+  mask: linear-gradient(to bottom, transparent 57%, #000 72%, #000);
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+
+/* Over a poster the shimmer is only a slow breath of light, not a second picture. */
+.lf-fallback[data-poster] i {
+  mix-blend-mode: plus-lighter;
+  --lf-shimmer-lo: 0.06;
+  --lf-shimmer-hi: 0.18;
+}
+
+@keyframes lf-shimmer {
+  from {
+    opacity: var(--lf-shimmer-lo, 0.35);
+    transform: translate3d(0, -1%, 0);
+  }
+  to {
+    opacity: var(--lf-shimmer-hi, 0.7);
+    transform: translate3d(0, 1%, 0);
+  }
+}
+
+/* ------------------------------------------------------------------ section and layers */
+
+.lf {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: clip;
+  background: var(--lf-bg);
+  color: var(--lf-fg);
+  font-family: var(--lf-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --lf-cx: 62%;
+}
+
+.lf[data-align="center"] {
+  --lf-cx: 50%;
+}
+
+.lf *,
+.lf *::before,
+.lf *::after {
+  box-sizing: border-box;
+}
+
+.lf-bgwrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/*
+ * The legibility scrim, in two parts so the light never fights the text: a darkening toward the bottom (here), and a
+ * soft pool of background behind the copy itself (.lf-copy::before), which follows the block at any size.
+ */
+.lf-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 40%, color-mix(in srgb, var(--lf-bg) 55%, transparent));
+}
+
+.lf-nav {
+  position: relative;
+  z-index: 4;
+}
+
+.lf-main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: clamp(48px, 8vh, 128px) var(--lf-gutter) clamp(56px, 9vh, 128px);
+}
+
+.lf-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  width: 100%;
+}
+
+.lf-copy {
+  position: relative;
+  grid-column: 2 / 9;
+  min-width: 0;
+}
+
+.lf-copy::before {
+  content: "";
+  position: absolute;
+  inset: -16% -22% -34% -26%;
+  z-index: -1;
+  background: radial-gradient(closest-side at 50% 56%, color-mix(in srgb, var(--lf-bg) 88%, transparent) 30%, color-mix(in srgb, var(--lf-bg) 74%, transparent) 58%, color-mix(in srgb, var(--lf-bg) 32%, transparent) 82%, transparent);
+  pointer-events: none;
+}
+
+.lf[data-align="center"] .lf-copy::before {
+  inset: -16% -14%;
+}
+
+.lf[data-align="center"] .lf-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  grid-column: 2 / 12;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ copy */
+
+.lf-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  margin: 0;
+  padding: 0 14px 0 11px;
+  border: 1px solid var(--lf-line);
+  border-radius: 999px;
+  background: var(--lf-glass);
+  box-shadow: inset 0 1px 0 var(--lf-highlight);
+  color: var(--lf-fg-2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lf-eyebrow .lf-flip {
+  color: var(--lf-fg);
+}
+
+.lf-live {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--lf-c2);
+  box-shadow: 0 0 8px var(--lf-c2);
+}
+
+.lf-live::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--lf-c2);
+  opacity: 0;
+  animation: lf-breathe 2s ease-out infinite;
+}
+
+@keyframes lf-breathe {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+.lf-headline {
+  margin: clamp(18px, 2.6vh, 26px) 0 0;
+  font-family: var(--lf-font-display);
+  font-size: clamp(2.75rem, min(6.2vw, 9.6vh), 5.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.lf-word {
+  display: inline-block;
+}
+
+/* Gradient words. The padding keeps descenders inside the painted box (background-clip: text only paints the box). */
+.lf [data-accent] {
+  display: inline-block;
+  margin-bottom: -0.14em;
+  padding: 0 0.04em 0.14em 0;
+  background: linear-gradient(100deg, var(--lf-grad-a) 0%, var(--lf-grad-b) 55%, var(--lf-grad-a) 110%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.lf-sub {
+  max-width: 46ch;
+  margin: clamp(16px, 2.6vh, 26px) 0 0;
+  color: var(--lf-fg-2);
+  font-size: clamp(17px, 1.3vw, 19.5px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.lf[data-align="center"] .lf-sub {
+  max-width: 52ch;
+}
+
+.lf-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(24px, 3.8vh, 38px);
+}
+
+.lf[data-align="center"] .lf-ctas {
+  justify-content: center;
+}
+
+.lf-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 22px 0 24px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.2s var(--lf-ease),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.lf-btn:active {
+  transform: scale(0.98);
+}
+
+.lf-btn svg {
+  transition: transform 0.3s var(--lf-ease);
+}
+
+.lf-btn-primary {
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--lf-cta-bg);
+  color: var(--lf-cta-fg);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.5) inset,
+    0 10px 34px -12px color-mix(in srgb, var(--lf-c2) 70%, transparent);
+}
+
+/* The light sweep: a palette-tinted band crossing the button once per hover. */
+.lf-btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--lf-c2) 38%, transparent) 50%, transparent);
+  transform: translate3d(-110%, 0, 0) skewX(-18deg);
+  pointer-events: none;
+}
+
+.lf-btn-ghost {
+  border: 1px solid var(--lf-line);
+  background: var(--lf-glass);
+  box-shadow: inset 0 1px 0 var(--lf-highlight);
+  color: var(--lf-fg);
+}
+
+@media (hover: hover) {
+  .lf-btn-primary:hover::after {
+    animation: lf-sweep 0.6s var(--lf-ease);
+  }
+
+  .lf-btn-ghost:hover {
+    border-color: var(--lf-line-2);
+    background: color-mix(in srgb, var(--lf-fg) 9%, transparent);
+  }
+
+  .lf-btn:hover svg {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+@keyframes lf-sweep {
+  from {
+    transform: translate3d(-110%, 0, 0) skewX(-18deg);
+  }
+  to {
+    transform: translate3d(320%, 0, 0) skewX(-18deg);
+  }
+}
+
+.lf-btn:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--lf-bg),
+    0 0 0 3.5px var(--lf-c2),
+    0 0 22px 2px color-mix(in srgb, var(--lf-c2) 45%, transparent);
+}
+
+/* Stats: values in mono, tabular, counting up; a hidden copy of the final value holds the width. */
+.lf-stats {
+  display: flex;
+  flex-wrap: wrap;
+  margin: clamp(30px, 5.2vh, 56px) 0 0;
+  padding: 0;
+}
+
+.lf[data-align="center"] .lf-stats {
+  justify-content: center;
+}
+
+.lf-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+  padding: 2px 28px;
+  border-left: 1px solid var(--lf-line);
+}
+
+.lf-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.lf[data-align="center"] .lf-stat:first-child {
+  padding-left: 28px;
+}
+
+.lf-stat dt {
+  color: var(--lf-fg-2);
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+
+.lf-stat dd {
+  margin: 0;
+  color: var(--lf-fg);
+  font-family: var(--lf-font-mono);
+  font-size: clamp(19px, 1.65vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-stat-value {
+  display: inline-grid;
+}
+
+.lf-stat-ghost,
+.lf-stat-live {
+  grid-area: 1 / 1;
+}
+
+.lf-stat-ghost {
+  visibility: hidden;
+}
+
+.lf-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: clamp(22px, 3.6vh, 40px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lf[data-align="center"] .lf-trust {
+  justify-content: center;
+}
+
+.lf-trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lf-fg);
+  font-size: 12.5px;
+  opacity: 0.74;
+  filter: grayscale(1);
+  transition:
+    opacity 0.25s ease,
+    filter 0.25s ease;
+}
+
+.lf-trust li:hover {
+  opacity: 1;
+  filter: none;
+}
+
+.lf-trust svg {
+  flex: none;
+}
+
+/* The hash readout: two quiet lines in the content area's bottom-right corner (desktop). */
+.lf-hash {
+  position: absolute;
+  right: var(--lf-gutter);
+  bottom: 28px;
+  display: grid;
+  gap: 3px;
+  color: var(--lf-fg);
+  font-family: var(--lf-font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.38;
+  animation: lf-fade 0.8s ease 0.9s both;
+}
+
+.lf-hash b {
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ digit flips */
+
+.lf-flip {
+  display: inline-flex;
+}
+
+.lf-flip-chars {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-ch {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.lf-ch-old,
+.lf-ch-new {
+  display: inline-block;
+  animation: 0.22s var(--lf-ease) both;
+}
+
+.lf-ch-old {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation-name: lf-flip-out;
+}
+
+.lf-ch-new {
+  animation-name: lf-flip-in;
+}
+
+@keyframes lf-flip-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+@keyframes lf-flip-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+/* ------------------------------------------------------------------ tools: palette picker, tilt */
+
+.lf-tools {
+  position: absolute;
+  top: 20px;
+  right: var(--lf-gutter);
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  animation: lf-fade 0.6s ease 0.85s both;
+}
+
+.lf-picker {
+  position: relative;
+}
+
+.lf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  padding: 0 11px 0 9px;
+  border: 1px solid var(--lf-line);
+  border-radius: 999px;
+  background: var(--lf-glass-strong);
+  box-shadow: inset 0 1px 0 var(--lf-highlight);
+  color: var(--lf-fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.lf-chip:hover {
+  border-color: var(--lf-line-2);
+}
+
+.lf-chip:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--lf-c2),
+    0 0 16px color-mix(in srgb, var(--lf-c2) 45%, transparent);
+}
+
+.lf-chip svg {
+  color: var(--lf-fg-2);
+}
+
+.lf-chip[aria-expanded="true"] .lf-chevron {
+  transform: rotate(180deg);
+}
+
+.lf-chevron {
+  transition: transform 0.25s var(--lf-ease);
+}
+
+.lf-tilt {
+  width: 34px;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Tilt is for phones and tablets only, and never under reduced motion. */
+@media (hover: hover) and (pointer: fine), (prefers-reduced-motion: reduce) {
+  .lf-tilt {
+    display: none;
+  }
+}
+
+.lf-swatch {
+  width: 24px;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lf-c1), var(--lf-c2) 55%, var(--lf-c3));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.lf-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 236px;
+  padding: 6px;
+  border: 1px solid var(--lf-line);
+  border-radius: 16px;
+  background: var(--lf-glass-strong);
+  box-shadow:
+    inset 0 1px 0 var(--lf-highlight),
+    0 24px 60px -24px var(--lf-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, -4px, 0) scale(0.97);
+  transform-origin: top right;
+  transition:
+    opacity 0.18s ease,
+    transform 0.25s var(--lf-ease),
+    visibility 0s linear 0.25s;
+}
+
+.lf-pop[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.25s var(--lf-ease),
+    visibility 0s;
+}
+
+.lf-pop-label {
+  margin: 0;
+  padding: 8px 10px 6px;
+  color: var(--lf-fg-3);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.lf-opts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lf-opt {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--lf-fg-2);
+  font-size: 13.5px;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.lf-opt:hover,
+.lf-opt:focus-visible {
+  background: color-mix(in srgb, var(--lf-fg) 8%, transparent);
+  color: var(--lf-fg);
+}
+
+.lf-opt:focus-visible {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lf-c2) 70%, transparent);
+}
+
+.lf-opt[aria-selected="true"] {
+  color: var(--lf-fg);
+}
+
+.lf-opt-swatch {
+  width: 28px;
+  height: 12px;
+  flex: none;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.lf-opt-check {
+  margin-left: auto;
+  color: var(--lf-c2);
+  opacity: 0;
+}
+
+.lf-opt[aria-selected="true"] .lf-opt-check {
+  opacity: 1;
+}
+
+.lf-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 38px;
+  margin-top: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-top: 1px solid var(--lf-line);
+  border-radius: 0 0 10px 10px;
+  background: none;
+  color: var(--lf-fg-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.lf-switch:focus-visible {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lf-c2) 70%, transparent);
+}
+
+.lf-switch-track {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lf-fg) 16%, transparent);
+  transition: background-color 0.2s ease;
+}
+
+.lf-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lf-fg);
+  transition: transform 0.25s var(--lf-ease);
+}
+
+.lf-switch[aria-checked="true"] .lf-switch-track {
+  background: var(--lf-c2);
+}
+
+.lf-switch[aria-checked="true"] .lf-switch-thumb {
+  background: #fff;
+  transform: translate3d(12px, 0, 0);
+}
+
+/* ------------------------------------------------------------------ market ticker */
+
+.lf-ticker {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  border-top: 1px solid var(--lf-line);
+  background: color-mix(in srgb, var(--lf-bg) 50%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  animation: lf-up 0.8s var(--lf-ease) 0.6s both;
+}
+
+.lf-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  mask: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+}
+
+.lf-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: lf-marquee var(--lf-marquee, 60s) linear infinite;
+}
+
+.lf-ticker:hover .lf-track,
+.lf-ticker:focus-within .lf-track,
+.lf-ticker[data-paused] .lf-track {
+  animation-play-state: paused;
+}
+
+@keyframes lf-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.lf-ticker-list {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lf-tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 0 22px;
+  font-family: var(--lf-font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lf-tick::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  right: 0;
+  width: 1px;
+  background: var(--lf-line);
+}
+
+.lf-tick-flash {
+  position: absolute;
+  inset: 8px 6px;
+  border-radius: 10px;
+  background: var(--lf-up);
+  opacity: 0;
+  pointer-events: none;
+  animation: lf-flash 0.4s ease-out;
+}
+
+.lf-tick-flash[data-dir="down"] {
+  background: var(--lf-down);
+}
+
+@keyframes lf-flash {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.lf-tick-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.lf-tick-mono {
+  background: color-mix(in srgb, var(--lf-c2) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lf-c2) 35%, transparent);
+  color: var(--lf-c2);
+  font-family: var(--lf-font-body);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.lf-tick-sym {
+  color: var(--lf-fg);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.lf-tick-price {
+  color: var(--lf-fg-2);
+}
+
+.lf-tick-chg {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--lf-up) 14%, transparent);
+  color: var(--lf-up);
+  font-size: 12px;
+}
+
+.lf-tick-chg[data-dir="down"] {
+  background: color-mix(in srgb, var(--lf-down) 14%, transparent);
+  color: var(--lf-down);
+}
+
+.lf-spark {
+  width: 60px;
+  height: 20px;
+  flex: none;
+  overflow: visible;
+}
+
+.lf-ticker-pause {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  margin: 0 var(--lf-gutter) 0 4px;
+  border: 1px solid var(--lf-line);
+  border-radius: 50%;
+  background: var(--lf-glass);
+  color: var(--lf-fg-2);
+  cursor: pointer;
+  outline: none;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.lf-ticker-pause:hover {
+  border-color: var(--lf-line-2);
+  color: var(--lf-fg);
+}
+
+.lf-ticker-pause:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--lf-c2),
+    0 0 14px color-mix(in srgb, var(--lf-c2) 45%, transparent);
+}
+
+/* Reduced motion: no marquee, a row you scroll by hand. */
+.lf-ticker[data-static] .lf-ticker-viewport {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lf-ticker[data-static] .lf-track {
+  animation: none;
+}
+
+/* ------------------------------------------------------------------ helpers */
+
+.lf-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ entrance (≤ 1.8 s, once) */
+
+.lf-enter {
+  animation: lf-rise 0.8s var(--lf-ease) both;
+  animation-delay: var(--lf-d, 0ms);
+}
+
+.lf-word {
+  animation: lf-word 0.8s var(--lf-ease) both;
+  animation-delay: calc(100ms + var(--i, 0) * 40ms);
+}
+
+@keyframes lf-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+
+@keyframes lf-word {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    filter: blur(6px);
+  }
+  to {
+    filter: blur(0);
+  }
+}
+
+@keyframes lf-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes lf-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Below the fold at load: everything waits, invisible, until the hero is seen. */
+.lf[data-lf-enter="wait"] :is(.lf-enter, .lf-word, .lf-ticker, .lf-tools, .lf-hash) {
+  animation: none;
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------ responsive */
+
+@media (max-width: 1023px) {
+  .lf-copy,
+  .lf[data-align="center"] .lf-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  .lf {
+    --lf-cx: 50%;
+  }
+
+  .lf-sub {
+    max-width: 52ch;
+  }
+
+  .lf-ctas,
+  .lf-trust {
+    justify-content: center;
+  }
+
+  .lf-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    justify-content: center;
+    row-gap: 22px;
+  }
+
+  .lf-stat,
+  .lf-stat:first-child,
+  .lf[data-align="center"] .lf-stat:first-child {
+    padding: 2px 28px;
+    border-left: 0;
+  }
+
+  .lf-stat:nth-child(2n) {
+    border-left: 1px solid var(--lf-line);
+  }
+
+  .lf-hash {
+    display: none;
+  }
+
+  .lf-copy::before {
+    inset: -12% -10%;
+  }
+}
+
+@media (max-width: 639px) {
+  .lf-main {
+    align-items: flex-end;
+    padding-top: 84px;
+    padding-bottom: 36px;
+  }
+
+  .lf-headline {
+    margin-top: 20px;
+    font-size: clamp(2.25rem, 10vw, 3rem);
+  }
+
+  .lf-sub {
+    margin-top: 18px;
+    font-size: 16px;
+  }
+
+  .lf-ctas {
+    margin-top: 28px;
+  }
+
+  .lf-stats {
+    margin-top: 36px;
+  }
+
+  .lf-stat,
+  .lf-stat:first-child,
+  .lf[data-align="center"] .lf-stat:first-child {
+    padding: 2px 18px;
+  }
+
+  .lf-ticker {
+    height: 44px;
+  }
+
+  .lf-tick {
+    gap: 8px;
+    padding: 0 16px;
+    font-size: 12px;
+  }
+
+  .lf-tick::after {
+    top: 14px;
+    bottom: 14px;
+  }
+
+  .lf-spark,
+  .lf-trust {
+    display: none;
+  }
+
+  .lf-scrim {
+    background: linear-gradient(to bottom, transparent 30%, color-mix(in srgb, var(--lf-bg) 62%, transparent) 70%, color-mix(in srgb, var(--lf-bg) 72%, transparent));
+  }
+
+  .lf-copy::before {
+    inset: -10% -14% -6%;
+  }
+
+  .lf-tools {
+    top: 14px;
+  }
+}
+
+/* ------------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .lf .lf-enter,
+  .lf .lf-word,
+  .lf .lf-ticker,
+  .lf .lf-tools,
+  .lf .lf-hash {
+    animation: lf-fade 0.3s ease both;
+  }
+
+  .lf-track,
+  .lf-fallback i,
+  .lf-live::after,
+  .lf-ch-old,
+  .lf-ch-new {
+    animation: none;
+  }
+
+  .lf-ch-old {
+    display: none;
+  }
+
+  .lf-ticker-viewport {
+    overflow-x: auto;
+  }
+}

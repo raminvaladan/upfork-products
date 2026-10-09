@@ -1,0 +1,3 @@
+# Playwright run output (the goldens in __tests__/*-snapshots stay)
+test-results/
+playwright-report/

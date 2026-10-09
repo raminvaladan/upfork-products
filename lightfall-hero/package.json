@@ -1,0 +1,62 @@
+{
+  "name": "lightfall-hero",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A GPU-rendered hero section for crypto exchanges and Web3 products: a hand-written WebGL2 shader of neon light falling down a wall and racing across a floor, a live market ticker whose price moves pulse the light, block-settle heartbeats, six palettes with OKLab crossfades, light, dark and auto themes, reduced-motion, low-power and no-WebGL fallbacks.",
+  "keywords": [
+    "hero-section",
+    "webgl",
+    "webgl2",
+    "shader",
+    "glsl",
+    "crypto",
+    "web3",
+    "exchange",
+    "market-ticker",
+    "bloom",
+    "react",
+    "nextjs",
+    "motion",
+    "dark-mode",
+    "component"
+  ],
+  "scripts": {
+    "dev": "next dev",
+    "dev:lan": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start",
+    "start:lan": "next start -H 0.0.0.0",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:gl": "playwright test",
+    "glsl": "node scripts/glsl.mjs",
+    "posters": "node --experimental-strip-types scripts/render-poster.ts",
+    "registry": "node scripts/registry.mjs",
+    "size": "node scripts/size.mjs"
+  },
+  "dependencies": {
+    "motion": "^14.0.0",
+    "next": "16.4.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.25.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.0",
+    "jsdom": "^26.1.0",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.0.3"
+  },
+  "packageManager": "pnpm@12.8.1"
+}
