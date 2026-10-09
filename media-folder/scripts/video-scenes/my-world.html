@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My World</title>
+<!--
+  "My World.mp4": a luminous iridescent orb breathing in deep indigo space. One full-screen fragment shader;
+  scripts/videos.mjs calls window.renderAt(t) for every frame. Everything is a function of the loop phase
+  (2πt / loop), and the internal swirl moves noise offsets around circles, so the last frame flows into the first.
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #08070f; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script id="vs" type="x-shader/x-vertex">
+attribute vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+</script>
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 uRes;
+uniform float uPh;   // loop phase, 0..2π
+
+#define TAU 6.283185307179586
+#define PI 3.141592653589793
+
+vec3 toLin(vec3 c) { return pow(c, vec3(2.2)); }
+vec3 toSrgb(vec3 c) {
+  c = clamp(c, 0.0, 1.0);
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+vec3 hash33(vec3 p3) {
+  p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yxz + 33.33);
+  return fract((p3.xxy + p3.yxx) * p3.zyx);
+}
+vec3 grad(vec3 i) { return normalize(hash33(i) * 2.0 - 1.0 + 1e-4); }
+
+// 3D gradient noise with a quintic fade, about -0.7..0.7.
+float gnoise(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float a = dot(grad(i), f);
+  float b = dot(grad(i + vec3(1.0, 0.0, 0.0)), f - vec3(1.0, 0.0, 0.0));
+  float c = dot(grad(i + vec3(0.0, 1.0, 0.0)), f - vec3(0.0, 1.0, 0.0));
+  float d = dot(grad(i + vec3(1.0, 1.0, 0.0)), f - vec3(1.0, 1.0, 0.0));
+  float e = dot(grad(i + vec3(0.0, 0.0, 1.0)), f - vec3(0.0, 0.0, 1.0));
+  float g = dot(grad(i + vec3(1.0, 0.0, 1.0)), f - vec3(1.0, 0.0, 1.0));
+  float h = dot(grad(i + vec3(0.0, 1.0, 1.0)), f - vec3(0.0, 1.0, 1.0));
+  float k = dot(grad(i + vec3(1.0, 1.0, 1.0)), f - vec3(1.0, 1.0, 1.0));
+  return mix(mix(mix(a, b, u.x), mix(c, d, u.x), u.y), mix(mix(e, g, u.x), mix(h, k, u.x), u.y), u.z);
+}
+
+const mat3 OCT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+// three octaves of rotated gradient noise
+float fbm3(vec3 p) {
+  float s = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 3; i++) {
+    s += a * gnoise(p);
+    p = OCT * p * 2.03 + vec3(3.1, 1.7, 5.3);
+    a *= 0.5;
+  }
+  return s;
+}
+
+vec3 PINK;
+vec3 LILAC;
+vec3 BLUE;
+vec3 EPINK;   // saturated emission colours: bright cores roll off to the pastels above
+vec3 ELILAC;
+vec3 EBLUE;
+// A cyclic pastel palette: pink -> lilac -> baby blue -> pink.
+vec3 pal(float h) {
+  float a = TAU * h;
+  float wp = pow(0.5 + 0.5 * cos(a), 2.0);
+  float wl = pow(0.5 + 0.5 * cos(a - TAU / 3.0), 2.0);
+  float wb = pow(0.5 + 0.5 * cos(a - 2.0 * TAU / 3.0), 2.0);
+  return (PINK * wp + LILAC * wl + BLUE * wb) / (wp + wl + wb);
+}
+vec3 palE(float h) {
+  float a = TAU * h;
+  float wp = pow(0.5 + 0.5 * cos(a), 3.0);
+  float wl = pow(0.5 + 0.5 * cos(a - TAU / 3.0), 3.0);
+  float wb = pow(0.5 + 0.5 * cos(a - 2.0 * TAU / 3.0), 3.0);
+  return (EPINK * wp + ELILAC * wl + EBLUE * wb) / (wp + wl + wb);
+}
+
+void main() {
+  PINK = toLin(vec3(1.00, 0.69, 0.86));
+  LILAC = toLin(vec3(0.77, 0.65, 1.00));
+  BLUE = toLin(vec3(0.62, 0.85, 1.00));
+  EPINK = toLin(vec3(1.00, 0.50, 0.80));
+  ELILAC = toLin(vec3(0.68, 0.50, 1.00));
+  EBLUE = toLin(vec3(0.50, 0.72, 1.00));
+
+  vec2 frag = gl_FragCoord.xy;
+  vec2 p = (frag - 0.5 * uRes) / uRes.y;          // height-normalised, y up
+  float px = 1.0 / uRes.y;
+  float ph = uPh;
+  float breath = sin(ph);                          // one slow breath per loop
+  vec2 c = vec2(0.006 * sin(2.0 * ph + 0.6), 0.013 * sin(ph + 1.2));
+  float R = 0.262 * (1.0 + 0.026 * breath);
+  vec2 d = p - c;
+  float r = length(d);
+  float dd = max(r - R, 0.0);
+
+  // --- space: deep indigo, a faint drifting nebula, a vignette ---
+  vec3 col = mix(toLin(vec3(0.090, 0.068, 0.205)), toLin(vec3(0.020, 0.017, 0.050)),
+                 smoothstep(0.0, 0.92, length((p - vec2(0.0, 0.02)) * vec2(0.86, 1.0))));
+  vec3 nq = vec3(p * 1.25, 0.0) + 0.22 * vec3(cos(ph), sin(ph), 0.0) + vec3(0.0, 0.0, 0.18 * sin(ph + 0.8));
+  float neb = smoothstep(-0.15, 0.55, fbm3(nq + vec3(4.0, 2.0, 1.0)));
+  vec3 nebCol = mix(toLin(vec3(0.42, 0.22, 0.62)), toLin(vec3(0.20, 0.30, 0.66)), 0.5 + 0.5 * gnoise(nq * 0.7 + 9.0));
+  col += nebCol * neb * 0.030 * (1.0 - smoothstep(0.25, 0.9, length(p)) * 0.6);
+
+  // --- halo: a tight bloom on the rim plus a wide soft glow that fades long before the frame edge ---
+  float ang = atan(d.y, d.x);
+  vec3 haloCol = mix(PINK, BLUE, 0.5 + 0.5 * sin(ang - 2.4 + 0.35 * sin(ph)));
+  haloCol = mix(haloCol, LILAC, 0.35);
+  float glow = (1.0 + 0.16 * breath);
+  float halo = 0.55 * exp(-dd / (R * 0.045)) + 0.22 * exp(-dd / (R * 0.20)) + 0.075 * exp(-dd / (R * 0.62));
+  col += haloCol * halo * glow;
+
+  // --- the orb ---
+  float orbA = 0.0;
+  if (r < R * 1.02) {
+    vec2 u = d / R;
+    float rr = min(dot(u, u), 1.0);
+    float z = sqrt(1.0 - rr);
+    vec3 n = vec3(u, z);
+
+    // looking into the glass: the interior bulges toward the limb and twists gently back and forth
+    vec2 q = u * (0.80 + 0.42 * (1.0 - z));
+    float tw = 0.50 * sin(ph + 0.4) * (1.0 - rr) + 0.16 * sin(2.0 * ph + 1.3);
+    q = mat2(cos(tw), sin(tw), -sin(tw), cos(tw)) * q;
+
+    // domain warp; every offset travels a closed circle once per loop
+    vec3 o1 = 0.38 * vec3(cos(ph), sin(ph), 0.0);
+    vec3 o2 = 0.38 * vec3(0.0, cos(ph + 2.1), sin(ph + 2.1));
+    vec3 o3 = 0.30 * vec3(sin(ph + 4.2), 0.0, cos(ph + 4.2));
+    vec3 P = vec3(q, z * 0.7);
+    vec2 w1 = vec2(fbm3(P * 1.25 + o1), fbm3(P * 1.25 + vec3(5.2, 1.3, 2.8) + o2));
+    vec3 Pw = P + 0.62 * vec3(w1, 0.0);
+    vec2 w2 = vec2(fbm3(Pw * 1.5 + vec3(1.7, 9.2, 0.3) + o3), fbm3(Pw * 1.5 + vec3(8.3, 2.8, 4.4) + o1.yzx));
+    vec3 Pv = Pw + 0.30 * vec3(w2, 0.0);
+
+    // three coloured lights drifting inside the sphere on closed paths (pink and blue counter-rotate)
+    vec2 b1 = 0.34 * vec2(cos(ph + 0.6), 0.85 * sin(ph + 0.6));
+    vec2 b2 = 0.36 * vec2(cos(-ph + 3.4), 0.85 * sin(-ph + 3.4));
+    vec2 b3 = 0.22 * vec2(sin(ph + 4.0), cos(2.0 * ph + 1.0));
+    float g1 = exp(-dot(Pv.xy - b1, Pv.xy - b1) * 5.0);
+    float g2 = exp(-dot(Pv.xy - b2, Pv.xy - b2) * 5.0);
+    float g3 = exp(-dot(Pv.xy - b3, Pv.xy - b3) * 6.5);
+    float gs = g1 + g2 + g3 + 1e-3;
+    vec3 field = (EPINK * g1 + EBLUE * g2 + ELILAC * g3) / gs;
+
+    vec3 deep = toLin(vec3(0.24, 0.11, 0.52));
+    vec3 o = deep * 0.34;
+    float glowAmt = smoothstep(0.04, 1.05, gs);
+    vec3 fieldSat = max(mix(vec3(dot(field, vec3(0.2126, 0.7152, 0.0722))), field, 1.0 + 0.35 * (1.0 - glowAmt)), 0.0);
+    o += fieldSat * 1.25 * glowAmt;                                   // the coloured glow, richer where it is dim
+    float core = exp(-rr * 3.0) * (0.26 + 0.06 * breath);
+    o += mix(LILAC, vec3(1.0), 0.5) * core;                          // a soft inner light
+    o *= mix(1.0, 0.62, smoothstep(0.45, 1.0, rr));                  // depth: the glass thickens toward the limb
+
+    // luminous veils: soft contour bands of a smooth warped field, swirling with it
+    float F = 0.72 * gnoise(Pv * 1.25 + o3.zxy + vec3(2.0, 7.0, 1.0)) + 0.28 * gnoise(Pv * 2.6 + o1.zxy + vec3(5.0, 1.0, 8.0));
+    float rib = exp(-pow((F - 0.06) / 0.055, 2.0)) + 0.45 * exp(-pow((F + 0.16) / 0.050, 2.0));
+    float ribFade = smoothstep(1.0, 0.50, rr) * (0.5 + 0.5 * z);
+    o += mix(field, vec3(1.0), 0.35) * rib * 0.30 * ribFade;
+    // fine silk for the big view: faint high-frequency wisps riding the same flow
+    float silk = fbm3(Pv * 4.0 + o2 * 0.6 + vec3(9.0, 3.0, 5.0));
+    o += field * smoothstep(0.08, 0.42, silk) * 0.07 * (0.4 + 0.6 * z) * smoothstep(0.0, 0.6, gs);
+
+    // the shell: a thin iridescent film on the limb, a soft rim light, a glossy highlight
+    float fr = pow(1.0 - z, 3.6);
+    vec3 film = palE(0.75 * (1.0 - z) + 0.24 * dot(u, vec2(0.6, -0.8)) + ph / TAU);
+    o = o * (1.0 - 0.20 * fr) + film * fr * 1.25;
+    vec3 L = normalize(vec3(-0.48, 0.58, 0.66));
+    float nl = max(dot(n, L), 0.0);
+    // a small glossy window reflection plus a faint sheen, tinted like the glass instead of grey-white
+    vec2 hl = (u - vec2(-0.40, 0.47)) * mat2(0.80, 0.60, -0.60, 0.80);
+    float spot = exp(-dot(hl * vec2(5.2, 9.0), hl * vec2(5.2, 9.0)));
+    o += mix(vec3(1.0), PINK, 0.22) * (spot * 0.85 + pow(nl, 5.0) * 0.035);
+    float bounce = max(dot(n, normalize(vec3(0.55, -0.62, 0.56))), 0.0);
+    o += BLUE * pow(bounce, 10.0) * 0.12;
+
+    orbA = 1.0 - smoothstep(1.0 - 2.2 * px / R, 1.0, r / R);
+    col = mix(col, o, orbA);
+  }
+
+  // --- drifting specks of light ---
+  for (int i = 0; i < 26; i++) {
+    float fi = float(i);
+    vec3 h1 = hash33(vec3(fi * 7.13 + 1.0, fi * 1.71 + 3.1, 11.7));
+    vec3 h2 = hash33(vec3(fi * 3.37 + 9.0, fi * 5.11 + 0.7, 2.9));
+    float k = h2.z > 0.55 ? 2.0 : 1.0;             // whole cycles per loop
+    float life = fract(ph / TAU * k + h1.z);
+    vec2 base = vec2((h1.x * 2.0 - 1.0) * 0.64, (h1.y * 2.0 - 1.0) * 0.46);
+    vec2 pos = base + vec2(0.020 * sin(TAU * life + h2.x * 6.0), (0.11 / k) * (life - 0.5));
+    float env = sin(PI * life);
+    env *= env;
+    float sz = (0.7 + 1.5 * h2.y) * px;
+    vec2 dv = p - pos;
+    float q2 = dot(dv, dv);
+    float spark = exp(-q2 / (sz * sz)) + 0.10 * exp(-q2 / (sz * sz * 22.0));
+    float tw = 0.72 + 0.28 * sin(TAU * (life * 2.0 + h2.x));
+    vec3 sc = mix(pal(h2.x), vec3(1.0), 0.45);
+    col += sc * spark * env * tw * 0.75 * (1.0 - 0.8 * orbA);
+  }
+
+  // soft filmic shoulder: highlights roll off instead of clipping into hard shapes
+  col = 1.0 - exp(-col * 1.25);
+  vec3 s = toSrgb(col);
+  // static triangular dither (+-1.5 LSB) so 8-bit gradients have no steps
+  float dz = hash12(frag) + hash12(frag + vec2(37.1, 91.7)) - 1.0;
+  s += dz * (1.5 / 255.0);
+  gl_FragColor = vec4(s, 1.0);
+}
+</script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const W = +q.get("w") || 960, H = +q.get("h") || 720, LOOP = +q.get("loop") || 6;
+  const canvas = document.getElementById("c");
+  canvas.width = W; canvas.height = H;
+  canvas.style.width = W + "px"; canvas.style.height = H + "px";
+  const opts = { preserveDrawingBuffer: true, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance" };
+  const gl = canvas.getContext("webgl", opts);
+  function fail(msg) { window.sceneError = msg; throw new Error(msg); }
+  if (!gl) fail("WebGL is not available");
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  window.sceneRenderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  function sh(type, id) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, document.getElementById(id).textContent);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) fail(gl.getShaderInfoLog(s) || "shader compile failed");
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, "vs"));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "fs"));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) fail(gl.getProgramInfoLog(prog) || "link failed");
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uRes = gl.getUniformLocation(prog, "uRes");
+  const uPh = gl.getUniformLocation(prog, "uPh");
+  gl.viewport(0, 0, W, H);
+  gl.uniform2f(uRes, W, H);
+
+  window.renderAt = (t) => {
+    const phase = ((t % LOOP) + LOOP) % LOOP / LOOP;
+    gl.uniform1f(uPh, phase * Math.PI * 2);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.finish();
+    return true;
+  };
+  window.renderAt(0);
+  window.sceneReady = true;
+</script>
+</body>
+</html>
