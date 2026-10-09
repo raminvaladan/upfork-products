@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* The demo switches themes with .dark / .light on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The page's colours and fonts live in components/demo (plain Tailwind, the same code UpFork's previews run). */
+
+:root {
+  --page: #fafaf8;
+  --ink: #151515;
+}
+.dark {
+  --page: #0b0b0c;
+  --ink: #f2f1ed;
+}
+
+html {
+  background: var(--page);
+  color: var(--ink);
+}
+body {
+  background: var(--page);
+}
+::selection {
+  background: rgb(239 90 42 / 0.25);
+}

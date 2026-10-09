@@ -1,0 +1,7 @@
+allowBuilds:
+  ffmpeg-static: true
+  sharp: false
+  unrs-resolver: false
+  esbuild: true
+minimumReleaseAgeExclude:
+  - lucide-react@1.53.0
