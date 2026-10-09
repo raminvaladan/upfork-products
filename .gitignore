@@ -22,3 +22,6 @@ Thumbs.db
 
 # Review screenshots, local only
 .review/
+
+# Release ZIPs for UpFork, built from the repo with git archive
+/*/*.zip
