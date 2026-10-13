@@ -1,6 +1,8 @@
 // The kit's rules for a mobile product. Each problem is reported in UpFork's one shape,
 // { code, severity, file, line, column, message, hint }, and only when it is certain.
-// Phase 4 of docs/mobile.md (in the upfork repo) gives the site the same codes and sentences.
+// The site says the same codes and sentences (the upfork repo: backend MobileCode.cs on every save,
+// frontend lib/mobile-import.ts when a product's folder is dropped, builder/mobile.mjs for native-package):
+// change them together.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -27,7 +29,7 @@ const TEXT = {
   },
   'import-outside': {
     message: (spec) => `"${spec}" points outside this product's folder, so buyers wouldn't get it.`,
-    hint: "Move the file into the product (lib/ for shared code), or import it from a package in the product's package.json.",
+    hint: 'Move the file into the product (lib/ for shared code), or import it from a package.',
   },
   'missing-file': {
     message: (spec) => `"${spec}" doesn't exist.`,

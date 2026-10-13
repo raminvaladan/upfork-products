@@ -1,7 +1,7 @@
 # Slide to Confirm on UpFork
 
-What goes into Admin → New product, once UpFork has the Mobile kind (phase 3 of `docs/mobile.md` in the upfork
-repo). Until then this is a kit sample.
+What goes into Admin → New product. Drop this folder (or its ZIP from `npm run pack`) on the form: the title, URL
+name, summary, description, categories and tags below fill in from this file, and the code goes to the editor.
 
 | Field | Value |
 | --- | --- |

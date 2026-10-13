@@ -41,8 +41,11 @@ for you).
 
 ## The rules
 
-`npm run check -- <slug>` reports each problem as `file:line:column  code  message`, with what to do. The same codes
-are what UpFork will say when a product is dropped on it (phase 4 of the plan).
+`npm run check -- <slug>` reports each problem as `file:line:column  code  message`, with what to do. UpFork says the
+same codes and sentences: its import lists them all when a product is dropped on it, every save refuses the code's own
+(`touch-only`, `window-size`, `skia-loader`, `import-outside`, `missing-file`, `demo-export`), and its mobile builder
+says `native-package`. The package rules (`unknown-package`, `version`) are about this folder's `package.json`, which
+the site doesn't keep: it installs the packages the code imports, at the SDK's versions.
 
 | Code | The rule |
 | --- | --- |
