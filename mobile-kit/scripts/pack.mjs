@@ -30,5 +30,8 @@ mkdirSync(join(KIT_DIR, 'dist'), { recursive: true });
 const zip = join(KIT_DIR, 'dist', `${slug}.zip`);
 execFileSync('git', ['archive', '--format=zip', `--prefix=${slug}/`, '-o', zip, `HEAD:${inRepo}`], { cwd: root });
 
-const files = git('ls-tree', '-r', '--name-only', `HEAD:${inRepo}`).split('\n').filter(Boolean);
+// From the repo's root: in a subfolder, ls-tree lists only what's under that folder.
+const files = execFileSync('git', ['ls-tree', '-r', '--name-only', `HEAD:${inRepo}`], { cwd: root, encoding: 'utf8' })
+  .split('\n')
+  .filter(Boolean);
 console.log(`dist/${slug}.zip: ${files.length} files, ${(statSync(zip).size / 1024).toFixed(1)} KB, from ${git('rev-parse', '--short', 'HEAD')}.`);
