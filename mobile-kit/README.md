@@ -1,0 +1,100 @@
+# UpFork Mobile Kit
+
+How UpFork builds its React Native components: one Expo workspace with every mobile product inside it, a shell that
+shows their demos on a phone and in the browser, the rules a product must follow, and the scripts that check and pack
+it. The plan it belongs to is `docs/mobile.md` in the upfork repo; this kit is its phase 1.
+
+- **Stack:** Expo SDK 57 (React Native 0.86, React 19.2), TypeScript, Reanimated 4 with `react-native-worklets`,
+  Gesture Handler, Skia 2 when a product draws with it, `react-native-svg`, `expo-haptics`, `react-native-web`.
+- **Installed once:** `npm install` here (about 5 minutes; 563 packages). Products share these packages; each lists
+  only the ones it uses.
+
+## Running it
+
+```bash
+npm install
+npm run web      # the shell in the browser: every demo in a 375×812 phone frame
+npm run phone    # Expo Go on the same Wi-Fi, when Expo Go is available
+npm test         # the rules' own tests
+```
+
+In the browser, a wide window draws a phone and loads the shell inside it, so a demo's window is the phone's screen,
+as it will be in UpFork's preview. `?demo=<product>/<demo>` opens a demo, `&theme=light|dark` sets the theme, and
+`&embed=1` skips the frame (to look at it in the browser's own device mode).
+
+## A product's folder
+
+```
+products/<slug>/
+  components/<name>/…   what buyers get (index.ts exports it)
+  lib/, hooks/          shared code buyers also get (lib/use-scheme.ts in every product)
+  demos/<demo>.tsx      each a full screen; the default export takes { scheme }
+  assets/               pictures and fonts, if any
+  package.json          "upfork": { "title" } and the packages it imports, with the kit's versions
+  README.md             for buyers: install, use, props
+  LISTING.md            what goes into UpFork's form
+```
+
+To start one, copy `products/slide-to-confirm/` (plain) or `products/goal-ring/` (Skia), rename the folder (the slug
+it will have on UpFork) and its `package.json` name, and run `npm run index` (the scripts that start the shell run it
+for you).
+
+## The rules
+
+`npm run check -- <slug>` reports each problem as `file:line:column  code  message`, with what to do. The same codes
+are what UpFork will say when a product is dropped on it (phase 4 of the plan).
+
+| Code | The rule |
+| --- | --- |
+| `touch-only` | Presses and drags go through `Pressable` or Gesture Handler: both answer touch and the mouse. `onTouch*` answers only fingers. |
+| `window-size` | Sizes come from `useWindowDimensions()` or `onLayout`, never `Dimensions.get()`: the phone frame resizes, phones rotate. |
+| `skia-loader` | A product never loads CanvasKit (`LoadSkiaWeb`, `WithSkiaWeb`): the shell and UpFork's preview do, before the first render. |
+| `import-outside` | Relative imports stay inside the product's folder, so buyers get everything. |
+| `missing-file` | Imported files and pictures exist, with the right case. |
+| `unknown-package` | Every package imported is in the product's `package.json`, and in the kit's. |
+| `version` | The product's versions are the kit's: one pinned Expo SDK. |
+| `native-package` | Only Expo SDK modules and plain-JavaScript packages: anything with its own native code needs a custom build and has no web version. |
+| `no-demo`, `demo-export` | At least one demo, each with a default export. |
+
+Two more things the check can't see, but every product does:
+
+- **Light and dark.** Components take `scheme?: 'light' | 'dark'` and fall back to the phone's setting
+  (`lib/use-scheme.ts`). On UpFork, the page's theme is passed in.
+- **The mouse.** Try every demo with the mouse in `npm run web`, not only with a finger: that's how most people will
+  first meet it on UpFork.
+
+## Checking and packing
+
+```bash
+npm run check -- slide-to-confirm   # rules, TypeScript, a web export of that product alone, its size
+npm run pack -- slide-to-confirm    # dist/slide-to-confirm.zip from what's committed (git archive)
+```
+
+The size budget is 600 KB of JavaScript gzipped for one product, without CanvasKit. CanvasKit, Skia's WebAssembly
+engine (about 3 MB gzipped), is shared on UpFork and downloaded once per visitor.
+
+## Skia on the web
+
+On the web, Skia is CanvasKit, and its module can't even be imported before CanvasKit is loaded. So the shell loads
+it once (`shell/canvaskit.web.ts`) before it imports a Skia demo; UpFork's preview does the same. It must be the
+`bin/full` build (`scripts/index.mjs` copies it to `public/`): the plain one fails with `I.get is not a function`.
+Buyers who run a Skia component on the web load CanvasKit in their app's entry; each Skia product's README says how.
+
+## Found while building the samples
+
+- **A drag from pointer-down, not from activation.** On the web, Gesture Handler's `translationX` counts from where
+  the pan *activated*, so a quick mouse move loses its first jump: the thumb stops short. Keep `event.absoluteX` from
+  `onBegin` and measure from that (Slide to Confirm does).
+- **Real input only.** Synthetic `PointerEvent`s can't drive Gesture Handler on the web. It calls
+  `setPointerCapture`, which throws without a real pointer. Test by hand, or with the browser's own input (CDP).
+- **Gradients round a ring.** A sweep gradient from A to B has a hard edge where it wraps. Running it A → B → A
+  leaves no seam anywhere (Goal Ring).
+- **Shadows on things that merge.** A thumb that ends up the same color as its fill still shows its shadow as a
+  ring. Fade the shadow out when they merge.
+
+## The samples
+
+| Product | What it shows |
+| --- | --- |
+| `slide-to-confirm` | Reanimated, Gesture Handler and SVG: drag, busy, done and error states, haptics, a custom tint |
+| `goal-ring` | Skia: a gradient arc with a glow, set by dragging round it, or driven by a shared value |

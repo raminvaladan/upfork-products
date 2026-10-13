@@ -1,0 +1,9 @@
+# Made by the scripts
+.expo/
+.kit/
+shell/demos.gen.ts
+public/canvaskit.wasm
+install.log
+
+# Check logs
+.check-*.log
