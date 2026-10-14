@@ -125,6 +125,10 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 - **Blur programs.** The GPU compiles a blur program the first time it meets each blur size, a stall of a frame or
   two. Drawing every size once, invisibly, while the component appears (Focus Scroll's `BlurWarmup`) moves it out of
   the first scroll. Sizes are in points, the GPU works in pixels: warm them at the screen's pixel ratio.
+- **Easing at negative time.** On the web, an animation's first frame can carry a timestamp from just before it
+  started, so a timing's progress is slightly negative; stock easings extrapolate that into a jump (an out-cubic
+  scale to 0.7 flashed at 1.45× for one frame). Clamp the progress inside your own easing worklets (Morph Text's
+  `easing.ts`).
 
 ## The products
 
@@ -142,6 +146,7 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 | `toast-stack` | A store outside React (`toast(...)` from anywhere, changes batched), a stack laid out on the UI thread from measured heights, per-toast timers as Reanimated timings (pause = cancel, resume with what's left), swipes from pointer-down, a check drawn by its stroke |
 | `clockface-time-picker` | One shared value (minutes, unbounded) driving a drum wheel of rows on a cylinder, Skia hands, a range arc and a day/night tint; the face's ticks and numerals (drawn as paths: no font) in a picture drawn once; a minute hand dragged by its angle |
 | `ambient-carousel` | A cover flow from one shared value (slide, turn, scale, darkening and zIndex per frame), a Skia glow of drifting radial blobs whose palette blends in OKLab, faded out inside its canvas by two dstIn gradients; a reflection through a CSS mask on the web |
+| `morph-text` | Text that morphs: a grapheme diff (LCS that keeps runs together), measured pieces as absolutely placed Text, a planner that holds each arrival until its spot is clear (spring curves simulated on the JS side), word mode for joined scripts; odometer digits keyed by place; a button whose width follows its morphing label |
 
 The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
 at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where
