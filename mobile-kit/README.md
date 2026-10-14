@@ -108,6 +108,15 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
   over it whatever the order. Wrap the SVG in a View (Choice Chips' icons).
 - **Review in a real Chrome.** The app's browser pane throttles when it's hidden and its screenshots go stale; script
   the installed Chrome (puppeteer-core, `--use-angle=d3d11` for the real GPU) for screenshots and frame timing.
+- **A pointer that rests keeps its speed.** On the web, Gesture Handler reports the last movement's velocity at
+  release even after the pointer has stood still; treat a release that comes a moment after the last move as still
+  (Arc Picker's `lastMove`).
+- **A button over a gesture area.** A `Pressable` above a `GestureDetector` takes the touches that start on it, so a
+  drag can't start there. Let the gesture own the area and route a tap on that spot to the action (Arc Picker's ring).
+- **Drawing once, offscreen.** `Skia.Surface.MakeOffscreen` is a new WebGL context on the web each time: make one
+  surface, reuse it, and turn its snapshot into a plain image (`makeNonTextureImage`) before another canvas draws it.
+- **No buzz on the web.** `expo-haptics` on the web calls `navigator.vibrate`, which Chrome refuses (with a console
+  error) before the first tap. Products skip haptics on the web.
 - **Blur programs.** The GPU compiles a blur program the first time it meets each blur size, a stall of a frame or
   two. Drawing every size once, invisibly, while the component appears (Focus Scroll's `BlurWarmup`) moves it out of
   the first scroll. Sizes are in points, the GPU works in pixels: warm them at the screen's pixel ratio.
@@ -124,6 +133,7 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 | `gooey-tab-bar` | Skia geometry as liquid: necks and metaball bridges computed per frame in worklets, a notched bar, one shadow and a hairline for all of it, a blooming centre action, GPU programs warmed up on mount |
 | `lustre-cards` | A Skia runtime shader as a material (brushed metal, a thin film, frost), one canvas per card in a depth carousel of RN transforms, a face swap at the flip's edge-on point, hover tilt on the web |
 | `choice-chips` | Reanimated layout transitions for reflow (they work on the web), a fill grown from the press point, an SVG check drawn by its stroke, contrast-safe colours, keyboard on the web |
+| `arc-picker` | A dial on a true circle from one shared value (items placed in worklets, a window mounted round the ring for long lists), one pan for drag, fling and tap, the wheel and keys on the web, a fractional index that blends Skia colour matrices; a scene shader rendered once offscreen |
 
 The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
 at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where
