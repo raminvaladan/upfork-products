@@ -13,8 +13,8 @@ React Native (Expo SDK 57): Skia 2, Reanimated 4, `react-native-safe-area-contex
 
 ## Install
 
-Copy `components/gooey-tab-bar/` and `lib/use-scheme.ts` into your app, keeping the two folders side by side (the
-component imports `../../lib/use-scheme`), then:
+Copy `components/gooey-tab-bar/`, `lib/use-scheme.ts` and `lib/web-colors.tsx` into your app, keeping the two folders
+side by side (the component imports `../../lib/use-scheme` and `../../lib/web-colors`), then:
 
 ```bash
 npx expo install @shopify/react-native-skia react-native-reanimated react-native-worklets react-native-safe-area-context react-native-svg expo-haptics
@@ -41,6 +41,10 @@ LoadSkiaWeb({ locateFile: (file) => `/${file}` }).then(async () => {
 ```
 
 On phones nothing is needed.
+
+Skia's web canvas is Display P3 but is handed sRGB colours, which would make every saturated colour stronger than
+you chose (the bubble would no longer match its label). `lib/web-colors.tsx` converts the bar's drawing to P3 there,
+so it shows the colours you pass (on phones, and in browsers without P3 canvases, it does nothing).
 
 ## Use
 

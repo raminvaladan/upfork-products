@@ -12,7 +12,7 @@ name, summary, description, categories and tags below fill in from this file, an
 | Categories | Navigation & Tab Bars, Visual Effects |
 | Tags | react-native, expo, skia, reanimated, tab-bar, bottom-navigation, metaball, gooey |
 | Plan | Ramin's choice |
-| Files | `components/gooey-tab-bar/` (4 files) and `lib/use-scheme.ts` |
+| Files | `components/gooey-tab-bar/` (4 files), `lib/use-scheme.ts` and `lib/web-colors.tsx` |
 | Demos | `demos/food.tsx`, `demos/fitness.tsx`, `demos/messages.tsx` |
 | Packages | `@shopify/react-native-skia`, `react-native-reanimated`, `react-native-worklets`, `react-native-safe-area-context`, `react-native-svg`, `expo-haptics` |
 

@@ -29,6 +29,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useScheme, type Scheme } from '../../lib/use-scheme';
+import { WebColors } from '../../lib/web-colors';
 import { addBar, addBridge, addEllipse, addNeck, clamp, lerp, smoothstep, type Notch } from './geometry';
 import { PlusIcon, type GooeyIcon } from './icons';
 
@@ -431,71 +432,76 @@ export function GooeyTabBar({
       ) : null}
 
       <View pointerEvents="box-none" style={[styles.stage, { height: stageHeight }]}>
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-          {/* The liquid, in the bar's colour, with one shadow for all of it. */}
-          <Group
-            layer={
-              <Paint>
-                <Shadow dx={0} dy={-1} blur={scheme === 'dark' ? 10 : 12} color={theme.shadow} />
-              </Paint>
-            }>
-            <Path path={outline} style="stroke" strokeWidth={1.5} color={theme.hairline} />
-            <Path path={barPath} color={gooColor} />
-            <Path path={neckPath} color={gooColor} />
-            <Path path={blobPath} color={gooColor} />
-            <Path path={centerNeckPath} color={gooColor} />
-            <Path path={centerBlobPath} color={gooColor} />
-            {!cradle ? <Path path={bridgePath} color={gooColor} /> : null}
-            {!cradle ? <Path path={actionPath} color={gooColor} /> : null}
-          </Group>
-
-          {/* In the cradle, the bloom is in the centre button's colour. */}
-          {cradle && actionCount > 0 ? (
-            <Group>
-              <Path path={bridgePath} color={centerFill} />
-              <Path path={actionPath} color={centerFill} />
-            </Group>
-          ) : null}
-
-          {/* The centre button's disc. */}
-          {hasCenter ? (
-            <Group
-              layer={
-                <Paint>
-                  <Shadow dx={0} dy={6} blur={14} color={withAlphaWorkletless(centerFill, scheme === 'dark' ? 0.25 : 0.35)} />
-                </Paint>
-              }>
-              <Circle cx={centerX} cy={centerY} r={centerDiscR} color={centerFill} />
-            </Group>
-          ) : null}
-
-          {/* The bubble's disc, with its own soft shadow (a glow in the dark). */}
-          <Group
-            layer={
-              <Paint>
-                <Shadow dx={0} dy={7} blur={16} color={withAlphaWorkletless(colors.bubble, scheme === 'dark' ? 0.45 : 0.32)} />
-              </Paint>
-            }>
-            <Path path={discPath}>
-              <LinearGradient start={discStart} end={discEnd} colors={[lighten(colors.bubble, 0.14), colors.bubble, darken(colors.bubble, 0.1)]} />
-            </Path>
-          </Group>
-          {warming ? (
-            <Group opacity={0.004}>
-              <Group layer={<Paint><Shadow dx={0} dy={-1} blur={scheme === 'dark' ? 10 : 12} color={theme.shadow} /></Paint>}>
-                <Path path={warmPaths.ellipse} style="stroke" strokeWidth={1.5} color={theme.hairline} />
-                <Path path={warmPaths.ellipse} color={gooColor} />
-                <Path path={warmPaths.neck} color={gooColor} />
-                <Path path={warmPaths.bridge} color={gooColor} />
+        {/* Skia's web canvas ignores pointerEvents: a View lets clicks through to the screen above the bar. */}
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Canvas style={StyleSheet.absoluteFill}>
+            <WebColors>
+              {/* The liquid, in the bar's colour, with one shadow for all of it. */}
+              <Group
+                layer={
+                  <Paint>
+                    <Shadow dx={0} dy={-1} blur={scheme === 'dark' ? 10 : 12} color={theme.shadow} />
+                  </Paint>
+                }>
+                <Path path={outline} style="stroke" strokeWidth={1.5} color={theme.hairline} />
+                <Path path={barPath} color={gooColor} />
+                <Path path={neckPath} color={gooColor} />
+                <Path path={blobPath} color={gooColor} />
+                <Path path={centerNeckPath} color={gooColor} />
+                <Path path={centerBlobPath} color={gooColor} />
+                {!cradle ? <Path path={bridgePath} color={gooColor} /> : null}
+                {!cradle ? <Path path={actionPath} color={gooColor} /> : null}
               </Group>
-              <Group layer={<Paint><Shadow dx={0} dy={7} blur={16} color={withAlphaWorkletless(colors.bubble, 0.3)} /></Paint>}>
-                <Path path={warmPaths.ellipse}>
-                  <LinearGradient start={vec(0, 0)} end={vec(80, 80)} colors={[lighten(colors.bubble, 0.14), colors.bubble, darken(colors.bubble, 0.1)]} />
+
+              {/* In the cradle, the bloom is in the centre button's colour. */}
+              {cradle && actionCount > 0 ? (
+                <Group>
+                  <Path path={bridgePath} color={centerFill} />
+                  <Path path={actionPath} color={centerFill} />
+                </Group>
+              ) : null}
+
+              {/* The centre button's disc. */}
+              {hasCenter ? (
+                <Group
+                  layer={
+                    <Paint>
+                      <Shadow dx={0} dy={6} blur={14} color={withAlphaWorkletless(centerFill, scheme === 'dark' ? 0.25 : 0.35)} />
+                    </Paint>
+                  }>
+                  <Circle cx={centerX} cy={centerY} r={centerDiscR} color={centerFill} />
+                </Group>
+              ) : null}
+
+              {/* The bubble's disc, with its own soft shadow (a glow in the dark). */}
+              <Group
+                layer={
+                  <Paint>
+                    <Shadow dx={0} dy={7} blur={16} color={withAlphaWorkletless(colors.bubble, scheme === 'dark' ? 0.45 : 0.32)} />
+                  </Paint>
+                }>
+                <Path path={discPath}>
+                  <LinearGradient start={discStart} end={discEnd} colors={[lighten(colors.bubble, 0.14), colors.bubble, darken(colors.bubble, 0.1)]} />
                 </Path>
               </Group>
-            </Group>
-          ) : null}
-        </Canvas>
+              {warming ? (
+                <Group opacity={0.004}>
+                  <Group layer={<Paint><Shadow dx={0} dy={-1} blur={scheme === 'dark' ? 10 : 12} color={theme.shadow} /></Paint>}>
+                    <Path path={warmPaths.ellipse} style="stroke" strokeWidth={1.5} color={theme.hairline} />
+                    <Path path={warmPaths.ellipse} color={gooColor} />
+                    <Path path={warmPaths.neck} color={gooColor} />
+                    <Path path={warmPaths.bridge} color={gooColor} />
+                  </Group>
+                  <Group layer={<Paint><Shadow dx={0} dy={7} blur={16} color={withAlphaWorkletless(colors.bubble, 0.3)} /></Paint>}>
+                    <Path path={warmPaths.ellipse}>
+                      <LinearGradient start={vec(0, 0)} end={vec(80, 80)} colors={[lighten(colors.bubble, 0.14), colors.bubble, darken(colors.bubble, 0.1)]} />
+                    </Path>
+                  </Group>
+                </Group>
+              ) : null}
+            </WebColors>
+          </Canvas>
+        </View>
 
         {/* The tabs: icons and labels in the bar, and what the bubble carries. */}
         <View
