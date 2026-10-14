@@ -134,6 +134,7 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 | `lustre-cards` | A Skia runtime shader as a material (brushed metal, a thin film, frost), one canvas per card in a depth carousel of RN transforms, a face swap at the flip's edge-on point, hover tilt on the web |
 | `choice-chips` | Reanimated layout transitions for reflow (they work on the web), a fill grown from the press point, an SVG check drawn by its stroke, contrast-safe colours, keyboard on the web |
 | `arc-picker` | A dial on a true circle from one shared value (items placed in worklets, a window mounted round the ring for long lists), one pan for drag, fling and tap, the wheel and keys on the web, a fractional index that blends Skia colour matrices; a scene shader rendered once offscreen |
+| `toast-stack` | A store outside React (`toast(...)` from anywhere, changes batched), a stack laid out on the UI thread from measured heights, per-toast timers as Reanimated timings (pause = cancel, resume with what's left), swipes from pointer-down, a check drawn by its stroke |
 
 The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
 at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where
