@@ -135,6 +135,7 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 | `choice-chips` | Reanimated layout transitions for reflow (they work on the web), a fill grown from the press point, an SVG check drawn by its stroke, contrast-safe colours, keyboard on the web |
 | `arc-picker` | A dial on a true circle from one shared value (items placed in worklets, a window mounted round the ring for long lists), one pan for drag, fling and tap, the wheel and keys on the web, a fractional index that blends Skia colour matrices; a scene shader rendered once offscreen |
 | `toast-stack` | A store outside React (`toast(...)` from anywhere, changes batched), a stack laid out on the UI thread from measured heights, per-toast timers as Reanimated timings (pause = cancel, resume with what's left), swipes from pointer-down, a check drawn by its stroke |
+| `clockface-time-picker` | One shared value (minutes, unbounded) driving a drum wheel of rows on a cylinder, Skia hands, a range arc and a day/night tint; the face's ticks and numerals (drawn as paths: no font) in a picture drawn once; a minute hand dragged by its angle |
 
 The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
 at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where
