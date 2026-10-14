@@ -1,0 +1,13 @@
+{
+  "name": "fluid-tab-bar",
+  "private": true,
+  "upfork": {
+    "title": "Fluid Tab Bar"
+  },
+  "dependencies": {
+    "expo-haptics": "~57.0.3",
+    "react-native-reanimated": "4.5.1",
+    "react-native-svg": "15.15.4",
+    "react-native-worklets": "0.10.1"
+  }
+}
