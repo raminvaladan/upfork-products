@@ -1,0 +1,16 @@
+{
+  "name": "lustre-cards",
+  "private": true,
+  "upfork": {
+    "title": "Lustre Cards"
+  },
+  "dependencies": {
+    "@shopify/react-native-skia": "2.6.2",
+    "expo-haptics": "~57.0.3",
+    "react-native-gesture-handler": "~2.32.0",
+    "react-native-reanimated": "4.5.1",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-svg": "15.15.4",
+    "react-native-worklets": "0.10.1"
+  }
+}

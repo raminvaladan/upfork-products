@@ -115,6 +115,7 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 | `swipe-deck` | Reanimated and Gesture Handler: a card stack with flings, stamps, a rising stack, an imperative `swipe`/`undo` |
 | `focus-scroll` | Skia and Reanimated: a depth-of-field list on one canvas (blur per item, a mask for the edges), Skia text with a bundled OFL font, a karaoke fill, a timeline hook |
 | `gooey-tab-bar` | Skia geometry as liquid: necks and metaball bridges computed per frame in worklets, a notched bar, one shadow and a hairline for all of it, a blooming centre action, GPU programs warmed up on mount |
+| `lustre-cards` | A Skia runtime shader as a material (brushed metal, a thin film, frost), one canvas per card in a depth carousel of RN transforms, a face swap at the flip's edge-on point, hover tilt on the web |
 
 The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
 at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where
