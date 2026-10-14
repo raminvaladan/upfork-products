@@ -13,6 +13,7 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useScheme, type Scheme } from '../../lib/use-scheme';
+import { WebColors } from '../../lib/web-colors';
 
 export type GoalRingProps = {
   /**
@@ -146,26 +147,28 @@ export function GoalRing({
         style={[{ width: size, height: size }, style]}>
         <View pointerEvents="none" style={[styles.bleed, { width: size + BLEED * 2, height: size + BLEED * 2 }]}>
           <Canvas style={{ width: size + BLEED * 2, height: size + BLEED * 2 }}>
-            <Group transform={[{ translateX: BLEED }, { translateY: BLEED }]}>
-              <Path path={circle} style="stroke" strokeWidth={thickness} color={theme.track} />
-              <Group transform={[{ rotate: -Math.PI / 2 }]} origin={vec(center, center)} opacity={arcOpacity}>
-                <Path
-                  path={circle}
-                  style="stroke"
-                  strokeWidth={thickness}
-                  strokeCap="round"
-                  start={0}
-                  end={end}
-                  opacity={theme.glow}>
-                  <SweepGradient c={vec(center, center)} colors={gradient} />
-                  <BlurMask blur={BLUR} style="normal" />
-                </Path>
-                <Path path={circle} style="stroke" strokeWidth={thickness} strokeCap="round" start={0} end={end}>
-                  <SweepGradient c={vec(center, center)} colors={gradient} />
-                </Path>
+            <WebColors>
+              <Group transform={[{ translateX: BLEED }, { translateY: BLEED }]}>
+                <Path path={circle} style="stroke" strokeWidth={thickness} color={theme.track} />
+                <Group transform={[{ rotate: -Math.PI / 2 }]} origin={vec(center, center)} opacity={arcOpacity}>
+                  <Path
+                    path={circle}
+                    style="stroke"
+                    strokeWidth={thickness}
+                    strokeCap="round"
+                    start={0}
+                    end={end}
+                    opacity={theme.glow}>
+                    <SweepGradient c={vec(center, center)} colors={gradient} />
+                    <BlurMask blur={BLUR} style="normal" />
+                  </Path>
+                  <Path path={circle} style="stroke" strokeWidth={thickness} strokeCap="round" start={0} end={end}>
+                    <SweepGradient c={vec(center, center)} colors={gradient} />
+                  </Path>
+                </Group>
+                <Circle cx={dotX} cy={dotY} r={thickness * 0.3} color={theme.dot} opacity={arcOpacity} />
               </Group>
-              <Circle cx={dotX} cy={dotY} r={thickness * 0.3} color={theme.dot} opacity={arcOpacity} />
-            </Group>
+            </WebColors>
           </Canvas>
         </View>
         <View pointerEvents="none" style={styles.middle}>

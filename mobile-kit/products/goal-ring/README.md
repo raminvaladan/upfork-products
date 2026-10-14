@@ -8,7 +8,8 @@ React Native (Expo SDK 57): Skia 2, Reanimated 4, Gesture Handler, `expo-haptics
 
 ## Install
 
-Copy `components/goal-ring/` and `lib/use-scheme.ts` into your app, keeping the two folders side by side, then:
+Copy `components/goal-ring/`, `lib/use-scheme.ts` and `lib/web-colors.tsx` into your app, keeping the two folders side
+by side, then:
 
 ```bash
 npx expo install @shopify/react-native-skia react-native-reanimated react-native-worklets react-native-gesture-handler expo-haptics
@@ -33,6 +34,10 @@ LoadSkiaWeb({ locateFile: (file) => `/${file}` }).then(async () => {
 ```
 
 On phones nothing is needed.
+
+Skia's web canvas is Display P3 but is handed sRGB colours, which would make every saturated colour stronger than
+you chose. `lib/web-colors.tsx` converts the ring's drawing to P3 there, so it shows the colours you pass (on phones,
+and in browsers without P3 canvases, it does nothing).
 
 ## Use
 

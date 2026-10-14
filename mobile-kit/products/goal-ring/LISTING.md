@@ -12,7 +12,7 @@ name, summary, description, categories and tags below fill in from this file, an
 | Categories | Charts, Progress |
 | Tags | react-native, expo, skia, reanimated, progress, ring, chart, fitness |
 | Plan | Free for everyone |
-| Files | `components/goal-ring/` (2 files) and `lib/use-scheme.ts` |
+| Files | `components/goal-ring/` (2 files), `lib/use-scheme.ts` and `lib/web-colors.tsx` |
 | Demos | `demos/steps.tsx`, `demos/backup.tsx` |
 | Packages | `@shopify/react-native-skia`, `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `expo-haptics` |
 
