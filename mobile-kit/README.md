@@ -133,6 +133,21 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
   compiler unrolls and inlines everything: a 22 KB SkSL shader of fourteen scenes took 21 s to compile before its
   first frame (then 15 ms a picture). Art that never changes is better rendered once, offline (`art/render.mjs` in
   Filmstrip runs the same shader on the CPU with CanvasKit in Node), and shipped as small WebP files.
+- **Skia's web canvas is Display P3.** React Native Skia sets its WebGL canvas's `drawingBufferColorSpace` to
+  `display-p3` but draws the sRGB numbers it's given, so on the web every saturated colour comes out stronger than
+  asked (`#D7343A` showed as `#EA1431`; greys are unaffected). Confirm Button converts its colours to P3 numbers on the
+  web (`oklab.ts`); the other Skia products here still show the stronger colours there.
+- **A canvas past its box takes clicks.** On the web Skia's `<canvas>` ignores `pointerEvents="none"`, so a canvas
+  reaching past its component (room for a shadow or a glow) swallows clicks meant for whatever is beside it. Put it in
+  a `View` with `pointerEvents="none"` (Confirm Button's `room`).
+- **Timers aren't motion.** With reduce motion on, Reanimated finishes timings at once, by default. A timing used as a
+  timer (a countdown, a hold, a toast's life) needs `reduceMotion: ReduceMotion.Never`, or it fires immediately
+  (Confirm Button disarmed in the frame it armed).
+- **Two paths, not one, for liquid.** Circles and a neck added to one Skia path with opposite windings cancel where
+  they overlap (holes). Draw them as separate paths in one layer: one colour, one shadow, no holes.
+- **Warm every program.** The first concave path, the first pure circle and the first round-capped stroke each wait
+  for a WebGL program (36 ms on this laptop). Drawing small ones under an opaque shape from the start moves that out
+  of the first interaction.
 
 ## The products
 
@@ -153,6 +168,7 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 | `morph-text` | Text that morphs: a grapheme diff (LCS that keeps runs together), measured pieces as absolutely placed Text, a planner that holds each arrival until its spot is clear (spring curves simulated on the JS side), word mode for joined scripts; odometer digits keyed by place; a button whose width follows its morphing label |
 | `filmstrip` | A viewer and a squeeze strip from one float index; thumbnails that never change width (two clipping boxes slide over each other and the picture slides back: centre crop, round corners, no stretching), strip layout in closed-form worklets, a virtualised viewer and strip (500 items at 60 fps), double-tap zoom about a point; demo art painted by an SkSL shader rendered offline to WebP |
 | `depth-drawer` | One progress scrubbing a whole drawer: four variants as transforms of the screen card (scale with ghost layers, a perspective swing hinged on the far edge with depth shading, push, a floating card over a scrim), a shadow outside a rounded clip, the menu's stagger and a morphing SVG menu button read from the same value; an active pill placed by measureLayout; back button and Esc |
+| `confirm-button` | Skia geometry as liquid again: the pill, an analytic neck and the cancel bubble drawn as separate paths in one shadowed layer, the neck snapping and reforming with hysteresis; OKLab colour blends converted for Skia's web canvas; a hold fill with a wavy front; a state machine (`useConfirm`) whose countdown is a Reanimated timer that ignores reduced motion; GPU programs warmed under the pill |
 
 The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
 at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where
