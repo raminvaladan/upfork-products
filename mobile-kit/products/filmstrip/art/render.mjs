@@ -1,5 +1,6 @@
 // Renders art/scenes.sksl into the demos' pictures, on the CPU with CanvasKit (Skia's WebAssembly build):
-//   node art/render.mjs [out-dir] [long-side]     (run from the kit, after npm install)
+//   node art/render.mjs [out-dir] [long-side] [only, e.g. 1,5]
+// CanvasKit comes with @shopify/react-native-skia; without it, `npm install --no-save canvaskit-wasm` first.
 // Writes <out>/<n>-<name>.png; art/webp.py turns them into assets/scenes/*.webp of at most 120 KB.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,7 +9,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const require = createRequire(join(here, '../../../package.json'));
+// Resolved from the product's folder: in UpFork's kit that finds the kit's packages, in a standalone app its own.
+const require = createRequire(join(here, '../package.json'));
 const CanvasKitInit = require('canvaskit-wasm/bin/full/canvaskit.js');
 const wasmDir = dirname(require.resolve('canvaskit-wasm/bin/full/canvaskit.wasm'));
 
