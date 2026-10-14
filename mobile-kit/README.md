@@ -95,9 +95,15 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 - **Shadows on things that merge.** A thumb that ends up the same color as its fill still shows its shadow as a
   ring. Fade the shadow out when they merge.
 
-## The samples
+## The products
 
 | Product | What it shows |
 | --- | --- |
 | `slide-to-confirm` | Reanimated, Gesture Handler and SVG: drag, busy, done and error states, haptics, a custom tint |
 | `goal-ring` | Skia: a gradient arc with a glow, set by dragging round it, or driven by a shared value |
+| `fluid-tab-bar` | Reanimated and SVG: a pill whose two edges spring apart (a liquid stretch), layout computed in worklets, badges |
+| `swipe-deck` | Reanimated and Gesture Handler: a card stack with flings, stamps, a rising stack, an imperative `swipe`/`undo` |
+
+The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
+at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where
+it's defined, so an earlier one sees a later one uninitialized).
