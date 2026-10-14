@@ -111,6 +111,11 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 - **A pointer that rests keeps its speed.** On the web, Gesture Handler reports the last movement's velocity at
   release even after the pointer has stood still; treat a release that comes a moment after the last move as still
   (Arc Picker's `lastMove`).
+- **A flick can report no speed.** On the web, Gesture Handler's `velocityX` is sometimes 0 at the end of a quick
+  flick. Keep the last few pointer samples and measure the speed from them when it is (`trackedSpeed` in Arc Picker,
+  Clockface and Ambient Carousel).
+- **Masks on the web.** React Native Web passes `maskImage` through (prefixed), so a CSS gradient mask works there;
+  phones have no mask without an extra package (Ambient Carousel's reflection uses faint bands instead).
 - **A button over a gesture area.** A `Pressable` above a `GestureDetector` takes the touches that start on it, so a
   drag can't start there. Let the gesture own the area and route a tap on that spot to the action (Arc Picker's ring).
 - **Drawing once, offscreen.** `Skia.Surface.MakeOffscreen` is a new WebGL context on the web each time: make one
@@ -136,6 +141,7 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 | `arc-picker` | A dial on a true circle from one shared value (items placed in worklets, a window mounted round the ring for long lists), one pan for drag, fling and tap, the wheel and keys on the web, a fractional index that blends Skia colour matrices; a scene shader rendered once offscreen |
 | `toast-stack` | A store outside React (`toast(...)` from anywhere, changes batched), a stack laid out on the UI thread from measured heights, per-toast timers as Reanimated timings (pause = cancel, resume with what's left), swipes from pointer-down, a check drawn by its stroke |
 | `clockface-time-picker` | One shared value (minutes, unbounded) driving a drum wheel of rows on a cylinder, Skia hands, a range arc and a day/night tint; the face's ticks and numerals (drawn as paths: no font) in a picture drawn once; a minute hand dragged by its angle |
+| `ambient-carousel` | A cover flow from one shared value (slide, turn, scale, darkening and zIndex per frame), a Skia glow of drifting radial blobs whose palette blends in OKLab, faded out inside its canvas by two dstIn gradients; a reflection through a CSS mask on the web |
 
 The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
 at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where

@@ -140,6 +140,22 @@ const COLORS = {
 const CAN_BUZZ = Platform.OS !== 'web';
 const webGrab = Platform.OS === 'web' ? ({ cursor: 'grab', outlineStyle: 'none' } as unknown as ViewStyle) : null;
 
+/**
+ * The pointer's speed (points a second) over its last moves. Gesture Handler's own is sometimes 0 for a quick flick on
+ * the web; this one is measured from the samples kept as [position, time, position, time, …].
+ */
+function trackedSpeed(samples: number[]) {
+  'worklet';
+  const n = samples.length;
+  if (n < 4) return 0;
+  const x1 = samples[n - 2];
+  const t1 = samples[n - 1];
+  let k = n - 4;
+  while (k >= 2 && t1 - samples[k - 1] <= 100) k -= 2;
+  const dt = t1 - samples[k + 1];
+  return dt > 0 ? ((x1 - samples[k]) / dt) * 1000 : 0;
+}
+
 /** The place of a slot from the ring, for a dial at `p`. */
 function placesFromRing(slot: number, p: number, wrap: boolean, n: number) {
   'worklet';
@@ -330,6 +346,7 @@ export function ArcPicker<T>({
   const startP = useSharedValue(0);
   const startTime = useSharedValue(0);
   const lastMove = useSharedValue({ x: 0, t: 0 });
+  const samples = useSharedValue<number[]>([]);
   const travel = geometry.step + geometry.push;
   const last = n - 1;
 
@@ -373,12 +390,16 @@ export function ArcPicker<T>({
       startP.value = p.value;
       startTime.value = Date.now();
       lastMove.value = { x: event.absoluteX, t: Date.now() };
+      samples.value = [event.absoluteX, Date.now()];
     })
     .onStart(() => {
       pressed.value = withTiming(0, { duration: 120 });
     })
     .onUpdate((event) => {
-      if (event.absoluteX !== lastMove.value.x) lastMove.value = { x: event.absoluteX, t: Date.now() };
+      if (event.absoluteX !== lastMove.value.x) {
+        lastMove.value = { x: event.absoluteX, t: Date.now() };
+        samples.value = [...samples.value.slice(-10), event.absoluteX, Date.now()];
+      }
       const moved = (event.absoluteX - startX.value) * geometry.dir;
       const raw = startP.value - placesAt(moved, geometry);
       if (loop) p.value = raw;
@@ -389,7 +410,8 @@ export function ArcPicker<T>({
       const rate = Math.abs(event.absoluteX - startX.value) < travel ? travel : geometry.step;
       // On the web the pointer's last speed lingers after it stops: a release after a pause has none.
       const resting = Date.now() - lastMove.value.t > 80;
-      const velocity = resting ? 0 : (-event.velocityX * geometry.dir) / rate;
+      const speed = Math.abs(event.velocityX) > 1 ? event.velocityX : trackedSpeed(samples.value);
+      const velocity = resting ? 0 : (-speed * geometry.dir) / rate;
       const from = Math.round(startP.value);
       let target = Math.round(p.value + velocity * DECAY_TRAVEL);
       // A deliberate flick always moves at least one item.

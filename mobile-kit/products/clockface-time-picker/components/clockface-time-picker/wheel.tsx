@@ -135,6 +135,7 @@ export function TimeWheel({
   const startY = useSharedValue(0);
   const startValue = useSharedValue(0);
   const lastMove = useSharedValue({ y: 0, t: 0 });
+  const samples = useSharedValue<number[]>([]);
   const startTime = useSharedValue(0);
 
   const pan = Gesture.Pan()
@@ -148,10 +149,14 @@ export function TimeWheel({
       startValue.value = value.value;
       startTime.value = Date.now();
       lastMove.value = { y: event.absoluteY, t: Date.now() };
+      samples.value = [event.absoluteY, Date.now()];
       scheduleOnRN(onUserMove);
     })
     .onUpdate((event) => {
-      if (event.absoluteY !== lastMove.value.y) lastMove.value = { y: event.absoluteY, t: Date.now() };
+      if (event.absoluteY !== lastMove.value.y) {
+        lastMove.value = { y: event.absoluteY, t: Date.now() };
+        samples.value = [...samples.value.slice(-10), event.absoluteY, Date.now()];
+      }
       const raw = startValue.value - ((event.absoluteY - startY.value) / rowHeight) * step;
       const b = bounds;
       if (b.wrap) value.value = raw;
@@ -163,7 +168,8 @@ export function TimeWheel({
     })
     .onEnd((event) => {
       const resting = Date.now() - lastMove.value.t > 80;
-      const velocity = resting ? 0 : -event.velocityY / rowHeight; // slots a second
+      const speed = Math.abs(event.velocityY) > 1 ? event.velocityY : trackedSpeed(samples.value);
+      const velocity = resting ? 0 : -speed / rowHeight; // slots a second
       const projected = value.value / step + velocity * DECAY_TRAVEL;
       land(Math.round(projected), velocity === 0 ? 0 : Math.sign(velocity), velocity);
     })
@@ -310,6 +316,22 @@ type RowProps = {
 function flatEdge(height: number, drum: number, flat: boolean, rowHeight: number, angle: number) {
   if (flat) return (height / 2 / rowHeight) * angle;
   return height / 2 >= drum ? 1.45 : Math.asin(height / 2 / drum);
+}
+
+/**
+ * The pointer's speed (points a second) over its last moves. Gesture Handler's own is sometimes 0 for a quick flick on
+ * the web; this one is measured from the samples kept as [position, time, position, time, …].
+ */
+function trackedSpeed(samples: number[]) {
+  'worklet';
+  const n = samples.length;
+  if (n < 4) return 0;
+  const x1 = samples[n - 2];
+  const t1 = samples[n - 1];
+  let k = n - 4;
+  while (k >= 2 && t1 - samples[k - 1] <= 100) k -= 2;
+  const dt = t1 - samples[k + 1];
+  return dt > 0 ? ((x1 - samples[k]) / dt) * 1000 : 0;
 }
 
 function smooth(t: number) {
