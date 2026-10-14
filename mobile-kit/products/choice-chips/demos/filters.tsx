@@ -26,22 +26,23 @@ const SIZES: ChipOption[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((size) => ({
   accessibilityHint: size === 'XS' || size === 'XXL' ? 'Sold out' : undefined,
 }));
 
-const swatch = (fill: string, ring?: string) =>
-  function Swatch({ size }: { color: string; size: number }) {
+// A colour dot with a faint ring in the label's colour, so black shows on dark chips and white on light ones.
+const swatch = (fill: string) =>
+  function Swatch({ color, size }: { color: string; size: number }) {
     return (
       <Svg width={size} height={size} viewBox="0 0 20 20">
-        <Circle cx={10} cy={10} r={8} fill={fill} stroke={ring ?? 'rgba(0, 0, 0, 0.12)'} strokeWidth={1} />
+        <Circle cx={10} cy={10} r={8} fill={fill} stroke={color} strokeOpacity={0.35} strokeWidth={1.2} />
       </Svg>
     );
   };
 
 const COLOURS: ChipOption[] = [
-  { value: 'black', label: 'Black', icon: swatch('#17171C', '#3A3A44'), color: '#3A3A44' },
+  { value: 'black', label: 'Black', icon: swatch('#17171C'), color: '#3A3A44' },
   { value: 'sand', label: 'Sand', icon: swatch('#D8C3A0'), color: '#B08A4E' },
   { value: 'olive', label: 'Olive', icon: swatch('#6F7A44'), color: '#5E6A30' },
   { value: 'navy', label: 'Navy', icon: swatch('#22325E'), color: '#2A3F7A' },
   { value: 'rust', label: 'Rust', icon: swatch('#B4532A'), color: '#B4532A' },
-  { value: 'white', label: 'White', icon: swatch('#FFFFFF', 'rgba(0, 0, 0, 0.2)'), color: '#6A6A74' },
+  { value: 'white', label: 'White', icon: swatch('#FFFFFF'), color: '#6A6A74' },
 ];
 
 const BRANDS: ChipOption[] = [

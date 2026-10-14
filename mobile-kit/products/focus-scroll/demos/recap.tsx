@@ -78,7 +78,7 @@ export default function Recap({ scheme = 'dark' }: { scheme?: Scheme }) {
             data={CARDS}
             keyExtractor={(card) => card.key}
             getItemHeight={(_, __, width) => cardHeight(width) + 22}
-            focalPoint={0.5}
+            focalPoint={0.45}
             edgeFade={40}
             focusProgress={focus}
             depth={{ blur: 10, scale: 0.86, opacity: 0.55, tilt: 12, spread: 1.2 }}
