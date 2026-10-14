@@ -42,6 +42,10 @@ const THEMES = {
 } as const;
 
 const GLOW_ROOM = 14;
+const BLUR = 12;
+// The glow fades out over about three times its blur. The canvas reaches past the component's box by that much (the
+// box itself stays `size` square), so the glow never meets the canvas's edge and shows it as a square.
+const BLEED = BLUR * 3;
 const TAU = Math.PI * 2;
 
 /** A progress ring drawn with Skia: a gradient arc with a soft glow, set by dragging round it. */
@@ -140,26 +144,30 @@ export function GoalRing({
         accessibilityRole={interactive ? 'adjustable' : 'progressbar'}
         accessibilityValue={{ min: 0, max: 100, now: Math.round(clampNumber(progress) * 100) }}
         style={[{ width: size, height: size }, style]}>
-        <Canvas style={{ width: size, height: size }}>
-          <Path path={circle} style="stroke" strokeWidth={thickness} color={theme.track} />
-          <Group transform={[{ rotate: -Math.PI / 2 }]} origin={vec(center, center)} opacity={arcOpacity}>
-            <Path
-              path={circle}
-              style="stroke"
-              strokeWidth={thickness}
-              strokeCap="round"
-              start={0}
-              end={end}
-              opacity={theme.glow}>
-              <SweepGradient c={vec(center, center)} colors={gradient} />
-              <BlurMask blur={12} style="normal" />
-            </Path>
-            <Path path={circle} style="stroke" strokeWidth={thickness} strokeCap="round" start={0} end={end}>
-              <SweepGradient c={vec(center, center)} colors={gradient} />
-            </Path>
-          </Group>
-          <Circle cx={dotX} cy={dotY} r={thickness * 0.3} color={theme.dot} opacity={arcOpacity} />
-        </Canvas>
+        <View pointerEvents="none" style={[styles.bleed, { width: size + BLEED * 2, height: size + BLEED * 2 }]}>
+          <Canvas style={{ width: size + BLEED * 2, height: size + BLEED * 2 }}>
+            <Group transform={[{ translateX: BLEED }, { translateY: BLEED }]}>
+              <Path path={circle} style="stroke" strokeWidth={thickness} color={theme.track} />
+              <Group transform={[{ rotate: -Math.PI / 2 }]} origin={vec(center, center)} opacity={arcOpacity}>
+                <Path
+                  path={circle}
+                  style="stroke"
+                  strokeWidth={thickness}
+                  strokeCap="round"
+                  start={0}
+                  end={end}
+                  opacity={theme.glow}>
+                  <SweepGradient c={vec(center, center)} colors={gradient} />
+                  <BlurMask blur={BLUR} style="normal" />
+                </Path>
+                <Path path={circle} style="stroke" strokeWidth={thickness} strokeCap="round" start={0} end={end}>
+                  <SweepGradient c={vec(center, center)} colors={gradient} />
+                </Path>
+              </Group>
+              <Circle cx={dotX} cy={dotY} r={thickness * 0.3} color={theme.dot} opacity={arcOpacity} />
+            </Group>
+          </Canvas>
+        </View>
         <View pointerEvents="none" style={styles.middle}>
           {children}
         </View>
@@ -178,6 +186,7 @@ function clampNumber(progress: number | SharedValue<number>) {
 }
 
 const styles = StyleSheet.create({
+  bleed: { position: 'absolute', top: -BLEED, left: -BLEED },
   middle: {
     position: 'absolute',
     top: 0,
