@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { ChoiceChips, type ChipOption } from '../components/choice-chips';
@@ -59,7 +59,7 @@ const BRANDS: ChipOption[] = [
 const webPointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : null;
 
 /** A shop's filter sheet: a single sort, a grid of sizes, colour swatches and searchable brands. */
-export default function Filters({ scheme = 'light' }: { scheme?: Scheme }) {
+function FiltersScreen({ scheme = 'light' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const insets = useSafeAreaInsets();
   const [sort, setSort] = useState<string[]>(['popular']);
@@ -143,3 +143,12 @@ const styles = StyleSheet.create({
   show: { height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   showText: { fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
 });
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function Filters({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <FiltersScreen scheme={scheme} />
+    </SafeAreaProvider>
+  );
+}

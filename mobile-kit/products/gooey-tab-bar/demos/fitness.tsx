@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { GooeyIcons, GooeyTabBar, type GooeyIcon, type GooeyTab } from '../components/gooey-tab-bar';
@@ -87,7 +87,7 @@ const SwimIcon = svg((c) => (
 ));
 
 /** A training app on the cradle: the bubble sits in a notch that flows along the bar, and "Start" blooms sports. */
-export default function Fitness({ scheme = 'dark' }: { scheme?: Scheme }) {
+function FitnessScreen({ scheme = 'dark' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const [tab, setTab] = useState(0);
   const tabs: GooeyTab[] = [
@@ -251,5 +251,14 @@ function Fade({ active, children }: { active: boolean; children: ReactNode }) {
     <Animated.View pointerEvents={active ? 'auto' : 'none'} style={[StyleSheet.absoluteFill, style]}>
       {children}
     </Animated.View>
+  );
+}
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function Fitness({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <FitnessScreen scheme={scheme} />
+    </SafeAreaProvider>
   );
 }

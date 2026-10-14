@@ -1,6 +1,6 @@
 import { Canvas, Circle, Group, LinearGradient, Paint, Path, Shadow, Skia, vec } from '@shopify/react-native-skia';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   I18nManager,
   Platform,
@@ -25,7 +25,7 @@ import Animated, {
   type DerivedValue,
   type SharedValue,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useScheme, type Scheme } from '../../lib/use-scheme';
@@ -128,6 +128,7 @@ const ACTION = 24;
 const ACTION_DISTANCE = 108;
 const ICON = 24;
 
+const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 const TRAVEL = { stiffness: 240, damping: 22, mass: 1 };
 const BLOOM = { stiffness: 210, damping: 21, mass: 1 };
 const webPointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : null;
@@ -155,7 +156,8 @@ export function GooeyTabBar({
   const theme = THEMES[scheme];
   const colors: GooeyColors = { ...theme, ...colorsProp };
   const reduceMotion = useReducedMotion();
-  const insets = useSafeAreaInsets();
+  // The bottom safe area from your app's SafeAreaProvider, or none if it has no provider.
+  const insets = useContext(SafeAreaInsetsContext) ?? NO_INSETS;
   const window = useWindowDimensions();
   const [width, setWidth] = useState(window.width);
 

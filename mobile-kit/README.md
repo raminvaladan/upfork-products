@@ -65,6 +65,10 @@ Two more things the check can't see, but every product does:
   (`lib/use-scheme.ts`). On UpFork, the page's theme is passed in.
 - **The mouse.** Try every demo with the mouse in `npm run web`, not only with a finger: that's how most people will
   first meet it on UpFork.
+- **The safe area.** UpFork's preview gives a demo a gesture root and nothing else: no `SafeAreaProvider`. A demo that
+  reads the safe area (`useSafeAreaInsets`, `SafeAreaView`) wraps itself in its own provider, and a component reads
+  `SafeAreaInsetsContext` with a fallback of zero insets, so it works in any app. The shell hides its own provider
+  from demos, so a demo that forgets crashes here with UpFork's message, not only on the site.
 
 ## Checking and packing
 

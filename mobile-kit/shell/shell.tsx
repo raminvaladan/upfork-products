@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, type ComponentType } from 'react';
+import { Component, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -10,7 +10,12 @@ import {
   useColorScheme,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaFrameContext,
+  SafeAreaInsetsContext,
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import { loadCanvasKit } from './canvaskit';
 import { demos } from './demos.gen';
@@ -187,7 +192,9 @@ function DemoScreen(props: {
   return (
     <View style={[styles.fill, { backgroundColor: colors.page }]}>
       {Demo ? (
-        <Demo scheme={props.scheme} />
+        <AsOnUpFork scheme={props.scheme}>
+          <Demo scheme={props.scheme} />
+        </AsOnUpFork>
       ) : (
         <View style={styles.center}>
           {error ? (
@@ -205,6 +212,38 @@ function DemoScreen(props: {
       ) : null}
     </View>
   );
+}
+
+/**
+ * A demo as UpFork's preview renders it: under a gesture root but no safe-area provider (the shell's own is hidden), so
+ * a demo that needs one and doesn't bring it crashes here too, with the preview's message, instead of only on the site.
+ */
+function AsOnUpFork(props: { scheme: Scheme; children: ReactNode }) {
+  return (
+    <SafeAreaFrameContext.Provider value={null}>
+      <SafeAreaInsetsContext.Provider value={null}>
+        <DemoBoundary scheme={props.scheme}>{props.children}</DemoBoundary>
+      </SafeAreaInsetsContext.Provider>
+    </SafeAreaFrameContext.Provider>
+  );
+}
+
+class DemoBoundary extends Component<{ scheme: Scheme; children: ReactNode }, { error: string | null }> {
+  state = { error: null as string | null };
+
+  static getDerivedStateFromError(error: unknown) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
+
+  render() {
+    if (this.state.error === null) return this.props.children;
+    const colors = PALETTE[this.props.scheme];
+    return (
+      <View style={styles.center}>
+        <Text style={[styles.error, { color: colors.text }]}>This demo crashed while rendering. {this.state.error}</Text>
+      </View>
+    );
+  }
 }
 
 function Chip(props: { label: string; scheme: Scheme; onPress: () => void; floating?: boolean }) {

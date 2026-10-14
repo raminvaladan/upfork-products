@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChipCounter, ChoiceChips, type ChipOption } from '../components/choice-chips';
 import type { Scheme } from '../lib/use-scheme';
@@ -60,7 +60,7 @@ const NEED = 3;
 const webPointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : null;
 
 /** Onboarding: pick up to five interests across three groups; Continue wakes up at three. */
-export default function Interests({ scheme = 'light' }: { scheme?: Scheme }) {
+function InterestsScreen({ scheme = 'light' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const insets = useSafeAreaInsets();
   // One selection across every group, so the limit counts them all.
@@ -140,3 +140,12 @@ const styles = StyleSheet.create({
   button: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 16, fontWeight: '700' },
 });
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function Interests({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <InterestsScreen scheme={scheme} />
+    </SafeAreaProvider>
+  );
+}

@@ -1,6 +1,6 @@
 import { Canvas, RadialGradient, Rect, vec } from '@shopify/react-native-skia';
 import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { LustreCarousel, type PaymentCard } from '../components/lustre-cards';
@@ -105,7 +105,7 @@ const COLORS = {
 const webPointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : null;
 
 /** Onboarding at an (invented) bank: choose your card. The plan below changes with it. */
-export default function ChooseCard({ scheme = 'dark' }: { scheme?: Scheme }) {
+function ChooseCardScreen({ scheme = 'dark' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -224,3 +224,12 @@ const styles = StyleSheet.create({
   ctaText: { fontSize: 16, fontWeight: '700' },
   note: { fontSize: 12, textAlign: 'center', marginTop: 10 },
 });
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function ChooseCard({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <ChooseCardScreen scheme={scheme} />
+    </SafeAreaProvider>
+  );
+}

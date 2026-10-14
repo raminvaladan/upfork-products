@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { GooeyIcons, GooeyTabBar, type GooeyIcon, type GooeyTab } from '../components/gooey-tab-bar';
@@ -40,7 +40,7 @@ const PEOPLE = [
 ] as const;
 
 /** A messenger with four tabs and no labels: the bar at its simplest. */
-export default function Messages({ scheme = 'light' }: { scheme?: Scheme }) {
+function MessagesScreen({ scheme = 'light' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState(0);
@@ -104,3 +104,12 @@ const styles = StyleSheet.create({
   unread: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
   unreadText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
 });
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function Messages({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <MessagesScreen scheme={scheme} />
+    </SafeAreaProvider>
+  );
+}

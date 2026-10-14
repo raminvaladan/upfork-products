@@ -1,7 +1,7 @@
 import { Circle, Group, Line, RoundedRect, vec, type SkTypefaceFontProvider } from '@shopify/react-native-skia';
 import { useCallback, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle as SvgCircle, Path } from 'react-native-svg';
 
 import { FocusParagraph, FocusScroll, useFocusFont, withAlpha, type FocusScrollHandle } from '../components/focus-scroll';
@@ -53,7 +53,7 @@ function slotHeight(slot: Slot) {
 }
 
 /** A day timeline: the hour you're in is sharp, the rest of the day falls away above and below. */
-export default function Agenda({ scheme = 'light' }: { scheme?: Scheme }) {
+function AgendaScreen({ scheme = 'light' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const insets = useSafeAreaInsets();
   const fonts = useFocusFont();
@@ -171,3 +171,12 @@ const styles = StyleSheet.create({
   nowText: { fontSize: 13, fontWeight: '700' },
   timeline: { flex: 1 },
 });
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function Agenda({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <AgendaScreen scheme={scheme} />
+    </SafeAreaProvider>
+  );
+}

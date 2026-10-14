@@ -14,7 +14,7 @@ import {
 import { useMemo, useRef } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path as SvgPath } from 'react-native-svg';
 
 import { FocusParagraph, FocusScroll, useFocusFont, type FocusScrollHandle } from '../components/focus-scroll';
@@ -46,7 +46,7 @@ const COLORS = {
 const webPointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : null;
 
 /** A year-in-review story: tall cards that snap one by one, the next soft and tilted beneath. */
-export default function Recap({ scheme = 'dark' }: { scheme?: Scheme }) {
+function RecapScreen({ scheme = 'dark' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const insets = useSafeAreaInsets();
   const fonts = useFocusFont();
@@ -272,3 +272,12 @@ const styles = StyleSheet.create({
   dot: { width: 4, borderRadius: 2 },
   hint: { textAlign: 'center', fontSize: 13, fontWeight: '500', paddingTop: 6 },
 });
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function Recap({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <RecapScreen scheme={scheme} />
+    </SafeAreaProvider>
+  );
+}

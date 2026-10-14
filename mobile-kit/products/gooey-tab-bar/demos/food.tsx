@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 
 import { GooeyIcons, GooeyTabBar, type GooeyIcon, type GooeyTab } from '../components/gooey-tab-bar';
@@ -58,7 +58,7 @@ const GroupIcon: GooeyIcon = ({ color, size }) => (
 );
 
 /** A food-delivery app: the bar's bubble floats on a liquid neck, and "Order" blooms three quick actions. */
-export default function Food({ scheme = 'light' }: { scheme?: Scheme }) {
+function FoodScreen({ scheme = 'light' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const [tab, setTab] = useState(0);
   const [cart, setCart] = useState(3);
@@ -297,5 +297,14 @@ function Fade({ active, children }: { active: boolean; children: ReactNode }) {
     <Animated.View pointerEvents={active ? 'auto' : 'none'} style={[StyleSheet.absoluteFill, style]}>
       {children}
     </Animated.View>
+  );
+}
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function Food({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <FoodScreen scheme={scheme} />
+    </SafeAreaProvider>
   );
 }

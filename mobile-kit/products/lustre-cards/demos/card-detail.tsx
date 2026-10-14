@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { LustreTiltCard, type PaymentCard } from '../components/lustre-cards';
@@ -22,7 +22,7 @@ const MOVES = [
 const webPointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : null;
 
 /** One card, close up: tilt it, freeze it, turn it over to hold-reveal the security code. */
-export default function CardDetail({ scheme = 'dark' }: { scheme?: Scheme }) {
+function CardDetailScreen({ scheme = 'dark' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -166,3 +166,12 @@ const styles = StyleSheet.create({
   badge: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   amount: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
 });
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function CardDetail({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <CardDetailScreen scheme={scheme} />
+    </SafeAreaProvider>
+  );
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { ChoiceChips, type ChipOption } from '../components/choice-chips';
@@ -41,7 +41,7 @@ const SEATING: ChipOption[] = [
 ];
 
 /** A restaurant booking step: dietary needs as outlined chips that never reflow, and a single seating choice. */
-export default function Dietary({ scheme = 'light' }: { scheme?: Scheme }) {
+function DietaryScreen({ scheme = 'light' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const insets = useSafeAreaInsets();
   const [needs, setNeeds] = useState<string[]>(['veggie', 'nuts']);
@@ -99,3 +99,12 @@ const styles = StyleSheet.create({
   block: { marginTop: 16 },
   section: { fontSize: 18, fontWeight: '700', marginTop: 30 },
 });
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function Dietary({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <DietaryScreen scheme={scheme} />
+    </SafeAreaProvider>
+  );
+}

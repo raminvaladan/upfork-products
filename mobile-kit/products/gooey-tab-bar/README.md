@@ -20,7 +20,9 @@ component imports `../../lib/use-scheme`), then:
 npx expo install @shopify/react-native-skia react-native-reanimated react-native-worklets react-native-safe-area-context react-native-svg expo-haptics
 ```
 
-Your app needs a `SafeAreaProvider` (from `react-native-safe-area-context`) at its root, as most apps already have.
+The bar keeps clear of the bottom safe area using your app's `SafeAreaProvider` (from
+`react-native-safe-area-context`; Expo Router and React Navigation add one for you). Without a provider it assumes
+no safe area, so it never crashes.
 
 ### On the web
 

@@ -19,7 +19,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import {
@@ -111,7 +111,7 @@ const SIDE = 28;
 const webPointer = Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : null;
 
 /** A now-playing screen whose lyrics are in focus one line at a time, with a karaoke fill. */
-export default function Lyrics({ scheme = 'dark' }: { scheme?: Scheme }) {
+function LyricsScreen({ scheme = 'dark' }: { scheme?: Scheme }) {
   const c = COLORS[scheme];
   const insets = useSafeAreaInsets();
   const fonts = useFocusFont();
@@ -426,3 +426,12 @@ const styles = StyleSheet.create({
   round: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   play: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** The demo with a safe-area provider of its own, so it runs anywhere (UpFork's preview gives it none). */
+export default function Lyrics({ scheme }: { scheme?: Scheme }) {
+  return (
+    <SafeAreaProvider>
+      <LyricsScreen scheme={scheme} />
+    </SafeAreaProvider>
+  );
+}
