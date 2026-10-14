@@ -129,6 +129,10 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
   started, so a timing's progress is slightly negative; stock easings extrapolate that into a jump (an out-cubic
   scale to 0.7 flashed at 1.45× for one frame). Clamp the progress inside your own easing worklets (Morph Text's
   `easing.ts`).
+- **Big runtime shaders compile slowly on Windows.** Chrome on Windows runs WebGL through ANGLE and Direct3D, whose
+  compiler unrolls and inlines everything: a 22 KB SkSL shader of fourteen scenes took 21 s to compile before its
+  first frame (then 15 ms a picture). Art that never changes is better rendered once, offline (`art/render.mjs` in
+  Filmstrip runs the same shader on the CPU with CanvasKit in Node), and shipped as small WebP files.
 
 ## The products
 
@@ -147,6 +151,7 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 | `clockface-time-picker` | One shared value (minutes, unbounded) driving a drum wheel of rows on a cylinder, Skia hands, a range arc and a day/night tint; the face's ticks and numerals (drawn as paths: no font) in a picture drawn once; a minute hand dragged by its angle |
 | `ambient-carousel` | A cover flow from one shared value (slide, turn, scale, darkening and zIndex per frame), a Skia glow of drifting radial blobs whose palette blends in OKLab, faded out inside its canvas by two dstIn gradients; a reflection through a CSS mask on the web |
 | `morph-text` | Text that morphs: a grapheme diff (LCS that keeps runs together), measured pieces as absolutely placed Text, a planner that holds each arrival until its spot is clear (spring curves simulated on the JS side), word mode for joined scripts; odometer digits keyed by place; a button whose width follows its morphing label |
+| `filmstrip` | A viewer and a squeeze strip from one float index; thumbnails that never change width (two clipping boxes slide over each other and the picture slides back: centre crop, round corners, no stretching), strip layout in closed-form worklets, a virtualised viewer and strip (500 items at 60 fps), double-tap zoom about a point; demo art painted by an SkSL shader rendered offline to WebP |
 
 The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
 at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where
