@@ -13,7 +13,7 @@ name, summary, description, categories and tags below fill in from this file, an
 | Tags | react-native, expo, reanimated, gallery, photo-viewer, scrubber, carousel, thumbnails |
 | Plan | Ramin's choice |
 | Files | `components/filmstrip/` (7 files) and `lib/use-scheme.ts` |
-| Demos | `demos/gallery.tsx` (first: the poster), `demos/listing.tsx`, `demos/chapters.tsx` |
+| Demos | `demos/gallery.tsx`, `demos/listing.tsx`, `demos/chapters.tsx` |
 | Packages | `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `react-native-svg`, `expo-haptics` (the demos also use `react-native-safe-area-context`) |
 
 ## Description

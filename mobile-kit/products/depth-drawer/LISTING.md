@@ -13,7 +13,7 @@ name, summary, description, categories and tags below fill in from this file, an
 | Tags | react-native, expo, reanimated, drawer, side-menu, navigation, hamburger, 3d |
 | Plan | Ramin's choice |
 | Files | `components/depth-drawer/` (5 files) and `lib/use-scheme.ts` |
-| Demos | `demos/wallet.tsx` (first: the poster), `demos/music.tsx`, `demos/notes.tsx` |
+| Demos | `demos/wallet.tsx`, `demos/music.tsx`, `demos/notes.tsx` |
 | Packages | `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `react-native-svg`, `expo-haptics`, `expo-status-bar`, `react-native-safe-area-context` |
 
 ## Description

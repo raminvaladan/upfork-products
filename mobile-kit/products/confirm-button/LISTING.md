@@ -13,7 +13,7 @@ name, summary, description, categories and tags below fill in from this file, an
 | Tags | react-native, expo, skia, reanimated, button, delete, confirm, hold-to-confirm |
 | Plan | Ramin's choice |
 | Files | `components/confirm-button/` (7 files) and `lib/use-scheme.ts` |
-| Demos | `demos/account.tsx` (first: the poster), `demos/cart.tsx`, `demos/transfer.tsx` |
+| Demos | `demos/account.tsx`, `demos/cart.tsx`, `demos/transfer.tsx` |
 | Packages | `@shopify/react-native-skia`, `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `react-native-svg`, `expo-haptics` (the demos also use `react-native-safe-area-context`) |
 
 ## Description

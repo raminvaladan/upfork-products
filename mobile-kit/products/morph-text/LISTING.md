@@ -13,7 +13,7 @@ name, summary, description, categories and tags below fill in from this file, an
 | Tags | react-native, expo, reanimated, text-animation, number-ticker, odometer, button, micro-interactions |
 | Plan | Ramin's choice |
 | Files | `components/morph-text/` (13 files) and `lib/use-scheme.ts` |
-| Demos | `demos/buttons.tsx` (first: the poster), `demos/ticker.tsx`, `demos/languages.tsx` |
+| Demos | `demos/buttons.tsx`, `demos/ticker.tsx`, `demos/languages.tsx` |
 | Packages | `react-native-reanimated`, `react-native-worklets`, `react-native-svg`, `expo-haptics` (the demos also use `react-native-safe-area-context`) |
 
 ## Description
