@@ -13,7 +13,7 @@ name, summary, description, categories and tags below fill in from this file, an
 | Tags | react-native, expo, reanimated, toast, notifications, snackbar, undo, alerts |
 | Plan | Ramin's choice |
 | Files | `components/toast-stack/` (5 files) and `lib/use-scheme.ts` |
-| Demos | `demos/mail.tsx` (first: the poster), `demos/upload.tsx`, `demos/playground.tsx` |
+| Demos | `demos/mail.tsx`, `demos/upload.tsx`, `demos/playground.tsx` |
 | Packages | `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `react-native-svg`, `react-native-safe-area-context`, `expo-haptics` |
 
 ## Description

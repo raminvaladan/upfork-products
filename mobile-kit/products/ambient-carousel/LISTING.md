@@ -13,7 +13,7 @@ name, summary, description, categories and tags below fill in from this file, an
 | Tags | react-native, expo, skia, reanimated, carousel, coverflow, 3d, gradient |
 | Plan | Ramin's choice |
 | Files | `components/ambient-carousel/` (4 files) and `lib/use-scheme.ts` |
-| Demos | `demos/albums.tsx` (first: the poster), `demos/sneakers.tsx`, `demos/themes.tsx` |
+| Demos | `demos/albums.tsx`, `demos/sneakers.tsx`, `demos/themes.tsx` |
 | Packages | `@shopify/react-native-skia`, `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `expo-haptics` (the demos also use `react-native-svg` and `react-native-safe-area-context`) |
 
 ## Description

@@ -13,7 +13,7 @@ name, summary, description, categories and tags below fill in from this file, an
 | Tags | react-native, expo, reanimated, carousel, picker, dial, camera, filters |
 | Plan | Ramin's choice |
 | Files | `components/arc-picker/` (3 files) and `lib/use-scheme.ts` |
-| Demos | `demos/camera.tsx` (first: the poster), `demos/avatar.tsx`, `demos/mood.tsx` |
+| Demos | `demos/camera.tsx`, `demos/avatar.tsx`, `demos/mood.tsx` |
 | Packages | `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `expo-haptics` (the demos also use `@shopify/react-native-skia`, `react-native-svg` and `react-native-safe-area-context`) |
 
 ## Description

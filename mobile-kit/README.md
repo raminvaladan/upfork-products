@@ -143,6 +143,9 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 - **Timers aren't motion.** With reduce motion on, Reanimated finishes timings at once, by default. A timing used as a
   timer (a countdown, a hold, a toast's life) needs `reduceMotion: ReduceMotion.Never`, or it fires immediately
   (Confirm Button disarmed in the frame it armed).
+- **The Demos row is names only.** UpFork's import orders a product's demos from LISTING.md's Demos row, and the
+  first is its card's poster. A note after a name (`demos/mail.tsx` (first: the poster), …) makes the row unreadable,
+  and the demos fall back to name order. Comma-separated paths, nothing else.
 - **Two paths, not one, for liquid.** Circles and a neck added to one Skia path with opposite windings cancel where
   they overlap (holes). Draw them as separate paths in one layer: one colour, one shadow, no holes.
 - **Warm every program.** The first concave path, the first pure circle and the first round-capped stroke each wait

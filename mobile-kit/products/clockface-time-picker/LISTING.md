@@ -13,7 +13,7 @@ name, summary, description, categories and tags below fill in from this file, an
 | Tags | react-native, expo, skia, reanimated, time-picker, clock, scheduling, booking |
 | Plan | Ramin's choice |
 | Files | `components/clockface-time-picker/` (5 files) and `lib/use-scheme.ts` |
-| Demos | `demos/meeting.tsx` (first: the poster), `demos/alarm.tsx`, `demos/reservation.tsx` |
+| Demos | `demos/meeting.tsx`, `demos/alarm.tsx`, `demos/reservation.tsx` |
 | Packages | `@shopify/react-native-skia`, `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `expo-haptics` (the demos also use `react-native-svg` and `react-native-safe-area-context`) |
 
 ## Description
