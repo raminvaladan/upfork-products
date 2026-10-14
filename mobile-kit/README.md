@@ -99,6 +99,9 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
   `useFonts` wants as `{ uri }` (Focus Scroll's `fontSource`).
 - **Masks as a blend.** A layer (`<Group layer={<Paint />}>`) with the mask drawn last as `blendMode="dstIn"` (a
   layer of its own when it's several shapes) fades content through its own alpha, on any background.
+- **Positioned layers paint over bare SVG on the web.** React Native Web gives every View `position: relative`, but
+  an `<svg>` from react-native-svg isn't positioned, so an absolutely positioned sibling (a fill, an overlay) paints
+  over it whatever the order. Wrap the SVG in a View (Choice Chips' icons).
 - **Review in a real Chrome.** The app's browser pane throttles when it's hidden and its screenshots go stale; script
   the installed Chrome (puppeteer-core, `--use-angle=d3d11` for the real GPU) for screenshots and frame timing.
 - **Blur programs.** The GPU compiles a blur program the first time it meets each blur size, a stall of a frame or
@@ -116,6 +119,7 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 | `focus-scroll` | Skia and Reanimated: a depth-of-field list on one canvas (blur per item, a mask for the edges), Skia text with a bundled OFL font, a karaoke fill, a timeline hook |
 | `gooey-tab-bar` | Skia geometry as liquid: necks and metaball bridges computed per frame in worklets, a notched bar, one shadow and a hairline for all of it, a blooming centre action, GPU programs warmed up on mount |
 | `lustre-cards` | A Skia runtime shader as a material (brushed metal, a thin film, frost), one canvas per card in a depth carousel of RN transforms, a face swap at the flip's edge-on point, hover tilt on the web |
+| `choice-chips` | Reanimated layout transitions for reflow (they work on the web), a fill grown from the press point, an SVG check drawn by its stroke, contrast-safe colours, keyboard on the web |
 
 The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
 at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where

@@ -1,0 +1,14 @@
+{
+  "name": "choice-chips",
+  "private": true,
+  "upfork": {
+    "title": "Choice Chips"
+  },
+  "dependencies": {
+    "expo-haptics": "~57.0.3",
+    "react-native-reanimated": "4.5.1",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-svg": "15.15.4",
+    "react-native-worklets": "0.10.1"
+  }
+}
