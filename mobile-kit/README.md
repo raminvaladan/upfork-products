@@ -94,6 +94,16 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
   leaves no seam anywhere (Goal Ring).
 - **Shadows on things that merge.** A thumb that ends up the same color as its fill still shows its shadow as a
   ring. Fade the shadow out when they merge.
+- **Fonts in Skia.** Skia draws its own text and CanvasKit has no system fonts, so Skia text needs a bundled font
+  (TTF/OTF in the product's `assets/`). On the web `require` gives the file's URL as a string, which Skia's
+  `useFonts` wants as `{ uri }` (Focus Scroll's `fontSource`).
+- **Masks as a blend.** A layer (`<Group layer={<Paint />}>`) with the mask drawn last as `blendMode="dstIn"` (a
+  layer of its own when it's several shapes) fades content through its own alpha, on any background.
+- **Review in a real Chrome.** The app's browser pane throttles when it's hidden and its screenshots go stale; script
+  the installed Chrome (puppeteer-core, `--use-angle=d3d11` for the real GPU) for screenshots and frame timing.
+- **Blur programs.** The GPU compiles a blur program the first time it meets each blur size, a stall of a frame or
+  two. Drawing every size once, invisibly, while the component appears (Focus Scroll's `BlurWarmup`) moves it out of
+  the first scroll. Sizes are in points, the GPU works in pixels: warm them at the screen's pixel ratio.
 
 ## The products
 
@@ -103,6 +113,7 @@ Buyers who run a Skia component on the web load CanvasKit in their app's entry; 
 | `goal-ring` | Skia: a gradient arc with a glow, set by dragging round it, or driven by a shared value |
 | `fluid-tab-bar` | Reanimated and SVG: a pill whose two edges spring apart (a liquid stretch), layout computed in worklets, badges |
 | `swipe-deck` | Reanimated and Gesture Handler: a card stack with flings, stamps, a rising stack, an imperative `swipe`/`undo` |
+| `focus-scroll` | Skia and Reanimated: a depth-of-field list on one canvas (blur per item, a mask for the edges), Skia text with a bundled OFL font, a karaoke fill, a timeline hook |
 
 The first two are the samples the kit was made with; start a new product from one of them. Writing worklet helpers
 at a module's top level: one that calls another must come after it (on the web, a worklet's closure is taken where
