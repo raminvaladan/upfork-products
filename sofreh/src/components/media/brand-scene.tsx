@@ -6,6 +6,7 @@
  * kitchen pass (plates under the heat lamps), a promo card and the auth panel. They fill their box; size it
  * from the outside.
  */
+import { motion } from "motion/react";
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { GirihPattern, LogoMark } from "@/components/brand/logo";
@@ -103,9 +104,15 @@ export function AuthInterior({ className, children }: { className?: string; chil
       <GirihPattern className="absolute inset-0 text-[#F7C873]" opacity={0.08} id="auth-girih" />
       <div className="absolute end-[8%] top-[10%] flex flex-col gap-3">
         {AUTH.slice(1).map((p, i) => (
-          <span key={p} className="block aspect-square w-20 overflow-hidden rounded-full shadow-xl ring-4 ring-[#FFF8EE]/90 lg:w-24" style={{ transform: `translateX(${i === 1 ? -28 : 0}px)` }}>
+          <motion.span
+            key={p}
+            className="block aspect-square w-20 overflow-hidden rounded-full shadow-xl ring-4 ring-[#FFF8EE]/90 lg:w-24"
+            style={{ x: i === 1 ? -28 : 0 }}
+            animate={{ y: [0, -10, 0], rotate: [0, i % 2 ? 3 : -3, 0] }}
+            transition={{ duration: 6 + i * 1.3, repeat: Infinity, ease: "easeInOut", delay: i * 0.8 }}
+          >
             <img src={dishPhotoSrc(p, "sq")} alt="" className="size-full object-cover" loading="lazy" decoding="async" />
-          </span>
+          </motion.span>
         ))}
       </div>
       <div className="absolute start-[8%] top-[8%]">
