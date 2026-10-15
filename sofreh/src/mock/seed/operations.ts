@@ -424,6 +424,7 @@ export function buildReservations(args: { rng: Rng; anchor: string; nowMs: numbe
     const r = rng.fork(`rsv:${offset}`);
     const weekday = dayStart(anchor, offset).getDay();
     const busy = new Map<string, [number, number][]>();
+    const seen = new Set<string>();
     const buffer = settings.reservations.bufferMin;
     const free = (t: DiningTable, s: number, e: number) => !(busy.get(t.id) ?? []).some(([a, b]) => s < b + buffer && e + buffer > a);
     const take = (t: DiningTable, s: number, e: number) => busy.set(t.id, [...(busy.get(t.id) ?? []), [s, e]]);
@@ -454,8 +455,19 @@ export function buildReservations(args: { rng: Rng; anchor: string; nowMs: numbe
       }
       if (!tableIds.length) continue;
       const start = atMinutes(anchor, offset, startMin);
-      const linked = r.chance(0.55) ? r.weighted(customers, custWeights) : undefined;
-      const [gEn, gFa] = linked ? [linked.name, linked.nameFa] : r.pick(guestNames);
+      // One booking per guest per day.
+      let linked = r.chance(0.55) ? r.weighted(customers, custWeights) : undefined;
+      let [gEn, gFa] = linked ? [linked.name, linked.nameFa] : r.pick(guestNames);
+      for (let tries = 0; seen.has(gEn) && tries < 8; tries++) {
+        linked = r.chance(0.55) ? r.weighted(customers, custWeights) : undefined;
+        [gEn, gFa] = linked ? [linked.name, linked.nameFa] : r.pick(guestNames);
+      }
+      if (seen.has(gEn)) {
+        busy.set(tableIds[0], (busy.get(tableIds[0]) ?? []).slice(0, -1));
+        if (tableIds[1]) busy.set(tableIds[1], (busy.get(tableIds[1]) ?? []).slice(0, -1));
+        continue;
+      }
+      seen.add(gEn);
       const end = addMin(start, dur);
       let status: Reservation["status"];
       if (end.getTime() < nowMs) status = r.weighted(["completed", "no_show", "cancelled"], [86, 5, 9]);
@@ -472,8 +484,11 @@ export function buildReservations(args: { rng: Rng; anchor: string; nowMs: numbe
         ...(linked?.allergies.length ? ["Allergy"] : []),
       ];
       code++;
-      const createdAt = addMin(start, -r.int(60 * 3, 60 * 24 * 12));
-      const source = r.weighted(["phone", "website", "social", "partner", "walk_in"] as const, [35, 30, 10, 10, 15]);
+      // Walk-ins go on the book as they arrive; everything else is booked hours to days ahead.
+      const picked = r.weighted(["phone", "website", "social", "partner", "walk_in"] as const, [35, 30, 10, 10, 15]);
+      const source = picked === "walk_in" && start.getTime() > nowMs ? "phone" : picked;
+      const createdAt = source === "walk_in" ? addMin(start, -r.int(0, 10)) : addMin(start, -r.int(60 * 3, 60 * 24 * 12));
+      const createdBy = source === "website" || source === "partner" ? "web" : r.pick(hosts);
       out.push({
         id: `rsv-${code}`,
         code: `RSV-${String(code).padStart(4, "0")}`,
@@ -491,10 +506,10 @@ export function buildReservations(args: { rng: Rng; anchor: string; nowMs: numbe
         notes: occasion === "birthday" ? "Bring the candle with dessert" : r.chance(0.1) ? r.pick(["Celebrating a promotion", "Needs space for a pram", "First visit", "Prefers a booth"]) : undefined,
         deposit: party >= settings.reservations.depositFromParty ? settings.reservations.depositAmount : undefined,
         source,
-        createdBy: source === "website" || source === "partner" ? "web" : r.pick(hosts),
+        createdBy,
         createdAt: iso(createdAt),
-        confirmation: r.pick(["sms", "email", "whatsapp"] as const),
-        log: [{ at: iso(createdAt), text: { en: "Booking created", fa: "رزرو ثبت شد" }, by: source === "website" ? undefined : "st-parisa" }],
+        confirmation: source === "walk_in" ? undefined : r.pick(["sms", "email", "whatsapp"] as const),
+        log: [{ at: iso(createdAt), text: { en: source === "walk_in" ? "Walk-in added" : "Booking created", fa: source === "walk_in" ? "مهمان بدون رزرو ثبت شد" : "رزرو ثبت شد" }, by: createdBy === "web" ? undefined : createdBy }],
       });
     }
   }

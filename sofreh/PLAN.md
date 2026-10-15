@@ -11,7 +11,7 @@ is built by the lead, one phase at a time, each ending with tsc + eslint + i18n 
 ## Remaining phases (lead, in order)
 - [ ] A — Stabilise wave 1: lint errors, check POS payment/receipt, reports pages, commit
 - [x] B — Orders: list (table/board), filters, saved views, detail page + sheet, timeline, refund flow, bulk actions
-- [ ] C — Reservations: timeline (drag/resize, conflicts), list, calendar, waitlist, new/edit sheet with smart table suggestion
+- [x] C — Reservations: timeline (drag/resize, conflicts), list, calendar, waitlist, new/edit sheet with smart table suggestion
 - [ ] D — Inventory: stock, recipes, suppliers, purchase orders (+ create-from-low-stock wizard, receive), waste log, stock count
 - [ ] E — Guests: customers (segments), profile, loyalty, reviews
 - [ ] F — Finance: invoices (A4 + editor), payments, cash & shifts + Z-report

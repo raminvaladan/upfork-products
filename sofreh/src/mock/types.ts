@@ -389,6 +389,8 @@ export interface Reservation {
   createdBy: string;
   createdAt: string;
   confirmation?: "sms" | "email" | "whatsapp";
+  /** Only the team sees these (special requests from the guest go in `notes`). */
+  internalNotes?: string;
   log: { at: string; text: Localized; by?: string }[];
 }
 

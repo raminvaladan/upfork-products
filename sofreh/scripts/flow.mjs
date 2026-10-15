@@ -4,7 +4,7 @@
  *
  *   node scripts/flow.mjs <route> <out-dir> [--w=1440] [--h=900] [--dark] [--fa] step step …
  *
- * Steps: click=<css|text=…>  dblclick=<css>  type=<text>  key=<Key>  wait=<ms>  shot=<name>  goto=<route>
+ * Steps: click=<css|text=…>  dblclick=<css>  type=<text>  key=<Key>  wait=<ms>  shot=<name>  goto=<route>  drag=<css>|dx|dy[|holdMs]
  *        waitfor=<css>  eval=<js expression>  fill=<css>|<value>
  * Prints page console errors and failed steps.
  */
@@ -56,6 +56,22 @@ for (const step of steps) {
     } else if (kind === "fill") {
       const [sel, val] = arg.split("|");
       await page.locator(sel).first().fill(val);
+    } else if (kind === "drag") {
+      // drag=<css>|dx|dy[|hold]  presses at the element's centre, moves by (dx, dy) in steps, releases.
+      const [sel, dx, dy, hold] = arg.split("|");
+      const box = await page.locator(sel).first().boundingBox({ timeout: 8000 });
+      if (!box) throw new Error(`no box for ${sel}`);
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + Number(dx), y + Number(dy), { steps: 12 });
+      if (hold) {
+        await page.waitForTimeout(Number(hold));
+        await page.screenshot({ path: join(outDir, "drag-hold.png") });
+      }
+      await page.mouse.up();
+      await page.waitForTimeout(450);
     } else if (kind === "eval") console.log(`eval: ${JSON.stringify(await page.evaluate(arg))}`);
     else if (kind === "shot") {
       await page.waitForTimeout(500);

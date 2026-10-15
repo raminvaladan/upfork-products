@@ -2,8 +2,10 @@
  * The mock REST-shaped API. Pages call these (directly or through hooks); each is a named, async
  * operation a real backend would expose. See docs/BACKEND.md for the swap.
  */
-import type { Course, OrderStatus, TableStatus } from "@/mock/types";
+import type { Course, OrderStatus, ReservationStatus, TableStatus } from "@/mock/types";
+import * as floor from "@/store/actions/floor";
 import * as orders from "@/store/actions/orders";
+import * as rsv from "@/store/actions/reservations";
 import * as stock from "@/store/actions/stock";
 import * as tables from "@/store/actions/tables";
 import { nowIso } from "@/store/actions/util";
@@ -37,6 +39,20 @@ export const api = {
     merge: (ids: string[]) => mutate("tables.merge", (d) => tables.mergeTables(d, ids)),
     split: (id: string) => mutate("tables.split", (d) => tables.splitTable(d, id)),
     assignServer: (id: string, serverId: string) => mutate("tables.server", (d) => tables.assignServer(d, id, serverId)),
+  },
+  reservations: {
+    create: (input: rsv.ReservationInput) => mutate("reservations.create", (d) => rsv.createReservation(d, input)),
+    update: (id: string, patch: Partial<rsv.ReservationInput>) => mutate("reservations.update", (d) => rsv.updateReservation(d, id, patch)),
+    move: (id: string, to: Parameters<typeof rsv.moveReservation>[2]) => mutate("reservations.move", (d) => rsv.moveReservation(d, id, to)),
+    setStatus: (id: string, status: ReservationStatus, reason?: string) => mutate("reservations.status", (d) => rsv.setReservationStatus(d, id, status, reason)),
+    remind: (id: string, channel: "sms" | "email" | "whatsapp") => mutate("reservations.remind", (d) => rsv.remindReservation(d, id, channel)),
+    seat: (id: string, tableIds?: string[], serverId?: string) => mutate("reservations.seat", (d) => floor.seatReservation(d, id, tableIds, serverId)),
+  },
+  waitlist: {
+    add: (input: rsv.WaitlistInput) => mutate("waitlist.add", (d) => rsv.addWaitlist(d, input)),
+    notify: (id: string) => mutate("waitlist.notify", (d) => floor.notifyWaitlist(d, id)),
+    seat: (id: string, tableId: string, serverId?: string) => mutate("waitlist.seat", (d) => floor.seatWaitlist(d, id, tableId, serverId)),
+    remove: (id: string) => mutate("waitlist.remove", (d) => rsv.removeWaitlist(d, id)),
   },
   stock: {
     receive: (ingredientId: string, qty: number, opts?: Parameters<typeof stock.receiveStock>[3]) => mutate("stock.receive", (d) => stock.receiveStock(d, ingredientId, qty, opts)),
