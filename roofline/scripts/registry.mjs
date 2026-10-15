@@ -23,9 +23,17 @@ const from = path.join(root, "components", "explorer")
 await fs.rm(out, { recursive: true, force: true })
 await fs.cp(from, path.join(out, "components", "explorer"), { recursive: true })
 
+// Each demo wears Roofline's palette while it's on the page: roofline-theme.css scopes it to html.roofline-demo (a
+// product's stylesheet may not restyle a whole site), and the demo puts that class on <html> before it paints.
 const page = (body) => `// @upfork layout=full-page
 import "./roofline-theme.css"
+import { useLayoutEffect } from "react"
 ${body.trim()}
+`
+const wear = `  useLayoutEffect(() => {
+    document.documentElement.classList.add("roofline-demo")
+    return () => document.documentElement.classList.remove("roofline-demo")
+  }, [])
 `
 const demos = {
   default: page(`
@@ -33,7 +41,7 @@ import { PropertyExplorer } from "@/components/explorer/explorer"
 
 /** The explorer with the demo's 60 listings across 19 cities. */
 export default function Demo() {
-  return (
+${wear}  return (
     <div className="h-dvh w-full">
       <PropertyExplorer syncUrl={false} />
     </div>
@@ -45,7 +53,7 @@ import { PropertyExplorer } from "@/components/explorer/explorer"
 
 /** A page that opens on one city with a property already open, as a /rent/new-york/chelsea-studio route would. */
 export default function Demo() {
-  return (
+${wear}  return (
     <div className="h-dvh w-full">
       <PropertyExplorer syncUrl={false} initialFilters={{ city: "New York" }} initialPropertyId="chelsea-studio" />
     </div>
@@ -60,7 +68,7 @@ import { listings } from "@/components/explorer/data/listings"
 const coast = listings.filter((l) => ["Dubai", "Barcelona", "Lisbon", "Cape Town"].includes(l.city))
 
 export default function Demo() {
-  return (
+${wear}  return (
     <div className="h-dvh w-full">
       <PropertyExplorer
         listings={coast}
@@ -85,10 +93,10 @@ const block = (selector) => globals.slice(globals.indexOf(`${selector} {`), glob
 await fs.writeFile(
   path.join(out, "demos", "roofline-theme.css"),
   `/* The demos' palette: Roofline's emerald theme. Demo-only, never installed: in your app the explorer uses your own
-   shadcn/ui theme. Copy these variables into your globals.css for this exact look. */
-${block(":root")}
+   shadcn/ui theme. For this exact look, copy the variables into your globals.css as :root { … } and .dark { … }. */
+${block(":root").replace(":root {", "html.roofline-demo {")}
 
-${block(".dark")}
+${block(".dark").replace(".dark {", "html.roofline-demo.dark {")}
 `,
 )
 for (const [name, code] of Object.entries(demos)) await fs.writeFile(path.join(out, "demos", `${name}.tsx`), code)

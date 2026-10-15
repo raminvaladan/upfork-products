@@ -27,7 +27,8 @@ warnings) and its preview builder (`builder/build.mjs`: all three demos `ok`, li
 the map stayed empty. Deploy that before listing.
 
 The installed explorer follows the buyer's shadcn/ui theme; the demos show Roofline's emerald palette through
-`roofline-theme.css`, which the README tells buyers to copy for the same look.
+`roofline-theme.css`, scoped to `html.roofline-demo` (the site refuses `:root`/`.dark` rules in a product's
+stylesheets, demo files included), a class each demo puts on the page while it's shown.
 
 ## Description
 

@@ -1,6 +1,6 @@
 /* The demos' palette: Roofline's emerald theme. Demo-only, never installed: in your app the explorer uses your own
-   shadcn/ui theme. Copy these variables into your globals.css for this exact look. */
-:root {
+   shadcn/ui theme. For this exact look, copy the variables into your globals.css as :root { … } and .dark { … }. */
+html.roofline-demo {
   --radius: 0.625rem;
   --background: #ffffff;
   --foreground: #090b0c;
@@ -35,7 +35,7 @@
   --sidebar-ring: #9ca8ab;
 }
 
-.dark {
+html.roofline-demo.dark {
   --background: #090b0c;
   --foreground: #f9fbfb;
   --card: #161b1d;
