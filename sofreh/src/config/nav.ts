@@ -112,6 +112,7 @@ export const navGroups: NavGroup[] = [
       { key: "onboarding", href: "/onboarding", icon: "Rocket" },
       { key: "lock", href: "/lock", icon: "Lock" },
       { key: "designSystem", href: "/design-system", icon: "Palette" },
+      { key: "art", href: "/art", icon: "Brush" },
     ],
   },
 ];
