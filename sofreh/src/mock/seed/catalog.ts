@@ -39,9 +39,9 @@ export const stationDefs: Station[] = [
 ];
 
 export const branchDefs: Branch[] = [
-  { id: "riverside", name: { en: "Golnar · Riverside", fa: "گلنار · کنار رود" }, address: { en: "14 Golnar Lane, Riverside", fa: "کنار رود، کوچهٔ گلنار، پلاک ۱۴" }, timezone: "", currency: "USD", taxProfileId: "standard", open: true },
-  { id: "old-town", name: { en: "Golnar · Old Town", fa: "گلنار · بافت قدیم" }, address: { en: "3 Bazaar Arcade, Old Town", fa: "بافت قدیم، پاساژ بازار، پلاک ۳" }, timezone: "", currency: "USD", taxProfileId: "standard", open: true },
-  { id: "airport", name: { en: "Golnar · Airport Express", fa: "گلنار · اکسپرس فرودگاه" }, address: { en: "Terminal 2, Gate B", fa: "ترمینال ۲، گیت B" }, timezone: "", currency: "USD", taxProfileId: "standard", open: false },
+  { id: "riverside", name: { en: "Golnar · Riverside", fa: "گلنار · کنار رود" }, address: { en: "14 Golnar Lane, Riverside", fa: "کنار رود، کوچهٔ گلنار، پلاک ۱۴" }, timezone: "", currency: "USD", taxProfileId: "standard", open: true, phone: "+98 21 2260 4410", managerId: "st-sara", seats: 82, overrides: {} },
+  { id: "old-town", name: { en: "Golnar · Old Town", fa: "گلنار · بافت قدیم" }, address: { en: "3 Bazaar Arcade, Old Town", fa: "بافت قدیم، پاساژ بازار، پلاک ۳" }, timezone: "", currency: "USD", taxProfileId: "standard", open: true, phone: "+98 21 5560 1180", managerId: "st-omar", seats: 46, overrides: { hours: true, menu: true } },
+  { id: "airport", name: { en: "Golnar · Airport Express", fa: "گلنار · اکسپرس فرودگاه" }, address: { en: "Terminal 2, Gate B", fa: "ترمینال ۲، گیت B" }, timezone: "", currency: "USD", taxProfileId: "standard", open: false, phone: "+98 21 4402 0090", seats: 24, overrides: { hours: true, prices: true, printers: true } },
 ];
 
 export const registerDefs: Register[] = [

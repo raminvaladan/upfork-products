@@ -77,7 +77,7 @@ export function NotificationList({ compact, onNavigate }: { compact?: boolean; o
   };
 
   return (
-    <div className="flex max-h-[min(640px,80vh)] flex-col">
+    <div className={cn("flex flex-col", compact && "max-h-[min(640px,80vh)]")}>
       <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2">
         <div>
           <p className="font-semibold">{t("title")}</p>

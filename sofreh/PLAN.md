@@ -16,7 +16,7 @@ is built by the lead, one phase at a time, each ending with tsc + eslint + i18n 
 - [x] E — Guests: customers (segments), profile, loyalty, reviews
 - [x] F — Finance: invoices (A4 + editor), payments, cash & shifts + Z-report
 - [x] G — Team: staff + profile, schedule, timeclock (+ kiosk), roles, permissions matrix
-- [ ] H — Settings (14 sections) + notifications page
+- [x] H — Settings (14 sections) + notifications page
 - [ ] K — Art: clay illustrations (12), brand scenes (SofrehSpread, AuthInterior, promos, KitchenPass), art review page
 - [ ] I — Guest QR menu `/m/[tableCode]` (cover, categories, dish sheet, cart, tracker, call waiter, pay, review)
 - [ ] J — Auth suite, onboarding, system pages (404, 500, maintenance, offline, coming soon, 403, /errors)

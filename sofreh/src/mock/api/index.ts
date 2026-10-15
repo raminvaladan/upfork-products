@@ -2,13 +2,14 @@
  * The mock REST-shaped API. Pages call these (directly or through hooks); each is a named, async
  * operation a real backend would expose. See docs/BACKEND.md for the swap.
  */
-import type { Course, OrderStatus, ReservationStatus, TableStatus } from "@/mock/types";
+import type { Course, OrderStatus, ReservationStatus, Settings, TableStatus } from "@/mock/types";
 import * as finance from "@/store/actions/finance";
 import * as floor from "@/store/actions/floor";
 import * as guests from "@/store/actions/guests";
 import * as inv from "@/store/actions/inventory";
 import * as orders from "@/store/actions/orders";
 import * as rsv from "@/store/actions/reservations";
+import * as cfg from "@/store/actions/settings";
 import * as stock from "@/store/actions/stock";
 import * as team from "@/store/actions/team";
 import * as tables from "@/store/actions/tables";
@@ -102,6 +103,20 @@ export const api = {
     move: (shiftId: string, type: "pay_in" | "pay_out", amount: number, reason: string) => mutate("shifts.move", (d) => finance.cashMovement(d, shiftId, type, amount, reason)),
     close: (shiftId: string, counted: Record<string, number>, expected: number) => mutate("shifts.close", (d) => finance.closeShift(d, shiftId, counted, expected)),
     start: (registerId: string, float: number) => mutate("shifts.start", (d) => finance.startShift(d, registerId, float)),
+  },
+  settings: {
+    update: (patch: Partial<Settings>, section: { en: string; fa: string }) => mutate("settings.update", (d) => cfg.updateSettings(d, patch, section)),
+    addBranch: (input: cfg.BranchInput) => mutate("settings.addBranch", (d) => cfg.addBranch(d, input)),
+    updateBranch: (id: string, patch: Partial<cfg.BranchInput>) => mutate("settings.updateBranch", (d) => cfg.updateBranch(d, id, patch)),
+    createKey: (name: string) => mutate("settings.createKey", (d) => cfg.createApiKey(d, name)),
+    revokeKey: (id: string) => mutate("settings.revokeKey", (d) => cfg.revokeApiKey(d, id)),
+    revokeSession: (id: string) => mutate("settings.revokeSession", (d) => cfg.revokeSession(d, id)),
+    /** A section save: the settings patch and, for kitchen timing, the stations — one round trip, one undo. */
+    save: (patch: Partial<Settings>, section: { en: string; fa: string }, sla?: Record<string, { warn: number; late: number }>) =>
+      mutate("settings.update", (d) => {
+        cfg.updateSettings(d, patch, section);
+        if (sla) cfg.updateStationSla(d, sla);
+      }),
   },
   staff: {
     add: (input: team.StaffInput) => mutate("staff.add", (d) => team.addStaff(d, input)),

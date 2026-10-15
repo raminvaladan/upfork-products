@@ -42,6 +42,7 @@ export function defaultSettings(currency: CurrencyCode, timezone: string): Setti
     cashRounding: 1,
     invoicePrefix: "INV",
     invoiceNext: 0,
+    invoiceYearlyReset: true,
     legalText: {
       en: "Prices include service where shown. Thank you for dining with us.",
       fa: "در صورت ذکر، حق سرویس در قیمت لحاظ شده است. از حضور شما سپاسگزاریم.",
@@ -53,6 +54,7 @@ export function defaultSettings(currency: CurrencyCode, timezone: string): Setti
       payAtTable: true,
       callWaiter: true,
       courseFiring: "manual",
+      courseTimerMin: 12,
       packagingFee: m(50),
       scheduledOrders: true,
       deliveryZones: [
@@ -64,12 +66,12 @@ export function defaultSettings(currency: CurrencyCode, timezone: string): Setti
     payments: {
       methods: [
         { method: "cash", enabled: true },
-        { method: "card", enabled: true, label: "Counter terminal 1" },
-        { method: "wallet", enabled: true },
+        { method: "card", enabled: true, label: "Counter terminal 1", detail: "TID 40027715" },
+        { method: "wallet", enabled: true, label: "Golnar wallet" },
         { method: "qr", enabled: true },
         { method: "gift_card", enabled: true },
         { method: "points", enabled: true },
-        { method: "bank_transfer", enabled: currency === "IRT" || currency === "IRR" },
+        { method: "bank_transfer", enabled: currency === "IRT" || currency === "IRR", label: "Golnar Kitchen Co.", detail: "6037 •••• •••• 4410" },
       ],
       tipping: { enabled: true, mode: "post", presets: [0, 10, 12.5, 15], base: "pre_tax" },
       splitBills: true,
@@ -80,6 +82,7 @@ export function defaultSettings(currency: CurrencyCode, timezone: string): Setti
       day,
       ranges: day === 4 || day === 5 ? [{ from: "11:30", to: "00:30" }] : [{ from: "11:30", to: "23:30" }],
     })),
+    channelHours: { delivery: { from: "12:00", to: "23:00" } },
     holidays: [
       { date: "2026-12-21", name: { en: "Yalda Night", fa: "شب یلدا" }, closed: false },
       { date: "2027-03-20", name: { en: "Nowruz", fa: "نوروز" }, closed: true },
@@ -126,6 +129,10 @@ export function defaultSettings(currency: CurrencyCode, timezone: string): Setti
         { id: "kds-expo", name: "Expo screen", stationId: "expo", theme: "midnight" },
       ],
       displays: [{ id: "cd-1", name: "Counter display", registerId: "reg-1" }],
+      drawers: [
+        { id: "dr-1", name: "Front counter drawer", registerId: "reg-1", printerId: "pr-receipt" },
+        { id: "dr-2", name: "Bar drawer", registerId: "reg-2", printerId: "pr-bar" },
+      ],
     },
     notifications: Object.fromEntries(
       ["order_late", "bill_requested", "item_86", "low_stock", "reservation_request", "waitlist_ready", "void_request", "qr_order", "review", "staff_late"].map((k) => [
@@ -144,13 +151,14 @@ export function defaultSettings(currency: CurrencyCode, timezone: string): Setti
       twoFactor: true,
       autoLockMin: 10,
       sessions: [
-        { id: "se-1", device: "Chrome on Windows · Back office", location: "Tehran", lastActive: "now", current: true },
-        { id: "se-2", device: "Safari on iPad · POS register 1", location: "Tehran", lastActive: "4 min" },
-        { id: "se-3", device: "Chrome on Android · Kitchen screen", location: "Tehran", lastActive: "1 min" },
+        { id: "se-1", device: "Chrome · Windows", place: { en: "Back office", fa: "دفتر" }, location: { en: "Tehran", fa: "تهران" }, lastActiveMin: 0, current: true },
+        { id: "se-2", device: "Safari · iPad", place: { en: "POS · Front counter", fa: "صندوق · صندوق جلو" }, location: { en: "Tehran", fa: "تهران" }, lastActiveMin: 4 },
+        { id: "se-3", device: "Chrome · Android", place: { en: "Kitchen screen · Grill", fa: "نمایشگر آشپزخانه · گریل" }, location: { en: "Tehran", fa: "تهران" }, lastActiveMin: 1 },
+        { id: "se-4", device: "Safari · iPhone", place: { en: "Owner's phone", fa: "تلفن مالک" }, location: { en: "Dubai", fa: "دبی" }, lastActiveMin: 3070 },
       ],
     },
     dietMarking: "global",
-    guestMenu: { cover: "sofreh-spread", accent: "saffron" },
+    guestMenu: { cover: "mixed-grill-platter", accent: "saffron" },
     dailyGoal: m(380000),
     kitchenSla: { default: { warn: 8, late: 15 }, bar: { warn: 4, late: 8 }, pastry: { warn: 6, late: 12 } },
     loyalty: {

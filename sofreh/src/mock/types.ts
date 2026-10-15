@@ -37,6 +37,8 @@ export type Schedule = { days: Weekday[]; from: string; to: string }[];
 
 export type CategoryKey = "burgers" | "pizza" | "grill" | "bowls" | "pasta" | "sides" | "desserts" | "drinks";
 
+export type BranchOverride = "hours" | "menu" | "prices" | "taxes" | "printers" | "receipt";
+
 export interface Branch {
   id: string;
   name: Localized;
@@ -45,6 +47,11 @@ export interface Branch {
   currency: CurrencyCode;
   taxProfileId: string;
   open: boolean;
+  phone?: string;
+  managerId?: string;
+  seats?: number;
+  /** What this branch sets for itself; everything else follows the main store's settings. */
+  overrides?: Partial<Record<BranchOverride, boolean>>;
 }
 
 export interface Station {
@@ -809,6 +816,8 @@ export interface Settings {
   cashRounding: number;
   invoicePrefix: string;
   invoiceNext: number;
+  /** Start numbering again at 1 every January (the year is part of the code). */
+  invoiceYearlyReset?: boolean;
   legalText: Localized;
   ordering: {
     autoAccept: Record<Channel, boolean>;
@@ -817,18 +826,24 @@ export interface Settings {
     payAtTable: boolean;
     callWaiter: boolean;
     courseFiring: "manual" | "auto";
+    /** Auto firing: minutes between courses. */
+    courseTimerMin?: number;
+    /** Tables whose QR code opens the guest menu (all when unset). */
+    qrTableIds?: string[];
     packagingFee: Minor;
     scheduledOrders: boolean;
     deliveryZones: { id: string; name: Localized; radiusKm: number; fee: Minor; minOrder: Minor }[];
   };
   payments: {
-    methods: { method: PaymentMethod; enabled: boolean; label?: string }[];
+    methods: { method: PaymentMethod; enabled: boolean; label?: string; detail?: string }[];
     tipping: { enabled: boolean; mode: "pre" | "post"; presets: number[]; base: "pre_tax" | "post_tax" };
     splitBills: boolean;
     refundDays: number;
     managerDiscountLimitPct: number;
   };
   hours: { day: Weekday; ranges: { from: string; to: string }[] }[];
+  /** Channels that keep their own hours (missing = same as the store). */
+  channelHours?: Partial<Record<Channel, { from: string; to: string }>>;
   holidays: { date: string; name: Localized; closed: boolean }[];
   lastOrderOffsetMin: number;
   reservations: {
@@ -857,13 +872,14 @@ export interface Settings {
     printers: { id: string; name: string; kind: "receipt" | "kitchen" | "bar"; status: "online" | "offline" | "paper_low"; stationIds: string[] }[];
     kdsScreens: { id: string; name: string; stationId: string; theme: "midnight" | "saffron" }[];
     displays: { id: string; name: string; registerId: string }[];
+    drawers?: { id: string; name: string; registerId: string; printerId: string }[];
   };
   notifications: Record<string, { inApp: boolean; email: boolean; sms: boolean; push: boolean }>;
   sounds: boolean;
   webhooks: { id: string; url: string; events: string[]; secret: string; active: boolean }[];
   apiKeys: { id: string; name: string; last4: string; createdAt: string }[];
   integrations: Record<string, boolean>;
-  security: { twoFactor: boolean; autoLockMin: number; sessions: { id: string; device: string; location: string; lastActive: string; current?: boolean }[] };
+  security: { twoFactor: boolean; autoLockMin: number; sessions: { id: string; device: string; place: Localized; location: Localized; lastActiveMin: number; current?: boolean }[] };
   dietMarking: "global" | "south_asia";
   guestMenu: { cover: string; accent: string };
   dailyGoal: Minor;
