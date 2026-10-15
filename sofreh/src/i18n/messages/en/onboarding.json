@@ -1,1 +1,116 @@
-{}
+{
+  "title": "Set up your restaurant",
+  "later": "Finish later",
+  "saveNext": "Save and continue",
+  "back": "Back",
+  "skip": "Skip this step",
+  "progress": "{done} of {total} steps done",
+  "steps": {
+    "basics": {
+      "title": "Restaurant basics",
+      "short": "Name, phone, address",
+      "heading": "Tell us about your restaurant",
+      "body": "This goes on receipts, invoices and the guest menu. You can change it later in Settings."
+    },
+    "floor": {
+      "title": "Floor",
+      "short": "Zones and tables",
+      "heading": "Sketch your floor in a minute",
+      "body": "Pick the zones and how many tables of each size — we lay them out for you. Drag them into place later in the floor editor."
+    },
+    "menu": {
+      "title": "Menu",
+      "short": "Sample, import or empty",
+      "heading": "Start with a menu",
+      "body": "Use the sample menu to explore, import yours from a spreadsheet, or start from nothing."
+    },
+    "taxes": {
+      "title": "Taxes & currency",
+      "short": "Rate, inclusive pricing",
+      "heading": "Taxes and money",
+      "body": "Set the standard tax rate and whether your prices already include it."
+    },
+    "team": {
+      "title": "Team",
+      "short": "Invite with roles",
+      "heading": "Invite your team",
+      "body": "Each person gets a role — what they see and do follows from it. They'll set a PIN for the POS and the kitchen."
+    },
+    "done": {
+      "title": "Ready",
+      "short": "Open for service",
+      "heading": "You're ready",
+      "body": "Done."
+    }
+  },
+  "basics": {
+    "name": "Restaurant name",
+    "nameFa": "Name in Persian",
+    "phone": "Phone",
+    "address": "Address"
+  },
+  "floor": {
+    "seats": "{count} seats",
+    "zones": "Zones",
+    "zone": {
+      "hall": "Main hall",
+      "terrace": "Terrace",
+      "bar": "Bar",
+      "private": "Private room"
+    },
+    "tables": {
+      "two": "Tables for 2",
+      "four": "Tables for 4",
+      "six": "Tables for 6"
+    },
+    "demoNote": "In the demo the sample floor stays as it is — you can edit it any time in Floor plan → Edit layout.",
+    "use": "Use this layout"
+  },
+  "menu": {
+    "sample": {
+      "title": "Use the sample menu",
+      "body": "{items} dishes in {categories} categories, with photos, modifiers and recipes."
+    },
+    "csv": {
+      "title": "Import a spreadsheet",
+      "body": "Download the template, fill it in, upload it back.",
+      "template": "Download template",
+      "upload": "Upload CSV",
+      "demo": "Uploading is simulated in the demo."
+    },
+    "empty": {
+      "title": "Start empty",
+      "body": "Add dishes one by one in Menu → Items.",
+      "note": "You can add categories and dishes any time from Menu → Items."
+    }
+  },
+  "taxes": {
+    "currency": "Currency",
+    "currencyHint": "Set when you registered.",
+    "change": "Change",
+    "rate": "Standard tax rate (%)",
+    "inclusive": "Menu prices include tax",
+    "service": "Service charge for large parties"
+  },
+  "team": {
+    "email": "name@restaurant.com",
+    "remove": "Remove",
+    "add": "Add someone",
+    "send": "Send {count, plural, one {# invite} other {# invites}}",
+    "sent": "{count, plural, one {# invite sent} other {# invites sent}} (simulated)"
+  },
+  "done": {
+    "title": "Golnar is ready for service",
+    "body": "Open the POS to take the first order, put the kitchen display on the pass, and print table tents so guests can order from their phones.",
+    "links": {
+      "pos": "Open the POS",
+      "kds": "Kitchen display",
+      "guest": "Guest menu"
+    },
+    "tents": "Print QR table tents",
+    "tentsHint": "{count} tents, two per row — cut along the dashed line and fold.",
+    "finish": "Finish setup",
+    "finished": "Setup complete — the dashboard card is gone",
+    "allSet": "All set"
+  }
+}

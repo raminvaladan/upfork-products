@@ -112,6 +112,8 @@ export const api = {
     createKey: (name: string) => mutate("settings.createKey", (d) => cfg.createApiKey(d, name)),
     revokeKey: (id: string) => mutate("settings.revokeKey", (d) => cfg.revokeApiKey(d, id)),
     revokeSession: (id: string) => mutate("settings.revokeSession", (d) => cfg.revokeSession(d, id)),
+    onboardingStep: (step: string, done = true) => mutate("onboarding.step", (d) => cfg.onboardingStep(d, step, done)),
+    finishOnboarding: () => mutate("onboarding.finish", (d) => cfg.finishOnboarding(d)),
     /** A section save: the settings patch and, for kitchen timing, the stations — one round trip, one undo. */
     save: (patch: Partial<Settings>, section: { en: string; fa: string }, sla?: Record<string, { warn: number; late: number }>) =>
       mutate("settings.update", (d) => {

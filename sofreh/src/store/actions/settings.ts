@@ -64,3 +64,13 @@ export function updateStationSla(d: D, sla: Record<string, { warn: number; late:
     st.slaLateMin = v.late;
   }
 }
+
+/** Onboarding checklist: one step done (or undone); `finish` hides the dashboard card for good. */
+export function onboardingStep(d: D, step: string, done = true) {
+  d.demo.onboardingSteps[step] = done;
+}
+
+export function finishOnboarding(d: D) {
+  for (const k of Object.keys(d.demo.onboardingSteps)) d.demo.onboardingSteps[k] = true;
+  d.demo.onboardingDone = true;
+}
