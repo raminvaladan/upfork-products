@@ -1,1 +1,24 @@
-{}
+{
+  "title": "Order board",
+  "subtitle": "Watch for your number",
+  "preparing": "Preparing",
+  "ready": "Ready for pickup",
+  "preparingHint": "Your order is with the kitchen",
+  "readyHint": "Please collect at the counter",
+  "count": "{count, plural, one {# order} other {# orders}}",
+  "more": "+{count} more",
+  "emptyPreparing": "Nothing in the kitchen right now",
+  "emptyReady": "Ready orders appear here",
+  "rider": "Rider",
+  "collected": "Collected",
+  "settings": {
+    "title": "Board settings",
+    "names": "Show names",
+    "namesHint": "Names under the numbers, for guests who gave one.",
+    "privacy": "Privacy",
+    "privacyHint": "First name and last initial only (Sara K.).",
+    "sound": "Chime when ready",
+    "soundHint": "A soft chime when a number moves to ready.",
+    "enableSound": "Tap to turn on sound"
+  }
+}

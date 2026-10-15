@@ -5,10 +5,10 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Direction } from "radix-ui";
 import { useState, type ReactNode } from "react";
 import { ConfirmHost } from "@/components/domain/confirm";
-import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeSync } from "@/hooks/use-theme";
 import { DataBoot } from "./data-boot";
+import { ToasterHost } from "./toaster-host";
 import { LookSync } from "./look-sync";
 import { SimulationBoot } from "./simulation-boot";
 
@@ -27,7 +27,7 @@ export function Providers({ children, locale }: { children: ReactNode; locale: s
               <LookSync />
               {children}
               <ConfirmHost />
-              <Toaster dir={dir} position={dir === "rtl" ? "bottom-left" : "bottom-right"} />
+              <ToasterHost dir={dir} />
             </TooltipProvider>
           </NuqsAdapter>
         </QueryClientProvider>

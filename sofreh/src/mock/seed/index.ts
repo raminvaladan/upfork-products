@@ -36,7 +36,7 @@ import { firstInvoiceNumber, generateDay, HISTORY_DAYS, type GenCtx } from "./hi
 import { lowToday, supplierDefs } from "./inventory-data";
 import { buildReservations, buildSchedule, buildShifts, buildTimeclock, coreInventory, corePurchaseOrders, historyInventory } from "./operations";
 import { defaultSettings } from "./settings-data";
-import { buildAudit, buildNotifications, buildToday, deriveTimeline, heldDraft } from "./today";
+import { buildAudit, buildNotifications, buildToday, deriveTimeline, heldDraft, idleDrafts } from "./today";
 
 export { HISTORY_DAYS };
 
@@ -231,7 +231,7 @@ export function createCore(opts: SeedOptions): Db {
     reviews: indexBy(reviews),
     notifications: indexBy(notifications),
     audit: indexBy(audit),
-    drafts: { [held.id]: held },
+    drafts: { [held.id]: held, ...indexBy(idleDrafts(nowMs, registerDefs.map((r) => r.id))) },
     settings: { ...settings, invoiceNext: firstInvoiceNumber(seed, 0) + day.invoices.length },
     demo: {
       seed,

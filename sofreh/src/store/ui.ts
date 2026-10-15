@@ -23,7 +23,8 @@ export type UiPrefs = {
   viewAs: string | null;
   recent: { href: string; label: string }[];
   savedViews: Record<string, { name: string; query: string }[]>;
-  dashboard: { order: string[]; hidden: string[] } | null;
+  /** Dashboard layout: widget order, hidden widgets and widths (columns of 12). */
+  dashboard: { order: string[]; hidden: string[]; sizes?: Record<string, number> } | null;
   registerId: string;
   staffId: string | null;
 };

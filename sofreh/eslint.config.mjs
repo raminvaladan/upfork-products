@@ -12,5 +12,10 @@ export default defineConfig([
       "@typescript-eslint/ban-ts-comment": "error",
     },
   },
+  {
+    // Dish art builds SVG fragments with small draw functions, not components.
+    files: ["src/components/media/dish-art/**"],
+    rules: { "react/display-name": "off" },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "dist/**", "next-env.d.ts", "docs/**"]),
 ]);

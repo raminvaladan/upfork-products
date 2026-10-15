@@ -1,0 +1,125 @@
+/* Kitchen display motion and the "all caught up" backdrop. Reduced motion is handled globally (globals.css). */
+
+@keyframes kds-late {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px var(--destructive), 0 0 0 0 color-mix(in oklch, var(--destructive) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 2px var(--destructive), 0 0 22px 3px color-mix(in oklch, var(--destructive) 45%, transparent);
+  }
+}
+
+@keyframes kds-flash {
+  0%,
+  60% {
+    box-shadow: 0 0 0 3px var(--primary), 0 0 30px -2px color-mix(in oklch, var(--primary) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes kds-hold {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.kds-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 18em;
+}
+.kds-card:has([data-sla="late"]) {
+  border-color: var(--destructive);
+  animation: kds-late 1.6s ease-in-out infinite;
+}
+.kds-card[data-fresh="true"] {
+  animation: kds-flash 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.kds-card[data-selected="true"] {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* Scrolling rows (station pills) fade out at the end edge, so a cut-off pill reads as "more this way". */
+.kds-fade-end {
+  mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
+}
+[dir="rtl"] .kds-fade-end {
+  mask-image: linear-gradient(to left, black calc(100% - 2.5rem), transparent);
+}
+
+.kds-hold-bar {
+  transform-origin: left center;
+  animation: kds-hold 3s linear forwards;
+}
+[dir="rtl"] .kds-hold-bar {
+  transform-origin: right center;
+}
+
+/* A warm kitchen pass at closing time, out of focus: heat lamps, the steel shelf, a rail of tickets. */
+.kds-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in oklch, var(--background) 82%, var(--primary) 18%) 0%, var(--background) 72%);
+}
+.kds-backdrop > i {
+  position: absolute;
+  display: block;
+  filter: blur(22px);
+}
+.kds-backdrop .lamp {
+  top: 4%;
+  width: 26%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--primary) 55%, transparent), transparent);
+}
+.kds-backdrop .lamp:nth-child(1) {
+  inset-inline-start: 8%;
+}
+.kds-backdrop .lamp:nth-child(2) {
+  inset-inline-start: 37%;
+  opacity: 0.8;
+}
+.kds-backdrop .lamp:nth-child(3) {
+  inset-inline-start: 66%;
+}
+.kds-backdrop .shelf {
+  inset-inline: -5%;
+  top: 58%;
+  height: 7%;
+  background: linear-gradient(180deg, color-mix(in oklch, var(--foreground) 22%, transparent), color-mix(in oklch, var(--foreground) 6%, transparent));
+  filter: blur(10px);
+}
+.kds-backdrop .rail {
+  inset-inline: 12%;
+  top: 36%;
+  height: 18%;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--foreground) 16%, transparent) 0 5%,
+    transparent 5% 9%
+  );
+  filter: blur(14px);
+}
+.kds-backdrop .steam {
+  inset-inline-start: 40%;
+  top: 30%;
+  width: 22%;
+  height: 40%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--foreground) 10%, transparent), transparent);
+  filter: blur(30px);
+}
+.kds-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, transparent 30%, color-mix(in oklch, var(--background) 85%, transparent) 85%);
+}

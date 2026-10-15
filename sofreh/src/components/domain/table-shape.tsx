@@ -61,6 +61,7 @@ export function TableShape({
   pulse,
   dimmed,
   idSuffix = "",
+  emptyChair,
 }: {
   shape: Shape;
   w: number;
@@ -72,6 +73,8 @@ export function TableShape({
   pulse?: boolean;
   dimmed?: boolean;
   idSuffix?: string;
+  /** Colours for unoccupied chairs (default: muted). The floor plan passes stronger ones so chairs read on wood and stone. */
+  emptyChair?: { fill: string; stroke: string };
 }) {
   const look = tableLook[status];
   const hatchId = `hatch-${status}${idSuffix}`;
@@ -99,8 +102,8 @@ export function TableShape({
       {selected ? <rect x={-6} y={-6} width={w + 12} height={h + 12} rx={radius + 6} fill="none" stroke="var(--primary-ink)" strokeWidth="2" /> : null}
       {shape === "booth" ? (
         <>
-          <rect x={-4} y={-15} width={w + 8} height={13} rx={6} fill={occupied ? "color-mix(in oklch, var(--primary) 30%, var(--muted))" : "var(--muted)"} stroke="var(--border)" />
-          <rect x={-4} y={h + 2} width={w + 8} height={13} rx={6} fill={occupied ? "color-mix(in oklch, var(--primary) 30%, var(--muted))" : "var(--muted)"} stroke="var(--border)" />
+          <rect x={-4} y={-15} width={w + 8} height={13} rx={6} fill={occupied ? "color-mix(in oklch, var(--primary) 30%, var(--muted))" : (emptyChair?.fill ?? "var(--muted)")} stroke={occupied ? "var(--border)" : (emptyChair?.stroke ?? "var(--border)")} />
+          <rect x={-4} y={h + 2} width={w + 8} height={13} rx={6} fill={occupied ? "color-mix(in oklch, var(--primary) 30%, var(--muted))" : (emptyChair?.fill ?? "var(--muted)")} stroke={occupied ? "var(--border)" : (emptyChair?.stroke ?? "var(--border)")} />
         </>
       ) : null}
       {chairs.map((c, i) => (
@@ -112,8 +115,8 @@ export function TableShape({
           height={12}
           rx={5}
           transform={`rotate(${c.r} ${c.x} ${c.y})`}
-          fill={i < guests ? "color-mix(in oklch, var(--warning) 55%, var(--card))" : "var(--muted)"}
-          stroke={i < guests ? "color-mix(in oklch, var(--warning) 70%, var(--foreground))" : "var(--border)"}
+          fill={i < guests ? "color-mix(in oklch, var(--warning) 55%, var(--card))" : (emptyChair?.fill ?? "var(--muted)")}
+          stroke={i < guests ? "color-mix(in oklch, var(--warning) 70%, var(--foreground))" : (emptyChair?.stroke ?? "var(--border)")}
           strokeWidth="1"
           style={{ transition: "fill 300ms, stroke 300ms" }}
         />

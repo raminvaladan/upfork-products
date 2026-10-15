@@ -71,6 +71,7 @@ export function deductStock(d: D, lines: OrderLine[]) {
 /** Takes dishes off when an ingredient can't cover one portion, and puts them back when it can. */
 export function autoEightySix(d: D) {
   for (const item of Object.values(d.items)) {
+    if (item.autoEightySix === false && item.availability.status === "available") continue;
     const short = item.recipe.find((r) => (d.ingredients[r.ingredientId]?.onHand ?? Infinity) < r.qty);
     if (short && item.availability.status === "available") {
       const ing = d.ingredients[short.ingredientId];

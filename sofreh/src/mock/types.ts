@@ -104,6 +104,14 @@ export interface MenuItem {
   updatedAt: string;
   /** Price history for the sparkline in the item editor. */
   priceHistory?: { at: string; amount: Minor }[];
+  /** Where `cost` comes from: the recipe (kept in sync on save) or a figure typed in. Unset = inferred. */
+  costSource?: "recipe" | "manual";
+  /** Per-dish overrides of an attached modifier group's rules, by group id. */
+  modifierOverrides?: Record<string, { required?: boolean; min?: number; max?: number }>;
+  /** A seasonal window ("MM-DD" to "MM-DD", repeating every year). */
+  season?: { from: string; to: string };
+  /** False keeps the dish on sale when an ingredient runs out (auto-86 is on by default). */
+  autoEightySix?: boolean;
 }
 
 export interface ModifierOption {
@@ -855,6 +863,8 @@ export interface Settings {
   dietMarking: "global" | "south_asia";
   guestMenu: { cover: string; accent: string };
   dailyGoal: Minor;
+  /** Dishes promoted from the dashboard's "Dish of the day": the POS hero and the guest menu's pinned dish. */
+  featured?: { pos?: string; guestMenu?: string };
   kitchenSla: Record<string, { warn: number; late: number }>;
   loyalty: LoyaltyProgram;
 }

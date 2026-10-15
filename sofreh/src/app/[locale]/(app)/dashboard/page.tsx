@@ -1,8 +1,14 @@
-import { setRequestLocale } from "next-intl/server";
-import { PageHeader } from "@/components/shell/page-header";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { DashboardView } from "@/features/dashboard/dashboard-view";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "dashboard" });
+  return { title: t("title") };
+}
 
 export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PageHeader title="Good evening, Sara" description="Thursday, 15 October · Golnar · Riverside" />;
+  return <DashboardView />;
 }

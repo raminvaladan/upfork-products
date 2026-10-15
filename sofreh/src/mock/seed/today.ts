@@ -277,6 +277,11 @@ export function heldDraft(nowMs: number, items: Record<string, MenuItem>, pricin
   };
 }
 
+/** The open (empty) ticket of every register: the POS edits it in place and the customer display mirrors it. */
+export function idleDrafts(nowMs: number, registerIds: string[]): PosDraft[] {
+  return registerIds.map((registerId) => ({ id: `draft-${registerId}`, registerId, channel: "dine_in", tableIds: [], guests: 2, lines: [], discounts: [], tipAmount: 0, stage: "idle", updatedAt: iso(nowMs) }));
+}
+
 export function buildNotifications(args: {
   nowMs: number;
   lateOrders: Order[];

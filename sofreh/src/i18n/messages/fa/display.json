@@ -1,1 +1,52 @@
-{}
+{
+  "title": "نمایشگر مشتری",
+  "altLang": "en",
+  "bi": {
+    "welcome": "خوش آمدید",
+    "yourOrder": "سفارش شما",
+    "total": "مبلغ کل",
+    "addTip": "انعام می‌دهید؟",
+    "howToPay": "چطور پرداخت می‌کنید؟",
+    "scanToPay": "برای پرداخت اسکن کنید",
+    "thanks": "سپاس از شما!",
+    "review": "تجربه‌تان چطور بود؟"
+  },
+  "alt": {
+    "welcome": "Welcome",
+    "yourOrder": "Your order",
+    "total": "Total",
+    "addTip": "Add a tip?",
+    "howToPay": "How would you like to pay?",
+    "scanToPay": "Scan to pay",
+    "thanks": "Thank you!",
+    "review": "How was it?"
+  },
+  "demoHint": "این صفحه تیکت صندوق را زنده دنبال می‌کند. صندوق فروش را در پنجرهٔ دیگری باز کنید و غذایی اضافه کنید تا اینجا ببینید.",
+  "openPos": "باز کردن صندوق فروش",
+  "emptyOrder": "آیتم‌های سفارش شما با ثبت شدن اینجا نمایش داده می‌شوند.",
+  "guests": "{count} نفر",
+  "subtotal": "جمع جزء",
+  "discount": "تخفیف",
+  "service": "حق سرویس",
+  "tax": "مالیات",
+  "taxIncluded": "مالیات (در قیمت)",
+  "tip": "انعام",
+  "points": "{name} عزیز، با این سفارش {points} امتیاز می‌گیرید",
+  "tipHint": "انعام میان همهٔ همکاران، از جمله آشپزخانه، تقسیم می‌شود.",
+  "noTip": "بدون انعام",
+  "customTip": "انعام ثبت‌شده در صندوق:",
+  "payHint": "با اپ بانکی گوشی‌تان پرداخت کنید یا در صندوق.",
+  "stillDue": "باقی‌مانده",
+  "thanksName": "سپاس، {name} عزیز. به امید دیدار دوباره.",
+  "seeYou": "به امید دیدار دوباره.",
+  "pointsEarned": "{points} امتیاز گرفتید",
+  "change": "باقی پول شما",
+  "reviewHint": "برای ثبت یک نظر کوتاه اسکن کنید؛ سی ثانیه طول می‌کشد و خیلی به ما کمک می‌کند.",
+  "promo": {
+    "bestseller": "محبوب مهمان‌ها",
+    "code": "کد تخفیف",
+    "endsIn": "پایان تا {time}",
+    "startsIn": "شروع تا {time}",
+    "startsAt": "از ساعت {time}"
+  }
+}

@@ -1,1 +1,52 @@
-{}
+{
+  "title": "Customer display",
+  "altLang": "fa",
+  "bi": {
+    "welcome": "Welcome",
+    "yourOrder": "Your order",
+    "total": "Total",
+    "addTip": "Add a tip?",
+    "howToPay": "How would you like to pay?",
+    "scanToPay": "Scan to pay",
+    "thanks": "Thank you!",
+    "review": "How was it?"
+  },
+  "alt": {
+    "welcome": "خوش آمدید",
+    "yourOrder": "سفارش شما",
+    "total": "مبلغ کل",
+    "addTip": "انعام می‌دهید؟",
+    "howToPay": "چطور پرداخت می‌کنید؟",
+    "scanToPay": "برای پرداخت اسکن کنید",
+    "thanks": "سپاس از شما!",
+    "review": "تجربه‌تان چطور بود؟"
+  },
+  "demoHint": "This screen follows the register's ticket live. Open the POS in another window and add a dish to see it here.",
+  "openPos": "Open the POS",
+  "emptyOrder": "Your items will appear here as they are added.",
+  "guests": "{count, plural, one {# guest} other {# guests}}",
+  "subtotal": "Subtotal",
+  "discount": "Discount",
+  "service": "Service charge",
+  "tax": "Tax",
+  "taxIncluded": "Tax included",
+  "tip": "Tip",
+  "points": "{name}, you'll earn {points} points with this order",
+  "tipHint": "Tips go to the whole team, kitchen included.",
+  "noTip": "No tip",
+  "customTip": "Tip added at the register:",
+  "payHint": "Pay with your phone's banking app, or pay at the counter.",
+  "stillDue": "Still to pay",
+  "thanksName": "Thank you, {name}. See you again soon.",
+  "seeYou": "We hope to see you again soon.",
+  "pointsEarned": "+{points} points earned",
+  "change": "Your change",
+  "reviewHint": "Scan to leave a short review. It takes thirty seconds and helps us a lot.",
+  "promo": {
+    "bestseller": "Guest favourite",
+    "code": "Use code",
+    "endsIn": "Ends in {time}",
+    "startsIn": "Starts in {time}",
+    "startsAt": "From {time}"
+  }
+}

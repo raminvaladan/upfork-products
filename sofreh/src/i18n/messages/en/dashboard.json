@@ -1,1 +1,235 @@
-{}
+{
+  "title": "Dashboard",
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}",
+    "night": "Working late, {name}"
+  },
+  "export": {
+    "label": "Export",
+    "csv": "Download CSV",
+    "print": "Print or save as PDF",
+    "metric": "Metric",
+    "value": "Value",
+    "comparison": "Comparison",
+    "change": "Change %"
+  },
+  "customize": {
+    "label": "Customize",
+    "done": "Done",
+    "title": "Customizing your dashboard",
+    "hint": "Drag cards to reorder, drag an edge or use − / + to resize.",
+    "hidden": "Hidden:",
+    "noneHidden": "Every card is showing.",
+    "reset": "Reset layout",
+    "narrower": "Narrower",
+    "wider": "Wider",
+    "cols": "{n}/12",
+    "hide": "Hide {name}",
+    "drag": "Move {name}",
+    "resize": "Resize {name}",
+    "hiddenToast": "{name} hidden",
+    "resetToast": "Layout reset to default",
+    "undo": "Undo"
+  },
+  "widgets": {
+    "kpis": "Key figures",
+    "pulse": "Sales pulse",
+    "service": "Service now",
+    "dish": "Dish of the day",
+    "topDishes": "Top dishes",
+    "channels": "Channel mix",
+    "busy": "Busy hours",
+    "payments": "Payment mix",
+    "goal": "Daily goal",
+    "liveOrders": "Live orders",
+    "sentiment": "Guest sentiment",
+    "attention": "Needs attention",
+    "insights": "Insights",
+    "staff": "Staff on shift"
+  },
+  "card": {
+    "refresh": "Refresh",
+    "openReport": "Open report",
+    "export": "Export CSV",
+    "hide": "Hide card",
+    "exported": "Saved {name}"
+  },
+  "kpi": {
+    "comparing": "Loading comparison…",
+    "net": { "label": "Net sales", "info": "Completed orders after discounts and refunds, before tax, service charge and tips." },
+    "orders": { "label": "Orders", "info": "Orders placed in the period, open checks included. Cancelled orders are left out." },
+    "ticket": { "label": "Average ticket", "info": "Net sales divided by the number of completed orders." },
+    "covers": { "label": "Covers", "info": "Guests seated: the party size of every dine-in and QR order." },
+    "occupancy": { "label": "Occupancy now", "info": "Tables with a party right now, out of the tables in service. The change compares the same moment in the comparison period, in points.", "hint": "{busy} of {total}" },
+    "kitchen": { "label": "Avg kitchen time", "info": "From the kitchen accepting a ticket to the pass calling it ready. Lower is better." }
+  },
+  "pulse": {
+    "title": "Sales pulse",
+    "description": "Every half hour of service, open checks included",
+    "descriptionRange": "An average day in this period, every half hour",
+    "averageDay": "Average day",
+    "today": "Today",
+    "projected": "Projected",
+    "projectedClose": "Close at {value}",
+    "metric": "Metric",
+    "metrics": { "sales": "Sales", "orders": "Orders", "covers": "Covers" },
+    "rush": { "lunch": "Lunch rush {from}–{to}", "dinner": "Dinner rush {from}–{to}" },
+    "now": "Now",
+    "aria": "Area chart of the day by half hour, {total} in total. Open the report for the full table.",
+    "csv": { "time": "Time" }
+  },
+  "service": {
+    "title": "Service now",
+    "description": "{busy} of {total} tables seated",
+    "openFloor": "Open floor plan",
+    "mapLabel": "Live floor: click a table to open it",
+    "kitchenLoad": "Kitchen load",
+    "avgWait": "avg {time}",
+    "late": "{count} late",
+    "openChecks": "{count, plural, one {# open check} other {# open checks}}",
+    "waitlist": "Waitlist",
+    "parties": "{count, plural, one {# party} other {# parties}}",
+    "noQueue": "No one waiting",
+    "longest": "longest {time}",
+    "nextBooking": "Next reservation",
+    "party": "{count, plural, one {# guest} other {# guests}}",
+    "noBookings": "None later today"
+  },
+  "dish": {
+    "title": "Dish of the day",
+    "descriptionToday": "Today's best seller by revenue",
+    "descriptionRange": "Best seller by revenue in this period",
+    "sold": "Sold",
+    "revenue": "Revenue",
+    "margin": "Margin",
+    "empty": "Nothing sold yet",
+    "emptyHint": "The first plates out of the kitchen will show here.",
+    "pairs": "Often ordered with",
+    "pairShare": "{share} of its orders",
+    "featurePos": "Feature on POS",
+    "featuredPos": "On the POS",
+    "pinMenu": "Pin on guest menu",
+    "pinnedMenu": "Pinned",
+    "toast": {
+      "posOn": "{name} is now the POS hero",
+      "posOff": "{name} removed from the POS hero",
+      "guestMenuOn": "{name} pinned to the top of the guest menu",
+      "guestMenuOff": "{name} unpinned from the guest menu",
+      "failed": "Couldn't save — try again"
+    },
+    "csv": { "dish": "Dish" }
+  },
+  "top": {
+    "title": "Top dishes",
+    "by": "Rank by",
+    "tabs": { "qty": "Quantity", "revenue": "Revenue", "margin": "Margin" },
+    "empty": "No dishes sold in this period",
+    "csv": { "rank": "Rank", "dish": "Dish", "trend": "Change %" }
+  },
+  "channels": {
+    "title": "Channel mix",
+    "description": "{orders} orders by channel",
+    "view": "Chart type",
+    "bar": "Bar",
+    "donut": "Donut",
+    "net": "Net sales",
+    "avgTicket": "Average ticket",
+    "ordersShort": "{count, plural, one {# order} other {# orders}}",
+    "avgTicketShort": "avg {value}",
+    "csv": { "channel": "Channel", "orders": "Orders", "net": "Net sales", "share": "Share %" }
+  },
+  "busy": {
+    "title": "Busy hours",
+    "description": "Orders per hour, last 4 weeks",
+    "descriptionRange": "Orders per hour in this period",
+    "caption": "Average orders by weekday and hour",
+    "cellSr": "{orders} orders",
+    "tip": "{orders} orders · {sales} net",
+    "unit": "Average orders per hour",
+    "quiet": "Quiet",
+    "busy": "Busy",
+    "peak": "Busiest: {day} at {time}, {orders} orders an hour.",
+    "servers": "{count, plural, one {# server is} other {# servers are}} scheduled — {load} orders each.",
+    "addOne": "Consider one more server on {day}s around {time}.",
+    "noServers": "No server is on the schedule then.",
+    "enough": "Staffing keeps up with the rush.",
+    "csv": { "day": "Day" }
+  },
+  "payments": {
+    "title": "Payment mix",
+    "description": "{total} taken",
+    "empty": "No payments in this period",
+    "csv": { "method": "Method", "payments": "Payments", "amount": "Amount", "share": "Share %" }
+  },
+  "goal": {
+    "title": "Daily goal",
+    "description": "Today's net sales against {goal}",
+    "edit": "Change goal",
+    "projected": "Projected finish",
+    "reached": "Goal reached — well done",
+    "ahead": "{amount} ahead of pace",
+    "behind": "{amount} behind pace"
+  },
+  "live": {
+    "title": "Live orders",
+    "description": "In service now, newest first",
+    "viewAll": "All orders",
+    "empty": "No orders in service",
+    "emptyHint": "New tickets slide in here as they're placed.",
+    "csv": { "number": "Order", "channel": "Channel", "who": "Table / guest", "status": "Status", "total": "Total" }
+  },
+  "sentiment": {
+    "title": "Guest sentiment",
+    "description": "{count, plural, one {# review} other {# reviews}} in the last 30 days",
+    "descriptionRange": "{count, plural, one {# review} other {# reviews}} in this period",
+    "trend": "Average rating, rolling 7 days",
+    "allReviews": "All reviews",
+    "empty": "No reviews yet.",
+    "csv": { "stars": "Stars", "reviews": "Reviews" }
+  },
+  "attention": {
+    "title": "Needs attention",
+    "clear": "All clear",
+    "clearHint": "Nothing waiting on you right now.",
+    "late": { "title": "{count, plural, one {# ticket running late} other {# tickets running late}}", "action": "Open kitchen display" },
+    "lowStock": { "title": "{count, plural, one {# ingredient low on stock} other {# ingredients low on stock}}", "action": "Create purchase order" },
+    "bill": { "title": "{count, plural, one {# table asked for the bill} other {# tables asked for the bill}}", "action": "Open floor plan" },
+    "reservations": { "title": "{count, plural, one {# reservation to confirm} other {# reservations to confirm}}", "action": "Review reservations", "detail": "First at {time}" },
+    "invoices": { "title": "{count, plural, one {# invoice unpaid} other {# invoices unpaid}}", "action": "Chase invoices", "detail": "{amount} outstanding" },
+    "clockIn": { "title": "{count, plural, one {# person hasn't clocked in} other {# people haven't clocked in}}", "action": "Open timeclock", "detail": "{names} · shift started {time}" },
+    "csv": { "alert": "Alert", "count": "Count", "detail": "Detail" }
+  },
+  "insights": {
+    "title": "Insights",
+    "description": "This week against last week, from your orders",
+    "empty": "Insights appear once there's a week of orders to compare.",
+    "showMe": "Show me",
+    "zoneTurn": "<b>{zone}</b> tables turn <b>{diff}</b> {slower, select, 1 {slower} other {faster}} than the {base} this week.",
+    "friesAttach": "Fries go with <b>{rate}</b> of burger orders — {up, select, 1 {up} other {down}} <b>{change} points</b> on last week.{combo, select, 1 { Try the Burger Meal combo on the POS hero.} other {}}",
+    "riser": "<b>{item}</b> is up <b>{change}</b> on last week, with {qty} sold.",
+    "faller": "<b>{item}</b> is down <b>{change}</b> on last week ({qty} sold). Worth a look at the recipe or its spot on the menu.",
+    "slowStation": "<b>{station}</b> is the slowest station: {avg} a dish on average, <b>{late}</b> of them late.",
+    "discounts": "Discounts took <b>{rate}</b> of gross sales this week, against {prev} the week before.",
+    "channelShift": "{channel} is <b>{share}</b> of sales this week, {up, select, 1 {up} other {down}} {change} points.",
+    "weekendTicket": "<b>Fri & Sat</b> tickets average <b>{weekend}</b>, {diff} {higher, select, 1 {more} other {less}} than the rest of the week.",
+    "csv": { "insight": "Insight" }
+  },
+  "staff": {
+    "title": "Staff on shift",
+    "description": "{count, plural, one {# person clocked in} other {# people clocked in}}",
+    "timeclock": "Open timeclock",
+    "onBreak": "Break",
+    "since": "in since {time}",
+    "salesToday": "today",
+    "csv": { "name": "Name", "role": "Role", "in": "Clocked in", "sales": "Sales today" }
+  },
+  "setup": {
+    "title": "Finish setting up Sofreh",
+    "progress": "{done} of {total} steps done",
+    "steps": { "basics": "Store details", "floor": "Floor plan", "menu": "Menu", "taxes": "Taxes", "team": "Team" },
+    "continue": "Continue: {step}",
+    "finish": "Finish setup"
+  }
+}

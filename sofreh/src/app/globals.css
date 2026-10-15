@@ -352,3 +352,16 @@
     transform: scale(1.12);
   }
 }
+
+/* Print: only the layout in #print-root (see components/print/print-preview.tsx). */
+#print-root {
+  display: none;
+}
+@media print {
+  html.is-printing body > *:not(#print-root) {
+    display: none !important;
+  }
+  html.is-printing #print-root {
+    display: block;
+  }
+}

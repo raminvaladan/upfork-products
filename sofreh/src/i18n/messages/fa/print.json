@@ -1,1 +1,39 @@
-{}
+{
+  "print": "چاپ",
+  "previewHint": "پیش‌نمایش چاپ؛ سپس پنجرهٔ چاپگر باز می‌شود.",
+  "reprint": "چاپ مجدد",
+  "receipt": {
+    "table": "میز",
+    "guests": "نفرات",
+    "server": "گارسون",
+    "customer": "مهمان",
+    "subtotal": "جمع جزء",
+    "discount": "تخفیف",
+    "service": "حق سرویس {pct}",
+    "tax": "مالیات",
+    "taxIncluded": "مالیات (در قیمت)",
+    "tip": "انعام",
+    "rounding": "گرد کردن",
+    "total": "مبلغ کل",
+    "tendered": "نقد دریافتی",
+    "change": "مبلغ برگشتی",
+    "balance": "مانده قابل پرداخت",
+    "pointsBalance": "مانده امتیاز",
+    "review": "برای ثبت نظر، کد را اسکن کنید",
+    "taxId": "شناسه مالیاتی",
+    "businessId": "شماره ثبت",
+    "each": "هر عدد {price}"
+  },
+  "kot": {
+    "all": "آشپزخانه",
+    "table": "میز",
+    "guests": "{count, plural, other {# نفر}}",
+    "server": "گارسون",
+    "fired": "ارسال {time}",
+    "rush": "فوری",
+    "vip": "VIP",
+    "allergy": "حساسیت",
+    "seat": "صندلی {n}",
+    "items": "{count, plural, other {# آیتم}}"
+  }
+}

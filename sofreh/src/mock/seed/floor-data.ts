@@ -127,5 +127,5 @@ export const floorElementDefs: FloorElement[] = [
   el("plant-5", "plant", 1500, 892, 44, 44),
   el("plant-6", "plant", 1500, 380, 40, 40),
   el("plant-7", "plant", 690, 660, 36, 36),
-  el("label-host", "label", 64, 330, 120, 24, { en: "Host stand", fa: "میز پذیرش" }),
+  el("label-host", "label", 52, 247, 120, 24, { en: "Host stand", fa: "میز پذیرش" }),
 ];

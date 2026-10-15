@@ -1,1 +1,39 @@
-{}
+{
+  "print": "Print",
+  "previewHint": "This is how it will print. Your printer's dialog opens next.",
+  "reprint": "REPRINT",
+  "receipt": {
+    "table": "Table",
+    "guests": "Guests",
+    "server": "Server",
+    "customer": "Guest",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "service": "Service charge {pct}",
+    "tax": "Tax",
+    "taxIncluded": "Incl. tax",
+    "tip": "Tip",
+    "rounding": "Rounding",
+    "total": "TOTAL",
+    "tendered": "Cash given",
+    "change": "CHANGE",
+    "balance": "BALANCE DUE",
+    "pointsBalance": "Points balance",
+    "review": "Scan to rate your meal",
+    "taxId": "Tax ID",
+    "businessId": "Reg.",
+    "each": "@ {price} each"
+  },
+  "kot": {
+    "all": "Kitchen",
+    "table": "Table",
+    "guests": "{count, plural, one {# guest} other {# guests}}",
+    "server": "Server",
+    "fired": "Fired {time}",
+    "rush": "RUSH",
+    "vip": "VIP",
+    "allergy": "ALLERGY",
+    "seat": "S{n}",
+    "items": "{count, plural, one {# item} other {# items}}"
+  }
+}

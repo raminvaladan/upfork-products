@@ -1,1 +1,162 @@
-{}
+{
+  "title": "Kitchen display",
+  "stations": {
+    "label": "Stations",
+    "all": "All"
+  },
+  "views": {
+    "label": "View",
+    "lanes": "Lanes",
+    "grid": "Grid",
+    "expo": "Expo"
+  },
+  "lanes": {
+    "new": "New",
+    "cooking": "Cooking",
+    "ready": "Ready",
+    "empty": {
+      "new": "No new tickets",
+      "cooking": "Nothing on the heat",
+      "ready": "Nothing waiting at the pass"
+    }
+  },
+  "stats": {
+    "queue": "In queue",
+    "avg": "Avg",
+    "late": "Late",
+    "minutes": "{n} m"
+  },
+  "sound": {
+    "on": "Turn sound on",
+    "off": "Turn sound off"
+  },
+  "fullscreen": {
+    "enter": "Full screen",
+    "exit": "Exit full screen"
+  },
+  "ticket": {
+    "aria": "Ticket #{number}",
+    "key": "Bump-bar key {n}",
+    "channel": {
+      "dine_in": "Dine-in",
+      "takeaway": "Takeaway",
+      "delivery": "Delivery",
+      "qr": "QR order"
+    },
+    "fired": "{course} — fired {time}",
+    "rush": "RUSH",
+    "vip": "VIP",
+    "allergy": "ALLERGY",
+    "allergyLine": "Allergy",
+    "guestAllergies": "Guest allergy: {list}",
+    "severe": "severe",
+    "done": "Done",
+    "prefix": {
+      "plus": "+",
+      "less": "–",
+      "no": "no"
+    },
+    "movingToReady": "All done — moving to Ready",
+    "guests": "{count, plural, one {# guest} other {# guests}}"
+  },
+  "actions": {
+    "start": "Start",
+    "ready": "Ready",
+    "bump": "Bump",
+    "recall": "Recall",
+    "print": "Print kitchen ticket"
+  },
+  "toast": {
+    "runner": "Runner on the way with {number} to {where}",
+    "rider": "{number} handed to the rider",
+    "pickedUp": "{number} picked up"
+  },
+  "recall": {
+    "button": "Recall",
+    "title": "Recently bumped",
+    "hint": "The last ten tickets that left this screen.",
+    "cleared": "Bumped at {station}",
+    "handedOn": "Handed on from {station}",
+    "pass": "the pass",
+    "action": "Recall",
+    "empty": "Nothing bumped yet. Bumped tickets show here so you can bring one back.",
+    "closed": "{number} is already closed and can't come back to the kitchen."
+  },
+  "allDay": {
+    "toggle": "All day",
+    "title": "All day",
+    "subtitle": "{station} · {count, plural, one {# item} other {# items}} to cook",
+    "close": "Close all-day counts",
+    "empty": "Nothing left to cook here.",
+    "showAll": "Show all tickets",
+    "filtering": "Only tickets with {item}"
+  },
+  "expo": {
+    "callRunner": "Call runner",
+    "toRider": "Hand to rider",
+    "pickedUp": "Picked up",
+    "progress": "{done} of {total}",
+    "state": {
+      "done": "done",
+      "cooking": "cooking",
+      "queued": "waiting"
+    }
+  },
+  "settings": {
+    "title": "Screen settings",
+    "description": "Theme, sound and size are kept on this screen. Station targets are shared with every screen.",
+    "theme": "Theme",
+    "themeHint": "Midnight Kitchen is built for bright kitchens and long shifts.",
+    "themeMidnight": "Midnight Kitchen",
+    "themePreset": "Restaurant theme",
+    "sound": "New-ticket chime",
+    "soundHint": "A short two-note chime when a ticket arrives.",
+    "scale": "Type size",
+    "scaleHint": "Make tickets readable from where the cooks stand.",
+    "scales": {
+      "0": "S",
+      "1": "M",
+      "2": "L",
+      "3": "XL"
+    },
+    "columns": "Grid columns",
+    "columnsHint": "How many tickets side by side in the grid view.",
+    "auto": "Auto",
+    "sla": "Station targets",
+    "slaHint": "A ticket turns saffron after the first time and pomegranate (late) after the second.",
+    "slaLocked": "Only a chef or a manager can change station targets.",
+    "warn": "Warning",
+    "late": "Late",
+    "min": "{n} min",
+    "slaSaved": "Station targets saved"
+  },
+  "kot": {
+    "title": "Kitchen ticket #{number}",
+    "allStations": "All stations",
+    "guests": "{n, plural, one {# guest} other {# guests}}",
+    "server": "Server: {name}",
+    "flag": {
+      "rush": "Rush",
+      "vip": "VIP",
+      "allergy": "Allergy"
+    },
+    "allergies": "ALLERGY: {list}",
+    "prefix": {
+      "plus": "+",
+      "less": "–",
+      "no": "NO"
+    },
+    "end": "end of ticket"
+  },
+  "empty": {
+    "title": "All caught up",
+    "body": "No tickets at {station}. New ones will chime and drop in here.",
+    "filteredTitle": "No tickets with this item",
+    "filteredBody": "Clear the all-day filter to see every ticket.",
+    "average": "Today's average ticket time"
+  },
+  "announce": {
+    "one": "New ticket {number}, {where}",
+    "many": "{count} new tickets"
+  }
+}

@@ -27,7 +27,8 @@ export function openMultiScreen(locale: string) {
   window.open(`/${locale}/display/board`, "sofreh-board", `popup,width=${w},height=${h},left=${w * 2},top=0`);
 }
 
-export function DemoPanel() {
+/** `offlineBanner={false}`: the page shows its own offline banner (the POS does). */
+export function DemoPanel({ offlineBanner = true }: { offlineBanner?: boolean } = {}) {
   const t = useTranslations("demo");
   const locale = useLocale();
   const fmt = useFormat();
@@ -56,7 +57,7 @@ export function DemoPanel() {
 
   return (
     <>
-      {demo.offline ? (
+      {demo.offline && offlineBanner ? (
         <div className="fixed inset-x-0 top-0 z-[60] flex items-center justify-center gap-2 bg-foreground py-1.5 text-xs font-medium text-background" role="status">
           <WifiOff className="size-3.5" />
           {t("queued", { count: fmt.integer(demo.queuedOffline) })}
