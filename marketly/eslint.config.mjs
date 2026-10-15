@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // the listing's files, written for a buyer's project (scripts/registry.mjs)
+    "registry/**",
   ]),
 ]);
 

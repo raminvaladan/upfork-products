@@ -1,0 +1,591 @@
+/*
+ * Marketly design tokens. Every color, type size, radius, shadow and easing the components use is defined here (the
+ * palette) or in themes.css (the semantic aliases that switch between light and dark). Components never carry a hex.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Semantic aliases: what each role looks like in the light theme, and how the dark theme (the `dark` class on <html>)
+ * overrides it. The hero and the showcase stage are always black, whatever the theme.
+ */
+:root {
+  --bg-page: #fff;
+  --bg-page-dark-hero: #000;
+  --bg-elevated: #fff;
+  --fg-primary: var(--color-cold-gray-900);
+  --fg-secondary: var(--color-cold-gray-550);
+  --fg-muted: var(--color-cold-gray-450);
+  --fg-on-dark: #fff;
+  --fg-on-dark-secondary: var(--color-cold-gray-200);
+  --fg-on-chip: var(--color-cold-gray-600); /* small text on the chip background: 5.3:1 */
+  --border-subtle: var(--color-cold-gray-150);
+  --border-divider: var(--color-cold-gray-100);
+  --border-hover: var(--color-cold-gray-200);
+  --chip-bg: var(--color-cold-gray-100);
+  --tab-active-bg: var(--color-cold-gray-100);
+  --row-hover: var(--color-cold-gray-50);
+  --skeleton: var(--color-cold-gray-100);
+  --link: var(--color-brand-500);
+  --link-hover: var(--color-brand-700);
+  --link-soft: var(--color-brand-50);
+  --search-bg-dark: var(--color-cold-gray-800);
+  --search-bg-dark-hover: var(--color-cold-gray-750);
+  --search-fg-dark: var(--color-cold-gray-450);
+  --nav-hover: rgba(255, 255, 255, 0.12);
+  --header-backdrop: linear-gradient(#0f0f0f, rgba(15, 15, 15, 0));
+  --pill-dark-bg: rgba(22, 20, 20, 0.36);
+  --pill-dark-border: rgba(255, 255, 255, 0.12);
+  --glass-frame-bg: rgba(255, 255, 255, 0.1);
+  --gradient-cta: linear-gradient(75deg, #00bce6 0%, #2962ff 50.31%, #d500f9 100%);
+  --block-hover: var(--color-cold-gray-100);
+  --chip-hover: var(--color-cold-gray-150);
+  /* The featured broker card: a soft violet-to-sky wash, deeper under the pointer, inside a border of the same hues. */
+  --broker-featured: linear-gradient(311deg, oklch(0.8943 0.0801 318.16) -6.47%, oklch(0.905 0.0586 228.74 / 0.6) 20.71%, oklch(1 0 0 / 0) 47.87%, oklch(1 0 0 / 0) 66.81%, oklch(0.8915 0.05605 288.56 / 0.55) 86.9%, oklch(0.8943 0.0801 318.16 / 0.7) 104.04%);
+  --broker-featured-hover: linear-gradient(311deg, oklch(0.7703 0.182 317.62) -6.47%, oklch(0.8168 0.1214 226.04 / 0.6) 20.71%, oklch(1 0 0 / 0) 47.87%, oklch(0.8572 0.0628 222.34 / 0.28) 66.81%, oklch(0.7764 0.1229 290.62 / 0.55) 86.9%, oklch(0.7703 0.182 317.62 / 0.7) 104.04%);
+  --broker-featured-border: linear-gradient(160deg, rgb(243 204 255) -1.28%, rgb(255 255 255) 47.78%, rgb(217 214 255) 96.84%);
+  --broker-featured-border-hover: linear-gradient(160deg, rgb(227 139 255) -1.28%, rgb(255 255 255) 47.78%, rgb(182 168 255) 96.84%);
+  --badge-gold: linear-gradient(100deg, #f9e2a8 0%, #eebf63 100%);
+  --badge-gold-fg: #4a3305;
+
+  /* Form fields' borders */
+  --field-line: var(--color-cold-gray-200);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-page: var(--color-cold-gray-900);
+  --bg-elevated: var(--color-cold-gray-850);
+  --fg-primary: var(--color-cold-gray-200);
+  --fg-secondary: var(--color-cold-gray-450);
+  --fg-muted: var(--color-cold-gray-550);
+  --fg-on-chip: var(--color-cold-gray-300);
+  --border-subtle: var(--color-cold-gray-800);
+  --border-divider: var(--color-cold-gray-800);
+  --border-hover: var(--color-cold-gray-750);
+  --chip-bg: var(--color-cold-gray-800);
+  --tab-active-bg: var(--color-cold-gray-800);
+  --row-hover: var(--color-cold-gray-850);
+  --skeleton: var(--color-cold-gray-800);
+  --link: var(--color-brand-300);
+  --link-hover: var(--color-brand-100);
+  --link-soft: rgba(91, 156, 246, 0.16);
+  --field-line: var(--color-cold-gray-750);
+  --block-hover: var(--color-cold-gray-800);
+  --chip-hover: var(--color-cold-gray-750);
+  --broker-featured: linear-gradient(311deg, oklch(0.6151 0.2106 349.16 / 0.85) -6.47%, oklch(0.3526 0.171 276.67 / 0.6) 20.71%, oklch(0.3168 0.1111 301.57 / 0) 47.87%, oklch(0.3168 0.1111 301.57 / 0.275) 67.38%, oklch(0.477 0.2983 273.76 / 0.55) 86.9%, oklch(0.6151 0.2106 349.16 / 0.7) 104.04%);
+  --broker-featured-hover: linear-gradient(311deg, oklch(0.6105 0.2471 358.98 / 0.85) -9.43%, oklch(0.4518 0.2423 289.27 / 0.5) 25.23%, oklch(0.3008 0.1528 291.47 / 0.2988) 44.8%, oklch(0 0 0 / 0.05) 49.28%, oklch(0.224 0.1263 290.54 / 0.2482) 51.2%, oklch(0.3962 0.2283 286.71 / 0.5) 69.82%, oklch(0.6105 0.2471 358.98 / 0.7) 101.38%);
+  --broker-featured-border: linear-gradient(160deg, rgb(189 51 206) -1.28%, rgb(27 27 27 / 0) 47.78%, rgb(189 51 206) 96.84%);
+  --broker-featured-border-hover: linear-gradient(160deg, rgb(224 96 240) -1.28%, rgb(27 27 27 / 0) 47.78%, rgb(224 96 240) 96.84%);
+}
+
+@theme {
+  /* ---- Palette: the raw scales; styles/themes.css maps them onto roles ------------------------------------ */
+  --color-white: #fff;
+  --color-black: #000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Cold gray: the one neutral scale */
+  --color-cold-gray-50: #f9f9f9;
+  --color-cold-gray-100: #f2f2f2;
+  --color-cold-gray-150: #ebebeb;
+  --color-cold-gray-200: #dbdbdb;
+  --color-cold-gray-250: #c9c9c9;
+  --color-cold-gray-300: #b8b8b8;
+  --color-cold-gray-350: #a8a8a8;
+  --color-cold-gray-400: #9c9c9c;
+  --color-cold-gray-450: #8c8c8c;
+  --color-cold-gray-500: #808080;
+  --color-cold-gray-550: #707070;
+  --color-cold-gray-600: #636363;
+  --color-cold-gray-650: #575757;
+  --color-cold-gray-700: #4a4a4a;
+  --color-cold-gray-750: #3d3d3d;
+  --color-cold-gray-800: #2e2e2e;
+  --color-cold-gray-850: #1f1f1f;
+  --color-cold-gray-900: #0f0f0f;
+  --color-cold-gray-950: #000;
+
+  /* Brand blue */
+  --color-brand-50: #e3effd;
+  --color-brand-100: #bbd9fb;
+  --color-brand-300: #5b9cf6;
+  --color-brand-400: #3179f5;
+  --color-brand-500: #2962ff;
+  --color-brand-700: #1848cc;
+  --color-brand-900: #0c3299;
+
+  /* Semantic market colors */
+  --color-minty-green-300: #42bda8;
+  --color-minty-green-500: #089981;
+  --color-minty-green-700: #056656;
+  --color-ripe-red-300: #f77c80;
+  --color-ripe-red-500: #f23645;
+  --color-ripe-red-600: #cc2f3c;
+  --color-ripe-red-700: #b22833;
+  --color-tan-orange-100: #ffe0b2;
+  --color-tan-orange-500: #ff9800;
+  --color-forest-green-500: #089950;
+  --color-iguana-green-500: #4caf50;
+  --color-banana-yellow-500: #ffeb3b;
+  --color-grapes-purple-500: #9c27b0;
+  --color-berry-pink-500: #e91e63;
+  --color-sky-blue-500: #00bcd4;
+  --color-deep-blue-500: #673ab7;
+  --color-violet-500: #6b5bff;
+
+  /* ---- Typography -------------------------------------------------------------------------------------------- */
+  --font-body: -apple-system, BlinkMacSystemFont, "Trebuchet MS", Roboto, Ubuntu, sans-serif;
+
+  --text-display: 56px;
+  --text-display--line-height: 64px;
+  --text-display--font-weight: 600;
+  --text-display-m: 36px;
+  --text-display-m--line-height: 42px;
+  --text-display-m--font-weight: 600;
+  --text-h1: 36px;
+  --text-h1--line-height: 44px;
+  --text-h1--font-weight: 600;
+  --text-h2: 28px;
+  --text-h2--line-height: 36px;
+  --text-h2--font-weight: 600;
+  --text-h3: 24px;
+  --text-h3--line-height: 32px;
+  --text-h3--font-weight: 600;
+  --text-card-h: 20px;
+  --text-card-h--line-height: 28px;
+  --text-card-h--font-weight: 600;
+  --text-hero-sub: 20px;
+  --text-hero-sub--line-height: 30px;
+  --text-lead: 18px;
+  --text-lead--line-height: 26px;
+  --text-cta: 18px;
+  --text-cta--line-height: 24px;
+  --text-cta--font-weight: 600;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-nav: 16px;
+  --text-nav--line-height: 24px;
+  --text-nav--font-weight: 500;
+  --text-nav--letter-spacing: 0.3px;
+  --text-meta: 14px;
+  --text-meta--line-height: 18px;
+  --text-tiny: 13px;
+  --text-tiny--line-height: 18px;
+  --text-legal: 12px;
+  --text-legal--line-height: 16px;
+  --text-label: 12px;
+  --text-label--line-height: 16px;
+  --text-label--font-weight: 400;
+  --text-label--letter-spacing: 0.4px;
+  --text-chip: 12px;
+  --text-chip--line-height: 16px;
+  --text-chip--font-weight: 700;
+  --text-price: 40px;
+  --text-price--line-height: 48px;
+  --text-price--font-weight: 700;
+
+  /* ---- Radii ------------------------------------------------------------------------------------------------- */
+  --radius-badge: 4px;
+  --radius-chip: 8px;
+  --radius-menu: 8px;
+  --radius-cta: 12px;
+  --radius-card: 16px;
+  --radius-glass: 20px;
+  --radius-sheet-m: 24px;
+  --radius-sheet: 32px;
+  --radius-nav-pill: 36px;
+  --radius-search: 40px;
+  --radius-pill: 999px;
+
+  /* ---- Shadows, easing, gutters ------------------------------------------------------------------------------ */
+  --shadow-dropdown: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-arrow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.12);
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --spacing-gutter: 40px;
+  --spacing-gutter-m: 16px;
+  --container-page: 1840px;
+}
+
+@theme inline {
+  /* Fonts that depend on next/font's variable */
+  --font-display: var(--font-plus-jakarta), var(--font-body);
+
+  /* Semantic colors: the values are below and switch with the dark class */
+  --color-page: var(--bg-page);
+  --color-hero: var(--bg-page-dark-hero);
+  --color-elevated: var(--bg-elevated);
+  --color-fg-primary: var(--fg-primary);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+  --color-on-dark: var(--fg-on-dark);
+  --color-on-dark-secondary: var(--fg-on-dark-secondary);
+  --color-fg-on-chip: var(--fg-on-chip);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-divider: var(--border-divider);
+  --color-border-hover: var(--border-hover);
+  --color-chip: var(--chip-bg);
+  --color-tab-active: var(--tab-active-bg);
+  --color-row-hover: var(--row-hover);
+  --color-block-hover: var(--block-hover);
+  --color-chip-hover: var(--chip-hover);
+  --color-skeleton: var(--skeleton);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-link-soft: var(--link-soft);
+  --color-search-dark: var(--search-bg-dark);
+  --color-search-dark-hover: var(--search-bg-dark-hover);
+  --color-search-fg-dark: var(--search-fg-dark);
+  --color-nav-hover: var(--nav-hover);
+  --color-pill-dark: var(--pill-dark-bg);
+  --color-pill-dark-border: var(--pill-dark-border);
+  --color-glass: var(--glass-frame-bg);
+  --color-up: var(--color-minty-green-500);
+  --color-down: var(--color-ripe-red-500);
+  --color-warn: var(--color-tan-orange-500);
+  --color-dot-bitcoin: var(--color-brand-500);
+  --color-dot-ethereum: var(--color-minty-green-500);
+  --color-dot-others: var(--color-ripe-red-500);
+  --color-field-line: var(--field-line);
+}
+
+/* ---- Base: inside Marketly's pages only (MarketlyShell's .mk-root); the rest of your site keeps its own --------- */
+@layer base {
+  .mk-root,
+  .mk-root * {
+    border-color: var(--border-subtle);
+  }
+  .mk-root :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mk-root *,
+    .mk-root *::before,
+    .mk-root *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* While a page that starts dark is open (DarkTop), the area above it when the browser overscrolls is black too. */
+html[data-dark-top] {
+  background: var(--bg-page-dark-hero);
+}
+
+/* ---- Utilities ------------------------------------------------------------------------------------------------- */
+
+/* The page gutter: 16px on phones, 40px from the lg breakpoint, fluid up to 1840px of content. */
+@utility page-gutter {
+  padding-inline: var(--spacing-gutter-m);
+  margin-inline: auto;
+  width: 100%;
+  max-width: calc(var(--container-page) + 2 * var(--spacing-gutter));
+  @media (width >= 64rem) {
+    padding-inline: var(--spacing-gutter);
+  }
+}
+
+/* Numeric columns line up. */
+@utility tnum {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Focus ring for controls on dark surfaces (white outline). */
+@utility focus-ring-light {
+  &:focus-visible {
+    outline: 2px solid var(--fg-on-dark);
+    outline-offset: 2px;
+  }
+}
+
+/* A card: white, hairline border, 16px radius, 16px padding, no shadow; hover darkens the border only. */
+@utility card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 16px;
+}
+@utility card-hover {
+  transition: border-color 150ms ease;
+  &:hover {
+    border-color: var(--border-hover);
+  }
+}
+
+/* Header backdrop and the dark hero stay black in both themes. */
+@utility bg-header-backdrop {
+  background: var(--header-backdrop);
+}
+@utility bg-gradient-cta {
+  background: var(--gradient-cta);
+}
+
+/* ---- Components --------------------------------------------------------------------------------------------- */
+@layer components {
+  /*
+   * The header's two modes. Over a dark surface it is transparent with white text and the gradient backdrop; over
+   * the white sheet it is white with the page's text colors. Components inside it only use these variables.
+   */
+  .site-header {
+    --hdr-fg: var(--color-white);
+    --hdr-fg-2: var(--search-fg-dark);
+    --hdr-pill: var(--search-bg-dark);
+    --hdr-pill-hover: var(--search-bg-dark-hover);
+    --hdr-hover: var(--nav-hover);
+    transition: background-color 150ms ease;
+  }
+  .site-header[data-mode="light"] {
+    --hdr-fg: var(--fg-primary);
+    --hdr-fg-2: var(--fg-secondary);
+    --hdr-pill: var(--chip-bg);
+    --hdr-pill-hover: var(--color-cold-gray-150);
+    --hdr-hover: rgba(0, 0, 0, 0.06);
+    background: var(--bg-page);
+  }
+  .dark .site-header[data-mode="light"] {
+    --hdr-pill-hover: var(--color-cold-gray-750);
+    --hdr-hover: rgba(255, 255, 255, 0.08);
+  }
+  .site-header[data-mode="light"] .hdr-backdrop {
+    opacity: 0;
+  }
+  .hdr-focus:focus-visible {
+    outline: 2px solid var(--hdr-fg);
+    outline-offset: 2px;
+  }
+
+  /*
+   * The slash button: a straight left edge, a slanted right edge. The label sits in a clipped box; behind it one
+   * skewed layer is positioned so its left slant is clipped away and its right slant shows exactly in full.
+   * --slash-h is the height, --slash-r the radius; the slant is tan(22deg) * height.
+   */
+  .slash {
+    --slash-h: 40px;
+    --slash-r: 8px;
+    --slash-s: calc(var(--slash-h) * 0.404 / 2);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--slash-h);
+    overflow: hidden;
+    border-start-start-radius: var(--slash-r);
+    border-end-start-radius: var(--slash-r);
+    isolation: isolate;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: filter 150ms ease;
+  }
+  .slash::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: calc(-2 * var(--slash-s));
+    inset-inline-end: var(--slash-s);
+    border-radius: var(--slash-r);
+    transform: skewX(-22deg);
+    background: var(--slash-bg);
+  }
+  [dir="rtl"] .slash::after {
+    transform: skewX(22deg);
+  }
+  .slash:hover {
+    filter: brightness(1.08);
+  }
+  .slash:active {
+    filter: brightness(0.95);
+  }
+  .slash-sm {
+    --slash-h: 40px;
+    --slash-r: 8px;
+    padding-inline: 16px calc(22px + var(--slash-s) * 2);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+  .slash-lg {
+    --slash-h: 56px;
+    --slash-r: 12px;
+    padding-inline: 32px calc(45px + var(--slash-s) * 2);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .slash-gradient {
+    --slash-bg: var(--gradient-cta);
+    color: var(--color-white);
+  }
+  .slash-light {
+    --slash-bg: var(--color-cold-gray-100);
+    color: var(--color-cold-gray-900);
+  }
+  .slash-dark {
+    --slash-bg: var(--color-black);
+    color: var(--color-white);
+  }
+
+  /*
+   * A broker card. The hairline is a masked layer so it can be a gradient; the fill fades to the hover tint, and on
+   * the featured card a deeper wash fades in over the resting one (gradients cannot be transitioned directly).
+   */
+  .broker-card {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-card);
+    background-color: var(--bg-elevated);
+    transition: background-color 280ms var(--ease-soft);
+  }
+  .broker-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--border-subtle);
+    mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+    pointer-events: none;
+  }
+  .broker-card[data-featured] {
+    background-image: var(--broker-featured);
+  }
+  .broker-card[data-featured]::before {
+    background: var(--broker-featured-border);
+  }
+  .broker-card[data-featured]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--bg-elevated);
+    background-image: var(--broker-featured-hover);
+    opacity: 0;
+    transition: opacity 320ms var(--ease-soft);
+    pointer-events: none;
+  }
+  @media (any-hover: hover) {
+    .broker-card:not([data-featured]):hover {
+      background-color: var(--block-hover);
+    }
+    .broker-card[data-featured]:hover::after {
+      opacity: 1;
+    }
+    .broker-card[data-featured]:hover::before {
+      background: var(--broker-featured-border-hover);
+    }
+    .broker-card:hover .broker-logo-layer[data-layer="2"] {
+      transform: rotate(13deg);
+    }
+    .broker-card:hover .broker-logo-layer[data-layer="3"] {
+      transform: rotate(26deg);
+    }
+  }
+
+  /*
+   * A broker's logo: a rounded tile with two more tiles of its own color fanned out behind it, the way a stack of
+   * cards sits. The layers turn around a point under the tile's left edge and open a little further on hover.
+   */
+  .broker-logo {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 86px;
+    height: 80px;
+  }
+  .broker-logo > * {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 13px;
+  }
+  .broker-logo-layer {
+    transform-origin: 23.6% 120%;
+    transition: transform 360ms var(--ease-soft);
+  }
+  .broker-logo-layer[data-layer="2"] {
+    opacity: 0.5;
+    transform: rotate(10deg);
+  }
+  .broker-logo-layer[data-layer="3"] {
+    opacity: 0.4;
+    transform: rotate(20deg);
+  }
+  .broker-logo-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  }
+  .badge-gold {
+    background: var(--badge-gold);
+    color: var(--badge-gold-fg);
+    box-shadow: inset 0 0 0 1px rgb(120 80 0 / 0.25);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .broker-card,
+    .broker-card::after,
+    .broker-logo-layer {
+      transition: none;
+    }
+  }
+
+  /* The dark floating pill used in the hero: smoked glass, the scene showing through it blurred. */
+  .pill-dark {
+    background: var(--pill-dark-bg);
+    border: 1px solid var(--pill-dark-border);
+    border-radius: var(--radius-pill);
+    backdrop-filter: blur(20px) saturate(1.6) brightness(1.1);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(1.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 12px 40px rgba(0, 0, 0, 0.35);
+    color: var(--color-white);
+  }
+
+  /* The glass frame around the platform video */
+  .glass-frame {
+    border: 8px solid transparent;
+    border-radius: var(--radius-glass);
+    background:
+      linear-gradient(var(--glass-frame-bg), var(--glass-frame-bg)) padding-box,
+      linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent) border-box,
+      linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)) border-box;
+  }
+
+  /* Menu rows share one shape */
+  .menu-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding-inline: 20px;
+    color: var(--fg-primary);
+    font-size: 16px;
+    line-height: 24px;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+  }
+  .menu-row:hover,
+  .menu-row[data-active="true"],
+  .menu-row:focus-visible {
+    background: var(--chip-bg);
+    outline: none;
+  }
+}
