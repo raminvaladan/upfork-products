@@ -92,7 +92,7 @@ export const roleDefs: (Omit<Role, "id"> & { key: RoleKey })[] = [
     description: { en: "Runs the floor and the back office; approves voids and discounts", fa: "ادارهٔ سالن و دفتر؛ تأیید ابطال‌ها و تخفیف‌ها" },
     color: "#3F62C4",
     system: true,
-    permissions: { ...all(), roles: ["view", "edit"], settings: ["view", "edit", "export"] },
+    permissions: { ...all(), roles: ["view", "create", "edit"], settings: ["view", "edit", "export"] },
     special: specialPermissions.map((s) => s.id),
     landing: "/dashboard",
   },

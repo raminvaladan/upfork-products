@@ -10,6 +10,7 @@ import * as inv from "@/store/actions/inventory";
 import * as orders from "@/store/actions/orders";
 import * as rsv from "@/store/actions/reservations";
 import * as stock from "@/store/actions/stock";
+import * as team from "@/store/actions/team";
 import * as tables from "@/store/actions/tables";
 import { nowIso } from "@/store/actions/util";
 import { mutate } from "./core";
@@ -101,6 +102,30 @@ export const api = {
     move: (shiftId: string, type: "pay_in" | "pay_out", amount: number, reason: string) => mutate("shifts.move", (d) => finance.cashMovement(d, shiftId, type, amount, reason)),
     close: (shiftId: string, counted: Record<string, number>, expected: number) => mutate("shifts.close", (d) => finance.closeShift(d, shiftId, counted, expected)),
     start: (registerId: string, float: number) => mutate("shifts.start", (d) => finance.startShift(d, registerId, float)),
+  },
+  staff: {
+    add: (input: team.StaffInput) => mutate("staff.add", (d) => team.addStaff(d, input)),
+    update: (id: string, patch: Partial<team.StaffInput>) => mutate("staff.update", (d) => team.updateStaff(d, id, patch)),
+    status: (id: string, status: "active" | "on_leave" | "inactive") => mutate("staff.status", (d) => team.setStaffStatus(d, id, status)),
+    import: (rows: team.StaffInput[]) => mutate("staff.import", (d) => team.importStaff(d, rows)),
+  },
+  schedule: {
+    add: (input: team.ShiftInput) => mutate("schedule.add", (d) => team.addShift(d, input)),
+    update: (id: string, patch: Partial<team.ShiftInput>) => mutate("schedule.update", (d) => team.updateShift(d, id, patch)),
+    remove: (id: string) => mutate("schedule.remove", (d) => team.deleteShift(d, id)),
+    copyWeek: (fromMs: number, toMs: number) => mutate("schedule.copy", (d) => team.copyWeek(d, fromMs, toMs)),
+    publish: (fromMs: number) => mutate("schedule.publish", (d) => team.publishWeek(d, fromMs)),
+  },
+  timeclock: {
+    punch: (staffId: string, kind: team.PunchKind) => mutate("timeclock.punch", (d) => team.punch(d, staffId, kind)),
+    edit: (id: string, patch: Parameters<typeof team.editPunch>[2], reason: string) => mutate("timeclock.edit", (d) => team.editPunch(d, id, patch, reason)),
+  },
+  roles: {
+    create: (input: team.RoleInput) => mutate("roles.create", (d) => team.createRole(d, input)),
+    update: (id: string, patch: Parameters<typeof team.updateRole>[2]) => mutate("roles.update", (d) => team.updateRole(d, id, patch)),
+    duplicate: (id: string) => mutate("roles.duplicate", (d) => team.duplicateRole(d, id)),
+    remove: (id: string, reassignTo: string) => mutate("roles.remove", (d) => team.deleteRole(d, id, reassignTo)),
+    savePermissions: (changes: Record<string, team.RoleGrants>) => mutate("roles.permissions", (d) => team.savePermissions(d, changes)),
   },
   stock: {
     receive: (ingredientId: string, qty: number, opts?: Parameters<typeof stock.receiveStock>[3]) => mutate("stock.receive", (d) => stock.receiveStock(d, ingredientId, qty, opts)),

@@ -84,7 +84,8 @@ export function createFormat(o: FormatOptions) {
     compact: (n: number) => num({ notation: "compact", maximumFractionDigits: 1 }).format(n),
     percent: (ratio: number, digits = 0) => num({ style: "percent", maximumFractionDigits: digits, minimumFractionDigits: digits }).format(ratio),
     signedPercent: (ratio: number, digits = 0) => num({ style: "percent", maximumFractionDigits: digits, signDisplay: "exceptZero" }).format(ratio),
-    date: (v: number | string | Date, style: DateStyle = "medium") => dt(dateOpts[style]).format(toDate(v)),
+    // ICU's Persian patterns keep a Latin comma ("…۲۳, پنجشنبه"); Persian text uses "،".
+    date: (v: number | string | Date, style: DateStyle = "medium") => (fa ? dt(dateOpts[style]).format(toDate(v)).replace(/,/g, "،") : dt(dateOpts[style]).format(toDate(v))),
     time: (v: number | string | Date) => dt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(toDate(v)),
     dateTime: (v: number | string | Date) => dt({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(toDate(v)),
     hour: (h: number) => num({ minimumIntegerDigits: 2 }).format(h) + (fa ? "" : ":00"),

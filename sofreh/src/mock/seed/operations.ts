@@ -382,14 +382,38 @@ export function buildTimeclock(args: { rng: Rng; anchor: string; nowMs: number; 
   return out;
 }
 
+/** When each person last signed in: today's clock-in, or the start of their last shift. */
+export function lastLogins(anchor: string, staff: StaffMember[], today: TimeclockEntry[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const def of staffDefs) {
+    const s = staff.find((x) => x.id === def.id);
+    if (!s) continue;
+    const punch = today.find((e) => e.staffId === def.id);
+    if (punch) {
+      out.set(def.id, punch.clockIn);
+      continue;
+    }
+    for (let o = s.status === "on_leave" ? -14 : -1; o > -30; o--) {
+      if (!def.days.includes(dayStart(anchor, o).getDay())) continue;
+      out.set(def.id, iso(atMinutes(anchor, o, def.shift[0] * 60 - 3 + (def.pin.charCodeAt(1) % 7))));
+      break;
+    }
+  }
+  return out;
+}
+
 export function buildSchedule(anchor: string, weekStart: number): ScheduledShift[] {
   const out: ScheduledShift[] = [];
   const today = dayStart(anchor).getDay();
   const startOffset = -((today - weekStart + 7) % 7) - 7; // first day of last week
-  for (let o = startOffset; o < startOffset + 21; o++) {
+  // Five past weeks (so the profile's punctuality and the timeclock history have shifts to compare with), this week
+  // and next week, which is still a draft.
+  for (let o = startOffset - 28; o < startOffset + 21; o++) {
     const weekday = dayStart(anchor, o).getDay();
     for (const def of staffDefs) {
       if (!def.days.includes(weekday)) continue;
+      // On leave for the last two weeks and the weeks ahead: no shifts (the timeclock agrees).
+      if (def.status === "on_leave" && o > -14) continue;
       out.push({
         id: `ss-${o}-${def.id}`,
         staffId: def.id,
@@ -400,6 +424,11 @@ export function buildSchedule(anchor: string, weekStart: number): ScheduledShift
         published: o < startOffset + 14,
       });
     }
+  }
+  // Next week's draft has one mistake for the planner to flag: Reza booked for a dinner shift that overlaps his lunch.
+  for (let o = startOffset + 14; o < startOffset + 21; o++) {
+    if (dayStart(anchor, o).getDay() !== 4) continue;
+    out.push({ id: `ss-${o}-st-reza-x`, staffId: "st-reza", start: iso(atMinutes(anchor, o, 15 * 60)), end: iso(atMinutes(anchor, o, 20 * 60)), roleId: "role-waiter", published: false });
   }
   return out;
 }

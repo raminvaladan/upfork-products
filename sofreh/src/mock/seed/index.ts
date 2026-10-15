@@ -35,7 +35,7 @@ import { buildTables, floorElementDefs, zoneDefs } from "./floor-data";
 import { firstInvoiceNumber, generateDay, HISTORY_DAYS, type GenCtx } from "./history";
 import { lowToday, supplierDefs } from "./inventory-data";
 import { buildCateringInvoices } from "./catering";
-import { buildReservations, buildSchedule, buildShifts, buildTimeclock, coreInventory, corePurchaseOrders, historyInventory } from "./operations";
+import { buildReservations, buildSchedule, buildShifts, buildTimeclock, coreInventory, corePurchaseOrders, historyInventory, lastLogins } from "./operations";
 import { defaultSettings } from "./settings-data";
 import { buildAudit, buildNotifications, buildToday, deriveTimeline, heldDraft, idleDrafts } from "./today";
 
@@ -165,6 +165,8 @@ export function createCore(opts: SeedOptions): Db {
   const shifts = buildShifts({ rng: rng.fork("shifts"), anchor, payments: day.payments, currency, offsets: [0, 0] });
   const timeclock = buildTimeclock({ rng: rng.fork("timeclock"), anchor, nowMs, staff, offsets: [0, 0] });
   const schedule = buildSchedule(anchor, settings.weekStart.en);
+  const logins = lastLogins(anchor, staff, timeclock);
+  for (const s of staff) s.lastLoginAt = logins.get(s.id);
 
   // Promotions: lifetime usage.
   const usedSeed = createRng(seed).fork("promo-used");

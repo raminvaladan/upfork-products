@@ -9,13 +9,13 @@ is built by the lead, one phase at a time, each ending with tsc + eslint + i18n 
 - [x] Wave 1 (agents, stopped by the rate limit, mostly complete): POS (`src/features/pos`, receipt + KOT), KDS, order board, customer display, floor plan (+ MiniFloorMap), dashboard + reports, menu (items, editor, categories, modifiers, combos, promotions, insights), drawn dish art (46 dishes)
 
 ## Remaining phases (lead, in order)
-- [ ] A — Stabilise wave 1: lint errors, check POS payment/receipt, reports pages, commit
+- [x] A — Stabilise wave 1: lint errors, check POS payment/receipt, reports pages, commit
 - [x] B — Orders: list (table/board), filters, saved views, detail page + sheet, timeline, refund flow, bulk actions
 - [x] C — Reservations: timeline (drag/resize, conflicts), list, calendar, waitlist, new/edit sheet with smart table suggestion
 - [x] D — Inventory: stock, recipes, suppliers, purchase orders (+ create-from-low-stock wizard, receive), waste log, stock count
 - [x] E — Guests: customers (segments), profile, loyalty, reviews
 - [x] F — Finance: invoices (A4 + editor), payments, cash & shifts + Z-report
-- [ ] G — Team: staff + profile, schedule, timeclock (+ kiosk), roles, permissions matrix
+- [x] G — Team: staff + profile, schedule, timeclock (+ kiosk), roles, permissions matrix
 - [ ] H — Settings (14 sections) + notifications page
 - [ ] K — Art: clay illustrations (12), brand scenes (SofrehSpread, AuthInterior, promos, KitchenPass), art review page
 - [ ] I — Guest QR menu `/m/[tableCode]` (cover, categories, dish sheet, cart, tracker, call waiter, pay, review)
