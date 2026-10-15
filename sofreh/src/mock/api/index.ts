@@ -88,6 +88,7 @@ export const api = {
   },
   reviews: {
     reply: (id: string, text: string) => mutate("reviews.reply", (d) => guests.replyReview(d, id, text)),
+    add: (input: guests.ReviewInput) => mutate("reviews.add", (d) => guests.addReview(d, input)),
   },
   invoices: {
     create: (input: finance.InvoiceInput) => mutate("invoices.create", (d) => finance.createInvoice(d, input)),

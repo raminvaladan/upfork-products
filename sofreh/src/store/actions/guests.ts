@@ -2,9 +2,9 @@
  * Guests: customer records, points, rewards, review replies and the loyalty programme itself. Campaigns are
  * simulated — they're logged, nothing is sent.
  */
-import type { Allergen, Customer, Localized, LoyaltyProgram } from "@/mock/types";
+import type { Allergen, Customer, Localized, LoyaltyProgram, Review } from "@/mock/types";
 import { uid } from "@/store/persist";
-import { audit, me, nowIso, type D } from "./util";
+import { audit, me, notify, nowIso, type D } from "./util";
 
 export type CustomerInput = Pick<Customer, "name" | "nameFa" | "phone"> & Partial<Pick<Customer, "email" | "tags" | "notes" | "allergies" | "marketingOptIn" | "company" | "taxId" | "preferredTableId" | "preferences">>;
 
@@ -70,6 +70,26 @@ export function redeemReward(d: D, customerId: string, rewardId: string) {
   c.pointsLedger.unshift({ at: nowIso(d), delta: -r.points, reason: { en: `Redeemed: ${r.name.en}`, fa: `استفاده: ${r.name.fa}` } });
   r.redeemed += 1;
   audit(d, me(), "loyalty.redeem", { en: `${c.name} redeemed ${r.name.en}`, fa: `${c.nameFa} از «${r.name.fa}» استفاده کرد` }, { type: "customer", id: c.id, label: c.name });
+}
+
+export type ReviewInput = Pick<Review, "rating" | "tags" | "comment" | "authorName" | "locale"> & { orderId?: string };
+
+/** A review from the guest menu after paying. Low ratings raise a high-priority notification. */
+export function addReview(d: D, input: ReviewInput): string {
+  const id = uid("rv");
+  const o = input.orderId ? d.orders[input.orderId] : undefined;
+  d.reviews[id] = { id, orderId: input.orderId, customerId: o?.customerId, authorName: input.authorName || (input.locale === "fa" ? "مهمان" : "Guest"), rating: input.rating, tags: input.tags, comment: input.comment?.trim() || undefined, locale: input.locale, at: nowIso(d), source: "qr" };
+  const stars = "★".repeat(input.rating);
+  notify(d, {
+    kind: "review",
+    category: "system",
+    priority: input.rating <= 2 ? "high" : "low",
+    title: { en: `New ${input.rating}★ review`, fa: `نظر تازه ${stars}` },
+    body: { en: input.comment?.trim() || `From table ${o?.tableIds?.[0] ?? ""}`.trim(), fa: input.comment?.trim() || "از منوی QR" },
+    link: "/reviews",
+    refId: id,
+  });
+  return id;
 }
 
 export function replyReview(d: D, reviewId: string, text: string) {
