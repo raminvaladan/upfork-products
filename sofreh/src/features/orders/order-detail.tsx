@@ -395,7 +395,7 @@ function GuestPanel({ order: o }: { order: Order }) {
       }
     >
       <div className="space-y-3 px-4 py-3">
-        <Link href={`/guests/customers/${customer.id}`} className="flex items-center gap-3 rounded-md outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary/40">
+        <Link href={`/customers/${customer.id}`} className="flex items-center gap-3 rounded-md outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary/40">
           <PersonAvatar name={customer.name} seed={customer.id} size="lg" />
           <div className="min-w-0">
             <p className="truncate font-medium">{l.name(customer)}</p>

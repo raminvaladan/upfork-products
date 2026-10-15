@@ -86,7 +86,7 @@ function Body() {
   const selected = q.rsv ? reservations[q.rsv] : undefined;
   const editing = q.edit && q.edit !== "new" ? reservations[q.edit] : undefined;
   const formOpen = q.edit === "new" || !!editing;
-  const seed: FormSeed = { at: q.t ? Number(q.t) : undefined, tableId: q.table ?? undefined, date: day };
+  const seed: FormSeed = { at: q.t ? Number(q.t) : undefined, tableId: q.table ?? undefined, date: day, customerId: q.customer ?? undefined };
 
   const open = (r: Reservation) => void set({ rsv: r.id });
   const edit = (r: Reservation) => void set({ edit: r.id, rsv: null });
@@ -173,7 +173,7 @@ function Body() {
       <Sheet open={!!selected} onOpenChange={(o) => !o && void set({ rsv: null })}>
         <SheetContent className="w-full gap-0 p-0 sm:max-w-md">{selected ? <RsvDetail r={selected} onEdit={() => edit(selected)} /> : null}</SheetContent>
       </Sheet>
-      <Sheet open={formOpen} onOpenChange={(o) => !o && void set({ edit: null, t: null, table: null })}>
+      <Sheet open={formOpen} onOpenChange={(o) => !o && void set({ edit: null, t: null, table: null, customer: null })}>
         <SheetContent className="w-full gap-0 p-0 sm:max-w-3xl">
           {formOpen ? (
             <RsvForm
@@ -182,7 +182,7 @@ function Body() {
               seed={seed}
               onDone={(id) => {
                 const r = id ? reservations[id] : undefined;
-                void set({ edit: null, t: null, table: null, rsv: null, date: r ? (serviceDayOf(new Date(r.startAt).getTime()) === today ? null : serviceDayOf(new Date(r.startAt).getTime())) : q.date });
+                void set({ edit: null, t: null, table: null, customer: null, rsv: null, date: r ? (serviceDayOf(new Date(r.startAt).getTime()) === today ? null : serviceDayOf(new Date(r.startAt).getTime())) : q.date });
               }}
             />
           ) : null}

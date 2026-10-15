@@ -29,6 +29,7 @@ export function useRsvUrl() {
       tag: parseAsArrayOf(parseAsString).withDefault([]),
       t: parseAsString,
       table: parseAsString,
+      customer: parseAsString,
     },
     { history: "replace", scroll: false },
   );

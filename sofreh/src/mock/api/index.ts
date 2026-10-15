@@ -4,6 +4,7 @@
  */
 import type { Course, OrderStatus, ReservationStatus, TableStatus } from "@/mock/types";
 import * as floor from "@/store/actions/floor";
+import * as guests from "@/store/actions/guests";
 import * as inv from "@/store/actions/inventory";
 import * as orders from "@/store/actions/orders";
 import * as rsv from "@/store/actions/reservations";
@@ -67,6 +68,23 @@ export const api = {
     send: (id: string, channel: "email" | "whatsapp") => mutate("po.send", (d) => inv.sendPurchaseOrder(d, id, channel)),
     receive: (id: string, got: Parameters<typeof inv.receivePurchaseOrder>[2]) => mutate("po.receive", (d) => inv.receivePurchaseOrder(d, id, got)),
     cancel: (id: string) => mutate("po.cancel", (d) => inv.cancelPurchaseOrder(d, id)),
+  },
+  customers: {
+    add: (input: guests.CustomerInput) => mutate("customers.add", (d) => guests.addCustomer(d, input)),
+    update: (id: string, patch: Partial<guests.CustomerInput>) => mutate("customers.update", (d) => guests.updateCustomer(d, id, patch)),
+    allergies: (id: string, list: Parameters<typeof guests.setAllergies>[2]) => mutate("customers.allergies", (d) => guests.setAllergies(d, id, list)),
+    tag: (ids: string[], tag: string, on = true) => mutate("customers.tag", (d) => guests.tagCustomers(d, ids, tag, on)),
+    points: (id: string, delta: number, reason: { en: string; fa: string }) => mutate("customers.points", (d) => guests.adjustPoints(d, id, delta, reason)),
+    redeem: (id: string, rewardId: string) => mutate("customers.redeem", (d) => guests.redeemReward(d, id, rewardId)),
+    campaign: (ids: string[], channel: "sms" | "email", title: string) => mutate("customers.campaign", (d) => guests.sendCampaign(d, ids, channel, title)),
+  },
+  loyalty: {
+    update: (patch: Parameters<typeof guests.updateLoyalty>[1]) => mutate("loyalty.update", (d) => guests.updateLoyalty(d, patch)),
+    reward: (id: string, patch: Parameters<typeof guests.setReward>[2]) => mutate("loyalty.reward", (d) => guests.setReward(d, id, patch)),
+    addReward: (input: Parameters<typeof guests.addReward>[1]) => mutate("loyalty.addReward", (d) => guests.addReward(d, input)),
+  },
+  reviews: {
+    reply: (id: string, text: string) => mutate("reviews.reply", (d) => guests.replyReview(d, id, text)),
   },
   stock: {
     receive: (ingredientId: string, qty: number, opts?: Parameters<typeof stock.receiveStock>[3]) => mutate("stock.receive", (d) => stock.receiveStock(d, ingredientId, qty, opts)),

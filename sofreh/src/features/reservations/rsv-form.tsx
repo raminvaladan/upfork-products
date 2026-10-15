@@ -59,7 +59,7 @@ const schema = z.object({
 type Values = z.input<typeof schema>;
 type Output = z.output<typeof schema>;
 
-export type FormSeed = { at?: number; tableId?: string; date?: string };
+export type FormSeed = { at?: number; tableId?: string; date?: string; customerId?: string };
 
 /** New or edit, in a two-column sheet. The form is mounted fresh for each booking (keyed by the caller). */
 export function RsvForm({ existing, seed, onDone }: { existing?: Reservation; seed?: FormSeed; onDone: (id?: string) => void }) {
@@ -99,15 +99,18 @@ export function RsvForm({ existing, seed, onDone }: { existing?: Reservation; se
         internalNotes: existing.internalNotes,
       };
     const party = seed?.tableId ? Math.min(4, tables[seed.tableId]?.seats ?? 2) : 2;
+    const guest = seed?.customerId ? customers[seed.customerId] : undefined;
     return {
-      guestName: "",
-      phone: "",
+      customerId: guest?.id,
+      guestName: guest?.name ?? "",
+      guestNameFa: guest?.nameFa,
+      phone: guest?.phone ?? "",
       partySize: party,
       date: seed?.date ?? (seed?.at ? dateKey(seed.at) : dateKey(now || Date.now())),
       time: seed?.at ?? null,
       durationMin: defaultDuration(settings, party),
       tableIds: seed?.tableId ? [seed.tableId] : [],
-      tags: [],
+      tags: guest ? [...(guest.tags.includes("VIP") ? ["VIP"] : []), ...(guest.allergies.length ? ["Allergy"] : [])] : [],
       deposit: false,
       depositAmount: settings.reservations.depositAmount,
       source: "phone",

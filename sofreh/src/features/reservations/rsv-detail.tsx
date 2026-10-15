@@ -221,7 +221,7 @@ function GuestCard({ r }: { r: Reservation }) {
         <PersonAvatar name={r.guestName} seed={r.customerId ?? r.id} size="lg" />
         <div className="min-w-0 flex-1">
           {customer ? (
-            <Link href={`/guests/customers/${customer.id}`} className="font-medium hover:underline">
+            <Link href={`/customers/${customer.id}`} className="font-medium hover:underline">
               {l.name(customer)}
             </Link>
           ) : (

@@ -206,6 +206,10 @@ function mergeHistory(chunk: HistoryChunk) {
   const customers = { ...db.customers };
   for (const [id, ledger] of Object.entries(chunk.ledgers)) if (customers[id]) customers[id] = { ...customers[id], pointsLedger: ledger };
   next.customers = customers;
+  // Rewards count the redemptions the ledgers now show.
+  const used = new Map<string, number>();
+  for (const c of Object.values(customers)) for (const e of c.pointsLedger) if (e.delta < 0 && e.reason.en.startsWith("Redeemed: ")) used.set(e.reason.en.slice(10), (used.get(e.reason.en.slice(10)) ?? 0) + 1);
+  next.settings = { ...db.settings, loyalty: { ...db.settings.loyalty, rewards: db.settings.loyalty.rewards.map((r) => ({ ...r, redeemed: Math.max(r.redeemed, used.get(r.name.en) ?? 0) })) } };
   // Saved changes to history entities: the ones from boot, plus whatever other tabs saved since.
   const latest = loadSaved()?.overrides ?? {};
   const historyOnly: Overrides = {};

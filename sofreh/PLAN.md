@@ -13,7 +13,7 @@ is built by the lead, one phase at a time, each ending with tsc + eslint + i18n 
 - [x] B — Orders: list (table/board), filters, saved views, detail page + sheet, timeline, refund flow, bulk actions
 - [x] C — Reservations: timeline (drag/resize, conflicts), list, calendar, waitlist, new/edit sheet with smart table suggestion
 - [x] D — Inventory: stock, recipes, suppliers, purchase orders (+ create-from-low-stock wizard, receive), waste log, stock count
-- [ ] E — Guests: customers (segments), profile, loyalty, reviews
+- [x] E — Guests: customers (segments), profile, loyalty, reviews
 - [ ] F — Finance: invoices (A4 + editor), payments, cash & shifts + Z-report
 - [ ] G — Team: staff + profile, schedule, timeclock (+ kiosk), roles, permissions matrix
 - [ ] H — Settings (14 sections) + notifications page
