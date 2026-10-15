@@ -34,6 +34,7 @@ import {
 import { buildTables, floorElementDefs, zoneDefs } from "./floor-data";
 import { firstInvoiceNumber, generateDay, HISTORY_DAYS, type GenCtx } from "./history";
 import { lowToday, supplierDefs } from "./inventory-data";
+import { buildCateringInvoices } from "./catering";
 import { buildReservations, buildSchedule, buildShifts, buildTimeclock, coreInventory, corePurchaseOrders, historyInventory } from "./operations";
 import { defaultSettings } from "./settings-data";
 import { buildAudit, buildNotifications, buildToday, deriveTimeline, heldDraft, idleDrafts } from "./today";
@@ -199,6 +200,7 @@ export function createCore(opts: SeedOptions): Db {
   });
   const audit = buildAudit(nowMs, { voidOrder, poCode: purchaseOrders.find((p) => p.supplierId === "caspian" && p.status === "sent")?.code ?? "PO-0031" });
   const held = heldDraft(nowMs, items, pricing);
+  const catering = buildCateringInvoices({ anchor, items, customers: customerList, settings });
 
   return {
     branches: indexBy(branchesFor(currency, timezone)),
@@ -220,8 +222,8 @@ export function createCore(opts: SeedOptions): Db {
     suppliers: indexBy(supplierDefs),
     purchaseOrders: indexBy(purchaseOrders),
     waste: {},
-    invoices: indexBy(day.invoices),
-    payments: indexBy(day.payments),
+    invoices: indexBy([...day.invoices, ...catering.invoices]),
+    payments: indexBy([...day.payments, ...catering.payments]),
     registers: indexBy(registerDefs),
     shifts: indexBy(shifts),
     staff: indexBy(staff),

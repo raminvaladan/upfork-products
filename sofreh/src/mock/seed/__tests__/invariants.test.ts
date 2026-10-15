@@ -81,7 +81,9 @@ describe("seed invariants", () => {
   });
 
   it("invoice numbers run without gaps", () => {
+    // The retail series; catering invoices (INV-YYYY-C…) run their own.
     const nums = allInvoices()
+      .filter((i) => /^INV-\d{4}-\d+$/.test(i.code))
       .map((i) => Number(i.code.slice(9)))
       .sort((a, b) => a - b);
     for (let i = 1; i < nums.length; i++) expect(nums[i]).toBe(nums[i - 1] + 1);

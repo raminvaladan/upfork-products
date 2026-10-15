@@ -3,6 +3,7 @@
  * operation a real backend would expose. See docs/BACKEND.md for the swap.
  */
 import type { Course, OrderStatus, ReservationStatus, TableStatus } from "@/mock/types";
+import * as finance from "@/store/actions/finance";
 import * as floor from "@/store/actions/floor";
 import * as guests from "@/store/actions/guests";
 import * as inv from "@/store/actions/inventory";
@@ -85,6 +86,21 @@ export const api = {
   },
   reviews: {
     reply: (id: string, text: string) => mutate("reviews.reply", (d) => guests.replyReview(d, id, text)),
+  },
+  invoices: {
+    create: (input: finance.InvoiceInput) => mutate("invoices.create", (d) => finance.createInvoice(d, input)),
+    duplicate: (id: string) => mutate("invoices.duplicate", (d) => finance.duplicateInvoice(d, id)),
+    void: (id: string, reason: string) => mutate("invoices.void", (d) => finance.voidInvoice(d, id, reason)),
+    email: (id: string, to: string) => mutate("invoices.email", (d) => finance.emailInvoice(d, id, to)),
+  },
+  payments: {
+    record: (input: finance.PaymentInput) => mutate("payments.record", (d) => finance.recordPayment(d, input)),
+    refund: (id: string, input: Parameters<typeof finance.refundPayment>[2]) => mutate("payments.refund", (d) => finance.refundPayment(d, id, input)),
+  },
+  shifts: {
+    move: (shiftId: string, type: "pay_in" | "pay_out", amount: number, reason: string) => mutate("shifts.move", (d) => finance.cashMovement(d, shiftId, type, amount, reason)),
+    close: (shiftId: string, counted: Record<string, number>, expected: number) => mutate("shifts.close", (d) => finance.closeShift(d, shiftId, counted, expected)),
+    start: (registerId: string, float: number) => mutate("shifts.start", (d) => finance.startShift(d, registerId, float)),
   },
   stock: {
     receive: (ingredientId: string, qty: number, opts?: Parameters<typeof stock.receiveStock>[3]) => mutate("stock.receive", (d) => stock.receiveStock(d, ingredientId, qty, opts)),
