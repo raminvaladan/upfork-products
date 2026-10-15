@@ -1,0 +1,117 @@
+/* Parley chat: motion and small effects that Tailwind classes don't cover. Colours come from the theme tokens. */
+
+@keyframes parley-typing {
+	0%,
+	60%,
+	100% {
+		transform: translateY(0);
+		opacity: 0.4;
+	}
+	30% {
+		transform: translateY(-3px);
+		opacity: 1;
+	}
+}
+
+.parley-typing-dot {
+	animation: parley-typing 1.1s ease-in-out infinite;
+}
+.parley-typing-dot:nth-child(2) {
+	animation-delay: 0.15s;
+}
+.parley-typing-dot:nth-child(3) {
+	animation-delay: 0.3s;
+}
+
+/* A message the view jumps to (reply quotes, search, pinned bar) washes with --accent, then fades out. */
+@keyframes parley-pulse {
+	0%,
+	35% {
+		background-color: var(--accent);
+	}
+	100% {
+		background-color: transparent;
+	}
+}
+.parley-pulse {
+	animation: parley-pulse 1.8s ease-out;
+}
+
+@keyframes parley-recording {
+	50% {
+		opacity: 0.3;
+	}
+}
+.parley-recording {
+	animation: parley-recording 1.2s ease-in-out infinite;
+}
+
+@keyframes parley-ring {
+	0% {
+		transform: scale(1);
+		opacity: 0.5;
+	}
+	100% {
+		transform: scale(1.45);
+		opacity: 0;
+	}
+}
+.parley-ring {
+	animation: parley-ring 2s ease-out infinite;
+}
+.parley-ring-delayed {
+	animation: parley-ring 2s ease-out 1s infinite;
+}
+
+@keyframes parley-voice {
+	0%,
+	100% {
+		transform: scaleY(0.35);
+	}
+	50% {
+		transform: scaleY(1);
+	}
+}
+.parley-voice-bar {
+	animation: parley-voice 0.9s ease-in-out infinite;
+	transform-origin: center;
+}
+
+/* Rows that scroll sideways (quick replies, chips) fade out at the edge that has more to show. */
+.parley-fade-x {
+	--fade-left: 0px;
+	--fade-right: 0px;
+	mask-image: linear-gradient(
+		to right,
+		transparent,
+		black var(--fade-left),
+		black calc(100% - var(--fade-right)),
+		transparent
+	);
+	scrollbar-width: none;
+}
+.parley-fade-x::-webkit-scrollbar {
+	display: none;
+}
+
+.parley-no-scrollbar {
+	scrollbar-width: none;
+}
+.parley-no-scrollbar::-webkit-scrollbar {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.parley-typing-dot,
+	.parley-recording,
+	.parley-ring,
+	.parley-ring-delayed,
+	.parley-voice-bar {
+		animation: none;
+	}
+	.parley-pulse {
+		animation-duration: 0.01ms;
+		background-color: var(--accent);
+		transition: background-color 1.2s step-end;
+	}
+}
