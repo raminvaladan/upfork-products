@@ -481,8 +481,7 @@ function GuestField({ v, customers, reservations, onPick, onClear }: { v: Values
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 font-medium">
               {l.name(c)}
-              <StatusChip tone={c.tier === "saffron" ? "plum" : c.tier === "gold" ? "warning" : "neutral"} size="sm">
-                {c.tier === "saffron" ? <Crown className="size-3" /> : null}
+              <StatusChip tone={c.tier === "saffron" ? "plum" : c.tier === "gold" ? "warning" : "neutral"} icon={c.tier === "saffron" ? Crown : undefined} size="sm">
                 {tt(c.tier)}
               </StatusChip>
             </p>
@@ -497,8 +496,7 @@ function GuestField({ v, customers, reservations, onPick, onClear }: { v: Values
             {c.allergies.length ? (
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {c.allergies.map((a) => (
-                  <StatusChip key={a.allergen} tone={a.severity === "severe" ? "danger" : "warning"} size="sm">
-                    <AlertTriangle className="size-3" />
+                  <StatusChip key={a.allergen} tone={a.severity === "severe" ? "danger" : "warning"} size="sm" icon={AlertTriangle}>
                     {ta(a.allergen)}
                   </StatusChip>
                 ))}

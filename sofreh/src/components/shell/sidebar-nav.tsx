@@ -19,7 +19,7 @@ const urgent: BadgeKey[] = ["lateTickets"];
 
 export function isActivePath(pathname: string, item: NavItem) {
   const paths = [item.href.split("?")[0], ...(item.match ?? [])];
-  return paths.some((p) => pathname === p || (p !== "/" && pathname.startsWith(`${p}/`)));
+  return paths.some((p) => pathname === p || (!item.exact && p !== "/" && pathname.startsWith(`${p}/`)));
 }
 
 export function useNavBadges() {

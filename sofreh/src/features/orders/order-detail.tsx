@@ -68,8 +68,7 @@ export function OrderHead({ order: o, size = "md" }: { order: Order; size?: "md"
         {o.flags.map((f) => {
           const Ico = flagIcon[f];
           return (
-            <StatusChip key={f} tone={flagTone[f]} size="sm">
-              <Ico className="size-3" />
+            <StatusChip key={f} tone={flagTone[f]} size="sm" icon={Ico}>
               {t(`flags.${f}`)}
             </StatusChip>
           );
@@ -418,8 +417,7 @@ function GuestPanel({ order: o }: { order: Order }) {
           {customer.allergies.length ? (
             <div className="flex flex-wrap gap-1.5">
               {customer.allergies.map((a) => (
-                <StatusChip key={a.allergen} tone={a.severity === "severe" ? "danger" : "warning"} size="sm">
-                  <AlertTriangle className="size-3" />
+                <StatusChip key={a.allergen} tone={a.severity === "severe" ? "danger" : "warning"} size="sm" icon={AlertTriangle}>
                   {ta(a.allergen)}
                 </StatusChip>
               ))}

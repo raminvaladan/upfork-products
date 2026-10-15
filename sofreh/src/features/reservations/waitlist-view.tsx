@@ -98,8 +98,7 @@ function WaitCard({ w, now }: { w: WaitlistEntry; now: number }) {
       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <span>{t("quoted", { min: fmt.integer(w.quotedMin) })}</span>
         {w.status === "notified" ? (
-          <StatusChip tone="info" size="sm">
-            <BellRing className="size-3" />
+          <StatusChip tone="info" size="sm" icon={BellRing}>
             {t("notified", { time: fmt.time(w.notifiedAt!) })}
           </StatusChip>
         ) : over ? (

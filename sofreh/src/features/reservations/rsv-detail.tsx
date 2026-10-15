@@ -233,8 +233,7 @@ function GuestCard({ r }: { r: Reservation }) {
           </p>
         </div>
         {customer ? (
-          <StatusChip tone={customer.tier === "saffron" ? "plum" : customer.tier === "gold" ? "warning" : "neutral"} size="sm">
-            {customer.tier === "saffron" ? <Crown className="size-3" /> : null}
+          <StatusChip tone={customer.tier === "saffron" ? "plum" : customer.tier === "gold" ? "warning" : "neutral"} icon={customer.tier === "saffron" ? Crown : undefined} size="sm">
             {tt(customer.tier)}
           </StatusChip>
         ) : null}

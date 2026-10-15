@@ -132,7 +132,13 @@ export function corePurchaseOrders(args: { anchor: string; deliveries: Delivery[
       id: `po-${n++}`,
       code,
       supplierId,
-      lines: ids.map((id) => ({ ingredientId: id, qty: round(ing(id), ing(id).par - ing(id).onHand), unitCost: ing(id).costPerUnit })),
+      // Enough to get back to par, never less than a quarter of it (some items were topped up since).
+      lines: ids.map((id) => {
+        const x = ing(id);
+        const step = x.unit === "kg" || x.unit === "l" ? 0.5 : x.unit === "pc" ? 1 : 100;
+        const want = Math.max(x.par - x.onHand, x.par * 0.25);
+        return { ingredientId: id, qty: round(x, Math.ceil(want / step) * step), unitCost: x.costPerUnit };
+      }),
       status,
       expectedAt: iso(atMinutes(anchor, 1, 10 * 60)),
       createdAt: iso(atMinutes(anchor, 0, 15 * 60 + 40)),

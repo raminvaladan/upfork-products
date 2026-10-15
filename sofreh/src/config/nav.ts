@@ -16,6 +16,8 @@ export type NavItem = {
   external?: boolean;
   /** Extra paths that also mark this item active. */
   match?: string[];
+  /** Only the page itself, not the pages below it (Stock at /inventory sits above Recipes, Suppliers…). */
+  exact?: boolean;
 };
 
 export type NavGroup = { key: string; items: NavItem[]; showcase?: boolean };
@@ -52,7 +54,7 @@ export const navGroups: NavGroup[] = [
   {
     key: "inventory",
     items: [
-      { key: "stock", href: "/inventory", icon: "Package", resource: "inventory", badge: "lowStock" },
+      { key: "stock", href: "/inventory", icon: "Package", resource: "inventory", badge: "lowStock", exact: true },
       { key: "recipes", href: "/inventory/recipes", icon: "BookOpen", resource: "inventory" },
       { key: "suppliers", href: "/inventory/suppliers", icon: "Truck", resource: "purchasing" },
       { key: "purchaseOrders", href: "/inventory/purchase-orders", icon: "ClipboardList", resource: "purchasing" },

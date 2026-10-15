@@ -10,7 +10,7 @@ type IngredientDef = Pick<Ingredient, "id" | "name" | "category" | "unit" | "par
 };
 
 export const supplierDefs: Supplier[] = [
-  { id: "greenfield", name: { en: "Greenfield Produce", fa: "تره‌بار سبزدشت" }, contactName: "Leila Farahani", phone: "+98 912 410 2280", email: "orders@greenfield.example", leadDays: 1, rating: 4.7, categories: ["produce"], monogram: "GP", color: "#3A9462" },
+  { id: "greenfield", name: { en: "Greenfield Produce", fa: "تره‌بار سبزدشت" }, contactName: "Parvin Ghaderi", phone: "+98 912 410 2280", email: "orders@greenfield.example", leadDays: 1, rating: 4.7, categories: ["produce"], monogram: "GP", color: "#3A9462" },
   { id: "alborz", name: { en: "Alborz Butchery", fa: "قصابی البرز" }, contactName: "Hamid Karimi", phone: "+98 912 330 1945", email: "sales@alborz-butchery.example", leadDays: 2, rating: 4.8, categories: ["meat"], monogram: "AB", color: "#C8475E" },
   { id: "caspian", name: { en: "Caspian Fresh Fish", fa: "ماهی تازهٔ کاسپین" }, contactName: "Omid Rostami", phone: "+98 911 125 7720", email: "desk@caspianfish.example", leadDays: 2, rating: 4.3, categories: ["seafood"], monogram: "CF", color: "#1E97A5" },
   { id: "sahar", name: { en: "Sahar Dairy", fa: "لبنیات سحر" }, contactName: "Nasrin Ahmadi", phone: "+98 912 774 0312", email: "b2b@sahardairy.example", leadDays: 1, rating: 4.6, categories: ["dairy"], monogram: "SD", color: "#3F62C4" },
@@ -23,11 +23,11 @@ export const ingredientDefs: IngredientDef[] = [
   { id: "beef-mince", name: { en: "Ground beef", fa: "گوشت چرخ‌کردهٔ گوساله" }, category: "meat", unit: "kg", cost: 1400, daily: 14.5, par: 50, min: 15, max: 75, supplierId: "alborz", storage: "walk_in", life: 4 },
   { id: "brisket", name: { en: "Beef brisket", fa: "بریسکت گوساله" }, category: "meat", unit: "kg", cost: 1800, daily: 2.0, par: 7, min: 2, max: 10, supplierId: "alborz", storage: "walk_in", life: 6 },
   { id: "chicken-breast", name: { en: "Chicken breast", fa: "سینهٔ مرغ" }, category: "meat", unit: "kg", cost: 900, daily: 13.5, par: 48, min: 14, max: 70, supplierId: "alborz", storage: "walk_in", life: 4 },
-  { id: "chicken-wings", name: { en: "Chicken wings", fa: "بال مرغ" }, category: "meat", unit: "kg", cost: 700, daily: 4.2, par: 15, min: 4, max: 22, supplierId: "alborz", storage: "walk_in", life: 4 },
+  { id: "chicken-wings", name: { en: "Chicken wings", fa: "بال مرغ" }, category: "meat", unit: "kg", cost: 700, daily: 4.2, par: 15, min: 4, max: 22, supplierId: "alborz", storage: "freezer", life: 60 },
   { id: "lamb", name: { en: "Lamb cutlets", fa: "شیشلیک گوسفندی" }, category: "meat", unit: "kg", cost: 2200, daily: 8.4, par: 30, min: 8, max: 45, supplierId: "alborz", storage: "walk_in", life: 5 },
   { id: "beef-fillet", name: { en: "Beef fillet", fa: "فیلهٔ گوساله" }, category: "meat", unit: "kg", cost: 2800, daily: 3.5, par: 12, min: 3.5, max: 18, supplierId: "alborz", storage: "walk_in", life: 5 },
   { id: "smoked-beef", name: { en: "Smoked beef", fa: "گوشت دودی" }, category: "meat", unit: "kg", cost: 2000, daily: 1.5, par: 5, min: 1.5, max: 8, supplierId: "alborz", storage: "walk_in", life: 14 },
-  { id: "pepperoni", name: { en: "Beef pepperoni", fa: "پپرونی گوساله" }, category: "meat", unit: "kg", cost: 1600, daily: 1.2, par: 4.5, min: 1.2, max: 7, supplierId: "alborz", storage: "walk_in", life: 21 },
+  { id: "pepperoni", name: { en: "Beef pepperoni", fa: "پپرونی گوساله" }, category: "meat", unit: "kg", cost: 1600, daily: 1.2, par: 4.5, min: 1.2, max: 7, supplierId: "alborz", storage: "freezer", life: 60 },
   // Seafood
   { id: "salmon", name: { en: "Salmon fillet", fa: "فیلهٔ سالمون" }, category: "seafood", unit: "kg", cost: 3200, daily: 2.9, par: 10, min: 3, max: 15, supplierId: "caspian", storage: "walk_in", life: 3 },
   // Dairy

@@ -500,6 +500,8 @@ export interface WasteEntry {
   at: string;
   by: string;
   note?: string;
+  /** A small JPEG data URL taken when it was logged. */
+  photo?: string;
 }
 
 export interface InvoiceLine {

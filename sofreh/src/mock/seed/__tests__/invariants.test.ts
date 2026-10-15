@@ -44,6 +44,14 @@ describe("seed invariants", () => {
     }
   });
 
+  it("purchase orders only order positive quantities at a real cost", () => {
+    for (const po of [...Object.values(core.purchaseOrders), ...history.purchaseOrders])
+      for (const l of po.lines) {
+        expect(l.qty).toBeGreaterThan(0);
+        expect(l.unitCost).toBeGreaterThan(0);
+      }
+  });
+
   it("no two live reservations overlap on a table", () => {
     const live = Object.values(core.reservations).filter((r) => r.status !== "cancelled");
     const byTable = new Map<string, [number, number, string][]>();

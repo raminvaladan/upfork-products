@@ -4,6 +4,7 @@
  */
 import type { Course, OrderStatus, ReservationStatus, TableStatus } from "@/mock/types";
 import * as floor from "@/store/actions/floor";
+import * as inv from "@/store/actions/inventory";
 import * as orders from "@/store/actions/orders";
 import * as rsv from "@/store/actions/reservations";
 import * as stock from "@/store/actions/stock";
@@ -53,6 +54,19 @@ export const api = {
     notify: (id: string) => mutate("waitlist.notify", (d) => floor.notifyWaitlist(d, id)),
     seat: (id: string, tableId: string, serverId?: string) => mutate("waitlist.seat", (d) => floor.seatWaitlist(d, id, tableId, serverId)),
     remove: (id: string) => mutate("waitlist.remove", (d) => rsv.removeWaitlist(d, id)),
+  },
+  inventory: {
+    add: (input: inv.IngredientInput) => mutate("inventory.add", (d) => inv.addIngredient(d, input)),
+    update: (id: string, patch: Partial<inv.IngredientInput>) => mutate("inventory.update", (d) => inv.updateIngredient(d, id, patch)),
+    waste: (input: inv.WasteInput) => mutate("inventory.waste", (d) => inv.logWaste(d, input)),
+    count: (counts: Record<string, number>, area: string) => mutate("inventory.count", (d) => inv.commitCount(d, counts, area)),
+  },
+  purchasing: {
+    create: (input: inv.PoInput) => mutate("po.create", (d) => inv.createPurchaseOrder(d, input)),
+    update: (id: string, patch: Partial<inv.PoInput>) => mutate("po.update", (d) => inv.updatePurchaseOrder(d, id, patch)),
+    send: (id: string, channel: "email" | "whatsapp") => mutate("po.send", (d) => inv.sendPurchaseOrder(d, id, channel)),
+    receive: (id: string, got: Parameters<typeof inv.receivePurchaseOrder>[2]) => mutate("po.receive", (d) => inv.receivePurchaseOrder(d, id, got)),
+    cancel: (id: string) => mutate("po.cancel", (d) => inv.cancelPurchaseOrder(d, id)),
   },
   stock: {
     receive: (ingredientId: string, qty: number, opts?: Parameters<typeof stock.receiveStock>[3]) => mutate("stock.receive", (d) => stock.receiveStock(d, ingredientId, qty, opts)),
