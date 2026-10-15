@@ -17,7 +17,7 @@ import type { MenuItem } from "@/mock/types";
 import { useDb } from "@/store/hooks";
 import { channelIcon } from "../components/channel-toggles";
 import { Field, Panel } from "../components/field";
-import { MoneyInput } from "../components/money-input";
+import { MoneyInput } from "@/components/domain/money-input";
 import { marginOf, recipeCost } from "../lib/costing";
 import { MarginMeter } from "./margin-meter";
 import type { ItemForm } from "./schema";

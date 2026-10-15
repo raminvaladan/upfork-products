@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { useDb } from "@/store/hooks";
 import { menuApi } from "../api";
 import { ItemThumb } from "../components/item-thumb";
-import { MoneyInput } from "../components/money-input";
+import { MoneyInput } from "@/components/domain/money-input";
 import { useRun } from "../use-run";
 
 /** New price for a bulk change: ± percent or amount, optionally rounded to the currency's price step. */

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import type { ComboSlot } from "@/mock/types";
 import { useDb } from "@/store/hooks";
 import { ItemThumb } from "../components/item-thumb";
-import { MoneyInput } from "../components/money-input";
+import { MoneyInput } from "@/components/domain/money-input";
 import { slotChoices } from "../lib/combo";
 import { useSortedCategories } from "../selectors";
 

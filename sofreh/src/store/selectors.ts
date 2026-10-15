@@ -18,7 +18,7 @@ export function activeOrders(db: Db): Order[] {
 }
 
 /** SLA thresholds (minutes) for a station, from the station or the settings. */
-export function slaFor(db: Db, stationId: string) {
+export function slaFor(db: Pick<Db, "stations" | "settings">, stationId: string) {
   const st = db.stations[stationId];
   const s = db.settings.kitchenSla[stationId] ?? db.settings.kitchenSla.default;
   return { warn: st?.slaWarnMin ?? s.warn, late: st?.slaLateMin ?? s.late };

@@ -14,7 +14,7 @@ import type { ModifierOption } from "@/mock/types";
 import { useDb } from "@/store/hooks";
 import { DecimalInput } from "../components/decimal-input";
 import { IngredientPicker } from "../components/ingredient-picker";
-import { MoneyInput } from "../components/money-input";
+import { MoneyInput } from "@/components/domain/money-input";
 
 /** One option: names, price change, default, quantity, an ingredient it uses (for stock), drag to reorder. */
 export function OptionRow({

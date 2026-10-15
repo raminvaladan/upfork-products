@@ -12,7 +12,7 @@ import { useL } from "@/hooks/use-format";
 import type { Allergen, Badge, DietTag } from "@/mock/types";
 import { useDb } from "@/store/hooks";
 import { useMemo } from "react";
-import { FilterPopover, type FilterOption } from "../components/filter-popover";
+import { FilterPopover, type FilterOption } from "@/components/domain/filter-popover";
 import { useSortedCategories, type ItemRow } from "../selectors";
 import { filterKeys, passes, type FilterKey, type ItemFilters } from "./use-item-filters";
 

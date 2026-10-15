@@ -124,6 +124,15 @@
     "tables": "{count, plural, one {# table} other {# tables}}",
     "points": "{count, plural, one {# pt} other {# pts}}"
   },
+  "views": {
+    "label": "Saved views",
+    "save": "Save",
+    "name": "Name this view",
+    "placeholder": "Name this view, e.g. Late deliveries",
+    "saved": "View “{name}” saved",
+    "none": "No saved views yet",
+    "delete": "Delete view"
+  },
   "demo": {
     "simulatedToast": "{action} (simulated)",
     "rolledBack": "Couldn't save — rolled back",

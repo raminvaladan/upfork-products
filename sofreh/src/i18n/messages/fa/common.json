@@ -124,6 +124,15 @@
     "tables": "{count, plural, other {# میز}}",
     "points": "{count, plural, other {# امتیاز}}"
   },
+  "views": {
+    "label": "نماهای ذخیره‌شده",
+    "save": "ذخیره",
+    "name": "نامی برای این نما",
+    "placeholder": "نام نما، مثلاً ارسال‌های دیرکرده",
+    "saved": "نمای «{name}» ذخیره شد",
+    "none": "هنوز نمایی ذخیره نشده",
+    "delete": "حذف نما"
+  },
   "demo": {
     "simulatedToast": "{action} (شبیه‌سازی)",
     "rolledBack": "ذخیره نشد؛ تغییر برگردانده شد",

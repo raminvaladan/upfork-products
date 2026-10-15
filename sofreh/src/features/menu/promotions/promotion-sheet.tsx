@@ -17,7 +17,7 @@ import { ChannelToggles } from "../components/channel-toggles";
 import { DateField } from "../components/date-field";
 import { DecimalInput } from "../components/decimal-input";
 import { Counter, Field } from "../components/field";
-import { MoneyInput } from "../components/money-input";
+import { MoneyInput } from "@/components/domain/money-input";
 import { ScheduleEditor } from "../components/schedule";
 import { codeFrom } from "../lib/promo";
 import { validRange } from "../lib/schedule";

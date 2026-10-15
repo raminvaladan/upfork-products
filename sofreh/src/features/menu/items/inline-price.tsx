@@ -7,7 +7,7 @@ import { useFormat, useL } from "@/hooks/use-format";
 import { cn } from "@/lib/utils";
 import type { MenuItem } from "@/mock/types";
 import { menuApi } from "../api";
-import { MoneyInput } from "../components/money-input";
+import { MoneyInput } from "@/components/domain/money-input";
 import { useRun } from "../use-run";
 
 /** The price, editable in place: click, type, Enter (Esc cancels). Saved with an Undo toast. */

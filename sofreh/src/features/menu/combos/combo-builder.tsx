@@ -19,7 +19,7 @@ import { ChannelToggles } from "../components/channel-toggles";
 import { DecimalInput } from "../components/decimal-input";
 import { Counter, Field } from "../components/field";
 import { ItemThumb } from "../components/item-thumb";
-import { MoneyInput } from "../components/money-input";
+import { MoneyInput } from "@/components/domain/money-input";
 import { ScheduleEditor } from "../components/schedule";
 import { quoteCombo, slotChoices } from "../lib/combo";
 import { validRange } from "../lib/schedule";

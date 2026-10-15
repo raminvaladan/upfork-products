@@ -16,7 +16,7 @@ import { useFormat, useL } from "@/hooks/use-format";
 import { presetRange, type RangePreset } from "@/lib/ranges";
 import { cn } from "@/lib/utils";
 import { useDb, useNow } from "@/store/hooks";
-import { FilterPopover } from "../components/filter-popover";
+import { FilterPopover } from "@/components/domain/filter-popover";
 import { HeaderSkeleton, MenuPage } from "../components/page-shell";
 import { attachRates, engineer, ordersIn, type EngClass } from "../lib/engineering";
 import { useSortedCategories } from "../selectors";
