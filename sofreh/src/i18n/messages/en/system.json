@@ -3,5 +3,78 @@
     "title": "You don't have access to this page",
     "body": "Your role ({role}) can't {action} {resource}.",
     "ask": "Ask {names} to change your role"
+  },
+  "notFound": {
+    "title": "This dish isn't on the menu",
+    "body": "The page you asked for doesn't exist, or it moved. Try a search, or pick up from one of these.",
+    "search": "Search the menu…",
+    "links": {
+      "dashboard": "Dashboard",
+      "pos": "POS",
+      "menu": "Menu",
+      "kitchen": "Kitchen display",
+      "reservations": "Reservations"
+    }
+  },
+  "serverError": {
+    "title": "A small kitchen fire — we're on it",
+    "body": "Something went wrong on our side. Your orders and payments are safe; try again in a moment.",
+    "retry": "Try again",
+    "home": "Back to the dashboard",
+    "reference": "Reference {id}",
+    "status": "The team has been told."
+  },
+  "segmentError": {
+    "title": "This page didn't load",
+    "body": "The rest of Sofreh is fine. Try again, or go back to where you were.",
+    "retry": "Try again",
+    "back": "Go back"
+  },
+  "maintenance": {
+    "title": "We're tidying the kitchen",
+    "body": "The back office is getting an update and will be back in about 15 minutes. Service keeps running.",
+    "footer": "Planned update · Sunday 03:00–03:15",
+    "status": {
+      "pos": "POS terminals",
+      "kds": "Kitchen displays",
+      "guest": "Guest QR menu",
+      "office": "Back office"
+    },
+    "working": "Working",
+    "updating": "Updating"
+  },
+  "offline": {
+    "title": "You're offline",
+    "body": "No connection right now. Sofreh keeps working on this device and catches up when you're back.",
+    "tips": {
+      "orders": "New orders are saved here and sent when the connection returns.",
+      "kitchen": "Tickets already on the kitchen screen stay there.",
+      "sync": "Payments taken offline sync with their real times."
+    },
+    "back": "Back online — reload",
+    "retry": "Try again"
+  },
+  "comingSoon": {
+    "title": "Something good is simmering",
+    "body": "Online ordering for delivery is coming to Golnar soon. Leave your e-mail and we'll tell you first.",
+    "email": "Your e-mail",
+    "notify": "Notify me",
+    "thanks": "Thanks — we'll be in touch."
+  },
+  "index": {
+    "title": "Error & system pages",
+    "description": "Every state a guest or a teammate can land on, drawn in the same clay style. Each one opens the real page.",
+    "open": "Open",
+    "preview403": "How a waiter sees Finance → Invoices",
+    "preview500": "The page-level error, shown inline",
+    "uses": {
+      "notFound": "Unknown addresses and deleted records, with a search and the main places.",
+      "serverError": "When a whole page fails to render. Try again or go home.",
+      "forbidden": "Names the missing permission and who can grant it.",
+      "segmentError": "One back-office page fails; the shell and the rest keep working.",
+      "maintenance": "Planned updates, with what's still running.",
+      "offline": "The PWA fallback when the connection drops.",
+      "comingSoon": "A placeholder for a feature on the way, with a sign-up."
+    }
   }
 }
