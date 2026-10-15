@@ -10,7 +10,7 @@ is built by the lead, one phase at a time, each ending with tsc + eslint + i18n 
 
 ## Remaining phases (lead, in order)
 - [ ] A — Stabilise wave 1: lint errors, check POS payment/receipt, reports pages, commit
-- [ ] B — Orders: list (table/board), filters, saved views, detail page + sheet, timeline, refund flow, bulk actions
+- [x] B — Orders: list (table/board), filters, saved views, detail page + sheet, timeline, refund flow, bulk actions
 - [ ] C — Reservations: timeline (drag/resize, conflicts), list, calendar, waitlist, new/edit sheet with smart table suggestion
 - [ ] D — Inventory: stock, recipes, suppliers, purchase orders (+ create-from-low-stock wizard, receive), waste log, stock count
 - [ ] E — Guests: customers (segments), profile, loyalty, reviews
@@ -20,5 +20,6 @@ is built by the lead, one phase at a time, each ending with tsc + eslint + i18n 
 - [ ] K — Art: clay illustrations (12), brand scenes (SofrehSpread, AuthInterior, promos, KitchenPass), art review page
 - [ ] I — Guest QR menu `/m/[tableCode]` (cover, categories, dish sheet, cart, tracker, call waiter, pay, review)
 - [ ] J — Auth suite, onboarding, system pages (404, 500, maintenance, offline, coming soon, 403, /errors)
+- [x] Photos — real dish photos (46, Unsplash, `scripts/dish-photos.mjs`, PHOTOS.md); cards get photo headers
 - [ ] L — Demo hub, design-system page, icons + PWA manifest, image pipeline scripts, README + docs
 - [ ] M — Polish: full screenshot pass (light/dark/fa/tablet/phone), fixes, E2E scripts, production build, review server :5700

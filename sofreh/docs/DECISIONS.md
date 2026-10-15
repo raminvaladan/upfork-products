@@ -23,9 +23,12 @@ Where the spec was silent or a trade-off was needed, this is what was chosen and
    re-creates the sample data in that currency (with the demo rates in `config/currency.ts`) instead of mixing currencies.
    IRT prices round to 1,000 Toman; tax-inclusive pricing is the default for IRT/IRR.
 8. **Order numbers reset daily** (#1001…), as on kitchen screens and order boards; payment codes run in daily blocks.
-9. **Imagery.** No image-generation key was available, so every dish is **drawn in code** (one parametric SVG per dish in the
-   house style), and the scenes and illustrations are SVG too. The image pipeline (`scripts/images/*`) generates photos when a key
-   is set; `DishImage` prefers a photo when one exists.
+9. **Imagery.** Dishes use **real photos** (the owner asked for them): 46 Unsplash photos, chosen one per dish, listed in
+   `src/config/dish-photos.json` and downloaded by `scripts/dish-photos.mjs` into `public/images/dishes/` in three sizes
+   (960 × 720, 480 × 360 cards, 320 × 320 round thumbnails); credits in `PHOTOS.md`. `DishImage` crops the photo round like a
+   plate, `DishPhoto` fills a card or hero. Dishes without a photo (added in the menu editor) fall back to their drawn SVG
+   cut-out, and an uploaded photo on the item beats both. No image-generation key was available, so scenes and illustrations
+   are drawn as SVG.
 10. **Input borders** are a shade darker than card borders (`--input`) so form fields stay visible on white (WCAG 1.4.11).
 11. **Service charge** applies to dine-in parties of 6 or more (10 %), not every table; it is not taxed.
 12. **next-themes** was replaced by a 60-line theme store (it injected a script inside the React tree, which React 19 reports).

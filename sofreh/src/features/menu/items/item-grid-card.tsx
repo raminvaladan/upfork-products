@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- an uploaded photo is a data URL kept in the item */
 "use client";
 
 import { useSortable } from "@dnd-kit/sortable";
@@ -11,7 +12,8 @@ import { useFormat, useL } from "@/hooks/use-format";
 import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useDb } from "@/store/hooks";
-import { ItemThumb } from "../components/item-thumb";
+import { DishPhoto, hasDishPhoto } from "@/components/media/dish-image";
+import { isUpload, ItemThumb } from "../components/item-thumb";
 import type { ItemRow } from "../selectors";
 import { InlinePrice } from "./inline-price";
 import { MarginChip } from "./margin-chip";
@@ -53,12 +55,14 @@ export function ItemGridCard({
   const soldOut = item.availability.status !== "available";
   const other = l.fa ? item.name.en : item.name.fa;
   const open = () => router.push(`/menu/items/${item.id}`);
+  const upload = isUpload(item.images?.[0]) ? item.images?.[0] : undefined;
+  const photo = !!upload || hasDishPhoto(item.id);
 
   return (
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn("group/card relative mt-8 flex flex-col rounded-xl border bg-card shadow-xs transition-[box-shadow,border-color,opacity]", selected && "border-primary-ink/60 ring-2 ring-primary/25", isDragging && "z-10 shadow-lg", !item.active && "opacity-70")}
+      className={cn("group/card relative flex flex-col rounded-xl border bg-card shadow-xs transition-[box-shadow,border-color,opacity]", selected && "border-primary-ink/60 ring-2 ring-primary/25", isDragging && "z-10 shadow-lg", !item.active && "opacity-70", !photo && "mt-8")}
     >
       <div
         role="link"
@@ -72,12 +76,23 @@ export function ItemGridCard({
           }
         }}
         aria-label={l.t(item.name)}
-        className="relative h-[92px] cursor-pointer rounded-t-xl outline-none focus-visible:ring-[3px] focus-visible:ring-primary/35"
-        style={{ background: `radial-gradient(120% 90% at 50% 100%, var(--plate-${plate}) 0%, color-mix(in oklch, var(--plate-${plate}) 45%, transparent) 60%, transparent 100%)` }}
+        className={cn("relative cursor-pointer rounded-t-xl outline-none focus-visible:ring-[3px] focus-visible:ring-primary/35", photo ? "aspect-[16/10]" : "h-[92px]")}
+        style={photo ? undefined : { background: `radial-gradient(120% 90% at 50% 100%, var(--plate-${plate}) 0%, color-mix(in oklch, var(--plate-${plate}) 45%, transparent) 60%, transparent 100%)` }}
       >
-        <div className={cn("absolute inset-x-0 -top-8 flex justify-center transition-transform duration-300 ease-[var(--ease-soft)] group-hover/card:-translate-y-1", soldOut && "grayscale")}>
-          <ItemThumb itemId={item.id} size={118} plate={false} />
-        </div>
+        {photo ? (
+          <div className={cn("absolute inset-0 overflow-hidden rounded-t-[inherit] bg-muted", soldOut && "grayscale")}>
+            {upload ? (
+              <img src={upload} alt="" className="size-full object-cover" draggable={false} />
+            ) : (
+              <DishPhoto itemId={item.id} sizes="(min-width: 1280px) 260px, (min-width: 640px) 45vw, 90vw" className="transition-transform duration-500 ease-[var(--ease-soft)] group-hover/card:scale-[1.04]" />
+            )}
+            <span aria-hidden className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/35 to-transparent" />
+          </div>
+        ) : (
+          <div className={cn("absolute inset-x-0 -top-8 flex justify-center transition-transform duration-300 ease-[var(--ease-soft)] group-hover/card:-translate-y-1", soldOut && "grayscale")}>
+            <ItemThumb itemId={item.id} size={118} plate={false} />
+          </div>
+        )}
         <DishBadges badges={item.badges} className="absolute start-9 top-2" />
         {soldOut ? (
           <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-xl">
