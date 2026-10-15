@@ -54,5 +54,76 @@
     "photosHint": "Real photos from Unsplash (free to use), cropped to 960×720 and 480×360 WebP plus 320×320 squares. Credits below and in PHOTOS.md.",
     "by": "Photo: {name}",
     "count": "{count} photos"
+  },
+  "system": {
+    "title": "Design system",
+    "description": "The tokens, type, components and pictures Sofreh is built from — live, in the current preset and mode.",
+    "sections": {
+      "tokens": "Colour tokens",
+      "type": "Typography",
+      "presets": "Presets",
+      "components": "Components",
+      "status": "Status & food marks",
+      "motion": "Motion",
+      "icons": "Icons & illustrations",
+      "images": "Dish images",
+      "print": "Print layouts"
+    },
+    "tokensHint": "Swatches of the active preset. Each text pair shows its contrast ratio — AA needs 4.5:1.",
+    "typeHint": "Fraunces for display, Geist for UI and numbers, Vazirmatn for Persian, Geist Mono for codes.",
+    "presetsHint": "Five presets, each with a light and a dark set. Click one to switch the whole app.",
+    "componentsHint": "shadcn/ui on Radix, themed — default, focus, disabled, loading and error states.",
+    "statusHint": "Colour is never the only signal: chips carry a dot or an icon, diets and allergens an icon and a word.",
+    "motionHint": "Springs for things that move, short fades for things that appear. Reduced motion turns them off.",
+    "iconsHint": "Lucide at 1.75 px stroke, plus the clay illustrations drawn in code.",
+    "imagesHint": "Every dish has a drawn fallback; real photos replace it wherever one exists.",
+    "printHint": "Real 80 mm layouts rendered from a paid order of today — what the printer receives.",
+    "allArt": "All art and photos →",
+    "drawn": "drawn",
+    "photo": "photo",
+    "morePrint": "More print layouts",
+    "printLinks": {
+      "invoice": "A4 invoice",
+      "zreport": "Z-report",
+      "po": "Purchase order"
+    },
+    "rows": {
+      "buttons": "Buttons",
+      "states": "States",
+      "inputs": "Inputs",
+      "choices": "Choices",
+      "navigation": "Navigation",
+      "feedback": "Feedback"
+    },
+    "demo": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "link": "Learn more",
+      "focus": "Focused",
+      "disabled": "Disabled",
+      "loading": "Loading",
+      "placeholder": "Search dishes…",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "switch": "Sounds",
+      "checkbox": "Remember",
+      "all": "All",
+      "open": "Open",
+      "done": "Done",
+      "tooltip": "Hover me",
+      "tooltipBody": "Tooltips explain icons and abbreviations",
+      "showToast": "Show a toast",
+      "toast": "Order #1182 sent to the kitchen",
+      "undo": "Undo"
+    },
+    "motion": {
+      "fly": "Fly to ticket",
+      "pulse": "Live pulse",
+      "shake": "Wrong PIN",
+      "sheet": "Sheet rises",
+      "replay": "Replay"
+    }
   }
 }

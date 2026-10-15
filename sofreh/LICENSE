@@ -1,0 +1,12 @@
+Sofreh — restaurant operating system template
+Copyright (c) 2026 UpFork
+
+This template is licensed to the purchaser under the terms of the licence you accepted when you bought it
+(see the product page on upfork.dev). Replace this file with your own licence text if you redistribute
+an application built from it.
+
+Third-party content:
+- Dish photos in public/images/dishes are from Unsplash and used under the Unsplash licence
+  (https://unsplash.com/license). Photographers are credited in PHOTOS.md.
+- Fonts (Fraunces, Geist, Inter, IBM Plex Sans, Vazirmatn) are under the SIL Open Font License.
+- Open-source packages keep their own licences (see node_modules/*/LICENSE).

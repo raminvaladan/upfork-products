@@ -279,6 +279,8 @@ export function generateDay(ctx: GenCtx, offset: number, untilMinute?: number): 
       closedAt: iso(cancelled ? addMin(createdAt, rng.float(2, 9)) : closedAt),
       timeline: [],
     };
+    // Every line went to the kitchen when the order was accepted and was done by the time it was ready.
+    if (!cancelled) for (const l of lines) Object.assign(l, { sentAt: order.acceptedAt, doneAt: order.readyAt });
     if (customer?.allergies.length && lines.length) {
       order.flags.push("allergy");
       lines[0].allergy = true;

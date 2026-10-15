@@ -10,6 +10,7 @@ import { ThemeSync } from "@/hooks/use-theme";
 import { DataBoot } from "./data-boot";
 import { ToasterHost } from "./toaster-host";
 import { LookSync } from "./look-sync";
+import { PwaRegister } from "./pwa";
 import { SimulationBoot } from "./simulation-boot";
 
 export function Providers({ children, locale }: { children: ReactNode; locale: string }) {
@@ -25,6 +26,7 @@ export function Providers({ children, locale }: { children: ReactNode; locale: s
               <DataBoot />
               <SimulationBoot />
               <LookSync />
+              <PwaRegister />
               {children}
               <ConfirmHost />
               <ToasterHost dir={dir} />

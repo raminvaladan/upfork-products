@@ -1,1 +1,209 @@
-{}
+{
+  "meta": "Sofreh — the restaurant operating system (Next.js template)",
+  "nav": {
+    "screens": "Screens",
+    "features": "Features",
+    "stack": "Built with",
+    "faq": "FAQ",
+    "theme": "Switch light and dark"
+  },
+  "cta": {
+    "demo": "Open live demo",
+    "get": "Get this template"
+  },
+  "hero": {
+    "eyebrow": "Restaurant OS template · Next.js 16 · English & فارسی",
+    "title": "Run the whole restaurant from one warm, bilingual app",
+    "body": "POS, kitchen display, floor plan, reservations, menu and recipes, stock, guests, finance and the team — designed as one product, with a live demo restaurant that keeps cooking while you click around.",
+    "points": {
+      "bilingual": "English and Persian, true RTL",
+      "themes": "Light, dark and 5 presets",
+      "screens": "60+ screens, every state",
+      "data": "120 days of consistent sample data"
+    },
+    "cards": {
+      "sales": "Net sales today",
+      "ready": "#1167 is ready",
+      "readyBody": "Grill line · 13 min",
+      "qr": "QR order · T-04",
+      "qrBody": "Sent from the guest's phone"
+    }
+  },
+  "look": {
+    "title": "Make it yours",
+    "hint": "Pick a preset — the whole demo follows. More in the customizer.",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "screens": {
+    "title": "Every screen a restaurant needs",
+    "body": "Real screenshots of the demo. Click any of them to open it live.",
+    "items": {
+      "dashboard": {
+        "title": "Dashboard",
+        "body": "Live KPIs, the sales pulse, service now, dish leaderboard"
+      },
+      "pos": {
+        "title": "POS",
+        "body": "Photos, modifiers, courses, splits, real 80 mm receipts"
+      },
+      "kds": {
+        "title": "Kitchen display",
+        "body": "Stations, timers, bump, recall, all-day counts"
+      },
+      "floor": {
+        "title": "Floor plan",
+        "body": "Live tables, merging, seating, the layout editor"
+      },
+      "reservations": {
+        "title": "Reservations",
+        "body": "Timeline with drag and resize, waitlist, calendar"
+      },
+      "schedule": {
+        "title": "Team schedule",
+        "body": "Drag shifts, forecast and labour cost, timeclock"
+      },
+      "board": {
+        "title": "Order board",
+        "body": "The pickup screen for the dining room wall"
+      },
+      "customer-display": {
+        "title": "Customer display",
+        "body": "Mirrors the ticket for the guest at the till"
+      },
+      "settings": {
+        "title": "Settings",
+        "body": "14 sections, including a live receipt designer"
+      },
+      "login": {
+        "title": "Sign-in",
+        "body": "Login, staff PIN, register, recovery, lock screen"
+      },
+      "guest": {
+        "title": "Guest QR menu",
+        "body": "Order, track and pay from the table"
+      }
+    }
+  },
+  "multi": {
+    "title": "Try the multi-screen demo",
+    "body": "Open the POS, the kitchen and the pickup board side by side. Send an order and watch it travel — the tabs stay in sync.",
+    "cta": "Open all three",
+    "pos": "POS",
+    "kds": "Kitchen",
+    "board": "Board"
+  },
+  "features": {
+    "title": "One product, not twelve plugins",
+    "body": "Every module reads the same orders, tables, stock and people, so numbers agree from the POS to the reports.",
+    "items": {
+      "pos": {
+        "title": "Point of sale",
+        "body": "Combos, discounts with manager PIN, splits by seat or item, cash keypad, gift cards and points."
+      },
+      "kds": {
+        "title": "Kitchen display",
+        "body": "Per-station screens with SLA colours, courses, allergies inverted and an expo view."
+      },
+      "floor": {
+        "title": "Floor & reservations",
+        "body": "A live map, a drag-and-drop editor, bookings with conflict checks and a waitlist."
+      },
+      "menu": {
+        "title": "Menu & recipes",
+        "body": "Bilingual items with photos, modifiers, combos, promotions and recipe costing."
+      },
+      "inventory": {
+        "title": "Stock & purchasing",
+        "body": "Levels, counts, waste, suppliers and purchase orders built from low stock."
+      },
+      "guests": {
+        "title": "Guests & loyalty",
+        "body": "Profiles with allergies, segments, tiers, rewards and replies to reviews."
+      },
+      "finance": {
+        "title": "Invoices & cash",
+        "body": "A4 invoices, payments and refunds, shifts with X and Z reports."
+      },
+      "team": {
+        "title": "Team & permissions",
+        "body": "Staff, schedule, timeclock kiosk, roles and a permission matrix — try “View as role”."
+      },
+      "reports": {
+        "title": "Reports",
+        "body": "Twelve reports from sales to cohorts, every figure traceable to orders."
+      },
+      "qr": {
+        "title": "Guest QR menu",
+        "body": "Phone-first ordering with a live tracker, call waiter and pay at the table."
+      },
+      "settings": {
+        "title": "Settings",
+        "body": "Taxes, hours, devices and printer routing, webhooks, audit log and more."
+      },
+      "rtl": {
+        "title": "Persian done right",
+        "body": "RTL layouts, Jalali calendar, Persian digits and natural copy — switch any time."
+      }
+    }
+  },
+  "numbers": {
+    "days": {
+      "label": "Days of sample history",
+      "value": "120"
+    },
+    "orders": {
+      "label": "Orders in the demo",
+      "value": "≈20k"
+    },
+    "photos": {
+      "label": "Real dish photos",
+      "value": "46"
+    },
+    "tests": {
+      "label": "Automated tests",
+      "value": "354"
+    }
+  },
+  "stack": {
+    "title": "Built with",
+    "body": "Modern, typed and dependency-light. The data layer is a mock API you swap for your backend — see docs/BACKEND.md.",
+    "links": {
+      "designSystem": "Design system",
+      "art": "Art & photos",
+      "errors": "Error pages",
+      "onboarding": "Onboarding"
+    }
+  },
+  "faq": {
+    "title": "Questions",
+    "items": {
+      "backend": {
+        "q": "Does it come with a backend?",
+        "a": "No — it ships with a typed mock API and an in-browser store so the demo runs anywhere. Every call goes through one module (src/mock/api), so you replace it with your REST or GraphQL backend; docs/BACKEND.md walks through it."
+      },
+      "data": {
+        "q": "Where does the demo data come from?",
+        "a": "A seeded generator builds the same restaurant every time: menu, floor, staff, 120 days of orders, payments, stock and reviews. Tests check that every page agrees with every other."
+      },
+      "rtl": {
+        "q": "How good is the Persian version?",
+        "a": "It's a first-class locale: right-to-left layouts, Jalali dates, Persian digits, natural copy with proper half-spaces, and mirrored charts."
+      },
+      "brand": {
+        "q": "Can I make it look like my brand?",
+        "a": "Yes. Five presets ship with it, and the customizer exports your colours as CSS. Names, logo and links live in src/config/site.ts."
+      },
+      "license": {
+        "q": "Can I use the photos?",
+        "a": "The dish photos are from Unsplash and free to use; PHOTOS.md lists every photographer. Swap them for your own with the images script."
+      },
+      "support": {
+        "q": "What do I need to run it?",
+        "a": "Node 20+ and pnpm. pnpm install, pnpm dev, and open localhost:5701."
+      }
+    }
+  },
+  "footer": "© {year} Sofreh · v{version} · a demo restaurant called Golnar"
+}

@@ -21,5 +21,5 @@ is built by the lead, one phase at a time, each ending with tsc + eslint + i18n 
 - [x] I — Guest QR menu `/m/[tableCode]` (cover, categories, dish sheet, cart, tracker, call waiter, pay, review)
 - [x] J — Auth suite, onboarding, system pages (404, 500, maintenance, offline, coming soon, 403, /errors)
 - [x] Photos — real dish photos (46, Unsplash, `scripts/dish-photos.mjs`, PHOTOS.md); cards get photo headers
-- [ ] L — Demo hub, design-system page, icons + PWA manifest, image pipeline scripts, README + docs
+- [x] L — Demo hub, design-system page, icons + PWA manifest, image pipeline scripts, README + docs
 - [ ] M — Polish: full screenshot pass (light/dark/fa/tablet/phone), fixes, E2E scripts, production build, review server :5700

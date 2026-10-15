@@ -28,7 +28,7 @@ export function ReceiptsSection() {
   const sample = useMemo(
     () =>
       Object.values(orders)
-        .filter((o) => o.status === "completed" && o.paymentIds.length && o.lines.filter((l) => !l.voided).length >= 3 && o.channel === "dine_in")
+        .filter((o) => o.status === "completed" && o.paymentIds.length && o.lines.filter((l) => !l.voided && l.sentAt).length >= 3 && o.channel === "dine_in")
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0],
     [orders],
   );
