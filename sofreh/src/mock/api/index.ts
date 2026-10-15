@@ -1,0 +1,65 @@
+/**
+ * The mock REST-shaped API. Pages call these (directly or through hooks); each is a named, async
+ * operation a real backend would expose. See docs/BACKEND.md for the swap.
+ */
+import type { Course, OrderStatus, TableStatus } from "@/mock/types";
+import * as orders from "@/store/actions/orders";
+import * as stock from "@/store/actions/stock";
+import * as tables from "@/store/actions/tables";
+import { nowIso } from "@/store/actions/util";
+import { mutate } from "./core";
+
+export { ApiError, read, mutate } from "./core";
+
+export const api = {
+  orders: {
+    place: (input: orders.PlaceOrderInput) => mutate("orders.place", (d) => orders.placeOrder(d, input).id),
+    accept: (id: string) => mutate("orders.accept", (d) => orders.acceptOrder(d, id)),
+    fire: (id: string, courses: Course[] | "all") => mutate("orders.fire", (d) => orders.fireCourses(d, id, courses)),
+    start: (id: string, lineId?: string) => mutate("orders.start", (d) => orders.startLine(d, id, lineId)),
+    bump: (id: string, opts?: { lineId?: string; stationId?: string }) => mutate("orders.bump", (d) => orders.bumpLines(d, id, opts)),
+    recall: (id: string) => mutate("orders.recall", (d) => orders.recallOrder(d, id)),
+    serve: (id: string) => mutate("orders.serve", (d) => orders.markServed(d, id)),
+    handover: (id: string) => mutate("orders.handover", (d) => orders.completeHandover(d, id)),
+    setStatus: (id: string, status: OrderStatus) => mutate("orders.status", (d) => orders.setOrderStatus(d, id, status)),
+    pay: (id: string, tenders: orders.TenderInput[]) => mutate("orders.pay", (d) => orders.payOrder(d, id, tenders)),
+    voidLine: (id: string, lineId: string, reason: string, approvedBy?: string) => mutate("orders.void", (d) => orders.voidLine(d, id, lineId, reason, undefined, approvedBy)),
+    cancel: (id: string, reason: string) => mutate("orders.cancel", (d) => orders.cancelOrder(d, id, reason)),
+    refund: (id: string, input: Parameters<typeof orders.refundOrder>[2]) => mutate("orders.refund", (d) => orders.refundOrder(d, id, input)),
+  },
+  tables: {
+    seat: (id: string, guests: number, serverId?: string, reservationId?: string) => mutate("tables.seat", (d) => tables.seatParty(d, id, guests, serverId, reservationId)),
+    setStatus: (id: string, status: TableStatus) => mutate("tables.status", (d) => tables.setTableStatus(d, id, status)),
+    requestBill: (id: string, from?: "staff" | "guest") => mutate("tables.bill", (d) => tables.requestBill(d, id, from)),
+    callWaiter: (id: string) => mutate("tables.call", (d) => tables.callWaiter(d, id)),
+    clean: (id: string) => mutate("tables.clean", (d) => tables.cleanTable(d, id)),
+    move: (from: string, to: string) => mutate("tables.move", (d) => tables.moveParty(d, from, to)),
+    merge: (ids: string[]) => mutate("tables.merge", (d) => tables.mergeTables(d, ids)),
+    split: (id: string) => mutate("tables.split", (d) => tables.splitTable(d, id)),
+    assignServer: (id: string, serverId: string) => mutate("tables.server", (d) => tables.assignServer(d, id, serverId)),
+  },
+  stock: {
+    receive: (ingredientId: string, qty: number, opts?: Parameters<typeof stock.receiveStock>[3]) => mutate("stock.receive", (d) => stock.receiveStock(d, ingredientId, qty, opts)),
+    adjust: (ingredientId: string, delta: number, reason: Parameters<typeof stock.adjustStock>[3], note?: string) => mutate("stock.adjust", (d) => stock.adjustStock(d, ingredientId, delta, reason, note)),
+  },
+  notifications: {
+    markRead: (ids: string[]) =>
+      mutate("notifications.read", (d) => {
+        for (const id of ids) if (d.notifications[id]) d.notifications[id].read = true;
+      }),
+    markAllRead: () =>
+      mutate("notifications.readAll", (d) => {
+        for (const n of Object.values(d.notifications)) n.read = true;
+      }),
+    resolve: (id: string, action: string) =>
+      mutate("notifications.resolve", (d) => {
+        const n = d.notifications[id];
+        if (n) {
+          n.read = true;
+          n.resolved = { action, at: nowIso(d), by: "st-sara" };
+        }
+      }),
+  },
+};
+
+export type Api = typeof api;

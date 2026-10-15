@@ -1,0 +1,33 @@
+{
+  "title": "Demo panel",
+  "subtitle": "Shift + D · only in demo mode",
+  "latency": "API latency",
+  "latencyValue": "{min}–{max} ms",
+  "failure": "Failure injection",
+  "failureHint": "Writes fail at random and roll back",
+  "offline": "Offline mode",
+  "offlineHint": "Changes queue up until you reconnect",
+  "queued": "Offline — {count} queued",
+  "synced": "Back online — {count} synced",
+  "jump": "Jump 30 minutes",
+  "scenarios": "Scenarios",
+  "scenario": {
+    "dinnerRush": "Dinner rush",
+    "vipArrives": "VIP arrives",
+    "salmonRunsOut": "Salmon runs out",
+    "largeParty": "Large party walk-in",
+    "kitchenBehind": "Kitchen falls behind"
+  },
+  "scenarioHint": {
+    "dinnerRush": "14 orders land at once",
+    "vipArrives": "A Saffron member is seated",
+    "salmonRunsOut": "Two portions arrive and sell out",
+    "largeParty": "14 guests take the private room",
+    "kitchenBehind": "Cooking slows down for 25 minutes"
+  },
+  "started": "{name} started",
+  "reset": "Reset demo data",
+  "seed": "Seed {seed}",
+  "multiScreen": "Open the multi-screen demo",
+  "multiScreenHint": "POS, kitchen screen and order board in three windows"
+}
