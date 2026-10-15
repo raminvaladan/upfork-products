@@ -1,0 +1,6 @@
+components/ui
+node_modules
+.next
+registry
+public
+pnpm-lock.yaml
