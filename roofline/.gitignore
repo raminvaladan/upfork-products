@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.review
+screenshots
+scripts/.media-cache
+*.tsbuildinfo
+next-env.d.ts
+*.zip
+.env*

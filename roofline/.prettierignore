@@ -1,0 +1,9 @@
+node_modules
+.next
+.review
+public
+pnpm-lock.yaml
+scripts/.media-cache
+components/ui
+components/explorer/data/media.ts
+registry

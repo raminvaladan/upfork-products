@@ -1,0 +1,70 @@
+/* The demos' palette: Roofline's emerald theme. Demo-only, never installed: in your app the explorer uses your own
+   shadcn/ui theme. Copy these variables into your globals.css for this exact look. */
+:root {
+  --radius: 0.625rem;
+  --background: #ffffff;
+  --foreground: #090b0c;
+  --card: #ffffff;
+  --card-foreground: #090b0c;
+  --popover: #ffffff;
+  --popover-foreground: #090b0c;
+  --primary: #007956;
+  --primary-foreground: #ecfdf5;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f1f3f3;
+  --muted-foreground: #67787c;
+  --accent: #f1f3f3;
+  --accent-foreground: #090b0c;
+  --destructive: #e40014;
+  --border: #e3e7e8;
+  --input: #e3e7e8;
+  --ring: #9ca8ab;
+  --chart-1: #5ee9b5;
+  --chart-2: #00bb7f;
+  --chart-3: #009767;
+  --chart-4: #007956;
+  --chart-5: #005f46;
+  --sidebar: #fafbfb;
+  --sidebar-foreground: #090b0c;
+  --sidebar-primary: #009767;
+  --sidebar-primary-foreground: #ecfdf5;
+  --sidebar-accent: #f1f3f3;
+  --sidebar-accent-foreground: #090b0c;
+  --sidebar-border: #e3e7e8;
+  --sidebar-ring: #9ca8ab;
+}
+
+.dark {
+  --background: #090b0c;
+  --foreground: #f9fbfb;
+  --card: #161b1d;
+  --card-foreground: #f9fbfb;
+  --popover: #161b1d;
+  --popover-foreground: #f9fbfb;
+  --primary: #005f46;
+  --primary-foreground: #ecfdf5;
+  --secondary: #27272a;
+  --secondary-foreground: #f9fbfb;
+  --muted: #22292b;
+  --muted-foreground: #9ca8ab;
+  --accent: #22292b;
+  --accent-foreground: #f9fbfb;
+  --destructive: #ff6568;
+  --border: #ffffff1a;
+  --input: #ffffff26;
+  --ring: #67787c;
+  --chart-1: #5ee9b5;
+  --chart-2: #00bb7f;
+  --chart-3: #009767;
+  --chart-4: #007956;
+  --chart-5: #005f46;
+  --sidebar: #161b1d;
+  --sidebar-foreground: #f9fbfb;
+  --sidebar-primary: #00bb7f;
+  --sidebar-primary-foreground: #ecfdf5;
+  --sidebar-accent: #22292b;
+  --sidebar-accent-foreground: #f9fbfb;
+  --sidebar-border: #ffffff1a;
+  --sidebar-ring: #67787c;
+}

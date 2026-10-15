@@ -1,0 +1,156 @@
+/* Roofline: the few rules Tailwind classes can't express. Colours come from the theme's variables only. */
+
+/* MapLibre's own layout rules (the explorer draws its own controls, so the rest of maplibre-gl.css isn't needed). */
+.rl-map.maplibregl-map {
+  overflow: hidden;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+.rl-map .maplibregl-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.rl-map .maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
+}
+.rl-map .maplibregl-canvas-container.maplibregl-interactive {
+  cursor: grab;
+  user-select: none;
+}
+.rl-map .maplibregl-canvas-container.maplibregl-interactive:active {
+  cursor: grabbing;
+}
+.rl-map .maplibregl-canvas-container.maplibregl-touch-zoom-rotate,
+.rl-map .maplibregl-canvas-container.maplibregl-touch-zoom-rotate .maplibregl-canvas {
+  touch-action: pan-x pan-y;
+}
+.rl-map .maplibregl-canvas-container.maplibregl-touch-drag-pan,
+.rl-map .maplibregl-canvas-container.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: pinch-zoom;
+}
+.rl-map .maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,
+.rl-map .maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: none;
+}
+.rl-map .maplibregl-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.rl-map .maplibregl-boxzoom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+  border: 2px dashed var(--primary);
+}
+
+/* The selected marker's pulsing halo: a ring that follows the marker's own shape (circle or pill). */
+.rl-pulse {
+  --rl-halo: color-mix(in oklab, var(--primary) 50%, transparent);
+  animation: rl-pulse 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.dark .rl-pulse {
+  --rl-halo: color-mix(in oklab, var(--chart-2) 55%, transparent);
+}
+@keyframes rl-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--rl-halo);
+  }
+  70% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+/* The user's location dot. */
+@keyframes rl-halo {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.rl-halo {
+  animation: rl-halo 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+/* Loading shimmer (map tiles, skeletons). */
+@keyframes rl-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+.rl-shimmer {
+  animation: rl-shimmer 1.4s ease-in-out infinite;
+}
+
+/* The heart's burst when a property is saved. */
+@keyframes rl-burst {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.rl-burst {
+  animation: rl-burst 0.55s ease-out forwards;
+}
+
+/* Horizontal rows that fade at the edges they can scroll toward (a mask, so it works on any background). */
+.rl-fade-x {
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--rl-fade-start, 0px),
+    #000 calc(100% - var(--rl-fade-end, 0px)),
+    transparent 100%
+  );
+}
+.rl-fade-x::-webkit-scrollbar {
+  display: none;
+}
+
+/* Phones: small controls get an invisible 44px touch area around them (the layout stays as drawn). */
+[data-layout="mobile"] .rl-hit::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+}
+
+.rl-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-halo,
+  .rl-pulse,
+  .rl-shimmer,
+  .rl-burst {
+    animation: none;
+  }
+  .rl-pulse {
+    box-shadow: 0 0 0 6px var(--rl-halo);
+  }
+  .rl-halo {
+    opacity: 0.35;
+    transform: scale(1.6);
+  }
+}
