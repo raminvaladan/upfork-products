@@ -1,6 +1,14 @@
 "use client"
 
-/** Every app dialog, loaded on first use. Filled in phase 4 (palette, archived, project, settings, shortcuts). */
+import { useUi } from "@/lib/ui"
+import { PromptLibraryDialog } from "./prompt-library"
+
+/** Every app dialog, loaded on first use (this module is code-split from the shell). */
 export function Dialogs() {
-  return null
+  const dialog = useUi((s) => s.dialog)
+  return (
+    <>
+      <PromptLibraryDialog open={dialog?.type === "library"} />
+    </>
+  )
 }

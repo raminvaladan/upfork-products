@@ -87,7 +87,7 @@ export function useChatCommands() {
         const count = Object.values(ws.get().chats).filter((c) => c.projectId === id).length
         ui.confirm({
           title: t("deleteProjectTitle", { name: p.name }),
-          description: t("deleteProjectBody", { count }),
+          description: t("deleteProjectBody", { count, n: String(count) }),
           action: t("deleteProject"),
           onConfirm: () => undoable(t("projectDeleted", { name: p.name }), () => removeProject(id)),
         })

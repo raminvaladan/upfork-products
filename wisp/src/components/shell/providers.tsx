@@ -9,12 +9,14 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { dirOf, type Locale } from "@/config/locales"
 import type { Appearance } from "@/lib/appearance"
 import { Direction } from "radix-ui"
+import { MotionConfig } from "motion/react"
 
 export function Providers({ appearance, hadCookie, children }: { appearance: Appearance; hadCookie: boolean; children: React.ReactNode }) {
   useInitAppearance(appearance, hadCookie)
   const locale = useLocale() as Locale
   const mobile = useIsMobile()
   return (
+    <MotionConfig reducedMotion="user">
     <Direction.Provider dir={dirOf(locale)}>
       <TooltipProvider delayDuration={300}>
         {children}
@@ -22,5 +24,6 @@ export function Providers({ appearance, hadCookie, children }: { appearance: App
         <Toaster position={mobile ? "top-center" : "bottom-center"} closeButton />
       </TooltipProvider>
     </Direction.Provider>
+    </MotionConfig>
   )
 }

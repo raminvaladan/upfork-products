@@ -1,9 +1,10 @@
-import { PageFrame } from "@/components/shell/page-frame"
+import { Suspense } from "react"
+import { HomeView } from "@/components/home/home-view"
 
 export default function HomePage() {
   return (
-    <PageFrame>
-      <div className="p-10 text-center text-muted-foreground">Home (phase 2)</div>
-    </PageFrame>
+    <Suspense>
+      <HomeView />
+    </Suspense>
   )
 }

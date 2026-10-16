@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { ArchiveIcon, ChevronRightIcon, Code2Icon, MoreHorizontalIcon, PencilIcon, PlusIcon, SearchIcon, SparklesIcon, SquarePenIcon, Trash2Icon } from "lucide-react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
 import { useShallow } from "zustand/react/shallow"
 import { LogoMark, Wordmark } from "@/components/brand/logo"
 import { Kbd } from "@/components/ui/kbd"
@@ -97,7 +97,6 @@ function ProjectRow({ project, chats, open, onNavigate }: { project: Project; ch
   const tc = useTranslations("common")
   const cmd = useChatCommands()
   const router = useRouter()
-  const reduce = useReducedMotion()
   const [renaming, setRenaming] = React.useState(false)
   const [over, setOver] = React.useState(false)
   const [all, setAll] = React.useState(false)
@@ -183,9 +182,9 @@ function ProjectRow({ project, chats, open, onNavigate }: { project: Project; ch
           <motion.ul
             key="chats"
             aria-label={t("projectChats", { name: project.name })}
-            initial={reduce ? false : { height: 0, opacity: 0 }}
+            initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
-            exit={reduce ? undefined : { height: 0, opacity: 0 }}
+            exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
