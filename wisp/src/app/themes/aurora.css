@@ -34,7 +34,7 @@
   --code-string: #0B7A6E;
   --code-function: #1D4ED8;
   --code-number: #A15C07;
-  --code-comment: #8A8AA0;
+  --code-comment: #6E6E81;
   --code-background: #F6F6FA;
   --success: #0B7A6E;
   --success-fill: #12A594;
@@ -77,7 +77,7 @@
   --code-string: #5EEAD4;
   --code-function: #8AB4FF;
   --code-number: #FCD34D;
-  --code-comment: #6B6B85;
+  --code-comment: #7A7A92;
   --code-background: #0F0F17;
   --success: #2DD4BF;
   --success-fill: #2DD4BF;
@@ -121,7 +121,7 @@
     --code-string: #5EEAD4;
     --code-function: #8AB4FF;
     --code-number: #FCD34D;
-    --code-comment: #6B6B85;
+    --code-comment: #7A7A92;
     --code-background: #0F0F17;
     --success: #2DD4BF;
     --success-fill: #2DD4BF;

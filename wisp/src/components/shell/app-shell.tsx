@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const floating = a.sidebarVariant === "floating"
   const expanded = a.sidebarMode === "default" ? "hidden lg:flex" : "hidden"
   const rail = a.sidebarMode === "icon" ? "hidden md:flex" : "hidden md:flex lg:hidden"
-  const surface = floating ? "rounded-2xl border border-sidebar-border bg-sidebar/80 shadow-surface backdrop-blur-xl" : "border-e border-sidebar-border bg-sidebar"
+  const surface = floating ? "rounded-2xl border border-sidebar-border bg-sidebar/80 shadow-surface" : "border-e border-sidebar-border bg-sidebar"
 
   return (
     <div className={cn("flex h-dvh overflow-hidden bg-background", floating && "md:gap-2 md:p-2")}>

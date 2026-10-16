@@ -148,7 +148,7 @@ function Comparison() {
       </h2>
       <div className="mt-6 max-h-[70vh] overflow-auto rounded-xl border [scrollbar-width:thin]">
         <table className="w-full min-w-[44rem] border-collapse text-sm">
-          <thead className="sticky top-0 z-10 bg-card/95 backdrop-blur">
+          <thead className="sticky top-0 z-10 bg-card">
             <tr>
               <th scope="col" className="border-b px-4 py-3 text-start font-medium text-muted-foreground">
                 {t("feature")}

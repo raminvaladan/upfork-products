@@ -187,10 +187,22 @@ function derive(spec, mode) {
   return out
 }
 
+// Code colours are text, so each one needs 4.5:1 on the code background (the spec's comments sat near 3:1):
+// a colour that falls short moves toward the foreground until it passes.
+function readableCode(t) {
+  const code = { ...t.code }
+  for (const k of ["keyword", "string", "function", "number", "comment"]) {
+    let c = code[k]
+    for (let step = 1; contrast(c, code.background) < 4.5 && step <= 40; step++) c = mix(code[k], t.foreground, step / 40)
+    code[k] = c
+  }
+  return { ...t, code }
+}
+
 const PRESETS = [
   { id: "aurora", name: "Aurora", light: { ...AURORA.light, ...STATUS.light }, dark: { ...AURORA.dark, ...STATUS.dark } },
   ...Object.entries(SPECS).map(([id, s]) => ({ id, name: s.name, light: derive(s.light, "light"), dark: derive(s.dark, "dark") })),
-]
+].map((p) => ({ ...p, light: readableCode(p.light), dark: readableCode(p.dark) }))
 
 const kebab = (k) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 function vars(t) {
@@ -246,7 +258,7 @@ function check(p, mode, t) {
   need("warning as text / card", t.warning, t.card, 4.5)
   need("control border / card", t.controlBorder, t.card, 3)
   need("control border / background", t.controlBorder, t.background, 3)
-  need("code comment / code background", t.code.comment, t.code.background, 3)
+  need("code comment / code background", t.code.comment, t.code.background, 4.5)
   for (const k of ["keyword", "string", "function", "number"]) need(`code ${k} / code background`, t.code[k], t.code.background, 4.5)
   return fails
 }

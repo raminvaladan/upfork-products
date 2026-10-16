@@ -3,6 +3,7 @@
 import * as React from "react"
 import ReactMarkdown, { type Components } from "react-markdown"
 import remarkGfm from "remark-gfm"
+import { useTranslations } from "next-intl"
 import { GlobeIcon } from "lucide-react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import type { Source } from "@/lib/chat/types"
@@ -16,6 +17,8 @@ type HNode = HText | HElement | { type: string; children?: HNode[] }
 type HRoot = { type: "root"; children: HNode[] }
 
 const SKIP = new Set(["code", "pre"])
+// Elements that can't hold children: the caret must never go inside one (React throws).
+const VOID = new Set(["hr", "br", "img", "input", "wbr", "area", "col", "embed", "source", "track"])
 
 /** Wraps the last words of a streaming answer in fading spans and puts the aurora caret after them. */
 function rehypeStreamTail(options: { active: boolean }) {
@@ -53,7 +56,7 @@ function rehypeStreamTail(options: { active: boolean }) {
     for (;;) {
       const kids = last.children.filter((c) => c.type === "element") as HElement[]
       const tail = kids[kids.length - 1]
-      if (!tail || SKIP.has(tail.tagName) || tail.tagName === "table") break
+      if (!tail || SKIP.has(tail.tagName) || VOID.has(tail.tagName) || tail.tagName === "table") break
       last = tail
     }
     if (last !== tree || tree.children.length === 0) last.children.push({ type: "element", tagName: "span", properties: { className: ["aurora-caret"], ariaHidden: "true" }, children: [] } as HElement)
@@ -88,6 +91,7 @@ function rehypeCitations() {
 const MarkdownContext = React.createContext<{ sources?: Source[]; streaming?: boolean; chatId?: string }>({})
 
 function Citation({ n }: { n: number }) {
+  const t = useTranslations("chat")
   const { sources } = React.useContext(MarkdownContext)
   const s = sources?.find((x) => x.id === n)
   const chip = (
@@ -97,7 +101,7 @@ function Citation({ n }: { n: number }) {
   return (
     <HoverCard openDelay={120} closeDelay={80}>
       <HoverCardTrigger asChild>
-        <a href={s.url} target="_blank" rel="noreferrer" aria-label={`${n}: ${s.title}`} className="rounded-md no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <a href={s.url} target="_blank" rel="noreferrer" aria-label={`${t("citation", { n })}: ${s.title}`} className="rounded-md no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {chip}
         </a>
       </HoverCardTrigger>
@@ -183,15 +187,80 @@ function CodeFromContext(p: { code: string; lang: string; filename?: string }) {
   return <CodeBlock {...p} streaming={streaming} chatId={chatId} />
 }
 
+/** If one message can't render, show its plain text instead of taking the whole page down. */
+class PlainTextFallback extends React.Component<{ text: string; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidUpdate(prev: { text: string }) {
+    if (this.state.failed && prev.text !== this.props.text) this.setState({ failed: false })
+  }
+  render() {
+    return this.state.failed ? <p className="whitespace-pre-wrap">{this.props.text}</p> : this.props.children
+  }
+}
+
+// A finished answer always renders the same tree, and long chats are virtualised (rows mount again whenever they
+// scroll back into view), so finished answers are parsed once and their element trees kept. The components inside
+// (code blocks, citations) still read the context at render time, so a kept tree is safe to reuse.
+const PLAIN = [] as never
+const CITED = [rehypeCitations] as never
+const settled = new Map<string, React.ReactElement>()
+const SETTLED_MAX = 400
+
+function settledTree(content: string, cited: boolean) {
+  const key = (cited ? "c:" : "p:") + content
+  let tree = settled.get(key)
+  if (!tree) {
+    tree = ReactMarkdown({ children: content, remarkPlugins: [remarkGfm], rehypePlugins: cited ? CITED : PLAIN, components })
+    settled.set(key, tree)
+    if (settled.size > SETTLED_MAX) settled.delete(settled.keys().next().value!)
+  }
+  return tree
+}
+
+function SettledMarkdown({ content, cited }: { content: string; cited: boolean }) {
+  return settledTree(content, cited)
+}
+
+/**
+ * Parses a chat's finished answers in idle time, a few at a time, so scrolling up a long chat mounts kept trees
+ * instead of parsing Markdown mid-frame. Returns a cancel function.
+ */
+export function preparseMarkdown(items: { content: string; cited: boolean }[]) {
+  const queue = items.filter((i) => i.content && !settled.has((i.cited ? "c:" : "p:") + i.content))
+  if (!queue.length || typeof window === "undefined" || !("requestIdleCallback" in window)) return () => {}
+  let handle = 0
+  const work = (deadline: IdleDeadline) => {
+    while (queue.length && deadline.timeRemaining() > 6) {
+      const next = queue.pop()!
+      try {
+        settledTree(next.content, next.cited)
+      } catch {}
+    }
+    if (queue.length) handle = requestIdleCallback(work)
+  }
+  handle = requestIdleCallback(work)
+  return () => cancelIdleCallback(handle)
+}
+
 /** An assistant's Markdown: headings, lists, zebra tables, quotes, task lists, links, code and citations. */
 export const Markdown = React.memo(function Markdown({ content, streaming, sources, chatId, className }: { content: string; streaming?: boolean; sources?: Source[]; chatId?: string; className?: string }) {
-  const rehype = React.useMemo(() => [...(sources?.length ? [rehypeCitations] : []), [rehypeStreamTail, { active: !!streaming }]] as never, [sources, streaming])
+  const cited = !!sources?.length
+  const rehype = React.useMemo(() => [...(cited ? [rehypeCitations] : []), [rehypeStreamTail, { active: true }]] as never, [cited])
   return (
     <MarkdownContext.Provider value={{ sources, streaming, chatId }}>
       <div className={cn("prose-wisp", className)}>
-        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={rehype} components={components}>
-          {content}
-        </ReactMarkdown>
+        <PlainTextFallback text={content}>
+          {streaming ? (
+            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={rehype} components={components}>
+              {content}
+            </ReactMarkdown>
+          ) : (
+            <SettledMarkdown content={content} cited={cited} />
+          )}
+        </PlainTextFallback>
       </div>
     </MarkdownContext.Provider>
   )

@@ -33,8 +33,9 @@ export function TemporaryBadge() {
 }
 
 /**
- * A page inside the main card: a sticky, translucent header (blurred and edged once the page scrolls) over the
- * page's own scroll area. `scrollRef` lets the conversation drive its virtual list from the same element.
+ * A page inside the main card: a sticky header (solid and edged once the page scrolls; a blur over moving text
+ * would cost frames) over the page's own scroll area. `scrollRef` lets the conversation drive its virtual list
+ * from the same element.
  */
 export function PageFrame({
   start,
@@ -67,7 +68,7 @@ export function PageFrame({
     <div className="relative flex min-h-0 flex-1 flex-col">
       <header
         data-scrolled={scrolled || undefined}
-        className="absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-1.5 border-b border-transparent px-2 transition-[background-color,border-color,backdrop-filter] duration-200 data-scrolled:border-border/70 data-scrolled:bg-card/75 data-scrolled:backdrop-blur-md sm:px-3"
+        className="absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-1.5 border-b border-transparent px-2 transition-[background-color,border-color] duration-200 data-scrolled:border-border/70 data-scrolled:bg-card sm:px-3"
       >
         <SidebarToggle />
         <div className="flex min-w-0 flex-1 items-center gap-2">{start}</div>

@@ -126,7 +126,8 @@ export function UserCard({ compact }: { compact?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={t("openUserMenu")}
+        // The full card is named by its visible name and e-mail (plus a hidden hint); only the bare avatar needs a label.
+        aria-label={compact ? t("openUserMenu") : undefined}
         className={cn(
           "flex items-center gap-2.5 rounded-xl text-start outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-sidebar-accent",
           compact ? "size-10 justify-center" : "w-full p-2"
@@ -138,6 +139,7 @@ export function UserCard({ compact }: { compact?: boolean }) {
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">{profile.name}</span>
               <span className="block truncate text-xs text-muted-foreground">{profile.email}</span>
+              <span className="sr-only">{t("openUserMenu")}</span>
             </span>
             <ChevronsUpDownIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           </>

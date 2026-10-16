@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useNow } from "@/components/shell/sidebar"
 import type { ThreadItem } from "@/lib/chat/store"
 import { cn } from "@/lib/utils"
+import { preparseMarkdown } from "./markdown"
 import { AssistantMessage, UserMessage } from "./message"
 
 type Row = { kind: "date"; key: string; label: string } | { kind: "msg"; key: string; item: ThreadItem; latest: boolean; prompt: string }
@@ -50,6 +51,15 @@ export function MessageList({ thread, scrollRef, bottomInset }: { thread: Thread
   const [leftAt, setLeftAt] = React.useState<number | null>(null)
   const unseen = leftAt === null ? 0 : Math.max(0, thread.length - leftAt)
 
+  // Once per chat (keyed on its first message), parse the finished answers in idle time, newest first.
+  const firstId = thread[0]?.message.id
+  React.useEffect(
+    () => preparseMarkdown(thread.filter((i) => i.message.role === "assistant" && i.message.status !== "streaming").map((i) => ({ content: i.message.content, cited: !!i.message.research?.sources.length }))),
+    [firstId] // eslint-disable-line react-hooks/exhaustive-deps
+  )
+
+  // The compiler skips this component on purpose: TanStack Virtual's API can't be memoized.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
@@ -128,7 +138,7 @@ export function MessageList({ thread, scrollRef, bottomInset }: { thread: Thread
               toBottom(true)
             }}
             data-no-print
-            className={cn("absolute start-1/2 z-20 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border bg-card/90 px-3 text-xs font-medium shadow-lg backdrop-blur outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring rtl:translate-x-1/2")}
+            className={cn("absolute start-1/2 z-20 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border bg-card px-3 text-xs font-medium shadow-lg outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring rtl:translate-x-1/2")}
             style={{ bottom: bottomInset + 8 }}
           >
             <ArrowDownIcon className="size-3.5" />

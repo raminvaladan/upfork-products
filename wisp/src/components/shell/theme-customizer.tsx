@@ -170,9 +170,9 @@ export function ThemeCustomizer() {
           </div>
           <Tooltip>
             <TooltipTrigger asChild>
-              <span tabIndex={0} aria-label={t("help")} className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring">
+              <button type="button" aria-label={t("help")} className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring">
                 <CircleHelpIcon className="size-4" />
-              </span>
+              </button>
             </TooltipTrigger>
             <TooltipContent className="max-w-64">{t("helpBody")}</TooltipContent>
           </Tooltip>

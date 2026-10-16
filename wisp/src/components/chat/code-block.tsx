@@ -6,7 +6,7 @@ import { CheckIcon, CopyIcon, DownloadIcon, PanelRightOpenIcon, WrapTextIcon } f
 import { toast } from "sonner"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { clock, newId, ws } from "@/lib/chat/store"
-import { highlight, normalizeLang } from "@/lib/highlight"
+import { cachedHighlight, highlight, normalizeLang } from "@/lib/highlight"
 import { cn } from "@/lib/utils"
 
 const COLLAPSE_AT = 24
@@ -66,8 +66,10 @@ export function CodeBlock({ code, lang, filename, streaming, chatId }: { code: s
   const long = lines.length > COLLAPSE_AT + 4
   const shown = long && !open ? lines.slice(0, COLLAPSE_AT).join("\n") : code.replace(/\n$/, "")
 
+  const cached = streaming ? null : cachedHighlight(shown, language)
+
   React.useEffect(() => {
-    if (streaming) return
+    if (streaming || cachedHighlight(shown, language)) return
     let alive = true
     highlight(shown, language).then((h) => alive && h && setHtml({ for: shown, html: h }))
     return () => {
@@ -84,7 +86,7 @@ export function CodeBlock({ code, lang, filename, streaming, chatId }: { code: s
     } catch {}
   }
   const name = filename || `snippet.${EXT[language] ?? "txt"}`
-  const current = html?.for === shown ? html.html : null
+  const current = html?.for === shown ? html.html : cached
 
   return (
     <div data-code-block className="group/code my-4 overflow-hidden rounded-xl border bg-code text-[13px] shadow-surface" dir="ltr">

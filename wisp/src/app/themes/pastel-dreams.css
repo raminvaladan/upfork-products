@@ -39,7 +39,7 @@
   --code-string: #0B7A6E;
   --code-function: #1D4ED8;
   --code-number: #A15C07;
-  --code-comment: #8A8AA0;
+  --code-comment: #737189;
   --code-background: #FBFAFD;
 }
 [data-theme="pastel-dreams"][data-mode="dark"] {
@@ -82,7 +82,7 @@
   --code-string: #5EEAD4;
   --code-function: #8AB4FF;
   --code-number: #FCD34D;
-  --code-comment: #6B6B85;
+  --code-comment: #84839B;
   --code-background: #1C1924;
 }
 @media (prefers-color-scheme: dark) {
@@ -126,7 +126,7 @@
     --code-string: #5EEAD4;
     --code-function: #8AB4FF;
     --code-number: #FCD34D;
-    --code-comment: #6B6B85;
+    --code-comment: #84839B;
     --code-background: #1C1924;
   }
 }
