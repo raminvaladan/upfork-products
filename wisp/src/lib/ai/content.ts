@@ -11,8 +11,17 @@ export function topicOf(prompt: string) {
     .replace(/[?.!]+$/g, "")
     .replace(/^(please\s+)?(can you|could you|would you|help me|i want to|i need to|how (do|can|should) i|what (is|are)|explain|tell me about|write|create|make|draft|give me)\s+/i, "")
     .trim()
-  const words = clean.split(/\s+/).slice(0, 7).join(" ")
-  return words ? words.charAt(0).toUpperCase() + words.slice(1) : "Your question"
+  const words = clean.split(/\s+/).slice(0, 8)
+  // Never end on "to a", "of the"…
+  while (words.length > 2 && /^(a|an|the|to|of|for|and|or|in|on|with|at|by|from|that|my|our|your)$/i.test(words[words.length - 1])) words.pop()
+  const out = words.join(" ")
+  return out ? out.charAt(0).toUpperCase() + out.slice(1) : "Your question"
+}
+
+/** The question itself, trimmed, for quoting back. */
+export const quoteOf = (prompt: string) => {
+  const q = prompt.replace(/^\/\w+\s*/, "").replace(/[?.!]+$/, "").trim()
+  return q.length > 90 ? `${q.slice(0, 88).trimEnd()}…` : q
 }
 
 export const IDEA_ANSWERS: Record<string, string> = {
@@ -180,8 +189,7 @@ export function summaryAnswer(prompt: string) {
 }
 
 export function reasoningSummary(prompt: string) {
-  const topic = topicOf(prompt).toLowerCase()
-  return `The question is about ${topic}. First I'll pin down what a good answer has to cover: the goal, the constraints and the likely pitfalls. Two approaches seem plausible — a quick practical one and a more thorough one — so I'll compare them on effort and risk. The practical route wins for most cases, but I should flag when the thorough one is worth it. Finally I'll structure the answer as steps with a short comparison table.`
+  return `The question: “${quoteOf(prompt)}”. First I'll pin down what a good answer has to cover: the goal, the constraints and the likely pitfalls. Two approaches seem plausible — a quick practical one and a more thorough one — so I'll compare them on effort and risk. The practical route wins for most cases, but I should flag when the thorough one is worth it. Finally I'll structure the answer as steps with a short comparison table.`
 }
 
 export function reasoningAnswer(prompt: string) {

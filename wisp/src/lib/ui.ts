@@ -28,9 +28,11 @@ interface UiState {
   mobileNav: boolean
   /** Asks a chat title to switch to its inline editor. */
   renaming: string | null
+  /** Asks a question to open its editor (↑ in an empty composer). */
+  editing: string | null
 }
 
-export const useUi = create<UiState>()(() => ({ dialog: null, confirm: null, mobileNav: false, renaming: null }))
+export const useUi = create<UiState>()(() => ({ dialog: null, confirm: null, mobileNav: false, renaming: null, editing: null }))
 
 export const ui = {
   open: (dialog: DialogState) => useUi.setState({ dialog, mobileNav: false }),

@@ -277,3 +277,77 @@
 .shiki .line.diff.remove {
   background: color-mix(in oklab, var(--destructive) 12%, transparent);
 }
+
+/* Code blocks: line numbers (CSS counters, not copied with the code) and full-width lines for diff colours. */
+.code-body pre {
+  margin: 0;
+}
+.code-body code {
+  counter-reset: line;
+  display: block;
+}
+.code-body .line {
+  display: inline-block;
+  min-width: 100%;
+  padding-inline: 0.25rem 1rem;
+}
+.code-body[data-numbers] .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2.25rem;
+  margin-inline-end: 0.875rem;
+  text-align: end;
+  color: var(--muted-foreground);
+  opacity: 0.6;
+  user-select: none;
+}
+
+/* The streaming caret: a small aurora bar after the last word. */
+.aurora-caret {
+  display: inline-block;
+  width: 0.5rem;
+  height: 1em;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.12em;
+  border-radius: 2px;
+  background-image: var(--aurora);
+  animation: caret-blink 1s ease-in-out infinite;
+}
+@keyframes caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media print {
+  aside, header, [data-no-print], [data-sonner-toaster] {
+    display: none !important;
+  }
+  body, main {
+    background: white !important;
+  }
+}
+
+/* Assistant prose: 15 px, line height 1.65, calm headings. */
+.prose-wisp {
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.prose-wisp > :first-child { margin-top: 0; }
+.prose-wisp > :last-child { margin-bottom: 0; }
+.prose-wisp p { margin: 0.75em 0; }
+.prose-wisp h1 { font-size: 1.5rem; line-height: 1.3; font-weight: 650; letter-spacing: -0.01em; margin: 1.2em 0 0.5em; }
+.prose-wisp h2 { font-size: 1.2rem; line-height: 1.35; font-weight: 620; margin: 1.35em 0 0.5em; }
+.prose-wisp h3 { font-size: 1.04rem; font-weight: 600; margin: 1.2em 0 0.4em; }
+.prose-wisp h4 { font-weight: 600; margin: 1em 0 0.3em; }
+.prose-wisp ul { list-style: disc; padding-inline-start: 1.35em; margin: 0.6em 0; }
+.prose-wisp ol { list-style: decimal; padding-inline-start: 1.5em; margin: 0.6em 0; }
+.prose-wisp li { margin: 0.3em 0; padding-inline-start: 0.15em; }
+.prose-wisp li > p { margin: 0.2em 0; }
+.prose-wisp li::marker { color: var(--muted-foreground); }
+.prose-wisp ol > li::marker { font-variant-numeric: tabular-nums; }
+.prose-wisp ul.contains-task-list { list-style: none; padding-inline-start: 0.1em; }
+.prose-wisp hr { border-color: var(--border); margin: 1.5em 0; }
+.prose-wisp strong { font-weight: 620; }
+.prose-wisp table { margin: 0; }
