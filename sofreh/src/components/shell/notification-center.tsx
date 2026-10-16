@@ -132,10 +132,10 @@ export function NotificationList({ compact, onNavigate }: { compact?: boolean; o
                           <div className="min-w-0 flex-1">
                             <button type="button" onClick={() => open(n)} className="block w-full text-start outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-primary/40">
                               <span className="flex items-start justify-between gap-2">
-                                <span className="text-sm leading-snug font-medium">{l.t(n.title)}</span>
+                                <span className="text-sm leading-snug font-medium">{l.tn(n.title)}</span>
                                 <span className="shrink-0 pt-0.5 text-[11px] text-muted-foreground tabular-nums">{now ? fmt.relative(n.at, now) : ""}</span>
                               </span>
-                              <span className="mt-0.5 line-clamp-2 block text-[0.8125rem] text-muted-foreground">{l.t(n.body)}</span>
+                              <span className="mt-0.5 line-clamp-2 block text-[0.8125rem] text-muted-foreground">{l.tn(n.body)}</span>
                             </button>
                             {n.actions?.length && !n.resolved ? (
                               <div className="relative z-[1] mt-2 flex flex-wrap gap-1.5">

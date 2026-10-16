@@ -22,4 +22,4 @@ is built by the lead, one phase at a time, each ending with tsc + eslint + i18n 
 - [x] J — Auth suite, onboarding, system pages (404, 500, maintenance, offline, coming soon, 403, /errors)
 - [x] Photos — real dish photos (46, Unsplash, `scripts/dish-photos.mjs`, PHOTOS.md); cards get photo headers
 - [x] L — Demo hub, design-system page, icons + PWA manifest, image pipeline scripts, README + docs
-- [ ] M — Polish: full screenshot pass (light/dark/fa/tablet/phone), fixes, E2E scripts, production build, review server :5700
+- [x] M — Polish: screenshot pass over 55 routes × (en, fa, dark, phone), fixes (loyalty history, late-ticket dedupe, new guests this season, walk-in names, Persian digits, board / customer display / KDS on phones), `scripts/e2e.mjs` (4/4), production build, review server :5700

@@ -3,7 +3,7 @@
 import { ArrowLeft, CalendarDays, ChefHat, Home, LayoutDashboard, RefreshCw, Search, Store, UtensilsCrossed, Wifi, WifiOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
-import { GirihPattern, LogoMark } from "@/components/brand/logo";
+import { BrandName, GirihPattern, LogoMark } from "@/components/brand/logo";
 import { Illustration, type IllustrationName } from "@/components/media/illustration";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,7 @@ export function SystemPage({ illustration, code, title, body, children, inline, 
       {!inline ? (
         <Link href="/dashboard" className="absolute start-6 top-6 flex items-center gap-2 font-display text-lg font-semibold rtl:font-bold">
           <LogoMark size={30} />
-          Sofreh
+          <BrandName />
         </Link>
       ) : null}
       <div className="flex max-w-lg flex-col items-center">

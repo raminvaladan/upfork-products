@@ -43,8 +43,8 @@ export function IngredientPicker({
         {trigger ?? (
           <button
             type="button"
-            aria-invalid={invalid}
-            className={cn("flex h-8 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-card px-2.5 text-start text-sm shadow-xs outline-none focus-visible:border-primary-ink focus-visible:ring-[3px] focus-visible:ring-primary/30 aria-invalid:border-destructive dark:bg-input/30", className)}
+            data-invalid={invalid || undefined}
+            className={cn("flex h-8 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-card px-2.5 text-start text-sm shadow-xs outline-none focus-visible:border-primary-ink focus-visible:ring-[3px] focus-visible:ring-primary/30 data-invalid:border-destructive dark:bg-input/30", className)}
           >
             <span className={cn("truncate", !current && "text-muted-foreground")}>{current ? l.t(current.name) : t("pick")}</span>
             <ChevronsUpDown className="size-3.5 shrink-0 opacity-50" />

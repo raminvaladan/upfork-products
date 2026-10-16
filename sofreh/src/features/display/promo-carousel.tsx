@@ -71,7 +71,7 @@ function SlideView({ slide, variant, now }: { slide: Slide; variant: "strip" | "
       {itemId ? (
         <div className="relative shrink-0">
           <span aria-hidden className="absolute inset-[12%] -z-10 rounded-full bg-primary/20 blur-2xl" />
-          <DishImage itemId={itemId} size={hero ? 300 : 168} title={title} />
+          <DishImage itemId={itemId} size={hero ? 300 : 168} title={title} className={hero ? "max-md:size-[220px]!" : undefined} />
         </div>
       ) : null}
       <div className={cn("min-w-0", hero ? "max-w-2xl" : "flex-1")}>
@@ -79,8 +79,8 @@ function SlideView({ slide, variant, now }: { slide: Slide; variant: "strip" | "
           {slide.kind === "dish" ? <Flame className="size-4" aria-hidden /> : <Sparkles className="size-4" aria-hidden />}
           {slide.kind === "dish" ? t("bestseller") : tk(slide.promo.kind)}
         </p>
-        <h3 className={cn("mt-3 font-display leading-tight font-semibold text-balance", hero ? "text-5xl" : "text-[2.25rem]")}>{title}</h3>
-        <p className={cn("mt-2 text-muted-foreground", hero ? "text-xl" : "line-clamp-2 text-lg")}>{body}</p>
+        <h3 className={cn("mt-3 font-display leading-tight font-semibold text-balance", hero ? "text-4xl md:text-5xl" : "text-[2.25rem]")}>{title}</h3>
+        <p className={cn("mt-2 text-muted-foreground", hero ? "text-lg md:text-xl" : "line-clamp-2 text-lg")}>{body}</p>
         <div className={cn("mt-4 flex flex-wrap items-center gap-3", hero && "justify-center")}>
           {slide.kind === "dish" ? (
             <Money value={slide.item.price.amount} className={cn("font-semibold text-primary-ink", hero ? "text-3xl" : "text-2xl")} />

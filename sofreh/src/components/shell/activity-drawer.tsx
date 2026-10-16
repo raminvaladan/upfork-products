@@ -82,7 +82,7 @@ export function ActivityDrawer() {
                   {s ? <PersonAvatar name={s.name} seed={s.id} size="sm" ring /> : <span className="z-[1] grid size-7 shrink-0 place-items-center rounded-full bg-muted text-xs ring-2 ring-card">⚙</span>}
                   <div className="min-w-0 flex-1">
                     <p className="text-sm leading-snug">
-                      <span className="font-semibold">{s ? l.name(s).split(" ")[0] : l.fa ? "سیستم" : "System"}</span> {l.t(e.text)}
+                      <span className="font-semibold">{s ? l.name(s).split(" ")[0] : l.fa ? "سیستم" : "System"}</span> {l.tn(e.text)}
                     </p>
                     {e.diff ? (
                       <p className="mt-1 flex flex-wrap gap-1.5 text-xs">

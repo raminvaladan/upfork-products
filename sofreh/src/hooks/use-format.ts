@@ -21,13 +21,17 @@ export function useFormat(): Format {
 /** Picks the current locale's half of a Localized value, and a person's name in the right script. */
 export function useL() {
   const locale = useLocale();
-  return useMemo(
-    () => ({
+  const digits = useUi((s) => s.digits);
+  return useMemo(() => {
+    const t = (x: { en: string; fa: string } | undefined) => (x ? (locale === "fa" ? x.fa || x.en : x.en) : "");
+    const persian = locale === "fa" && digits === "native";
+    return {
       locale,
       fa: locale === "fa",
-      t: (x: { en: string; fa: string } | undefined) => (x ? (locale === "fa" ? x.fa || x.en : x.en) : ""),
+      t,
+      /** Like t(), for generated text with numbers in it (notifications, the activity log): Persian digits in fa. */
+      tn: (x: { en: string; fa: string } | undefined) => (persian ? t(x).replace(/[0-9]/g, (c) => "۰۱۲۳۴۵۶۷۸۹"[Number(c)]) : t(x)),
       name: (p: { name: string; nameFa?: string } | undefined) => (p ? (locale === "fa" ? p.nameFa || p.name : p.name) : ""),
-    }),
-    [locale],
-  );
+    };
+  }, [locale, digits]);
 }

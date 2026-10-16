@@ -29,9 +29,9 @@ export function BoardSettings() {
   return (
     <div className="flex items-center gap-2">
       {sound && !running ? (
-        <Button variant="outline" size="lg" className="rounded-full text-muted-foreground" onClick={enable}>
+        <Button variant="outline" size="lg" className="rounded-full text-muted-foreground max-md:size-11 max-md:px-0" onClick={enable} aria-label={t("enableSound")}>
           <VolumeX />
-          {t("enableSound")}
+          <span className="max-md:sr-only">{t("enableSound")}</span>
         </Button>
       ) : null}
       <Popover>

@@ -34,6 +34,7 @@ Requirements: Node 20+, pnpm 9+. Python 3 with Pillow only if you regenerate the
 | `typecheck` | `tsc --noEmit` (strict, no `any`) |
 | `lint` / `format` | ESLint / Prettier |
 | `test` | Vitest: pricing engine (100 % coverage), seed invariants, formatters, permissions, team maths |
+| `test:e2e` | Browser checks against a running app (`SOFREH_URL`, default :5700): every route in en/fa, a guest QR order reaching the back office, the permission guard, pay at the table + review |
 | `seed:check` | Only the seed invariant tests |
 | `i18n:check` | Fails when English and Persian message keys differ |
 | `screenshots` | Captures the demo hub's gallery into `public/screens/` (needs a running app) |
@@ -41,8 +42,9 @@ Requirements: Node 20+, pnpm 9+. Python 3 with Pillow only if you regenerate the
 | `icons` | Renders the app icons and PWA icons from the logo (`scripts/icons.py`) |
 | `tokens` | Regenerates `src/app/tokens.css` from the presets in `src/config/theme-presets.ts` |
 
-Review helpers used while building: `node scripts/shot.mjs /route out.png [--fa] [--dark] [--full]` and
-`node scripts/flow.mjs /route outDir click=… type=… shot=…`.
+Review helpers used while building: `node scripts/shot.mjs /route out.png [--fa] [--dark] [--full]`,
+`node scripts/flow.mjs /route outDir click=… type=… shot=…` and `node scripts/pass.mjs [--modes=en,fa,dark,phone]`
+(a screenshot of every route per mode into `.review/pass/`). The browser scripts use your installed Chrome.
 
 ## What's inside
 

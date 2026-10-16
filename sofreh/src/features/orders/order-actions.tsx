@@ -16,6 +16,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useFormat } from "@/hooks/use-format";
 import { api, ApiError } from "@/mock/api";
 import type { Order } from "@/mock/types";
 import { useDb } from "@/store/hooks";
@@ -31,12 +32,13 @@ export const useOrdersUi = create<{
 
 export function useAdvance() {
   const t = useTranslations("orders.actions");
+  const fmt = useFormat();
   const ts = useTranslations("data.orderStatus");
   return async (o: Order, status = nextStatuses(o)[0]) => {
     if (!status) return;
     try {
       await api.orders.setStatus(o.id, status);
-      toast.success(t("advanced", { number: `#${o.number}`, status: ts(status) }));
+      toast.success(t("advanced", { number: fmt.digits(`#${o.number}`), status: ts(status) }));
     } catch (e) {
       if (e instanceof ApiError) toast.error(t("failed"));
       else throw e;

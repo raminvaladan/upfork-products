@@ -21,9 +21,9 @@ export function StageDone({ draft }: { draft: PosDraft }) {
   const customer = useDb((d) => (draft.customerId ? d.customers[draft.customerId] : undefined));
   const reviewUrl = `${site.url}/review/${encodeURIComponent(draft.orderId ?? draft.id)}`;
   return (
-    <div className="relative isolate grid h-full grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <div className="relative isolate grid min-h-svh md:h-full md:min-h-0 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <GirihPattern className="absolute inset-0 -z-10 text-foreground" opacity={0.04} id="cd-done-girih" />
-      <section className="flex flex-col justify-center px-14">
+      <section className="flex flex-col justify-center px-6 py-10 md:px-14 md:py-0">
         <motion.span
           initial={reduce ? { opacity: 0 } : { scale: 0.4, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -32,7 +32,7 @@ export function StageDone({ draft }: { draft: PosDraft }) {
         >
           <Check className="size-12" strokeWidth={3} aria-hidden />
         </motion.span>
-        <Bi k="thanks" as="h1" className="mt-8 font-display text-8xl leading-none font-semibold" altClassName="mt-3 text-4xl" />
+        <Bi k="thanks" as="h1" className="mt-8 font-display text-6xl leading-none font-semibold md:text-8xl" altClassName="mt-3 text-4xl" />
         <p className="mt-6 text-2xl text-muted-foreground">{customer ? t("thanksName", { name: l.name(customer).split(" ")[0] }) : t("seeYou")}</p>
         <div className="mt-10 flex flex-wrap gap-4">
           {draft.pointsEarned ? (
@@ -49,7 +49,7 @@ export function StageDone({ draft }: { draft: PosDraft }) {
           ) : null}
         </div>
       </section>
-      <aside className="flex flex-col items-center justify-center gap-6 border-s bg-card px-10 text-center">
+      <aside className="flex flex-col items-center justify-center gap-6 border-t bg-card px-6 py-10 text-center md:border-s md:border-t-0 md:px-10 md:py-0">
         <QrCode value={reviewUrl} size={260} label={t("bi.review")} />
         <Bi k="review" className="text-3xl font-semibold" altClassName="mt-1 text-xl" />
         <p className="max-w-xs text-lg text-muted-foreground">{t("reviewHint")}</p>

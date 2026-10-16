@@ -174,9 +174,10 @@ export function createCore(opts: SeedOptions): Db {
 
   // Guests: recent points from today's orders on top of the lifetime balance.
   const customerList: Customer[] = customers.map((c) => {
-    const rest: Customer & { weight?: number; lapsedAfterDay?: number } = { ...c };
+    const rest: Customer & { weight?: number; lapsedAfterDay?: number; joinedAfterDay?: number } = { ...c };
     delete rest.weight;
     delete rest.lapsedAfterDay;
+    delete rest.joinedAfterDay;
     return rest;
   });
 

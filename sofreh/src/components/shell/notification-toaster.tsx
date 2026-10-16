@@ -23,8 +23,8 @@ export function NotificationToaster() {
       if (seen.current.has(n.id)) continue;
       seen.current.add(n.id);
       if (n.priority !== "high" || n.read) continue;
-      toast(l.t(n.title), {
-        description: l.t(n.body),
+      toast(l.tn(n.title), {
+        description: l.tn(n.body),
         action: n.link ? { label: "→", onClick: () => router.push(n.link!) } : undefined,
       });
     }

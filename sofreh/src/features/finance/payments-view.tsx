@@ -23,6 +23,7 @@ import { useFormat, useL } from "@/hooks/use-format";
 import { Link } from "@/i18n/navigation";
 import { DAY, dayStart, dateKey } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { WALK_IN_NAME } from "@/lib/invoice";
 import type { Db, Payment, PaymentMethod } from "@/mock/types";
 import { useDb, useHistory, useNow } from "@/store/hooks";
 import { PaymentForm, RefundPaymentDialog } from "./payment-dialogs";
@@ -45,7 +46,7 @@ function guestOf(p: Payment, db: Pick<Db, "orders" | "invoices" | "customers">, 
   const o = p.orderId ? db.orders[p.orderId] : undefined;
   const inv = p.invoiceId ? db.invoices[p.invoiceId] : undefined;
   const c = o?.customerId ? db.customers[o.customerId] : undefined;
-  return c ? l.name(c) : inv?.customer.name ?? o?.guestName ?? "";
+  return c ? l.name(c) : (inv && inv.customer.name !== WALK_IN_NAME ? inv.customer.name : undefined) ?? o?.guestName ?? "";
 }
 
 function Body() {
@@ -111,7 +112,7 @@ function Body() {
             </Link>
           ) : o ? (
             <Link href={`/orders/${o.id}`} onClick={(e) => e.stopPropagation()} className="font-mono text-xs text-primary-ink hover:underline" dir="ltr">
-              #{o.number}
+              {fmt.digits(`#${o.number}`)}
             </Link>
           ) : null;
         },
@@ -245,7 +246,7 @@ function PaymentDetail({ p, guest }: { p: Payment; guest: string }) {
         </p>
         <dl className="divide-y rounded-lg border text-sm">
           {guest ? <Row k={tc("guest")} v={guest} /> : null}
-          {order ? <Row k={tc("ref")} v={<Link href={`/orders/${order.id}`} className="font-mono text-primary-ink hover:underline" dir="ltr">#{order.number}</Link>} /> : null}
+          {order ? <Row k={tc("ref")} v={<Link href={`/orders/${order.id}`} className="font-mono text-primary-ink hover:underline" dir="ltr">{fmt.digits(`#${order.number}`)}</Link>} /> : null}
           {invoice ? <Row k={tc("ref")} v={<Link href={`/finance/invoices/${invoice.id}`} className="font-mono text-primary-ink hover:underline" dir="ltr">{invoice.code}</Link>} /> : null}
           {p.tip ? <Row k={tc("tip")} v={<Money value={p.tip} />} /> : null}
           {p.reference ? <Row k={t("reference")} v={<span className="font-mono" dir="ltr">{p.reference}</span>} /> : null}

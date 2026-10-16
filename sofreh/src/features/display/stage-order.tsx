@@ -29,10 +29,10 @@ export function StageOrder({ draft, totals }: { draft: PosDraft; totals: Totals 
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduce ? "auto" : "smooth" });
   }, [count, reduce]);
   return (
-    <div className="grid h-full grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-      <section className="flex min-h-0 flex-col px-10 pt-10 pb-6">
+    <div className="grid min-h-svh md:h-full md:min-h-0 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <section className="flex min-h-0 flex-col px-5 pt-6 pb-6 md:px-10 md:pt-10">
         <header className="flex items-end justify-between gap-6 border-b pb-5">
-          <Bi k="yourOrder" as="h1" className="font-display text-5xl leading-tight font-semibold" altClassName="mt-1 text-2xl" />
+          <Bi k="yourOrder" as="h1" className="font-display text-4xl leading-tight font-semibold md:text-5xl" altClassName="mt-1 text-2xl" />
           <OrderFor draft={draft} />
         </header>
         {lines.length ? (
@@ -126,7 +126,7 @@ export function Summary({ draft, totals, children }: { draft: PosDraft; totals: 
     </div>
   );
   return (
-    <aside className="flex min-h-0 flex-col border-s bg-card px-10 pt-10 pb-8">
+    <aside className="flex min-h-0 flex-col border-t bg-card px-5 pt-6 pb-6 md:border-s md:border-t-0 md:px-10 md:pt-10 md:pb-8">
       <div className="space-y-3">
         {row(t("subtotal"), totals.subtotal)}
         {discount ? row(t("discount"), -discount, "[&_bdi]:text-success-ink") : null}
@@ -136,7 +136,7 @@ export function Summary({ draft, totals, children }: { draft: PosDraft; totals: 
       </div>
       <div className="mt-6 border-t pt-6">
         <Bi k="total" className="text-2xl font-semibold" altClassName="text-lg" />
-        <AnimatedNumber value={totals.total} format={(v) => fmt.money(Math.round(v))} className="mt-2 block font-display text-[5.25rem] leading-none font-semibold tracking-tight tabular-nums" />
+        <AnimatedNumber value={totals.total} format={(v) => fmt.money(Math.round(v))} className="mt-2 block font-display text-6xl leading-none font-semibold tracking-tight tabular-nums md:text-[5.25rem]" />
       </div>
       {children ?? <div className="flex-1" />}
       {customer && settings.loyalty.enabled ? (

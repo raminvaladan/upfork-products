@@ -16,3 +16,4 @@ First release.
 - English and Persian with true RTL, Jalali calendar and Persian digits; light, dark and five colour presets.
 - Seeded sample restaurant with 120 days of history, live simulation, cross-tab sync, optimistic mock API.
 - 46 real dish photos, twelve clay illustrations drawn in code, PWA manifests for the back office, POS, kitchen and menu.
+- Checks: TypeScript strict, ESLint, an i18n key check, 354 unit tests and browser end-to-end checks (`pnpm test:e2e`).

@@ -51,6 +51,7 @@ export function LanesView({ tickets, common }: { tickets: Ticket[]; common: Card
     for (const tk of tickets) out[tk.lane].push(tk);
     return out;
   }, [tickets]);
+  const narrow = width > 0 && width < 720;
   // Card columns that fit across the screen (lane paddings and gaps take ~90 px), shared out by load.
   const total = Math.max(3, Math.floor((width - 90) / (CARD_EM * 16 * scale + GAP_PX)));
   const cols = allocateColumns(
@@ -76,9 +77,10 @@ export function LanesView({ tickets, common }: { tickets: Ticket[]; common: Card
       <LayoutGroup>
         <div
           ref={ref}
-          className="grid h-full min-h-0 gap-3"
+          className={cn("grid h-full min-h-0 gap-3", narrow && "no-scrollbar snap-x snap-mandatory overflow-x-auto")}
           style={{
-            gridTemplateColumns: cols.map((c, i) => `minmax(0, ${byLane[lanes[i]].length ? c : 0.6}fr)`).join(" "),
+            // A phone or a small tablet gets one lane per screen, swiped sideways.
+            gridTemplateColumns: narrow ? `repeat(${lanes.length}, minmax(17rem, 88%))` : cols.map((c, i) => `minmax(0, ${byLane[lanes[i]].length ? c : 0.6}fr)`).join(" "),
           }}
         >
           {width > 0 &&
@@ -88,7 +90,7 @@ export function LanesView({ tickets, common }: { tickets: Ticket[]; common: Card
                 lane={lane}
                 title={t(`lanes.${lane}`)}
                 tickets={byLane[lane]}
-                cols={cols[i]}
+                cols={narrow ? 1 : cols[i]}
                 common={common}
                 dragging={dragging}
               />
@@ -128,7 +130,7 @@ function LaneColumn({
       ref={setNodeRef}
       aria-label={title}
       className={cn(
-        "bg-muted/35 flex min-h-0 flex-col rounded-xl border transition-[opacity,box-shadow,background-color] duration-200",
+        "bg-muted/35 flex min-h-0 snap-start flex-col rounded-xl border transition-[opacity,box-shadow,background-color] duration-200",
         dragging && !valid && dragging.lane !== lane && "opacity-45",
         dragging && valid && "border-primary border-dashed",
         isOver && valid && "bg-accent/60 ring-primary ring-2",

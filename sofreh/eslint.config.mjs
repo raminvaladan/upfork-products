@@ -17,5 +17,10 @@ export default defineConfig([
     files: ["src/components/media/dish-art/**"],
     rules: { "react/display-name": "off" },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "dist/**", "next-env.d.ts", "docs/**"]),
+  {
+    // Command-line helpers report what they did on stdout.
+    files: ["scripts/**"],
+    rules: { "no-console": "off", "@typescript-eslint/no-unused-expressions": "off" },
+  },
+  globalIgnores([".next/**", "out/**", "build/**", "dist/**", "next-env.d.ts", "docs/**", ".review/**", "coverage/**"]),
 ]);

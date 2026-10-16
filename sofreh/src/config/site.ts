@@ -27,7 +27,7 @@ export const site = {
   /** Show the "Pages" group (auth, errors, onboarding, design system) in the sidebar. */
   showcasePages: true,
   /** Bump when the shape of the sample data changes: saved demo data from an older version is dropped. */
-  dataVersion: 2,
+  dataVersion: 3,
 } as const;
 
 export type Site = typeof site;

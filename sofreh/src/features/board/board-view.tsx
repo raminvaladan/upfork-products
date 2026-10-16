@@ -43,22 +43,22 @@ export function BoardView() {
     <MotionConfig reducedMotion="user">
       <div className="relative isolate flex h-svh flex-col overflow-hidden bg-background">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(60%_100%_at_50%_0%,color-mix(in_oklch,var(--primary)_14%,transparent),transparent)]" />
-        <header className="flex items-center gap-5 px-12 pt-8 pb-6">
-          <LogoMark size={64} />
+        <header className="flex items-center gap-3 px-4 pt-5 pb-4 md:gap-5 md:px-12 md:pt-8 md:pb-6">
+          <LogoMark size={64} className="size-11 md:size-16" />
           <div className="min-w-0 flex-1">
-            <p className="font-display text-[2.5rem] leading-none font-semibold">{l.t(settings.storeName)}</p>
-            <p className="mt-2 text-xl text-muted-foreground">{t("subtitle")}</p>
+            <p className="truncate font-display text-2xl leading-none font-semibold md:text-[2.5rem]">{l.t(settings.storeName)}</p>
+            <p className="mt-1.5 truncate text-sm text-muted-foreground md:mt-2 md:text-xl">{t("subtitle")}</p>
           </div>
           <BoardSettings />
           <BigClock now={now} />
         </header>
         <LayoutGroup>
-          <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8 px-12">
+          <main className="grid min-h-0 flex-1 grid-rows-[minmax(0,2fr)_minmax(0,3fr)] gap-4 px-4 pb-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:grid-rows-1 md:gap-8 md:px-12 md:pb-0">
             <BoardColumn kind="preparing" entries={preparing} nameOf={nameOf} fresh={fresh} />
             <BoardColumn kind="ready" entries={ready} nameOf={nameOf} fresh={fresh} />
           </main>
         </LayoutGroup>
-        <footer className="mx-12 mt-6 mb-8 h-[13.5rem] shrink-0 rounded-[1.75rem] border bg-card">
+        <footer className="mx-12 mt-6 mb-8 hidden h-[13.5rem] shrink-0 rounded-[1.75rem] border bg-card md:block">
           <PromoCarousel variant="strip" className="h-full" />
         </footer>
       </div>
@@ -69,7 +69,7 @@ export function BoardView() {
 function BigClock({ now }: { now: number }) {
   const fmt = useFormat();
   return (
-    <time className="font-display text-[3.75rem] leading-none font-semibold tabular-nums" dateTime={now ? iso(now) : undefined}>
+    <time className="font-display text-4xl leading-none font-semibold tabular-nums md:text-[3.75rem]" dateTime={now ? iso(now) : undefined}>
       {now ? fmt.time(now) : ""}
     </time>
   );

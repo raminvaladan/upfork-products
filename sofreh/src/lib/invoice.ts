@@ -27,3 +27,7 @@ export function invoiceTotals(lines: Pick<InvoiceLine, "id" | "qty" | "unitPrice
   };
 }
 
+
+/** What the seed and the POS write on an invoice for a guest without a profile; shown translated. */
+export const WALK_IN_NAME = "Walk-in guest";
+export const partyName = (name: string | undefined, walkIn: string) => (!name || name === WALK_IN_NAME ? walkIn : name);

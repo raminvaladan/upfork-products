@@ -4,7 +4,7 @@ import { Globe2, Languages, Printer, Zap } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
-import { LogoMark } from "@/components/brand/logo";
+import { BrandName, LogoMark } from "@/components/brand/logo";
 import { AuthInterior } from "@/components/media/brand-scene";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,7 @@ export function AuthShell({ children, wide }: { children: ReactNode; wide?: bool
         <header className="flex items-center justify-between px-6 pt-6 lg:px-10">
           <Link href="/" className="flex items-center gap-2 font-display text-xl font-semibold rtl:font-bold">
             <LogoMark size={32} />
-            Sofreh
+            <BrandName />
           </Link>
           <div className="flex rounded-full border p-0.5 text-xs font-semibold">
             {(["en", "fa"] as const).map((x) => (

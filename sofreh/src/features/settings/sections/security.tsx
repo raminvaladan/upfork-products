@@ -186,7 +186,7 @@ function AuditLog() {
                   </td>
                   <td className="px-3 py-2.5">
                     <span className="me-2 rounded bg-muted px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">{a.action}</span>
-                    {l.t(a.text)}
+                    {l.tn(a.text)}
                   </td>
                   <td className="max-w-48 truncate px-3 py-2.5 text-muted-foreground">{a.target.label}</td>
                   <td className="px-5 py-2">

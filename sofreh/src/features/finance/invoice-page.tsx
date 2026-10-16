@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { methodIcon } from "@/features/pos/payment/payments-list";
 import { useFormat } from "@/hooks/use-format";
 import { Link, useRouter } from "@/i18n/navigation";
+import { partyName } from "@/lib/invoice";
 import { api } from "@/mock/api";
 import type { Payment } from "@/mock/types";
 import { useDb, useHistory, useNow } from "@/store/hooks";
@@ -93,7 +94,7 @@ function Body({ id }: { id: string }) {
             <InvoiceStatusChip status={status} />
           </div>
           <p className="text-sm text-muted-foreground">
-            {inv.customer.name} · {fmt.date(inv.issuedAt, "medium")}
+            {partyName(inv.customer.name, tf("walkInGuest"))} · {fmt.date(inv.issuedAt, "medium")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

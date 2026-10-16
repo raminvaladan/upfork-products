@@ -31,7 +31,7 @@ function Body() {
     <>
       <PageHeader title={t("title")} description={t("description")} />
       <div className="space-y-6">
-        <SectionCard title={t("illustrations")} description={t("illustrationsHint")} actions={<code className="rounded-md bg-muted px-2 py-1 font-mono text-xs" dir="ltr">{'<Illustration name="empty-plate" />'}</code>}>
+        <SectionCard title={t("illustrations")} description={t("illustrationsHint")} actions={<code className="rounded-md bg-muted px-2 py-1 font-mono text-xs max-sm:hidden" dir="ltr">{'<Illustration name="empty-plate" />'}</code>}>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {illustrationNames.map((n) => (
               <li key={n} className="overflow-hidden rounded-2xl border">

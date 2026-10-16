@@ -28,11 +28,11 @@ export function StagePayment({ draft, totals }: { draft: PosDraft; totals: Total
   const due = Math.max(0, totals.total - (draft.paidAmount ?? 0));
   const payUrl = `${site.url}/pay/${encodeURIComponent(draft.id)}?amount=${due}`;
   return (
-    <div className="grid h-full grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-      <section className="flex min-h-0 flex-col px-10 pt-10 pb-8">
+    <div className="grid min-h-svh md:h-full md:min-h-0 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <section className="flex min-h-0 flex-col px-5 pt-6 pb-8 md:px-10 md:pt-10">
         {tipping.enabled ? (
           <>
-            <Bi k="addTip" as="h1" className="font-display text-5xl leading-tight font-semibold" altClassName="mt-1 text-2xl" />
+            <Bi k="addTip" as="h1" className="font-display text-4xl leading-tight font-semibold md:text-5xl" altClassName="mt-1 text-2xl" />
             <p className="mt-3 text-xl text-muted-foreground">{t("tipHint")}</p>
             <div className="mt-8 grid grid-cols-2 gap-4" role="radiogroup" aria-label={t("bi.addTip")}>
               {options.map((o) => {
@@ -69,7 +69,7 @@ export function StagePayment({ draft, totals }: { draft: PosDraft; totals: Total
             ) : null}
           </>
         ) : (
-          <Bi k="howToPay" as="h1" className="font-display text-5xl leading-tight font-semibold" altClassName="mt-1 text-2xl" />
+          <Bi k="howToPay" as="h1" className="font-display text-4xl leading-tight font-semibold md:text-5xl" altClassName="mt-1 text-2xl" />
         )}
         <div className="mt-auto flex items-center gap-8 rounded-3xl border bg-muted/40 p-6">
           <QrCode value={payUrl} size={196} label={t("bi.scanToPay")} />

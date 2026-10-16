@@ -19,6 +19,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useFormat } from "@/hooks/use-format";
 import { Link, useRouter } from "@/i18n/navigation";
 import { DAY } from "@/lib/time";
+import { partyName } from "@/lib/invoice";
 import { cn } from "@/lib/utils";
 import type { Invoice } from "@/mock/types";
 import { useDb, useHistory, useNow } from "@/store/hooks";
@@ -78,7 +79,7 @@ function Body() {
           </span>
         ),
       },
-      { id: "customer", accessorFn: (i) => i.customer.name, header: t("columns.customer"), meta: { label: t("columns.customer") }, cell: ({ row: { original: i } }) => <span className="block max-w-56 truncate font-medium">{i.customer.name}</span> },
+      { id: "customer", accessorFn: (i) => partyName(i.customer.name, tf("walkInGuest")), header: t("columns.customer"), meta: { label: t("columns.customer") }, cell: ({ row: { original: i } }) => <span className="block max-w-56 truncate font-medium">{partyName(i.customer.name, tf("walkInGuest"))}</span> },
       {
         id: "source",
         accessorFn: (i) => (i.orderId ? "order" : "account"),
@@ -87,7 +88,7 @@ function Body() {
         cell: ({ row: { original: i } }) =>
           i.orderId && orders[i.orderId] ? (
             <Link href={`/orders/${i.orderId}`} onClick={(e) => e.stopPropagation()} className="font-mono text-xs text-primary-ink hover:underline" dir="ltr">
-              {t("fromOrder", { number: `#${orders[i.orderId].number}` })}
+              {t("fromOrder", { number: fmt.digits(`#${orders[i.orderId].number}`) })}
             </Link>
           ) : (
             <span className="text-xs text-muted-foreground">{i.orderId ? "—" : t("onAccount")}</span>
@@ -105,7 +106,7 @@ function Body() {
       { id: "balance", accessorFn: (i) => (i.status === "void" ? 0 : i.totals.balance), header: t("columns.balance"), meta: { label: t("columns.balance"), align: "end", csv: (i) => fmt.moneyNumber(i.totals.balance) }, cell: ({ row: { original: i } }) => (i.status !== "void" && i.totals.balance > 0 ? <Money value={i.totals.balance} className="font-medium text-warning-ink" /> : <span className="text-muted-foreground/50">—</span>) },
       { id: "status", accessorFn: (i) => liveStatus(i, now), header: t("columns.status"), meta: { label: t("columns.status"), csv: (i) => td(liveStatus(i, now)) }, cell: ({ row: { original: i } }) => <InvoiceStatusChip status={liveStatus(i, now)} size="sm" /> },
     ],
-    [t, td, fmt, orders, now],
+    [t, tf, td, fmt, orders, now],
   );
 
   return (

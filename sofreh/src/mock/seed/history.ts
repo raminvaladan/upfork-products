@@ -6,6 +6,7 @@
  */
 import { currencies, fromUsdCents } from "@/config/currency";
 import { createRng, type Rng } from "@/lib/rng";
+import { WALK_IN_NAME } from "@/lib/invoice";
 import { bestPromotions, type PromoLike } from "@/lib/pricing";
 import { priceOrder, type PricingCtx } from "@/lib/order-math";
 import { addMin, dayStart, hhmm, iso } from "@/lib/time";
@@ -137,7 +138,7 @@ export function generateDay(ctx: GenCtx, offset: number, untilMinute?: number): 
   const cashierRoster = roster(ctx.staff, weekday, ["cashier", "manager"]);
   const fallbackWaiters = ctx.staff.filter((s) => s.roleId === "role-waiter");
   const fallbackCashier = ctx.staff.find((s) => s.roleId === "role-cashier")!;
-  const pool = ctx.customers.filter((c) => !(c.lapsedAfterDay !== undefined && offset > c.lapsedAfterDay));
+  const pool = ctx.customers.filter((c) => !(c.lapsedAfterDay !== undefined && offset > c.lapsedAfterDay) && !(c.joinedAfterDay !== undefined && offset < c.joinedAfterDay));
   const poolWeights = pool.map((c) => c.weight);
   const promos: PromoLike[] = ctx.promotions.filter((p) => p.kind !== "coupon" && p.kind !== "combo_price");
   const coupons = ctx.promotions.filter((p) => p.kind === "coupon");
@@ -325,7 +326,7 @@ export function generateDay(ctx: GenCtx, offset: number, untilMinute?: number): 
           currency: ctx.pricing.currency,
           customer: customer
             ? { name: customer.company ?? customer.name, phone: customer.phone, email: customer.email, taxId: customer.taxId, customerId: customer.id }
-            : { name: order.guestName ?? "Walk-in guest", phone: order.guestPhone },
+            : { name: order.guestName ?? WALK_IN_NAME, phone: order.guestPhone },
           lines: lines.map((l) => ({
             id: `${l.id}-i`,
             itemId: l.itemId,

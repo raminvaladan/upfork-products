@@ -215,7 +215,7 @@ export function buildStaff(anchor: string, currency: CurrencyCode): StaffMember[
   }));
 }
 
-export type CustomerSeed = Customer & { weight: number; lapsedAfterDay?: number };
+export type CustomerSeed = Customer & { weight: number; lapsedAfterDay?: number; joinedAfterDay?: number };
 
 export function buildCustomers(rng: Rng, anchor: string): CustomerSeed[] {
   const used = new Set<string>();
@@ -238,6 +238,11 @@ export function buildCustomers(rng: Rng, anchor: string): CustomerSeed[] {
     const tier: Tier = rich ? rich.tier : rng.weighted<Tier>(["bronze", "silver", "gold", "saffron"], [62, 27, 9, 2]);
     const points = { bronze: rng.int(20, 320), silver: rng.int(300, 950), gold: rng.int(900, 2300), saffron: rng.int(2200, 5200) }[tier];
     const weight = { bronze: 0.6, silver: 1.3, gold: 2.6, saffron: 4.5 }[tier] * (rich ? 1.6 : rng.float(0.7, 1.3));
+    // Some bronze guests are new this season: their first visit falls inside the 120 days of history.
+    // (A forked generator, so every other guest comes out exactly as before.)
+    const jr = rng.fork(`joined:${i}`);
+    const joinedAfterDay = !rich && !lapsed && tier === "bronze" && jr.chance(0.3) ? -jr.int(1, 110) : undefined;
+    const since = (daysAgo: number) => joinedAfterDay ?? -daysAgo;
     out.push({
       id: `cu-${String(i + 1).padStart(3, "0")}`,
       name: key,
@@ -252,13 +257,14 @@ export function buildCustomers(rng: Rng, anchor: string): CustomerSeed[] {
       preferences: rich ? { en: rich.prefEn, fa: rich.prefFa } : undefined,
       notes: rich?.notes,
       marketingOptIn: rng.chance(0.62),
-      createdAt: iso(dayStart(anchor, -rng.int(rich ? 200 : 5, 720))),
+      createdAt: iso(dayStart(anchor, since(rng.int(rich ? 200 : 125, 720)))),
       company: rich?.company,
       taxId: rich?.company ? `TX-${rng.int(100000, 999999)}` : undefined,
       preferredTableId: rich?.table?.toLowerCase(),
       pointsLedger: [],
       weight,
       lapsedAfterDay: lapsed || rich?.tags.includes("At risk") ? -rng.int(48, 80) : undefined,
+      joinedAfterDay,
     });
   }
   return out;

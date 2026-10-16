@@ -6,7 +6,7 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { GirihPattern, LogoMark } from "@/components/brand/logo";
+import { BrandName, GirihPattern, LogoMark } from "@/components/brand/logo";
 import { NumberStepper } from "@/components/domain/number-stepper";
 import { QrCode as Qr } from "@/components/domain/qr-code";
 import { Ready } from "@/components/domain/ready";
@@ -60,7 +60,7 @@ function Wizard() {
       <header className="relative flex items-center justify-between px-6 py-5 lg:px-10">
         <Link href="/dashboard" className="flex items-center gap-2 font-display text-xl font-semibold rtl:font-bold">
           <LogoMark size={32} />
-          Sofreh
+          <BrandName />
         </Link>
         <Button variant="ghost" onClick={() => router.push("/dashboard")}>
           {t("later")}

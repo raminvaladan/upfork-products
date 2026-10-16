@@ -13,7 +13,7 @@ import { useDraftTotals, useRegisterDraft } from "./use-draft";
 /** The customer-facing display: follows the register's ticket live (`?register=reg-1`). */
 export function CustomerScreen() {
   return (
-    <div className="h-svh overflow-hidden bg-background text-foreground">
+    <div className="min-h-svh bg-background text-foreground md:h-svh md:overflow-hidden">
       <Ready fallback={<CustomerSkeleton />}>
         <MotionConfig reducedMotion="user">
           <CustomerView />

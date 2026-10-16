@@ -24,7 +24,7 @@ import { DAY } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { api } from "@/mock/api";
 import type { LoyaltyProgram } from "@/mock/types";
-import { useDb, useNow } from "@/store/hooks";
+import { useDb, useHistory, useNow } from "@/store/hooks";
 import { TierBadge } from "./guest-bits";
 
 export function LoyaltyView() {
@@ -48,6 +48,8 @@ function Body() {
   const edit = can("loyalty", "edit");
   const program = useDb((d) => d.settings.loyalty);
   const customers = useDb((d) => d.customers);
+  // Points history (visits and redemptions) arrives with the 120-day history.
+  const loading = useHistory(true) !== "ready";
   const currency = useDb((d) => d.settings.currency);
   const [draft, setDraft] = useState<Pick<LoyaltyProgram, "enabled" | "earnRate" | "pointValue" | "tiers">>({ enabled: program.enabled, earnRate: program.earnRate, pointValue: program.pointValue, tiers: program.tiers });
   const [adding, setAdding] = useState(false);
@@ -104,7 +106,7 @@ function Body() {
             ["members", fmt.integer(stats.members)],
             ["outstanding", fmt.integer(stats.outstanding)],
             ["liability", fmt.money(stats.outstanding * program.pointValue, { compact: true })],
-            ["redemptions", fmt.integer(stats.redemptions)],
+            ["redemptions", loading ? "…" : fmt.integer(stats.redemptions)],
           ] as const
         ).map(([k, v]) => (
           <div key={k} className="bg-card px-4 py-3">
@@ -199,7 +201,7 @@ function Body() {
           </section>
           <section className="rounded-xl border bg-card p-4">
             <h2 className="mb-3 text-sm font-semibold">{t("chart")}</h2>
-            <ChartContainer config={{ earned: { color: "var(--chart-2)" }, spent: { color: "var(--plum)" } }} className="aspect-auto h-48 w-full">
+            {loading ? <Skeleton className="h-48 w-full" /> : <ChartContainer config={{ earned: { color: "var(--chart-2)" }, spent: { color: "var(--plum)" } }} className="aspect-auto h-48 w-full">
               <BarChart data={stats.weekly} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
                 <XAxis dataKey="at" tickFormatter={(v: number) => fmt.date(v, "monthDay")} tickLine={false} axisLine={false} tick={axisTick} minTickGap={20} {...axis.x} />
                 <YAxis tickLine={false} axisLine={false} tick={axisTick} width={40} tickFormatter={(v: number) => fmt.compact(v)} {...axis.y} />
@@ -207,7 +209,7 @@ function Body() {
                 <Bar dataKey="earned" fill="var(--chart-2)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
                 <Bar dataKey="spent" fill="var(--plum)" radius={[3, 3, 0, 0]} isAnimationActive={false} />
               </BarChart>
-            </ChartContainer>
+            </ChartContainer>}
           </section>
         </div>
       </div>

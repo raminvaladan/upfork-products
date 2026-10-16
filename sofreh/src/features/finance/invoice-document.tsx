@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { GirihPattern, LogoMark } from "@/components/brand/logo";
 import { QrCode } from "@/components/domain/qr-code";
 import { createFormat } from "@/lib/format";
+import { partyName } from "@/lib/invoice";
 import { cn } from "@/lib/utils";
 import type { Invoice, Payment } from "@/mock/types";
 import { useDb } from "@/store/hooks";
@@ -18,6 +19,7 @@ const stampStyle = { paid: "border-[#2E7D4F] text-[#2E7D4F]", void: "border-[#B4
  */
 export function InvoiceDocument({ inv, payments = [], className }: { inv: Invoice; payments?: Payment[]; className?: string }) {
   const t = useTranslations("finance.invoice.doc");
+  const tf = useTranslations("finance");
   const tm = useTranslations("data.paymentMethod");
   const locale = useLocale() as "en" | "fa";
   const digits = useUi((s) => s.digits);
@@ -86,7 +88,7 @@ export function InvoiceDocument({ inv, payments = [], className }: { inv: Invoic
         <section className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-6 border-y border-[#E5DDD3] py-5">
           <div>
             <p className="mb-1 text-[10px] font-semibold tracking-[0.18em] text-[#6B5E52] uppercase">{t("billTo")}</p>
-            <p className="text-[15px] font-semibold">{inv.customer.name || "—"}</p>
+            <p className="text-[15px] font-semibold">{partyName(inv.customer.name, tf("walkInGuest"))}</p>
             {inv.customer.address ? <p className="text-[11px] text-[#6B5E52]">{inv.customer.address}</p> : null}
             <p className="text-[11px] text-[#6B5E52]" dir="ltr">
               {[inv.customer.phone, inv.customer.email].filter(Boolean).join(" · ")}

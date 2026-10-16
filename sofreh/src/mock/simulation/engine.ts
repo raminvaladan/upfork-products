@@ -147,6 +147,9 @@ export function tick(d: D, from: number, to: number, rng: Rng, mem: SimMemory) {
       }
       if (isLate(d as Db, o as Order, now) && !mem.lateNotified.has(o.id)) {
         mem.lateNotified.add(o.id);
+        // Once per ticket, across reloads and tabs too: the seed and earlier sessions may have flagged it already.
+        const notes = (original(d.notifications) ?? d.notifications) as Db["notifications"];
+        if (Object.values(notes).some((n) => n.kind === "order_late" && n.refId === o.id)) continue;
         notify(d, {
           kind: "order_late",
           category: "orders",

@@ -1,3 +1,5 @@
+import { useLocale } from "next-intl";
+import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 /**
@@ -55,4 +57,9 @@ export function GirihPattern({ className, opacity = 0.07, id = "girih" }: { clas
       <rect width="100%" height="100%" fill={`url(#${id})`} opacity={opacity} />
     </svg>
   );
+}
+
+/** The product name in the page's language (Sofreh / سفره). */
+export function BrandName() {
+  return useLocale() === "fa" ? site.nameFa : site.name;
 }

@@ -2,6 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useSyncExternalStore } from "react";
 import { Forbidden } from "@/components/domain/can";
 import { Ready } from "@/components/domain/ready";
 import { Illustration, type IllustrationName } from "@/components/media/illustration";
@@ -51,8 +52,13 @@ export function ErrorsIndex() {
   );
 }
 
-function Crash(): never {
-  throw new Error("Demo: this page failed on purpose to show the segment error boundary.");
+const noop = () => () => {};
+
+/** Throws once it's in the browser — not while the page is prerendered, which would fail the build. */
+function Crash() {
+  const inBrowser = useSyncExternalStore(noop, () => true, () => false);
+  if (inBrowser) throw new Error("Demo: this page failed on purpose to show the segment error boundary.");
+  return <Skeleton className="h-[32rem] w-full" />;
 }
 
 export function ErrorPreview({ kind }: { kind: "403" | "500" | "crash" }) {

@@ -17,6 +17,7 @@ import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/compon
 import { methodIcon } from "@/features/pos/payment/payments-list";
 import { useFormat } from "@/hooks/use-format";
 import { cn } from "@/lib/utils";
+import { partyName } from "@/lib/invoice";
 import { api } from "@/mock/api";
 import type { Payment, PaymentMethod } from "@/mock/types";
 import { getDb } from "@/store/db";
@@ -99,7 +100,7 @@ export function PaymentForm({ invoiceId, orderId, onDone }: { invoiceId?: string
                       <span className="font-mono text-xs" dir="ltr">
                         {i.code}
                       </span>
-                      <span className="truncate">{i.customer.name}</span>
+                      <span className="truncate">{partyName(i.customer.name, tf("walkInGuest"))}</span>
                       <span className="ms-auto text-xs text-muted-foreground">{fmt.money(i.totals.balance)}</span>
                     </SelectItem>
                   ))

@@ -6,11 +6,33 @@
     "description": "Every invoice from the counter and the catering book — what's paid, what's due and what's late.",
     "new": "New invoice",
     "search": "Search code or customer…",
-    "tabs": { "all": "All", "paid": "Paid", "partial": "Part paid", "unpaid": "Unpaid", "overdue": "Overdue", "void": "Void", "refunded": "Refunded" },
-    "columns": { "code": "Invoice", "customer": "Bill to", "issued": "Issued", "due": "Due", "total": "Total", "balance": "Balance", "status": "Status", "source": "From" },
+    "tabs": {
+      "all": "All",
+      "paid": "Paid",
+      "partial": "Part paid",
+      "unpaid": "Unpaid",
+      "overdue": "Overdue",
+      "void": "Void",
+      "refunded": "Refunded"
+    },
+    "columns": {
+      "code": "Invoice",
+      "customer": "Bill to",
+      "issued": "Issued",
+      "due": "Due",
+      "total": "Total",
+      "balance": "Balance",
+      "status": "Status",
+      "source": "From"
+    },
     "fromOrder": "Order {number}",
     "onAccount": "On account",
-    "kpi": { "outstanding": "Outstanding", "overdue": "Overdue", "paid30": "Paid, 30 days", "count": "Invoices" },
+    "kpi": {
+      "outstanding": "Outstanding",
+      "overdue": "Overdue",
+      "paid30": "Paid, 30 days",
+      "count": "Invoices"
+    },
     "empty": "No invoices match"
   },
   "invoice": {
@@ -56,7 +78,12 @@
       "scan": "Scan to view or pay online",
       "thanks": "Thank you for dining with us",
       "notes": "Notes",
-      "stamp": { "paid": "Paid", "void": "Void", "refunded": "Refunded", "overdue": "Overdue" },
+      "stamp": {
+        "paid": "Paid",
+        "void": "Void",
+        "refunded": "Refunded",
+        "overdue": "Overdue"
+      },
       "businessId": "Business ID"
     }
   },
@@ -92,7 +119,16 @@
     "description": "Money in — at the till, by card, by transfer — and the refunds that went back out.",
     "record": "Record payment",
     "search": "Search code, guest or reference…",
-    "columns": { "code": "Payment", "guest": "Guest", "date": "When", "method": "Method", "ref": "For", "amount": "Amount", "tip": "Tip", "status": "Status" },
+    "columns": {
+      "code": "Payment",
+      "guest": "Guest",
+      "date": "When",
+      "method": "Method",
+      "ref": "For",
+      "amount": "Amount",
+      "tip": "Tip",
+      "status": "Status"
+    },
     "summary": "{count, plural, one {# payment} other {# payments}}",
     "net": "Net of refunds",
     "empty": "No payments match",
@@ -155,7 +191,10 @@
     "otherSales": "Other methods",
     "payIn": "Pay in",
     "payOut": "Pay out",
-    "moveTitle": { "pay_in": "Put cash in", "pay_out": "Take cash out" },
+    "moveTitle": {
+      "pay_in": "Put cash in",
+      "pay_out": "Take cash out"
+    },
     "moveReason": "Reason",
     "moveReasonPlaceholder": "Change top-up, ice delivery…",
     "moved": "{type} of {amount} recorded",
@@ -176,7 +215,15 @@
       "closed": "Shift closed — {variance}"
     },
     "history": "Shift history",
-    "columns": { "date": "Date", "openedBy": "Opened by", "closedBy": "Closed by", "expected": "Expected", "counted": "Counted", "variance": "Difference", "sales": "Payments" },
+    "columns": {
+      "date": "Date",
+      "openedBy": "Opened by",
+      "closedBy": "Closed by",
+      "expected": "Expected",
+      "counted": "Counted",
+      "variance": "Difference",
+      "sales": "Payments"
+    },
     "report": {
       "z": "Z-report",
       "x": "X-report (mid-shift)",
@@ -191,5 +238,6 @@
       "printedAt": "Printed {time}",
       "signature": "Signature"
     }
-  }
+  },
+  "walkInGuest": "Walk-in guest"
 }

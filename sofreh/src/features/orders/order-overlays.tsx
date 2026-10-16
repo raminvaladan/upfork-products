@@ -102,7 +102,7 @@ function RefundForm({ order: o, onDone }: { order: Order; onDone: () => void }) 
         restock: mode === "lines" ? restock : undefined,
         approvedBy: r.approvedBy,
       });
-      toast.success(t("done", { amount: fmt.money(total), number: `#${o.number}` }));
+      toast.success(t("done", { amount: fmt.money(total), number: fmt.digits(`#${o.number}`) }));
       onDone();
     } catch (e) {
       if (e instanceof ApiError) toast.error(e.message);
@@ -217,7 +217,7 @@ function CancelHost() {
     setBusy(true);
     try {
       await api.orders.cancel(order.id, reason === "other" && note.trim() ? note.trim() : t(`reasons.${reason}`));
-      toast.success(t("cancelled", { number: `#${order.number}` }));
+      toast.success(t("cancelled", { number: fmt.digits(`#${order.number}`) }));
       close();
     } catch {
       toast.error(t("failed"));
