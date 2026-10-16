@@ -19,6 +19,7 @@ const tabs = ["all", "orders", "reservations", "inventory", "team"] as const;
 
 export function NotificationBell() {
   const t = useTranslations("shell.notifications");
+  const fmt = useFormat();
   const ready = useReady();
   const notifications = useDb((d) => d.notifications);
   const unread = useMemo(() => (ready ? Object.values(notifications).filter((n) => !n.read).length : 0), [notifications, ready]);
@@ -27,12 +28,15 @@ export function NotificationBell() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative" aria-label={`${t("title")}${unread ? ` (${unread})` : ""}`}>
-          <Bell className="size-[18px]" />
-          {unread ? (
-            <span className="absolute end-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-background">
-              {unread > 9 ? "9+" : unread}
-            </span>
-          ) : null}
+          {/* The count sits on the bell's top corner, so the bell itself stays visible. */}
+          <span className="relative">
+            <Bell className="size-[18px]" />
+            {unread ? (
+              <span dir="ltr" className="absolute -top-2 start-[58%] grid h-[15px] min-w-[15px] place-items-center rounded-full bg-destructive px-[3px] text-[9.5px] leading-none font-semibold text-destructive-foreground tabular-nums ring-2 ring-background">
+                {fmt.digits(unread > 9 ? "9+" : String(unread))}
+              </span>
+            ) : null}
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(420px,calc(100vw-1rem))] p-0">
