@@ -7,7 +7,7 @@ What goes into Admin → New product for Parley, and where its files come from.
 | Kind | Component |
 | Title | Parley — Team Chat App for React, shadcn/ui & Tailwind (Messenger UI) |
 | URL name | `shadcn-chat-app-messenger-react` |
-| Summary | A complete team chat for React and shadcn/ui: conversation list with tabs, threads with replies, reactions and Markdown, image lightbox, file uploads, voice notes, internal notes, @mentions, calls, contact and group details, profile and invites. Light and dark, phone to wide desktop. |
+| Summary | A complete team chat for React and shadcn/ui: conversation list with tabs, threads with replies, reactions and Markdown, image lightbox, file uploads, voice notes, internal notes, @mentions, calls, contact and group details, profile and invites. Light and dark, phone to desktop. |
 | Categories | Dashboards, Lists, Profiles, Dialogs / Modals (in that order: the first shows on the card) |
 | Tags | chat, messenger, inbox, messaging, shadcn, base-ui, nextjs, tailwind |
 | Plan | Your call |
