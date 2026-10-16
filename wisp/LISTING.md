@@ -101,8 +101,8 @@ Copy, read aloud, like or dislike with a reason, share a link, regenerate (or re
 
 ## Notes
 
-- Model names in the picker (ChatGPT 5.1, Claude 4, Gemini 2) are sample data the brief asked for; the template draws
-  generic glyphs, no logos, and the LICENSE says the names belong to their owners. Say if you'd rather ship invented
-  names; it's one file (`src/config/models.ts`).
+- The model picker shows ChatGPT 5.1, Claude 4 and Gemini 2 with each provider's own mark (your call, 2026-10-16;
+  icon paths from LobeHub Icons, MIT). The LICENSE says the names and marks belong to their owners and only label
+  the sample models; a buyer swaps them in `src/config/models.ts` and `src/components/brand/provider-glyph.tsx`.
 - The mock's answers are in English in every language (the interface is translated; a real model answers in the
   user's language).

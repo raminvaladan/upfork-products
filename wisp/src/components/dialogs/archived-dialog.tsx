@@ -106,7 +106,7 @@ export function ArchivedDialog({ open }: { open: boolean }) {
           </div>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-2 [scrollbar-width:thin]">
+        <div className="min-h-0 flex-1 overflow-y-auto p-2">
           {!archived.length ? (
             <div className="flex flex-col items-center gap-2 py-14 text-center">
               <span className="flex size-11 items-center justify-center rounded-2xl bg-accent text-accent-foreground">

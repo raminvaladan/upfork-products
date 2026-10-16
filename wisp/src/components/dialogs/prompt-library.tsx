@@ -70,7 +70,7 @@ export function PromptLibraryDialog({ open }: { open: boolean }) {
             ))}
           </div>
         </DialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-width:thin]">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {!list.length && <p className="py-10 text-center text-sm text-muted-foreground">{t("empty", { query: q })}</p>}
           <ul className="grid gap-3 sm:grid-cols-2">
             {list.map((p) => (

@@ -95,7 +95,7 @@ export function ChatView({ id }: { id: string }) {
     <div className="flex min-h-0 flex-1">
       <div className="relative flex min-w-0 flex-1 flex-col">
         <PageFrame bare scrollRef={scrollRef} start={<ChatHeaderStart chat={chat} />} end={<ChatHeaderEnd chat={chat} />}>
-          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-16 [scrollbar-width:thin]">
+          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-16">
             {thread.length ? <MessageList key={chat.id} thread={thread} scrollRef={scrollRef} bottomInset={inset} /> : <Empty title={t("welcome")} body={t("welcomeBody")} icon={<SquarePenIcon className="size-5" />} />}
           </div>
           <div data-no-print className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-card from-60% via-card/90 to-transparent pt-6">

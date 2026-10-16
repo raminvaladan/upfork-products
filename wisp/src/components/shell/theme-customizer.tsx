@@ -187,7 +187,7 @@ export function ThemeCustomizer() {
             <RotateCcwIcon />
           </HeaderButton>
         </div>
-        <div className="max-h-[min(36rem,calc(100dvh-8rem))] overflow-y-auto p-4 [scrollbar-width:thin]">
+        <div className="max-h-[min(36rem,calc(100dvh-8rem))] overflow-y-auto p-4">
           <AppearanceControls />
         </div>
       </PopoverContent>

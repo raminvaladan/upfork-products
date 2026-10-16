@@ -45,7 +45,7 @@ regenerate, edit and branches; nothing else needs to change. Models shown in the
 | What | Where |
 | --- | --- |
 | Name, links, Buy Now button | `src/config/brand.ts` |
-| Models in the picker | `src/config/models.ts` (sample names; the glyphs are generic, no logos) |
+| Models in the picker | `src/config/models.ts`; each provider's mark is in `src/components/brand/provider-glyph.tsx` |
 | The signed-in person, collaborators, testimonials | `src/config/people.ts` |
 | Prompt Library (25 prompts) | `src/config/prompts.ts` and `messages/*.json` → `prompts` |
 | Seed chats and projects | `src/lib/chat/seed.ts` |

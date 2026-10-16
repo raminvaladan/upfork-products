@@ -56,7 +56,7 @@ function ProjectForm({ project, onDone }: { project?: Project; onDone: () => voi
 
   return (
     <form onSubmit={submit} className="flex min-h-0 flex-col">
-      <div className="grid min-h-0 gap-4 overflow-y-auto px-6 py-5 [scrollbar-width:thin]">
+      <div className="grid min-h-0 gap-4 overflow-y-auto px-6 py-5">
         {!project && (
           <div className="flex gap-3 rounded-xl border bg-accent/40 p-3 text-sm">
             <InfoIcon className="mt-0.5 size-4 shrink-0 text-primary" />

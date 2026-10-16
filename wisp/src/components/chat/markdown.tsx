@@ -142,7 +142,7 @@ const components: Components = {
   },
   table({ children }) {
     return (
-      <div className="my-4 overflow-x-auto rounded-xl border [scrollbar-width:thin]">
+      <div className="my-4 overflow-x-auto rounded-xl border">
         <table className="w-full border-collapse text-[13.5px] [overflow-wrap:normal] [&_tbody_tr:nth-child(even)]:bg-muted/50">{children}</table>
       </div>
     )

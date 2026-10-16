@@ -146,7 +146,7 @@ function Comparison() {
       <h2 id="compare-title" className="font-display text-3xl tracking-tight">
         {t("compare")}
       </h2>
-      <div className="mt-6 max-h-[70vh] overflow-auto rounded-xl border [scrollbar-width:thin]">
+      <div className="mt-6 max-h-[70vh] overflow-auto rounded-xl border">
         <table className="w-full min-w-[44rem] border-collapse text-sm">
           <thead className="sticky top-0 z-10 bg-card">
             <tr>

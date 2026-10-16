@@ -96,7 +96,7 @@ export function CommandPalette({ open }: { open: boolean }) {
             ))}
           </div>
           <div className="grid min-h-0 flex-1 md:grid-cols-[1fr_17rem]">
-            <Command.List className="max-h-[min(26rem,60dvh)] overflow-y-auto p-2 [scrollbar-width:thin]">
+            <Command.List className="max-h-[min(26rem,60dvh)] overflow-y-auto p-2">
               <Command.Empty className="py-10 text-center text-sm text-muted-foreground">{q ? t("noResults", { query }) : t("empty")}</Command.Empty>
               {results.map((g) => (
                 <Command.Group key={g.group} heading={tc(g.group)} className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground">

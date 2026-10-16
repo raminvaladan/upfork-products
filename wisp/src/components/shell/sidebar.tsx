@@ -243,7 +243,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
           <Kbd className="bg-background/60 text-[10px] text-accent-foreground">⌘⇧O</Kbd>
         </Link>
       </div>
-      <nav aria-label={BRAND.name} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 [scrollbar-width:thin]">
+      <nav aria-label={BRAND.name} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
         <ul className="space-y-0.5">
           <NavItem icon={<SearchIcon />} label={t("search")} shortcut="⌘K" onClick={() => ui.open({ type: "search" })} />
           <NavItem icon={<ArchiveIcon />} label={t("archived")} onClick={() => ui.open({ type: "archived" })} />

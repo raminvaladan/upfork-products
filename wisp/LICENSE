@@ -9,7 +9,8 @@ Third-party content:
 - Photos in public/images are from Unsplash and used under the Unsplash licence (https://unsplash.com/license).
   Photographers are credited in public/images/CREDITS.md. The people pictured have no connection to the names,
   roles and quotes shown with them.
-- Model names in src/config/models.ts (ChatGPT, Claude, Gemini) are sample data and belong to their owners; the
-  template draws its own generic glyphs and no logos. Rename them for the models you actually connect.
+- The model names and marks in src/config/models.ts and src/components/brand/provider-glyph.tsx (OpenAI / ChatGPT,
+  Anthropic / Claude, Google / Gemini) belong to their owners and only label the sample models; the icon paths come
+  from LobeHub Icons (MIT). Show the models you actually connect, and follow their brand rules.
 - Fonts (Geist, Vazirmatn and the Google fonts listed in src/app/fonts.ts) are under the SIL Open Font License.
 - Open-source packages keep their own licences (see node_modules/*/LICENSE).

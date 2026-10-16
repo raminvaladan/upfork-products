@@ -81,7 +81,7 @@ export function PageFrame({
       {bare ? (
         children
       ) : (
-        <div ref={ref} className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain pt-14 [scrollbar-width:thin]", className)}>
+        <div ref={ref} className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain pt-14", className)}>
           {children}
         </div>
       )}

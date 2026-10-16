@@ -115,7 +115,7 @@ export function CodeBlock({ code, lang, filename, streaming, chatId }: { code: s
       <div
         data-numbers
         className={cn(
-          "code-body overflow-x-auto py-3 font-mono leading-6 [scrollbar-width:thin] [&_pre]:!bg-transparent [&_pre]:outline-none",
+          "code-body overflow-x-auto py-3 font-mono leading-6 [&_pre]:!bg-transparent [&_pre]:outline-none",
           wrap ? "[&_.line]:whitespace-pre-wrap [&_.line]:break-all [&_pre]:whitespace-pre-wrap" : "[&_pre]:w-max [&_pre]:min-w-full"
         )}
       >
@@ -123,13 +123,15 @@ export function CodeBlock({ code, lang, filename, streaming, chatId }: { code: s
           // Shiki escapes the code; the markup is its own spans.
           <div dangerouslySetInnerHTML={{ __html: current }} />
         ) : (
+          // Same shape as Shiki's output (the newline between the line boxes, not inside them), so swapping in the
+          // highlighted HTML doesn't move anything.
           <pre className="shiki">
             <code>
               {shown.split("\n").map((l, i) => (
-                <span key={i} className="line">
-                  {l}
-                  {"\n"}
-                </span>
+                <React.Fragment key={i}>
+                  {i > 0 && "\n"}
+                  <span className="line">{l}</span>
+                </React.Fragment>
               ))}
             </code>
           </pre>

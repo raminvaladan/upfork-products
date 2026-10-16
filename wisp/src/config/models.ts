@@ -1,14 +1,14 @@
 /**
- * The model picker's list. The names are sample data for a demo: Wisp is not affiliated with any of these
- * providers, and ships generic monochrome glyphs instead of their logos (using a provider's logo is up to you and
- * their brand rules). Point `id` at your own backend's model ids.
+ * The model picker's list, with each provider's own mark. The names are sample data for a demo: Wisp is not
+ * affiliated with these providers, and their names and marks belong to them. Show the models you actually connect
+ * and point `id` at your own backend's model ids.
  */
 export interface ModelInfo {
   id: string
   name: string
   provider: string
-  /** Which generic glyph to draw (components/brand/provider-glyph.tsx). */
-  glyph: "spark" | "hex" | "orbit"
+  /** Which provider mark to draw (components/brand/provider-glyph.tsx). */
+  glyph: "openai" | "claude" | "gemini"
   description: string
   /** 1 (slow) – 5 (fast) */
   speed: number
@@ -24,7 +24,7 @@ export const MODELS: ModelInfo[] = [
     id: "gpt-5.1",
     name: "ChatGPT 5.1",
     provider: "OpenAI",
-    glyph: "spark",
+    glyph: "openai",
     description: "Balanced for everyday writing, analysis and code.",
     speed: 4,
     intelligence: 5,
@@ -35,7 +35,7 @@ export const MODELS: ModelInfo[] = [
     id: "claude-4",
     name: "Claude 4",
     provider: "Anthropic",
-    glyph: "hex",
+    glyph: "claude",
     description: "Careful long-form reasoning and large codebases.",
     speed: 3,
     intelligence: 5,
@@ -46,7 +46,7 @@ export const MODELS: ModelInfo[] = [
     id: "gemini-2",
     name: "Gemini 2",
     provider: "Google",
-    glyph: "orbit",
+    glyph: "gemini",
     description: "Fast answers with a very long context window.",
     speed: 5,
     intelligence: 4,

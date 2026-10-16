@@ -51,18 +51,29 @@ const DEFAULT_SETTINGS: Settings = {
 }
 
 let pending: ReturnType<typeof setTimeout> | undefined
+let lastName = ""
 let lastValue = ""
 // The store module is also loaded while the server renders a page, where there is no IndexedDB: it only persists in the browser.
 const hasIdb = () => typeof indexedDB !== "undefined"
+
+const flush = () => {
+  if (pending === undefined) return
+  clearTimeout(pending)
+  pending = undefined
+  void idbSet(lastName, lastValue).catch(() => {})
+}
+// Reloading or closing the tab inside the coalescing window would lose the last change: write it now.
+if (typeof window !== "undefined") window.addEventListener("pagehide", flush)
 
 /** IndexedDB, with writes coalesced: streaming updates the store many times a second. */
 const idbStorage: StateStorage = {
   getItem: async (name) => (hasIdb() ? ((await get<string>(name)) ?? null) : null),
   setItem: (name, value) => {
     if (!hasIdb()) return
+    lastName = name
     lastValue = value
     clearTimeout(pending)
-    pending = setTimeout(() => void idbSet(name, lastValue).catch(() => {}), 600)
+    pending = setTimeout(flush, 600)
   },
   removeItem: (name) => (hasIdb() ? del(name) : undefined),
 }

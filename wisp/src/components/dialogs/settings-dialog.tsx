@@ -355,7 +355,7 @@ export function SettingsDialog({ open }: { open: boolean }) {
               </button>
             ))}
           </nav>
-          <div role="tabpanel" aria-label={t(tab)} className="min-h-0 flex-1 overflow-y-auto p-5 [scrollbar-width:thin]">
+          <div role="tabpanel" aria-label={t(tab)} className="min-h-0 flex-1 overflow-y-auto p-5">
             {tab === "profile" && <ProfileTab />}
             {tab === "appearance" && <AppearanceControls />}
             {tab === "personalization" && <PersonalizationTab />}
