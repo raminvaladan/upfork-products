@@ -12,7 +12,7 @@ export const site = {
   version: "1.0",
   url: "https://sofreh.example",
   /** Where "Get this template" points. */
-  purchaseUrl: "https://upfork.dev",
+  purchaseUrl: "https://upfork.dev/products/sofreh-restaurant-pos-template",
   supportEmail: "support@sofreh.example",
   demo: {
     /** Shows the live pill, the demo panel (Shift + D), demo credentials and the simulation. */
