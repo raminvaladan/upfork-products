@@ -59,12 +59,12 @@ Wisp is an AI chat app you can ship: the home, the conversation and every screen
 - Reasoning that streams into its own panel, then folds to "Thought for 12s".
 - Deep research with a live stepper (searching, reading, writing), numbered citations with hover cards, and the sources listed.
 - Image generation that sharpens as it renders, a 2 × 2 grid and a lightbox with arrows and download.
-- Code blocks highlighted by Shiki (in a Web Worker, so scrolling stays smooth) with line numbers, diff colours, Copy, Wrap, Download and "Show 12 more lines".
+- Code blocks highlighted by Shiki (in a Web Worker, off the page's main thread) with line numbers, diff colours, Copy, Wrap, Download and "Show 12 more lines".
 - Canvas: open any code block beside the chat, edit it, preview HTML and React live, and keep versions.
 
 ## Every action you expect
 
-Copy, read aloud, like or dislike with a reason, share a link, regenerate (or retry with another model) and edit a question: each makes a new version you can page through. Stop at any point; errors offer Retry. Long chats stay smooth: 500 messages are virtualised.
+Copy, read aloud, like or dislike with a reason, share a link, regenerate (or retry with another model) and edit a question: each makes a new version you can page through. Stop at any point; errors offer Retry. Long chats are virtualised: of 500 messages, only the ones on screen are on the page.
 
 ## Organised
 
