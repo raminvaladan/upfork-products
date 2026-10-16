@@ -1,9 +1,7 @@
-import { PageFrame } from "@/components/shell/page-frame"
+import { CodePage } from "@/components/pages/code-page"
 
-export default function CodePage() {
-  return (
-    <PageFrame>
-      <div className="p-10 text-center text-muted-foreground">Home (phase 2)</div>
-    </PageFrame>
-  )
+export const metadata = { title: "Code" }
+
+export default function Page() {
+  return <CodePage />
 }
