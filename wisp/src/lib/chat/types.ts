@@ -75,6 +75,7 @@ export interface Project {
   emoji: string
   /** One of the chart colours (1–5), for the icon tile. */
   color: 1 | 2 | 3 | 4 | 5
+  /** A category key (catCoding, catWriting…), translated for display. */
   category: string | null
   description: string
   instructions: string

@@ -132,8 +132,8 @@ const id = (p: string) => `${p}_${(++n).toString(36)}`
 
 export function buildSeed(now = Date.now()) {
   const projects: Project[] = [
-    { id: "p_layout", name: "Layout Fixes", emoji: "🧩", color: 1, category: "Coding debugging", description: "CSS and auth bugs on the client portal.", instructions: "Answer with TypeScript and keep explanations short.", files: [{ name: "portal-routes.ts", size: 4200 }], createdAt: now - 40 * DAY, members: ["sarah-kim", "daniel-brooks"] },
-    { id: "p_clients", name: "Client records", emoji: "📁", color: 3, category: "Writing", description: "Briefs and scopes for agency clients.", instructions: "Write in British English, warm but concise.", files: [], createdAt: now - 60 * DAY, members: ["amara-okafor", "lucas-moreau", "mina-rahimi"] },
+    { id: "p_layout", name: "Layout Fixes", emoji: "🧩", color: 1, category: "catCoding", description: "CSS and auth bugs on the client portal.", instructions: "Answer with TypeScript and keep explanations short.", files: [{ name: "portal-routes.ts", size: 4200 }], createdAt: now - 40 * DAY, members: ["sarah-kim", "daniel-brooks"] },
+    { id: "p_clients", name: "Client records", emoji: "📁", color: 3, category: "catWriting", description: "Briefs and scopes for agency clients.", instructions: "Write in British English, warm but concise.", files: [], createdAt: now - 60 * DAY, members: ["amara-okafor", "lucas-moreau", "mina-rahimi"] },
   ]
 
   const chats: Chat[] = []
