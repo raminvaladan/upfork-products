@@ -162,7 +162,17 @@ export function ThemeCustomizer() {
           <PaletteIcon />
         </HeaderButton>
       </PopoverTrigger>
-      <PopoverContent align="end" aria-label={t("title")} className="w-[min(24rem,calc(100vw-1.5rem))] p-0">
+      <PopoverContent
+        align="end"
+        aria-label={t("title")}
+        className="w-[min(24rem,calc(100vw-1.5rem))] p-0"
+        // Open on the chosen preset, not the first button: focusing "How it works" would pop its tooltip over the presets.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          const panel = e.currentTarget as HTMLElement
+          ;(panel.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]') ?? panel).focus({ preventScroll: true })
+        }}
+      >
         <div className="flex items-center gap-2 border-b px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">{t("title")}</p>

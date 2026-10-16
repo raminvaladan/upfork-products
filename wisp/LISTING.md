@@ -10,18 +10,23 @@ installs components into a page, and Wisp needs its own app.
 | --- | --- |
 | Kind | Landing page (the kind under Templates, as for Sofreh) |
 | Title | Wisp — AI Chat App Template for Next.js, shadcn/ui & Tailwind (Streaming, Research, Canvas) |
-| URL name | `nextjs-ai-chat-app-template` |
+| URL name | `nextjs-ai-chat-app-template` (keep it: the live demo's Buy Now button links there, `src/config/brand.ts`) |
 | Summary | A complete AI chat app for Next.js and shadcn/ui: streaming answers with reasoning, deep research with citations, image generation, code blocks with a Canvas, projects and branches, a command palette, pricing and code pages. 13 themes, light and dark, six languages with RTL. (275 of 280) |
 | Tags | ai-chat, chatbot, chat-ui, llm, nextjs, shadcn, tailwind, rtl (8, the most the form takes) |
 | License | UpFork Standard License (the ZIP's `LICENSE` says the same, and credits the photos and fonts) |
 | Plan | Your call (a paid product: Pro, like Marketly, Aptwork and Sofreh) |
-| Demo URL | a hosted demo if you want one (for example `wisp.upfork.dev`, fenced like Sofreh's) |
-| Screenshots | the 8 pictures in `../dist/wisp-media/`, in order |
+| Demo URL | https://wisp.upfork.dev (fenced like Sofreh's; irinlayer `deploy/demos`) |
+| Screenshots & videos | the tour video first, then 7 of the 8 pictures in `../dist/wisp-media/` (leave out `05-palette-dark.png`: the video shows the palette, and the site holds 8 items in all) |
 | Extra downloads | release 1.0.0: `../dist/wisp-1.0.0.zip` |
 
-## Pictures
+## Video and pictures
 
-`../dist/wisp-media/`, 1440 × 900, in this order:
+`../dist/wisp-media/wisp-tour.mp4`: a 96 s tour, 1920 × 1080 H.264, 8 MB, made by `scripts/listing-video.mjs` from the
+production build (`WISP_URL=http://localhost:5800 node scripts/listing-video.mjs`): a question streaming into code,
+Canvas, reasoning, deep research, image generation and the lightbox, ⌘K, themes, Persian right to left, pricing, and
+an end card with the live demo's address.
+
+Pictures, 1440 × 900, in this order:
 
 1. `01-home.png` — home, Aurora light: the orb, greeting, composer and idea cards
 2. `02-code-canvas.png` — a code answer opened in Canvas
