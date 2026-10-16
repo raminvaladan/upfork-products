@@ -16,7 +16,7 @@
     "registry": "node scripts/registry.mjs",
     "zip": "node scripts/zip.mjs"
   },
-  "description": "A complete contacts manager for React and shadcn/ui (Base UI): folders and labels, search with highlights, filters, list, grid and table views, an A-Z rail, contact details with activity and notes, validated forms with photo cropping, bulk actions with Undo, CSV and vCard import and export, keyboard shortcuts, phone and tablet layouts, light and dark themes.",
+  "description": "A complete contacts manager for React and shadcn/ui: folders and labels, highlighted search, filters, list, grid and table views, details, activity and notes, validated forms with photo crop, bulk actions with Undo, CSV and vCard import/export. Light and dark, phone to desktop.",
   "keywords": [
     "contacts",
     "crm",

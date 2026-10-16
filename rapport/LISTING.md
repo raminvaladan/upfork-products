@@ -7,9 +7,9 @@ What goes into Admin → New product for Rapport, and where its files come from.
 | Kind | Component |
 | Title | Rapport — Contacts App & CRM for React, shadcn/ui & Tailwind (Address Book UI) |
 | URL name | `shadcn-contacts-app-crm-react` |
-| Summary | A complete contacts manager for React and shadcn/ui: folders and labels, search with highlights, filters, list, grid and table views with an A–Z rail, contact details with activity and notes, validated forms with photo cropping, bulk actions with Undo, CSV and vCard import and export, keyboard shortcuts. Light and dark, phone to desktop. |
-| Categories | Dashboards, Lists, Tables, Forms, Profiles (in that order: the first shows on the card) |
-| Tags | contacts, crm, address-book, people, shadcn, base-ui, nextjs, tailwind |
+| Summary | A complete contacts manager for React and shadcn/ui: folders and labels, highlighted search, filters, list, grid and table views, details, activity and notes, validated forms with photo crop, bulk actions with Undo, CSV and vCard import/export. Light and dark, phone to desktop. |
+| Categories | Dashboards, Lists, Tables, Forms (in that order: the first shows on the card; the form takes up to 4) |
+| Tags | contacts, crm, address-book, people, shadcn, base-ui, nextjs, tailwind (8, the most the form takes) |
 | Plan | Your call |
 | Files | the 48 files in `registry/` (made by `npm run registry`): `components/contacts/` (the app and its Base UI primitives in `components/contacts/ui/`) and `lib/contacts.ts` |
 | Demos | `registry/demos/`: `default` (Aron Thompson open, three panes), `grid` (cards, Grace Hall open), `table` (the table); each starts with `// @upfork layout=full-page` |
