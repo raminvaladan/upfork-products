@@ -64,7 +64,7 @@ export function ImageResults({ images, progress = 1, feedback, onFeedback }: { i
               />
             </button>
             {done && (
-              <span className="absolute end-2 top-2 flex gap-1 opacity-0 transition-opacity group-focus-within/img:opacity-100 group-hover/img:opacity-100 pointer-coarse:opacity-100">
+              <span className="absolute end-2 top-2 flex gap-1 opacity-0 transition-opacity group-focus-within/img:opacity-100 group-hover/img:opacity-100 pointer-coarse:hidden">
                 {[
                   { k: "like" as const, icon: ThumbsUpIcon, label: t("like") },
                   { k: "dislike" as const, icon: ThumbsDownIcon, label: t("dislike") },

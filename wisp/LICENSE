@@ -1,0 +1,15 @@
+Wisp — AI chat app template
+Copyright (c) 2026 UpFork
+
+This template is licensed to the purchaser under the terms of the licence you accepted when you bought it
+(see the product page on upfork.dev). Replace this file with your own licence text if you redistribute
+an application built from it.
+
+Third-party content:
+- Photos in public/images are from Unsplash and used under the Unsplash licence (https://unsplash.com/license).
+  Photographers are credited in public/images/CREDITS.md. The people pictured have no connection to the names,
+  roles and quotes shown with them.
+- Model names in src/config/models.ts (ChatGPT, Claude, Gemini) are sample data and belong to their owners; the
+  template draws its own generic glyphs and no logos. Rename them for the models you actually connect.
+- Fonts (Geist, Vazirmatn and the Google fonts listed in src/app/fonts.ts) are under the SIL Open Font License.
+- Open-source packages keep their own licences (see node_modules/*/LICENSE).

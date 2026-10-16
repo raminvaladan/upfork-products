@@ -72,6 +72,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const dialogOpened = useUi((s) => s.dialog !== null)
   const [dialogsWanted, setDialogsWanted] = React.useState(false)
   if (dialogOpened && !dialogsWanted) setDialogsWanted(true)
+  // Fetch the dialogs' code once the page is idle, so the first one opens without waiting for it.
+  React.useEffect(() => {
+    if (!("requestIdleCallback" in window)) return
+    const id = requestIdleCallback(() => void import("@/components/dialogs/dialogs"), { timeout: 4000 })
+    return () => cancelIdleCallback(id)
+  }, [])
   useGlobalShortcuts()
 
   const floating = a.sidebarVariant === "floating"

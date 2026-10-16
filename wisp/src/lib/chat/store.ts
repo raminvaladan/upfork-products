@@ -52,15 +52,19 @@ const DEFAULT_SETTINGS: Settings = {
 
 let pending: ReturnType<typeof setTimeout> | undefined
 let lastValue = ""
+// The store module is also loaded while the server renders a page, where there is no IndexedDB: it only persists in the browser.
+const hasIdb = () => typeof indexedDB !== "undefined"
+
 /** IndexedDB, with writes coalesced: streaming updates the store many times a second. */
 const idbStorage: StateStorage = {
-  getItem: async (name) => (await get<string>(name)) ?? null,
+  getItem: async (name) => (hasIdb() ? ((await get<string>(name)) ?? null) : null),
   setItem: (name, value) => {
+    if (!hasIdb()) return
     lastValue = value
     clearTimeout(pending)
-    pending = setTimeout(() => void idbSet(name, lastValue), 600)
+    pending = setTimeout(() => void idbSet(name, lastValue).catch(() => {}), 600)
   },
-  removeItem: (name) => del(name),
+  removeItem: (name) => (hasIdb() ? del(name) : undefined),
 }
 
 export const useWorkspace = create<WorkspaceState>()(
