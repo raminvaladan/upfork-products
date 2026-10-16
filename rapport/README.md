@@ -78,7 +78,7 @@ Mount one sonner `<Toaster />` in your app (as `app/layout.tsx` does): every cha
 | `components/contacts/store.ts` | the zustand store and the pure edits of the book (`ops`) |
 | `components/contacts/commands.ts` | what buttons do: toasts with Undo, confirmations, the unsaved-changes guard |
 | `components/contacts/data.ts` | the demo book: labels, statuses, notes, activity, the sample CSV |
-| `lib/contacts.ts` | the people (name, e-mail, E.164 phone, city, company, photo), shared by the dashboard's apps |
+| `lib/people.ts` | the people (name, e-mail, E.164 phone, city, company, photo), shared by the dashboard's apps |
 | `components/ui/` | the shadcn/ui primitives (Base UI flavour) |
 | `public/images/avatars/` | the 35 profile photos (`npm run avatars`, credits in `CREDITS.md`) |
 

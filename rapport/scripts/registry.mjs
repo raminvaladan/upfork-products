@@ -8,7 +8,7 @@
  * - registry/components/contacts/ui/…   the shadcn/ui primitives it uses, in their Base UI flavour. They ship inside
  *   the component (imports rewritten to "@/components/contacts/ui/…") because UpFork leaves a project's own
  *   components/ui/* to the buyer's shadcn, which may be the Radix flavour with different props;
- * - registry/lib/contacts.ts            the people (shared by the dashboard's apps);
+ * - registry/lib/people.ts              the people (shared by the dashboard's apps);
  * - registry/demos/…                    the demos the live preview shows.
  *
  * The photos stay in public/ at the project's root: the code names their paths ("/images/avatars/…"), which is how
@@ -147,7 +147,7 @@ for (let pass = 0; pass < needed.size; pass++) {
 }
 for (const [name, code] of pruned) await fs.writeFile(path.join(out, "components", "contacts", "ui", `${name}.tsx`), code)
 await fs.mkdir(path.join(out, "lib"), { recursive: true })
-await fs.copyFile(path.join(root, "lib", "contacts.ts"), path.join(out, "lib", "contacts.ts"))
+await fs.copyFile(path.join(root, "lib", "people.ts"), path.join(out, "lib", "people.ts"))
 
 // The demos: a whole page each, following the site's light or dark theme (the toasts too).
 const demo = (fn, comment, props) => `// @upfork layout=full-page background=plain
@@ -203,5 +203,5 @@ for (const file of await walk(out)) {
 }
 
 console.log(
-  `registry/: ${total.toLocaleString("en-US")} characters; ${appFiles.length} contacts files, ${needed.size} ui primitives (${[...needed].sort().join(", ")}), lib/contacts.ts, ${Object.keys(DEMOS).length} demos`
+  `registry/: ${total.toLocaleString("en-US")} characters; ${appFiles.length} contacts files, ${needed.size} ui primitives (${[...needed].sort().join(", ")}), lib/people.ts, ${Object.keys(DEMOS).length} demos`
 )

@@ -5,7 +5,7 @@
  * (sonner). Deleting asks first in an AlertDialog, and a form with unsaved changes asks before it closes.
  */
 import { toast } from "sonner"
-import { ME } from "@/lib/contacts"
+import { ME } from "@/lib/people"
 import { downloadText, fullName, slug, toCsv, toVcf } from "./logic"
 import { book, clock, newId, ops, type BookData } from "./store"
 import type { Contact, ContactDraft, Label, LabelColor } from "./types"

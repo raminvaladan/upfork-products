@@ -11,7 +11,7 @@ What goes into Admin → New product for Rapport, and where its files come from.
 | Categories | Dashboards, Lists, Tables, Forms (in that order: the first shows on the card; the form takes up to 4) |
 | Tags | contacts, crm, address-book, people, shadcn, base-ui, nextjs, tailwind (8, the most the form takes) |
 | Plan | Your call |
-| Files | the 48 files in `registry/` (made by `npm run registry`): `components/contacts/` (the app and its Base UI primitives in `components/contacts/ui/`) and `lib/contacts.ts` |
+| Files | the 48 files in `registry/` (made by `npm run registry`): `components/contacts/` (the app and its Base UI primitives in `components/contacts/ui/`) and `lib/people.ts` |
 | Demos | `registry/demos/`: `default` (Aron Thompson open, three panes), `grid` (cards, Grace Hall open), `table` (the table); each starts with `// @upfork layout=full-page` |
 | Assets | the 35 profile photos in `public/images/avatars/` (242 KB), named in the code as `/images/avatars/…` |
 | Packages | `@base-ui/react`, `zustand`, `react-hook-form`, `@hookform/resolvers`, `zod`, `libphonenumber-js`, `react-easy-crop`, `motion`, `sonner`, `lucide-react`, `class-variance-authority`, found from the imports |

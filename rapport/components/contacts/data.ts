@@ -1,4 +1,4 @@
-import { ME, PEOPLE, TEAMMATE, type Person } from "@/lib/contacts"
+import { ME, PEOPLE, TEAMMATE, type Person } from "@/lib/people"
 import type { Activity, Contact, Label, Note, Place, Status } from "./types"
 
 export const DEFAULT_LABELS: Label[] = [
