@@ -16,7 +16,7 @@ download, with pictures and a live demo on its own address, like Marketly and Ap
 | License | UpFork Standard License (the ZIP's `LICENSE` says the same, and credits the photos and fonts) |
 | Plan | Your call (a paid product: Pro, like Marketly and Aptwork) |
 | Demo URL | the hosted demo, once it's up (see "Live demo") |
-| Pictures | the 8 files in `../dist/sofreh-media/`, in name order (see "Pictures") |
+| Screenshots & videos | the tour video first, then 7 of the 8 pictures in `../dist/sofreh-media/` (see "Pictures and video"; the site holds 8 in all) |
 | Extra downloads | release 1.0.0: `../dist/sofreh-1.0.0.zip` |
 
 ## Kind
@@ -32,10 +32,20 @@ ade244a) would make it easy to find whatever the kind.
 The demo runs entirely in the browser (seeded data, a live simulated service), so any Node host serves it with
 `pnpm build && pnpm start`. Visitors' changes stay in their own browser; nothing is shared or stored on the server.
 
-## Pictures
+## Pictures and video
 
-2880×1800 JPEG (16:10), 0.3–0.7 MB each, made by `scripts/listing-shots.mjs` (from a running production build) and
-`scripts/listing-media.py`.
+Upload in this order: `sofreh-tour.mp4` first (the card plays it, showing `01-hub.jpg` until it starts), then `01`,
+`02`, `03`, `04`, `06`, `07`, `08`. The site takes 8 in all, so `05-floor-plan.jpg` stays out: the video shows the floor.
+
+**`sofreh-tour.mp4`** — 1920×1080 H.264, 88 s, 9.4 MB, no sound: title card, dashboard, an order rung up on the POS and
+paid in cash with confetti, the kitchen display bumping a ticket, the floor plan, the reservations timeline, a guest
+ordering from the QR menu on a phone, the switch to Persian (right to left), a colour preset and dark mode, and an end
+card with the live demo's address. Made by `scripts/listing-video.mjs` from a running production build: the app plays
+in a stage page with captions and a visible cursor, Chrome's screencast takes the frames, the time spent loading pages
+is cut out, and imageio-ffmpeg encodes it.
+
+The pictures: 2880×1800 JPEG (16:10), 0.3–0.7 MB each, made by `scripts/listing-shots.mjs` (from a running production
+build) and `scripts/listing-media.py`.
 
 | File | What it shows |
 | --- | --- |
