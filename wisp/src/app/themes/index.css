@@ -1,0 +1,14 @@
+/* Every preset; <html data-theme> picks one (Aurora by default). Written by scripts/themes.mjs. */
+@import "./aurora.css";
+@import "./terracotta.css";
+@import "./caffeine.css";
+@import "./corporate.css";
+@import "./material.css";
+@import "./modern-minimal.css";
+@import "./nature.css";
+@import "./pastel-dreams.css";
+@import "./clay.css";
+@import "./lagoon.css";
+@import "./aubergine.css";
+@import "./comic.css";
+@import "./meadow.css";

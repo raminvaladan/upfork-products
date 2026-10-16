@@ -1,0 +1,4 @@
+.review/
+tsconfig.tsbuildinfo
+coverage/
+screenshots/
