@@ -12,7 +12,8 @@ scene photo, with a camera that moves in to the screen and back, UpFork's titles
 - `capture.mjs`: records a product's page frame by frame on a virtual clock (its requestAnimationFrame, clocks and
   animations are ours), so WebGL heroes come out at full quality with no dropped frames. What happens on screen is a
   small script (`act.mjs`): `act(t)` for scrolling, and `pointer` for a drawn pointer that glides to buttons found by
-  their words and clicks them with real mouse events (`03-sofreh` is the example).
+  their words and clicks them with real mouse events (`03-sofreh` is the example). `prepare({ context, url })` runs
+  before the page loads, for signing in through the API (`17-sponsor-bot`); a click that reloads the page is waited out.
 - `compose.html` + `compose.mjs`: lays the frames onto the scene's screen, moves the camera between shots (`wide`,
   `screen`, `fit`, and `{ follow: zoom }`, which slides after the pointer), adds the top mark, the product's title,
   captions on the screen's edge and the end card, and encodes the MP4 and a cover.

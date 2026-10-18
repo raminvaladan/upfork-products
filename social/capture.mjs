@@ -11,6 +11,7 @@
  *        --script=instagram/02-infall/act.mjs --out=instagram/02-infall/product [--dark] [--at=0,3,6]
  *
  * The script module may export:
+ *   prepare({ context, url })  run in Node before the page loads (sign in through the API, set cookies);
  *   setup()   run in the page once, after loading;
  *   act(t)    run in the page before each step with the time in seconds (scrolling, say);
  *   pointer   { start: [x, y], steps: [{ at, to, dur, click, optional }] }: a drawn pointer that glides to each
@@ -159,6 +160,9 @@ const context = await browser.newContext({
 await context.addInitScript(VIRTUAL_TIME);
 const page = await context.newPage();
 page.on("console", (m) => m.type() === "error" && console.log("page:", m.text()));
+// a script's prepare({ context, url }) runs before the page loads: signing in through the API, say, so the
+// recording starts inside the app
+if (script.prepare) await script.prepare({ context, url });
 await page.goto(url, { waitUntil: "load" });
 if (script.setup) await page.evaluate(script.setup);
 
@@ -229,14 +233,26 @@ async function pointerAt(t) {
 }
 
 const track = [];
+// A click that reloads the page (a language switch, say) takes the page's context away mid-step: wait for the new
+// page, give it its setup again (its own clock starts over from the init script) and carry on.
+const inPage = async (fn, arg) => {
+  try {
+    return await page.evaluate(fn, arg);
+  } catch (e) {
+    if (!/Execution context was destroyed|navigat|Cannot find context/i.test(e.message)) throw e;
+    await page.waitForLoadState("load").catch(() => {});
+    if (script.setup) await page.evaluate(script.setup).catch(() => {});
+    return null;
+  }
+};
 const step = async (t, record) => {
   const p = await pointerAt(t);
-  if (script.act) await page.evaluate(script.act, t);
-  if (p) await page.evaluate(drawPointer, p);
+  if (script.act) await inPage(script.act, t);
+  if (p) await inPage(drawPointer, p);
   if (record && p) track.push([Math.round(p[0]), Math.round(p[1])]);
-  await page.evaluate(() => window.__vt.flush());
-  await page.evaluate((ms) => window.__vt.tick(ms), DT * 1000);
-  await page.evaluate(() => window.__vt.flush());
+  await inPage(() => window.__vt?.flush());
+  await inPage((ms) => window.__vt?.tick(ms), DT * 1000);
+  await inPage(() => window.__vt?.flush());
 };
 
 // let the page load, compile and run its entrance on the virtual clock, holding the script's first pose
