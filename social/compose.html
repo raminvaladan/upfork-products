@@ -1,0 +1,291 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  The reel's stage: a scene photo whose screen shows a product's captured frames, a camera that moves between the
+  wide shot and the screen, UpFork's titles and end card. Every frame is a pure function of the time: compose.mjs
+  calls init(config) once, then render(t) per frame and screenshots it.
+-->
+<style>
+@font-face { font-family: News; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 800; font-style: normal; }
+@font-face { font-family: News; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; }
+@font-face { font-family: Geist; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/src/app/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: GeistMono; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/src/app/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; color: #f0f0f1; font-family: Geist, sans-serif; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#world > img { position: absolute; left: 0; top: 0; display: block; }
+#screen { position: absolute; left: 0; top: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+#prod { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: block; }
+#glass { position: absolute; }
+
+/* shade: the room falls back while the product has the stage, and the frame's edges stay calm */
+#shade { position: absolute; inset: 0; pointer-events: none; }
+#grain { position: absolute; inset: 0; width: 1080px; height: 1920px; opacity: .05; mix-blend-mode: overlay; }
+
+#mark-top { left: 0; right: 0; top: 214px; display: flex; justify-content: center; align-items: center; gap: 12px; font-family: GeistMono; font-size: 26px; letter-spacing: .04em; color: rgba(240,240,241,.88); }
+#mark-top svg { width: 30px; height: 30px; }
+#mark-top path, #end-mark path { fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+
+#title { left: 0; right: 0; top: 300px; text-align: center; }
+#title .k { font-family: GeistMono; font-size: 24px; letter-spacing: .18em; text-transform: uppercase; color: rgba(240,240,241,.6); }
+#title .n { margin-top: 12px; font-family: News; font-size: 112px; font-weight: 500; letter-spacing: -0.025em; line-height: 1; font-variation-settings: "opsz" 72; }
+#title .l { margin-top: 16px; font-size: 34px; color: rgba(240,240,241,.78); letter-spacing: -0.01em; }
+#title > div { will-change: opacity, transform; }
+
+.cap { left: 0; right: 0; display: flex; justify-content: center; }
+.cap span { display: inline-flex; align-items: center; gap: 14px; padding: 16px 28px 16px 22px; border-radius: 999px; background: rgba(12,12,13,.72); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.14), 0 18px 40px -18px rgba(0,0,0,.9); font-size: 30px; font-weight: 500; letter-spacing: -0.01em; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.cap .mouse { position: relative; width: 24px; height: 36px; border-radius: 12px; box-shadow: inset 0 0 0 2.5px rgba(240,240,241,.9); }
+.cap .wheel { position: absolute; left: 10px; top: 7px; width: 4px; height: 8px; border-radius: 2px; background: #f0f0f1; }
+
+#end { left: 0; right: 0; top: 600px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+#end-mark { width: 150px; height: 150px; color: #f0f0f1; }
+#end .n { margin-top: 44px; font-family: News; font-size: 120px; font-weight: 500; letter-spacing: -0.025em; line-height: 1; font-variation-settings: "opsz" 72; opacity: 0; }
+#end .l { margin-top: 20px; font-size: 38px; color: rgba(240,240,241,.8); letter-spacing: -0.01em; opacity: 0; }
+#end .w { margin-top: 70px; opacity: 0; }
+#end .w path { fill: #f0f0f1; }
+#end .u { margin-top: 24px; font-family: GeistMono; font-size: 32px; letter-spacing: .04em; color: rgba(240,240,241,.6); opacity: 0; }
+#end .b { margin-top: 46px; padding: 20px 42px; border-radius: 999px; background: #f0f0f1; color: #0b0b0c; font-size: 34px; font-weight: 600; letter-spacing: -0.01em; opacity: 0; }
+
+#black { position: absolute; inset: 0; background: #0b0b0c; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="world">
+  <img id="photo" alt="">
+  <div id="screen"><img id="prod" alt=""><div id="glass"></div></div>
+</div>
+<div id="shade"></div>
+
+<div id="mark-top" class="abs">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6.5v5.5a7 7 0 0 0 14 0V4M17 8l4-4 4 4M14 19v9" /></svg>
+  <span>upfork.dev</span>
+</div>
+
+<div id="title" class="abs"><div class="k"></div><div class="n"></div><div class="l"></div></div>
+<div id="captions"><div id="hint" class="abs cap"><span><i class="mouse"><i class="wheel"></i></i><b></b></span></div></div>
+
+<div id="end" class="abs">
+  <svg id="end-mark" viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M14 28V19" /><path d="M14 19A7 7 0 0 1 7 12V6.5" /><path d="M14 19A7 7 0 0 0 21 12V4" />
+    <path d="M21 4L17 8" /><path d="M21 4L25 8" />
+  </svg>
+  <div class="n"></div>
+  <div class="l"></div>
+  <svg class="w" aria-hidden="true"><path /></svg>
+  <div class="u">upfork.dev</div>
+  <div class="b">Link in bio</div>
+</div>
+
+<canvas id="grain" width="540" height="960"></canvas>
+<div id="black"></div>
+
+<script>
+const OUT_W = 1080, OUT_H = 1920, FPS = 30;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, k) => a + (b - a) * k;
+const $ = (s) => document.querySelector(s);
+const set = (el, o, y = 0, s = 1, blur = 0) => {
+  el.style.opacity = o;
+  el.style.transform = `translateY(${y}px) scale(${s})`;
+  el.style.filter = blur > 0.05 ? `blur(${blur}px)` : "none";
+};
+
+// The CSS transform that lays a w × h element onto the quad q (TL, TR, BR, BL): a homography as matrix3d.
+function onto(w, h, q) {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  const det = dx1 * dy2 - dx2 * dy1;
+  const a13 = (dx3 * dy2 - dx2 * dy3) / det, a23 = (dx1 * dy3 - dx3 * dy1) / det;
+  const a11 = x1 - x0 + a13 * x1, a12 = y1 - y0 + a13 * y1;
+  const a21 = x3 - x0 + a23 * x3, a22 = y3 - y0 + a23 * y3;
+  return `matrix3d(${a11 / w},${a12 / w},0,${a13 / w},${a21 / h},${a22 / h},0,${a23 / h},0,0,1,0,${x0},${y0},0,1)`;
+}
+// The same mapping for one point: a pixel of the product to where it lands in the photo.
+function projector(w, h, q) {
+  const m = onto(w, h, q).slice(9, -1).split(",").map(Number);
+  return (u, v) => {
+    const d = m[3] * u + m[7] * v + 1;
+    return [(m[0] * u + m[4] * v + m[12]) / d, (m[1] * u + m[5] * v + m[13]) / d];
+  };
+}
+
+let C, S, shots, markPaths, grainSrc;
+window.init = async (config, scene, wordmark) => {
+  C = config; S = scene;
+  const world = $("#world"), photo = $("#photo"), screen = $("#screen"), prod = $("#prod");
+  world.style.width = `${S.width}px`; world.style.height = `${S.height}px`;
+  photo.src = `scenes/${S.name}/photo.jpg`; photo.width = S.width; photo.height = S.height;
+  screen.style.width = `${S.width}px`; screen.style.height = `${S.height}px`;
+  screen.style.webkitMaskImage = screen.style.maskImage = `url(scenes/${S.name}/screen.png)`;
+  prod.width = C.product.width; prod.height = C.product.height;
+  prod.style.transform = onto(C.product.width, C.product.height, S.screen);
+
+  // the glass: one soft sheen across the screen's box
+  const xs = S.screen.map((p) => p[0]), ys = S.screen.map((p) => p[1]);
+  const box = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  Object.assign($("#glass").style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`,
+    background: "linear-gradient(116deg, rgba(255,255,255,.075) 0%, rgba(255,255,255,.025) 32%, rgba(255,255,255,0) 52%), radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 60%, rgba(0,0,0,.28) 100%)" });
+
+  // the two shots: the whole photo covering the frame, and the screen at the configured size and height
+  const cover = Math.max(OUT_W / S.width, OUT_H / S.height);
+  const cx = (box.x + box.w / 2), cy = (box.y + box.h / 2);
+  shots = {
+    wide: { fx: S.width / 2, fy: S.height / 2 + (C.wideShift ?? 0), ax: OUT_W / 2, ay: OUT_H / 2, s: cover * (C.wideZoom ?? 1) },
+    screen: { fx: cx, fy: cy, ax: OUT_W / 2, ay: C.screenY ?? 1040, s: (C.screenZoom ?? 1.4) * OUT_W / box.w, near: 1 },
+    // the whole screen inside the frame's width, for pages whose content reaches its sides
+    fit: { fx: cx, fy: cy, ax: OUT_W / 2, ay: C.screenY ?? 1040, s: (C.fitZoom ?? 0.94) * OUT_W / box.w, near: 1 },
+  };
+  shots.wide.near = 0;
+  C.box = box;
+  C.toWorld = projector(C.product.width, C.product.height, S.screen);
+
+  $("#title .k").textContent = C.title.kicker;
+  $("#title .n").textContent = C.title.name;
+  $("#title .l").textContent = C.title.line;
+  // captions ride the screen's lower edge; `hint` is the older single one, with the scroll wheel
+  C.captions = C.captions ?? (C.hint ? [{ ...C.hint, icon: "scroll" }] : []);
+  const caps = $("#captions"), proto = $("#hint");
+  for (const c of C.captions) {
+    c.el = proto.cloneNode(true);
+    c.el.removeAttribute("id");
+    c.el.querySelector("b").textContent = c.text;
+    if (c.icon !== "scroll") c.el.querySelector(".mouse").remove();
+    caps.append(c.el);
+  }
+  proto.remove();
+  $("#end .n").textContent = C.end.name;
+  $("#end .l").textContent = C.end.line;
+  const [vb, d] = wordmark.split("|"), [, , ww, wh] = vb.split(" ").map(Number);
+  const w = $("#end .w");
+  w.setAttribute("viewBox", vb); w.setAttribute("height", 60); w.setAttribute("width", ((ww / wh) * 60).toFixed(1));
+  w.querySelector("path").setAttribute("d", d);
+
+  markPaths = [...document.querySelectorAll("#end-mark path")];
+  for (const p of markPaths) { p.len = p.getTotalLength(); p.style.strokeDasharray = `${p.len} ${p.len}`; }
+
+  const g = document.createElement("canvas"); g.width = 540; g.height = 960;
+  const gx = g.getContext("2d"), img = gx.createImageData(540, 960);
+  let seed = 11;
+  for (let i = 0; i < img.data.length; i += 4) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = seed >>> 24; img.data[i + 3] = 255;
+  }
+  gx.putImageData(img, 0, 0); grainSrc = g;
+
+  await Promise.all(["500 40px News", "italic 400 40px News", "500 40px Geist", "400 20px GeistMono"].map((f) => document.fonts.load(f)));
+  await photo.decode();
+};
+
+// Where the camera is at t: between the keys' shots, eased, the scale moving in proportion (log space) so a zoom
+// feels even; and a slow creep while it holds, so the frame never sits dead still.
+// A shot is "wide", "screen", "fit", or { follow: zoom }: the screen at `zoom` frame widths, sliding sideways after
+// the pointer (its path smoothed ahead of time) but never past the screen's own edges.
+function shotAt(spec, t) {
+  if (typeof spec === "string") return shots[spec];
+  const z = spec.follow, W = C.product.width, H = C.product.height;
+  const f = clamp(Math.round(t * FPS), 0, (C.product.focus?.length ?? 1) - 1);
+  const [px] = C.product.focus?.[f] ?? [W / 2];
+  const u = clamp(px, W / (2 * z), W - W / (2 * z));
+  const [fx, fy] = C.toWorld(u, H / 2);
+  return { fx, fy, ax: OUT_W / 2, ay: C.screenY ?? 1040, s: (z * OUT_W) / C.box.w, near: 1 };
+}
+
+function camera(t) {
+  const K = C.camera;
+  let i = 0;
+  while (i < K.length - 2 && t > K[i + 1][0]) i++;
+  const [t0, a] = K[i], [t1, b] = K[i + 1];
+  const k = eio(seg(t, t0, t1));
+  const A = shotAt(a, t), B = shotAt(b, t);
+  const creep = 1 + 0.025 * Math.sin((t / C.duration) * Math.PI);
+  return {
+    fx: lerp(A.fx, B.fx, k), fy: lerp(A.fy, B.fy, k), ax: lerp(A.ax, B.ax, k), ay: lerp(A.ay, B.ay, k),
+    s: Math.exp(lerp(Math.log(A.s), Math.log(B.s), k)) * creep,
+    // how far into the screen we are (0 wide, 1 screen)
+    near: lerp(A.near, B.near, k),
+  };
+}
+
+window.render = async (t) => {
+  const waits = [];
+  const f = Math.round(t * FPS);
+  const cam = camera(t);
+  const world = $("#world");
+  // the photo always covers the frame: a shot that would show past its edge slides back inside it
+  const fit = (pos, over) => (over <= 0 ? -over / 2 : clamp(pos, -over, 0));
+  const tx = fit(cam.ax - cam.fx * cam.s, S.width * cam.s - OUT_W);
+  const ty = fit(cam.ay - cam.fy * cam.s, S.height * cam.s - OUT_H);
+  cam.ay += ty - (cam.ay - cam.fy * cam.s);
+  world.style.transform = `translate(${tx}px, ${ty}px) scale(${cam.s})`;
+
+  const n = clamp(Math.floor(t * C.product.fps) + 1, 1, C.product.count);
+  const src = `${C.product.dir}/${String(n).padStart(4, "0")}.jpg`;
+  const prod = $("#prod");
+  if (prod.getAttribute("src") !== src) { prod.src = src; waits.push(prod.decode().catch(() => {})); }
+  $("#glass").style.opacity = 1 - 0.75 * cam.near;
+
+  // the end: the room goes dark and soft behind the card
+  const endIn = eio(seg(t, C.end.from, C.end.from + 0.8));
+  world.style.filter = endIn > 0.01 ? `blur(${(22 * endIn).toFixed(2)}px) brightness(${(1 - 0.55 * endIn).toFixed(3)})` : "none";
+  $("#shade").style.background =
+    `radial-gradient(110% 70% at 50% ${((cam.ay / OUT_H) * 100).toFixed(1)}%, rgba(11,11,12,0) 45%, rgba(11,11,12,${(0.35 + 0.25 * cam.near).toFixed(3)}) 100%),` +
+    `linear-gradient(rgba(11,11,12,${(0.66 * cam.near).toFixed(3)}) 0%, rgba(11,11,12,0) 34%, rgba(11,11,12,0) 74%, rgba(11,11,12,${(0.5 * cam.near).toFixed(3)}) 100%),` +
+    `rgba(11,11,12,${(0.45 * endIn).toFixed(3)})`;
+
+  // the top mark, all along, gone for the end card
+  const mt = eo(seg(t, 0.2, 0.8)) * (1 - eio(seg(t, C.end.from, C.end.from + 0.4)));
+  set($("#mark-top"), mt, 12 * (1 - mt));
+
+  // the product's title, in with the push and out before the end
+  const T = C.title;
+  [...document.querySelectorAll("#title > div")].forEach((el, i) => {
+    const a = eo(seg(t, T.from + i * 0.12, T.from + 0.55 + i * 0.12));
+    const o = eio(seg(t, T.to, T.to + 0.45));
+    set(el, a * (1 - o), 34 * (1 - a) - 24 * o, 1, 12 * (1 - a) + 8 * o);
+  });
+
+  // the captions, astride the screen's lower edge (a scroll wheel rolling in those that ask for it)
+  const bottom = (C.box.y + C.box.h - cam.fy) * cam.s + cam.ay;
+  for (const c of C.captions) {
+    const h = eo(seg(t, c.from, c.from + 0.4)) * (1 - eio(seg(t, c.to, c.to + 0.35)));
+    c.el.style.top = `${(bottom - 38).toFixed(1)}px`;
+    set(c.el, h, 18 * (1 - h));
+    const wheel = c.el.querySelector(".wheel");
+    if (wheel) {
+      wheel.style.transform = `translateY(${(8 * ((t * 1.6) % 1)).toFixed(2)}px)`;
+      wheel.style.opacity = 1 - ((t * 1.6) % 1);
+    }
+  }
+
+  // the end card: the mark draws itself, the name, the line, UpFork's name, the address, the button
+  const E = C.end.from + 0.35;
+  const times = [[E, E + 0.35], [E + 0.3, E + 0.8], [E + 0.3, E + 0.8], [E + 0.75, E + 1.05], [E + 0.75, E + 1.05]];
+  markPaths.forEach((p, i) => {
+    const a = eio(seg(t, ...times[i]));
+    p.style.strokeDashoffset = p.len * (1 - a);
+    p.style.opacity = a > 0.001 ? 1 : 0;
+  });
+  const ap = (el, a0, dy = 24) => { const a = eo(seg(t, a0, a0 + 0.55)); set($(el), a, dy * (1 - a), 1, 10 * (1 - a)); };
+  ap("#end .n", E + 0.55, 30); ap("#end .l", E + 0.75); ap("#end .w", E + 1.05); ap("#end .u", E + 1.25); ap("#end .b", E + 1.45);
+
+  $("#black").style.opacity = eio(seg(t, C.duration - 0.45, C.duration));
+
+  const gc = $("#grain").getContext("2d"), gx = (f * 211) % 540, gy = (f * 389) % 960;
+  gc.drawImage(grainSrc, -gx, -gy); gc.drawImage(grainSrc, 540 - gx, -gy);
+  gc.drawImage(grainSrc, -gx, 960 - gy); gc.drawImage(grainSrc, 540 - gx, 960 - gy);
+
+  await Promise.all(waits);
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+};
+</script>
+</body>
+</html>

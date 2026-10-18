@@ -1,0 +1,256 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  UpFork's first Instagram reel: 1080×1920, drawn as a page whose every frame is a pure function of the time.
+  render.mjs calls render(t) for each frame and screenshots it, so nothing depends on the machine's speed.
+-->
+<style>
+@font-face { font-family: News; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 800; font-style: normal; }
+@font-face { font-family: News; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; }
+@font-face { font-family: Geist; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/src/app/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: GeistMono; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/src/app/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; color: #f0f0f1; font-family: Geist, sans-serif; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+
+/* The room's light: the playing product, blurred far past recognition, so each one tints the frame. */
+#amb { position: absolute; left: -240px; top: 120px; width: 1560px; height: 1400px; }
+#amb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(110px) saturate(1.35); opacity: 0; }
+#shade { position: absolute; inset: 0; background:
+  radial-gradient(90% 55% at 50% 46%, rgba(11,11,12,0) 0%, rgba(11,11,12,.55) 60%, #0b0b0c 100%),
+  linear-gradient(#0b0b0c 0%, rgba(11,11,12,0) 22%, rgba(11,11,12,0) 68%, #0b0b0c 92%); }
+#grain { position: absolute; inset: 0; opacity: .06; mix-blend-mode: overlay; }
+
+.h { font-family: News; font-weight: 500; font-size: 108px; line-height: 1.02; letter-spacing: -0.028em; font-variation-settings: "opsz" 72; text-align: center; }
+.h em { font-style: italic; font-weight: 400; }
+.h .line { display: block; will-change: transform, opacity, filter; }
+
+#head { left: 0; right: 0; top: 308px; }
+
+#card { left: 40px; top: 620px; width: 1000px; height: 625px; border-radius: 30px; overflow: hidden; background: #111113;
+  box-shadow: 0 60px 140px -50px rgba(0,0,0,.95), 0 20px 50px -30px rgba(0,0,0,.8); }
+#card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+#card::after { content: ""; position: absolute; inset: 0; border-radius: 30px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.10); pointer-events: none; }
+
+#dots { left: 0; right: 0; top: 1282px; display: flex; justify-content: center; gap: 10px; }
+#dots i { display: block; height: 4px; border-radius: 4px; background: #f0f0f1; }
+
+.lab { left: 0; right: 0; top: 1322px; text-align: center; opacity: 0; }
+.lab .k { font-family: GeistMono; font-size: 24px; letter-spacing: .16em; text-transform: uppercase; color: rgba(240,240,241,.55); }
+.lab .n { margin-top: 14px; font-family: News; font-size: 76px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; font-variation-settings: "opsz" 72; }
+.lab .d { margin-top: 18px; font-size: 31px; color: rgba(240,240,241,.72); letter-spacing: -0.005em; }
+
+#s3 { left: 0; right: 0; top: 560px; text-align: center; }
+#chips { margin: 74px auto 0; width: 900px; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 16px; }
+#chips span { display: inline-block; padding: 20px 34px; border-radius: 999px; font-size: 38px; font-weight: 500; letter-spacing: -0.01em;
+  background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.16); opacity: 0; }
+#paid { margin-top: 70px; font-size: 36px; color: rgba(240,240,241,.75); opacity: 0; }
+#paid b { color: #f0f0f1; font-weight: 600; }
+
+#end { left: 0; right: 0; top: 640px; display: flex; flex-direction: column; align-items: center; }
+#mark { width: 200px; height: 200px; }
+#mark path { fill: none; stroke: #f0f0f1; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+#word { margin-top: 54px; opacity: 0; }
+#word path { fill: #f0f0f1; }
+#url { margin-top: 34px; font-family: GeistMono; font-size: 34px; letter-spacing: .04em; color: rgba(240,240,241,.6); opacity: 0; }
+#bio { margin-top: 58px; padding: 20px 40px; border-radius: 999px; background: #f0f0f1; color: #0b0b0c; font-size: 34px; font-weight: 600; letter-spacing: -0.01em; opacity: 0; }
+
+#black { position: absolute; inset: 0; background: #0b0b0c; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="amb"></div>
+<div id="shade"></div>
+
+<div id="head" class="abs h"><span class="line">Your next app</span><span class="line">is <em>already built.</em></span></div>
+
+<div id="card" class="abs"></div>
+<div id="dots" class="abs"></div>
+<div id="labs"></div>
+
+<div id="s3" class="abs">
+  <div class="h"><span class="line">Buy &amp; sell</span><span class="line"><em>ready-made code.</em></span></div>
+  <div id="chips"><span>UI kits</span><span>Full-stack apps</span><span>Mobile</span><span>Desktop software</span></div>
+  <div id="paid">Creators get paid in <b>USDT</b>.</div>
+</div>
+
+<div id="end" class="abs">
+  <svg id="mark" viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M14 28V19" />
+    <path d="M14 19A7 7 0 0 1 7 12V6.5" />
+    <path d="M14 19A7 7 0 0 0 21 12V4" />
+    <path d="M21 4L17 8" />
+    <path d="M21 4L25 8" />
+  </svg>
+  <svg id="word" aria-hidden="true"><path /></svg>
+  <div id="url">upfork.dev</div>
+  <div id="bio">Link in bio</div>
+</div>
+
+<canvas id="grain" width="540" height="960"></canvas>
+<div id="black"></div>
+
+<script>
+const CLIPS = [
+  { id: "lightfall", n: 69, start: 0.45, end: 2.40, pos: "center",      k: "Component · WebGL",       name: "Lightfall", d: "Crypto & Web3 hero section" },
+  { id: "commander", n: 54, start: 2.40, end: 3.90, pos: "center",      k: "Component · Next.js",     name: "Commander", d: "Pet shop hero, the cat follows your cursor" },
+  { id: "marketly",  n: 54, start: 3.90, end: 5.40, pos: "center",      k: "Landing page · Three.js", name: "Marketly",  d: "Trading landing with a spinning 3D Earth" },
+  { id: "aptwork",   n: 54, start: 5.40, end: 6.90, pos: "12% center",  k: "Landing page · GSAP",     name: "Aptwork",   d: "AI automation SaaS landing" },
+  { id: "sofreh",    n: 54, start: 6.90, end: 8.40, pos: "center",      k: "Template · Next.js",      name: "Sofreh",    d: "Restaurant POS, kitchen display & back office" },
+  { id: "wisp",      n: 54, start: 8.40, end: 9.90, pos: "center",      k: "Template · Next.js",      name: "Wisp",      d: "AI chat app with 13 themes" },
+];
+const FPS = 30, LEAD = 0.2;
+const CARD_IN = [0.45, 1.1], CARD_OUT = [9.72, 10.3];
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const $ = (s) => document.querySelector(s);
+
+const card = $("#card"), amb = $("#amb"), dots = $("#dots"), labs = $("#labs");
+for (const c of CLIPS) {
+  c.img = Object.assign(document.createElement("img"), { decoding: "sync" });
+  c.img.style.objectPosition = c.pos;
+  card.append(c.img);
+  c.amb = document.createElement("img");
+  amb.append(c.amb);
+  c.dot = document.createElement("i");
+  dots.append(c.dot);
+  c.lab = Object.assign(document.createElement("div"), { className: "lab abs" });
+  c.lab.innerHTML = `<div class="k"></div><div class="n"></div><div class="d"></div>`;
+  c.lab.querySelector(".k").textContent = c.k;
+  c.lab.querySelector(".n").textContent = c.name;
+  c.lab.querySelector(".d").textContent = c.d;
+  labs.append(c.lab);
+}
+
+// Film grain from a fixed seed, shifted every frame: it dithers the soft gradients so the encoder can't band them.
+const g = $("#grain").getContext("2d");
+const noise = g.createImageData(540, 960);
+let seed = 7;
+for (let i = 0; i < noise.data.length; i += 4) {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  const v = seed >>> 24;
+  noise.data[i] = noise.data[i + 1] = noise.data[i + 2] = v;
+  noise.data[i + 3] = 255;
+}
+const grainCanvas = document.createElement("canvas");
+grainCanvas.width = 540; grainCanvas.height = 960;
+grainCanvas.getContext("2d").putImageData(noise, 0, 0);
+$("#grain").style.width = "1080px"; $("#grain").style.height = "1920px";
+
+const markPaths = [...document.querySelectorAll("#mark path")];
+for (const p of markPaths) { p.len = p.getTotalLength(); p.style.strokeDasharray = `${p.len} ${p.len}`; }
+const MARK_TIMES = [[13.55, 13.9], [13.85, 14.35], [13.85, 14.35], [14.3, 14.6], [14.3, 14.6]];
+
+function set(el, o, y = 0, s = 1, blur = 0) {
+  el.style.opacity = o;
+  el.style.transform = `translateY(${y}px) scale(${s})`;
+  el.style.filter = blur > 0.05 ? `blur(${blur}px)` : "none";
+}
+const frameOf = (c, t) => {
+  const t0 = c === CLIPS[0] ? c.start : c.start - LEAD;
+  const i = clamp(Math.floor((t - t0) * FPS), 0, c.n - 1) + 1;
+  return `clips/${c.id}/${String(i).padStart(3, "0")}.jpg`;
+};
+
+window.setWordmark = (viewBox, d) => {
+  const svg = $("#word"), [, , w, h] = viewBox.split(" ").map(Number), H = 74;
+  svg.setAttribute("viewBox", viewBox);
+  svg.setAttribute("width", ((w / h) * H).toFixed(1));
+  svg.setAttribute("height", H);
+  svg.querySelector("path").setAttribute("d", d);
+};
+
+window.render = async (t) => {
+  const f = Math.round(t * FPS);
+  const waits = [];
+  const show = (img, src) => { if (img.getAttribute("src") !== src) { img.src = src; waits.push(img.decode().catch(() => {})); } };
+
+  // Opening line, then out as the card leaves.
+  const out1 = eio(seg(t, 9.72, 10.15));
+  [...document.querySelectorAll("#head .line")].forEach((el, i) => {
+    const a = eo(seg(t, i * 0.18, 0.55 + i * 0.18));
+    set(el, a * (1 - out1), 46 * (1 - a) - 30 * out1, 1, 14 * (1 - a) + 10 * out1);
+  });
+
+  // The card: rises in, plays the products, leaves.
+  const cin = eo(seg(t, ...CARD_IN)), cout = eio(seg(t, ...CARD_OUT));
+  card.style.opacity = cin * (1 - cout);
+  card.style.transform = `translateY(${140 * (1 - cin) - 70 * cout}px) scale(${0.93 + 0.07 * cin - 0.05 * cout})`;
+  dots.style.opacity = cin * (1 - cout);
+
+  CLIPS.forEach((c, i) => {
+    const live = t >= (i === 0 ? 0 : c.start - LEAD) && t <= c.end + 0.05 + (i === CLIPS.length - 1 ? 1 : 0);
+    if (live) show(c.img, frameOf(c, t));
+    // Each product fades in over the one before and settles from a slight zoom; the one below stays until covered.
+    const fin = i === 0 ? 1 : eio(seg(t, c.start - LEAD, c.start));
+    const covered = i < CLIPS.length - 1 && t >= CLIPS[i + 1].start;
+    c.img.style.opacity = live && !covered ? fin : 0;
+    const settle = i === 0 ? eo(seg(t, CARD_IN[0], CARD_IN[1] + 0.4)) : eo(seg(t, c.start - LEAD, c.start + 0.45));
+    c.img.style.transform = `scale(${1.05 - 0.05 * settle})`;
+
+    // The room's light follows, slower.
+    const ain = i === 0 ? eo(seg(t, 0.3, 1.2)) : eio(seg(t, c.start - 0.25, c.start + 0.25));
+    const aout = i === CLIPS.length - 1 ? eio(seg(t, 9.6, 10.6)) : eio(seg(t, c.end - 0.25, c.end + 0.25));
+    const ao = ain * (1 - aout) * 0.62;
+    if (ao > 0.001) show(c.amb, frameOf(c, t));
+    c.amb.style.opacity = ao;
+
+    // Its label and its dot.
+    // The old label is gone before the new one rises, so two names never overlap.
+    const lin = eo(seg(t, (i === 0 ? 0.95 : c.start + 0.02), (i === 0 ? 1.35 : c.start + 0.34)));
+    const lout = i === CLIPS.length - 1 ? eio(seg(t, 9.62, 9.95)) : eio(seg(t, c.end - 0.2, c.end - 0.02));
+    set(c.lab, lin * (1 - lout), 26 * (1 - lin) - 18 * lout);
+    const on = clamp(seg(t, c.start - 0.15, c.start + 0.15) - seg(t, c.end - 0.15, c.end + 0.15));
+    c.dot.style.width = `${30 + 30 * eio(on)}px`;
+    c.dot.style.opacity = 0.22 + 0.78 * eio(on);
+  });
+
+  // Buy & sell ready-made code, the four kinds, and who gets paid.
+  const out3 = eio(seg(t, 13.15, 13.55));
+  [...document.querySelectorAll("#s3 .line")].forEach((el, i) => {
+    const a = eo(seg(t, 10.05 + i * 0.16, 10.6 + i * 0.16));
+    set(el, a * (1 - out3), 46 * (1 - a) - 26 * out3, 1, 14 * (1 - a) + 10 * out3);
+  });
+  [...document.querySelectorAll("#chips span")].forEach((el, i) => {
+    const a = eo(seg(t, 10.8 + i * 0.17, 11.25 + i * 0.17));
+    set(el, a * (1 - out3), 24 * (1 - a) - 20 * out3, 0.86 + 0.14 * a, 8 * out3);
+  });
+  const pa = eo(seg(t, 11.75, 12.2));
+  set($("#paid"), pa * (1 - out3), 20 * (1 - pa) - 20 * out3, 1, 8 * out3);
+
+  // The mark draws itself: the stem rises, splits, and the right branch becomes an arrow.
+  markPaths.forEach((p, i) => {
+    const a = eio(seg(t, ...MARK_TIMES[i]));
+    p.style.strokeDashoffset = p.len * (1 - a);
+    p.style.opacity = a > 0.001 ? 1 : 0;
+  });
+  const w = eo(seg(t, 14.05, 14.65)), u = eo(seg(t, 14.4, 14.95)), b = eo(seg(t, 14.65, 15.2));
+  set($("#word"), w, 26 * (1 - w), 1, 10 * (1 - w));
+  set($("#url"), u, 20 * (1 - u));
+  set($("#bio"), b, 20 * (1 - b), 0.9 + 0.1 * b);
+
+  $("#black").style.opacity = eio(seg(t, 16.05, 16.5));
+
+  const gx = (f * 211) % 540, gy = (f * 389) % 960;
+  const gc = $("#grain").getContext("2d");
+  gc.drawImage(grainCanvas, -gx, -gy); gc.drawImage(grainCanvas, 540 - gx, -gy);
+  gc.drawImage(grainCanvas, -gx, 960 - gy); gc.drawImage(grainCanvas, 540 - gx, 960 - gy);
+
+  await Promise.all(waits);
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+};
+
+window.ready = (async () => {
+  await Promise.all(["500 40px News", "italic 400 40px News", "500 40px Geist", "400 20px GeistMono"].map((f) => document.fonts.load(f)));
+  await document.fonts.ready;
+  return true;
+})();
+</script>
+</body>
+</html>

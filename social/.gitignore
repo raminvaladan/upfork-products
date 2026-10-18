@@ -1,0 +1,10 @@
+# What a reel is made from is kept; what it makes is not (rebuilt with capture.mjs and compose.mjs).
+instagram/*/product/
+instagram/*/stills/
+instagram/*/.frames/
+instagram/*/test/
+instagram/*/reel.mp4
+instagram/*/cover.jpg
+instagram/01-intro/clips/
+instagram/01-intro/sheets/
+scenes/_review/
