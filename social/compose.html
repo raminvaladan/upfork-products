@@ -138,11 +138,15 @@ window.init = async (config, scene, wordmark) => {
   // the two shots: the whole photo covering the frame, and the screen at the configured size and height
   const cover = Math.max(OUT_W / S.width, OUT_H / S.height);
   const cx = (box.x + box.w / 2), cy = (box.y + box.h / 2);
+  // The closest the camera comes is the whole monitor inside the frame's width (Ramin: never crop its sides), unless
+  // a reel sets allowCrop.
+  C.fit = C.allowCrop ? (C.fitZoom ?? 0.95) : Math.min(C.fitZoom ?? 0.95, 0.95);
+  const near = (z) => (C.allowCrop ? z : Math.min(z, C.fit));
   shots = {
     wide: { fx: S.width / 2, fy: S.height / 2 + (C.wideShift ?? 0), ax: OUT_W / 2, ay: OUT_H / 2, s: cover * (C.wideZoom ?? 1) },
-    screen: { fx: cx, fy: cy, ax: OUT_W / 2, ay: C.screenY ?? 1040, s: (C.screenZoom ?? 1.4) * OUT_W / box.w, near: 1 },
-    // the whole screen inside the frame's width, for pages whose content reaches its sides
-    fit: { fx: cx, fy: cy, ax: OUT_W / 2, ay: C.screenY ?? 1040, s: (C.fitZoom ?? 0.94) * OUT_W / box.w, near: 1 },
+    screen: { fx: cx, fy: cy, ax: OUT_W / 2, ay: C.screenY ?? 1040, s: near(C.screenZoom ?? 1.4) * OUT_W / box.w, near: 1 },
+    // the whole screen inside the frame's width
+    fit: { fx: cx, fy: cy, ax: OUT_W / 2, ay: C.screenY ?? 1040, s: C.fit * OUT_W / box.w, near: 1 },
   };
   shots.wide.near = 0;
   C.box = box;
@@ -191,10 +195,10 @@ window.init = async (config, scene, wordmark) => {
 // the pointer (its path smoothed ahead of time) but never past the screen's own edges.
 function shotAt(spec, t) {
   if (typeof spec === "string") return shots[spec];
-  const z = spec.follow, W = C.product.width, H = C.product.height;
+  const z = C.allowCrop ? spec.follow : Math.min(spec.follow, C.fit), W = C.product.width, H = C.product.height;
   const f = clamp(Math.round(t * FPS), 0, (C.product.focus?.length ?? 1) - 1);
   const [px] = C.product.focus?.[f] ?? [W / 2];
-  const u = clamp(px, W / (2 * z), W - W / (2 * z));
+  const u = z <= 1 ? W / 2 : clamp(px, W / (2 * z), W - W / (2 * z));
   const [fx, fy] = C.toWorld(u, H / 2);
   return { fx, fy, ax: OUT_W / 2, ay: C.screenY ?? 1040, s: (z * OUT_W) / C.box.w, near: 1 };
 }
@@ -206,7 +210,8 @@ function camera(t) {
   const [t0, a] = K[i], [t1, b] = K[i + 1];
   const k = eio(seg(t, t0, t1));
   const A = shotAt(a, t), B = shotAt(b, t);
-  const creep = 1 + 0.025 * Math.sin((t / C.duration) * Math.PI);
+  // (only away from the screen: at the screen the creep would push the monitor's sides out of the frame)
+  const creep = 1 + 0.025 * Math.sin((t / C.duration) * Math.PI) * (1 - lerp(A.near, B.near, k));
   return {
     fx: lerp(A.fx, B.fx, k), fy: lerp(A.fy, B.fy, k), ax: lerp(A.ax, B.ax, k), ay: lerp(A.ay, B.ay, k),
     s: Math.exp(lerp(Math.log(A.s), Math.log(B.s), k)) * creep,
