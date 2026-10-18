@@ -53,6 +53,12 @@ const VIRTUAL_TIME = `(() => {
   window.cancelAnimationFrame = (i) => { queue.delete(i); };
   performance.now = () => now;
   Date.now = () => t0 + Math.round(now);
+  // events carry our time too, read once when they're first looked at: drag velocity from event.timeStamp then
+  // matches the pointer's real speed on our clock, and a flick carries as far as it should
+  Object.defineProperty(Event.prototype, "timeStamp", {
+    configurable: true,
+    get() { if (this.__vts === undefined) this.__vts = now; return this.__vts; },
+  });
   // timers with a delay run on our clock (a mock stream's word-by-word pace, a toast's timeout); zero-delay ones,
   // which code uses to yield, stay real
   const realST = window.setTimeout.bind(window), realCT = window.clearTimeout.bind(window), realCI = window.clearInterval.bind(window);
