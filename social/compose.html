@@ -140,7 +140,7 @@ window.init = async (config, scene, wordmark) => {
   const cx = (box.x + box.w / 2), cy = (box.y + box.h / 2);
   // The closest the camera comes is the whole monitor inside the frame's width (Ramin: never crop its sides), unless
   // a reel sets allowCrop.
-  C.fit = C.allowCrop ? (C.fitZoom ?? 0.95) : Math.min(C.fitZoom ?? 0.95, 0.95);
+  C.fit = C.allowCrop ? (C.fitZoom ?? 0.98) : Math.min(C.fitZoom ?? 0.98, 0.98);
   const near = (z) => (C.allowCrop ? z : Math.min(z, C.fit));
   shots = {
     wide: { fx: S.width / 2, fy: S.height / 2 + (C.wideShift ?? 0), ax: OUT_W / 2, ay: OUT_H / 2, s: cover * (C.wideZoom ?? 1) },

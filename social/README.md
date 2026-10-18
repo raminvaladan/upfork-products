@@ -27,7 +27,7 @@ scene photo, with a camera that moves in to the screen and back, UpFork's titles
    (`--at=1,3,6` saves single moments for checking first). The size's aspect should match the scene's screen.
 4. `node compose.mjs instagram/NN-name` (`--at=…` for stills) → `reel.mp4` + `cover.jpg`.
 
-The camera never comes closer than the whole monitor: the screen at 0.95 of the frame's width, so the bezel shows on
+The camera never comes closer than the whole monitor: the screen at 0.98 of the frame's width (Ramin, 2026-10-18), so the bezel just shows on
 both sides (Ramin's rule; a laptop, whose lid is wider than its screen, sets `fitZoom: 0.9`). `screen` and `follow`
 shots are held to that unless a reel sets `allowCrop: true`.
 
