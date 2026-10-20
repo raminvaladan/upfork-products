@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* The demo switches themes with a .dark (or .light) class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-page: var(--demo-page);
+  --color-ink: var(--demo-ink);
+  --color-ink-2: var(--demo-ink-2);
+  --color-line: var(--demo-line);
+  --color-card: var(--demo-card);
+}
+
+:root {
+  --vs-font: var(--font-inter), ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --demo-page: #eef0f4;
+  --demo-ink: #111216;
+  --demo-ink-2: #5c5e66;
+  --demo-line: rgb(17 18 22 / 0.08);
+  --demo-card: rgb(255 255 255 / 0.72);
+  color-scheme: light;
+}
+
+.dark {
+  --demo-page: #060607;
+  --demo-ink: #f4f4f6;
+  --demo-ink-2: #9a9ba3;
+  --demo-line: rgb(255 255 255 / 0.08);
+  --demo-card: rgb(24 24 28 / 0.66);
+  color-scheme: dark;
+}
+
+html {
+  background: var(--demo-page);
+}
+
+body {
+  color: var(--demo-ink);
+  font-family: var(--font-sans);
+}

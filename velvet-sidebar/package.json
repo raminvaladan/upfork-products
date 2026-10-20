@@ -1,0 +1,58 @@
+{
+  "name": "velvet-sidebar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A cinema-grade glass navigation sidebar for React: a full-bleed red active bar that travels with a stretch, a hover glow that glides, a collapse into a monogram rail, a notification bell, a profile switcher, search with recent and trending, preview flyouts, light, dark and auto themes, five accents, RTL and a mobile drawer.",
+  "keywords": [
+    "sidebar",
+    "navigation",
+    "glassmorphism",
+    "collapsible",
+    "streaming",
+    "react",
+    "nextjs",
+    "tailwind",
+    "motion",
+    "dark-mode",
+    "rtl",
+    "component"
+  ],
+  "scripts": {
+    "dev": "next dev",
+    "dev:lan": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start",
+    "start:lan": "next start -H 0.0.0.0",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "photos": "node scripts/photos.mjs",
+    "registry": "node scripts/registry.mjs"
+  },
+  "dependencies": {
+    "@floating-ui/react-dom": "^2.1.9",
+    "lucide-react": "^1.60.0",
+    "motion": "^14.4.0",
+    "next": "16.4.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.25.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.2",
+    "jsdom": "^26.1.0",
+    "playwright-core": "^1.56.0",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.0.3"
+  },
+  "packageManager": "pnpm@12.8.1"
+}

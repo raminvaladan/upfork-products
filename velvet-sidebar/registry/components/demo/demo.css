@@ -1,0 +1,55 @@
+/*
+ * Tokens for the demo pages only (the sidebar has its own). light-dark() + color-scheme, so the demos follow a
+ * .dark / .light class on any ancestor, or the system, with no Tailwind dark: variant needed.
+ */
+.kinora {
+  --k-page: light-dark(#eef0f4, #060607);
+  --k-ink: light-dark(#111216, #f4f4f6);
+  --k-ink-2: light-dark(#5c5e66, #9fa0a8);
+  --k-line: light-dark(rgb(17 18 22 / 0.08), rgb(255 255 255 / 0.08));
+  --k-card: light-dark(rgb(255 255 255 / 0.74), rgb(24 24 28 / 0.66));
+  --k-card-border: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+  --k-soft: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.06));
+  --k-soft-2: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  --k-track: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.18));
+  --k-thumb: light-dark(#ffffff, rgb(255 255 255 / 0.14));
+  --k-shadow: light-dark(rgb(20 20 30 / 0.35), rgb(0 0 0 / 0.7));
+  color-scheme: light dark;
+  background: var(--k-page);
+  color: var(--k-ink);
+}
+:where(.dark, [data-theme="dark"]) .kinora,
+.kinora[data-k-theme="dark"] {
+  color-scheme: dark;
+}
+:where(.light, [data-theme="light"]) .kinora,
+.kinora[data-k-theme="light"] {
+  color-scheme: light;
+}
+
+.silk-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.silk-fallback {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(60% 50% at 30% 40%, rgb(120 120 128 / 0.5), transparent 70%),
+    radial-gradient(50% 60% at 75% 70%, rgb(80 80 90 / 0.5), transparent 70%),
+    #08080a;
+}
+.silk-fallback[data-theme="light"] {
+  background:
+    radial-gradient(60% 50% at 30% 40%, rgb(255 255 255 / 0.9), transparent 70%),
+    radial-gradient(50% 60% at 75% 70%, rgb(210 212 220 / 0.8), transparent 70%),
+    #e7e9ee;
+}
+
+.k-no-scrollbar {
+  scrollbar-width: none;
+}
+.k-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
