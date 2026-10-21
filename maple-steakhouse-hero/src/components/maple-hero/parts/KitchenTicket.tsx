@@ -4,7 +4,7 @@
 // the paper slides out a little and settles while the numbers tick. The time is the restaurant's own.
 // In short heroes it folds into one line.
 
-import { motion, useAnimationControls } from "motion/react";
+import { m, useAnimationControls } from "motion/react";
 import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { getMinute, getServerMinute, subscribeMinute, ticketTime } from "../clock";
 import type { Cut, Doneness, Units } from "../hero-settings";
@@ -57,7 +57,7 @@ export function KitchenTicket({ cut, doneness, units, header, stamp, timeZone, r
 
   return (
     <div className="mh-ticket-slot">
-      <motion.div className="mh-ticket" role="status" aria-label="Kitchen ticket" animate={paper} initial={false}>
+      <m.div className="mh-ticket" role="status" aria-label="Kitchen ticket" animate={paper} initial={false}>
         <svg className="mh-ticket-edge" viewBox="0 0 240 6" preserveAspectRatio="none" aria-hidden="true">
           <path d={perforation(240, 6, 24)} />
         </svg>
@@ -82,13 +82,13 @@ export function KitchenTicket({ cut, doneness, units, header, stamp, timeZone, r
           <p className="mh-tk-stampline" aria-hidden="true" />
         </div>
         <p className="mh-ticket-line">
-          <span>1 × {cut.name.toUpperCase()}</span>
+          <span>{cut.name.toUpperCase()}</span>
           <span>
             {doneness.short.toUpperCase()} {temp}
           </span>
           <span ref={priceRef2}>{money(cut.price)}</span>
         </p>
-        <motion.span className="mh-stamp" animate={stampCtl} initial={false} style={{ rotate: -8 }}>
+        <m.span className="mh-stamp" animate={stampCtl} initial={false} style={{ rotate: -8 }}>
           <svg viewBox="0 0 150 34" aria-hidden="true">
             <defs>
               <filter id={`ink-${filter}`} x="-5%" y="-20%" width="110%" height="140%">
@@ -106,8 +106,8 @@ export function KitchenTicket({ cut, doneness, units, header, stamp, timeZone, r
               </text>
             </g>
           </svg>
-        </motion.span>
-      </motion.div>
+        </m.span>
+      </m.div>
       <span className="mh-slot" aria-hidden="true" />
     </div>
   );

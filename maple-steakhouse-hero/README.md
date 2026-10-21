@@ -128,11 +128,17 @@ Until a photo exists, the hero draws a stand-in in SVG (`parts/PlateArt.tsx`, `p
 - Without JavaScript: the neutral poster, the copy, the board as links to the menu, the buttons.
 - The phone layout opens the doneness card in a bottom sheet (Esc, the backdrop or a swipe down closes it).
 
-## Measured (2026-10-21, this laptop: Iris Plus, installed Chrome)
+## Measured (2026-10-21/22, this laptop: Iris Plus, installed Chrome)
 
 - Frames: desktop 4.0 MB in 12 atlases (470×718 a frame), mobile 1.6 MB in 7 atlases; posters 36 KB / 26 KB.
 - Pacing while sweeping the pointer over the board for 10 s: p50 16.7 ms, p95 17.0 ms, max 17.2 ms, no React commits.
+- JavaScript: 32.4 KB gzipped eager for the hero (React and Next excluded); motion's animation features (45.8 KB) and
+  the frame engine (10.4 KB) load after first paint.
+- LCP on fast 4G (9 Mbps, 150 ms): 1.6–2.0 s on desktop, about 1.0 s on a phone; the poster is the LCP element.
+  CLS 0.0007 (fallback faces matched to the web fonts' metrics).
 - axe: 0 violations on every palette and on the open phone sheet; rendered-pixel text contrast ≥ 4.5:1 everywhere.
+- UpFork: the site's importer takes `registry/` (37 files, 2 demos, 39 assets, no warnings) and its builder makes
+  the preview (`ok`, 571 kB).
 
 ## Decisions that differ from the brief (measured on the real frames)
 
@@ -149,4 +155,11 @@ Until a photo exists, the hero draws a stand-in in SVG (`parts/PlateArt.tsx`, `p
 - **Shadow zone** 95.5% of her height (94% reached the fetlock fur).
 - **Tribeca accent** #F07A45 and **Gramercy accent** #243B2A, and **Medium-well rail** #A47A6A, for contrast and for a
   rail gradient without a lightness plateau.
+- **Gaze calibration** −68° … +14° (the brief's −62° left the two leftmost plates on the same frame in a short,
+  wide hero such as 1519×629).
+- **Short desktops.** Under 880 px of height the doneness card stands beside the headline (the stacked column only
+  fits above the board from about 880 px); under 800 px the board's heading is visually hidden and "left tonight"
+  shows on the guest's own plate only; under 722 px the ticket folds into one line, as briefed.
+- **The bubble** follows her mouth, but its anchor is held back so the bubble never slides under the copy column
+  when she turns far left.
 - **Ports** 6100/6101: Chrome refuses port 6000.

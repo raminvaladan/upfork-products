@@ -1,0 +1,2025 @@
+/* Maple — the interactive steakhouse hero. Plain CSS, every name prefixed mh- (no shadcn tokens, no Tailwind needed).
+   Colours come from hero-settings.ts as inline --mh-l-* (light) and --mh-d-* (dark) tokens; for a fixed palette both
+   are the same. Registered colour properties make a palette switch cross-fade instead of jumping. */
+
+/* ---------------------------------------------------------------------------------------------------- fonts */
+
+@font-face {
+  font-family: "Maple Fraunces";
+  src: url("./fonts/fraunces-latin-full-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maple Fraunces";
+  src: url("./fonts/fraunces-latin-full-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maple Inter Tight";
+  src: url("./fonts/inter-tight-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maple Mono";
+  src: url("./fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Fallbacks drawn to the web fonts' measure (width, ascent, descent, measured in Chrome), so the swap when the fonts
+   arrive moves nothing: no layout shift. */
+@font-face {
+  font-family: "Maple Fraunces Fallback";
+  src: local("Georgia");
+  size-adjust: 88.07%;
+  ascent-override: 111.3%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Maple Inter Tight Fallback";
+  src: local("Arial");
+  font-weight: 100 549;
+  size-adjust: 95.94%;
+  ascent-override: 101.1%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Maple Inter Tight Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 550 900;
+  size-adjust: 93.66%;
+  ascent-override: 103.6%;
+  descent-override: 25.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Maple Mono Fallback";
+  src: local("Consolas"), local("Courier New");
+  size-adjust: 109.13%;
+  ascent-override: 93.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
+/* ---------------------------------------------------------------------------------------------------- tokens */
+
+@property --mh-bg { syntax: "<color>"; inherits: true; initial-value: #3d0b10; }
+@property --mh-bg2 { syntax: "<color>"; inherits: true; initial-value: #561419; }
+@property --mh-pattern { syntax: "<color>"; inherits: true; initial-value: #8a2a31; }
+@property --mh-ink { syntax: "<color>"; inherits: true; initial-value: #f7ecdd; }
+@property --mh-ink-muted { syntax: "<color>"; inherits: true; initial-value: #d9c2ac; }
+@property --mh-accent { syntax: "<color>"; inherits: true; initial-value: #c9a35b; }
+@property --mh-on-accent { syntax: "<color>"; inherits: true; initial-value: #2a0a0d; }
+@property --mh-card { syntax: "<color>"; inherits: true; initial-value: #4a1a15; }
+@property --mh-card-edge { syntax: "<color>"; inherits: true; initial-value: #7a4a32; }
+@property --mh-glow { syntax: "<color>"; inherits: true; initial-value: #b4532c; }
+@property --mh-shadow { syntax: "<color>"; inherits: true; initial-value: #140204; }
+@property --mh-vignette { syntax: "<color>"; inherits: true; initial-value: #1c0306; }
+@property --mh-focus { syntax: "<color>"; inherits: true; initial-value: #e8c67f; }
+
+.mh {
+  --mh-bg: var(--mh-l-bg);
+  --mh-bg2: var(--mh-l-bg2);
+  --mh-pattern: var(--mh-l-pattern);
+  --mh-ink: var(--mh-l-ink);
+  --mh-ink-muted: var(--mh-l-ink-muted);
+  --mh-accent: var(--mh-l-accent);
+  --mh-on-accent: var(--mh-l-on-accent);
+  --mh-card: var(--mh-l-card);
+  --mh-card-edge: var(--mh-l-card-edge);
+  --mh-glow: var(--mh-l-glow);
+  --mh-shadow: var(--mh-l-shadow);
+  --mh-vignette: var(--mh-l-vignette);
+  --mh-focus: var(--mh-l-focus);
+  /* Brass and walnut are the restaurant's own materials: the same on every palette. */
+  --mh-brass-1: #f3dc9c;
+  --mh-brass-2: #c9a35b;
+  --mh-brass-3: #8c6a2e;
+  --mh-walnut-1: #4b2d1b;
+  --mh-walnut-2: #2e1a0f;
+  --mh-walnut-3: #1d0f08;
+  --mh-on-walnut: #f4e7d4;
+  --mh-on-walnut-muted: #cdb79c;
+  --mh-paper: #fbf6ec;
+  --mh-paper-ink: #2b2420;
+  --mh-stamp: #8e1f26;
+  --mh-bubble: #fbf3e4;
+  --mh-bubble-ink: #5a1418;
+  --mh-display: "Maple Fraunces", "Maple Fraunces Fallback", Georgia, "Times New Roman", serif;
+  --mh-ui: "Maple Inter Tight", "Maple Inter Tight Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mh-mono: "Maple Mono", "Maple Mono Fallback", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --mh-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --mh-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  container: mhw / inline-size;
+  color: var(--mh-ink);
+  background: var(--mh-bg);
+  font-family: var(--mh-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition:
+    --mh-bg var(--mh-fade-ms, 600ms) ease,
+    --mh-bg2 var(--mh-fade-ms, 600ms) ease,
+    --mh-pattern var(--mh-fade-ms, 600ms) ease,
+    --mh-ink var(--mh-fade-ms, 600ms) ease,
+    --mh-ink-muted var(--mh-fade-ms, 600ms) ease,
+    --mh-accent var(--mh-fade-ms, 600ms) ease,
+    --mh-on-accent var(--mh-fade-ms, 600ms) ease,
+    --mh-card var(--mh-fade-ms, 600ms) ease,
+    --mh-card-edge var(--mh-fade-ms, 600ms) ease,
+    --mh-glow var(--mh-fade-ms, 600ms) ease,
+    --mh-shadow var(--mh-fade-ms, 600ms) ease,
+    --mh-vignette var(--mh-fade-ms, 600ms) ease,
+    --mh-focus var(--mh-fade-ms, 600ms) ease;
+}
+.mh *,
+.mh *::before,
+.mh *::after {
+  box-sizing: border-box;
+}
+.mh :where(p, h1, h2, ol, ul) {
+  margin: 0;
+  padding: 0;
+}
+.mh :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+.mh :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* "auto": the host's .dark class, or the system's dark setting, picks the dark palette. */
+@media (prefers-color-scheme: dark) {
+  .mh[data-auto] {
+    --mh-bg: var(--mh-d-bg);
+    --mh-bg2: var(--mh-d-bg2);
+    --mh-pattern: var(--mh-d-pattern);
+    --mh-ink: var(--mh-d-ink);
+    --mh-ink-muted: var(--mh-d-ink-muted);
+    --mh-accent: var(--mh-d-accent);
+    --mh-on-accent: var(--mh-d-on-accent);
+    --mh-card: var(--mh-d-card);
+    --mh-card-edge: var(--mh-d-card-edge);
+    --mh-glow: var(--mh-d-glow);
+    --mh-shadow: var(--mh-d-shadow);
+    --mh-vignette: var(--mh-d-vignette);
+    --mh-focus: var(--mh-d-focus);
+  }
+}
+:where(.dark, [data-theme="dark"]) .mh[data-auto] {
+  --mh-bg: var(--mh-d-bg);
+  --mh-bg2: var(--mh-d-bg2);
+  --mh-pattern: var(--mh-d-pattern);
+  --mh-ink: var(--mh-d-ink);
+  --mh-ink-muted: var(--mh-d-ink-muted);
+  --mh-accent: var(--mh-d-accent);
+  --mh-on-accent: var(--mh-d-on-accent);
+  --mh-card: var(--mh-d-card);
+  --mh-card-edge: var(--mh-d-card-edge);
+  --mh-glow: var(--mh-d-glow);
+  --mh-shadow: var(--mh-d-shadow);
+  --mh-vignette: var(--mh-d-vignette);
+  --mh-focus: var(--mh-d-focus);
+}
+
+.mh-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------------------------------- frame */
+
+.mh-frame {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "nav"
+    "eyebrow"
+    "h1"
+    "stage"
+    "board"
+    "lede";
+  --mh-pad: 20px;
+  padding: 0 0 40px;
+}
+.mh-copy {
+  display: contents;
+}
+.mh-eyebrow {
+  grid-area: eyebrow;
+}
+.mh-h1 {
+  grid-area: h1;
+}
+.mh-lede {
+  grid-area: lede;
+}
+.mh-card-slot {
+  display: none;
+}
+.mh-stage {
+  grid-area: stage;
+}
+.mh-board {
+  grid-area: board;
+}
+
+/* ---------------------------------------------------------------------------------------------------- atmosphere */
+
+.mh-atmos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Its own compositor layer, painted once: hover effects above it must never make it raster again. */
+  will-change: transform;
+  contain: strict;
+  background:
+    radial-gradient(120% 90% at 72% 18%, var(--mh-bg2) 0%, transparent 62%),
+    linear-gradient(180deg, var(--mh-bg) 0%, var(--mh-bg2) 100%);
+}
+.mh-tex {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--mh-fade-ms, 600ms) ease,
+    visibility 0s linear var(--mh-fade-ms, 600ms);
+}
+.mh-tex[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--mh-fade-ms, 600ms) ease,
+    visibility 0s;
+}
+/* "auto" before the client knows the theme: both candidates are on, the media query keeps one. */
+.mh[data-auto] .mh-tex[data-on][data-palette-layer="banquette"] {
+  opacity: 0;
+}
+@media (prefers-color-scheme: dark) {
+  .mh[data-auto] .mh-tex[data-on][data-palette-layer="banquette"] {
+    opacity: 1;
+  }
+  .mh[data-auto] .mh-tex[data-on][data-palette-layer="butcher"] {
+    opacity: 0;
+  }
+}
+:where(.dark, [data-theme="dark"]) .mh[data-auto] .mh-tex[data-on][data-palette-layer="banquette"] {
+  opacity: 1;
+}
+:where(.dark, [data-theme="dark"]) .mh[data-auto] .mh-tex[data-on][data-palette-layer="butcher"] {
+  opacity: 0;
+}
+.mh-tex-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mh-tex--tufted {
+  -webkit-mask-image: radial-gradient(85% 75% at 68% 32%, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 85%);
+  mask-image: radial-gradient(85% 75% at 68% 32%, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 85%);
+}
+.mh-tuft-seam {
+  fill: none;
+  stroke: var(--mh-pattern);
+  stroke-width: 1;
+  opacity: 0.38;
+}
+.mh-tuft-light {
+  fill: none;
+  stroke: #ffd9b0;
+  stroke-width: 0.6;
+  opacity: 0.05;
+  transform: translate(0.8px, 0.8px);
+}
+.mh-tuft-dimple {
+  fill: var(--mh-shadow);
+  opacity: 0.55;
+}
+.mh-tuft-shine {
+  fill: #ffcf9e;
+  opacity: 0.12;
+}
+.mh-tex--paper {
+  -webkit-mask-image: radial-gradient(90% 85% at 50% 40%, #000 20%, transparent 95%);
+  mask-image: radial-gradient(90% 85% at 50% 40%, #000 20%, transparent 95%);
+}
+.mh-fibre {
+  fill: none;
+  stroke: var(--mh-pattern);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  opacity: 0.32;
+}
+.mh-tex--smoked {
+  background:
+    linear-gradient(112deg, transparent 22%, rgb(255 236 220 / 0.045) 30%, transparent 38%),
+    linear-gradient(112deg, transparent 52%, rgb(255 236 220 / 0.03) 57%, transparent 63%),
+    linear-gradient(112deg, transparent 70%, rgb(255 236 220 / 0.022) 73%, transparent 77%),
+    repeating-linear-gradient(90deg, transparent 0 199px, rgb(255 255 255 / 0.028) 199px 200px);
+  -webkit-mask-image: radial-gradient(95% 80% at 60% 30%, #000 10%, transparent 90%);
+  mask-image: radial-gradient(95% 80% at 60% 30%, #000 10%, transparent 90%);
+}
+.mh-tex--linen {
+  -webkit-mask-image: radial-gradient(95% 90% at 45% 35%, #000 15%, transparent 92%);
+  mask-image: radial-gradient(95% 90% at 45% 35%, #000 15%, transparent 92%);
+}
+.mh-linen-weft,
+.mh-linen-warp {
+  fill: none;
+  stroke: var(--mh-pattern);
+  stroke-width: 0.55;
+}
+.mh-linen-weft {
+  opacity: 0.16;
+}
+.mh-linen-warp {
+  opacity: 0.1;
+}
+.mh-tex--haze {
+  background:
+    radial-gradient(70% 18% at 25% 62%, rgb(255 255 255 / 0.22), transparent 70%),
+    radial-gradient(60% 14% at 70% 48%, rgb(255 255 255 / 0.16), transparent 70%),
+    radial-gradient(80% 20% at 55% 78%, rgb(255 255 255 / 0.12), transparent 72%),
+    radial-gradient(50% 12% at 15% 30%, rgb(255 255 255 / 0.1), transparent 70%);
+}
+.mh-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 110% at 55% 40%, transparent 55%, color-mix(in srgb, var(--mh-vignette) 70%, transparent) 100%);
+}
+
+/* ---------------------------------------------------------------------------------------------------- nav */
+
+.mh-nav {
+  grid-area: nav;
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 var(--mh-pad);
+}
+.mh-wordmark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  margin-left: -8px;
+  border-radius: 999px;
+  font-family: var(--mh-display);
+  font-size: 22px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  font-variation-settings: "opsz" 48, "SOFT" 40, "WONK" 1;
+  outline: none;
+}
+.mh-horn {
+  width: 30px;
+  height: 22px;
+  fill: none;
+  stroke: var(--mh-accent);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.mh-horn circle {
+  fill: var(--mh-accent);
+  stroke: none;
+}
+.mh-links {
+  display: none;
+}
+.mh-links a {
+  position: relative;
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: var(--mh-ink-muted);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  outline: none;
+  transition: color 200ms ease;
+}
+.mh-links a:hover {
+  color: var(--mh-ink);
+}
+.mh-nav-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mh-status {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 15.5em;
+  justify-content: flex-end;
+  color: var(--mh-ink-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mh-status-text:empty,
+.mh-status:has(.mh-status-text:empty) {
+  visibility: hidden;
+}
+.mh-status-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mh-ink-muted);
+  opacity: 0.6;
+}
+.mh-status[data-open] .mh-status-dot {
+  background: #7fd28b;
+  opacity: 1;
+}
+/* "Open now" breathes with a ring that grows and fades: transform and opacity only, so it never repaints the page. */
+.mh-status[data-open] .mh-status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: rgb(127 210 139 / 0.55);
+  animation: mh-breathe 2.8s ease-in-out infinite;
+}
+@keyframes mh-breathe {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.mh-menu {
+  position: relative;
+}
+.mh-menu-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 14px 0 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mh-ink) 8%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+}
+.mh-menu-icon {
+  position: relative;
+  width: 16px;
+  height: 10px;
+}
+.mh-menu-icon span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 260ms var(--mh-spring);
+}
+.mh-menu-icon span:first-child {
+  top: 1px;
+}
+.mh-menu-icon span:last-child {
+  bottom: 1px;
+}
+.mh-menu-icon[data-open] span:first-child {
+  transform: translateY(3.2px) rotate(45deg);
+}
+.mh-menu-icon[data-open] span:last-child {
+  transform: translateY(-3.2px) rotate(-45deg);
+}
+.mh-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 220px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--mh-card);
+  border: 1px solid var(--mh-card-edge);
+  box-shadow: 0 24px 48px -20px var(--mh-shadow);
+  display: grid;
+}
+.mh-menu-panel[hidden] {
+  display: none;
+}
+.mh-menu-panel a {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.mh-menu-panel a:hover,
+.mh-menu-panel a:focus-visible {
+  background: color-mix(in srgb, var(--mh-ink) 8%, transparent);
+  outline: none;
+}
+.mh-menu-book {
+  margin-top: 4px;
+  background: var(--mh-accent);
+  color: var(--mh-on-accent);
+  text-align: center;
+  font-weight: 650;
+}
+
+/* ---------------------------------------------------------------------------------------------------- copy */
+
+.mh-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--mh-pad) 0;
+  color: var(--mh-accent);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.mh-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+.mh-h1 {
+  padding: 10px var(--mh-pad) 0;
+  max-width: 13em;
+  font-family: var(--mh-display);
+  font-size: clamp(36px, 10.4vw, 48px);
+  font-weight: 520;
+  line-height: 1;
+  letter-spacing: -0.022em;
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+  text-wrap: balance;
+}
+.mh-lede {
+  display: grid;
+  gap: 18px;
+  padding: 26px var(--mh-pad) 0;
+}
+.mh-sub {
+  max-width: 46ch;
+  color: var(--mh-ink-muted);
+  font-size: 15.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.mh-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mh-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--mh-accent);
+  color: var(--mh-on-accent);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 10px 24px -14px var(--mh-shadow);
+  transition:
+    transform 260ms var(--mh-spring),
+    box-shadow 260ms ease,
+    filter 200ms ease;
+}
+.mh-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 16px 30px -14px var(--mh-shadow);
+}
+.mh-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+.mh-btn--ghost {
+  background: transparent;
+  color: var(--mh-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mh-ink) 34%, transparent);
+}
+.mh-btn--ghost:hover {
+  filter: none;
+  background: color-mix(in srgb, var(--mh-ink) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mh-ink) 55%, transparent);
+}
+.mh-btn--nav {
+  display: none;
+  height: 40px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+/* ---------------------------------------------------------------------------------------------------- focus rings (SVG strokes) */
+
+.mh-ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.mh-ring rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  /* A pill on any width: ry is half the height and rx follows it (rx: auto), never an ellipse. */
+  ry: calc(50% - 1px);
+  rx: auto;
+  fill: none;
+  stroke: var(--mh-focus);
+  stroke-width: 2;
+}
+.mh :focus-visible > .mh-ring,
+.mh .mh-probe:focus-visible .mh-ring {
+  opacity: 1;
+}
+/* The pills draw their own ring: no browser outline on top of it. */
+.mh :is(.mh-btn, .mh-wordmark, .mh-links a, .mh-menu-btn, .mh-units button, .mh-probe, .mh-sheet-close):focus-visible {
+  outline: none;
+}
+
+/* ---------------------------------------------------------------------------------------------------- stage */
+
+.mh-stage {
+  position: relative;
+  z-index: 3;
+  justify-self: end;
+  margin: 38px 5vw 0 0;
+  height: 44svh;
+  min-height: 300px;
+  aspect-ratio: var(--mh-aspect);
+  pointer-events: none;
+}
+.mh-poster,
+.mh-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mh-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  user-select: none;
+}
+.mh-poster-ph {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: blur(6px);
+  opacity: 0.85;
+  transition: opacity 400ms ease;
+}
+.mh-poster-ph[data-gone] {
+  opacity: 0;
+}
+.mh-poster {
+  transition: opacity 360ms ease 60ms;
+}
+.mh-poster[data-hidden] {
+  opacity: 0;
+}
+.mh-canvas {
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.mh-canvas[data-on] {
+  opacity: 1;
+}
+/* Maple's own contact shadow on the counter, tinted to the palette; soft at every edge. */
+.mh-contact {
+  position: absolute;
+  left: calc((var(--mh-stance-x) - var(--mh-stance-w) * 0.78) * 100%);
+  width: calc(var(--mh-stance-w) * 156%);
+  top: calc(var(--mh-feet) * 100% - 4.2%);
+  height: 7.5%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--mh-shadow) 78%, transparent) 0%, color-mix(in srgb, var(--mh-shadow) 38%, transparent) 45%, transparent 100%);
+}
+/* A warm pool of light on the counter under her. */
+.mh-pool {
+  position: absolute;
+  left: -55%;
+  right: -45%;
+  top: 30%;
+  bottom: -18%;
+  background: radial-gradient(50% 40% at 50% 84%, color-mix(in srgb, var(--mh-glow) 42%, transparent) 0%, color-mix(in srgb, var(--mh-glow) 12%, transparent) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------------------------------- speech bubble */
+
+.mh-anchor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 6;
+  will-change: transform;
+}
+.mh-bubble {
+  position: absolute;
+  right: 40px;
+  bottom: 22px;
+  width: max-content;
+  max-width: min(240px, 44vw);
+  opacity: 0;
+  transform: translate(10px, 10px) scale(0.86);
+  transform-origin: 100% 100%;
+  transition:
+    opacity 260ms ease,
+    transform 420ms var(--mh-spring);
+  filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--mh-shadow) 55%, transparent));
+}
+.mh-bubble[data-show] {
+  opacity: 1;
+  transform: none;
+}
+.mh-bubble-body {
+  position: relative;
+  display: grid;
+  padding: 12px 16px 13px;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--mh-bubble);
+  color: var(--mh-bubble-ink);
+  font-family: var(--mh-display);
+  font-style: italic;
+  font-size: 15.5px;
+  font-weight: 450;
+  line-height: 1.32;
+  font-variation-settings: "opsz" 18, "SOFT" 80, "WONK" 0;
+}
+.mh-bubble-sizer,
+.mh-bubble-text {
+  grid-area: 1 / 1;
+}
+.mh-bubble-sizer {
+  visibility: hidden;
+}
+.mh-bubble-tail {
+  position: absolute;
+  right: -26px;
+  bottom: -22px;
+  width: 40px;
+  height: 34px;
+  overflow: visible;
+}
+.mh-bubble-tail path {
+  fill: var(--mh-bubble);
+}
+
+/* ---------------------------------------------------------------------------------------------------- board */
+
+.mh-board {
+  position: relative;
+  z-index: 4;
+  margin-top: -4px;
+  padding-bottom: 14px;
+}
+.mh-board-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 var(--mh-pad) 10px;
+}
+.mh-board-title {
+  font-family: var(--mh-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mh-accent);
+}
+.mh-board-hint {
+  color: var(--mh-ink);
+  font-family: var(--mh-display);
+  font-style: italic;
+  font-size: 13.5px;
+  font-weight: 460;
+}
+/* The counter: dark walnut with a brass rail along its top edge and a post every 160 px. */
+.mh-counter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--mh-plate, 120px) * 0.5 + 38px);
+  bottom: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgb(255 222 186 / 0.12) 0, rgb(255 222 186 / 0) 7px),
+    repeating-linear-gradient(176deg, rgb(0 0 0 / 0) 0 9px, rgb(0 0 0 / 0.12) 9px 10px, rgb(255 230 200 / 0.025) 10px 14px),
+    repeating-linear-gradient(181deg, rgb(0 0 0 / 0) 0 23px, rgb(0 0 0 / 0.08) 23px 25px),
+    radial-gradient(140% 160% at 30% 0%, var(--mh-walnut-1) 0%, var(--mh-walnut-2) 55%, var(--mh-walnut-3) 100%);
+  box-shadow: 0 -18px 40px -24px var(--mh-shadow);
+  will-change: transform;
+}
+.mh-counter-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 9px;
+  background: linear-gradient(180deg, #6a4128 0%, #3a2215 100%);
+  box-shadow: inset 0 1px 0 rgb(255 225 190 / 0.18);
+}
+.mh-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--mh-brass-1) 0%, var(--mh-brass-2) 45%, var(--mh-brass-3) 100%);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+.mh-rail-glint {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 220px;
+  background: radial-gradient(50% 140% at 50% 50%, rgb(255 252 236 / 0.95), rgb(255 246 214 / 0.25) 45%, transparent 75%);
+  transform: translateX(-240px);
+  animation: mh-glint 11s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.mh-board:hover .mh-rail-glint {
+  animation-play-state: paused;
+}
+@keyframes mh-glint {
+  0% {
+    transform: translateX(-240px);
+  }
+  70%,
+  100% {
+    transform: translateX(calc(100cqw + 20px));
+  }
+}
+.mh-posts {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 12px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 78px, rgb(0 0 0 / 0.25) 78px 79px, var(--mh-brass-3) 79px 80px, var(--mh-brass-1) 80px 81px, var(--mh-brass-2) 81px 83px, transparent 83px 160px);
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+}
+
+.mh-plates {
+  --mh-plate: 116px;
+  position: relative;
+  z-index: 6;
+  display: flex;
+  gap: 14px;
+  padding: 18px var(--mh-pad) 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--mh-pad);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.mh-plates::-webkit-scrollbar {
+  display: none;
+}
+.mh-plate {
+  position: relative;
+  flex: 0 0 auto;
+  width: 148px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding-top: 10px;
+  scroll-snap-align: center;
+  text-align: center;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.mh-plate-dish {
+  position: relative;
+  width: var(--mh-plate);
+  height: var(--mh-plate);
+}
+.mh-plate-shadow {
+  position: absolute;
+  inset: 10% 2% -8% 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, #000 62%, var(--mh-shadow)) 0%, color-mix(in srgb, #000 30%, transparent) 55%, transparent 100%);
+  opacity: 0.55;
+}
+.mh-plate-photo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+/* Layers made up front: promoting them at the first hover cost a 130 ms raster on an Iris Plus. */
+.mh-plate-photo,
+.mh-plate-shadow,
+.mh-plate-note {
+  will-change: transform, opacity;
+}
+.mh-plate-photo img,
+.mh-plate-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.mh-plate-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent calc(100% - 4px), var(--mh-brass-2) calc(100% - 3px), var(--mh-brass-1) calc(100% - 1.5px), transparent 100%);
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 260ms ease,
+    transform 420ms var(--mh-spring);
+}
+.mh-plate[data-selected] .mh-plate-ring {
+  opacity: 1;
+  transform: none;
+}
+.mh-plate:focus-visible .mh-plate-ring {
+  opacity: 1;
+  transform: none;
+  background: radial-gradient(closest-side, transparent calc(100% - 4px), var(--mh-focus) calc(100% - 3px), var(--mh-focus) calc(100% - 1px), transparent 100%);
+}
+.mh-embers {
+  position: absolute;
+  left: -40%;
+  top: -120%;
+  width: 180%;
+  height: 210%;
+  pointer-events: none;
+}
+.mh-plate-text {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--mh-on-walnut);
+}
+.mh-plate-badge {
+  position: absolute;
+  top: 2px;
+  left: calc(50% - var(--mh-plate) * 0.56);
+  z-index: 2;
+  padding: 3px 7px 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mh-walnut-3) 82%, transparent);
+  color: var(--mh-brass-1);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mh-brass-2) 55%, transparent);
+  font-family: var(--mh-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mh-plate-name {
+  max-width: 100%;
+  font-family: var(--mh-display);
+  font-size: 16px;
+  font-weight: 560;
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+  font-variation-settings: "opsz" 24, "SOFT" 50;
+  text-wrap: balance;
+}
+.mh-plate-meta {
+  display: flex;
+  gap: 8px;
+  font-family: var(--mh-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mh-on-walnut-muted);
+  white-space: nowrap;
+}
+.mh-plate-price {
+  color: var(--mh-on-walnut);
+  font-weight: 650;
+}
+.mh-plate-left {
+  display: flex;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--mh-on-walnut-muted);
+  white-space: nowrap;
+}
+.mh-plate-yours {
+  display: none;
+  color: var(--mh-brass-1);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 9.5px;
+}
+.mh-plate[data-selected] .mh-plate-yours {
+  display: inline;
+}
+.mh-plate-note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 4px);
+  z-index: 5;
+  width: max-content;
+  max-width: 260px;
+  margin-left: -130px;
+  padding: 8px 12px 9px;
+  border-radius: 12px;
+  background: var(--mh-bubble);
+  color: var(--mh-bubble-ink);
+  font-family: var(--mh-display);
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 12px 24px -14px rgb(0 0 0 / 0.6);
+  opacity: 0;
+}
+.mh-plate:nth-child(1) .mh-plate-note {
+  left: 0;
+  margin-left: 0;
+}
+
+/* Before the entrance plays (scripted pages only), the plates wait off-stage; a fallback reveals them anyway. */
+.mh[data-js]:not([data-reduced]) .mh-plate[data-enter] {
+  opacity: 0;
+  animation: mh-reveal 0s linear 3s forwards;
+}
+@keyframes mh-reveal {
+  to {
+    opacity: 1;
+  }
+}
+/* Without JavaScript the doneness card has nothing to drive it: it stays out. */
+.mh:not([data-js]) .mh-card-slot {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------------------------------------- doneness card */
+
+.mh-card {
+  --mh-lens: 132px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px;
+  border-radius: 24px;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, #fff 7%, transparent) 0%, transparent 38%),
+    linear-gradient(180deg, color-mix(in srgb, var(--mh-card) 94%, #fff 6%), var(--mh-card));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--mh-card-edge) 70%, transparent),
+    0 18px 36px -26px color-mix(in srgb, var(--mh-shadow) 70%, transparent);
+  color: var(--mh-ink);
+}
+.mh-card-main {
+  display: grid;
+  grid-template-columns: var(--mh-lens) minmax(0, 1fr);
+  grid-template-areas:
+    "lens readout"
+    "rail rail";
+  column-gap: 16px;
+  row-gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+.mh-lens {
+  grid-area: lens;
+  position: relative;
+  width: var(--mh-lens);
+  height: var(--mh-lens);
+  border-radius: 50%;
+  padding: 6px;
+  background:
+    conic-gradient(from 210deg, var(--mh-brass-3), var(--mh-brass-1) 18%, var(--mh-brass-2) 34%, var(--mh-brass-3) 52%, var(--mh-brass-2) 70%, var(--mh-brass-1) 84%, var(--mh-brass-3));
+  box-shadow:
+    0 10px 22px -12px rgb(0 0 0 / 0.65),
+    inset 0 0 0 1px rgb(255 240 200 / 0.35);
+}
+.mh-lens-glass {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0e0c0b;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.6);
+}
+.mh-lens-slice {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--mh-fade, 400ms) ease;
+}
+.mh-lens-slice[data-on] {
+  opacity: 1;
+}
+.mh-lens-slice img,
+.mh-lens-slice svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.mh-lens-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(60% 40% at 32% 22%, rgb(255 255 255 / 0.32), transparent 70%),
+    radial-gradient(closest-side, transparent 78%, rgb(0 0 0 / 0.35) 100%);
+  pointer-events: none;
+}
+.mh-readout {
+  grid-area: readout;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.mh-card-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mh-accent);
+}
+.mh-done-name {
+  font-family: var(--mh-display);
+  font-size: 27px;
+  font-weight: 540;
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  font-variation-settings: "opsz" 48, "SOFT" 60, "WONK" 1;
+}
+.mh-temp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mh-temp {
+  font-family: var(--mh-mono);
+  font-size: 22px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.mh-temp-num {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
+}
+.mh-temp-unit {
+  margin-left: 1px;
+  color: var(--mh-ink-muted);
+}
+.mh-units {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mh-ink) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mh-ink) 12%, transparent);
+}
+.mh-units button {
+  position: relative;
+  z-index: 1;
+  min-width: 34px;
+  height: 24px;
+  border-radius: 999px;
+  font-family: var(--mh-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mh-ink-muted);
+  transition: color 220ms ease;
+}
+.mh-units button[aria-checked="true"] {
+  color: var(--mh-on-accent);
+}
+.mh-units-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--mh-accent);
+  transition: transform 380ms var(--mh-spring);
+}
+.mh-units-thumb[data-u="C"] {
+  transform: translateX(100%);
+}
+.mh-done-desc {
+  color: var(--mh-ink-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* The probe rail */
+.mh-rail-wrap {
+  grid-area: rail;
+  position: relative;
+  padding: 22px 12px 0;
+}
+.mh-probe {
+  position: relative;
+  height: 28px;
+  margin: 0 -12px;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.mh-probe:active {
+  cursor: grabbing;
+}
+.mh-track {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 50%;
+  height: 10px;
+  margin-top: -5px;
+}
+.mh-track-fill {
+  position: absolute;
+  inset: 0 -5px;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.35),
+    0 1px 0 color-mix(in srgb, #fff 10%, transparent);
+}
+.mh-detent {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: rgb(255 248 236 / 0.75);
+}
+.mh-chef {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transform: translateX(-6px);
+  color: var(--mh-accent);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.mh-chef-mark {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+}
+.mh-chef-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.mh-knob {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  background: radial-gradient(70% 70% at 35% 30%, var(--mh-brass-1), var(--mh-brass-2) 55%, var(--mh-brass-3));
+  box-shadow:
+    0 4px 10px -2px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 250 230 / 0.7),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25);
+}
+.mh-knob-needle {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fffbe8, #7a5a22);
+  opacity: 0.85;
+}
+.mh-stops {
+  position: relative;
+  height: 18px;
+  margin-top: 6px;
+  list-style: none;
+}
+.mh-stops li {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.mh-stops li:first-child {
+  transform: translateX(-10px);
+}
+.mh-stops li:last-child {
+  transform: translateX(calc(-100% + 10px));
+}
+.mh-stops button {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--mh-ink-muted);
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+.mh-stops li[data-on] button {
+  color: var(--mh-ink);
+}
+
+/* The ticket and its printer slot */
+.mh-card-print {
+  display: grid;
+  align-content: end;
+  gap: 10px;
+  min-width: 0;
+}
+.mh-ticket-slot {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  padding-top: 8px;
+  margin-top: -8px;
+}
+.mh-ticket {
+  position: relative;
+  min-width: 0;
+  margin: 0 8px;
+  padding: 6px 12px 10px;
+  background: var(--mh-paper);
+  color: var(--mh-paper-ink);
+  font-family: var(--mh-mono);
+  font-size: 10.5px;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 -1px 0 rgb(0 0 0 / 0.04), 0 8px 18px -10px rgb(0 0 0 / 0.45);
+}
+.mh-ticket-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  width: 100%;
+  height: 6px;
+  display: block;
+}
+.mh-ticket-edge path {
+  fill: var(--mh-paper);
+}
+.mh-tk-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+.mh-tk-row span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mh-tk-rule {
+  height: 1px;
+  margin: 4px 0;
+  background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px);
+  opacity: 0.55;
+}
+.mh-tk-indent {
+  padding-left: 2.6ch;
+  white-space: nowrap;
+}
+.mh-tk-price {
+  text-align: right;
+  font-weight: 700;
+}
+/* Room for the rubber stamp under the last rule. */
+.mh-tk-stampline {
+  height: 30px;
+}
+.mh-ticket-line {
+  display: none;
+}
+.mh-stamp {
+  position: absolute;
+  left: 12px;
+  bottom: 9px;
+  width: 118px;
+  color: var(--mh-stamp);
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.mh-stamp svg {
+  display: block;
+  width: 100%;
+}
+.mh-stamp rect {
+  stroke: currentColor;
+}
+.mh-stamp text {
+  fill: currentColor;
+  font-family: var(--mh-mono);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.mh-slot {
+  position: relative;
+  z-index: 2;
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--mh-brass-1), var(--mh-brass-2) 45%, var(--mh-brass-3));
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.4);
+}
+.mh-slot::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 2px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #1a120b;
+}
+.mh-reserve {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+  color: var(--mh-accent);
+  font-size: 13px;
+  font-weight: 650;
+  outline: none;
+}
+.mh-reserve svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 260ms var(--mh-spring);
+}
+.mh-reserve:hover svg {
+  transform: translateX(3px);
+}
+.mh-reserve:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------------------------------------- phone sheet */
+
+.mh-sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.mh-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 4 4 / 0.48);
+}
+.mh-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 92svh;
+  overflow-y: auto;
+  padding: 10px 14px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: var(--mh-bg);
+  box-shadow: 0 -24px 60px -20px rgb(0 0 0 / 0.6);
+}
+.mh-sheet-handle {
+  display: block;
+  width: 64px;
+  height: 22px;
+  margin: 0 auto 2px;
+  cursor: grab;
+  touch-action: none;
+  position: relative;
+}
+.mh-sheet-handle::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 8px;
+  height: 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mh-ink) 28%, transparent);
+}
+.mh-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px 12px;
+}
+.mh-sheet-title {
+  font-family: var(--mh-display);
+  font-size: 19px;
+  font-weight: 540;
+  line-height: 1.2;
+}
+.mh-sheet-meta {
+  margin-top: 2px;
+  color: var(--mh-ink-muted);
+  font-family: var(--mh-mono);
+  font-size: 12px;
+}
+.mh-sheet-close {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mh-ink) 9%, transparent);
+}
+.mh-sheet-close svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.mh-sheet .mh-card {
+  --mh-lens: 112px;
+}
+
+/* ---------------------------------------------------------------------------------------------------- tablet: 768–1179 px */
+
+@container mhw (min-width: 768px) {
+  .mh-frame {
+    --mh-pad: 40px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas:
+      "nav nav"
+      "copy stage"
+      "board board";
+    padding-bottom: 48px;
+  }
+  .mh-copy {
+    grid-area: copy;
+    display: flex;
+    flex-direction: column;
+    padding-top: 24px;
+  }
+  .mh-card-slot {
+    display: block;
+    padding: 28px var(--mh-pad) 0;
+  }
+  .mh-h1 {
+    font-size: clamp(44px, 6.6cqw, 64px);
+  }
+  .mh-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+  }
+  .mh-bubble {
+    right: 34px;
+    bottom: 50px;
+    max-width: 250px;
+  }
+  .mh-nav {
+    height: 72px;
+  }
+  .mh-links {
+    display: none;
+  }
+  .mh-status {
+    display: inline-flex;
+  }
+  .mh-stage {
+    justify-self: center;
+    align-self: end;
+    margin: 0 0 -6px;
+    height: min(560px, 64cqw);
+  }
+  .mh-plates {
+    --mh-plate: 120px;
+  }
+  .mh-plate {
+    width: 164px;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------- desktop: ≥ 1180 px */
+
+@container mhw (min-width: 1180px) {
+  .mh-frame {
+    display: block;
+    height: max(600px, 100svh);
+    padding: 0;
+    container: mh / size;
+    --mh-pad: clamp(32px, 4.4cqw, 76px);
+    --mh-nav: 72px;
+    --mh-counter: 84cqh;
+    --mh-plate: clamp(96px, 13.6cqh, 124px);
+    /* Maple: 74% of the hero tall (hooves to horns), never wider than 34% of it. */
+    --mh-stage-h: min(calc(74cqh / (var(--mh-fig-feet) - var(--mh-fig-top))), calc(34cqw / var(--mh-aspect)));
+    --mh-stage-w: calc(var(--mh-stage-h) * var(--mh-aspect));
+    --mh-stage-right: calc(var(--mh-pad) + 1.5cqw);
+    --mh-copy-w: calc(100cqw - var(--mh-pad) - var(--mh-stage-right) - var(--mh-stage-w) * 0.93 - 3cqw);
+    /* The bubble hangs up and to the left of her mouth (about 0.55 of the stage's width): what is left of it. */
+    --mh-bubble-w: clamp(200px, 17cqw, 270px);
+    --mh-copy-w-short: calc(100cqw - var(--mh-pad) - var(--mh-stage-right) - var(--mh-stage-w) * 0.47 - 34px - var(--mh-bubble-w) - 2cqw);
+  }
+  .mh-nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--mh-nav);
+  }
+  .mh-links {
+    display: flex;
+    gap: 2px;
+    margin-left: 2.2cqw;
+  }
+  .mh-btn--nav {
+    display: inline-flex;
+  }
+  .mh-menu {
+    display: none;
+  }
+
+  .mh-copy {
+    position: absolute;
+    z-index: 5;
+    left: var(--mh-pad);
+    top: calc(var(--mh-nav) + 3.2cqh);
+    width: var(--mh-copy-w);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "eyebrow"
+      "h1"
+      "lede"
+      "card";
+    align-content: start;
+    padding: 0;
+  }
+  .mh-card-slot {
+    grid-area: card;
+  }
+  .mh-eyebrow,
+  .mh-h1,
+  .mh-lede,
+  .mh-card-slot {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .mh-eyebrow {
+    padding-top: 0;
+  }
+  .mh-h1 {
+    padding-top: 1.6cqh;
+    max-width: 11.5em;
+    font-size: clamp(42px, min(7cqh, 5.4cqw), 86px);
+    line-height: 0.98;
+  }
+  .mh-lede {
+    grid-template-columns: minmax(0, 46ch) max-content;
+    justify-content: start;
+    align-items: center;
+    column-gap: 2.6cqw;
+    padding-top: 2.2cqh;
+  }
+  .mh-sub {
+    font-size: clamp(14.5px, 1.9cqh, 18px);
+  }
+  .mh-ctas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mh-card-slot {
+    padding-top: 2.4cqh;
+    max-width: 700px;
+  }
+  .mh-card {
+    grid-template-columns: minmax(0, 1fr) 236px;
+    align-items: stretch;
+    column-gap: 18px;
+  }
+
+  .mh-stage {
+    position: absolute;
+    margin: 0;
+    right: var(--mh-stage-right);
+    top: calc(var(--mh-counter) - var(--mh-fig-feet) * var(--mh-stage-h));
+    height: var(--mh-stage-h);
+    width: var(--mh-stage-w);
+    min-height: 0;
+  }
+  .mh-bubble {
+    max-width: var(--mh-bubble-w);
+  }
+  .mh-bubble-body {
+    font-size: clamp(14.5px, 1.95cqh, 18px);
+  }
+
+  .mh-board {
+    position: static;
+    margin: 0;
+  }
+  .mh-board-head {
+    position: absolute;
+    z-index: 4;
+    left: var(--mh-pad);
+    top: calc(var(--mh-counter) - var(--mh-plate) / 2 - 36px);
+    padding: 0;
+  }
+  .mh-counter {
+    left: 0;
+    right: calc(var(--mh-stage-right) + var(--mh-stage-w) * (1 - var(--mh-hoof-left)) - var(--mh-stage-w) * 0.62);
+    top: var(--mh-counter);
+    bottom: 0;
+    z-index: 2;
+    border-top-right-radius: 10px;
+  }
+  .mh-plates {
+    position: absolute;
+    /* Above the copy column, so a plate's tasting note can rise over the card's lower edge. */
+    z-index: 6;
+    left: var(--mh-pad);
+    right: calc(var(--mh-stage-right) + var(--mh-stage-w) * (1 - var(--mh-hoof-left)));
+    top: calc(var(--mh-counter) - var(--mh-plate) / 2 - 10px);
+    bottom: 0;
+    justify-content: space-between;
+    gap: 1cqw;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  .mh-plate {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 200px;
+    gap: 7px;
+  }
+  .mh-plate-name {
+    font-size: clamp(14px, 1.8cqh, 16px);
+  }
+  .mh-plate-meta {
+    font-size: clamp(10px, 1.25cqh, 11px);
+  }
+}
+
+/* Desktop width, a hero under 880 px tall (most laptops, UpFork's card at 1280×800): the stacked copy column no longer
+   fits above the board, so the doneness card moves beside the headline, clear of Maple's bubble. Never the stacked
+   phone layout because of height. */
+@container mh (max-height: 879px) {
+  /* On the frame's children: the frame is the container and cannot query its own height. */
+  .mh-frame > * {
+    --mh-counter: 83cqh;
+    --mh-plate: clamp(96px, 12.6cqh, 124px);
+  }
+  .mh-copy {
+    top: calc(var(--mh-nav) + 2.2cqh);
+    width: var(--mh-copy-w-short);
+    grid-template-columns: minmax(0, 1fr) minmax(296px, 352px);
+    grid-template-areas:
+      "eyebrow card"
+      "h1 card"
+      "lede card";
+    column-gap: 3cqw;
+  }
+  .mh-h1 {
+    padding-top: 1.4cqh;
+    max-width: 9.5em;
+    font-size: clamp(36px, min(7.2cqh, 3.9cqw), 64px);
+  }
+  .mh-lede {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 2.2cqh;
+    gap: 16px;
+  }
+  .mh-ctas {
+    flex-direction: row;
+  }
+  .mh-card-slot {
+    padding-top: 0;
+    align-self: start;
+  }
+  .mh-card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+    padding: 14px 16px;
+  }
+  .mh-card-main {
+    row-gap: 8px;
+  }
+  .mh-rail-wrap {
+    padding-top: 20px;
+  }
+}
+
+/* Under 800 px the board's heading steps aside (it stays for screen readers): the plates speak for themselves; how
+   many are left shows on the guest's own plate only. */
+@container mh (max-height: 799px) {
+  .mh-plate:not([data-selected]) .mh-plate-left {
+    display: none;
+  }
+  .mh-board-head {
+    clip-path: inset(50%);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+
+/* Under 722 px (UpFork's full-page view is about 1519×629): the same layout, scaled down further; the ticket folds
+   into one line and the board's heading steps aside for the plates. */
+@container mh (max-height: 721px) {
+  /* On the frame's children: the frame is the container and cannot query its own height. */
+  .mh-frame > * {
+    --mh-nav: 60px;
+    --mh-plate: 96px;
+    --mh-counter: 84.5cqh;
+  }
+  .mh-copy {
+    top: calc(var(--mh-nav) + 2cqh);
+  }
+  .mh-eyebrow {
+    font-size: 10.5px;
+  }
+  .mh-h1 {
+    font-size: clamp(36px, min(7.2cqh, 4.2cqw), 56px);
+  }
+  .mh-lede {
+    gap: 14px;
+  }
+  .mh-sub {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .mh-btn {
+    height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+  .mh-card {
+    row-gap: 10px;
+    padding: 12px 14px 12px;
+  }
+  .mh-rail-wrap {
+    padding-top: 16px;
+  }
+  .mh-done-name {
+    font-size: 22px;
+  }
+  .mh-done-desc {
+    font-size: 12px;
+  }
+  /* The ticket folds into one line. */
+  .mh-ticket-full,
+  .mh-ticket-edge {
+    display: none;
+  }
+  .mh-ticket {
+    margin: 0 6px;
+    padding: 5px 9px;
+    font-size: 9.5px;
+    letter-spacing: 0;
+  }
+  .mh-ticket-line {
+    display: flex;
+    gap: 8px;
+    white-space: nowrap;
+    padding-right: 74px;
+  }
+  .mh-ticket-line span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mh-ticket-line span:not(:first-child) {
+    flex: none;
+  }
+  .mh-stamp {
+    left: auto;
+    right: 4px;
+    bottom: 3px;
+    width: 70px;
+  }
+  .mh-board-head {
+    clip-path: inset(50%);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .mh-plate {
+    gap: 5px;
+  }
+  .mh-plate-name {
+    font-size: 14px;
+  }
+  .mh-plate-left {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------- motion off */
+
+.mh[data-reduced] *,
+.mh[data-reduced] *::before,
+.mh[data-reduced] *::after {
+  animation: none !important;
+}
+.mh[data-reduced] .mh-btn,
+.mh[data-reduced] .mh-bubble,
+.mh[data-reduced] .mh-plate-ring,
+.mh[data-reduced] .mh-units-thumb {
+  transition-duration: 160ms;
+  transition-timing-function: ease;
+}
+.mh[data-reduced] .mh-bubble {
+  transform: none;
+}

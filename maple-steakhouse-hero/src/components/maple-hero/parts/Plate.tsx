@@ -4,7 +4,7 @@
 // badge and how many are left. Hover or keyboard focus lifts and turns the plate and turns Maple's head to it; a
 // tasting note slides up. It is a link to the menu underneath, so the board still works without JavaScript.
 
-import { motion, type Variants } from "motion/react";
+import { m, type Variants } from "motion/react";
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import type { MapleBus } from "../bus";
 import type { Cut } from "../hero-settings";
@@ -57,7 +57,7 @@ export function Plate({ cut, index, selected, photo, href, bus, labels, reduced,
     }
   };
   return (
-    <motion.a
+    <m.a
       ref={plateRef}
       href={href}
       role="button"
@@ -85,9 +85,9 @@ export function Plate({ cut, index, selected, photo, href, bus, labels, reduced,
       }}
     >
       <span className="mh-plate-dish" data-gaze-point="">
-        <motion.span className="mh-plate-shadow" variants={shadow} aria-hidden="true" />
+        <m.span className="mh-plate-shadow" variants={shadow} aria-hidden="true" />
         <span className="mh-plate-ring" aria-hidden="true" />
-        <motion.span className="mh-plate-photo" variants={dish}>
+        <m.span className="mh-plate-photo" variants={dish}>
           {photo ? (
             <img
               src={photo.src}
@@ -103,7 +103,7 @@ export function Plate({ cut, index, selected, photo, href, bus, labels, reduced,
           ) : (
             <PlateArt shape={cut.shape} className="mh-plate-art" />
           )}
-        </motion.span>
+        </m.span>
         {selected && !reduced && <Embers pick={pick} {...embers} />}
       </span>
       <span className="mh-plate-text">
@@ -118,9 +118,9 @@ export function Plate({ cut, index, selected, photo, href, bus, labels, reduced,
           <span className="mh-plate-count">{labels.left(cut.leftTonight)}</span>
         </span>
       </span>
-      <motion.span className="mh-plate-note" variants={note}>
+      <m.span className="mh-plate-note" variants={note}>
         {cut.note}
-      </motion.span>
-    </motion.a>
+      </m.span>
+    </m.a>
   );
 }

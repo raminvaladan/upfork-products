@@ -1,0 +1,69 @@
+# Maple on UpFork
+
+What to enter in Admin → New product for Maple, and where its files come from.
+
+> **Not ready to list yet.** The six plates and six doneness slices are still drawn stand-ins (SVG): the steak
+> photographs could not be made (GapGPT ran out of credit on 2026-10-21). Make them first, see
+> `assets/photos/README.md`, then run `pnpm photos:build`, `pnpm registry` and rebuild the ZIP.
+
+| Field | Value |
+| --- | --- |
+| Kind | Component |
+| Title | Maple — Interactive Steakhouse Hero with a Mascot Who Watches the Menu |
+| URL name | `steakhouse-hero-interactive-mascot` |
+| Summary | A hero section for a premium steakhouse: Maple, a cartoon Hereford cow in a knitted scarf, looks at the steak your guest points at, follows the pointer along the board and smiles at their doneness. A probe rail, a cross-section lens, a kitchen ticket, five palettes in light and dark. |
+| Categories | Heroes, Restaurants, Cursors, Sliders (in that order: the first shows on the card) |
+| Tags | steakhouse, restaurant-hero, interactive-mascot, webgl, frame-sequence, menu, react, nextjs |
+| Plan | Your call (Pro suggested: a flagship hero with a filmed character, like Commander) |
+| Preview theme | Dark |
+| Files | the 39 files in `registry/components/maple-hero/` (made by `pnpm registry`) and 2 demo-only files in `registry/components/demo/` (the palette switcher) |
+| Demos | `registry/demos/`: `default` (the full hero on Red Banquette with the palette switcher), `butcher` (Butcher Paper, the light palette, fixed); each starts with `// @upfork layout=full-page background=plain` |
+| Assets | 19 frame atlases and 16 posters in `public/maple/` (named by `maple-manifest.ts`), 4 fonts in `registry/components/maple-hero/fonts/` (named by `maple-hero.css`): 39 assets, 6.3 MB |
+| Packages | `motion`, found from the imports |
+
+The ZIP to drop on the wizard: `maple-steakhouse-hero/maple-steakhouse-hero.zip`, made from the files git tracks
+plus the untracked ones it does not ignore. Checked locally with the site's importer (component, codeRoot
+`registry/`, 37 files of which 2 demo-only, 2 demos laid out full-page, 39 assets, no warnings) and its builder
+(`builder/build.mjs`: `ok`, a 571 kB preview, rendered in Chrome at 1280×800, 1024 and 1519×629 with no errors).
+
+The title and summary lead with what buyers search for ("steakhouse hero", "restaurant hero section", "interactive
+mascot"); the first 48 characters of the title carry them. The URL name stays when the title changes.
+
+## Description
+
+```markdown
+Maple is a hero section for a premium steakhouse with a character in it. Maple, a cartoon Hereford cow in a chunky knitted scarf, stands at the end of the counter and has opinions about your steak: she looks down at the cut your guest points at, follows the pointer along the board, keeps an eye on their plate while they choose a doneness, and lifts her head into a big warm smile when they commit to one. "Hi, I'm Maple. Don't worry, I'm the critic, not the special."
+
+## What it does
+
+- **A character that pays attention.** Maple is a filmed character, not a drawing: an AI-generated video turned into keyed frames and scrubbed live in WebGL. Her head turns along a measured gaze axis to the plate under the pointer, and every move continues or reverses from where she is: no jump cuts, ever.
+- **She has lines.** A speech bubble that follows her mouth types her opinions: on every cut ("The fat cap is the whole point.") and every doneness ("Well done? I'll tell the chef gently."), with a nod when she is already smiling.
+- **The doneness card.** A brass probe springs between six detents on one continuous gradient (drag, click or arrow keys), a cross-section lens crossfades to the doneness, the temperature counts in °F or °C, and the chef's pick is marked for each cut.
+- **A kitchen ticket.** It prints out of a brass slot in a monospace receipt, with the time in New York and a rubber stamp: MAPLE APPROVED. In short heroes it folds into one line.
+- **The board.** Six plates on a walnut counter with a brass rail and a drifting glint: hover lifts and turns a plate and slides up its tasting note; a pick sends up embers.
+- **Five palettes.** Red Banquette (tufted oxblood leather), Butcher Paper, Tribeca Night, Gramercy Sage and Hudson Smoke, each with its own texture, cross-faded over 600 ms; Maple's scarf is recoloured live to match. `auto` follows your site's `.dark` class or the system.
+- **Everywhere.** A desktop layout that scales with the hero's own height down to 600 px, a tablet layout, and a phone layout with a snapping board and a bottom sheet for the doneness card.
+
+## Built to ship
+
+60 fps while the pointer sweeps the board (p95 17 ms on an integrated-GPU laptop), no React renders per pointer move, and 32 kB of eager JavaScript gzipped: the frame engine and the animation features load after first paint, the frames load lazily, coarse to fine, inside a memory budget by device. The first image is a 36 kB poster, preloaded. A real `<h1>`, plates as buttons, the probe as a slider with spoken values, 4.5:1 contrast on every palette, SVG focus rings, reduced motion (a still smile, no scrubbing), a no-JavaScript fallback and a Canvas 2D fallback without WebGL.
+
+## What's included
+
+- The `MapleHero` component in TypeScript with its own stylesheet (no Tailwind needed) and its fonts (Fraunces, Inter Tight, JetBrains Mono)
+- Every word, price, palette, timing and the gaze calibration in one settings file
+- `SteakhouseJsonLd`: schema.org Restaurant data from the same settings
+- Maple's frames (desktop and mobile tiers) and posters for every palette
+- Two demos: the full hero with a palette switcher, and Butcher Paper
+
+## Stack and requirements
+
+- React 18 or 19, TypeScript
+- `motion` is the only dependency
+- Copperhorn is an invented restaurant: replace the brand data marked PLACEHOLDER
+```
+
+## Screens
+
+`dist/screens/` (git-ignored): 2880×1800 captures, Red Banquette and Butcher Paper, plus the hover, approval and
+phone states. Re-make them with the review server running (`pnpm build && pnpm start`).

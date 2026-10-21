@@ -4,7 +4,7 @@
 // continuous gradient. Drag it, click a stop, or use the arrow keys, Home and End. While dragging, the readout and
 // the lens follow the nearest stop; letting go (or a click, or a key) commits it.
 
-import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { animate, m, useMotionValue, useTransform } from "motion/react";
 import { useEffect, useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import type { Doneness, Units } from "../hero-settings";
 import { railGradient } from "./gradient";
@@ -124,9 +124,9 @@ export function ProbeRail({ stops, value, chefIndex, units, chefLabel, reduced, 
             </svg>
             <span className="mh-chef-label">{chefLabel}</span>
           </span>
-          <motion.span className="mh-knob" style={{ left }} aria-hidden="true">
+          <m.span className="mh-knob" style={{ left }} aria-hidden="true">
             <span className="mh-knob-needle" />
-          </motion.span>
+          </m.span>
         </div>
       </div>
       <ol className="mh-stops" aria-hidden="true">

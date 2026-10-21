@@ -55,6 +55,9 @@ export interface MapleRuntime {
 
 type Rect = { left: number; top: number; width: number; height: number };
 
+/** The bubble's right edge sits this far left of its anchor (maple-hero.css, .mh-bubble { right }). */
+const BUBBLE_RIGHT = 34;
+
 const rectOf = (el: Element): Rect => {
   const r = el.getBoundingClientRect();
   return { left: r.left, top: r.top, width: r.width, height: r.height };
@@ -165,12 +168,21 @@ export function startMaple(o: RuntimeOptions): MapleRuntime {
 
   // --- measuring (cached; refreshed on resize and scroll, never per frame) --------------------------------------
   let rects: { hero: Rect; stage: Rect; board: Rect | null } | null = null;
+  /** The bubble's left edge may not cross this x (stage px): the copy column beside her, when there is one. */
+  let bubbleMinLeft = -Infinity;
+  let bubbleWidth = 0;
+  const bubbleEl = o.anchor?.querySelector<HTMLElement>(".mh-bubble") ?? null;
   const targetCache = new WeakMap<HTMLElement, Point>();
   let measureGen = 0;
   const targetGen = new WeakMap<HTMLElement, number>();
   function measure() {
     rects = { hero: rectOf(o.hero), stage: rectOf(o.stage), board: o.board ? rectOf(o.board) : null };
     measureGen++;
+    const copy = o.hero.querySelector<HTMLElement>(".mh-copy");
+    const c = copy ? copy.getBoundingClientRect() : null;
+    // Only when the copy column stands beside the stage (desktop); on phones it flows above and below her.
+    bubbleMinLeft = c && c.width > 0 && c.right <= rects.stage.left + rects.stage.width * 0.5 ? c.right + 12 - rects.stage.left : -Infinity;
+    bubbleWidth = bubbleEl?.offsetWidth ?? 0;
     const w = Math.max(1, Math.round(rects.stage.width * Math.min(window.devicePixelRatio || 1, dprCap)));
     const h = Math.max(1, Math.round(rects.stage.height * Math.min(window.devicePixelRatio || 1, dprCap)));
     renderer.resize(w, h);
@@ -244,6 +256,8 @@ export function startMaple(o: RuntimeOptions): MapleRuntime {
   });
   const detach = bus.attach();
   const offBus = bus.on((e) => {
+    // A new line changes the bubble's width: measure it again once it has laid out.
+    if (e.type === "say") requestAnimationFrame(() => (bubbleWidth = bubbleEl?.offsetWidth ?? bubbleWidth));
     if (e.type === "approve") {
       const line = e.line;
       if (introState !== "done") finishIntro();
@@ -378,7 +392,8 @@ export function startMaple(o: RuntimeOptions): MapleRuntime {
         : muzzleAt(spec.a.clip, spec.a.s);
       const s = rects!.stage;
       const d = fitFrame(s.width, s.height, tier.frame.width, tier.frame.height);
-      const tx = d.x + ax * d.w;
+      // Her mouth, but never so far left that the bubble (up and to its left) runs under the copy column.
+      const tx = Math.max(d.x + ax * d.w, bubbleMinLeft + bubbleWidth + BUBBLE_RIGHT);
       const ty = d.y + ay * d.h;
       if (Number.isNaN(anchorX)) {
         anchorX = tx;

@@ -8,7 +8,11 @@ const nextConfig: NextConfig = {
       {
         // Frames, posters and photos are rebuilt under the same names only when their scripts run again.
         source: "/maple/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+          // The frame engine fetch()es its atlases; a sandboxed preview (an opaque origin) needs this to read them.
+          { key: "Access-Control-Allow-Origin", value: "*" },
+        ],
       },
     ];
   },

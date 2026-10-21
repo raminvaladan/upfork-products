@@ -9,7 +9,7 @@
 // `pnpm maple:frames`) and the steak photos from photo-manifest.ts (made by `pnpm photos:build`).
 
 import "./maple-hero.css";
-import { AnimatePresence, motion, useDragControls } from "motion/react";
+import { AnimatePresence, LazyMotion, m, useDragControls } from "motion/react";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { MapleBus } from "./bus";
 import {
@@ -53,6 +53,7 @@ function subscribeMedia(query: string) {
     return () => m.removeEventListener("change", cb);
   };
 }
+const noSubscribe = () => () => {};
 const reducedQuery = "(prefers-reduced-motion: reduce)";
 const subscribeReduced = subscribeMedia(reducedQuery);
 const getReduced = () => window.matchMedia(reducedQuery).matches;
@@ -100,6 +101,9 @@ function tokens(light: Palette, dark: Palette): Record<string, string> {
   return out;
 }
 
+// motion's animation features (hover, focus, springs, drag) arrive after first paint: the eager bundle stays small.
+const loadMotionFeatures = () => import("./parts/motion-features").then((mod) => mod.default);
+
 const AUTO_DARK: PaletteKey = "banquette";
 const AUTO_LIGHT: PaletteKey = "butcher";
 
@@ -107,6 +111,8 @@ export function MapleHero({ palette: paletteProp, settings = heroSettings, units
   const choice = paletteProp ?? settings.palette;
   const isAuto = choice === "auto";
   const reduced = useSyncExternalStore(subscribeReduced, getReduced, () => false);
+  // True on the client: a page rendered only in the browser (no server HTML, no inline script run) is scripted too.
+  const scripted = useSyncExternalStore(noSubscribe, () => true, () => false);
   const scheme = useSyncExternalStore(subscribeScheme, getScheme, () => null);
   const resolvedKey: PaletteKey | null = isAuto ? (scheme ? (scheme === "dark" ? AUTO_DARK : AUTO_LIGHT) : null) : choice;
   const palette = resolvedKey ? palettes[resolvedKey] : null;
@@ -217,12 +223,14 @@ export function MapleHero({ palette: paletteProp, settings = heroSettings, units
       data-auto={isAuto ? "" : undefined}
       data-mode={palette ? palette.mode : undefined}
       data-reduced={reduced ? "" : undefined}
+      data-js={scripted ? "" : undefined}
       style={style}
       aria-labelledby={`${id}-h1`}
       suppressHydrationWarning
     >
       {/* Marks the hero as scripted before first paint, so the board's entrance and the card are there from the start. */}
       <script dangerouslySetInnerHTML={{ __html: "document.currentScript.parentElement.setAttribute('data-js','')" }} />
+      <LazyMotion features={loadMotionFeatures} strict>
       <Atmosphere active={resolvedKey ? [resolvedKey] : [AUTO_LIGHT, AUTO_DARK]} />
       <div className="mh-frame">
         <Nav settings={settings} idPrefix={id} />
@@ -290,6 +298,7 @@ export function MapleHero({ palette: paletteProp, settings = heroSettings, units
           </Sheet>
         )}
       </AnimatePresence>
+      </LazyMotion>
     </section>
   );
 }
@@ -324,8 +333,8 @@ function Sheet({ title, meta, onClose, reduced, children }: { title: string; met
   const t = reduced ? { duration: 0.15 } : { type: "spring" as const, stiffness: 380, damping: 36 };
   return (
     <div className="mh-sheet-wrap">
-      <motion.div className="mh-sheet-backdrop" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-      <motion.div
+      <m.div className="mh-sheet-backdrop" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+      <m.div
         className="mh-sheet"
         ref={panel}
         role="dialog"
@@ -361,7 +370,7 @@ function Sheet({ title, meta, onClose, reduced, children }: { title: string; met
           </button>
         </div>
         {children}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

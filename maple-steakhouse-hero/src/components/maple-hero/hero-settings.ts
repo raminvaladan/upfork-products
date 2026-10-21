@@ -398,7 +398,7 @@ export const heroSettings = {
    * `angleAxisEnd` (its last). Calibrated in Chrome at 1440×900 and 1519×629 so her nose meets the plate.
    */
   gaze: {
-    angleFarLeft: -62,
+    angleFarLeft: -68,
     angleAxisEnd: 14,
     /** The pointer above the board (headline, nav, buttons) for this long → she looks up and smiles. */
     dwellMs: 450,

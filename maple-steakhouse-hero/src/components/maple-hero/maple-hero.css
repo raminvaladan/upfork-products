@@ -33,6 +33,43 @@
   font-display: swap;
 }
 
+/* Fallbacks drawn to the web fonts' measure (width, ascent, descent, measured in Chrome), so the swap when the fonts
+   arrive moves nothing: no layout shift. */
+@font-face {
+  font-family: "Maple Fraunces Fallback";
+  src: local("Georgia");
+  size-adjust: 88.07%;
+  ascent-override: 111.3%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Maple Inter Tight Fallback";
+  src: local("Arial");
+  font-weight: 100 549;
+  size-adjust: 95.94%;
+  ascent-override: 101.1%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Maple Inter Tight Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 550 900;
+  size-adjust: 93.66%;
+  ascent-override: 103.6%;
+  descent-override: 25.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Maple Mono Fallback";
+  src: local("Consolas"), local("Courier New");
+  size-adjust: 109.13%;
+  ascent-override: 93.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
 /* ---------------------------------------------------------------------------------------------------- tokens */
 
 @property --mh-bg { syntax: "<color>"; inherits: true; initial-value: #3d0b10; }
@@ -77,9 +114,9 @@
   --mh-stamp: #8e1f26;
   --mh-bubble: #fbf3e4;
   --mh-bubble-ink: #5a1418;
-  --mh-display: "Maple Fraunces", "Fraunces", Georgia, "Times New Roman", serif;
-  --mh-ui: "Maple Inter Tight", "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mh-mono: "Maple Mono", "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --mh-display: "Maple Fraunces", "Maple Fraunces Fallback", Georgia, "Times New Roman", serif;
+  --mh-ui: "Maple Inter Tight", "Maple Inter Tight Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mh-mono: "Maple Mono", "Maple Mono Fallback", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --mh-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --mh-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 
@@ -1376,12 +1413,14 @@
 .mh-ticket-slot {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   padding-top: 8px;
   margin-top: -8px;
 }
 .mh-ticket {
   position: relative;
+  min-width: 0;
   margin: 0 8px;
   padding: 6px 12px 10px;
   background: var(--mh-paper);
@@ -1810,48 +1849,37 @@
   }
 }
 
-/* Desktop width, short hero (UpFork's full-page view is about 1519×629): the same layout, scaled down; the card
-   moves beside the headline and the ticket folds into one line. Never the stacked layout because of height. */
-@container mh (max-height: 721px) {
-  .mh-frame {
-    --mh-nav: 60px;
-    --mh-plate: 96px;
-    --mh-counter: 84.5cqh;
+/* Desktop width, a hero under 880 px tall (most laptops, UpFork's card at 1280×800): the stacked copy column no longer
+   fits above the board, so the doneness card moves beside the headline, clear of Maple's bubble. Never the stacked
+   phone layout because of height. */
+@container mh (max-height: 879px) {
+  /* On the frame's children: the frame is the container and cannot query its own height. */
+  .mh-frame > * {
+    --mh-counter: 83cqh;
+    --mh-plate: clamp(96px, 12.6cqh, 124px);
   }
   .mh-copy {
-    top: calc(var(--mh-nav) + 2cqh);
+    top: calc(var(--mh-nav) + 2.2cqh);
     width: var(--mh-copy-w-short);
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 372px);
+    grid-template-columns: minmax(0, 1fr) minmax(296px, 352px);
     grid-template-areas:
       "eyebrow card"
       "h1 card"
       "lede card";
     column-gap: 3cqw;
   }
-  .mh-eyebrow {
-    font-size: 10.5px;
-  }
   .mh-h1 {
     padding-top: 1.4cqh;
     max-width: 9.5em;
-    font-size: clamp(36px, min(7.2cqh, 4.2cqw), 56px);
+    font-size: clamp(36px, min(7.2cqh, 3.9cqw), 64px);
   }
   .mh-lede {
     grid-template-columns: minmax(0, 1fr);
     padding-top: 2.2cqh;
-    gap: 14px;
-  }
-  .mh-sub {
-    font-size: 14px;
-    line-height: 1.5;
+    gap: 16px;
   }
   .mh-ctas {
     flex-direction: row;
-  }
-  .mh-btn {
-    height: 40px;
-    padding: 0 18px;
-    font-size: 14px;
   }
   .mh-card-slot {
     padding-top: 0;
@@ -1859,11 +1887,65 @@
   }
   .mh-card {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 10px;
-    padding: 12px 14px 12px;
+    row-gap: 12px;
+    padding: 14px 16px;
   }
   .mh-card-main {
     row-gap: 8px;
+  }
+  .mh-rail-wrap {
+    padding-top: 20px;
+  }
+}
+
+/* Under 800 px the board's heading steps aside (it stays for screen readers): the plates speak for themselves; how
+   many are left shows on the guest's own plate only. */
+@container mh (max-height: 799px) {
+  .mh-plate:not([data-selected]) .mh-plate-left {
+    display: none;
+  }
+  .mh-board-head {
+    clip-path: inset(50%);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+
+/* Under 722 px (UpFork's full-page view is about 1519×629): the same layout, scaled down further; the ticket folds
+   into one line and the board's heading steps aside for the plates. */
+@container mh (max-height: 721px) {
+  /* On the frame's children: the frame is the container and cannot query its own height. */
+  .mh-frame > * {
+    --mh-nav: 60px;
+    --mh-plate: 96px;
+    --mh-counter: 84.5cqh;
+  }
+  .mh-copy {
+    top: calc(var(--mh-nav) + 2cqh);
+  }
+  .mh-eyebrow {
+    font-size: 10.5px;
+  }
+  .mh-h1 {
+    font-size: clamp(36px, min(7.2cqh, 4.2cqw), 56px);
+  }
+  .mh-lede {
+    gap: 14px;
+  }
+  .mh-sub {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .mh-btn {
+    height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+  .mh-card {
+    row-gap: 10px;
+    padding: 12px 14px 12px;
   }
   .mh-rail-wrap {
     padding-top: 16px;
@@ -1881,14 +1963,15 @@
   }
   .mh-ticket {
     margin: 0 6px;
-    padding: 5px 10px;
-    font-size: 10px;
+    padding: 5px 9px;
+    font-size: 9.5px;
+    letter-spacing: 0;
   }
   .mh-ticket-line {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     white-space: nowrap;
-    padding-right: 86px;
+    padding-right: 74px;
   }
   .mh-ticket-line span:first-child {
     flex: 1 1 auto;
@@ -1901,9 +1984,9 @@
   }
   .mh-stamp {
     left: auto;
-    right: 6px;
-    bottom: 2px;
-    width: 82px;
+    right: 4px;
+    bottom: 3px;
+    width: 70px;
   }
   .mh-board-head {
     clip-path: inset(50%);
