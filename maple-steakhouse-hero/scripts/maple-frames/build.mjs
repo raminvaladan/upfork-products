@@ -95,7 +95,7 @@ const cacheKey = createHash("sha1")
   .update(video.dir)
   .update(keyerSource)
   .update(JSON.stringify(keyOpts))
-  .update("v4")
+  .update("v6")
   .digest("hex")
   .slice(0, 12);
 const cacheDir = path.join(os.tmpdir(), `maple-keyed-${cacheKey}`);
@@ -111,11 +111,13 @@ async function readRgb(n) {
 }
 
 /**
- * The muzzle: light-pink pixels in the head area (the upper 45% of the subject). The pink ear insides pass the same
- * colour test, so the pixels are grouped into blobs and the muzzle is the lowest sizeable blob (the ears sit above
- * it in every pose); its centroid is the muzzle.
+ * The muzzle's blobs. The pink-by-RGB test from the brief (R > 185, R-G > 28, B > 125, R-B > 25, 125 < G < 200) also
+ * takes the cream face in warm light on these frames, which pulled the "muzzle" up to the forehead. The nose is
+ * told apart by hue instead: pink sits at hue 4–23.5° with saturation 0.22–0.5 and value ≥ 0.72; the cream face is
+ * hue 26–28° and less saturated, the chestnut fur and the ear insides far more saturated. Only solid pixels in the
+ * head area (the upper 45% of the subject) count; the pixels are grouped into blobs.
  */
-function muzzleOf(rgb, alpha, box) {
+function pinkBlobs(rgb, alpha, box) {
   const top = box.y0;
   const bottom = box.y0 + Math.round(0.45 * (box.y1 - box.y0));
   const mask = new Uint8Array(W * H);
@@ -123,15 +125,12 @@ function muzzleOf(rgb, alpha, box) {
     for (let x = box.x0; x <= box.x1; x++) {
       const p = y * W + x;
       if (alpha[p] < 0.99) continue;
-      const r = rgb[p * 3];
-      const g = rgb[p * 3 + 1];
-      const b = rgb[p * 3 + 2];
-      if (r > 185 && r - g > 28 && b > 125 && r - b > 25 && g > 125 && g < 200) mask[p] = 1;
+      const [h, sat, v] = scarf.rgbToHsv(rgb[p * 3] / 255, rgb[p * 3 + 1] / 255, rgb[p * 3 + 2] / 255);
+      if (h >= 4 && h <= 23.5 && sat >= 0.22 && sat <= 0.5 && v >= 0.72) mask[p] = 1;
     }
   }
-  // Join pixels a few apart (nostrils split the muzzle) before labelling.
   const joined = K.dilate(mask, W, H, px(2));
-  const { labels, areas } = K.components(joined, W, H);
+  const { labels } = K.components(joined, W, H);
   const blobs = new Map();
   for (let p = 0; p < W * H; p++) {
     if (!mask[p]) continue;
@@ -142,12 +141,30 @@ function muzzleOf(rgb, alpha, box) {
     b.sy += Math.floor(p / W);
     blobs.set(id, b);
   }
-  const list = [...blobs.values()].filter((b) => b.n > px(40));
-  if (!list.length) return null;
-  const biggest = Math.max(...list.map((b) => b.n));
-  const muzzle = list.filter((b) => b.n >= biggest * 0.25).sort((a, b) => b.sy / b.n - a.sy / a.n)[0];
-  void areas;
-  return { x: muzzle.sx / muzzle.n, y: muzzle.sy / muzzle.n, n: muzzle.n, blobs: list.length };
+  return [...blobs.values()].filter((b) => b.n > px(12)).map((b) => ({ x: b.sx / b.n, y: b.sy / b.n, n: b.n }));
+}
+
+/**
+ * Follows the muzzle through a run of frames: the largest blob is the nose; when the largest jumps far from where
+ * the nose was (a lit cheek winning for a frame), the blob nearest the last position is taken instead.
+ */
+function trackMuzzle(frames) {
+  const out = [];
+  let prev = null;
+  for (const blobs of frames) {
+    if (!blobs?.length) {
+      out.push(prev);
+      continue;
+    }
+    let pick = blobs.reduce((a, b) => (b.n > a.n ? b : a));
+    if (prev && Math.hypot(pick.x - prev.x, pick.y - prev.y) > px(45)) {
+      const near = blobs.reduce((a, b) => (Math.hypot(b.x - prev.x, b.y - prev.y) < Math.hypot(a.x - prev.x, a.y - prev.y) ? b : a));
+      if (Math.hypot(near.x - prev.x, near.y - prev.y) <= px(45) && near.n >= pick.n * 0.3) pick = near;
+    }
+    prev = { x: pick.x, y: pick.y };
+    out.push(prev);
+  }
+  return out;
 }
 
 function boxOf(alpha, min = 0.02) {
@@ -196,7 +213,7 @@ if (toKey.length) {
         }
         await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 1 }).toFile(keyedPath(n));
         const box = boxOf(alpha);
-        meta[n] = { bg: cur.bg, box, muzzle: muzzleOf(cur.rgb, alpha, box) };
+        meta[n] = { bg: cur.bg, box, blobs: pinkBlobs(cur.rgb, alpha, box) };
       }
       prev = cur;
       cur = next;
@@ -237,13 +254,14 @@ crop.width -= crop.width % 2;
 crop.height -= crop.height % 2;
 log(`background ${background}; union box ${u.x0},${u.y0}–${u.x1},${u.y1}; crop ${crop.width}×${crop.height} at ${crop.x},${crop.y}`);
 
-// Muzzle per kept frame, smoothed with a 5-frame median over each contiguous run.
+// Muzzle per kept frame: tracked through each contiguous run, then smoothed with a 5-frame median.
 const muzzle = {};
 for (const r of runs(keptList)) {
   const ns = [];
   for (let n = r.from; n <= r.to; n++) if (keep.has(n)) ns.push(n);
-  const xs = smoothMedian(ns.map((n) => meta[n].muzzle?.x ?? null));
-  const ys = smoothMedian(ns.map((n) => meta[n].muzzle?.y ?? null));
+  const track = trackMuzzle(ns.map((n) => meta[n].blobs));
+  const xs = smoothMedian(track.map((m) => m?.x ?? null));
+  const ys = smoothMedian(track.map((m) => m?.y ?? null));
   ns.forEach((n, i) => (muzzle[n] = xs[i] == null ? null : { x: xs[i], y: ys[i] }));
 }
 const missingMuzzle = keptList.filter((n) => !muzzle[n]);
@@ -480,9 +498,10 @@ async function poster(n, size, target) {
   const rgba = await frameRgba(n, size);
   if (target) {
     const t = scarf.hexToRgb(target);
+    const mask = scarf.scarfMaskImage(rgba, size.width, size.height);
     for (let p = 0; p < rgba.length; p += 4) {
       if (rgba[p + 3] === 0) continue;
-      const [r, g, b] = scarf.recolour([rgba[p] / 255, rgba[p + 1] / 255, rgba[p + 2] / 255], t, meanLuma);
+      const [r, g, b] = scarf.recolour([rgba[p] / 255, rgba[p + 1] / 255, rgba[p + 2] / 255], t, meanLuma, 1, mask[p / 4]);
       rgba[p] = Math.round(r * 255);
       rgba[p + 1] = Math.round(g * 255);
       rgba[p + 2] = Math.round(b * 255);

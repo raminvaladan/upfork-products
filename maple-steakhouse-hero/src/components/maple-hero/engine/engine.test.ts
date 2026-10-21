@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { atlasBytes, chooseTier, deviceClass, FrameStore, loadOrder, nearestIndex } from "./frame-store";
 import { angleToU, gazeAngle, gazeToSource, indexToSource, invertMonotone, sourceToIndex } from "./gaze";
 import { resolveDraw } from "./renderer";
-import { hexToRgb, recolour, scarfMask } from "./scarf";
+import { hexToRgb, recolour, scarfMask, scarfMaskImage } from "./scarf";
 import { stepSpring } from "./spring";
 import type { AtlasInfo, ClipTier, TierInfo } from "./types";
 
@@ -213,11 +213,32 @@ describe("scarf recolour", () => {
   const iris = [rgb(110, 62, 27), rgb(96, 58, 25), rgb(84, 46, 18)]; // 24–27°, s .75, v .3–.43
   const fur = [rgb(122, 58, 20), rgb(160, 92, 66), rgb(140, 70, 30)];
   const muzzle = [rgb(236, 176, 170), rgb(225, 150, 140)];
-  const horn = [rgb(226, 214, 190), rgb(170, 150, 120)];
+  // Horns and belly measured on the frames: hue 24–32°, saturation up to 0.55.
+  const fromHsv = (h: number, s: number, v: number) => {
+    const c = v * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const [r, g] = h < 60 ? [c, x] : [x, c];
+    return [r + v - c, g + v - c, v - c] as const;
+  };
+  const horn = [rgb(226, 214, 190), fromHsv(28, 0.55, 0.8), fromHsv(32, 0.35, 0.75), fromHsv(24, 0.5, 0.7), fromHsv(28, 0.25, 0.9)];
   const facePatch = [rgb(176, 112, 70)];
 
   it("masks the knit", () => {
     for (const c of scarf) expect(scarfMask(...c)).toBeGreaterThan(0.9);
+  });
+
+  it("takes in the knit's blended edge next to scarf, but not cream, fur or a lone pale pixel", () => {
+    // One row: scarf, pale knit edge (hue 42°, s 0.4), cream belly; and far away a lone pale rim pixel.
+    const px = [scarf[0], fromHsv(42, 0.4, 0.98), rgb(240, 226, 206), rgb(122, 58, 20), rgb(0, 0, 0), rgb(0, 0, 0), fromHsv(42, 0.4, 0.98)];
+    const img = new Uint8Array(px.length * 4);
+    px.forEach((c, i) => img.set([Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255), 255], i * 4));
+    const m = scarfMaskImage(img, px.length, 1);
+    expect(m[0]).toBeGreaterThan(0.9);
+    expect(m[1]).toBeGreaterThan(0.85);
+    expect(m[2]).toBeLessThan(0.05);
+    expect(m[3]).toBeLessThan(0.05);
+    // Alone it only grazes the soft floor (0.07), far from the 0.9 it gets beside the knit.
+    expect(m[6]).toBeLessThan(0.1);
   });
 
   it("leaves the eyes, fur, muzzle, horns and face patches alone", () => {

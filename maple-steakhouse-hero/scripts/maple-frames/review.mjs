@@ -158,9 +158,10 @@ export async function writeReview({ root, reviewDir, manifest, palettes, palette
     const frames = await atlasFrames(clip, fs2);
     const rgba = frames[index];
     const out = Buffer.alloc(fs2.width * fs2.height * 3);
+    const mask = scarf.scarfMaskImage(rgba, fs2.width, fs2.height);
     for (let p = 0; p < fs2.width * fs2.height; p++) {
       const a = rgba[p * 4 + 3] / 255;
-      const m = a > 0 ? scarf.scarfMask(rgba[p * 4] / 255, rgba[p * 4 + 1] / 255, rgba[p * 4 + 2] / 255) * a : 0;
+      const m = mask[p] * a;
       // Mask in white over a dim copy of the frame.
       for (let c = 0; c < 3; c++) out[p * 3 + c] = Math.round(255 * m + rgba[p * 4 + c] * a * 0.25 * (1 - m));
     }

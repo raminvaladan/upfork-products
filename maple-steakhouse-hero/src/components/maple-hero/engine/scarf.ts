@@ -4,9 +4,9 @@
 
 /**
  * Where the native mustard scarf sits in HSV (hue in degrees), measured on the frames: the knit is hue 27–45° at
- * saturation 0.8–0.9; the chestnut fur is 12–21°, and the irises 18–30° but darker (value ≤ 0.43). So the band runs
- * 26–48°, feathered at both ends, and its low end (below 28–33°) asks for scarf-level saturation and value, which
- * leaves the eyes, the tan face patches and the fur alone.
+ * saturation 0.75–1; the chestnut fur is 12–21°; the irises 18–30° but dark (value ≤ 0.43); the horns and the cream
+ * belly 24–32° at saturation 0.1–0.55. So the band runs 26–48°, feathered at both ends, and below 30–35° it asks for
+ * scarf-level saturation and value, which leaves the eyes, horns, face patches and fur alone.
  */
 export const SCARF_MASK = {
   hueFrom: 26,
@@ -14,13 +14,20 @@ export const SCARF_MASK = {
   hueTo: 48,
   hueToFeather: 6,
   /** Between these hues the floor below eases from the low-band floor to the normal one. */
-  lowBand: [28, 33],
+  lowBand: [30, 35],
   satMin: 0.45,
   satMinLow: 0.82,
   valMin: 0.3,
   valMinLow: 0.52,
   soft: 0.06,
 } as const;
+
+/**
+ * The knit's own edges blend into what is behind it (cream belly, chestnut fur) and fall out of the band, which
+ * left a mustard outline round the recoloured scarf. A pixel next to scarf (at `reach` px) that is still roughly
+ * yellow (this gate) is scarf too. Cream (saturation < 0.2) and the chestnut fur (hue ≤ 22°) stay out.
+ */
+export const SCARF_EDGE = { hueFrom: 25, hueTo: 62, feather: 3, satMin: 0.28, valMin: 0.22, soft: 0.06, reach: 1.5 } as const;
 
 /** The knit's shading is kept by scaling the target with the pixel's own brightness, raised to this power. */
 export const SCARF_GAMMA = 0.9;
@@ -57,6 +64,49 @@ export function scarfMask(r: number, g: number, b: number): number {
   return hue * smoothstep(satFloor - m.soft, satFloor, s) * smoothstep(valFloor - m.soft, valFloor, v);
 }
 
+/** 0–1: may this pixel join a neighbouring scarf pixel (roughly yellow, not cream, not fur)? */
+export function scarfEdgeGate(r: number, g: number, b: number): number {
+  const [h, s, v] = rgbToHsv(r, g, b);
+  const e = SCARF_EDGE;
+  return (
+    smoothstep(e.hueFrom - e.feather, e.hueFrom, h) *
+    (1 - smoothstep(e.hueTo, e.hueTo + e.feather, h)) *
+    smoothstep(e.satMin - e.soft, e.satMin, s) *
+    smoothstep(e.valMin - e.soft, e.valMin, v)
+  );
+}
+
+/**
+ * The scarf mask over a whole straight-alpha RGBA image (0–255): each pixel's own mask, or its strongest neighbour's
+ * (at `reach` px, four directions) where the edge gate lets it join. The shader computes the same per pixel.
+ */
+export function scarfMaskImage(rgba: Uint8Array, w: number, h: number): Float32Array {
+  const base = new Float32Array(w * h);
+  for (let p = 0; p < w * h; p++) {
+    if (rgba[p * 4 + 3] === 0) continue;
+    base[p] = scarfMask(rgba[p * 4] / 255, rgba[p * 4 + 1] / 255, rgba[p * 4 + 2] / 255);
+  }
+  const out = new Float32Array(w * h);
+  // The shader samples between 1 and 2 px away (bilinear at `reach` = 1.5): both distances here.
+  const far = Math.ceil(SCARF_EDGE.reach);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      if (rgba[p * 4 + 3] === 0) continue;
+      let n = 0;
+      for (let d = 1; d <= far; d++) {
+        if (x >= d) n = Math.max(n, base[p - d]);
+        if (x < w - d) n = Math.max(n, base[p + d]);
+        if (y >= d) n = Math.max(n, base[p - d * w]);
+        if (y < h - d) n = Math.max(n, base[p + d * w]);
+      }
+      const gate = n > base[p] ? scarfEdgeGate(rgba[p * 4] / 255, rgba[p * 4 + 1] / 255, rgba[p * 4 + 2] / 255) : 0;
+      out[p] = Math.max(base[p], n * gate);
+    }
+  }
+  return out;
+}
+
 /** Rec. 709 luma of sRGB values. */
 export function luma(r: number, g: number, b: number): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -71,9 +121,10 @@ export function recolour(
   target: readonly [number, number, number],
   meanLuma: number,
   amount = 1,
+  mask?: number,
 ): [number, number, number] {
   const [r, g, b] = rgb;
-  const k = scarfMask(r, g, b) * amount;
+  const k = (mask ?? scarfMask(r, g, b)) * amount;
   if (k <= 0) return [r, g, b];
   const shade = Math.pow(Math.max(1e-4, luma(r, g, b)) / meanLuma, SCARF_GAMMA);
   const out: [number, number, number] = [0, 0, 0];

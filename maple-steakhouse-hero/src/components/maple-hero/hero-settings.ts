@@ -63,6 +63,8 @@ export interface Cut {
   chefsDoneness: DonenessKey;
   /** "9 left tonight" */
   leftTonight: number;
+  /** The kitchen ticket's third line, e.g. "AGED  35 DAYS DRY". */
+  ticketNote: string;
   /** What the photo and its code-drawn stand-in show. */
   shape: "porterhouse" | "ribeye" | "strip" | "filet" | "tomahawk" | "wagyu";
 }
@@ -70,6 +72,8 @@ export interface Cut {
 export interface Doneness {
   key: DonenessKey;
   label: string;
+  /** Under the probe rail, where six labels share the width. */
+  short: string;
   f: number;
   c: number;
   description: string;
@@ -138,7 +142,8 @@ export const palettes: Record<PaletteKey, Palette> = {
       pattern: "#5B4B40",
       ink: "#F2EBE3",
       inkMuted: "#C2B6AA",
-      accent: "#E2622B",
+      // Ember, lifted from #E2622B so its small caps hold 4.5:1 on the charcoal card.
+      accent: "#F07A45",
       onAccent: "#1A0C06",
       card: "#2A221D",
       cardEdge: "#5A4536",
@@ -162,7 +167,8 @@ export const palettes: Record<PaletteKey, Palette> = {
       pattern: "#6F8064",
       ink: "#1F2A20",
       inkMuted: "#33402F",
-      accent: "#2F4A35",
+      // Forest, deepened from #2F4A35 so the eyebrow's small caps hold 4.5:1 on sage.
+      accent: "#243B2A",
       onAccent: "#F1EFE2",
       card: "#E9E6D6",
       cardEdge: "#8D9C80",
@@ -267,6 +273,7 @@ export const heroSettings = {
       chefsDoneness: "medium-rare",
       leftTonight: 6, // PLACEHOLDER — replace with real data
       shape: "porterhouse",
+      ticketNote: "AGED  45 DAYS DRY",
     },
     {
       id: "ribeye",
@@ -282,6 +289,7 @@ export const heroSettings = {
       chefsDoneness: "medium-rare",
       leftTonight: 9, // PLACEHOLDER — replace with real data
       shape: "ribeye",
+      ticketNote: "AGED  35 DAYS DRY",
     },
     {
       id: "strip",
@@ -297,6 +305,7 @@ export const heroSettings = {
       chefsDoneness: "medium-rare",
       leftTonight: 14, // PLACEHOLDER — replace with real data
       shape: "strip",
+      ticketNote: "AGED  28 DAYS DRY",
     },
     {
       id: "filet",
@@ -312,6 +321,7 @@ export const heroSettings = {
       chefsDoneness: "rare",
       leftTonight: 11, // PLACEHOLDER — replace with real data
       shape: "filet",
+      ticketNote: "AGED  21 DAYS WET",
     },
     {
       id: "tomahawk",
@@ -327,6 +337,7 @@ export const heroSettings = {
       chefsDoneness: "medium-rare",
       leftTonight: 4, // PLACEHOLDER — replace with real data
       shape: "tomahawk",
+      ticketNote: "AGED  40 DAYS DRY",
     },
     {
       id: "wagyu",
@@ -342,17 +353,18 @@ export const heroSettings = {
       chefsDoneness: "medium-rare",
       leftTonight: 7, // PLACEHOLDER — replace with real data
       shape: "wagyu",
+      ticketNote: "FROM  KAGOSHIMA, JP",
     },
   ] satisfies Cut[] as Cut[],
   defaultCut: "ribeye" as CutId,
   /** Finished temperature after resting. */
   doneness: [
-    { key: "blue", label: "Blue", f: 115, c: 46, description: "Seared hard; cool, deep red inside.", rail: "#6B1F3A" },
-    { key: "rare", label: "Rare", f: 125, c: 52, description: "Cool, bright red centre.", rail: "#A3242C" },
-    { key: "medium-rare", label: "Medium rare", f: 135, c: 57, description: "Warm red centre, rosy to the edge.", rail: "#C8414A" },
-    { key: "medium", label: "Medium", f: 145, c: 63, description: "Warm pink centre.", rail: "#D8737A" },
-    { key: "medium-well", label: "Medium well", f: 150, c: 66, description: "A thin blush of pink.", rail: "#B88A78" },
-    { key: "well-done", label: "Well done", f: 160, c: 71, description: "Cooked through, no pink.", rail: "#8A6A55" },
+    { key: "blue", label: "Blue", short: "Blue", f: 115, c: 46, description: "Seared hard; cool, deep red inside.", rail: "#6B1F3A" },
+    { key: "rare", label: "Rare", short: "Rare", f: 125, c: 52, description: "Cool, bright red centre.", rail: "#A3242C" },
+    { key: "medium-rare", label: "Medium rare", short: "Med rare", f: 135, c: 57, description: "Warm red centre, rosy to the edge.", rail: "#C8414A" },
+    { key: "medium", label: "Medium", short: "Medium", f: 145, c: 63, description: "Warm pink centre.", rail: "#D8737A" },
+    { key: "medium-well", label: "Medium well", short: "Med well", f: 150, c: 66, description: "A thin blush of pink.", rail: "#A47A6A" }, // #B88A78 had Medium's lightness: a plateau on the rail
+    { key: "well-done", label: "Well done", short: "Well", f: 160, c: 71, description: "Cooked through, no pink.", rail: "#8A6A55" },
   ] satisfies Doneness[] as Doneness[],
   maple: {
     lines: {

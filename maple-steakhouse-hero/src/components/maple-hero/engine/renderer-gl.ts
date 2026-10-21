@@ -1,7 +1,7 @@
 // WebGL2 renderer: draws one frame, or two crossfaded, from the atlases; recolours the scarf and adds a rim light.
 // Textures hold premultiplied colour. The canvas is transparent; the palette's background is CSS behind it.
 
-import { SCARF_GAMMA, SCARF_MASK as M } from "./scarf";
+import { SCARF_EDGE as E, SCARF_GAMMA, SCARF_MASK as M } from "./scarf";
 import type { DrawLayer, PaletteUniforms, Renderer } from "./renderer";
 
 /** A number as a GLSL float literal. */
@@ -31,6 +31,7 @@ uniform float uMeanLuma;
 uniform vec3 uRim;
 uniform float uRimStrength;
 uniform vec2 uRimOffset; // towards the light, in frame uv
+uniform vec2 uTexel;     // the scarf edge's neighbour distance, in frame uv
 uniform float uMaskView; // 1 = show the scarf mask (debug)
 out vec4 outColor;
 
@@ -73,12 +74,31 @@ float scarfMask(vec3 c) {
     * smoothstep(valFloor - ${f(M.soft)}, valFloor, hsv.z);
 }
 
+float edgeGate(vec3 c) {
+  vec3 hsv = rgb2hsv(c);
+  return smoothstep(${f(E.hueFrom - E.feather)}, ${f(E.hueFrom)}, hsv.x)
+    * (1.0 - smoothstep(${f(E.hueTo)}, ${f(E.hueTo + E.feather)}, hsv.x))
+    * smoothstep(${f(E.satMin - E.soft)}, ${f(E.satMin)}, hsv.y)
+    * smoothstep(${f(E.valMin - E.soft)}, ${f(E.valMin)}, hsv.z);
+}
+
+float maskAt(vec2 uv) {
+  vec4 c = frameAt(uv);
+  return c.a < 0.002 ? 0.0 : scarfMask(c.rgb / c.a);
+}
+
 void main() {
   vec4 c = frameAt(vUv);
   float a = c.a;
   if (a < 0.002) { outColor = vec4(0.0); return; }
   vec3 rgb = c.rgb / a;
   float m = scarfMask(rgb);
+  if (uScarfAmount > 0.0 || uMaskView > 0.5) {
+    // A roughly yellow pixel next to scarf is scarf: its blended edge would otherwise stay mustard.
+    float n = max(max(maskAt(vUv + vec2(uTexel.x, 0.0)), maskAt(vUv - vec2(uTexel.x, 0.0))),
+                  max(maskAt(vUv + vec2(0.0, uTexel.y)), maskAt(vUv - vec2(0.0, uTexel.y))));
+    if (n > m) m = max(m, n * edgeGate(rgb));
+  }
   if (uMaskView > 0.5) { outColor = vec4(vec3(m) * a, a); return; }
   if (uScarfAmount > 0.0 && m > 0.0) {
     float l = max(1e-4, dot(rgb, vec3(0.2126, 0.7152, 0.0722)));
@@ -223,6 +243,7 @@ export class GLRenderer implements Renderer<Tex> {
     gl.uniform1f(this.u.uRimStrength, p.rimStrength);
     // About 3 source pixels up and to the left, whatever the frame's size on screen.
     gl.uniform2f(this.u.uRimOffset, -3 / l0.w, -3 / l0.h);
+    gl.uniform2f(this.u.uTexel, E.reach / l0.w, E.reach / l0.h);
     gl.uniform1f(this.u.uMaskView, this.maskView ? 1 : 0);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -279,6 +300,7 @@ export class GLRenderer implements Renderer<Tex> {
       "uRim",
       "uRimStrength",
       "uRimOffset",
+      "uTexel",
       "uMaskView",
     ]) {
       this.u[name] = gl.getUniformLocation(program, name);

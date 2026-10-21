@@ -113,17 +113,48 @@ export function planAtlases(count, maxFrames) {
 }
 
 /**
- * The yaw table: muzzle x along the axis, normalised so the first frame is 0 and the last is 1, forced to rise
- * monotonically (a running max) so it can be inverted.
+ * The best rising fit to a series (pool-adjacent-violators): where the measure dips, neighbours are pooled into
+ * their mean instead of being held at a running maximum, so one outlier cannot flatten a long stretch.
+ */
+export function isotonic(values) {
+  const blocks = [];
+  for (const v of values) {
+    blocks.push({ sum: v, n: 1 });
+    while (blocks.length > 1 && blocks[blocks.length - 2].sum / blocks[blocks.length - 2].n > blocks[blocks.length - 1].sum / blocks[blocks.length - 1].n) {
+      const b = blocks.pop();
+      blocks[blocks.length - 1].sum += b.sum;
+      blocks[blocks.length - 1].n += b.n;
+    }
+  }
+  const out = [];
+  for (const b of blocks) for (let i = 0; i < b.n; i++) out.push(b.sum / b.n);
+  return out;
+}
+
+/** A centred moving average over `win` values (shrinking at the ends). */
+export function movingAverage(values, win = 3) {
+  const r = win >> 1;
+  return values.map((_, i) => {
+    let s = 0;
+    let n = 0;
+    for (let k = Math.max(0, i - r); k <= Math.min(values.length - 1, i + r); k++) {
+      s += values[k];
+      n++;
+    }
+    return s / n;
+  });
+}
+
+/**
+ * The yaw table: muzzle x along the axis as a rising 0…1 curve (0 = the first frame, far left; 1 = the last).
+ * An isotonic fit, lightly smoothed, then normalised; it is strictly rising wherever the head moves, so it inverts
+ * cleanly.
  */
 export function monotoneYaw(xs) {
-  const first = xs[0];
-  const last = xs[xs.length - 1];
+  const fit = movingAverage(isotonic(xs), 5);
+  const mono = isotonic(fit);
+  const first = mono[0];
+  const last = mono[mono.length - 1];
   const span = last - first || 1;
-  let run = 0;
-  return xs.map((x, i) => {
-    const u = Math.min(1, Math.max(0, (x - first) / span));
-    run = i === 0 ? 0 : Math.max(run, u);
-    return i === xs.length - 1 ? 1 : run;
-  });
+  return mono.map((x, i) => (i === 0 ? 0 : i === mono.length - 1 ? 1 : Math.min(1, Math.max(0, (x - first) / span))));
 }
