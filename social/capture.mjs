@@ -31,7 +31,15 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { chromium } = createRequire(resolve(here, "../sofreh/package.json"))("playwright-core");
+// playwright-core from whichever product has its dependencies installed (Sofreh's, or any other's).
+const { chromium } = (() => {
+  for (const p of ["sofreh", "maple-steakhouse-hero", "velvet-sidebar", "duet-sidebar"]) {
+    try {
+      return createRequire(resolve(here, `../${p}/package.json`))("playwright-core");
+    } catch {}
+  }
+  throw new Error("playwright-core: run pnpm install in one of the products (sofreh, say)");
+})();
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const FPS = 30, STEPS = 2, DT = 1 / (FPS * STEPS);
 
