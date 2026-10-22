@@ -1387,10 +1387,13 @@
 .mh-plate[data-selected] .mh-plate-yours {
   display: inline;
 }
-/* Before the entrance plays (scripted pages only), the plates wait off-stage; a fallback reveals them anyway. */
-.mh[data-js]:not([data-reduced]) .mh-plate[data-enter] {
-  opacity: 0;
-  animation: mh-reveal 0s linear 3s forwards;
+/* Before the entrance plays (with JavaScript on and motion allowed), the plates wait off-stage; a fallback reveals
+   them anyway. The scripting media feature tells from the first paint, without a script of our own. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .mh:not([data-reduced]) .mh-plate[data-enter] {
+    opacity: 0;
+    animation: mh-reveal 0s linear 3s forwards;
+  }
 }
 @keyframes mh-reveal {
   to {
@@ -1398,8 +1401,10 @@
   }
 }
 /* Without JavaScript the doneness card has nothing to drive it: it stays out. */
-.mh:not([data-js]) .mh-card-slot {
-  display: none !important;
+@media (scripting: none) {
+  .mh .mh-card-slot {
+    display: none !important;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------------- doneness card */

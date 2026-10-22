@@ -123,6 +123,8 @@ type Slot<H> = {
 type Listener = () => void;
 export type StoreEvent = "change" | "coarse";
 
+// The only request the hero makes: Maple's own frame atlases, at the paths maple-manifest.ts lists (on the site
+// itself, or where the site serves its assets from). Nothing is sent; the images are only downloaded.
 const defaultFetch = async (url: string, signal: AbortSignal): Promise<Blob> => {
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
