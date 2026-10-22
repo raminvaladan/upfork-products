@@ -230,6 +230,8 @@ export function startMaple(o: RuntimeOptions): MapleRuntime {
       minY: floor + 8 - st.top,
       blocks,
     };
+    // A block that grew under her speech since it was placed: the speech finds a fresh place.
+    if (!Number.isNaN(say.x) && say.x < sayMinX(say.y, say.y + sayH) - 2) sayLine = -1;
     const w = Math.max(1, Math.round(rects.stage.width * Math.min(window.devicePixelRatio || 1, dprCap)));
     const h = Math.max(1, Math.round(rects.stage.height * Math.min(window.devicePixelRatio || 1, dprCap)));
     renderer.resize(w, h);
@@ -301,6 +303,8 @@ export function startMaple(o: RuntimeOptions): MapleRuntime {
   });
   ro.observe(o.hero);
   ro.observe(o.stage);
+  // The copy column's blocks change size as the fonts arrive and the ticket reprints: her speech keeps clear of them.
+  for (const el of o.hero.querySelectorAll(".mh-copy > *, .mh-card")) ro.observe(el);
 
   // --- scripts --------------------------------------------------------------------------------------------------
   let script: ScriptRunner | null = null;
@@ -530,9 +534,15 @@ export function startMaple(o: RuntimeOptions): MapleRuntime {
       } else if (above >= hgt && b.maxX - sayMinX(top - SAY_GAP - hgt, top - SAY_GAP) >= w) {
         saySide = "top";
       } else {
-        // Nowhere at full width: the roomiest place, narrower.
+        // Nowhere at full width: the roomiest place, narrower. Above her head counts too, for a card that grows a
+        // line or two taller as it narrows.
         const best = heights.reduce((a, dy) => (leftAt(dy) > leftAt(a) ? dy : a), heights[0]);
-        if (leftAt(best) >= right) {
+        const tall = hgt * 1.6;
+        const aboveRoom = above >= tall ? b.maxX - sayMinX(top - SAY_GAP - tall, top - SAY_GAP) : 0;
+        if (aboveRoom >= SAY_MIN && aboveRoom > Math.max(leftAt(best), right)) {
+          saySide = "top";
+          max = Math.min(SAY_MAX, aboveRoom);
+        } else if (leftAt(best) >= right) {
           saySide = "left";
           sayDy = best;
           max = Math.max(SAY_MIN, Math.min(SAY_MAX, leftAt(best)));

@@ -1,6 +1,8 @@
 /* The demo's palette switcher: a small dock at the counter's far end, out of Maple's way. */
 .demo {
   position: relative;
+  /* The swatches' hidden names never widen the page. */
+  overflow-x: clip;
 }
 .demo-switch {
   position: absolute;
@@ -56,7 +58,8 @@
 .demo-switch button[aria-checked="true"] .demo-name {
   max-width: 140px;
 }
-@media (max-width: 767px) {
+/* Under the desktop layout the board runs to the hero's foot: the dock waits below it. */
+@media (max-width: 1179px) {
   .demo-switch {
     position: relative;
     right: auto;
@@ -89,4 +92,14 @@
 .demo-switch button[aria-checked="false"]:focus-visible::after {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+/* The last swatch's name ends at its right edge, inside the page. */
+.demo-switch button:last-child::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+.demo-switch button[aria-checked="false"]:last-child:hover::after,
+.demo-switch button[aria-checked="false"]:last-child:focus-visible::after {
+  transform: none;
 }

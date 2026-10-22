@@ -132,7 +132,7 @@ pnpm photos:build                  # cuts out and exports them; writes photo-man
 ```
 
 A plate's cut-out is its gold rim: the key finds the plate, a circle is fitted to its outline and then moved onto
-the gold line as an ellipse (`fitDisk`, `snapToRim` in `keyer.mjs`), because a white plate in shade keys away with a
+the gold line as an ellipse (`findRim`, `ellipseFrom` in `keyer.mjs`), because a white plate in shade keys away with a
 grey background and its soft shadow clings to the rim. Until a photo exists, the hero draws a stand-in in SVG
 (`parts/PlateArt.tsx`, `parts/SliceArt.tsx`).
 

@@ -1208,32 +1208,25 @@
   mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
 }
 
+/* Phones and tablets: the six plates in rows (2, 3 or 6 across), every one in view without scrolling. */
 .mh-plates {
+  --mh-plate-cols: 2;
   position: relative;
   z-index: 6;
-  display: flex;
-  gap: 14px;
-  padding: 18px var(--mh-pad) 8px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 var(--mh-pad);
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-.mh-plates::-webkit-scrollbar {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(var(--mh-plate-cols), minmax(0, 1fr));
+  gap: 22px 14px;
+  padding: 18px var(--mh-pad) 20px;
 }
 .mh-plate {
   position: relative;
-  flex: 0 0 auto;
-  width: 148px;
+  min-width: 0;
   display: grid;
   grid-template-rows: var(--mh-dish-row) auto;
   justify-items: center;
   align-content: start;
   gap: 10px;
   padding-top: 10px;
-  scroll-snap-align: center;
   text-align: center;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -1490,12 +1483,13 @@
   display: grid;
   gap: 2px;
 }
+/* A step toward the ink: small capitals on the card's sheen keep 4.5:1 on every palette. */
 .mh-card-title {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--mh-accent);
+  color: color-mix(in srgb, var(--mh-accent) 84%, var(--mh-ink));
 }
 .mh-done-name {
   font-family: var(--mh-display);
@@ -1914,12 +1908,62 @@
   --mh-lens: 112px;
 }
 
-/* ---------------------------------------------------------------------------------------------------- tablet: 768–1179 px */
+/* ---------------------------------------------------------------------------------------------------- phones and tablets: the board */
 
-@container mhw (min-width: 768px) {
+@container mhw (width < 1180px) {
+  /* The caption takes a line of its own when the title leaves it no room. */
+  .mh-board-head {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    height: auto;
+    white-space: normal;
+  }
+  .mh-board-hint {
+    flex: 1 1 15em;
+  }
+  /* The rows stand on the counter's top, seen at 45° and fading into the room at the back; the front face and the
+     brass rail close the board under the last row. */
+  .mh-board {
+    padding-bottom: 30px;
+  }
+  .mh-counter {
+    top: auto;
+    height: 30px;
+  }
+  .mh-deck {
+    display: none;
+  }
+  .mh-plates::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(70% 50% at 72% 0%, color-mix(in srgb, var(--mh-glow) 14%, transparent), transparent 100%),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 13px, rgb(0 0 0 / 0.16) 13px 14px, rgb(255 230 200 / 0.035) 14px 20px),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 47px, rgb(0 0 0 / 0.1) 47px 50px),
+      linear-gradient(180deg, var(--mh-walnut-3) 0%, var(--mh-walnut-2) 45%, var(--mh-walnut-1) 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, rgb(0 0 0 / 0.6) 26px, #000 64px);
+    mask-image: linear-gradient(180deg, transparent 0, rgb(0 0 0 / 0.6) 26px, #000 64px);
+  }
+}
+@container mhw (480px <= width < 960px) {
+  .mh-plates {
+    --mh-plate-cols: 3;
+  }
+}
+@container mhw (960px <= width < 1180px) {
+  .mh-plates {
+    --mh-plate-cols: 6;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------- tablet: 600–1179 px */
+
+@container mhw (min-width: 600px) {
   .mh-frame {
-    --mh-pad: 40px;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    --mh-pad: 28px;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     grid-template-areas:
       "nav nav"
       "copy stage"
@@ -1937,11 +1981,18 @@
     padding: 28px var(--mh-pad) 0;
   }
   .mh-h1 {
-    font-size: clamp(44px, 6.6cqw, 64px);
+    font-size: clamp(40px, 6.6cqw, 64px);
   }
   .mh-eyebrow {
     font-size: 11px;
     letter-spacing: 0.2em;
+  }
+  /* A narrow copy column: a smaller lens and name leave the readout its width. */
+  .mh-card {
+    --mh-lens: clamp(92px, 17cqw, 132px);
+  }
+  .mh-done-name {
+    font-size: clamp(23px, 3.6cqw, 27px);
   }
   .mh-nav {
     height: 72px;
@@ -1952,11 +2003,12 @@
   .mh-status {
     display: inline-flex;
   }
+  /* Never wider than her column. */
   .mh-stage {
     justify-self: center;
     align-self: end;
     margin: 0 0 -6px;
-    height: min(560px, 64cqw);
+    height: min(560px, 64cqw, calc(37cqw / var(--mh-aspect)));
   }
   .mh-say-body {
     font-size: 18px;
@@ -1966,8 +2018,14 @@
     /* Clear of the doneness card above it. */
     margin-top: 10px;
   }
-  .mh-plate {
-    width: 164px;
+}
+@container mhw (min-width: 768px) {
+  .mh-frame {
+    --mh-pad: 40px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .mh-stage {
+    height: min(560px, 64cqw, calc(42cqw / var(--mh-aspect)));
   }
 }
 
@@ -2127,11 +2185,10 @@
     right: calc(var(--mh-stage-right) + var(--mh-stage-w) * (1 - var(--mh-hoof-left)));
     top: calc(var(--mh-counter) + var(--mh-front) - var(--mh-dish-row) - 10px);
     bottom: 0;
+    display: flex;
     justify-content: space-between;
     gap: 1cqw;
     padding: 0;
-    overflow: visible;
-    scroll-snap-type: none;
   }
   .mh-plate {
     width: auto;
@@ -2179,48 +2236,60 @@
   .mh-ctas {
     flex-direction: row;
   }
-  /* The card stands at the foot of its column, its ticket on one line: the room above it, beside her head, is where
-     her speech goes. */
+  /* The card stands at the foot of its column, its ticket under the probe: the room above it, beside her head, is
+     where her speech goes. */
   .mh-card-slot {
     padding-top: 0;
     align-self: end;
   }
   .mh-card {
+    --mh-lens: 124px;
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 12px;
-    padding: 14px 16px;
+    row-gap: 10px;
+    padding: 12px 16px;
   }
-  /* The ticket folds into one line. */
-  .mh-ticket-full,
-  .mh-ticket-edge {
-    display: none;
+  .mh-card-print {
+    gap: 8px;
   }
+  /* The ticket prints a short slip under its torn edge: the cut, its weight and price, the temperature, and Maple's
+     stamp beside it. The kitchen's header, the note and the stamp's own line stay in the kitchen. */
   .mh-ticket {
     margin: 0 6px;
-    padding: 5px 9px;
-    font-size: 9.5px;
-    letter-spacing: 0;
+    padding: 5px 10px 6px;
+    font-size: 10px;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
   }
-  .mh-ticket-line {
-    display: flex;
-    gap: 8px;
-    white-space: nowrap;
-    padding-right: 74px;
+  .mh-ticket-full {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
   }
-  .mh-ticket-line span:first-child {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .mh-ticket-full > * {
+    grid-column: 1 / -1;
   }
-  .mh-ticket-line span:not(:first-child) {
-    flex: none;
+  .mh-tk-rule + .mh-tk-row {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .mh-tk-row + .mh-tk-indent {
+    grid-row: 2;
+    padding-right: 80px;
+  }
+  .mh-tk-price {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .mh-ticket-full > :is(:first-child, :nth-child(2)),
+  .mh-tk-indent + .mh-tk-indent,
+  .mh-tk-price ~ * {
+    display: none;
   }
   .mh-stamp {
     left: auto;
-    right: 4px;
-    bottom: 3px;
-    width: 70px;
+    right: 10px;
+    bottom: 2px;
+    width: 68px;
   }
   .mh-card-main {
     row-gap: 8px;

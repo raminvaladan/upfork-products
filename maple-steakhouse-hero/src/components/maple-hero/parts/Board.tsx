@@ -2,7 +2,7 @@
 
 // "The Board, tonight": six plates on a walnut counter with a brass rail, Maple standing at its right end.
 // On first view the plates slide in from the counter's right end, as if a waiter sent them down it. On tablets and
-// phones the row scrolls and snaps; the plate it settles on is the selected one and Maple's gaze target.
+// phones they stand in rows on the counter's top, every one in view.
 
 import { useEffect, useRef } from "react";
 import type { MapleBus } from "../bus";
@@ -23,7 +23,7 @@ export interface BoardProps {
   staggerMs: number;
   embers: { min: number; max: number; ms: number };
   pick: number;
-  onSelect: (cut: Cut, el: HTMLElement, via: "pointer" | "scroll") => void;
+  onSelect: (cut: Cut, el: HTMLElement) => void;
   boardRef: (el: HTMLElement | null) => void;
 }
 
@@ -49,7 +49,6 @@ export function Board(p: BoardProps) {
   };
 
   const rowRef = useRef<HTMLDivElement | null>(null);
-  const plates = useRef(new Map<CutId, HTMLElement>());
 
   // The entrance: once, when the board first comes into view.
   useEffect(() => {
@@ -88,61 +87,6 @@ export function Board(p: BoardProps) {
     // Runs once per mount: the entrance is a first-view moment.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // When the row scrolls (phones, tablets), it opens on the selected plate.
-  useEffect(() => {
-    const row = rowRef.current;
-    const el = plates.current.get(p.selected);
-    if (!row || !el || row.scrollWidth <= row.clientWidth + 4) return;
-    row.scrollLeft = el.offsetLeft + el.offsetWidth / 2 - row.clientWidth / 2;
-    // Only on mount: later selections come from the guest, who already has the plate in view.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Phones and tablets: the plate the row settles on is selected and watched.
-  useEffect(() => {
-    const row = rowRef.current;
-    if (!row) return;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    // Only the guest's own scrolling selects: not snapping on load, not the centring below.
-    let guest = false;
-    const mark = () => {
-      guest = true;
-    };
-    const settle = () => {
-      if (!guest) return;
-      if (row.scrollWidth <= row.clientWidth + 4) return;
-      const mid = row.getBoundingClientRect().left + row.clientWidth / 2;
-      let best: HTMLElement | null = null;
-      let bestD = Infinity;
-      for (const el of plates.current.values()) {
-        const r = el.getBoundingClientRect();
-        const d = Math.abs(r.left + r.width / 2 - mid);
-        if (d < bestD) {
-          bestD = d;
-          best = el;
-        }
-      }
-      if (!best) return;
-      const id = best.dataset.cut as CutId;
-      const cut = p.cuts.find((c) => c.id === id);
-      p.bus.touched(best, performance.now());
-      if (cut && id !== p.selected) p.onSelect(cut, best, "scroll");
-    };
-    const onScroll = () => {
-      if (!guest) return;
-      p.bus.touched(null, performance.now());
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(settle, 140);
-    };
-    row.addEventListener("scroll", onScroll, { passive: true });
-    for (const t of ["pointerdown", "touchstart", "wheel", "keydown"]) row.addEventListener(t, mark, { passive: true });
-    return () => {
-      row.removeEventListener("scroll", onScroll);
-      for (const t of ["pointerdown", "touchstart", "wheel", "keydown"]) row.removeEventListener(t, mark);
-      if (timer) clearTimeout(timer);
-    };
-  }, [p]);
 
   return (
     <div className="mh-board">
@@ -187,12 +131,8 @@ export function Board(p: BoardProps) {
             reduced={p.reduced}
             embers={p.embers}
             pick={p.pick}
-            onSelect={(c, el) => p.onSelect(c, el, "pointer")}
+            onSelect={p.onSelect}
             onPeek={peek}
-            plateRef={(el) => {
-              if (el) plates.current.set(cut.id, el);
-              else plates.current.delete(cut.id);
-            }}
           />
         ))}
       </div>

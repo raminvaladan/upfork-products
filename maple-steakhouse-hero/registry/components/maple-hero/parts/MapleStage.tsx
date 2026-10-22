@@ -35,7 +35,7 @@ function posterSet(m: MapleManifest, pose: "neutral" | "smile", variant: string)
   return { src: v.desktop, srcSet: `${v.mobile} ${m.posters.size.mobile.width}w, ${v.desktop} ${m.posters.size.desktop.width}w` };
 }
 
-const SIZES = "(max-width: 767px) 52vw, 34vw";
+const SIZES = "(max-width: 599px) 52vw, (max-width: 1179px) 40vw, 34vw";
 
 /** ?rim=0.2 overrides every palette's rim light, for comparing (debug). */
 const rimOverride = (() => {

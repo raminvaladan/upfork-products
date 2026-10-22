@@ -142,18 +142,19 @@ export function MapleHero({ palette: paletteProp, settings = heroSettings, units
   }, [reduced, bus, settings.maple.lines.intro]);
 
   const onSelect = useCallback(
-    (c: Cut, el: HTMLElement, via: "pointer" | "scroll") => {
+    (c: Cut, el: HTMLElement) => {
       bus.setSelected(el);
       lastPlate.current = el;
       if (c.id !== selected) {
         setSelected(c.id);
         setPickCount((n) => n + 1);
       }
-      // Every click on a plate, the one already chosen too: she lifts her head into the smile and has her say. A
-      // plate scrolled into place on a phone is only looked at.
-      if (via === "pointer" && bus.hasRuntime) bus.approve(settings.maple.lines.cuts[c.id], el);
-      else if (c.id !== selected) bus.say(settings.maple.lines.cuts[c.id], via === "pointer");
-      if (via === "pointer" && window.matchMedia("(max-width: 767px)").matches) setSheet(true);
+      // Every click on a plate, the one already chosen too: she lifts her head into the smile and has her say.
+      if (bus.hasRuntime) bus.approve(settings.maple.lines.cuts[c.id], el);
+      else if (c.id !== selected) bus.say(settings.maple.lines.cuts[c.id], true);
+      // Where the doneness card has no place on the page (phones), it opens as a sheet.
+      const slot = el.closest(".mh")?.querySelector(".mh-card-slot");
+      if (slot && getComputedStyle(slot).display === "none") setSheet(true);
     },
     [bus, selected, settings.maple.lines.cuts],
   );

@@ -40,10 +40,10 @@ Maple is a restaurant hero section for React and Next.js with a character in it,
 - **A character that pays attention.** Maple is a filmed character, not a drawing: an AI-generated video, restored frame by frame, keyed and scrubbed live in WebGL with a light sharpening pass. Her head turns along a measured gaze axis to the plate under the pointer and flows into the smile on one smooth track, starting and stopping gently: no jump cuts, ever.
 - **She has lines.** Pick a cut and she lifts her head into a big smile and has her say, set like a quotation beside her head with a brass leader drawn from her cheek: on every cut ("The fat cap is the whole point.") and every doneness ("Well done? I'll tell the chef gently."), with a nod when she is already smiling. It never covers her face.
 - **The doneness card.** A brass probe springs between six detents on one continuous gradient (drag, click or arrow keys), a lens crossfades between six photographed cross-sections of the same steak, the temperature counts in °F or °C, and the chef's pick is marked for each cut.
-- **A kitchen ticket.** It prints out of a brass slot in a monospace receipt, with the time in New York and a rubber stamp: MAPLE APPROVED. In short heroes it folds into one line.
+- **A kitchen ticket.** It prints out of a brass slot in a monospace receipt, with the time in New York and a rubber stamp: MAPLE APPROVED. In short heroes it prints a shorter slip: the cut, its price and the temperature.
 - **The board.** Six photographed plates sit on a walnut counter seen at 45°, with a brass rail and a drifting glint along its edge: hover lifts a plate off the counter and the board's caption reads its tasting note; a pick sends up embers.
 - **Five palettes.** Red Banquette (tufted oxblood leather), Butcher Paper, Tribeca Night, Gramercy Sage and Hudson Smoke, each with its own texture, cross-faded over 600 ms; Maple's scarf is recoloured live to match. `auto` follows your site's `.dark` class or the system.
-- **Everywhere.** A desktop layout that scales with the hero's own height down to 600 px, a tablet layout, and a phone layout with a snapping board and a bottom sheet for the doneness card.
+- **Everywhere.** A desktop layout that scales with the hero's own height down to 600 px, a tablet layout from 600 px wide with the doneness card beside Maple, and a phone layout with the plates in rows and a bottom sheet for the doneness card. Every plate is in view at every width: nothing scrolls sideways.
 
 ## Built to ship
 
