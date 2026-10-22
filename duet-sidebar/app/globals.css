@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* The demo switches themes with a .dark (or .light) class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+html {
+  background: #0a0507;
+}
+html.light {
+  background: #fbf6f6;
+}
+body {
+  font-family: "Duet Poppins", "Duet Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+}

@@ -1,0 +1,2259 @@
+/*
+ * Duet Sidebar — plain CSS, no Tailwind needed. Every colour is a --duet-* token written once with light-dark():
+ * a theme only flips `color-scheme`, so light and dark can never drift apart.
+ *
+ *   theme="dark" | "light"  → fixed
+ *   theme="auto"            → a .dark / .light / [data-theme] ancestor wins, then the system setting
+ *
+ * Override any --duet-* token on .duet to re-skin it; set --duet-font on :root (popovers render in <body>).
+ */
+
+@property --duet-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d3122f;
+}
+@property --duet-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: white;
+}
+@property --duet-text-strong {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: white;
+}
+@property --duet-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: white;
+}
+@property --duet-glyph {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: white;
+}
+@property --duet-indicator {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: white;
+}
+/* The stage's height and the rhythm it gives (0 at 600 px tall, 1 at 850 px and above). */
+@property --duet-h {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 850px;
+}
+@property --duet-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --duet-mx {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --duet-my {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.duet,
+.duet-portal {
+  /* type */
+  --duet-text: light-dark(#22090f, rgb(255 255 255 / 0.9));
+  --duet-text-strong: light-dark(#160307, #ffffff);
+  --duet-muted: light-dark(#6e4c53, rgb(255 255 255 / 0.86));
+  --duet-glyph: light-dark(#3a1a21, rgb(255 255 255 / 0.92));
+
+  /* glass */
+  --duet-glass-hi: light-dark(rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.15));
+  --duet-glass-mid: light-dark(rgb(255 255 255 / 0.54), rgb(255 255 255 / 0.07));
+  --duet-glass-lo: light-dark(rgb(255 255 255 / 0.46), rgb(255 255 255 / 0.035));
+  /* light-dark() takes colours only: the tint's strength per theme is written into the colour itself. */
+  --duet-tint-layer: light-dark(color-mix(in oklab, var(--duet-tint) 10%, transparent), color-mix(in oklab, var(--duet-tint) 14%, transparent));
+  --duet-veil: light-dark(rgb(255 250 251 / 0.14), rgb(18 2 6 / 0.26));
+  --duet-border-hi: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.38));
+  --duet-border-lo: light-dark(rgb(34 9 15 / 0.08), rgb(255 255 255 / 0.08));
+  --duet-shadow-1: light-dark(rgb(80 10 20 / 0.22), rgb(0 0 0 / 0.7));
+  --duet-shadow-2: light-dark(rgb(80 10 20 / 0.12), rgb(0 0 0 / 0.45));
+  --duet-specular: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.24));
+  --duet-sheen: light-dark(rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.06));
+  --duet-grain: 0.03;
+
+  /* surfaces */
+  --duet-tile: light-dark(rgb(34 9 15 / 0.06), rgb(255 255 255 / 0.1));
+  --duet-tile-hi: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.18));
+  --duet-tile-shadow: light-dark(rgb(80 10 20 / 0.12), rgb(0 0 0 / 0.25));
+  --duet-ghost: light-dark(rgb(34 9 15 / 0.05), rgb(255 255 255 / 0.07));
+  --duet-press: light-dark(rgb(34 9 15 / 0.08), rgb(255 255 255 / 0.11));
+  --duet-indicator: light-dark(#22090f, #ffffff);
+  --duet-halo: light-dark(rgb(232 90 120 / 0.42), rgb(255 255 255 / 0.55));
+  --duet-divider: light-dark(rgb(34 9 15 / 0.14), rgb(255 255 255 / 0.26));
+  --duet-divider-side: light-dark(rgb(34 9 15 / 0.07), rgb(255 255 255 / 0.16));
+  --duet-focus: light-dark(rgb(34 9 15 / 0.85), rgb(255 255 255 / 0.85));
+  --duet-dot: light-dark(#22090f, #ffffff);
+  --duet-live: #e3123a;
+  --duet-ring: light-dark(rgb(34 9 15 / 0.18), rgb(0 0 0 / 0.18));
+  --duet-avatar-ring: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.35));
+  --duet-field: light-dark(rgb(255 255 255 / 0.55), rgb(0 0 0 / 0.18));
+  --duet-field-border: light-dark(rgb(34 9 15 / 0.12), rgb(255 255 255 / 0.16));
+  --duet-kbd: light-dark(rgb(34 9 15 / 0.06), rgb(255 255 255 / 0.1));
+  --duet-kbd-border: light-dark(rgb(34 9 15 / 0.12), rgb(255 255 255 / 0.16));
+  --duet-solid: light-dark(#22090f, #ffffff);
+  --duet-solid-ink: light-dark(#ffffff, #1c0408);
+  --duet-scrim: rgb(0 0 0 / 0.4);
+
+  /* popovers and tooltips (their own blur, outside the slabs) */
+  --duet-pop: light-dark(rgb(255 252 252 / 0.8), rgb(40 12 18 / 0.72));
+  --duet-pop-border: light-dark(rgb(34 9 15 / 0.08), rgb(255 255 255 / 0.14));
+  --duet-pop-shadow: light-dark(rgb(80 10 20 / 0.24), rgb(0 0 0 / 0.55));
+
+  --duet-tint: #d3122f;
+  --duet-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Springs as CSS easings (stiffness / damping, mass 1). */
+  --duet-spring-tile: linear(0, 0.07, 0.211, 0.376, 0.536, 0.676, 0.789, 0.875, 0.937, 0.978, 1.003, 1.017, 1.023, 1.023, 1.021, 1.017, 1.013, 1.01, 1.007, 1.004, 1.002, 1.001, 1, 1, 1);
+  --duet-spring-soft: linear(0, 0.048, 0.152, 0.278, 0.398, 0.516, 0.619, 0.701, 0.773, 0.83, 0.874, 0.907, 0.933, 0.953, 0.967, 0.977, 0.985, 0.99, 0.994, 0.996, 0.998, 0.999, 1, 1, 1);
+
+  color-scheme: dark;
+  /* Set --duet-font anywhere above the sidebar (:root works for the portalled popovers too). */
+  font-family: var(--duet-font, "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    --duet-text 200ms ease,
+    --duet-text-strong 200ms ease,
+    --duet-muted 200ms ease,
+    --duet-glyph 200ms ease,
+    --duet-indicator 200ms ease,
+    --duet-tint 240ms ease;
+}
+
+.duet[data-duet-theme="dark"],
+.duet-portal[data-duet-theme="dark"] {
+  color-scheme: dark;
+}
+.duet[data-duet-theme="light"],
+.duet-portal[data-duet-theme="light"] {
+  color-scheme: light;
+}
+.duet[data-duet-theme="auto"],
+.duet-portal[data-duet-theme="auto"] {
+  color-scheme: light dark;
+}
+:where(.dark, [data-theme="dark"]) .duet[data-duet-theme="auto"] {
+  color-scheme: dark;
+}
+:where(.light, [data-theme="light"]) .duet[data-duet-theme="auto"] {
+  color-scheme: light;
+}
+
+/* Resets at zero specificity, so every component class below wins over them. */
+:where(.duet, .duet-portal) :where(*) {
+  box-sizing: border-box;
+}
+:where(.duet, .duet-portal) :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.duet, .duet-portal) :where(a) {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.duet, .duet-portal) :where(ul) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:where(.duet, .duet-portal) :where(img) {
+  display: block;
+}
+:where(.duet, .duet-portal) :where(:focus-visible) {
+  outline: none;
+}
+
+.duet-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Root and stage ────────────────────────────────────────────────────────────────── */
+
+.duet {
+  --duet-dock-w: 95px;
+  --duet-gap: 65px;
+  --duet-panel-w: 430px;
+  --duet-margin: 24px;
+  --duet-reserved: calc(var(--duet-margin) * 2 + var(--duet-dock-w));
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  flex: none;
+  width: var(--duet-reserved);
+  height: 100dvh;
+  container-type: size;
+  color: var(--duet-text);
+}
+.duet[data-pinned][data-mode="desktop"] {
+  --duet-reserved: calc(var(--duet-margin) * 2 + var(--duet-dock-w) + var(--duet-gap) + var(--duet-panel-w));
+}
+.duet[data-mode="compact"] {
+  --duet-panel-w: min(430px, var(--duet-room, 430px) - var(--duet-dock-w) - var(--duet-gap) - var(--duet-margin) * 2);
+}
+
+/* Until the mode is known, phones see nothing rather than the desktop dock. */
+@media (max-width: 639px) {
+  .duet:not([data-ready]):not([data-mode="mobile"]) {
+    visibility: hidden;
+  }
+}
+
+.duet-pair {
+  --duet-h: min(850px, 100cqh - var(--duet-margin) * 2);
+  --duet-t: clamp(0, tan(atan2(var(--duet-h) - 600px, 250px)), 1);
+  --duet-rhythm: calc(0.74 + 0.26 * var(--duet-t));
+
+  --duet-pad: calc(20px + 8px * var(--duet-t));
+  --duet-pad-b: calc(18px + 6px * var(--duet-t));
+  --duet-dots-mb: calc(18px + 12px * var(--duet-t));
+  --duet-mark-box: calc(50px + 12px * var(--duet-t));
+  --duet-mark: calc(46px + 10px * var(--duet-t));
+  --duet-mark-mb: calc(22px + 13px * var(--duet-t));
+  --duet-line-m: calc(10px + 8px * var(--duet-t));
+  --duet-tile: calc(46px + 14px * var(--duet-t));
+  --duet-tile-gap: calc(6px + 6px * var(--duet-t));
+  --duet-avatar: calc(38px + 6px * var(--duet-t));
+  --duet-word: calc(38px + 14px * var(--duet-t));
+  --duet-word-mb: calc(10px + 6px * var(--duet-t));
+  --duet-row: calc(44px + 18px * var(--duet-t));
+  --duet-row-gap: calc(4px + 6px * var(--duet-t));
+  --duet-div-mt: calc(6px + 2px * var(--duet-t));
+  --duet-div-mb: calc(14px + 8px * var(--duet-t));
+  --duet-profile: calc(52px + 20px * var(--duet-t));
+
+  position: absolute;
+  top: calc(50% - var(--duet-h) / 2);
+  left: var(--duet-margin);
+  width: var(--duet-dock-w);
+  height: var(--duet-h);
+}
+.duet[data-edge="right"] .duet-pair {
+  left: auto;
+  right: var(--duet-margin);
+}
+.duet[data-search] .duet-pair {
+  --duet-row: calc(46px + 12px * var(--duet-t));
+  --duet-row-gap: 6px;
+  --duet-word-mb: calc(8px + 6px * var(--duet-t));
+  --duet-div-mb: calc(12px + 4px * var(--duet-t));
+}
+.duet:not([data-chrome]) .duet-pair {
+  --duet-dots-mb: 0px;
+}
+
+/* ── The slab: shadow, glass, face ─────────────────────────────────────────────────── */
+
+.duet-slab {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  isolation: isolate;
+}
+
+.duet-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--duet-radius);
+  pointer-events: none;
+  box-shadow:
+    0 40px 80px -30px var(--duet-shadow-1),
+    0 14px 28px -14px var(--duet-shadow-2);
+}
+
+/* The only backdrop blur in a slab. Veil, tint, body and grain are its own background layers, so one element carries
+   the whole material and nothing is blended against the un-blurred page. */
+.duet-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--duet-radius);
+  background:
+    linear-gradient(var(--duet-veil), var(--duet-veil)),
+    linear-gradient(var(--duet-tint-layer), var(--duet-tint-layer)),
+    linear-gradient(160deg, var(--duet-glass-hi) 0%, var(--duet-glass-mid) 42%, var(--duet-glass-lo) 100%);
+  -webkit-backdrop-filter: blur(44px) saturate(150%);
+  backdrop-filter: blur(44px) saturate(150%);
+  pointer-events: none;
+}
+.duet[data-tint="clear"] .duet-glass,
+.duet-portal[data-tint="clear"] .duet-glass {
+  background:
+    linear-gradient(var(--duet-veil), var(--duet-veil)),
+    linear-gradient(160deg, var(--duet-glass-hi) 0%, var(--duet-glass-mid) 42%, var(--duet-glass-lo) 100%);
+}
+
+/* Everything above the glass: grain, sheen, specular line, border and the content. */
+.duet-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--duet-radius);
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 var(--duet-specular);
+}
+.duet-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--duet-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+.duet-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.duet-sheen-spot {
+  position: absolute;
+  top: -240px;
+  left: -240px;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--duet-sheen), rgb(255 255 255 / 0) 100%);
+  transform: translate(var(--duet-mx), var(--duet-my));
+  will-change: transform, opacity;
+}
+.duet-border {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.duet-border rect {
+  x: 0.75px;
+  y: 0.75px;
+  width: calc(100% - 1.5px);
+  height: calc(100% - 1.5px);
+  rx: calc(var(--duet-radius) - 0.75px);
+  ry: calc(var(--duet-radius) - 0.75px);
+  fill: none;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The divider: brightest in the middle, fading to nothing at both ends. */
+.duet-divider {
+  flex: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--duet-divider-side) 20%, var(--duet-divider) 50%, var(--duet-divider-side) 80%, transparent);
+  transform-origin: var(--duet-origin, left) center;
+}
+.duet[dir="rtl"] .duet-divider,
+.duet-portal[dir="rtl"] .duet-divider {
+  --duet-origin: right;
+}
+
+/* ── Window dots ───────────────────────────────────────────────────────────────────── */
+
+.duet-dots {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 12px;
+  margin-bottom: var(--duet-dots-mb);
+}
+.duet-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px var(--duet-ring);
+}
+.duet-dot[data-c="red"] {
+  background: #ff6b7d;
+}
+.duet-dot[data-c="yellow"] {
+  background: #ffd93d;
+}
+.duet-dot[data-c="green"] {
+  background: #3ee37a;
+}
+/* A real button gets a 22 px hit area round its 12 px dot. */
+button.duet-dot::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+}
+button.duet-dot:focus-visible {
+  box-shadow:
+    inset 0 0 0 0.5px var(--duet-ring),
+    0 0 0 2px var(--duet-focus);
+}
+.duet-dot svg {
+  width: 9px;
+  height: 9px;
+  color: rgb(60 8 16 / 0.72);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.duet-dot[data-c="yellow"] svg {
+  color: rgb(90 60 0 / 0.72);
+}
+.duet-dot[data-c="green"] svg {
+  color: rgb(0 70 26 / 0.72);
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-dots:hover button.duet-dot svg {
+    opacity: 1;
+  }
+}
+.duet-dots:focus-within button.duet-dot svg {
+  opacity: 1;
+}
+.duet-dot[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* ── The dock ──────────────────────────────────────────────────────────────────────── */
+
+.duet-dock {
+  --duet-radius: 25px;
+  left: 0;
+  width: var(--duet-dock-w);
+}
+.duet[data-edge="right"] .duet-dock {
+  left: auto;
+  right: 0;
+}
+.duet-dock-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: var(--duet-pad) 0 var(--duet-pad);
+}
+.duet-mark-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--duet-mark-box);
+  height: var(--duet-mark-box);
+  margin-bottom: var(--duet-mark-mb);
+}
+.duet-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--duet-mark);
+  height: var(--duet-mark);
+  border-radius: 18px;
+  color: var(--duet-text-strong);
+  background: var(--duet-tile);
+  box-shadow: inset 0 1px var(--duet-tile-hi);
+  transition:
+    background-color 220ms var(--duet-ease),
+    box-shadow 220ms var(--duet-ease);
+}
+.duet-mark[aria-expanded="true"] {
+  background: light-dark(rgb(34 9 15 / 0.1), rgb(255 255 255 / 0.16));
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-mark:hover {
+    background: light-dark(rgb(34 9 15 / 0.09), rgb(255 255 255 / 0.14));
+  }
+  .duet-mark[aria-expanded="true"]:hover {
+    background: light-dark(rgb(34 9 15 / 0.12), rgb(255 255 255 / 0.19));
+  }
+}
+.duet-mark:focus-visible {
+  box-shadow:
+    inset 0 1px var(--duet-tile-hi),
+    0 0 0 2px var(--duet-focus);
+}
+.duet-mark-svg {
+  width: calc(var(--duet-mark) * 0.54);
+  height: calc(var(--duet-mark) * 0.54);
+  overflow: visible;
+  transition: transform 90ms ease;
+}
+.duet-mark:active .duet-mark-svg {
+  transform: scale(0.94);
+}
+.duet[data-edge="right"] .duet-mark-svg {
+  scale: -1 1;
+}
+/* The mark turning around: one shape, the fill draining into a chevron at mid-turn. */
+.duet-mark-turn {
+  transform-box: view-box;
+  transform-origin: 14.8px 15.4px;
+  transition: transform 400ms var(--duet-spring-soft);
+}
+.duet-mark-svg[data-open] .duet-mark-turn {
+  transform: rotate(180deg);
+}
+.duet-mark-tri {
+  transition: opacity 90ms ease 50ms;
+}
+.duet-mark-chev {
+  opacity: 0;
+  transition: opacity 90ms ease 60ms;
+}
+.duet-mark-svg[data-open] .duet-mark-tri {
+  opacity: 0;
+}
+.duet-mark-svg[data-open] .duet-mark-chev {
+  opacity: 1;
+}
+.duet-custom-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--duet-mark) * 0.54);
+  height: calc(var(--duet-mark) * 0.54);
+}
+.duet-custom-mark > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 160ms ease,
+    transform 300ms var(--duet-spring-tile);
+}
+.duet-custom-mark-own {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.duet-custom-mark-close {
+  width: 70%;
+  height: 70%;
+  opacity: 0;
+  transform: rotate(-90deg);
+}
+.duet-custom-mark[data-open] .duet-custom-mark-own {
+  opacity: 0;
+  transform: rotate(90deg);
+}
+.duet-custom-mark[data-open] .duet-custom-mark-close {
+  opacity: 1;
+  transform: none;
+}
+
+.duet-dock-line {
+  flex: none;
+  width: 48px;
+  margin: var(--duet-line-m) 0;
+}
+.duet-dock-scroll {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.duet-dock-scroll::-webkit-scrollbar {
+  display: none;
+}
+.duet-dock-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--duet-tile-gap);
+  padding: 2px 0;
+}
+
+/* Scroll edges fade with a mask (never a gradient painted in a background colour). */
+[data-scroll-fade] {
+  --duet-fade-top: 0px;
+  --duet-fade-bottom: 0px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 var(--duet-fade-top), #000 calc(100% - var(--duet-fade-bottom)), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 var(--duet-fade-top), #000 calc(100% - var(--duet-fade-bottom)), transparent 100%);
+}
+[data-scroll-fade~="top"] {
+  --duet-fade-top: 22px;
+}
+[data-scroll-fade~="bottom"] {
+  --duet-fade-bottom: 22px;
+}
+
+.duet-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--duet-tile);
+  height: var(--duet-tile);
+  border-radius: 18px;
+  color: var(--duet-glyph);
+  touch-action: manipulation;
+}
+.duet-tile[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+.duet-tile-ghost,
+.duet-tile-active {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.duet-tile-ghost {
+  background: var(--duet-ghost);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 180ms ease,
+    transform 410ms var(--duet-spring-tile);
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-tile:not([aria-current]):not([aria-disabled="true"]):hover .duet-tile-ghost {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 120ms ease,
+      transform 410ms var(--duet-spring-tile);
+  }
+}
+.duet-dock-li[data-sym] .duet-tile:not([aria-current]) .duet-tile-ghost {
+  opacity: 0.6;
+  transform: scale(1);
+}
+.duet-tile-active {
+  background: var(--duet-tile);
+  box-shadow:
+    inset 0 1px var(--duet-tile-hi),
+    0 8px 18px var(--duet-tile-shadow);
+}
+.duet-tile-glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 260ms var(--duet-ease),
+    color 200ms ease;
+}
+.duet-tile-glyph svg {
+  width: 24px;
+  height: 24px;
+}
+.duet-tile[aria-current] .duet-tile-glyph {
+  color: var(--duet-text-strong);
+  transform: scale(1.04);
+}
+.duet-tile:active .duet-tile-glyph {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+.duet-tile:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 15px;
+  box-shadow: 0 0 0 2px var(--duet-focus);
+  pointer-events: none;
+}
+
+/* The "new" dot, ringed in the glass colour so it reads on the icon. */
+.duet-tile-dot {
+  position: absolute;
+  top: calc(50% - 15px);
+  left: calc(50% + 9px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--duet-dot);
+  box-shadow:
+    0 0 0 2px light-dark(rgb(246 226 230), rgb(92 20 32)),
+    0 0 8px light-dark(rgb(232 90 120 / 0.5), rgb(255 255 255 / 0.55));
+}
+
+.duet-badge {
+  position: absolute;
+  top: calc(50% - 20px);
+  left: calc(50% + 4px);
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--duet-solid);
+  color: var(--duet-solid-ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  overflow: hidden;
+}
+.duet-badge-roll {
+  display: block;
+}
+
+.duet-dock-avatar {
+  position: relative;
+  flex: none;
+  width: var(--duet-avatar);
+  height: var(--duet-avatar);
+  margin-top: auto;
+  border-radius: 50%;
+}
+.duet-dock-avatar:focus-visible {
+  box-shadow: 0 0 0 3px light-dark(#fff, #2a0a10), 0 0 0 5px var(--duet-focus);
+}
+
+/* ── Avatar (with the account-switch wipe) ─────────────────────────────────────────── */
+
+.duet-avatar {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: light-dark(#ead6da, #3a1016);
+  box-shadow: 0 0 0 1.5px var(--duet-avatar-ring);
+}
+.duet-avatar img,
+.duet-avatar-initials {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.duet-avatar-initials {
+  display: grid;
+  place-items: center;
+  font-size: 0.4em;
+  font-weight: 600;
+  color: var(--duet-text-strong);
+}
+
+/* ── Indicator (white pill straddling the dock's outer edge) ───────────────────────── */
+
+.duet-indicator {
+  position: absolute;
+  top: 0;
+  left: -2px;
+  width: 4px;
+  height: 100%;
+  pointer-events: none;
+}
+.duet[data-edge="right"] .duet-indicator {
+  left: auto;
+  right: -2px;
+}
+.duet-indicator-pill {
+  position: absolute;
+  inset: 0;
+  background: var(--duet-indicator);
+  will-change: clip-path;
+}
+.duet-indicator-halo {
+  position: absolute;
+  top: 0;
+  left: -18px;
+  width: 40px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--duet-halo), rgb(255 255 255 / 0) 100%);
+  will-change: transform, opacity;
+}
+
+/* ── Light bridge ──────────────────────────────────────────────────────────────────── */
+
+.duet-bridge {
+  position: absolute;
+  left: 100%;
+  width: var(--duet-gap);
+  height: 1px;
+  pointer-events: none;
+  overflow: visible;
+}
+.duet[data-edge="right"] .duet-bridge {
+  left: auto;
+  right: 100%;
+  transform: scaleX(-1);
+}
+.duet-bridge-streak {
+  position: absolute;
+  top: 0;
+  left: -44px;
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 1) 55%, rgb(255 255 255 / 0));
+}
+.duet[data-duet-resolved="light"] .duet-bridge-streak {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 1) 55%, rgb(255 255 255 / 0));
+  filter: none;
+}
+
+/* ── The panel ─────────────────────────────────────────────────────────────────────── */
+
+.duet-panel {
+  --duet-radius: 32px;
+  left: calc(var(--duet-dock-w) + var(--duet-gap));
+  width: var(--duet-panel-w);
+  z-index: 1;
+}
+.duet[data-edge="right"] .duet-panel {
+  left: auto;
+  right: calc(var(--duet-dock-w) + var(--duet-gap));
+}
+.duet:not([data-pinned]) .duet-panel .duet-shadow,
+.duet[data-mode="compact"] .duet-panel .duet-shadow {
+  box-shadow:
+    0 50px 100px -30px var(--duet-shadow-1),
+    0 18px 36px -14px var(--duet-shadow-2);
+}
+.duet-panel-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--duet-pad) var(--duet-pad) var(--duet-pad-b);
+}
+.duet-panel-head {
+  position: relative;
+  flex: none;
+}
+.duet-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 12px;
+  margin-bottom: var(--duet-dots-mb);
+}
+.duet-panel-top .duet-dots {
+  margin: 0;
+}
+.duet:not([data-chrome]) .duet-panel-top {
+  justify-content: flex-end;
+  height: 32px;
+  margin-bottom: 4px;
+}
+.duet-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -10px -6px -10px 0;
+  border-radius: 50%;
+  color: var(--duet-glyph);
+  background: var(--duet-tile);
+  box-shadow: inset 0 1px var(--duet-tile-hi);
+  transition: background-color 160ms ease;
+}
+.duet[dir="rtl"] .duet-pin {
+  margin: -10px 0 -10px -6px;
+}
+.duet:not([data-chrome]) .duet-pin {
+  margin: 0;
+}
+.duet-pin svg {
+  width: 16px;
+  height: 16px;
+  transform: rotate(0deg);
+  transition: transform 420ms var(--duet-spring-tile);
+}
+.duet-pin[aria-pressed="true"] {
+  color: var(--duet-text-strong);
+  background: light-dark(rgb(34 9 15 / 0.1), rgb(255 255 255 / 0.18));
+}
+.duet-pin[aria-pressed="true"] svg {
+  transform: rotate(-45deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-pin:hover {
+    background: light-dark(rgb(34 9 15 / 0.1), rgb(255 255 255 / 0.15));
+  }
+}
+.duet-pin:focus-visible {
+  box-shadow:
+    inset 0 1px var(--duet-tile-hi),
+    0 0 0 2px var(--duet-focus);
+}
+.duet[data-mode="compact"] .duet-pin,
+.duet[data-mode="mobile"] .duet-pin {
+  display: none;
+}
+
+.duet-wordmark {
+  display: block;
+  margin: 0 0 var(--duet-word-mb);
+  padding: 0;
+  overflow: hidden;
+  font-size: var(--duet-word);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: 0.5px;
+  color: var(--duet-text-strong);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.duet-wordmark-line {
+  display: block;
+}
+
+.duet-crumb {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 24px;
+  text-transform: uppercase;
+  color: var(--duet-muted);
+  white-space: nowrap;
+}
+.duet-crumb-letters {
+  display: inline-flex;
+}
+.duet-crumb-letter {
+  display: inline-block;
+  white-space: pre;
+}
+.duet-crumb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  margin-inline-start: -8px;
+  padding: 0 8px 0 4px;
+  border-radius: 10px;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--duet-muted);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.duet-crumb-back svg {
+  width: 16px;
+  height: 16px;
+}
+.duet[dir="rtl"] .duet-crumb-back svg,
+.duet[dir="rtl"] .duet-row-chevron svg,
+.duet[dir="rtl"] .duet-caret svg,
+.duet-portal[dir="rtl"] .duet-flip {
+  scale: -1 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-crumb-back:hover {
+    background: var(--duet-ghost);
+    color: var(--duet-text-strong);
+  }
+}
+.duet-crumb-back:focus-visible {
+  box-shadow: 0 0 0 2px var(--duet-focus);
+}
+.duet-crumb-sep {
+  opacity: 0.6;
+  padding: 0 6px;
+}
+.duet-crumb-current {
+  color: var(--duet-text-strong);
+}
+
+.duet-head-divider {
+  margin: var(--duet-div-mt) 0 var(--duet-div-mb);
+}
+
+/* Search (optional) */
+.duet-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  margin: 0 0 calc(var(--duet-word-mb) + 2px);
+  padding: 0 8px 0 14px;
+  border-radius: 16px;
+  background: var(--duet-field);
+  box-shadow: inset 0 0 0 1px var(--duet-field-border);
+  color: var(--duet-glyph);
+  transition: box-shadow 160ms ease;
+}
+.duet-search:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--duet-field-border),
+    0 0 0 2px var(--duet-focus);
+}
+.duet-search > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.duet-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--duet-text-strong);
+  outline: none;
+}
+.duet-search input:focus-visible {
+  outline: none;
+}
+.duet-search input::placeholder {
+  color: var(--duet-muted);
+  opacity: 1;
+}
+.duet-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.duet-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: var(--duet-kbd);
+  box-shadow: inset 0 0 0 1px var(--duet-kbd-border);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--duet-text);
+  white-space: nowrap;
+}
+
+/* ── Panel body: rows ──────────────────────────────────────────────────────────────── */
+
+.duet-panel-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 calc(var(--duet-pad) * -1);
+}
+.duet-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.duet-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 var(--duet-pad);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.duet-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.duet-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-scroll:hover {
+    scrollbar-width: thin;
+    scrollbar-color: light-dark(rgb(34 9 15 / 0.22), rgb(255 255 255 / 0.22)) transparent;
+  }
+  .duet-scroll:hover::-webkit-scrollbar-thumb {
+    background: light-dark(rgb(34 9 15 / 0.22), rgb(255 255 255 / 0.22));
+  }
+}
+
+.duet-rows {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+}
+.duet-row-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--duet-row-gap);
+}
+.duet-rows-divider {
+  margin: var(--duet-div-mt) 0 var(--duet-div-mb);
+}
+.duet-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--duet-row);
+  border-radius: 18px;
+  background: var(--duet-ghost);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.duet-row-li {
+  position: relative;
+}
+.duet-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  height: var(--duet-row);
+  padding: 0 18px;
+  border-radius: 18px;
+  color: var(--duet-text);
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: start;
+  touch-action: manipulation;
+}
+.duet-row[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+.duet-row-tile {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--duet-tile);
+  box-shadow:
+    inset 0 1px var(--duet-tile-hi),
+    0 8px 18px var(--duet-tile-shadow);
+  pointer-events: none;
+}
+.duet-row-content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  height: 100%;
+  transition: transform 260ms var(--duet-ease);
+}
+.duet-row:active .duet-row-content {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+.duet-row-glyph {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--duet-glyph);
+  transition: transform 260ms var(--duet-ease);
+}
+.duet-row-glyph svg {
+  width: 22px;
+  height: 22px;
+}
+.duet-row[aria-current] {
+  color: var(--duet-text-strong);
+}
+.duet-row[aria-current] .duet-row-glyph {
+  color: var(--duet-text-strong);
+  transform: scale(1.04);
+}
+.duet-row-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duet-row[aria-current] .duet-row-label {
+  font-weight: 600;
+}
+.duet-row-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+.duet-row-dot {
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--duet-dot);
+  box-shadow: 0 0 9px 1px light-dark(rgb(232 90 120 / 0.45), rgb(255 255 255 / 0.6));
+}
+.duet-row-badge {
+  position: static;
+}
+.duet-row-chevron {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  color: var(--duet-text-strong);
+  transition: transform 300ms var(--duet-spring-tile);
+}
+.duet[dir="rtl"] .duet-row-chevron {
+  right: auto;
+  left: 16px;
+}
+.duet-row-chevron svg {
+  width: 18px;
+  height: 18px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-row:hover .duet-row-chevron {
+    transform: translateX(2px);
+  }
+  .duet[dir="rtl"] .duet-row:hover .duet-row-chevron {
+    transform: translateX(-2px);
+  }
+}
+.duet-row[aria-current] .duet-row-end {
+  margin-inline-end: 26px;
+}
+.duet-row:focus-visible::after,
+.duet-channel:focus-visible::after,
+.duet-profile:focus-visible::after,
+.duet-option:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 2px var(--duet-focus);
+  pointer-events: none;
+}
+
+/* The Subscriptions caret: shows on hover or focus, turns a quarter when the list is open. */
+.duet-caret {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -4px -6px -4px 0;
+  border-radius: 9px;
+  color: var(--duet-muted);
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    background-color 140ms ease;
+}
+.duet-caret svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 340ms var(--duet-spring-tile);
+}
+.duet-row[aria-expanded="true"] .duet-caret svg {
+  transform: rotate(90deg);
+}
+.duet[dir="rtl"] .duet-row[aria-expanded="true"] .duet-caret svg {
+  transform: rotate(-90deg);
+}
+.duet-row:focus-visible .duet-caret,
+.duet-row[aria-expanded="true"] .duet-caret {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-row:hover .duet-caret {
+    opacity: 1;
+  }
+  .duet-caret:hover {
+    background: var(--duet-ghost);
+    color: var(--duet-text-strong);
+  }
+}
+
+/* Channels */
+.duet-channels {
+  overflow: hidden;
+}
+.duet-channels-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0 4px 34px;
+}
+.duet[dir="rtl"] .duet-channels-list {
+  padding: 6px 34px 4px 0;
+}
+.duet-channel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--duet-text);
+  text-align: start;
+  transition: background-color 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-channel:hover {
+    background: var(--duet-ghost);
+    color: var(--duet-text-strong);
+  }
+}
+.duet-channel-avatar {
+  width: 26px;
+  height: 26px;
+}
+.duet-channel-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duet-live {
+  flex: none;
+  padding: 3px 6px 2px;
+  border-radius: 5px;
+  background: var(--duet-live);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.duet-fresh {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 4px;
+  border-radius: 50%;
+  background: var(--duet-dot);
+}
+.duet-channel-all {
+  color: var(--duet-muted);
+  font-weight: 600;
+}
+
+/* Footer: the profile row */
+.duet-panel-foot {
+  flex: none;
+}
+.duet-foot-divider {
+  margin: var(--duet-div-mt) 0 var(--duet-div-mb);
+}
+.duet-profile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% + 16px);
+  height: var(--duet-profile);
+  margin: 0 -8px;
+  padding: 0 14px 0 8px;
+  border-radius: 20px;
+  text-align: start;
+  transition: background-color 160ms ease;
+}
+.duet[dir="rtl"] .duet-profile {
+  padding: 0 8px 0 14px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-profile:hover {
+    background: var(--duet-ghost);
+  }
+}
+.duet-profile[aria-expanded="true"] {
+  background: var(--duet-ghost);
+}
+.duet-profile-avatar {
+  width: calc(var(--duet-profile) * 0.72);
+  height: calc(var(--duet-profile) * 0.72);
+}
+.duet-profile-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.duet-profile-name {
+  position: relative;
+  display: block;
+  height: 1.25em;
+  overflow: hidden;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--duet-text-strong);
+}
+.duet-profile-name > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duet-profile-plan {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--duet-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duet-profile-chevron {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--duet-text-strong);
+}
+.duet-profile-chevron svg {
+  width: 18px;
+  height: 18px;
+}
+.duet[dir="rtl"] .duet-profile-chevron svg {
+  scale: -1 1;
+}
+
+/* Views (Settings, Help) */
+.duet-view {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 8px;
+}
+.duet-view-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--duet-muted);
+}
+.duet-view-title:focus {
+  outline: none;
+}
+.duet-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.duet-section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--duet-muted);
+}
+.duet-setting {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 4px;
+}
+.duet-setting-glyph {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--duet-tile);
+  color: var(--duet-glyph);
+}
+.duet-setting-glyph svg {
+  width: 18px;
+  height: 18px;
+}
+.duet-setting-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.duet-setting-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--duet-text-strong);
+}
+.duet-setting-hint {
+  font-size: 12.5px;
+  color: var(--duet-muted);
+}
+
+/* Switch */
+.duet-switch {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  background: light-dark(rgb(34 9 15 / 0.14), rgb(255 255 255 / 0.16));
+  box-shadow: inset 0 0 0 1px light-dark(rgb(34 9 15 / 0.06), rgb(255 255 255 / 0.08));
+  transition: background-color 200ms ease;
+}
+.duet-switch[aria-checked="true"] {
+  background: var(--duet-solid);
+}
+.duet-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: light-dark(#fff, #fff);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  transition:
+    transform 410ms var(--duet-spring-tile),
+    background-color 200ms ease;
+}
+.duet-switch[aria-checked="true"] .duet-switch-thumb {
+  transform: translateX(18px);
+  background: var(--duet-solid-ink);
+}
+.duet[dir="rtl"] .duet-switch-thumb,
+.duet-portal[dir="rtl"] .duet-switch-thumb {
+  left: auto;
+  right: 3px;
+}
+.duet[dir="rtl"] .duet-switch[aria-checked="true"] .duet-switch-thumb,
+.duet-portal[dir="rtl"] .duet-switch[aria-checked="true"] .duet-switch-thumb {
+  transform: translateX(-18px);
+}
+.duet-switch:focus-visible {
+  box-shadow: 0 0 0 2px var(--duet-focus);
+}
+
+/* Segmented */
+.duet-segmented {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--duet-field);
+  box-shadow: inset 0 0 0 1px var(--duet-field-border);
+}
+.duet-segment {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--duet-text);
+}
+.duet-segment svg {
+  width: 16px;
+  height: 16px;
+}
+.duet-segment[aria-checked="true"] {
+  color: var(--duet-text-strong);
+}
+.duet-segment:focus-visible {
+  box-shadow: 0 0 0 2px var(--duet-focus);
+}
+.duet-segment-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 12px;
+  background: var(--duet-tile);
+  box-shadow:
+    inset 0 1px var(--duet-tile-hi),
+    0 6px 14px var(--duet-tile-shadow);
+}
+
+/* Swatches */
+.duet-swatches {
+  display: flex;
+  gap: 12px;
+}
+.duet-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--duet-swatch);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    0 4px 10px rgb(0 0 0 / 0.2);
+  transition: transform 300ms var(--duet-spring-tile);
+}
+.duet-swatch[data-clear] {
+  background:
+    linear-gradient(135deg, transparent calc(50% - 1px), light-dark(rgb(34 9 15 / 0.4), rgb(255 255 255 / 0.55)) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.12));
+}
+.duet-swatch::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--duet-solid);
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 160ms ease,
+    transform 300ms var(--duet-spring-tile);
+}
+.duet-swatch[aria-checked="true"]::after {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-swatch:hover {
+    transform: scale(1.08);
+  }
+}
+.duet-swatch:focus-visible::after {
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 0 0 0 2px var(--duet-focus);
+}
+
+/* Select (a themed listbox, never a native <select>) */
+.duet-select {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 14px;
+  border-radius: 12px;
+  background: var(--duet-field);
+  box-shadow: inset 0 0 0 1px var(--duet-field-border);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--duet-text-strong);
+}
+.duet-select svg {
+  width: 14px;
+  height: 14px;
+  color: var(--duet-muted);
+  transform: rotate(90deg);
+  transition: transform 300ms var(--duet-spring-tile);
+}
+.duet-select[aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
+.duet-select:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--duet-field-border),
+    0 0 0 2px var(--duet-focus);
+}
+
+/* Help view rows */
+.duet-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 14px;
+  color: var(--duet-text);
+}
+.duet-shortcut-keys {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.duet-link-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 4px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--duet-text-strong);
+  text-align: start;
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-link-row:hover {
+    background: var(--duet-ghost);
+  }
+}
+.duet-link-row:focus-visible {
+  box-shadow: 0 0 0 2px var(--duet-focus);
+}
+.duet-textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--duet-field);
+  box-shadow: inset 0 0 0 1px var(--duet-field-border);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--duet-text-strong);
+  resize: vertical;
+  outline: none;
+}
+.duet-textarea::placeholder {
+  color: var(--duet-muted);
+  opacity: 1;
+}
+.duet-textarea:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--duet-field-border),
+    0 0 0 2px var(--duet-focus);
+}
+.duet-inline-check {
+  width: 16px;
+  height: 16px;
+}
+.duet-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.duet-empty {
+  padding: 24px 4px;
+  font-size: 14px;
+  color: var(--duet-muted);
+}
+
+/* ── Portalled layers: tooltip, popovers, listbox, confirm ─────────────────────────── */
+
+.duet-portal {
+  position: relative;
+  z-index: 90;
+  color: var(--duet-text);
+}
+.duet-pop {
+  position: relative;
+  isolation: isolate;
+  border-radius: 22px;
+  background: var(--duet-pop);
+  -webkit-backdrop-filter: blur(40px) saturate(160%);
+  backdrop-filter: blur(40px) saturate(160%);
+  box-shadow:
+    inset 0 0 0 1px var(--duet-pop-border),
+    inset 0 1px 0 var(--duet-specular),
+    0 30px 60px -20px var(--duet-pop-shadow),
+    0 10px 24px -12px var(--duet-pop-shadow);
+  color: var(--duet-text);
+  font-size: 14px;
+}
+.duet-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 8px 0 14px;
+  border-radius: 12px;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--duet-text-strong);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.duet-tooltip:not(:has(.duet-kbd:not(:empty))) {
+  padding: 0 14px;
+}
+.duet-tooltip .duet-kbd:empty {
+  display: none;
+}
+.duet-tooltip-label {
+  display: block;
+}
+
+.duet-account {
+  width: 324px;
+  padding: 14px;
+}
+.duet-account-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 6px 14px;
+}
+.duet-account-avatar {
+  width: 64px;
+  height: 64px;
+}
+.duet-account-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.duet-account-name {
+  position: relative;
+  height: 1.3em;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--duet-text-strong);
+}
+.duet-account-name > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duet-account-handle {
+  font-size: 13px;
+  color: var(--duet-muted);
+}
+.duet-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 6px;
+}
+.duet-plan-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--duet-solid);
+  color: var(--duet-solid-ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.duet-plan-chip svg {
+  width: 12px;
+  height: 12px;
+}
+.duet-plan-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.9)) 50%, transparent 70%);
+  mix-blend-mode: normal;
+  opacity: 0.6;
+}
+.duet-plan-renews {
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--duet-muted);
+}
+.duet-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--duet-divider-side);
+}
+.duet-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--duet-text-strong);
+  text-align: start;
+  transition: background-color 120ms ease;
+}
+.duet-option > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--duet-glyph);
+}
+.duet-option-label {
+  flex: 1;
+  min-width: 0;
+}
+.duet-option-end {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--duet-muted);
+}
+.duet-option-end svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 300ms var(--duet-spring-tile);
+}
+.duet-option[aria-expanded="true"] .duet-option-end svg {
+  transform: rotate(90deg);
+}
+.duet-option[aria-selected="true"] {
+  background: var(--duet-tile);
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-option:hover {
+    background: var(--duet-ghost);
+  }
+  .duet-option[aria-selected="true"]:hover {
+    background: var(--duet-tile);
+  }
+}
+.duet-option[data-active] {
+  background: var(--duet-ghost);
+}
+.duet-option-avatar {
+  width: 28px;
+  height: 28px;
+}
+.duet-option-sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--duet-muted);
+}
+.duet-others {
+  overflow: hidden;
+}
+.duet-others-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0 4px 18px;
+}
+
+.duet-listbox {
+  min-width: 180px;
+  max-height: 280px;
+  padding: 6px;
+  overflow: auto;
+  outline: none;
+}
+.duet-listbox .duet-option {
+  min-height: 40px;
+}
+
+.duet-confirm {
+  width: 280px;
+  padding: 18px;
+}
+.duet-confirm-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--duet-text-strong);
+}
+.duet-confirm-body {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--duet-muted);
+}
+.duet-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.duet-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 92px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 140ms ease,
+    transform 90ms ease;
+}
+.duet-btn:active {
+  transform: scale(0.97);
+}
+.duet-btn-quiet {
+  background: var(--duet-tile);
+  color: var(--duet-text-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .duet-btn-quiet:hover {
+    background: light-dark(rgb(34 9 15 / 0.1), rgb(255 255 255 / 0.16));
+  }
+}
+.duet-btn-solid {
+  background: var(--duet-solid);
+  color: var(--duet-solid-ink);
+}
+.duet-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--duet-portal-ring, transparent), 0 0 0 4px var(--duet-focus);
+}
+.duet-btn[aria-busy="true"],
+.duet-btn[data-done] {
+  cursor: default;
+}
+.duet-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.duet-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: duet-spin 700ms linear infinite;
+}
+@keyframes duet-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Phone: the bottom dock and the sheet ─────────────────────────────────────────── */
+
+.duet[data-mode="mobile"] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: auto;
+  height: auto;
+  container-type: normal;
+  pointer-events: none;
+}
+.duet-bottom {
+  --duet-radius: 26px;
+  top: auto;
+  position: absolute;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(420px, 100% - 32px);
+  height: 68px;
+  translate: -50% 0;
+  pointer-events: auto;
+}
+.duet-bottom-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  height: 100%;
+  padding: 0 8px;
+}
+.duet-bottom-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 52px;
+  margin: 0 2px;
+  border-radius: 18px;
+  color: var(--duet-glyph);
+  touch-action: manipulation;
+}
+.duet-bottom-item[aria-current] {
+  color: var(--duet-text-strong);
+}
+.duet-bottom-item .duet-tile-glyph svg {
+  width: 24px;
+  height: 24px;
+}
+.duet-bottom-item:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 2px var(--duet-focus);
+}
+.duet-bottom-item .duet-tile-dot {
+  top: 10px;
+  left: calc(50% + 9px);
+}
+.duet-bottom-mark {
+  position: relative;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
+  border-radius: 18px;
+  color: var(--duet-text-strong);
+}
+.duet-bottom-mark .duet-glass,
+.duet-bottom-mark .duet-face {
+  border-radius: 18px;
+}
+.duet-bottom-mark .duet-shadow {
+  border-radius: 18px;
+  box-shadow: 0 14px 28px -10px var(--duet-shadow-1);
+}
+.duet-bottom-mark .duet-mark-svg {
+  position: relative;
+  width: 28px;
+  height: 28px;
+}
+.duet-bottom-mark:focus-visible {
+  box-shadow: 0 0 0 2px var(--duet-focus);
+}
+.duet-bottom-indicator {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  pointer-events: none;
+}
+.duet-bottom-indicator .duet-indicator-halo {
+  top: -16px;
+  left: 0;
+  width: 60px;
+  height: 36px;
+}
+
+.duet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--duet-scrim);
+  pointer-events: auto;
+}
+.duet-sheet {
+  top: auto;
+  --duet-radius: 30px;
+  --duet-pad: 22px;
+  --duet-pad-b: 20px;
+  --duet-dots-mb: 18px;
+  --duet-word: 36px;
+  --duet-word-mb: 10px;
+  --duet-row: 54px;
+  --duet-row-gap: 6px;
+  --duet-div-mt: 6px;
+  --duet-div-mb: 14px;
+  --duet-profile: 64px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 94%;
+  pointer-events: auto;
+  touch-action: none;
+}
+.duet-sheet .duet-glass,
+.duet-sheet .duet-face,
+.duet-sheet .duet-shadow {
+  border-radius: 30px 30px 0 0;
+}
+.duet-sheet .duet-border rect {
+  height: calc(100% + 40px);
+}
+.duet-sheet .duet-panel-inner {
+  padding-top: 10px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+.duet-handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 26px;
+  margin: 0 auto 6px;
+  width: 64px;
+  cursor: grab;
+  touch-action: none;
+}
+.duet-handle::before {
+  content: "";
+  width: 40px;
+  height: 5px;
+  border-radius: 999px;
+  background: light-dark(rgb(34 9 15 / 0.22), rgb(255 255 255 / 0.36));
+}
+.duet-handle:focus-visible::before {
+  box-shadow: 0 0 0 2px var(--duet-focus);
+}
+.duet-sheet .duet-scroll {
+  touch-action: pan-y;
+}
+
+/* ── Reduced motion: the initial styles of anything motion would have animated ───────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .duet,
+  .duet-portal {
+    transition: none;
+  }
+  .duet-tile-ghost,
+  .duet-tile-glyph,
+  .duet-row-content,
+  .duet-row-glyph,
+  .duet-row-chevron,
+  .duet-caret svg,
+  .duet-pin svg,
+  .duet-switch-thumb,
+  .duet-swatch,
+  .duet-swatch::after,
+  .duet-select svg,
+  .duet-option-end svg,
+  .duet-mark-svg {
+    transition-duration: 120ms !important;
+    transition-timing-function: ease !important;
+  }
+  .duet-tile-ghost {
+    transform: none;
+  }
+  .duet-sheen,
+  .duet-plan-shine,
+  .duet-bridge {
+    display: none;
+  }
+  .duet-spinner {
+    animation-duration: 1.4s;
+  }
+}

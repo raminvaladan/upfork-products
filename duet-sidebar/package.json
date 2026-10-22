@@ -1,0 +1,59 @@
+{
+  "name": "duet-sidebar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A two-part glass navigation sidebar for React: a slim icon dock with a glowing indicator, and a full menu panel that unfurls beside it from the brand mark. The two talk to each other: one selection, sympathetic hover, Subscriptions that expand in place, Settings and Help views, an account switcher, light, dark and auto themes, five glass tints, RTL and a phone bottom dock with a sheet.",
+  "keywords": [
+    "sidebar",
+    "navigation",
+    "glassmorphism",
+    "dock",
+    "menu",
+    "react",
+    "nextjs",
+    "motion",
+    "dark-mode",
+    "rtl",
+    "component"
+  ],
+  "scripts": {
+    "dev": "next dev -p 5901",
+    "dev:lan": "next dev -p 5901 -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start -p 5900",
+    "start:lan": "next start -p 5900 -H 0.0.0.0",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "photos": "node scripts/photos.mjs",
+    "glyphs": "node scripts/glyphs.mjs",
+    "registry": "node scripts/registry.mjs"
+  },
+  "dependencies": {
+    "@floating-ui/react-dom": "^2.1.9",
+    "motion": "^14.4.0",
+    "next": "16.4.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "^2.1.1",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "axe-core": "^4.10.3",
+    "esbuild": "^0.25.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.2",
+    "jsdom": "^26.1.0",
+    "playwright-core": "^1.56.0",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.0.3"
+  },
+  "packageManager": "pnpm@12.8.1"
+}
