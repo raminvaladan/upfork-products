@@ -1091,26 +1091,6 @@
 .mh-board-hint[data-peek] .mh-caption-cut {
   opacity: 1;
 }
-.mh-caption-name {
-  margin-right: 10px;
-  color: var(--mh-accent);
-  font-family: var(--mh-ui);
-  font-style: normal;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-.mh-caption-name::after {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  height: 1px;
-  margin-left: 10px;
-  vertical-align: 0.3em;
-  background: currentColor;
-  opacity: 0.7;
-}
 .mh-board-title {
   font-family: var(--mh-ui);
   font-size: 11px;
@@ -1978,6 +1958,8 @@
   }
   .mh-board {
     --mh-dish-w: 148px;
+    /* Clear of the doneness card above it. */
+    margin-top: 10px;
   }
   .mh-plate {
     width: 164px;
@@ -2111,7 +2093,6 @@
     max-width: calc(100cqw - var(--mh-pad) - var(--mh-stage-right) - var(--mh-stage-w) * 0.9);
     height: auto;
     padding: 0;
-    white-space: normal;
   }
   .mh-board-title {
     white-space: nowrap;
@@ -2119,10 +2100,10 @@
   .mh-board-hint {
     font-size: clamp(13.5px, 1.75cqh, 15.5px);
   }
+  /* One line, always: a caption that wrapped grew up into the doneness card. */
   .mh-caption-hint,
   .mh-caption-cut {
-    overflow: visible;
-    text-wrap: pretty;
+    white-space: nowrap;
   }
   /* Maple stands on the deck at the counter line; the front face starts --mh-front below it. */
   .mh-counter {

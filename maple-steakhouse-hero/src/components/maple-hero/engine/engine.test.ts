@@ -199,9 +199,13 @@ describe("frame store", () => {
     });
     store.start();
     await flush();
+    // 0.4 of the way: in the crossfade (0.25–0.75), smoothstep of 0.3 = 0.216.
     const both = resolveDraw(store, tier, { a: { clip: "axis", s: 3.4 }, mix: 0 });
     expect(both.layers.map((l) => l.id)).toEqual(["axis:2", "axis:3"]);
-    expect(both.mix).toBeCloseTo(0.4);
+    expect(both.mix).toBeCloseTo(0.216, 3);
+    // Near a frame it is drawn alone.
+    const alone = resolveDraw(store, tier, { a: { clip: "axis", s: 3.15 }, mix: 0 });
+    expect(alone.layers.map((l) => l.id)).toEqual(["axis:2"]);
     store.dispose();
   });
 });

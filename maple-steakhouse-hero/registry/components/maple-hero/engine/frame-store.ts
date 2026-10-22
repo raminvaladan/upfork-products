@@ -175,6 +175,22 @@ export class FrameStore<H> {
     return this.o.tier;
   }
 
+  /** For the debug hook and tests: how many atlases are downloaded, decoded and still decoding, of how many. */
+  get stats(): { total: number; fetched: number; resident: number; decoding: number } {
+    let total = 0;
+    let fetched = 0;
+    let resident = 0;
+    for (const clip of CLIP_ORDER) {
+      if (this.retired.has(clip)) continue;
+      for (const s of this.slots[clip]) {
+        total++;
+        if (s.blob || s.handle !== undefined || s.failed) fetched++;
+        if (s.handle !== undefined) resident++;
+      }
+    }
+    return { total, fetched, resident, decoding: this.decoding };
+  }
+
   get residentBytes(): number {
     return this.resident;
   }

@@ -37,8 +37,15 @@ function posterSet(m: MapleManifest, pose: "neutral" | "smile", variant: string)
 
 const SIZES = "(max-width: 767px) 52vw, 34vw";
 
+/** ?rim=0.2 overrides every palette's rim light, for comparing (debug). */
+const rimOverride = (() => {
+  if (typeof window === "undefined") return null;
+  const v = new URLSearchParams(window.location.search).get("rim");
+  return v === null ? null : Number(v);
+})();
+
 function look(p: Palette): PaletteLook {
-  return { scarf: p.scarf, rim: p.rim.color, rimStrength: p.rim.strength };
+  return { scarf: p.scarf, rim: p.rim.color, rimStrength: rimOverride ?? p.rim.strength };
 }
 
 export function MapleStage(props: MapleStageProps) {
@@ -90,6 +97,7 @@ export function MapleStage(props: MapleStageProps) {
           palette: startLook.current ?? { scarf: null, rim: "#ffffff", rimStrength: 0 },
           gl: params.get("gl") === "0" ? "off" : "auto",
           maskView: debug === "mask",
+          sharpness: params.has("sharp") ? Number(params.get("sharp")) : undefined,
           tier: params.get("tier") === "mobile" ? "mobile" : params.get("tier") === "desktop" ? "desktop" : undefined,
           debug: debug !== null,
           onFirstFrame: (kind) => setDrawn(kind),

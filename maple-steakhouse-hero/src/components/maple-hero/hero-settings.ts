@@ -269,7 +269,7 @@ export const heroSettings = {
       badge: "Dry-aged 45 d",
       serves: 2,
       grade: "USDA Prime",
-      note: "The strip and the filet on one bone, carved at your table and finished in brown butter.",
+      note: "The strip and the filet on one bone, finished in brown butter.",
       chefsDoneness: "medium-rare",
       leftTonight: 6, // PLACEHOLDER — replace with real data
       shape: "porterhouse",
@@ -412,6 +412,13 @@ export const heroSettings = {
      * timings.riseSpeed / riseReverseSpeed.
      */
     spring: { k: 120, maxSpeed: 70, maxAccel: 420 },
+  },
+  render: {
+    /**
+     * Contrast-adaptive sharpening of Maple's frames in WebGL (0 = off). The frames come from a 720p video; on a
+     * laptop screen at 125–150% they are drawn larger than they are, and this keeps the fur and the knit crisp.
+     */
+    sharpness: 0.65,
   },
   timings: {
     intro: {

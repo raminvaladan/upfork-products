@@ -3,8 +3,10 @@
 // tiers, recoloured posters, and the generated manifest module the hero reads.
 //
 //   pnpm maple:frames                          (the input path is in package.json)
-//   node scripts/maple-frames/build.mjs --input "<video>" [--review] [--fresh]
+//   node scripts/maple-frames/build.mjs --input "<video>" [--frames <dir>] [--review] [--fresh]
 //
+// --frames reads the video's frames from a folder of %03d.png instead of extracting them: the restored frames
+// that scripts/maple-frames/restore.mjs makes (the video's compression smear removed by Real-ESRGAN).
 // --review writes contact sheets and 400% crops over every palette to .review/maple-frames/ and checks them.
 // --fresh ignores the keyed-frame cache in the temp folder.
 // Node only, paths through `path`, so it runs the same on Windows and with spaces in paths.
@@ -15,7 +17,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import sharp from "sharp";
-import { extractFrames } from "./ffmpeg.mjs";
+import { extractFrames, framesIn } from "./ffmpeg.mjs";
 import * as K from "./keyer.mjs";
 import { ATLAS, BUDGET, CLIPS, ENCODE, JUNCTION, POSTERS, SOURCE, TIERS } from "./segments.mjs";
 import { equalMotionPick, forceInclude, gridFor, monotoneYaw, planAtlases, smoothMedian } from "./plan.mjs";
@@ -55,7 +57,8 @@ const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1).padS
 // ---------------------------------------------------------------------------------------------------------------
 // 1. Extract
 
-const video = await extractFrames(input);
+const framesArg = arg("--frames");
+const video = typeof framesArg === "string" ? framesIn(framesArg) : await extractFrames(input);
 log(`extracted ${video.count} frames → ${video.dir}`);
 if (video.count < CLIPS.rise.to || video.count < POSTERS.smile) {
   throw new Error(`The video has ${video.count} frames; the segment table needs ${Math.max(CLIPS.rise.to, POSTERS.smile)}.`);

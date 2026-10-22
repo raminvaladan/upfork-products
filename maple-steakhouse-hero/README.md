@@ -28,7 +28,8 @@ pnpm build && pnpm start   # http://localhost:6100
 
 Demo routes: `/` (Red Banquette, with the palette switcher), `/butcher` (Butcher Paper, fixed), `/auto` (follows the
 system or a `.dark` class). Debug: `?debug` (frame times and state on `window.__maple`), `?debug=mask` (shows the
-scarf mask), `?gl=0` (Canvas 2D fallback), `?tier=mobile` / `?tier=desktop`.
+scarf mask), `?gl=0` (Canvas 2D fallback), `?tier=mobile` / `?tier=desktop`, `?sharp=0.6` and `?rim=0` (to compare the
+sharpening and the rim light).
 
 ## Use it
 
@@ -72,6 +73,12 @@ An AI-generated video (1280×720, 24 fps, 361 frames) is turned into keyed, reco
 `pnpm maple:frames` (`scripts/maple-frames/`):
 
 1. **Extract** every frame with ffmpeg-static (decoded with the HD matrix, as browsers do).
+1b. **Restore** (optional, how the shipped frames were made): the video is 720p at 1.9 Mbps, so her fur and the knit
+   came out smeared. `scripts/maple-frames/restore.mjs` runs Real-ESRGAN on the region around her in every frame the
+   clips use (realesr-general-x4v3 blended half and half with its light-clean-up sibling, 4× up, then Lanczos back to
+   the source size) and `pnpm maple:frames -- --frames <that folder>` builds from it. Same size, same weight, much
+   crisper; about 45 min on a laptop CPU (Python with torch, spandrel and Pillow; the weights from
+   github.com/xinntao/Real-ESRGAN/releases).
 2. **Key** the flat background (`keyer.mjs`, unit-tested): a flood fill from the border through clear background,
    enclosed holes between the legs, the baked contact shadow grown away from the background in the floor zone, a
    soft edge, colour decontamination that leans on the fur inside and caps the render's baked rim light, speck
@@ -103,8 +110,10 @@ At runtime (`src/components/maple-hero/engine/`, framework-free TypeScript):
   without stopping. The intro and approvals (a picked cut, a committed doneness) are scripts; input priority:
   scripts, then a plate pointed at or focused, then the pointer over the board, then a smile after 450 ms above it.
 - `gaze.ts` maps the angle from her muzzle to the pointer onto the axis through the measured yaw table.
-- `renderer-gl.ts` (WebGL2) blends two exact neighbouring frames, recolours the scarf (HSV mask plus a neighbour rule
-  for its edges, keeping the knit's shading) and adds a rim light; `renderer-2d.ts` is the fallback **without the
+- `renderer-gl.ts` (WebGL2) blends two exact neighbouring frames (each alone for the first and last quarter of the
+  way, a short crossfade between, so a turn never reads as a double image), sharpens them a little (contrast-adaptive,
+  never on the silhouette; `render.sharpness`, for screens at 125–150% that draw her larger than she is), recolours
+  the scarf (HSV mask plus a neighbour rule for its edges, keeping the knit's shading) and adds a rim light; `renderer-2d.ts` is the fallback **without the
   recolour and rim** (every palette keeps the native mustard scarf there).
 - `runtime.ts` runs one `requestAnimationFrame` loop, paused off-screen, in hidden tabs and while she rests (woken by
   any input), and redraws only when the frame, the blend, the palette or the size changed. It also keeps her speech
@@ -141,9 +150,9 @@ grey background and its soft shadow clings to the rim. Until a photo exists, the
 
 ## Measured (2026-10-21/22, this laptop: Iris Plus, installed Chrome)
 
-- Frames: desktop 3.2 MB in 10 atlases (470×718 a frame; 60 of the axis's 80 frames, 16 of the intro's), mobile
-  1.6 MB in 7 atlases; posters 36 KB / 26 KB. Decoded on the GPU after the intro: 117 MB (158 MB before the intro's
-  frames were let go).
+- Frames: desktop 4.2 MB in 12 atlases (468×716 a frame, every one of the axis's 80, restored with Real-ESRGAN),
+  mobile 1.6 MB in 7 atlases; posters 39 KB / 26 KB. Decoded on the GPU after the intro: 142 MB (the intro's
+  frames are let go).
 - Fonts: 289 KB for all four (Fraunces and Inter Tight cut to the weights and softness the hero uses, unused
   OpenType features dropped; `scripts/fonts-trim.py`); 348 KB before.
 - Pacing while sweeping the pointer over the board for 10 s: p50 16.7 ms, p95 17.0 ms, max 17.3 ms, no React commits
@@ -154,8 +163,8 @@ grey background and its soft shadow clings to the rim. Until a photo exists, the
 - LCP on fast 4G (9 Mbps, 150 ms): 1.6–2.0 s on desktop, about 1.1 s on a phone; the poster is the LCP element.
   CLS under 0.001 (fallback faces matched to the web fonts' metrics).
 - axe: 0 violations on every palette and on the open phone sheet; rendered-pixel text contrast ≥ 4.5:1 everywhere.
-- UpFork: the site's importer takes `registry/` (37 files, 2 demos, 51 assets with the doneness slices, no
-  warnings) and its builder makes the preview (`ok`, 571 kB).
+- UpFork: the site's importer takes `registry/` (38 files, 2 demos, 63 assets, 7.1 MB, no warnings) and its builder
+  makes the preview (`ok`, 596 kB).
 - Doneness slices: 22–24 KB each (360 px WebP), loaded lazily with the card.
 
 ## Decisions that differ from the brief (measured on the real frames)

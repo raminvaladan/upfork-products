@@ -28,7 +28,7 @@ export interface BoardProps {
 }
 
 export function Board(p: BoardProps) {
-  // The caption under the board's title: the hint, or the tasting note of the cut pointed at. Filled here, not by
+  // The caption beside the board's title: the hint, or the tasting note of the cut pointed at. Filled here, not by
   // React, so pointing along the board renders nothing; a short fade carries each change.
   const caption = useRef<HTMLSpanElement | null>(null);
   const peeked = useRef<string | null>(null);
@@ -39,13 +39,11 @@ export function Board(p: BoardProps) {
     el.parentElement!.toggleAttribute("data-peek", Boolean(cut));
     el.replaceChildren();
     if (cut) {
-      const name = document.createElement("span");
-      name.className = "mh-caption-name";
-      name.textContent = cut.name;
+      // The note alone: the plate's name is under the plate, lifted.
       const note = document.createElement("span");
       note.className = "mh-caption-note";
       note.textContent = cut.note;
-      el.append(name, note);
+      el.append(note);
       if (!p.reduced) el.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: "ease-out" });
     }
   };

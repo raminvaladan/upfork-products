@@ -32,6 +32,8 @@ uniform vec3 uRim;
 uniform float uRimStrength;
 uniform vec2 uRimOffset; // towards the light, in frame uv
 uniform vec2 uTexel;     // the scarf edge's neighbour distance, in frame uv
+uniform vec2 uPx;        // one source pixel, in frame uv
+uniform float uSharp;    // contrast-adaptive sharpening, 0 = off
 uniform float uMaskView; // 1 = show the scarf mask (debug)
 out vec4 outColor;
 
@@ -82,6 +84,22 @@ float edgeGate(vec3 c) {
     * smoothstep(${f(E.valMin - E.soft)}, ${f(E.valMin)}, hsv.z);
 }
 
+// Contrast-adaptive sharpening (after AMD's CAS): the frame's own detail lifted against its four neighbours, less
+// where the local contrast is already high (no ringing) and not at all on the silhouette (no halo on the background).
+vec3 sharpen(vec3 rgb) {
+  vec4 n = frameAt(vUv - vec2(0.0, uPx.y));
+  vec4 s = frameAt(vUv + vec2(0.0, uPx.y));
+  vec4 w = frameAt(vUv - vec2(uPx.x, 0.0));
+  vec4 e = frameAt(vUv + vec2(uPx.x, 0.0));
+  if (min(min(n.a, s.a), min(w.a, e.a)) < 0.99) return rgb;
+  vec3 cn = n.rgb / n.a, cs = s.rgb / s.a, cw = w.rgb / w.a, ce = e.rgb / e.a;
+  vec3 mn = min(rgb, min(min(cn, cs), min(cw, ce)));
+  vec3 mx = max(rgb, max(max(cn, cs), max(cw, ce)));
+  vec3 amp = sqrt(clamp(min(mn, 1.0 - mx) / max(mx, vec3(1e-4)), 0.0, 1.0));
+  vec3 avg = (cn + cs + cw + ce) * 0.25;
+  return clamp(rgb + (rgb - avg) * amp * uSharp, 0.0, 1.0);
+}
+
 float maskAt(vec2 uv) {
   vec4 c = frameAt(uv);
   return c.a < 0.002 ? 0.0 : scarfMask(c.rgb / c.a);
@@ -92,7 +110,9 @@ void main() {
   float a = c.a;
   if (a < 0.002) { outColor = vec4(0.0); return; }
   vec3 rgb = c.rgb / a;
+  // The mask reads the frame as it is; the colour is sharpened first, so the recolour keeps the sharpened knit.
   float m = scarfMask(rgb);
+  if (uSharp > 0.0 && a > 0.99) rgb = sharpen(rgb);
   if (uScarfAmount > 0.0 || uMaskView > 0.5) {
     // A roughly yellow pixel next to scarf is scarf: its blended edge would otherwise stay mustard.
     float n = max(max(maskAt(vUv + vec2(uTexel.x, 0.0)), maskAt(vUv - vec2(uTexel.x, 0.0))),
@@ -138,6 +158,7 @@ export class GLRenderer implements Renderer<Tex> {
   private u: Record<string, WebGLUniformLocation | null> = {};
   private palette: PaletteUniforms = { scarf: [0, 0, 0], scarfAmount: 0, rim: [1, 1, 1], rimStrength: 0, meanLuma: 0.68 };
   private maskView = false;
+  private sharpness = 0;
   private lostFlag = false;
   private onLostCb: (() => void) | null = null;
   private onRestoredCb: (() => void) | null = null;
@@ -180,6 +201,11 @@ export class GLRenderer implements Renderer<Tex> {
 
   setMaskView(on: boolean): void {
     this.maskView = on;
+  }
+
+  /** Contrast-adaptive sharpening of Maple's frames, 0 (off) to about 0.8. */
+  setSharpness(v: number): void {
+    this.sharpness = v;
   }
 
   setPalette(p: PaletteUniforms): void {
@@ -244,6 +270,8 @@ export class GLRenderer implements Renderer<Tex> {
     // About 3 source pixels up and to the left, whatever the frame's size on screen.
     gl.uniform2f(this.u.uRimOffset, -3 / l0.w, -3 / l0.h);
     gl.uniform2f(this.u.uTexel, E.reach / l0.w, E.reach / l0.h);
+    gl.uniform2f(this.u.uPx, 1 / l0.w, 1 / l0.h);
+    gl.uniform1f(this.u.uSharp, this.sharpness);
     gl.uniform1f(this.u.uMaskView, this.maskView ? 1 : 0);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -301,6 +329,8 @@ export class GLRenderer implements Renderer<Tex> {
       "uRimStrength",
       "uRimOffset",
       "uTexel",
+      "uPx",
+      "uSharp",
       "uMaskView",
     ]) {
       this.u[name] = gl.getUniformLocation(program, name);

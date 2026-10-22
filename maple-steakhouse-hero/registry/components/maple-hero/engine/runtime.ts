@@ -29,12 +29,14 @@ export interface RuntimeOptions {
   anchor: HTMLElement | null;
   bus: MapleBus;
   manifest: MapleManifest;
-  settings: Pick<HeroSettings, "gaze" | "timings">;
+  settings: Pick<HeroSettings, "gaze" | "timings" | "render">;
   palette: PaletteLook;
   /** "off" forces the Canvas 2D fallback (?gl=0). */
   gl?: "auto" | "off";
   /** Shows the scarf mask instead of the frame (?debug=mask). */
   maskView?: boolean;
+  /** Overrides settings.render.sharpness (?sharp=0.4, for comparing). */
+  sharpness?: number;
   tier?: TierName;
   /** Collects frame times and exposes the state on window.__maple (?debug). */
   debug?: boolean;
@@ -104,6 +106,7 @@ export function startMaple(o: RuntimeOptions): MapleRuntime {
     try {
       gl = new GLRenderer(o.canvas);
       gl.setMaskView(Boolean(o.maskView));
+      gl.setSharpness(o.sharpness ?? settings.render.sharpness);
     } catch {
       gl = null;
     }
@@ -661,7 +664,7 @@ export function startMaple(o: RuntimeOptions): MapleRuntime {
         return { state: controller.state, segment: controller.segment, position: controller.position, goal, intro: introState };
       },
       get store() {
-        return { residentMB: +(store.residentBytes / 1048576).toFixed(1), version: store.version };
+        return { residentMB: +(store.residentBytes / 1048576).toFixed(1), version: store.version, ...store.stats };
       },
       frameTimes,
       slow,

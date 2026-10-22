@@ -37,8 +37,15 @@ export interface Renderer<H> {
   dispose(): void;
 }
 
-/** Below this, a fractional position draws its nearer frame alone. */
-const SNAP = 0.02;
+/**
+ * Between two neighbouring frames, each is drawn alone for the first and last quarter of the way and they crossfade
+ * (smoothly) only in the middle half: a 50/50 mix of two poses reads as a soft double image, so it is kept short.
+ */
+const HOLD = 0.25;
+const blendWeight = (f: number) => {
+  const t = Math.min(1, Math.max(0, (f - HOLD) / (1 - 2 * HOLD)));
+  return t * t * (3 - 2 * t);
+};
 
 function layer<H>(store: FrameStore<H>, tier: TierInfo, ref: FrameRef, index: number): DrawLayer<H> | null {
   const f = store.frame(ref.clip, index);
@@ -53,10 +60,11 @@ function resolveRef<H>(store: FrameStore<H>, tier: TierInfo, ref: FrameRef): { l
   const i0 = Math.floor(idx);
   const i1 = Math.min(src.length - 1, i0 + 1);
   const f = idx - i0;
-  if (f > SNAP && f < 1 - SNAP && i1 !== i0 && store.has(ref.clip, i0) && store.has(ref.clip, i1)) {
+  const w = blendWeight(f);
+  if (w > 0 && w < 1 && i1 !== i0 && store.has(ref.clip, i0) && store.has(ref.clip, i1)) {
     const a = layer(store, tier, ref, i0);
     const b = layer(store, tier, ref, i1);
-    if (a && b) return { layers: [a, b], mix: f };
+    if (a && b) return { layers: [a, b], mix: w };
   }
   // Never blend with a stand-in several frames away: that reads as blur. The nearest resident frame alone.
   const one = layer(store, tier, ref, f >= 0.5 ? i1 : i0);

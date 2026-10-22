@@ -35,9 +35,9 @@ export const JUNCTION = { from: 91, searchAxis: true, headRegion: 0.45 };
  * Scale is relative to the source crop.
  */
 export const TIERS = {
-  // Desktop: 60 of the axis's 80 frames (the renderer blends neighbours, 1.3 source frames apart) and 16 of lower's 60
-  // (played once, in the intro): a quarter less to download and to keep decoded, with no visible difference.
-  desktop: { scale: 1, counts: { axis: 60, lower: 16, rise: 30 } },
+  // Desktop: every axis frame (thinned, the blend between neighbours further apart showed as a soft double image
+  // while she turned) and 16 of lower's 60 (played once, in the intro).
+  desktop: { scale: 1, counts: { axis: "all", lower: 16, rise: 30 } },
   mobile: { scale: 0.6, counts: { axis: 40, lower: 12, rise: 16 } },
 };
 

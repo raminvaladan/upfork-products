@@ -55,3 +55,10 @@ export async function extractFrames(input) {
   const count = fs.readdirSync(dir).filter((f) => /^\d{3,}\.png$/.test(f)).length;
   return { dir, count, framePath: (n) => path.join(dir, `${String(n).padStart(3, "0")}.png`) };
 }
+
+/** A folder of frames already extracted (%03d.png, numbered from 1), in the shape extractFrames returns. */
+export function framesIn(dir) {
+  if (!fs.existsSync(dir)) throw new Error(`No frames folder at ${dir}`);
+  const count = fs.readdirSync(dir).filter((f) => /^\d{3,}\.png$/.test(f)).length;
+  return { dir: path.resolve(dir), count, framePath: (n) => path.join(dir, `${String(n).padStart(3, "0")}.png`) };
+}
