@@ -6,6 +6,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { getMinute, getServerMinute, openStatus, subscribeMinute, zonedNow } from "../clock";
 import type { HeroSettings } from "../hero-settings";
+import { Cta } from "./Cta";
 import { PillRing } from "./PillRing";
 
 export function HornMark({ className }: { className?: string }) {
@@ -66,10 +67,9 @@ export function Nav({ settings, idPrefix }: { settings: HeroSettings; idPrefix: 
           <span className="mh-status-dot" aria-hidden="true" />
           <span className="mh-status-text">{status.text}</span>
         </p>
-        <a className="mh-btn mh-btn--nav" href={settings.reservationsUrl}>
+        <Cta href={settings.reservationsUrl} variant="nav">
           {copy.primaryCta}
-          <PillRing />
-        </a>
+        </Cta>
         <div className="mh-menu" ref={wrap}>
           <button
             type="button"

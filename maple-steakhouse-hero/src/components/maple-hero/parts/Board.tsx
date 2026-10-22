@@ -28,6 +28,28 @@ export interface BoardProps {
 }
 
 export function Board(p: BoardProps) {
+  // The caption under the board's title: the hint, or the tasting note of the cut pointed at. Filled here, not by
+  // React, so pointing along the board renders nothing; a short fade carries each change.
+  const caption = useRef<HTMLSpanElement | null>(null);
+  const peeked = useRef<string | null>(null);
+  const peek = (cut: Cut | null) => {
+    const el = caption.current;
+    if (!el || (cut?.id ?? null) === peeked.current) return;
+    peeked.current = cut?.id ?? null;
+    el.parentElement!.toggleAttribute("data-peek", Boolean(cut));
+    el.replaceChildren();
+    if (cut) {
+      const name = document.createElement("span");
+      name.className = "mh-caption-name";
+      name.textContent = cut.name;
+      const note = document.createElement("span");
+      note.className = "mh-caption-note";
+      note.textContent = cut.note;
+      el.append(name, note);
+      if (!p.reduced) el.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: "ease-out" });
+    }
+  };
+
   const rowRef = useRef<HTMLDivElement | null>(null);
   const plates = useRef(new Map<CutId, HTMLElement>());
 
@@ -130,7 +152,10 @@ export function Board(p: BoardProps) {
         <h2 className="mh-board-title" id="mh-board-title">
           {p.title}
         </h2>
-        <p className="mh-board-hint">{p.hint}</p>
+        <p className="mh-board-hint">
+          <span className="mh-caption-hint">{p.hint}</span>
+          <span className="mh-caption-cut" ref={caption} aria-hidden="true" />
+        </p>
       </div>
       <div className="mh-counter" aria-hidden="true">
         <span className="mh-deck">
@@ -165,6 +190,7 @@ export function Board(p: BoardProps) {
             embers={p.embers}
             pick={p.pick}
             onSelect={(c, el) => p.onSelect(c, el, "pointer")}
+            onPeek={peek}
             plateRef={(el) => {
               if (el) plates.current.set(cut.id, el);
               else plates.current.delete(cut.id);

@@ -24,6 +24,8 @@ export function Embers({ pick, min, max, ms }: { pick: number; min: number; max:
     let raf = 0;
     let sparks: Spark[] = [];
     let last = 0;
+    /** A warm flash over the plate as the sparks leave it: 1 → 0. */
+    let bloom = 0;
     const play = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.clientWidth;
@@ -31,19 +33,21 @@ export function Embers({ pick, min, max, ms }: { pick: number; min: number; max:
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       const count = min + Math.floor(Math.random() * (max - min + 1));
+      // From across the steak (an ellipse over the plate, seen at 45°), rising and drifting.
       sparks = Array.from({ length: count }, () => {
         const a = Math.random() * Math.PI * 2;
-        const d = Math.random() * w * 0.2;
+        const d = Math.sqrt(Math.random());
         return {
-          x: w / 2 + Math.cos(a) * d,
-          y: h * 0.56 + Math.sin(a) * d * 0.6,
-          vx: (Math.random() - 0.5) * 40,
-          vy: -(60 + Math.random() * 110),
-          r: 0.8 + Math.random() * 1.6,
-          life: 0.55 + Math.random() * 0.45,
-          hue: 18 + Math.random() * 26,
+          x: w / 2 + Math.cos(a) * d * w * 0.16,
+          y: h * 0.6 + Math.sin(a) * d * w * 0.07,
+          vx: (Math.random() - 0.5) * 46,
+          vy: -(70 + Math.random() * 130),
+          r: 1.1 + Math.random() * 1.9,
+          life: 0.6 + Math.random() * 0.4,
+          hue: 16 + Math.random() * 28,
         };
       });
+      bloom = 1;
       last = 0;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(tick);
@@ -59,6 +63,23 @@ export function Embers({ pick, min, max, ms }: { pick: number; min: number; max:
       ctx.globalCompositeOperation = "lighter";
       const span = ms / 1000;
       let alive = 0;
+      if (bloom > 0) {
+        bloom = Math.max(0, bloom - dt / 0.45);
+        const cx = canvas.clientWidth / 2;
+        const cy = canvas.clientHeight * 0.6;
+        const rx = canvas.clientWidth * 0.26;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx);
+        g.addColorStop(0, `hsla(28, 100%, 62%, ${0.42 * bloom * bloom})`);
+        g.addColorStop(1, "hsla(28, 100%, 50%, 0)");
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, 0.5);
+        ctx.translate(-cx, -cy);
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - rx, cy - rx, rx * 2, rx * 2);
+        ctx.restore();
+        alive++;
+      }
       for (const s of sparks) {
         s.life -= dt / span;
         if (s.life <= 0) continue;

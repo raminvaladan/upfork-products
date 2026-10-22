@@ -115,7 +115,10 @@ export function MapleStage(props: MapleStageProps) {
   }, [reduced]);
 
   const fig = m.figure;
+  // Before the runtime places her speech (and with reduced motion, when it never does), CSS puts it beside the
+  // poster's head from these.
   const muzzle = reduced ? m.muzzle.smile : m.muzzle.neutral;
+  const head = reduced ? m.head.smile : m.head.neutral;
   return (
     <div
       className="mh-stage"
@@ -158,9 +161,15 @@ export function MapleStage(props: MapleStageProps) {
       <div
         className="mh-anchor"
         ref={anchor}
-        style={{ left: drawn ? 0 : `${muzzle[0] * 100}%`, top: drawn ? 0 : `${muzzle[1] * 100}%` }}
+        style={{ "--mh-head-l": head[1], "--mh-head-r": head[3], "--mh-head-t": head[4], "--mh-mouth-y": muzzle[1] } as CSSProperties}
       >
-        <SpeechBubble bus={bus} msPerChar={settings.timings.typingMsPerChar} hideMs={settings.timings.bubbleHideMs} reduced={reduced} />
+        <SpeechBubble
+          bus={bus}
+          name={settings.maple.name}
+          msPerChar={settings.timings.typingMsPerChar}
+          hideMs={settings.timings.bubbleHideMs}
+          reduced={reduced}
+        />
       </div>
     </div>
   );

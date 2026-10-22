@@ -177,9 +177,11 @@ export function verticalExtent(fg, w, h) {
  * chromaticity matches the background within `chroma` and whose luminance is `lumMin`–`lumMax` of the background's
  * are shadow when they connect to the background through other such pixels (a region grown from the background
  * inside the zone). Growing from the background, not testing each pixel, keeps the grey sheen on a hoof and the
- * grey mix of white fur over a dark hoof: both match the colour test but sit inside the subject.
+ * grey mix of white fur over a dark hoof: both match the colour test but sit inside the subject. The grow also
+ * stops at an edge: a step bigger than `step` of the background's luminance between neighbours. A shadow fades
+ * smoothly; the outer toe of a hoof is as light a grey as the shadow but has a hard outline, and was eaten.
  */
-export function floorShadow(rgb, w, h, bg, bgMask, { zone = 0.955, chroma = 0.035, lumMin = 0.45, lumMax = 1.0 } = {}) {
+export function floorShadow(rgb, w, h, bg, bgMask, { zone = 0.955, chroma = 0.035, lumMin = 0.45, lumMax = 1.0, step = 0.05 } = {}) {
   const out = new Uint8Array(w * h);
   const fg = new Uint8Array(w * h);
   for (let p = 0; p < w * h; p++) fg[p] = bgMask[p] ? 0 : 1;
@@ -219,12 +221,17 @@ export function floorShadow(rgb, w, h, bg, bgMask, { zone = 0.955, chroma = 0.03
       }
     }
   }
+  const lumAt = (p) => luminance(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2]);
+  const maxStep = step * bl;
   while (head < tail) {
     const p = queue[head++];
     if (!bgMask[p]) out[p] = 1;
     const x = p % w;
+    const lp = lumAt(p);
     const visit = (q) => {
       if (seen[q] || !candidate[q] || q < from * w) return;
+      // Into the subject only across a smooth change; clear background is entered from anywhere.
+      if (!bgMask[q] && Math.abs(lumAt(q) - lp) > maxStep) return;
       seen[q] = 1;
       queue[tail++] = q;
     };

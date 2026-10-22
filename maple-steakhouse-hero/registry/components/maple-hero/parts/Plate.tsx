@@ -2,7 +2,8 @@
 
 // One cut on the board: the photo (or its drawn stand-in), seen at 45° and sitting on the counter on its own
 // shadow, with the name, weight and price, an aging badge and how many are left. Hover or keyboard focus lifts the
-// plate off the counter and turns Maple's head to it; a tasting note slides up. It is a link to the menu
+// plate off the counter and turns Maple's head to it, and the board's caption reads its tasting note (`onPeek`).
+// It is a link to the menu
 // underneath, so the board still works without JavaScript.
 
 import { m, type Variants } from "motion/react";
@@ -22,8 +23,8 @@ const dish: Variants = {
   lift: { y: -10, transition: spring },
 };
 // The contact shadow only fades: scaling its two gradients painted it again (a 50 ms frame at the first hover). The
-// wide, soft one under it is a single gradient, cheap to scale. Hidden layers rest at opacity 0.001, not 0: Chrome
-// paints a layer at 0 only when it first shows, and the note and the spread together cost a 33 ms first hover.
+// wide, soft one under it is a single gradient, cheap to scale. It rests at opacity 0.001, not 0: Chrome paints a
+// layer at 0 only when it first shows, a long frame at the first hover.
 const HIDDEN = 0.001;
 const shadow: Variants = {
   rest: { opacity: 1, transition: spring },
@@ -32,10 +33,6 @@ const shadow: Variants = {
 const spread: Variants = {
   rest: { opacity: HIDDEN, scale: 0.92, transition: spring },
   lift: { opacity: 1, scale: 1.08, transition: spring },
-};
-const note: Variants = {
-  rest: { opacity: HIDDEN, y: 6, transition: { type: "spring", stiffness: 380, damping: 30 } },
-  lift: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 380, damping: 30 } },
 };
 
 export interface PlateProps {
@@ -51,15 +48,21 @@ export interface PlateProps {
   /** Counts the guest's picks: a new value makes embers rise from the selected plate. */
   pick: number;
   onSelect: (cut: Cut, el: HTMLElement) => void;
+  /** The plate is pointed at or focused (the cut), or no longer (null): the board's caption reads its note. */
+  onPeek?: (cut: Cut | null) => void;
   plateRef?: (el: HTMLElement | null) => void;
 }
 
-export function Plate({ cut, index, selected, photo, href, bus, labels, reduced, embers, pick, onSelect, plateRef }: PlateProps) {
+export function Plate({ cut, index, selected, photo, href, bus, labels, reduced, embers, pick, onSelect, onPeek, plateRef }: PlateProps) {
   const onPointerEnter = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "touch") bus.setHovered(e.currentTarget);
+    if (e.pointerType === "touch") return;
+    bus.setHovered(e.currentTarget);
+    onPeek?.(cut);
   };
   const onPointerLeave = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "touch") bus.setHovered(null);
+    if (e.pointerType === "touch") return;
+    bus.setHovered(null);
+    onPeek?.(null);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === " ") {
@@ -86,9 +89,14 @@ export function Plate({ cut, index, selected, photo, href, bus, labels, reduced,
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       onFocus={(e) => {
-        if (e.currentTarget.matches(":focus-visible")) bus.setFocused(e.currentTarget);
+        if (!e.currentTarget.matches(":focus-visible")) return;
+        bus.setFocused(e.currentTarget);
+        onPeek?.(cut);
       }}
-      onBlur={() => bus.setFocused(null)}
+      onBlur={() => {
+        bus.setFocused(null);
+        onPeek?.(null);
+      }}
       onKeyDown={onKeyDown}
       onClick={(e) => {
         e.preventDefault();
@@ -132,9 +140,7 @@ export function Plate({ cut, index, selected, photo, href, bus, labels, reduced,
           <span className="mh-plate-count">{labels.left(cut.leftTonight)}</span>
         </span>
       </span>
-      <m.span className="mh-plate-note" variants={note}>
-        {cut.note}
-      </m.span>
+      <span className="mh-sr">{cut.note}</span>
     </m.a>
   );
 }

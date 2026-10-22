@@ -17,8 +17,7 @@ const OPTS: ControllerOptions = {
   lowerSpeed: 1.6,
   riseSpeed: 1.5,
   riseReverseSpeed: 2.2,
-  spring: { k: 120, maxSpeed: 70 },
-  fastSpring: { k: 320, maxSpeed: 150 },
+  spring: { k: 120, maxSpeed: 70, maxAccel: 420 },
   nod: { frames: 10, ms: 500 },
 };
 
@@ -43,9 +42,11 @@ function expectContinuous(trail: { clip: string; s: number }[]) {
   }
 }
 
+/** Down to the axis and settled on `s`. */
 function toLooking(c: MapleController, s = 190) {
   c.setGoal({ kind: "look", s });
-  run(c, 10, () => c.state === "looking");
+  run(c, 10, () => c.state === "looking" && Math.abs(c.position.s - s) < 0.05);
+  run(c, 0.3);
 }
 
 describe("controller: routes", () => {
@@ -66,7 +67,7 @@ describe("controller: routes", () => {
     expectContinuous(trail);
   });
 
-  it("looking → smiling: the fast spring to frame 229, then rise forward", () => {
+  it("looking → smiling: one track through frame 229, eased at both ends and never stopping between", () => {
     const c = new MapleController(OPTS);
     toLooking(c, 160);
     c.setGoal({ kind: "smile" });
@@ -74,29 +75,37 @@ describe("controller: routes", () => {
     c.onEvent((e) => events.push(e));
     const trail = run(c, 6, () => c.state === "smiling");
     expect(c.state).toBe("smiling");
-    expect(events).toContain("smiled");
-    const firstRise = trail.find((p) => p.clip === "rise")!;
-    expect(firstRise.s).toBeLessThan(231);
-    const lastAxis = [...trail].reverse().find((p) => p.clip === "axis")!;
-    expect(lastAxis.s).toBeGreaterThan(228.5);
+    expect(events).toEqual(["smiled"]);
+    expect(trail[trail.length - 1]).toMatchObject({ clip: "rise" });
+    // An eased start: the first step is a fraction of a frame.
+    expect(trail[1].s - 160).toBeLessThan(0.5);
+    // Across the junction (axis 229 = rise 229) she keeps moving.
+    const j = trail.findIndex((p) => p.clip === "rise");
+    expect(trail[j].s - trail[j - 1].s).toBeGreaterThan(0.3);
+    // Up the lift no faster than 1.5 × 24 fps.
+    for (let i = j + 1; i < trail.length; i++) expect(trail[i].s - trail[i - 1].s).toBeLessThanOrEqual(1.5 * 24 * DT + 0.05);
     expectContinuous(trail);
   });
 
-  it("smiling → looking: rise in reverse at 2.2×, arriving at axis frame 229", () => {
+  it("smiling → looking: down the lift and along the axis in one move, landing on the plate", () => {
     const c = new MapleController(OPTS);
     c.snapToSmile();
     c.setGoal({ kind: "look", s: 180 });
-    const trail = run(c, 6, () => c.state === "looking");
+    const events: string[] = [];
+    c.onEvent((e) => events.push(e));
+    const trail = run(c, 6, () => c.state === "looking" && Math.abs(c.position.s - 180) < 0.2);
     const rise = trail.filter((p) => p.clip === "rise");
-    // 72 frames at 2.2 × 24 ≈ 1.36 s
-    expect(rise.length * DT).toBeGreaterThan(1.25);
-    expect(rise.length * DT).toBeLessThan(1.5);
+    // 72 frames, at most 2.2 × 24 fps, with the start eased: between 1.36 and 2.2 s.
+    expect(rise.length * DT).toBeGreaterThan(1.3);
+    expect(rise.length * DT).toBeLessThan(2.2);
     expect(rise[1].s).toBeLessThan(rise[0].s);
+    expect(events).toEqual(["looking"]);
     expect(c.position.clip).toBe("axis");
-    expect(c.position.s).toBeCloseTo(229, 0);
+    expect(c.position.s).toBeCloseTo(180, 0);
+    expectContinuous(trail);
   });
 
-  it("idle → smiling goes the whole way: lower, junction, fast spring to 229, rise", () => {
+  it("idle → smiling goes the whole way: lower, junction, along the axis, rise", () => {
     const c = new MapleController(OPTS);
     c.setGoal({ kind: "smile" });
     const trail = run(c, 10, () => c.state === "smiling");
@@ -110,16 +119,15 @@ describe("controller: routes", () => {
     c.setGoal({ kind: "smile" });
     run(c, 3, () => c.position.clip === "rise" && c.position.s > 260);
     const turnAt = c.position.s;
+    // She slows, turns and heads back down within a fraction of a second, without a jump.
     c.setGoal({ kind: "look", s: 200 });
-    c.update(DT);
+    const down = run(c, 0.4);
     expect(c.position.s).toBeLessThan(turnAt);
+    expect(Math.max(...down.map((p) => p.s)) - turnAt).toBeLessThan(6);
     c.setGoal({ kind: "smile" });
-    c.update(DT);
-    const after = c.position.s;
-    c.update(DT);
-    expect(c.position.s).toBeGreaterThan(after);
-    const trail = run(c, 4, () => c.state === "smiling");
-    expectContinuous(trail);
+    const up = run(c, 4, () => c.state === "smiling");
+    expect(c.state).toBe("smiling");
+    expectContinuous([...down, ...up]);
   });
 
   it("lets the lowering play through when the goal changes mid-way (it is the only way down)", () => {

@@ -5,8 +5,9 @@ right end of the counter and watches the board of steaks:
 
 - she looks down at the cut the guest points at, and follows the pointer along the plates;
 - she keeps watching the guest's plate while they work the doneness probe;
-- she lifts her head into a big smile when they commit a doneness, or look back up at the headline;
-- she has opinions, in a speech bubble: *"Hi, I'm Maple. Don't worry, I'm the critic, not the special."*
+- she lifts her head into a big smile when they pick a cut or commit a doneness, or look back up at the headline;
+- she has opinions, set like a quotation beside her head with a brass leader to her cheek: *"Hi, I'm Maple. Don't
+  worry, I'm the critic, not the special."*
 
 Around her: a doneness card with a cross-section lens, a brass probe rail and a kitchen ticket that prints out of a
 slot; six plates on a walnut counter with a brass rail; a live open/closed pill in New York time; five palettes, light
@@ -94,16 +95,21 @@ At runtime (`src/components/maple-hero/engine/`, framework-free TypeScript):
 
 - `frame-store.ts` picks the tier, fetches atlases (axis, rise and lower coarse passes first, four at a time, after
   load and in idle time) and keeps a device-sized budget of them decoded (160 / 96 / 48 MB), releasing those off
-  Maple's route first; until a frame is in, the nearest decoded one stands in.
-- `controller.ts` is the clip graph (idle, looking, smiling, transit). Every route continues or reverses from where
-  she is; a critically damped spring moves her along the axis; the intro and approvals are scripts; input priority:
+  Maple's route first; until a frame is in, the nearest decoded one stands in. The intro's lowering is let go once
+  it has played (`retire`).
+- `controller.ts` is the clip graph (idle, looking, smiling, transit). After the intro she lives on one track: the
+  gaze axis and the lift into the smile end to end. One critically damped spring with a top acceleration moves her
+  along it, so a look, a smile and the way back down start and end gently and pass from the turn into the lift
+  without stopping. The intro and approvals (a picked cut, a committed doneness) are scripts; input priority:
   scripts, then a plate pointed at or focused, then the pointer over the board, then a smile after 450 ms above it.
 - `gaze.ts` maps the angle from her muzzle to the pointer onto the axis through the measured yaw table.
 - `renderer-gl.ts` (WebGL2) blends two exact neighbouring frames, recolours the scarf (HSV mask plus a neighbour rule
   for its edges, keeping the knit's shading) and adds a rim light; `renderer-2d.ts` is the fallback **without the
   recolour and rim** (every palette keeps the native mustard scarf there).
-- `runtime.ts` runs one `requestAnimationFrame` loop, paused off-screen and in hidden tabs, and redraws only when the
-  frame, the blend, the palette or the size changed. No React state changes per frame or per pointer move.
+- `runtime.ts` runs one `requestAnimationFrame` loop, paused off-screen, in hidden tabs and while she rests (woken by
+  any input), and redraws only when the frame, the blend, the palette or the size changed. It also keeps her speech
+  beside her head, on whichever side has room (or above it on phones), clear of the copy column. No React state
+  changes per frame or per pointer move.
 
 ## The steak photography
 
@@ -128,18 +134,25 @@ grey background and its soft shadow clings to the rim. Until a photo exists, the
   Fahrenheit"); the ticket is a `role="status"`; Maple's canvas is hidden from assistive tech, with a hidden line in
   its place; her lines go to a polite live region only when the guest caused them.
 - Focus rings are SVG strokes on pill shapes (`parts/PillRing.tsx`).
-- `prefers-reduced-motion`: no intro, no scrubbing, no embers; the smile poster, the bubble still speaks, short fades.
+- `prefers-reduced-motion`: no intro, no scrubbing, no embers; the smile poster, her lines still show (beside the
+  poster's head), short fades.
 - Without JavaScript: the neutral poster, the copy, the board as links to the menu, the buttons.
 - The phone layout opens the doneness card in a bottom sheet (Esc, the backdrop or a swipe down closes it).
 
 ## Measured (2026-10-21/22, this laptop: Iris Plus, installed Chrome)
 
-- Frames: desktop 4.0 MB in 12 atlases (470×718 a frame), mobile 1.6 MB in 7 atlases; posters 36 KB / 26 KB.
-- Pacing while sweeping the pointer over the board for 10 s: p50 16.7 ms, p95 17.0 ms, max 17.2 ms, no React commits.
+- Frames: desktop 3.2 MB in 10 atlases (470×718 a frame; 60 of the axis's 80 frames, 16 of the intro's), mobile
+  1.6 MB in 7 atlases; posters 36 KB / 26 KB. Decoded on the GPU after the intro: 117 MB (158 MB before the intro's
+  frames were let go).
+- Fonts: 289 KB for all four (Fraunces and Inter Tight cut to the weights and softness the hero uses, unused
+  OpenType features dropped; `scripts/fonts-trim.py`); 348 KB before.
+- Pacing while sweeping the pointer over the board for 10 s: p50 16.7 ms, p95 17.0 ms, max 17.3 ms, no React commits
+  (an occasional single 33 ms frame, about one run in six, with no part of the page to blame).
+- At rest, the loop sleeps: script time 17 ms in 6 s (52 ms when it ran every frame).
 - JavaScript: 32.4 KB gzipped eager for the hero (React and Next excluded); motion's animation features (45.8 KB) and
   the frame engine (10.4 KB) load after first paint.
-- LCP on fast 4G (9 Mbps, 150 ms): 1.6–2.0 s on desktop, about 1.0 s on a phone; the poster is the LCP element.
-  CLS 0.0007 (fallback faces matched to the web fonts' metrics).
+- LCP on fast 4G (9 Mbps, 150 ms): 1.6–2.0 s on desktop, about 1.1 s on a phone; the poster is the LCP element.
+  CLS under 0.001 (fallback faces matched to the web fonts' metrics).
 - axe: 0 violations on every palette and on the open phone sheet; rendered-pixel text contrast ≥ 4.5:1 everywhere.
 - UpFork: the site's importer takes `registry/` (37 files, 2 demos, 51 assets with the doneness slices, no
   warnings) and its builder makes the preview (`ok`, 571 kB).
@@ -165,9 +178,15 @@ grey background and its soft shadow clings to the rim. Until a photo exists, the
 - **Plates at 45°, not from above.** The brief's top-down plates hid a steak's thickness and floated like medallions;
   at 45° they sit on a counter top seen in perspective (the deck), Maple stands on it, and hover lifts a plate off
   it. The photographs are shot at 45° too, and every plate is placed by its rim (`photo-manifest.ts`).
-- **Short desktops.** Under 880 px of height the doneness card stands beside the headline (the stacked column only
-  fits above the board from about 880 px); under 800 px the board's heading is visually hidden and "left tonight"
-  shows on the guest's own plate only; under 722 px the ticket folds into one line, as briefed.
-- **The bubble** follows her mouth, but its anchor is held back so the bubble never slides under the copy column
-  when she turns far left.
+- **Short desktops.** Under 880 px of height the doneness card stands beside the headline, at the foot of the
+  column, with the ticket on one line (the brief folded it under 722 px), so her speech has the room above the card;
+  under 800 px "left tonight" shows on the guest's own plate only.
+- **Her speech is a quotation, not a bubble.** A cream bubble over the stage covered her face; her lines are set
+  beside her head like a pull quote (brass quote mark, italic line, her name) with a brass leader drawn from her
+  cheek, never over her. The plates' tasting notes moved from a floating card over the plates (it hid the embers) to
+  the board's caption line.
+- **Picking a cut** makes her lift her head and smile too (the brief smiled only on a doneness), holding the smile
+  while her line types.
+- **The hooves.** The floor-shadow cut grew into a hoof's outer toe, as light a grey as the shadow: it now stops at
+  a hard edge (a shadow fades, a hoof has an outline).
 - **Ports** 6100/6101: Chrome refuses port 6000.

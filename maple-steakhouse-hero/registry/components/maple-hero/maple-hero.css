@@ -611,55 +611,168 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+/* The buttons (parts/Cta.tsx). Brass: a polished pill lit from above (a light top edge, a darker foot, a warm glow
+   under it), a dark disc at its end holding a brass arrow. Line: an outlined pill with a brass menu mark. */
 .mh-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 22px;
+  gap: 12px;
+  height: 50px;
   border-radius: 999px;
-  background: var(--mh-accent);
-  color: var(--mh-on-accent);
   font-size: 15px;
   font-weight: 650;
-  letter-spacing: 0.005em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   outline: none;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.25),
-    0 10px 24px -14px var(--mh-shadow);
+  isolation: isolate;
   transition:
-    transform 260ms var(--mh-spring),
+    transform 320ms var(--mh-spring),
     box-shadow 260ms ease,
-    filter 200ms ease;
-}
-.mh-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.06);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.3),
-    0 16px 30px -14px var(--mh-shadow);
+    background-color 220ms ease;
 }
 .mh-btn:active {
-  transform: translateY(0) scale(0.98);
+  transform: translateY(0) scale(0.985);
 }
-.mh-btn--ghost {
-  background: transparent;
-  color: var(--mh-ink);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mh-ink) 34%, transparent);
+.mh-btn-label {
+  position: relative;
 }
-.mh-btn--ghost:hover {
-  filter: none;
-  background: color-mix(in srgb, var(--mh-ink) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mh-ink) 55%, transparent);
+.mh-btn--brass,
+.mh-btn--nav {
+  padding: 0 7px 0 24px;
+  color: var(--mh-on-accent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--mh-accent) 80%, #fff 20%) 0%,
+    var(--mh-accent) 48%,
+    color-mix(in oklab, var(--mh-accent) 86%, #000 14%) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    inset 0 0 0 1px color-mix(in oklab, var(--mh-accent) 72%, #000 28%),
+    0 12px 28px -14px color-mix(in srgb, var(--mh-accent) 70%, transparent),
+    0 3px 6px -3px rgb(0 0 0 / 0.4);
+}
+.mh-btn--brass:hover,
+.mh-btn--nav:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    inset 0 0 0 1px color-mix(in oklab, var(--mh-accent) 72%, #000 28%),
+    0 18px 36px -14px color-mix(in srgb, var(--mh-accent) 85%, transparent),
+    0 4px 8px -3px rgb(0 0 0 / 0.4);
+}
+/* A band of light across the brass, once per hover. */
+.mh-btn-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mh-btn-sheen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  background: linear-gradient(100deg, transparent 0%, rgb(255 255 255 / 0) 20%, rgb(255 255 255 / 0.42) 50%, rgb(255 255 255 / 0) 80%, transparent 100%);
+  transform: translateX(-120%) skewX(-12deg);
+}
+.mh-btn:hover .mh-btn-sheen::before {
+  transform: translateX(260%) skewX(-12deg);
+  transition: transform 900ms cubic-bezier(0.25, 0.6, 0.2, 1);
+}
+.mh-btn-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  color: var(--mh-accent);
+  background: color-mix(in oklab, var(--mh-on-accent) 92%, var(--mh-accent) 8%);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.35),
+    0 1px 0 rgb(255 255 255 / 0.35);
+  transition: transform 320ms var(--mh-spring);
+}
+.mh-btn-icon svg {
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 380ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.mh-btn-icon svg + svg {
+  transform: translateX(-30px);
+}
+.mh-btn:hover .mh-btn-icon {
+  transform: scale(1.06);
+}
+.mh-btn:hover .mh-btn-icon svg {
+  transform: translateX(30px);
+}
+.mh-btn:hover .mh-btn-icon svg + svg {
+  transform: none;
 }
 .mh-btn--nav {
   display: none;
   height: 40px;
   padding: 0 18px;
   font-size: 14px;
+}
+.mh-btn--line {
+  padding: 0 24px 0 20px;
+  color: var(--mh-ink);
+  background-color: color-mix(in srgb, var(--mh-ink) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mh-ink) 28%, transparent);
+}
+.mh-btn--line:hover {
+  transform: translateY(-1px);
+  background-color: color-mix(in srgb, var(--mh-ink) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mh-accent) 75%, transparent);
+}
+/* The menu mark: three brass rules of a menu card; on hover they settle to one length, like a page turned. */
+.mh-btn-menu {
+  display: grid;
+  gap: 3px;
+  width: 15px;
+}
+.mh-btn-menu i {
+  display: block;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--mh-accent);
+  transform-origin: left center;
+  transition: transform 320ms var(--mh-spring);
+}
+.mh-btn-menu i:nth-child(2) {
+  transform: scaleX(0.6);
+}
+.mh-btn-menu i:nth-child(3) {
+  transform: scaleX(0.82);
+}
+.mh-btn--line:hover .mh-btn-menu i:nth-child(1) {
+  transform: scaleX(0.7);
+}
+.mh-btn--line:hover .mh-btn-menu i:nth-child(2) {
+  transform: none;
+  transition-delay: 40ms;
+}
+.mh-btn--line:hover .mh-btn-menu i:nth-child(3) {
+  transform: scaleX(0.5);
+  transition-delay: 80ms;
 }
 
 /* ---------------------------------------------------------------------------------------------------- focus rings (SVG strokes) */
@@ -697,11 +810,12 @@
 
 /* ---------------------------------------------------------------------------------------------------- stage */
 
+/* On phones there is no room beside her head: the space above it is where her speech goes. */
 .mh-stage {
   position: relative;
   z-index: 3;
   justify-self: end;
-  margin: 38px 5vw 0 0;
+  margin: 104px 5vw 0 0;
   height: 44svh;
   min-height: 300px;
   aspect-ratio: var(--mh-aspect);
@@ -768,64 +882,167 @@
   pointer-events: none;
 }
 
-/* ---------------------------------------------------------------------------------------------------- speech bubble */
+/* ---------------------------------------------------------------------------------------------------- her speech */
 
+/* Set like a quotation in a menu, beside her head and never over it: a brass opening quote, the line in Fraunces
+   italic, her name signed under it, and a hairline brass leader that draws out of a dot at her cheek. The runtime
+   places the card and the leader every frame (stage px); before it does, CSS puts the card beside the poster's head. */
 .mh-anchor {
   position: absolute;
-  width: 0;
-  height: 0;
+  inset: 0;
   z-index: 6;
-  will-change: transform;
+  pointer-events: none;
 }
-.mh-bubble {
+.mh-say {
+  --mh-say-max: 280px;
   position: absolute;
-  right: 40px;
-  bottom: 22px;
-  width: max-content;
-  max-width: min(240px, 44vw);
+  inset: 0;
   opacity: 0;
-  transform: translate(10px, 10px) scale(0.86);
-  transform-origin: 100% 100%;
+  visibility: hidden;
   transition:
     opacity 260ms ease,
-    transform 420ms var(--mh-spring);
-  filter: drop-shadow(0 14px 22px color-mix(in srgb, var(--mh-shadow) 55%, transparent));
+    visibility 0s linear 260ms;
 }
-.mh-bubble[data-show] {
+.mh-say[data-show] {
   opacity: 1;
-  transform: none;
+  visibility: visible;
+  transition: opacity 200ms ease;
 }
-.mh-bubble-body {
+.mh-say-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: var(--mh-say-max);
+  margin: 0;
+  padding: 10px 2px 0 26px;
+  will-change: transform;
+}
+/* A soft pool of the background behind the words, so the banquette's pattern stays quiet under them. */
+.mh-say-card::before {
+  content: "";
+  position: absolute;
+  inset: -30px -40px -26px -44px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--mh-bg) 70%, transparent) 0%, color-mix(in srgb, var(--mh-bg) 42%, transparent) 60%, transparent 100%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.mh-say[data-show] .mh-say-card::before {
+  opacity: 1;
+  transition: opacity 500ms ease 260ms;
+}
+/* The opening quote stands in the card's indent, so it never runs past the card's edge. */
+.mh-say-mark {
+  position: absolute;
+  left: -0.04em;
+  top: -0.14em;
+  color: var(--mh-accent);
+  font-family: var(--mh-display);
+  font-size: 58px;
+  font-weight: 600;
+  line-height: 1;
+  font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+}
+.mh-say-body {
   position: relative;
   display: grid;
-  padding: 12px 16px 13px;
-  border-radius: 18px 18px 6px 18px;
-  background: var(--mh-bubble);
-  color: var(--mh-bubble-ink);
+  margin: 0;
+  color: var(--mh-ink);
   font-family: var(--mh-display);
   font-style: italic;
-  font-size: 15.5px;
-  font-weight: 450;
-  line-height: 1.32;
-  font-variation-settings: "opsz" 18, "SOFT" 80, "WONK" 0;
+  font-size: 16.5px;
+  font-weight: 460;
+  line-height: 1.3;
+  letter-spacing: -0.004em;
+  font-variation-settings: "opsz" 24, "SOFT" 50;
 }
-.mh-bubble-sizer,
-.mh-bubble-text {
+.mh-say-sizer,
+.mh-say-text {
   grid-area: 1 / 1;
 }
-.mh-bubble-sizer {
+.mh-say-sizer {
   visibility: hidden;
 }
-.mh-bubble-tail {
+.mh-say-by {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 9px;
+  color: var(--mh-accent);
+  font-family: var(--mh-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.mh-say-by::before {
+  content: "";
+  width: 20px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.75;
+}
+/* The card's parts arrive one after another, after the leader. */
+.mh-say-card > * {
+  opacity: 0;
+  translate: 0 5px;
+  transition:
+    opacity 200ms ease,
+    translate 200ms ease;
+}
+.mh-say[data-show] .mh-say-card > * {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity 360ms ease 260ms,
+    translate 520ms var(--mh-spring) 260ms;
+}
+.mh-say[data-show] .mh-say-card > .mh-say-by {
+  transition-delay: 420ms;
+}
+.mh-say-lead {
   position: absolute;
-  right: -26px;
-  bottom: -22px;
-  width: 40px;
-  height: 34px;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
-.mh-bubble-tail path {
-  fill: var(--mh-bubble);
+.mh-say-lead path {
+  fill: none;
+  stroke: var(--mh-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0s linear 260ms;
+}
+.mh-say[data-show] .mh-say-lead path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 380ms cubic-bezier(0.25, 0.7, 0.2, 1) 60ms;
+}
+.mh-say-dot {
+  position: absolute;
+  left: -3.5px;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mh-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mh-accent) 28%, transparent), 0 0 10px 2px color-mix(in srgb, var(--mh-accent) 45%, transparent);
+  will-change: transform;
+}
+/* Before the runtime places it (and with reduced motion, when it never does): beside the poster's head, no leader. */
+.mh-say:not([data-placed]) .mh-say-card {
+  left: auto;
+  right: calc((1 - var(--mh-head-l)) * 100% + 22px);
+  top: calc(var(--mh-mouth-y) * 100%);
+  translate: 0 -100%;
+}
+.mh-say:not([data-placed]) :is(.mh-say-lead, .mh-say-dot) {
+  display: none;
 }
 
 /* ---------------------------------------------------------------------------------------------------- board */
@@ -851,10 +1068,48 @@
   padding: 0 var(--mh-pad) 10px;
   white-space: nowrap;
 }
+/* The caption: the hint, or the name and tasting note of the cut pointed at, crossfaded in place. */
 .mh-board-hint {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.mh-caption-hint,
+.mh-caption-cut {
+  grid-area: 1 / 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: opacity 200ms ease;
+}
+.mh-caption-cut {
+  opacity: 0;
+}
+.mh-board-hint[data-peek] .mh-caption-hint {
+  opacity: 0;
+}
+.mh-board-hint[data-peek] .mh-caption-cut {
+  opacity: 1;
+}
+.mh-caption-name {
+  margin-right: 10px;
+  color: var(--mh-accent);
+  font-family: var(--mh-ui);
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.mh-caption-name::after {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 1px;
+  margin-left: 10px;
+  vertical-align: 0.3em;
+  background: currentColor;
+  opacity: 0.7;
 }
 .mh-board-title {
   font-family: var(--mh-ui);
@@ -937,6 +1192,8 @@
   box-shadow: 0 2px 4px rgb(0 0 0 / 0.35);
   overflow: hidden;
 }
+/* The glint's keyframes move it in px and vw only, so the compositor runs them: container units, or a percentage of
+   its own box, made Chrome restyle the page every frame. */
 .mh-rail-glint {
   position: absolute;
   top: 0;
@@ -956,7 +1213,7 @@
   }
   70%,
   100% {
-    transform: translateX(calc(100cqw + 20px));
+    transform: translateX(calc(100vw + 20px));
   }
 }
 .mh-posts {
@@ -1036,8 +1293,7 @@
 /* Layers made up front: promoting them at the first hover cost a 130 ms raster on an Iris Plus. */
 .mh-plate-photo,
 .mh-plate-shadow,
-.mh-plate-spread,
-.mh-plate-note {
+.mh-plate-spread {
   will-change: transform, opacity;
 }
 /* The cut-out placed by its rim (--mh-rx/ry/rw/rh, from photo-manifest.ts): the rim fills the dish's width and
@@ -1151,32 +1407,6 @@
 .mh-plate[data-selected] .mh-plate-yours {
   display: inline;
 }
-.mh-plate-note {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% - 4px);
-  z-index: 5;
-  width: max-content;
-  max-width: 260px;
-  margin-left: -130px;
-  padding: 8px 12px 9px;
-  border-radius: 12px;
-  background: var(--mh-bubble);
-  color: var(--mh-bubble-ink);
-  font-family: var(--mh-display);
-  font-style: italic;
-  font-size: 13px;
-  line-height: 1.3;
-  text-align: center;
-  pointer-events: none;
-  box-shadow: 0 12px 24px -14px rgb(0 0 0 / 0.6);
-  opacity: 0;
-}
-.mh-plate:nth-child(1) .mh-plate-note {
-  left: 0;
-  margin-left: 0;
-}
-
 /* Before the entrance plays (scripted pages only), the plates wait off-stage; a fallback reveals them anyway. */
 .mh[data-js]:not([data-reduced]) .mh-plate[data-enter] {
   opacity: 0;
@@ -1728,11 +1958,6 @@
     font-size: 11px;
     letter-spacing: 0.2em;
   }
-  .mh-bubble {
-    right: 34px;
-    bottom: 50px;
-    max-width: 250px;
-  }
   .mh-nav {
     height: 72px;
   }
@@ -1747,6 +1972,9 @@
     align-self: end;
     margin: 0 0 -6px;
     height: min(560px, 64cqw);
+  }
+  .mh-say-body {
+    font-size: 18px;
   }
   .mh-board {
     --mh-dish-w: 148px;
@@ -1772,9 +2000,9 @@
     --mh-stage-w: calc(var(--mh-stage-h) * var(--mh-aspect));
     --mh-stage-right: calc(var(--mh-pad) + 1.5cqw);
     --mh-copy-w: calc(100cqw - var(--mh-pad) - var(--mh-stage-right) - var(--mh-stage-w) * 0.93 - 3cqw);
-    /* The bubble hangs up and to the left of her mouth (about 0.55 of the stage's width): what is left of it. */
-    --mh-bubble-w: clamp(200px, 17cqw, 270px);
-    --mh-copy-w-short: calc(100cqw - var(--mh-pad) - var(--mh-stage-right) - var(--mh-stage-w) * 0.47 - 34px - var(--mh-bubble-w) - 2cqw);
+    /* The short layout's copy column (headline and doneness card side by side) leaves this much beside her. */
+    --mh-say-w: clamp(200px, 17cqw, 270px);
+    --mh-copy-w-short: calc(100cqw - var(--mh-pad) - var(--mh-stage-right) - var(--mh-stage-w) * 0.47 - 34px - var(--mh-say-w) - 2cqw);
   }
   .mh-nav {
     position: absolute;
@@ -1844,6 +2072,9 @@
     flex-direction: column;
     align-items: stretch;
   }
+  .mh-ctas .mh-btn--brass {
+    justify-content: space-between;
+  }
   .mh-card-slot {
     padding-top: 2.4cqh;
     max-width: 700px;
@@ -1863,11 +2094,8 @@
     width: var(--mh-stage-w);
     min-height: 0;
   }
-  .mh-bubble {
-    max-width: var(--mh-bubble-w);
-  }
-  .mh-bubble-body {
-    font-size: clamp(14.5px, 1.95cqh, 18px);
+  .mh-say-body {
+    font-size: clamp(15.5px, 2.05cqh, 19px);
   }
 
   .mh-board {
@@ -1879,9 +2107,22 @@
     position: absolute;
     z-index: 4;
     left: var(--mh-pad);
-    top: calc(var(--mh-counter) + var(--mh-front) - var(--mh-dish-row) - 37px);
+    bottom: calc(100cqh - var(--mh-counter) - var(--mh-front) + var(--mh-dish-row) + 16px);
+    max-width: calc(100cqw - var(--mh-pad) - var(--mh-stage-right) - var(--mh-stage-w) * 0.9);
     height: auto;
     padding: 0;
+    white-space: normal;
+  }
+  .mh-board-title {
+    white-space: nowrap;
+  }
+  .mh-board-hint {
+    font-size: clamp(13.5px, 1.75cqh, 15.5px);
+  }
+  .mh-caption-hint,
+  .mh-caption-cut {
+    overflow: visible;
+    text-wrap: pretty;
   }
   /* Maple stands on the deck at the counter line; the front face starts --mh-front below it. */
   .mh-counter {
@@ -1922,8 +2163,8 @@
 }
 
 /* Desktop width, a hero under 880 px tall (most laptops, UpFork's card at 1280×800): the stacked copy column no longer
-   fits above the board, so the doneness card moves beside the headline, clear of Maple's bubble. Never the stacked
-   phone layout because of height. */
+   fits above the board, so the doneness card moves beside the headline, at the foot of the column so her speech has
+   the room above it. Never the stacked phone layout because of height. */
 @container mh (max-height: 879px) {
   /* On the frame's children: the frame is the container and cannot query its own height. */
   .mh-frame > * {
@@ -1952,79 +2193,16 @@
   .mh-ctas {
     flex-direction: row;
   }
+  /* The card stands at the foot of its column, its ticket on one line: the room above it, beside her head, is where
+     her speech goes. */
   .mh-card-slot {
     padding-top: 0;
-    align-self: start;
+    align-self: end;
   }
   .mh-card {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 12px;
     padding: 14px 16px;
-  }
-  .mh-card-main {
-    row-gap: 8px;
-  }
-  .mh-rail-wrap {
-    padding-top: 20px;
-  }
-}
-
-/* Under 800 px the board's heading steps aside (it stays for screen readers): the plates speak for themselves; how
-   many are left shows on the guest's own plate only. */
-@container mh (max-height: 799px) {
-  .mh-plate:not([data-selected]) .mh-plate-left {
-    display: none;
-  }
-  .mh-board-head {
-    clip-path: inset(50%);
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-}
-
-/* Under 722 px (UpFork's full-page view is about 1519×629): the same layout, scaled down further; the ticket folds
-   into one line and the board's heading steps aside for the plates. */
-@container mh (max-height: 721px) {
-  /* On the frame's children: the frame is the container and cannot query its own height. */
-  .mh-frame > * {
-    --mh-nav: 60px;
-    --mh-counter: 84.5cqh;
-  }
-  .mh-copy {
-    top: calc(var(--mh-nav) + 2cqh);
-  }
-  .mh-eyebrow {
-    font-size: 10.5px;
-  }
-  .mh-h1 {
-    font-size: clamp(36px, min(7.2cqh, 4.2cqw), 56px);
-  }
-  .mh-lede {
-    gap: 14px;
-  }
-  .mh-sub {
-    font-size: 14px;
-    line-height: 1.5;
-  }
-  .mh-btn {
-    height: 40px;
-    padding: 0 18px;
-    font-size: 14px;
-  }
-  .mh-card {
-    row-gap: 10px;
-    padding: 12px 14px 12px;
-  }
-  .mh-rail-wrap {
-    padding-top: 16px;
-  }
-  .mh-done-name {
-    font-size: 22px;
-  }
-  .mh-done-desc {
-    font-size: 12px;
   }
   /* The ticket folds into one line. */
   .mh-ticket-full,
@@ -2058,12 +2236,67 @@
     bottom: 3px;
     width: 70px;
   }
-  .mh-board-head {
-    clip-path: inset(50%);
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+  .mh-card-main {
+    row-gap: 8px;
+  }
+  .mh-rail-wrap {
+    padding-top: 20px;
+  }
+}
+
+/* Under 800 px how many are left shows on the guest's own plate only. */
+@container mh (max-height: 799px) {
+  .mh-plate:not([data-selected]) .mh-plate-left {
+    display: none;
+  }
+}
+
+/* Under 722 px (UpFork's full-page view is about 1519×629): the same layout, scaled down further. */
+@container mh (max-height: 721px) {
+  /* On the frame's children: the frame is the container and cannot query its own height. */
+  .mh-frame > * {
+    --mh-nav: 60px;
+    --mh-counter: 84.5cqh;
+  }
+  .mh-copy {
+    top: calc(var(--mh-nav) + 2cqh);
+  }
+  .mh-eyebrow {
+    font-size: 10.5px;
+  }
+  .mh-h1 {
+    font-size: clamp(36px, min(7.2cqh, 4.2cqw), 56px);
+  }
+  .mh-lede {
+    gap: 14px;
+  }
+  .mh-sub {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .mh-btn {
+    height: 44px;
+    font-size: 14px;
+  }
+  .mh-btn--brass {
+    padding-left: 20px;
+  }
+  .mh-btn-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .mh-card {
+    row-gap: 10px;
+    padding: 12px 14px 12px;
+  }
+  .mh-rail-wrap {
+    padding-top: 16px;
+  }
+  .mh-done-name {
+    font-size: 22px;
+  }
+  .mh-done-desc {
+    font-size: 12px;
   }
   .mh-plate {
     gap: 7px;
@@ -2084,12 +2317,20 @@
   animation: none !important;
 }
 .mh[data-reduced] .mh-btn,
-.mh[data-reduced] .mh-bubble,
+.mh[data-reduced] .mh-say,
+.mh[data-reduced] .mh-say-card > *,
 .mh[data-reduced] .mh-plate-ring,
 .mh[data-reduced] .mh-units-thumb {
   transition-duration: 160ms;
   transition-timing-function: ease;
 }
-.mh[data-reduced] .mh-bubble {
+.mh[data-reduced] .mh-say-card > * {
+  translate: none;
+}
+.mh[data-reduced] .mh-btn-sheen,
+.mh[data-reduced] .mh-btn-icon svg + svg {
+  display: none;
+}
+.mh[data-reduced] .mh-btn:hover .mh-btn-icon svg {
   transform: none;
 }

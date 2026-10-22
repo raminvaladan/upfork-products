@@ -105,8 +105,9 @@ describe("keyer: floor shadow", () => {
         if (y >= 46 && y <= 47 && x >= 19 && x <= 20) return [150, 146, 139];
         return y >= 44 ? [60, 52, 48] : [130, 55, 20];
       }
-      // The contact shadow: the background at 70% under and round the hoof.
-      if (y >= 51 && y <= 54 && x >= 10 && x <= 29) return BG.map((v) => Math.round(v * 0.7));
+      // The contact shadow under and round the hoof: 70% of the background, fading out softly to the sides.
+      const dx = Math.max(0, 10 - x, x - 29);
+      if (y >= 51 && y <= 54 && dx < 8) return BG.map((v) => Math.round(v * (0.7 + 0.3 * (dx / 8))));
       return null;
     });
     const k = keyFrame(rgb, w, h, BG, { holeArea: 4, speck: 2 });
@@ -114,6 +115,23 @@ describe("keyer: floor shadow", () => {
     expect(k.alpha[52 * w + 20]).toBe(0); // shadow under it
     expect(k.alpha[46 * w + 19]).toBe(1); // the sheen inside the hoof stays
     expect(k.alpha[40 * w + 20]).toBe(1); // the leg
+  });
+
+  it("keeps a hoof's outer toe as light a grey as the shadow: it has a hard outline, a shadow fades", () => {
+    const w = 40;
+    const h = 60;
+    const shade = (f) => BG.map((v) => Math.round(v * f));
+    const rgb = image(w, h, (x, y) => {
+      if (x >= 15 && x <= 24 && y >= 5 && y <= 50) return y >= 44 ? [60, 52, 48] : [130, 55, 20];
+      // The outer toe beside the hoof: shadow-coloured (60% of the background), hard-edged.
+      if (x >= 11 && x <= 14 && y >= 45 && y <= 50) return shade(0.6);
+      const dx = Math.max(0, 10 - x, x - 29);
+      if (y >= 51 && y <= 54 && dx < 8) return shade(0.75 + 0.25 * (dx / 8));
+      return null;
+    });
+    const k = keyFrame(rgb, w, h, BG, { holeArea: 4, speck: 2 });
+    expect(k.alpha[47 * w + 12]).toBe(1); // the toe stays
+    expect(k.alpha[53 * w + 12]).toBe(0); // the shadow under it goes
   });
 
   it("only works in the floor zone", () => {

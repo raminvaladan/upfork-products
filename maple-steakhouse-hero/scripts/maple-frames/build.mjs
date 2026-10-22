@@ -282,6 +282,49 @@ async function keyedRaw(n) {
   return data;
 }
 
+/**
+ * Her head in frame `n` (source px): its edges beside the mouth (the cheeks) and over the whole head down to the
+ * mouth (the ears stick out further), left and right, and its top (the horns). The hero places her speech beside
+ * her head, clear of her face, on whichever side has room.
+ */
+const headEdges = new Map();
+async function headEdgeOf(n) {
+  if (headEdges.has(n)) return headEdges.get(n);
+  const rgba = await keyedRaw(n);
+  const m = fillMuzzle(n);
+  const on = (x, y) => rgba[(y * W + x) * 4 + 3] > 128;
+  const rows = (ya, yb) => [Math.max(0, Math.round(ya)), Math.min(H - 1, Math.round(yb))];
+  const left = (ya, yb) => {
+    const [a, b] = rows(ya, yb);
+    let edge = W;
+    for (let y = a; y <= b; y++) for (let x = 0; x < edge; x++) if (on(x, y)) { edge = x; break; }
+    return edge;
+  };
+  const right = (ya, yb) => {
+    const [a, b] = rows(ya, yb);
+    let edge = -1;
+    for (let y = a; y <= b; y++) for (let x = W - 1; x > edge; x--) if (on(x, y)) { edge = x; break; }
+    return edge;
+  };
+  const e = {
+    cheekL: left(m.y - px(20), m.y + px(25)),
+    headL: left(m.y - px(140), m.y + px(25)),
+    cheekR: right(m.y - px(20), m.y + px(25)),
+    headR: right(m.y - px(140), m.y + px(25)),
+    top: H,
+  };
+  for (let y = 0; y < Math.round(m.y) && e.top === H; y++) for (let x = e.headL; x <= e.headR; x++) if (on(x, y)) { e.top = y; break; }
+  headEdges.set(n, e);
+  return e;
+}
+const normHead = (e) => [
+  round4((e.cheekL - crop.x) / crop.width),
+  round4((e.headL - crop.x) / crop.width),
+  round4((e.cheekR - crop.x) / crop.width),
+  round4((e.headR - crop.x) / crop.width),
+  round4((e.top - crop.y) / crop.height),
+];
+
 /** The figure in the neutral poster: horns' top, hooves' line, and where the hooves stand. */
 async function figureOf(n) {
   const rgba = await keyedRaw(n);
@@ -458,11 +501,14 @@ async function encodeTier(tier, spec, quality) {
       bytes += webp.length;
       atlases.push({ url: `/maple/frames/${tier}/${file}`, width: grid.width, height: grid.height, bytes: webp.length, level: plan[a].level });
     }
+    const head = [];
+    for (const n of src) head.push(normHead(await headEdgeOf(n)));
     clips[name] = {
       src,
       rects,
       atlases,
       muzzle: src.map((n) => norm(fillMuzzle(n))),
+      head,
     };
     if (name === "axis") {
       clips[name].yaw = monotoneYaw(src.map((n) => fillMuzzle(n).x)).map(round4);
@@ -553,6 +599,7 @@ const manifest = {
   background,
   figure,
   muzzle: { neutral: norm(fillMuzzle(POSTERS.neutral)), smile: norm(fillMuzzle(POSTERS.smile)) },
+  head: { neutral: normHead(await headEdgeOf(POSTERS.neutral)), smile: normHead(await headEdgeOf(POSTERS.smile)) },
   junction: { source: junction, frames: 4 },
   scarf: { meanLuma },
   posters,

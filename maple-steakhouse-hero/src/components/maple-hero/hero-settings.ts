@@ -367,6 +367,8 @@ export const heroSettings = {
     { key: "well-done", label: "Well done", short: "Well", f: 160, c: 71, description: "Cooked through, no pink.", rail: "#8A6A55" },
   ] satisfies Doneness[] as Doneness[],
   maple: {
+    /** Signed under her lines. */
+    name: "Maple",
     lines: {
       intro: "Hi, I'm Maple. Don't worry, I'm the critic, not the special.",
       chefsPick: "That's exactly how the chef would do it.",
@@ -404,10 +406,12 @@ export const heroSettings = {
     dwellMs: 450,
     /** On touch screens, this long after the last touch → smile. */
     touchIdleMs: 2500,
-    /** The spring on the axis, in source frames: k and the top speed. */
-    spring: { k: 120, maxSpeed: 70 },
-    /** The quicker spring that takes her to the axis's end before she lifts her head. */
-    fastSpring: { k: 320, maxSpeed: 150 },
+    /**
+     * The spring along her track (the gaze axis, then the lift into the smile), in source frames: stiffness, top
+     * speed on the axis and top acceleration, so every move starts and ends gently. On the lift the top speed is
+     * timings.riseSpeed / riseReverseSpeed.
+     */
+    spring: { k: 120, maxSpeed: 70, maxAccel: 420 },
   },
   timings: {
     intro: {
@@ -420,8 +424,8 @@ export const heroSettings = {
       scanLeft: 1.1,
       scanBack: 1.0,
     },
-    riseSpeed: 1.5,
-    riseReverseSpeed: 2.2,
+    riseSpeed: 2,
+    riseReverseSpeed: 2.4,
     /** After an approval she holds the smile this long before she follows the pointer again (s). */
     approvalHold: 2.2,
     nod: { frames: 10, ms: 500 },
@@ -432,7 +436,7 @@ export const heroSettings = {
     /** The temperature readout counts between values in this long. */
     countMs: 520,
     boardStaggerMs: 60,
-    embers: { min: 18, max: 28, ms: 900 },
+    embers: { min: 26, max: 38, ms: 1250 },
   },
 };
 

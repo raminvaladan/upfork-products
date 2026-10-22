@@ -30,7 +30,7 @@
     "test": "vitest run",
     "maple:frames": "node scripts/maple-frames/build.mjs --input \"C:/Ramin/irinlayer/prompt/component/steak-hero/maple-source.mp4\"",
     "photos:build": "node scripts/photos/build.mjs",
-    "fonts": "node scripts/fonts.mjs",
+    "fonts": "node scripts/fonts.mjs && python scripts/fonts-trim.py src/components/maple-hero/fonts src/components/maple-hero/fonts",
     "registry": "node scripts/registry.mjs"
   },
   "dependencies": {

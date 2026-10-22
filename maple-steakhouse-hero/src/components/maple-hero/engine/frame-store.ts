@@ -147,6 +147,7 @@ export class FrameStore<H> {
   private started = false;
   private disposed = false;
   private coarseSent = false;
+  private readonly retired = new Set<ClipName>();
   private direction: Record<ClipName, 1 | -1> = { lower: 1, axis: 1, rise: 1 };
 
   constructor(options: FrameStoreOptions<H>) {
@@ -191,9 +192,11 @@ export class FrameStore<H> {
     const worker = async () => {
       while (next < this.order.length && !this.disposed) {
         const ref = this.order[next++];
+        if (this.retired.has(ref.clip)) continue;
         const slot = this.slots[ref.clip][ref.index];
         try {
-          slot.blob = await this.o.fetchBlob(this.o.resolveUrl(slot.info.url), this.abort.signal);
+          const blob = await this.o.fetchBlob(this.o.resolveUrl(slot.info.url), this.abort.signal);
+          if (!this.retired.has(ref.clip)) slot.blob = blob;
         } catch (error) {
           if (this.disposed) return;
           // A missing atlas is not fatal: the frames around it stand in.
@@ -251,6 +254,24 @@ export class FrameStore<H> {
     this.version++;
   }
 
+  /**
+   * A clip she will not play again (the intro's lowering, once the intro is over): its atlases are released, their
+   * downloads dropped, and it is never decoded again. Frees its share of the decode budget and of the GPU.
+   */
+  retire(clip: ClipName): void {
+    if (this.retired.has(clip)) return;
+    this.retired.add(clip);
+    for (const s of this.slots[clip]) {
+      if (s.handle !== undefined) {
+        this.o.sink.release(s.handle);
+        s.handle = undefined;
+        this.resident -= atlasBytes(s.info);
+      }
+      s.blob = undefined;
+    }
+    this.version++;
+  }
+
   /** Call after `lost()` once the renderer has a context again. */
   restored(): void {
     this.pump();
@@ -283,6 +304,7 @@ export class FrameStore<H> {
     if (this.disposed) return;
     const candidates: Slot<H>[] = [];
     for (const clip of CLIP_ORDER) {
+      if (this.retired.has(clip)) continue;
       for (const s of this.slots[clip]) if (s.blob && s.handle === undefined && !s.decoding && !s.failed) candidates.push(s);
     }
     candidates.sort((a, b) => this.priority(a) - this.priority(b));

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Copies the three self-hosted fonts (Fontsource, latin subset) beside the hero's CSS, which loads them with
 // @font-face url("./fonts/…"). `next build` here cannot reach Google Fonts, and UpFork's importer does not see
-// next/font/local paths, so the files travel with the component.
+// next/font/local paths, so the files travel with the component. `pnpm fonts` then runs scripts/fonts-trim.py
+// (Python, fontTools) to cut them to the weights and features the hero uses.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

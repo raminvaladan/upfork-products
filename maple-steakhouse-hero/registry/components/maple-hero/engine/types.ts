@@ -21,6 +21,8 @@ export interface ClipTier {
   atlases: AtlasInfo[];
   /** Per frame: the muzzle, as a fraction of the crop (x, y). */
   muzzle: [number, number][];
+  /** Per frame: her head (see HeadEdges). */
+  head: HeadEdges[];
   /** `axis` only: 0 = looking far left (its first frame) … 1 = slightly right (its last), rising. */
   yaw?: number[];
 }
@@ -50,6 +52,8 @@ export interface MapleManifest {
   figure: { top: number; feet: number; stanceX: number; stanceWidth: number };
   /** The muzzle in the neutral and the smiling poster (fractions of the crop). */
   muzzle: { neutral: [number, number]; smile: [number, number] };
+  /** Her head in the neutral and the smiling poster. */
+  head: { neutral: HeadEdges; smile: HeadEdges };
   /** The axis frame (source number) closest to the end of `lower`, crossfaded over `frames` frames. */
   junction: { source: number; frames: number };
   scarf: { meanLuma: number };
@@ -62,3 +66,9 @@ export interface MapleManifest {
   };
   tiers: Record<TierName, TierInfo>;
 }
+
+/**
+ * Her head in one frame: the left cheek and the left of the whole head (an ear), the right cheek and the right of the
+ * whole head, as fractions of the crop's width, and the top of the head (the horns) as a fraction of its height.
+ */
+export type HeadEdges = [cheekLeft: number, headLeft: number, cheekRight: number, headRight: number, top: number];

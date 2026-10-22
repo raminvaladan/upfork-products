@@ -27,6 +27,7 @@ import {
 import { mapleManifest } from "./maple-manifest";
 import { Atmosphere } from "./parts/Atmosphere";
 import { Board } from "./parts/Board";
+import { Cta } from "./parts/Cta";
 import { DonenessCard } from "./parts/DonenessCard";
 import { MapleStage } from "./parts/MapleStage";
 import { Nav } from "./parts/Nav";
@@ -150,8 +151,11 @@ export function MapleHero({ palette: paletteProp, settings = heroSettings, units
       if (c.id !== selected) {
         setSelected(c.id);
         setPickCount((n) => n + 1);
-        bus.say(settings.maple.lines.cuts[c.id], via === "pointer");
       }
+      // Every click on a plate, the one already chosen too: she lifts her head into the smile and has her say. A
+      // plate scrolled into place on a phone is only looked at.
+      if (via === "pointer" && bus.hasRuntime) bus.approve(settings.maple.lines.cuts[c.id], el);
+      else if (c.id !== selected) bus.say(settings.maple.lines.cuts[c.id], via === "pointer");
       if (via === "pointer" && window.matchMedia("(max-width: 767px)").matches) setSheet(true);
     },
     [bus, selected, settings.maple.lines.cuts],
@@ -191,6 +195,8 @@ export function MapleHero({ palette: paletteProp, settings = heroSettings, units
   const style = {
     ...tokens(light, dark),
     "--mh-aspect": (m.tiers.desktop.frame.width / m.tiers.desktop.frame.height).toFixed(4),
+    // The left of her head in the resting smile, as a fraction of the stage: the short layout leaves her speech room there.
+    "--mh-head-l": m.head.smile[1],
     "--mh-fig-top": fig.top,
     "--mh-fig-feet": fig.feet,
     "--mh-hoof-left": Math.max(0, fig.stanceX - fig.stanceWidth / 2 - 0.02).toFixed(4),
@@ -242,14 +248,12 @@ export function MapleHero({ palette: paletteProp, settings = heroSettings, units
           <div className="mh-lede">
             <p className="mh-sub">{settings.copy.sub}</p>
             <div className="mh-ctas">
-              <a className="mh-btn" href={settings.reservationsUrl} onClick={reserve}>
+              <Cta href={settings.reservationsUrl} variant="brass" onClick={reserve}>
                 {settings.copy.primaryCta}
-                <PillRing />
-              </a>
-              <a className="mh-btn mh-btn--ghost" href={settings.menuUrl}>
+              </Cta>
+              <Cta href={settings.menuUrl} variant="line">
                 {settings.copy.secondaryCta}
-                <PillRing />
-              </a>
+              </Cta>
             </div>
           </div>
           <div className="mh-card-slot">{card(`${id}-card`)}</div>

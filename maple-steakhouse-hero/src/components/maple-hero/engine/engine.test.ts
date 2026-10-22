@@ -135,7 +135,7 @@ describe("frame store", () => {
         if (!atlases[a]) atlases[a] = { url: `/${name}-${a}.webp`, width: 100, height: 100, bytes: 1000, level: a };
         rects[i] = [a, (k % 4) * 10, 0];
       });
-      return { src: [...Array(n).keys()].map((i) => i + 1), rects, atlases, muzzle: [] };
+      return { src: [...Array(n).keys()].map((i) => i + 1), rects, atlases, muzzle: [], head: [] };
     };
     return { scale: 1, frame: { width: 10, height: 10 }, bytes: 0, clips: { lower: clip("lower"), axis: clip("axis"), rise: clip("rise") } };
   }
@@ -251,5 +251,33 @@ describe("scarf recolour", () => {
     const shade = recolour(rgb(180, 120, 15), target, 0.55);
     expect(lit[0]).toBeGreaterThan(shade[0]);
     expect(recolour(rgb(245, 200, 60), target, 0.55, 0)).toEqual([245 / 255, 200 / 255, 60 / 255]);
+  });
+});
+
+describe("spring with a top acceleration", () => {
+  it("starts gently, keeps to the top speed, brakes in time and lands without overshooting", () => {
+    const o = { k: 120, maxSpeed: 70, maxAccel: 420, min: 150, max: 301 };
+    let st = { x: 150, v: 0 };
+    const xs: number[] = [];
+    for (let i = 0; i < 300; i++) {
+      const prev = st.v;
+      st = stepSpring(st, 290, 1 / 60, o);
+      expect(Math.abs(st.v - prev)).toBeLessThanOrEqual(420 / 60 + 1e-6);
+      expect(Math.abs(st.v)).toBeLessThanOrEqual(70 + 1e-6);
+      xs.push(st.x);
+    }
+    expect(xs[0] - 150).toBeLessThan(0.2);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(290);
+    expect(xs[xs.length - 1]).toBeCloseTo(290, 3);
+  });
+
+  it("slows to a lower top speed ahead by braking, not by a sudden drop", () => {
+    const o = { k: 120, maxSpeed: (x: number) => (x < 200 ? 70 : 30), maxAccel: 420, min: 0, max: 400 };
+    let st = { x: 0, v: 0 };
+    for (let i = 0; i < 400; i++) {
+      const prev = st.v;
+      st = stepSpring(st, 390, 1 / 60, o);
+      expect(prev - st.v).toBeLessThanOrEqual(420 / 60 + 1e-6);
+    }
   });
 });

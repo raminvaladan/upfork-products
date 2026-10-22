@@ -1,7 +1,9 @@
 // The clip graph. Maple is always somewhere on one of three clips (in source frame numbers) and moves only along
-// them: she plays `lower` once, crossfades into the gaze axis, springs along the axis, and lifts into the smile on
-// `rise` (or lowers out of it by playing `rise` backwards). Every route continues or reverses from where she is;
-// nothing ever jumps. Time-stepped and free of the DOM, so the tests can drive it frame by frame.
+// them: she plays `lower` once, crossfades into the gaze axis, and from then on lives on one track: the gaze axis
+// and `rise` (the lift into the smile) end to end, where the axis's last frame is rise's first. One spring with a
+// top acceleration moves her along it, so a look, a smile and the way back down all start and end gently and pass
+// the junction between the clips without stopping. Nothing ever jumps. Time-stepped and free of the DOM, so the
+// tests can drive it frame by frame.
 
 import { springSettled, stepSpring, type SpringState } from "./spring";
 import type { ClipName } from "./types";
@@ -35,32 +37,35 @@ export interface ControllerOptions {
   /** Source frames per second at 1×. */
   fps: number;
   junctionFrames: number;
+  /** `lower`'s average speed (× fps); it eases in and out. */
   lowerSpeed: number;
+  /** Top speeds on `rise`, up into the smile and back down (× fps). */
   riseSpeed: number;
   riseReverseSpeed: number;
-  spring: { k: number; maxSpeed: number };
-  fastSpring: { k: number; maxSpeed: number };
+  /** The track's spring: stiffness, top speed on the axis (source frames/s) and top acceleration (frames/s²). */
+  spring: { k: number; maxSpeed: number; maxAccel: number };
   nod: { frames: number; ms: number };
 }
 
 type Segment =
   | { type: "idle" }
-  | { type: "lower"; s: number }
+  | { type: "lower"; t: number }
   | { type: "junction"; t: number }
-  | { type: "axis"; spring: SpringState; tween: null | { id: number; from: number; to: number; t: number; duration: number } }
-  | { type: "rise"; s: number; dir: 1 | -1 }
-  | { type: "smile" }
+  | { type: "track"; spring: SpringState; tween: null | { id: number; from: number; to: number; t: number; duration: number } }
   | { type: "nod"; t: number };
 
 export type ControllerEvent = "smiled" | "looking";
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeInOutSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
 export class MapleController {
   private seg: Segment = { type: "idle" };
   private goal: Goal = { kind: "idle" };
   private nodWanted = false;
   private tweenDone: number | null = null;
+  private onAxis = false;
+  private atSmile = false;
   private readonly o: ControllerOptions;
   private listener: ((e: ControllerEvent) => void) | null = null;
 
@@ -73,14 +78,27 @@ export class MapleController {
     this.listener = fn;
   }
 
+  /** The track's ends: the axis's first frame, and the smile (rise's last frame, in track units). */
+  private get trackFrom(): number {
+    return this.o.clips.axis.from;
+  }
+  private get trackTo(): number {
+    const c = this.o.clips;
+    return c.axis.to + (c.rise.to - c.rise.from);
+  }
+
   get state(): MapleState {
     switch (this.seg.type) {
       case "idle":
         return "idle";
-      case "axis":
-        return "looking";
-      case "smile":
+      case "nod":
         return "smiling";
+      case "track": {
+        const u = this.seg.spring.x;
+        if (u <= this.o.clips.axis.to + 1e-6) return "looking";
+        if (this.goal.kind === "smile" && springSettled(this.seg.spring, this.trackTo)) return "smiling";
+        return "transit";
+      }
       default:
         return "transit";
     }
@@ -107,15 +125,11 @@ export class MapleController {
       case "idle":
         return { clip: "lower", s: c.lower.from };
       case "lower":
-        return { clip: "lower", s: this.seg.s };
+        return { clip: "lower", s: c.lower.from + (c.lower.to - c.lower.from) * easeInOutSine(this.seg.t) };
       case "junction":
         return this.seg.t < 0.5 ? { clip: "lower", s: c.lower.to } : { clip: "axis", s: this.o.junction };
-      case "axis":
-        return { clip: "axis", s: this.seg.spring.x };
-      case "rise":
-        return { clip: "rise", s: this.seg.s };
-      case "smile":
-        return { clip: "rise", s: c.rise.to };
+      case "track":
+        return this.onTrack(this.seg.spring.x);
       case "nod":
         return { clip: "rise", s: this.nodS(this.seg.t) };
     }
@@ -129,8 +143,8 @@ export class MapleController {
         return ["lower", "axis", "rise"];
       case "junction":
         return ["axis", "lower", "rise"];
-      case "axis":
-        return ["axis", "rise"];
+      case "track":
+        return this.seg.spring.x <= this.o.clips.axis.to ? ["axis", "rise"] : ["rise", "axis"];
       default:
         return ["rise", "axis"];
     }
@@ -147,38 +161,40 @@ export class MapleController {
 
   /** Jumps straight to the smile: only for reduced motion and tests, never during normal play. */
   snapToSmile(): void {
-    this.seg = { type: "smile" };
+    this.seg = { type: "track", spring: { x: this.trackTo, v: 0 }, tween: null };
     this.goal = { kind: "smile" };
+    this.onAxis = false;
+    this.atSmile = true;
   }
 
   update(dt: number): DrawSpec {
     const o = this.o;
     const c = o.clips;
     const goal = this.goal;
-    const wantsSmile = goal.kind === "smile";
-    const wantsAxis = goal.kind === "look" || goal.kind === "tween";
     const seg = this.seg;
 
     switch (seg.type) {
       case "idle": {
-        if (goal.kind !== "idle") this.seg = { type: "lower", s: c.lower.from };
+        if (goal.kind !== "idle") this.seg = { type: "lower", t: 0 };
         break;
       }
       case "lower": {
-        // Once started, the head-lowering always plays through: it is the only way down to the axis.
-        seg.s += o.lowerSpeed * o.fps * dt;
-        if (seg.s >= c.lower.to) this.seg = { type: "junction", t: 0 };
+        // Once started, the head-lowering always plays through: it is the only way down to the axis. It eases in
+        // from the still pose and out into the crossfade.
+        seg.t += dt / ((c.lower.to - c.lower.from) / (o.lowerSpeed * o.fps));
+        if (seg.t >= 1) this.seg = { type: "junction", t: 0 };
         break;
       }
       case "junction": {
         seg.t += dt / (o.junctionFrames / o.fps);
         if (seg.t >= 1) {
-          this.seg = { type: "axis", spring: { x: o.junction, v: 0 }, tween: null };
-          this.emit("looking");
+          this.seg = { type: "track", spring: { x: o.junction, v: 0 }, tween: null };
+          this.arriveOnAxis();
         }
         break;
       }
-      case "axis": {
+      case "track": {
+        const before = seg.spring.x;
         if (goal.kind === "tween") {
           if (!seg.tween || seg.tween.id !== goal.id) {
             seg.tween = { id: goal.id, from: seg.spring.x, to: this.clampAxis(goal.s), t: 0, duration: Math.max(0.05, goal.duration) };
@@ -191,44 +207,34 @@ export class MapleController {
           seg.spring = { x, v: dt > 0 ? (x - seg.spring.x) / dt : 0 };
         } else {
           seg.tween = null;
-          const fast = wantsSmile;
-          const target = wantsSmile ? c.axis.to : goal.kind === "look" ? goal.s : seg.spring.x;
-          const spec = fast ? o.fastSpring : o.spring;
-          seg.spring = stepSpring(seg.spring, target, dt, { ...spec, min: c.axis.from, max: c.axis.to });
-          if (wantsSmile && springSettled(seg.spring, c.axis.to)) {
-            this.seg = { type: "rise", s: c.rise.from, dir: 1 };
-          }
+          const target = goal.kind === "smile" ? this.trackTo : goal.kind === "look" ? this.clampAxis(goal.s) : seg.spring.x;
+          seg.spring = stepSpring(seg.spring, target, dt, {
+            k: o.spring.k,
+            maxSpeed: (x, dir) => this.topSpeed(x, dir),
+            maxAccel: o.spring.maxAccel,
+            min: this.trackFrom,
+            max: this.trackTo,
+          });
         }
-        break;
-      }
-      case "rise": {
-        // Forward towards the smile, backward towards the axis: the goal decides, so a change mid-way reverses it.
-        if (wantsSmile || goal.kind === "idle") seg.dir = 1;
-        else if (wantsAxis) seg.dir = -1;
-        const speed = seg.dir > 0 ? o.riseSpeed : o.riseReverseSpeed;
-        seg.s += seg.dir * speed * o.fps * dt;
-        if (seg.s >= c.rise.to) {
-          this.seg = { type: "smile" };
+        const u = seg.spring.x;
+        if (u <= c.axis.to && before > c.axis.to) this.arriveOnAxis();
+        if (u > c.axis.to) this.onAxis = false;
+        const settled = goal.kind === "smile" && springSettled(seg.spring, this.trackTo);
+        if (settled && !this.atSmile) {
+          this.atSmile = true;
           this.emit("smiled");
-        } else if (seg.s <= c.rise.from) {
-          this.seg = { type: "axis", spring: { x: c.axis.to, v: 0 }, tween: null };
-          this.emit("looking");
-        }
-        break;
-      }
-      case "smile": {
-        if (wantsAxis) this.seg = { type: "rise", s: c.rise.to, dir: -1 };
-        else if (this.nodWanted) this.seg = { type: "nod", t: 0 };
+        } else if (u < this.trackTo - 1) this.atSmile = false;
+        if (settled && this.nodWanted) this.seg = { type: "nod", t: 0 };
         break;
       }
       case "nod": {
-        if (wantsAxis) {
+        if (goal.kind === "look" || goal.kind === "tween") {
           // Leaving mid-nod: carry on down from where the nod is.
-          this.seg = { type: "rise", s: this.nodS(seg.t), dir: -1 };
+          this.seg = { type: "track", spring: { x: this.toTrack(this.nodS(seg.t)), v: 0 }, tween: null };
           break;
         }
         seg.t += dt / (o.nod.ms / 1000);
-        if (seg.t >= 1) this.seg = { type: "smile" };
+        if (seg.t >= 1) this.seg = { type: "track", spring: { x: this.trackTo, v: 0 }, tween: null };
         break;
       }
     }
@@ -244,6 +250,32 @@ export class MapleController {
       return { a: { clip: "lower", s: c.lower.to }, b: { clip: "axis", s: this.o.junction }, mix: t * t * (3 - 2 * t) };
     }
     return { a: this.position, mix: 0 };
+  }
+
+  /** Top speed at track position `x`: the axis's own, or rise's (slower up, quicker down), eased across the junction. */
+  private topSpeed(x: number, dir: number): number {
+    const o = this.o;
+    const rise = (dir >= 0 ? o.riseSpeed : o.riseReverseSpeed) * o.fps;
+    // The change is spread over the 14 axis frames before the junction, so braking to rise's speed is gentle.
+    const j = o.clips.axis.to;
+    const t = Math.min(1, Math.max(0, (x - (j - 14)) / 14));
+    return o.spring.maxSpeed + (rise - o.spring.maxSpeed) * t * t * (3 - 2 * t);
+  }
+
+  private onTrack(u: number): FrameRef {
+    const c = this.o.clips;
+    return u <= c.axis.to ? { clip: "axis", s: u } : { clip: "rise", s: c.rise.from + (u - c.axis.to) };
+  }
+
+  private toTrack(riseS: number): number {
+    const c = this.o.clips;
+    return c.axis.to + (riseS - c.rise.from);
+  }
+
+  private arriveOnAxis() {
+    if (this.onAxis) return;
+    this.onAxis = true;
+    this.emit("looking");
   }
 
   private nodS(t: number): number {

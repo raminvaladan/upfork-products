@@ -37,16 +37,16 @@ Maple is a hero section for a premium steakhouse with a character in it. Maple, 
 ## What it does
 
 - **A character that pays attention.** Maple is a filmed character, not a drawing: an AI-generated video turned into keyed frames and scrubbed live in WebGL. Her head turns along a measured gaze axis to the plate under the pointer, and every move continues or reverses from where she is: no jump cuts, ever.
-- **She has lines.** A speech bubble that follows her mouth types her opinions: on every cut ("The fat cap is the whole point.") and every doneness ("Well done? I'll tell the chef gently."), with a nod when she is already smiling.
+- **She has lines.** Pick a cut and she lifts her head into a big smile and has her say, set like a quotation beside her head with a brass leader drawn from her cheek: on every cut ("The fat cap is the whole point.") and every doneness ("Well done? I'll tell the chef gently."), with a nod when she is already smiling. It never covers her face.
 - **The doneness card.** A brass probe springs between six detents on one continuous gradient (drag, click or arrow keys), a lens crossfades between six photographed cross-sections of the same steak, the temperature counts in °F or °C, and the chef's pick is marked for each cut.
 - **A kitchen ticket.** It prints out of a brass slot in a monospace receipt, with the time in New York and a rubber stamp: MAPLE APPROVED. In short heroes it folds into one line.
-- **The board.** Six photographed plates sit on a walnut counter seen at 45°, with a brass rail and a drifting glint along its edge: hover lifts a plate off the counter and slides up its tasting note; a pick sends up embers.
+- **The board.** Six photographed plates sit on a walnut counter seen at 45°, with a brass rail and a drifting glint along its edge: hover lifts a plate off the counter and the board's caption reads its tasting note; a pick sends up embers.
 - **Five palettes.** Red Banquette (tufted oxblood leather), Butcher Paper, Tribeca Night, Gramercy Sage and Hudson Smoke, each with its own texture, cross-faded over 600 ms; Maple's scarf is recoloured live to match. `auto` follows your site's `.dark` class or the system.
 - **Everywhere.** A desktop layout that scales with the hero's own height down to 600 px, a tablet layout, and a phone layout with a snapping board and a bottom sheet for the doneness card.
 
 ## Built to ship
 
-60 fps while the pointer sweeps the board (p95 17 ms on an integrated-GPU laptop), no React renders per pointer move, and 32 kB of eager JavaScript gzipped: the frame engine and the animation features load after first paint, the frames load lazily, coarse to fine, inside a memory budget by device. The first image is a 36 kB poster, preloaded. A real `<h1>`, plates as buttons, the probe as a slider with spoken values, 4.5:1 contrast on every palette, SVG focus rings, reduced motion (a still smile, no scrubbing), a no-JavaScript fallback and a Canvas 2D fallback without WebGL.
+60 fps while the pointer sweeps the board (p95 17 ms on an integrated-GPU laptop), no React renders per pointer move, and 32 kB of eager JavaScript gzipped: the frame engine and the animation features load after first paint, the frames load lazily, coarse to fine, inside a memory budget by device. The first image is a 36 kB poster, preloaded. Brass buttons with a sliding arrow. A real `<h1>`, plates as buttons, the probe as a slider with spoken values, 4.5:1 contrast on every palette, SVG focus rings, reduced motion (a still smile, no scrubbing), a no-JavaScript fallback and a Canvas 2D fallback without WebGL.
 
 ## What's included
 
