@@ -11,7 +11,7 @@ What to enter in Admin → New product for Maple, and where its files come from.
 | Kind | Component |
 | Title | Maple — Steakhouse & Restaurant Hero Section for React with an Interactive Mascot |
 | URL name | `restaurant-hero-section-react` |
-| Summary | A steakhouse and restaurant hero section for React and Next.js. Maple, a filmed cartoon cow in a knitted scarf, follows your guest's cursor along a board of six photographed steaks, lifts her head and smiles at their pick and has her say. A brass doneness probe with a cross-section lens, a kitchen ticket, five palettes in light and dark. |
+| Summary | Steakhouse & restaurant hero section for React and Next.js. Maple, a filmed cartoon cow in a knitted scarf, follows your guest's cursor across six photographed steaks, smiles at their pick and has her say. Brass doneness probe, kitchen ticket, five palettes in light and dark. (276 of the 280 characters UpFork allows) |
 | Categories | Heroes, Restaurants, Cursors, Sliders (in that order: the first shows on the card; 4 is the maximum) |
 | Tags | restaurant, steakhouse, hero-section, interactive-mascot, cursor-follow, webgl, food-menu, nextjs (8 tags + 4 categories = the API's 12) |
 | Plan | Your call (Pro suggested: a flagship hero with a filmed character, like Commander) |
