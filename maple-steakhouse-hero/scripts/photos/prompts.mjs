@@ -11,7 +11,7 @@ export const PLATE_STYLE =
 // framing the hero keys best), so the six match. Image models given a text prompt alone drift to a three-quarter
 // view, a dark table or a plate cut off by the frame, and add side dishes; an edit of the template keeps all of it.
 export const PLATE_EDIT =
-  "Edit the attached photo. Keep exactly the same plate (warm-white porcelain with a thin gold rim), the same flat, plain warm-gray background, the same soft light from the upper left and its gentle shadow, the same camera straight overhead and the same framing: a square picture, the plate centred, the whole plate and its gold rim in the frame with the same empty margin all round. Take everything off the plate: the asparagus, the tomatoes, the thyme, the sauce and the steak. Then put on the plate only this: {SUBJECT} Nothing else on the plate: no vegetables, no potatoes, no salad, no side dishes, no other sauce. The food stays inside the gold rim; nothing crosses it. Realistic, appetising food photography with a deep mahogany seared crust and true-to-life colour. No cutlery, no hands, no napkin, no text, no logo.";
+  "Edit the attached photo. Keep the camera exactly where it is: directly above the plate, looking straight down (a flat lay, a bird's-eye view), so the plate stays a perfect circle, not an oval, and the food is seen from the top. Keep the square picture, the same plate (warm-white porcelain with a thin gold rim), the same flat, plain warm-gray background, the same soft light from the upper left and its gentle shadow, and the same framing: the plate centred, the whole plate and its gold rim in the frame with the same empty margin all round. Take everything off the plate: the asparagus, the tomatoes, the thyme, the sauce and the steak. Then put on the plate only this: {SUBJECT} Nothing else on the plate: no vegetables, no potatoes, no salad, no side dishes, no other sauce. The food stays inside the gold rim; nothing crosses it. Realistic, appetising food photography with a deep mahogany seared crust and true-to-life colour. No cutlery, no hands, no napkin, no text, no logo.";
 
 export const PLATES = {
   porterhouse:
@@ -23,9 +23,9 @@ export const PLATES = {
   filet:
     "one tall, round, centre-cut filet mignon, whole, with a dark seared crust and straight sides, its round top in the middle of the plate, a small glossy pool of béarnaise sauce beside it and a few snipped chives on the sauce.",
   tomahawk:
-    "one tomahawk ribeye with its long, cleaned, French-trimmed bone, laid diagonally so that the whole steak and the whole bone fit inside the gold rim, the bone not crossing it, a dark crust, one sprig of rosemary and flaky sea salt. The steak and its bone fill most of the plate.",
+    "one tomahawk ribeye with its long, cleaned, French-trimmed bone, laid diagonally across the plate, the tip of the bone stopping well inside the gold rim, the bone never touching or crossing the rim, a dark crust, one sprig of rosemary and flaky sea salt. The steak and its bone fill most of the plate.",
   wagyu:
-    "four small thick slices of seared Japanese A5 wagyu striploin in a neat row in the middle of the plate, intense white marbling and a pink inside on every cut face, a small mound of fresh grated wasabi and a pinch of flaky salt beside them. The meat and the wasabi cover about the middle half of the plate.",
+    "four small thick slices of seared Japanese A5 wagyu striploin in a neat row in the middle of the plate, each lying on its side with its cut face up, every cut face covered in dense, lace-like white fat marbling over a pink inside (true A5: almost as much white as pink), a thin dark sear on the outside, a small mound of fresh grated wasabi and a pinch of flaky salt beside them. The meat and the wasabi cover about the middle half of the plate.",
 };
 
 export const SLICE_BASE =
