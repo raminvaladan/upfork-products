@@ -25,7 +25,7 @@ export const PLATES = {
   tomahawk:
     "one tomahawk ribeye with its long, cleaned, French-trimmed bone, laid diagonally so that the whole steak and the whole bone fit inside the gold rim, the bone not crossing it, a dark crust, one sprig of rosemary and flaky sea salt. The steak and its bone fill most of the plate.",
   wagyu:
-    "four small thick slices of seared Japanese A5 wagyu striploin in a neat row in the middle of the plate, intense white marbling and a pink inside on every cut face, a small mound of fresh grated wasabi and a pinch of flaky salt beside them. The meat covers only the middle third of the plate.",
+    "four small thick slices of seared Japanese A5 wagyu striploin in a neat row in the middle of the plate, intense white marbling and a pink inside on every cut face, a small mound of fresh grated wasabi and a pinch of flaky salt beside them. The meat and the wasabi cover about the middle half of the plate.",
 };
 
 export const SLICE_BASE =
