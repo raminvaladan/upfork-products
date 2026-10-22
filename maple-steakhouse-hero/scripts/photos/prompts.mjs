@@ -5,21 +5,27 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PLATE_STYLE =
-  "Professional overhead food photography for a luxury New York steakhouse menu. Camera exactly 90 degrees above, looking straight down. One plate, perfectly centred, with generous empty space around it. A warm-white fine porcelain plate with a thin gold rim. Seamless, perfectly flat, solid warm-gray background (#D0C9BD), no texture, no gradient, no vignette. A large soft overhead light from the upper left, a gentle natural shadow under the plate. Glistening, appetising, realistic textures; deep mahogany seared crust; true-to-life colour. Sharp focus across the whole plate. No cutlery, no hands, no napkins, no glasses, no props outside the plate, no text, no logo, no watermark.";
+  "Professional overhead food photography for a luxury New York steakhouse menu. Camera exactly 90 degrees above, looking straight down. A square picture: one plate, perfectly centred, the whole plate and its rim in the frame with an even empty margin of about a tenth of the picture all round. A warm-white fine porcelain plate with a thin gold rim. Seamless, perfectly flat, solid warm-gray background (#D0C9BD), no texture, no gradient, no vignette. A large soft overhead light from the upper left, a gentle natural shadow under the plate. Glistening, appetising, realistic textures; deep mahogany seared crust; true-to-life colour. Sharp focus across the whole plate. Only the steak and the garnish named: no vegetables, no potatoes, no salad, no side dishes. Everything stays inside the gold rim, bones included. No cutlery, no hands, no napkins, no glasses, no props outside the plate, no text, no logo, no watermark.";
+
+// The plates as edits of one template photo (assets/photos/plate-template.jpg: the plate, background, light and
+// framing the hero keys best), so the six match. Image models given a text prompt alone drift to a three-quarter
+// view, a dark table or a plate cut off by the frame, and add side dishes; an edit of the template keeps all of it.
+export const PLATE_EDIT =
+  "Edit the attached photo. Keep exactly the same plate (warm-white porcelain with a thin gold rim), the same flat, plain warm-gray background, the same soft light from the upper left and its gentle shadow, the same camera straight overhead and the same framing: a square picture, the plate centred, the whole plate and its gold rim in the frame with the same empty margin all round. Take everything off the plate: the asparagus, the tomatoes, the thyme, the sauce and the steak. Then put on the plate only this: {SUBJECT} Nothing else on the plate: no vegetables, no potatoes, no salad, no side dishes, no other sauce. The food stays inside the gold rim; nothing crosses it. Realistic, appetising food photography with a deep mahogany seared crust and true-to-life colour. No cutlery, no hands, no napkin, no text, no logo.";
 
 export const PLATES = {
   porterhouse:
-    "A thick dry-aged porterhouse, carved off the bone into thick slices and laid back against the T-shaped bone: the strip on one side, the filet on the other, the slices showing a rosy medium-rare inside. Brown butter glistening, flaky sea salt, a roasted half head of garlic and a sprig of thyme. A large 12-inch plate.",
+    "a thick dry-aged porterhouse steak, carved off its T-shaped bone into seven thick slices laid back in place against the bone, the strip on one side and the smaller filet on the other, every cut face showing a rosy medium-rare inside, glistening with brown butter, with flaky sea salt, half a roasted head of garlic and one sprig of thyme. The steak fills about two thirds of the plate.",
   ribeye:
-    "A whole thick bone-in ribeye with a deep mahogany crust, its fat cap and marbling clearly visible, a pat of herb butter melting on top, flaky sea salt and a few cracked peppercorns.",
+    "one whole thick bone-in ribeye with a single short rib bone along its edge, a deep mahogany crust, its fat cap and marbling clearly visible, a round pat of green herb butter melting on top, flaky sea salt and a few cracked peppercorns. The steak fills about half of the plate.",
   strip:
-    "A thick New York strip steak sliced into five thick slices fanned out to show a warm red medium-rare inside and a dark crust edge, flaky sea salt, a small bunch of fresh watercress.",
+    "a thick New York strip steak cut into five thick slices fanned out in a gentle arc, every cut face showing a warm red medium-rare centre and a dark crust edge, flaky sea salt, and a small bunch of fresh watercress beside the slices.",
   filet:
-    "A tall centre-cut filet mignon, whole, with a dark seared crust and straight sides, a small glossy pool of béarnaise sauce beside it, a few snipped chives.",
+    "one tall, round, centre-cut filet mignon, whole, with a dark seared crust and straight sides, its round top in the middle of the plate, a small glossy pool of béarnaise sauce beside it and a few snipped chives on the sauce.",
   tomahawk:
-    "A tomahawk ribeye on a large 14-inch plate, its long cleaned bone running out past the rim of the plate, a dark crust, a sprig of rosemary and flaky sea salt.",
+    "one tomahawk ribeye with its long, cleaned, French-trimmed bone, laid diagonally so that the whole steak and the whole bone fit inside the gold rim, the bone not crossing it, a dark crust, one sprig of rosemary and flaky sea salt. The steak and its bone fill most of the plate.",
   wagyu:
-    "Four small thick slices of seared Japanese A5 wagyu striploin with intense white marbling and a pink inside, on a small 8-inch plate, a tiny mound of fresh grated wasabi and a pinch of flaky salt.",
+    "four small thick slices of seared Japanese A5 wagyu striploin in a neat row in the middle of the plate, intense white marbling and a pink inside on every cut face, a small mound of fresh grated wasabi and a pinch of flaky salt beside them. The meat covers only the middle third of the plate.",
 };
 
 export const SLICE_BASE =
@@ -37,7 +43,8 @@ export const SLICES = {
 };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const [id, subject] of Object.entries(PLATES)) console.log(`\n## plate-${id}.png\n${subject} ${PLATE_STYLE}`);
+  console.log("Plates: attach assets/photos/plate-template.jpg to each prompt, a new chat for each plate.");
+  for (const [id, subject] of Object.entries(PLATES)) console.log(`\n## plate-${id}.png\n${PLATE_EDIT.replace("{SUBJECT}", subject)}`);
   console.log(`\n## slice-medium-rare.png (the base)\n${SLICE_BASE}`);
   for (const [k, x] of Object.entries(SLICES)) console.log(`\n## slice-${k}.png (edit of the base)\n${SLICE_EDIT.replace("{X}", x)}`);
 }

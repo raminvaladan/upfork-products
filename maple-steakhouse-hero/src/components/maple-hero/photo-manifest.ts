@@ -2,4 +2,4 @@
 // A cut or doneness missing here is drawn by the hero instead (parts/PlateArt.tsx, parts/SliceArt.tsx).
 import type { PhotoManifest } from "./photo-types";
 
-export const photoManifest: PhotoManifest = {"plates":{},"slices":{}};
+export const photoManifest: PhotoManifest = {"plates":{},"slices":{"blue":{"src":"/maple/doneness/blue-240-58d51644.webp","src2x":"/maple/doneness/blue-360-c13883be.webp","bytes":23788},"rare":{"src":"/maple/doneness/rare-240-fdbb2e1e.webp","src2x":"/maple/doneness/rare-360-d4866cbc.webp","bytes":23912},"medium-rare":{"src":"/maple/doneness/medium-rare-240-378f3b61.webp","src2x":"/maple/doneness/medium-rare-360-8ab562e4.webp","bytes":24684},"medium":{"src":"/maple/doneness/medium-240-284a3fd5.webp","src2x":"/maple/doneness/medium-360-b33ff45f.webp","bytes":23282},"medium-well":{"src":"/maple/doneness/medium-well-240-88679f41.webp","src2x":"/maple/doneness/medium-well-360-f132a946.webp","bytes":22666},"well-done":{"src":"/maple/doneness/well-done-240-6b52e1ab.webp","src2x":"/maple/doneness/well-done-360-81bb1386.webp","bytes":23826}}};

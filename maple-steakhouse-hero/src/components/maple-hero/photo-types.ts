@@ -14,7 +14,7 @@ export interface PlatePhoto {
 }
 
 export interface SlicePhoto {
-  /** 240 px square; `src2x` is 480. */
+  /** 240 px square; `src2x` is 360. */
   src: string;
   src2x: string;
   bytes: number;

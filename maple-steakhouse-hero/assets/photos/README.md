@@ -1,12 +1,29 @@
 # Steak photography (raw)
 
-Put the generated pictures here, named exactly:
+`raw/` holds the pictures `pnpm photos:build` turns into the hero's plates and doneness lens. Names (PNG, JPEG or
+WebP):
 
-- `plate-porterhouse.png`, `plate-ribeye.png`, `plate-strip.png`, `plate-filet.png`, `plate-tomahawk.png`,
-  `plate-wagyu.png`: top-down plates on the flat warm-gray background (#D0C9BD);
-- `slice-medium-rare.png` (the base), then `slice-blue.png`, `slice-rare.png`, `slice-medium.png`,
-  `slice-medium-well.png`, `slice-well-done.png`: the same steak, only the inside's colour changed.
+- `plate-porterhouse`, `plate-ribeye`, `plate-strip`, `plate-filet`, `plate-tomahawk`, `plate-wagyu`: one plate
+  each, from straight above, the whole plate and its gold rim in a square picture;
+- `slice-blue`, `slice-rare`, `slice-medium-rare`, `slice-medium`, `slice-medium-well`, `slice-well-done`: the cut
+  face of the same steak at each doneness, cropped square and lined up so the lens crossfades without a jump.
 
-`node scripts/photos/generate.mjs` makes the missing ones with the GapGPT tools; `node scripts/photos/prompts.mjs`
-prints the prompts. Look at every picture at 100% (no extra steaks, cutlery, hands, text or plastic look; the
-doneness must match its name), then run `pnpm photos:build`.
+## The slices (done, 2026-10-22)
+
+Cut from two generated pictures: a five-panel doneness grid (blue, rare, medium, medium well, well done; 1536×1024)
+and one medium-rare close-up (1536×1024). Each square is centred on the cut face, clear of the grid's labels, and
+sized so the crust, the cut face and the slate sit at the same height in all six (grid squares 315 px top row,
+280 px bottom row; the medium-rare square 605 px, scaled to 300 to match the others' detail). Checked by blending
+each neighbouring pair 50/50: no double edges.
+
+## The plates (still to make)
+
+`plate-template.jpg` is the template: the plate, flat warm-gray background, light and overhead framing the cut-out
+needs. Make each plate as an **edit of the template** (attach it, one new chat per plate): `node
+scripts/photos/prompts.mjs` prints the six prompts, and `node scripts/photos/generate.mjs` sends them through the
+GapGPT tools when there is credit. Text-only prompts drift to a three-quarter view, a dark table, a plate cut off
+by the frame or side dishes, and none of those can be cut out.
+
+Look at every picture at 100% before building: straight overhead, the whole gold rim inside the picture, nothing
+crossing the rim, only the steak and its named garnish (no vegetables or potatoes), no cutlery, hands or text.
+`pnpm photos:build` stops on a picture without a round plate in it.

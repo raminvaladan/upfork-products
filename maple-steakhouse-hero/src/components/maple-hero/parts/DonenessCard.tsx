@@ -66,7 +66,7 @@ export function DonenessCard(p: DonenessCardProps) {
                   style={{ "--mh-fade": `${settings.timings.lensFadeMs}ms` } as CSSProperties}
                 >
                   {photo ? (
-                    <img src={photo.src} srcSet={`${photo.src} 240w, ${photo.src2x} 480w`} sizes="132px" alt="" width={240} height={240} loading="lazy" decoding="async" />
+                    <img src={photo.src} srcSet={`${photo.src} 240w, ${photo.src2x} 360w`} sizes="132px" alt="" width={240} height={240} loading="lazy" decoding="async" />
                   ) : (
                     <SliceArt doneness={s.key} />
                   )}

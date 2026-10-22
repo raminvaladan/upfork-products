@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Makes the missing steak photographs with the GapGPT tools in C:\Ramin\Create_image (generate.py for the plates
-// and the medium-rare slice, edit_image.py for the other five slices), into assets/photos/raw/.
+// Makes the missing steak photographs with the GapGPT tools in C:\Ramin\Create_image, into assets/photos/raw/:
+// edit_image.py for the plates (edits of assets/photos/plate-template.jpg; generate.py from text without it) and for
+// five slices (edits of the medium-rare), generate.py for the medium-rare slice.
 //
 //   node scripts/photos/generate.mjs [--tools "C:\Ramin\Create_image"] [--only plate-ribeye,slice-rare]
 //
@@ -13,7 +14,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PLATES, PLATE_STYLE, SLICE_BASE, SLICE_EDIT, SLICES } from "./prompts.mjs";
+import { PLATE_EDIT, PLATES, PLATE_STYLE, SLICE_BASE, SLICE_EDIT, SLICES } from "./prompts.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const rawDir = path.join(root, "assets", "photos", "raw");
@@ -61,7 +62,12 @@ function edit(name, base, prompt) {
 }
 
 console.log(`Pictures go to ${path.relative(root, rawDir)}`);
-for (const [id, subject] of Object.entries(PLATES)) if (want(`plate-${id}`)) generate(`plate-${id}`, `${subject} ${PLATE_STYLE}`);
+const template = path.join(root, "assets", "photos", "plate-template.jpg");
+for (const [id, subject] of Object.entries(PLATES)) {
+  if (!want(`plate-${id}`)) continue;
+  if (fs.existsSync(template)) edit(`plate-${id}`, template, PLATE_EDIT.replace("{SUBJECT}", subject));
+  else generate(`plate-${id}`, `${subject[0].toUpperCase()}${subject.slice(1)} ${PLATE_STYLE}`);
+}
 const base = path.join(rawDir, "slice-medium-rare.png");
 if (want("slice-medium-rare")) generate("slice-medium-rare", SLICE_BASE);
 for (const [key, x] of Object.entries(SLICES)) {

@@ -2,9 +2,9 @@
 
 What to enter in Admin → New product for Maple, and where its files come from.
 
-> **Not ready to list yet.** The six plates and six doneness slices are still drawn stand-ins (SVG): the steak
-> photographs could not be made (GapGPT ran out of credit on 2026-10-21). Make them first, see
-> `assets/photos/README.md`, then run `pnpm photos:build`, `pnpm registry` and rebuild the ZIP.
+> **Not ready to list yet.** The six doneness slices are photographs now (2026-10-22), but the six plates are still
+> drawn stand-ins (SVG). Make them first, see `assets/photos/README.md`, then run `pnpm photos:build`,
+> `pnpm registry` and rebuild the ZIP.
 
 | Field | Value |
 | --- | --- |
@@ -18,12 +18,12 @@ What to enter in Admin → New product for Maple, and where its files come from.
 | Preview theme | Dark |
 | Files | the 39 files in `registry/components/maple-hero/` (made by `pnpm registry`) and 2 demo-only files in `registry/components/demo/` (the palette switcher) |
 | Demos | `registry/demos/`: `default` (the full hero on Red Banquette with the palette switcher), `butcher` (Butcher Paper, the light palette, fixed); each starts with `// @upfork layout=full-page background=plain` |
-| Assets | 19 frame atlases and 16 posters in `public/maple/` (named by `maple-manifest.ts`), 4 fonts in `registry/components/maple-hero/fonts/` (named by `maple-hero.css`): 39 assets, 6.3 MB |
+| Assets | 19 frame atlases and 16 posters in `public/maple/` (named by `maple-manifest.ts`), 12 doneness slices in `public/maple/doneness/` (named by `photo-manifest.ts`), 4 fonts in `registry/components/maple-hero/fonts/` (named by `maple-hero.css`): 51 assets, 6.5 MB |
 | Packages | `motion`, found from the imports |
 
 The ZIP to drop on the wizard: `maple-steakhouse-hero/maple-steakhouse-hero.zip`, made from the files git tracks
 plus the untracked ones it does not ignore. Checked locally with the site's importer (component, codeRoot
-`registry/`, 37 files of which 2 demo-only, 2 demos laid out full-page, 39 assets, no warnings) and its builder
+`registry/`, 37 files of which 2 demo-only, 2 demos laid out full-page, 51 assets, no warnings; 39 before the slices) and its builder
 (`builder/build.mjs`: `ok`, a 571 kB preview, rendered in Chrome at 1280×800, 1024 and 1519×629 with no errors).
 
 The title and summary lead with what buyers search for ("steakhouse hero", "restaurant hero section", "interactive

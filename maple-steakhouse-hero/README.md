@@ -107,15 +107,19 @@ At runtime (`src/components/maple-hero/engine/`, framework-free TypeScript):
 
 ## The steak photography
 
-Plates and doneness slices are meant to be photographs (see `assets/photos/README.md`):
+Plates and doneness slices are photographs (see `assets/photos/README.md`). The six doneness slices are in; the six
+plates are still drawn stand-ins.
 
 ```bash
-node scripts/photos/generate.mjs   # makes the missing ones with the GapGPT tools (Nano Banana Pro)
+node scripts/photos/generate.mjs   # makes the missing ones with the GapGPT tools (plates as edits of a template)
 node scripts/photos/prompts.mjs    # or prints the prompts, to make them elsewhere
-pnpm photos:build                  # keys, trims and exports them; writes photo-manifest.ts
+pnpm photos:build                  # cuts out and exports them; writes photo-manifest.ts
 ```
 
-Until a photo exists, the hero draws a stand-in in SVG (`parts/PlateArt.tsx`, `parts/SliceArt.tsx`).
+A plate's cut-out is its gold rim: the key finds the plate, a circle is fitted to its outline and then moved onto
+the gold line as an ellipse (`fitDisk`, `snapToRim` in `keyer.mjs`), because a white plate in shade keys away with a
+grey background and its soft shadow clings to the rim. Until a photo exists, the hero draws a stand-in in SVG
+(`parts/PlateArt.tsx`, `parts/SliceArt.tsx`).
 
 ## Accessibility and fallbacks
 
@@ -137,8 +141,9 @@ Until a photo exists, the hero draws a stand-in in SVG (`parts/PlateArt.tsx`, `p
 - LCP on fast 4G (9 Mbps, 150 ms): 1.6–2.0 s on desktop, about 1.0 s on a phone; the poster is the LCP element.
   CLS 0.0007 (fallback faces matched to the web fonts' metrics).
 - axe: 0 violations on every palette and on the open phone sheet; rendered-pixel text contrast ≥ 4.5:1 everywhere.
-- UpFork: the site's importer takes `registry/` (37 files, 2 demos, 39 assets, no warnings) and its builder makes
-  the preview (`ok`, 571 kB).
+- UpFork: the site's importer takes `registry/` (37 files, 2 demos, 51 assets with the doneness slices, no
+  warnings) and its builder makes the preview (`ok`, 571 kB).
+- Doneness slices: 22–24 KB each (360 px WebP), loaded lazily with the card.
 
 ## Decisions that differ from the brief (measured on the real frames)
 

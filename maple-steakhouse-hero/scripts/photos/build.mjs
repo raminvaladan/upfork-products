@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// The photo kit: assets/photos/raw/plate-<cut>.png and slice-<doneness>.png → keyed, trimmed WebP cut-outs in
-// public/maple/plates/ and square slices in public/maple/doneness/, plus the generated photo-manifest.ts.
+// The photo kit: assets/photos/raw/plate-<cut>.png and slice-<doneness>.png (or .jpg / .webp) → plate cut-outs
+// in public/maple/plates/ and square slices in public/maple/doneness/, plus the generated photo-manifest.ts.
 //
 //   pnpm photos:build [--review]
 //
-// Plates are keyed like Maple (scripts/maple-frames/keyer.mjs), their baked shadow grown away from the background
-// across the whole picture; the hero draws its own shadows. Slices keep their dark slate: only a centred square crop.
+// Plates are keyed like Maple (scripts/maple-frames/keyer.mjs) only to find the plate: the cut-out is the plate's
+// gold rim, fitted as an ellipse, with nothing of the background or the baked shadow; the hero draws its own
+// shadows. Slices keep their dark slate: only a centred square crop.
 // A cut or doneness without a raw picture keeps the hero's drawn stand-in, and the script says which are missing.
 
 import fs from "node:fs";
@@ -26,7 +27,8 @@ const reviewDir = path.join(root, ".review", "photos");
 const CUTS = ["porterhouse", "ribeye", "strip", "filet", "tomahawk", "wagyu"];
 const DONENESS = ["blue", "rare", "medium-rare", "medium", "medium-well", "well-done"];
 const PLATE_WIDTHS = [192, 384];
-const SLICE_WIDTHS = [240, 480];
+// The lens is 132 px (112 on phones): 360 covers it at 2x, and the photographed slices hold no more detail.
+const SLICE_WIDTHS = [240, 360];
 const WEBP = { quality: 80, alphaQuality: 90, effort: 6, smartSubsample: true };
 
 const hash = (buf) => createHash("sha1").update(buf).digest("hex").slice(0, 8);
@@ -43,6 +45,14 @@ async function plate(id, file) {
   const bg = K.medianBorder(rgb, w, h, 24 * s);
   // The whole picture is "floor" for a top-down plate: its shadow falls round it, not under it.
   const k = K.keyFrame(rgb, w, h, bg, { shadowZone: 0, band: 3 * s, edgeDepth: 3 * s });
+  // A white plate in shade is as dark as the background and keys away with it, and its soft shadow clings to the
+  // rim, so the key only finds the plate: the cut-out is the circle fitted to the key's outline, moved onto the
+  // plate's gold rim line (the prompts keep every bone inside the rim).
+  const found = K.fitDisk(k.alpha, w, h);
+  if (!found || found.inliers < 0.5) throw new Error(`${path.basename(file)}: no round plate found (is the whole plate in the picture, from straight above?)`);
+  const disk = K.snapToRim(rgb, w, h, found);
+  if (!disk.rim) console.warn(`${path.basename(file)}: no gold rim found, cut along the key's outline`);
+  k.alpha = K.diskCoverage(w, h, disk);
   const fg = K.decontaminate(rgb, k.alpha, w, h, bg);
   let x0 = w;
   let y0 = h;
@@ -113,7 +123,7 @@ async function slice(key, file) {
   const sources = {};
   let bytes = 0;
   for (const width of SLICE_WIDTHS) {
-    const webp = await sharp(square).resize({ width, kernel: "lanczos3" }).webp({ quality: 78, effort: 6, smartSubsample: true }).toBuffer();
+    const webp = await sharp(square).resize({ width, kernel: "lanczos3" }).webp({ quality: 76, effort: 6, smartSubsample: true }).toBuffer();
     const name = `${key}-${width}-${hash(webp)}.webp`;
     fs.writeFileSync(path.join(outSlices, name), webp);
     sources[width] = `/maple/doneness/${name}`;
@@ -128,12 +138,15 @@ for (const dir of [outPlates, outSlices]) {
 }
 if (review) fs.mkdirSync(reviewDir, { recursive: true });
 
+// A picture saved as PNG, JPEG or WebP (image apps download either).
+const rawFile = (name) => ["png", "jpg", "jpeg", "webp"].map((ext) => path.join(rawDir, `${name}.${ext}`)).find((f) => fs.existsSync(f));
+
 const plates = {};
 const slices = {};
 const missing = [];
 for (const id of CUTS) {
-  const file = path.join(rawDir, `plate-${id}.png`);
-  if (!fs.existsSync(file)) {
+  const file = rawFile(`plate-${id}`);
+  if (!file) {
     missing.push(`plate-${id}.png`);
     continue;
   }
@@ -144,8 +157,8 @@ for (const id of CUTS) {
   console.log(`plate ${id.padEnd(12)} ${(p.bytes / 1024).toFixed(1)} KB (largest)${p.bytes > 30 * 1024 ? "  ! over the 30 KB budget" : ""}`);
 }
 for (const key of DONENESS) {
-  const file = path.join(rawDir, `slice-${key}.png`);
-  if (!fs.existsSync(file)) {
+  const file = rawFile(`slice-${key}`);
+  if (!file) {
     missing.push(`slice-${key}.png`);
     continue;
   }
