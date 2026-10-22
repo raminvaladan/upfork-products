@@ -469,107 +469,6 @@ export function decontaminate(rgb, alpha, w, h, bg, { minAlpha = 0.15, rimAllowa
 }
 
 /**
- * A circle through points that mostly lie on one: RANSAC over point triples (outliers are points off the circle),
- * refined by least squares (Kåsa) on the inliers. Returns { cx, cy, r, inliers } with `inliers` the number of
- * points within `tol` of the circle (at least 1.5 px), or null.
- */
-export function circleFrom(points, { tol = 0.012, iterations = 400, maxR = Infinity } = {}) {
-  if (points.length < 3) return null;
-  const through = (a, b, c) => {
-    const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]));
-    if (Math.abs(d) < 1e-9) return null;
-    const a2 = a[0] ** 2 + a[1] ** 2;
-    const b2 = b[0] ** 2 + b[1] ** 2;
-    const c2 = c[0] ** 2 + c[1] ** 2;
-    const cx = (a2 * (b[1] - c[1]) + b2 * (c[1] - a[1]) + c2 * (a[1] - b[1])) / d;
-    const cy = (a2 * (c[0] - b[0]) + b2 * (a[0] - c[0]) + c2 * (b[0] - a[0])) / d;
-    return { cx, cy, r: Math.hypot(a[0] - cx, a[1] - cy) };
-  };
-  const onCircle = (c) => points.filter((q) => Math.abs(Math.hypot(q[0] - c.cx, q[1] - c.cy) - c.r) <= Math.max(1.5, tol * c.r));
-  // A fixed-seed generator, so a build gives the same plate every time.
-  let seed = 0x9e3779b9;
-  const rand = () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const pick = () => points[Math.floor(rand() * points.length)];
-  let best = null;
-  for (let i = 0; i < iterations; i++) {
-    const c = through(pick(), pick(), pick());
-    if (!c || c.r > maxR) continue;
-    const count = onCircle(c).length;
-    if (!best || count > best.count) best = { ...c, count };
-  }
-  if (!best) return null;
-  // x² + y² + Dx + Ey + F = 0 over the inliers, solved by Cramer's rule.
-  const m = [
-    [0, 0, 0],
-    [0, 0, 0],
-    [0, 0, 0],
-  ];
-  const v = [0, 0, 0];
-  for (const [x, y] of onCircle(best)) {
-    const row = [x, y, 1];
-    const z = -(x * x + y * y);
-    for (let a = 0; a < 3; a++) {
-      for (let b = 0; b < 3; b++) m[a][b] += row[a] * row[b];
-      v[a] += row[a] * z;
-    }
-  }
-  const det = (q) =>
-    q[0][0] * (q[1][1] * q[2][2] - q[1][2] * q[2][1]) - q[0][1] * (q[1][0] * q[2][2] - q[1][2] * q[2][0]) + q[0][2] * (q[1][0] * q[2][1] - q[1][1] * q[2][0]);
-  const dm = det(m);
-  let circle = { cx: best.cx, cy: best.cy, r: best.r };
-  if (Math.abs(dm) > 1e-9) {
-    const col = (k) => m.map((row, a) => row.map((val, b) => (b === k ? v[a] : val)));
-    const cx = -det(col(0)) / dm / 2;
-    const cy = -det(col(1)) / dm / 2;
-    const r2 = cx * cx + cy * cy - det(col(2)) / dm;
-    if (r2 > 0) circle = { cx, cy, r: Math.sqrt(r2) };
-  }
-  return { ...circle, inliers: onCircle(circle).length };
-}
-
-/**
- * The plate in a top-down photo, as a circle: the outermost opaque pixel at each of `bins` angles round the opaque
- * mass's centre, and the circle through most of them (a bone past the rim, a rim keyed away in shade or a shadow
- * left clinging to it are the outliers). Returns { cx, cy, r, inliers } with `inliers` the share of angles on the
- * circle, or null when nothing is opaque.
- */
-export function fitDisk(alpha, w, h, { bins = 360, tol = 0.012 } = {}) {
-  let sx = 0;
-  let sy = 0;
-  let n = 0;
-  for (let p = 0; p < w * h; p++) {
-    if (alpha[p] > 0.5) {
-      sx += p % w;
-      sy += Math.floor(p / w);
-      n++;
-    }
-  }
-  if (!n) return null;
-  const mx = sx / n;
-  const my = sy / n;
-  const far = new Float64Array(bins).fill(-1);
-  const pts = new Array(bins);
-  for (let p = 0; p < w * h; p++) {
-    if (alpha[p] <= 0.5) continue;
-    const x = (p % w) + 0.5;
-    const y = Math.floor(p / w) + 0.5;
-    const r = Math.hypot(x - mx, y - my);
-    const b = Math.min(bins - 1, Math.floor(((Math.atan2(y - my, x - mx) + Math.PI) / (2 * Math.PI)) * bins));
-    if (r > far[b]) {
-      far[b] = r;
-      pts[b] = [x, y];
-    }
-  }
-  const c = circleFrom(pts.filter(Boolean), { tol, maxR: Math.max(w, h) });
-  return c && { ...c, inliers: c.inliers / bins };
-}
-
-/**
  * An ellipse through points by least squares: A x² + B xy + C y² + D x + E y = 1 in coordinates centred on the
  * points and scaled to about 1, then refitted twice without the points more than `tol` px off it. Returns
  * { coef, mx, my, s } or null when the points do not make an ellipse. A plate shot from not quite straight above is
@@ -624,63 +523,138 @@ export function ellipseDistance({ coef, mx, my, s }, px, py) {
   return (f / Math.hypot(gx, gy)) * s;
 }
 
-/**
- * Moves a plate's outline onto its gold rim line: along each of `bins` rays from the circle's centre, within
- * `reach` of its radius, the most gold pixel (hue 25–62°, saturated, not dark) is a rim point; the rim is the
- * ellipse through the points on it (rays that met food or nothing are dropped), widened by `outset` px to take in
- * the line's outer half. Keeps `disk` when fewer than half of the rays find the rim (a plate without a gold rim).
- */
-export function snapToRim(rgb, w, h, disk, { bins = 360, reach = 0.05, outset = 1.5 } = {}) {
-  const gold = (x, y) => {
-    const xi = Math.round(x);
-    const yi = Math.round(y);
-    if (xi < 0 || yi < 0 || xi >= w || yi >= h) return 0;
-    const i = (yi * w + xi) * 3;
-    const r = rgb[i] / 255;
-    const g = rgb[i + 1] / 255;
-    const b = rgb[i + 2] / 255;
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    if (max < 0.4 || max === min) return 0;
-    const sat = (max - min) / max;
-    let hue = max === r ? ((g - b) / (max - min)) * 60 : max === g ? ((b - r) / (max - min) + 2) * 60 : ((r - g) / (max - min) + 4) * 60;
-    if (hue < 0) hue += 360;
-    return hue >= 25 && hue <= 62 && sat >= 0.28 ? sat * max : 0;
-  };
-  const pts = [];
-  for (let k = 0; k < bins; k++) {
-    const a = (k / bins) * 2 * Math.PI;
-    const ux = Math.cos(a);
-    const uy = Math.sin(a);
-    let best = 0;
-    let at = null;
-    for (let r = disk.r * (1 - reach); r <= disk.r * (1 + reach); r += 0.5) {
-      const s = gold(disk.cx + ux * r, disk.cy + uy * r);
-      if (s > best) {
-        best = s;
-        at = [disk.cx + ux * r, disk.cy + uy * r];
-      }
-    }
-    if (at) pts.push(at);
-  }
-  // Rays that met something else gold (butter, a garnish) sit off the rim: a loose circle drops them first.
-  const loose = pts.length >= bins / 2 ? circleFrom(pts, { tol: 0.03, maxR: Math.max(w, h) }) : null;
-  const near = loose ? pts.filter((q) => Math.abs(Math.hypot(q[0] - loose.cx, q[1] - loose.cy) - loose.r) <= 0.03 * loose.r) : [];
-  const ellipse = near.length >= bins / 2 ? ellipseFrom(near) : null;
-  const on = ellipse ? near.filter((q) => Math.abs(ellipseDistance(ellipse, q[0], q[1])) <= 2).length : 0;
-  if (on < bins / 2) return { ...disk, rim: false };
-  return { ...disk, ellipse, outset, inliers: on / bins, rim: true };
+/** The centre of an ellipse fitted by ellipseFrom, in px. */
+export function ellipseCentre({ coef, mx, my, s }) {
+  const [A, B, C, D, E] = coef;
+  const det = 4 * A * C - B * B;
+  return [mx + ((B * E - 2 * C * D) / det) * s, my + ((B * D - 2 * A * E) / det) * s];
 }
 
-/** Coverage of the plate per pixel (0–1), anti-aliased over one pixel: its rim ellipse if it has one, else its circle. */
-export function diskCoverage(w, h, disk) {
+/** How far along the ray from (cx, cy) in direction (ux, uy) the ellipse is, in px (bisection on the distance). */
+export function ellipseRay(ellipse, cx, cy, ux, uy) {
+  let lo = 0;
+  let hi = 1;
+  while (ellipseDistance(ellipse, cx + ux * hi, cy + uy * hi) < 0 && hi < 1e6) hi *= 2;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (ellipseDistance(ellipse, cx + ux * mid, cy + uy * mid) < 0) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/** How gold a pixel is (0 when not): hue 25–62°, saturated, not dark; the rim of the plates the prompts ask for. */
+export function goldness(rgb, i) {
+  const r = rgb[i] / 255;
+  const g = rgb[i + 1] / 255;
+  const b = rgb[i + 2] / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  if (max < 0.4 || max === min) return 0;
+  const sat = (max - min) / max;
+  let hue = max === r ? ((g - b) / (max - min)) * 60 : max === g ? ((b - r) / (max - min) + 2) * 60 : ((r - g) / (max - min) + 4) * 60;
+  if (hue < 0) hue += 360;
+  return hue >= 25 && hue <= 62 && sat >= 0.28 ? sat * max : 0;
+}
+
+/**
+ * The plate's gold rim, seen from straight above (a circle) or at an angle (an ellipse), whatever the background:
+ * 1. an axis-aligned ellipse through most gold pixels: RANSAC over 4-pixel samples, an inlier within `tol` of the
+ *    plate's size (butter, béarnaise or a roasted garlic are gold too, but no ellipse runs through them for long);
+ * 2. along each of `bins` rays from its centre, the outermost gold pixel near it: the rim's outer edge;
+ * 3. the ellipse through those edge points by least squares (it may turn a little: ellipseFrom).
+ * Returns { ellipse, inliers } (the share of rays that found the rim) or null.
+ */
+export function findRim(rgb, w, h, { bins = 360, tol = 0.012, reach = 0.06, iterations = 1500, maxPoints = 6000 } = {}) {
+  const gold = [];
+  for (let p = 0; p < w * h; p++) if (goldness(rgb, p * 3) > 0) gold.push([(p % w) + 0.5, Math.floor(p / w) + 0.5]);
+  if (gold.length < 50) return null;
+  // A fixed-seed generator, so a build gives the same plate every time.
+  let seed = 0x9e3779b9;
+  const rand = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const pts = gold.length > maxPoints ? Array.from({ length: maxPoints }, () => gold[Math.floor(rand() * gold.length)]) : gold;
+  const mx = pts.reduce((a, q) => a + q[0], 0) / pts.length;
+  const my = pts.reduce((a, q) => a + q[1], 0) / pts.length;
+  const sc = Math.max(w, h) / 2;
+  const size = Math.max(w, h);
+  // A x² + C y² + D x + E y = 1 through four points (Cramer's rule on 4×4), in coordinates centred and scaled.
+  const solve4 = (M, v) => {
+    const det = (m) => {
+      let d = 0;
+      for (let c = 0; c < 4; c++) {
+        const sub = m.slice(1).map((row) => row.filter((_, k) => k !== c));
+        const d3 = sub[0][0] * (sub[1][1] * sub[2][2] - sub[1][2] * sub[2][1]) - sub[0][1] * (sub[1][0] * sub[2][2] - sub[1][2] * sub[2][0]) + sub[0][2] * (sub[1][0] * sub[2][1] - sub[1][1] * sub[2][0]);
+        d += (c % 2 ? -1 : 1) * m[0][c] * d3;
+      }
+      return d;
+    };
+    const dm = det(M);
+    if (Math.abs(dm) < 1e-12) return null;
+    return [0, 1, 2, 3].map((k) => det(M.map((row, i) => row.map((val, j) => (j === k ? v[i] : val)))) / dm);
+  };
+  let best = null;
+  for (let it = 0; it < iterations; it++) {
+    const sample = [0, 1, 2, 3].map(() => pts[Math.floor(rand() * pts.length)]);
+    const M = sample.map(([px, py]) => {
+      const x = (px - mx) / sc;
+      const y = (py - my) / sc;
+      return [x * x, y * y, x, y];
+    });
+    const sol = solve4(M, [1, 1, 1, 1]);
+    if (!sol || sol[0] <= 0 || sol[1] <= 0) continue;
+    const e = { coef: [sol[0], 0, sol[1], sol[2], sol[3]], mx, my, s: sc };
+    // Semi-axes from the completed squares: A(x - x0)² + C(y - y0)² = 1 + A x0² + C y0².
+    const x0 = -sol[2] / (2 * sol[0]);
+    const y0 = -sol[3] / (2 * sol[1]);
+    const k = 1 + sol[0] * x0 * x0 + sol[1] * y0 * y0;
+    if (k <= 0) continue;
+    const ax = Math.sqrt(k / sol[0]) * sc;
+    const ay = Math.sqrt(k / sol[1]) * sc;
+    // A plate fills a good part of the picture, is wider than tall or round, and is not cut off by the frame.
+    if (ax < 0.15 * size || ay < 0.25 * ax || ay > 1.15 * ax) continue;
+    const cx = mx + x0 * sc;
+    const cy = my + y0 * sc;
+    if (cx - ax < -2 || cx + ax > w + 2 || cy - ay < -2 || cy + ay > h + 2) continue;
+    const band = tol * ax;
+    let count = 0;
+    for (const q of pts) if (Math.abs(ellipseDistance(e, q[0], q[1])) <= band) count++;
+    if (!best || count > best.count) best = { e, count, cx, cy, ax };
+  }
+  if (!best) return null;
+  // The rim's outer edge: the outermost gold pixel on each ray, within `reach` of the fitted ellipse.
+  const edge = [];
+  for (let b = 0; b < bins; b++) {
+    const a = (b / bins) * 2 * Math.PI;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    const r0 = ellipseRay(best.e, best.cx, best.cy, ux, uy);
+    let at = null;
+    for (let r = r0 - reach * best.ax; r <= r0 + reach * best.ax; r += 0.5) {
+      const x = Math.round(best.cx + ux * r);
+      const y = Math.round(best.cy + uy * r);
+      if (x < 0 || y < 0 || x >= w || y >= h) break;
+      if (goldness(rgb, (y * w + x) * 3) > 0) at = [best.cx + ux * (r + 0.5), best.cy + uy * (r + 0.5)];
+    }
+    if (at) edge.push(at);
+  }
+  if (edge.length < bins / 2) return null;
+  const ellipse = ellipseFrom(edge, { tol: Math.max(2, 0.006 * best.ax) });
+  if (!ellipse) return null;
+  const on = edge.filter((q) => Math.abs(ellipseDistance(ellipse, q[0], q[1])) <= Math.max(2, 0.006 * best.ax)).length;
+  return { ellipse, inliers: on / bins };
+}
+
+/** Coverage of an ellipse per pixel (0–1), widened by `outset` px and anti-aliased over one pixel. */
+export function ellipseCoverage(w, h, ellipse, outset = 0) {
   const out = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const d = disk.ellipse
-        ? ellipseDistance(disk.ellipse, x + 0.5, y + 0.5) - (disk.outset ?? 0)
-        : Math.hypot(x + 0.5 - disk.cx, y + 0.5 - disk.cy) - disk.r;
-      const c = 0.5 - d;
+      const c = 0.5 - (ellipseDistance(ellipse, x + 0.5, y + 0.5) - outset);
       out[y * w + x] = c <= 0 ? 0 : c >= 1 ? 1 : c;
     }
   }

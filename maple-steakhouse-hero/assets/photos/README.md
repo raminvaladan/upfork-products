@@ -16,16 +16,17 @@ sized so the crust, the cut face and the slate sit at the same height in all six
 280 px bottom row; the medium-rare square 605 px, scaled to 300 to match the others' detail). Checked by blending
 each neighbouring pair 50/50: no double edges.
 
-## The plates (still to make)
+## The plates (2026-10-22)
 
-`plate-template.jpg` is the template: the plate, flat warm-gray background, light and overhead framing the cut-out
-needs. Make each plate as an **edit of the template** (attach it, one new chat per plate): `node
-scripts/photos/prompts.mjs` prints the six prompts, and `node scripts/photos/generate.mjs` sends them through the
-GapGPT tools when there is credit. Text-only prompts, and tools that do not really edit the attached picture (a
-second batch on 2026-10-22 came out at 45°, every plate an oval), drift to a three-quarter view, a dark table, a
-plate cut off by the frame or side dishes. None of those can be cut out: the board's plates are seen from above.
+The board shows the plates at 45°, sitting on the counter, so the photographs are shot at 45° too: a plate is an
+oval about 1.5 times as wide as tall. `pnpm photos:build` finds each plate by its gold rim (seen from any angle, on
+any background), keeps the white lip under its front edge and, for the tomahawk only, the bone that reaches past
+the rim; it balances every plate's porcelain to the same white, so a plate shot in cooler light matches.
 
-Look at every picture at 100% before building: straight overhead (the plate a circle, not an oval), the whole gold
-rim inside the picture, nothing crossing the rim, only the steak and its named garnish (no vegetables or potatoes),
-no cutlery, hands or text.
-`pnpm photos:build` stops on a picture without a round plate in it.
+To remake one, edit `plate-template.jpg` (the filet plate: the angle, background and light the set shares; attach
+it, one new chat per plate) with the prompt `node scripts/photos/prompts.mjs` prints for that cut. Text-only prompts
+drift to another angle, a textured table or a plate cut off by the frame.
+
+Look at every picture at 100% before building: the plate at the set's angle, the whole gold rim inside the
+picture, only the steak and its named garnish (no vegetables or potatoes), no cutlery, hands or text.
+`pnpm photos:build` stops on a picture without a plate with a gold rim in it.

@@ -6,10 +6,10 @@ export interface PlatePhoto {
   src2x: string;
   /** Width / height of the cut-out. */
   aspect: number;
-  /** The plate's centre, as fractions of the cut-out (x, y). */
+  /** The centre of the plate's rim, as fractions of the cut-out (x, y). */
   focal: [number, number];
-  /** The plate's radius as a fraction of the cut-out's width. */
-  radius: number;
+  /** The rim's box (x, y, width, height) as fractions of the cut-out; a bone may reach past it. */
+  rim: [number, number, number, number];
   bytes: number;
 }
 

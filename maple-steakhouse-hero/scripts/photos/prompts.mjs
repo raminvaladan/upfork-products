@@ -5,13 +5,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PLATE_STYLE =
-  "Professional overhead food photography for a luxury New York steakhouse menu. Camera exactly 90 degrees above, looking straight down. A square picture: one plate, perfectly centred, the whole plate and its rim in the frame with an even empty margin of about a tenth of the picture all round. A warm-white fine porcelain plate with a thin gold rim. Seamless, perfectly flat, solid warm-gray background (#D0C9BD), no texture, no gradient, no vignette. A large soft overhead light from the upper left, a gentle natural shadow under the plate. Glistening, appetising, realistic textures; deep mahogany seared crust; true-to-life colour. Sharp focus across the whole plate. Only the steak and the garnish named: no vegetables, no potatoes, no salad, no side dishes. Everything stays inside the gold rim, bones included. No cutlery, no hands, no napkins, no glasses, no props outside the plate, no text, no logo, no watermark.";
+  "Professional food photography for a luxury New York steakhouse menu. The camera about 45 degrees above the table, looking down at the plate, so the plate is an oval about one and a half times as wide as it is tall. One plate, centred, the whole plate and its rim in the frame with an even empty margin around it. A warm-white fine porcelain plate with a thin gold rim. A seamless, flat, plain light warm-gray background, no texture, no pattern, no vignette. Soft daylight from the upper left, a gentle natural shadow beside the plate. Glistening, appetising, realistic textures; deep mahogany seared crust; true-to-life colour. Sharp focus across the whole plate. Only the steak and the garnish named: no vegetables, no potatoes, no salad, no side dishes. No cutlery, no hands, no napkins, no glasses, no props outside the plate, no text, no logo, no watermark.";
 
-// The plates as edits of one template photo (assets/photos/plate-template.jpg: the plate, background, light and
-// framing the hero keys best), so the six match. Image models given a text prompt alone drift to a three-quarter
-// view, a dark table or a plate cut off by the frame, and add side dishes; an edit of the template keeps all of it.
+// The plates as edits of one template photo (assets/photos/plate-template.jpg: the filet plate, at the board's 45°,
+// on the plain background and in the light the other plates share), so a remade plate matches the set. Image
+// models given a text prompt alone drift to another angle, a textured table or a plate cut off by the frame.
 export const PLATE_EDIT =
-  "Edit the attached photo. Keep the camera exactly where it is: directly above the plate, looking straight down (a flat lay, a bird's-eye view), so the plate stays a perfect circle, not an oval, and the food is seen from the top. Keep the square picture, the same plate (warm-white porcelain with a thin gold rim), the same flat, plain warm-gray background, the same soft light from the upper left and its gentle shadow, and the same framing: the plate centred, the whole plate and its gold rim in the frame with the same empty margin all round. Take everything off the plate: the asparagus, the tomatoes, the thyme, the sauce and the steak. Then put on the plate only this: {SUBJECT} Nothing else on the plate: no vegetables, no potatoes, no salad, no side dishes, no other sauce. The food stays inside the gold rim; nothing crosses it. Realistic, appetising food photography with a deep mahogany seared crust and true-to-life colour. No cutlery, no hands, no napkin, no text, no logo.";
+  "Edit the attached photo. Keep the camera exactly where it is (about 45 degrees above the table, the plate an oval), the same square-cornered framing and picture size, the same plate (warm-white porcelain with a thin gold rim), the same plain light warm-gray background, the same soft daylight from the upper left and the same gentle shadow. Take everything off the plate. Then put on the plate only this: {SUBJECT} Nothing else on the plate: no vegetables, no potatoes, no salad, no side dishes, no other sauce. Keep the whole plate and its gold rim inside the picture. Realistic, appetising food photography with true-to-life colour. No cutlery, no hands, no napkin, no text, no logo.";
 
 export const PLATES = {
   porterhouse:
@@ -44,6 +44,7 @@ export const SLICES = {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   console.log("Plates: attach assets/photos/plate-template.jpg to each prompt, a new chat for each plate.");
+  console.log("(The six plates are in; only remake one that is wrong.)");
   for (const [id, subject] of Object.entries(PLATES)) console.log(`\n## plate-${id}.png\n${PLATE_EDIT.replace("{SUBJECT}", subject)}`);
   console.log(`\n## slice-medium-rare.png (the base)\n${SLICE_BASE}`);
   for (const [k, x] of Object.entries(SLICES)) console.log(`\n## slice-${k}.png (edit of the base)\n${SLICE_EDIT.replace("{X}", x)}`);

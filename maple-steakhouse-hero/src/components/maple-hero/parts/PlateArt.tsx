@@ -1,5 +1,5 @@
-// A drawn plate, seen from above: the stand-in for a cut whose photograph has not been made yet
-// (scripts/photos). Porcelain with a gold rim, and the cut in a seared mahogany crust.
+// A drawn plate: the stand-in for a cut whose photograph has not been made yet (scripts/photos). Porcelain with a
+// gold rim and the cut in a seared mahogany crust, drawn from above and stretched to the board's 45° ellipse.
 
 import { useId } from "react";
 import type { Cut } from "../hero-settings";
@@ -10,7 +10,7 @@ export function PlateArt({ shape, className }: { shape: Cut["shape"]; className?
   const id = useId().replace(/:/g, "");
   const g = (name: string) => `${name}-${id}`;
   return (
-    <svg className={className} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <svg className={className} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id={g("porcelain")} cx="42%" cy="38%" r="70%">
           <stop offset="0" stopColor="#fffdf8" />

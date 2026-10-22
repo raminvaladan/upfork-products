@@ -107,8 +107,8 @@ At runtime (`src/components/maple-hero/engine/`, framework-free TypeScript):
 
 ## The steak photography
 
-Plates and doneness slices are photographs (see `assets/photos/README.md`). The six doneness slices are in; the six
-plates are still drawn stand-ins.
+Plates and doneness slices are photographs (see `assets/photos/README.md`), all twelve in: the plates shot at the
+board's 45°, the slices cut from a doneness grid and lined up.
 
 ```bash
 node scripts/photos/generate.mjs   # makes the missing ones with the GapGPT tools (plates as edits of a template)
@@ -160,8 +160,11 @@ grey background and its soft shadow clings to the rim. Until a photo exists, the
 - **Shadow zone** 95.5% of her height (94% reached the fetlock fur).
 - **Tribeca accent** #F07A45 and **Gramercy accent** #243B2A, and **Medium-well rail** #A47A6A, for contrast and for a
   rail gradient without a lightness plateau.
-- **Gaze calibration** −68° … +14° (the brief's −62° left the two leftmost plates on the same frame in a short,
-  wide hero such as 1519×629).
+- **Gaze calibration** −76° … +14° (the brief's −62°, and −68° once the plates sat on the counter at 45°, left
+  the two leftmost plates on the same frame in a short, wide hero such as 1519×629).
+- **Plates at 45°, not from above.** The brief's top-down plates hid a steak's thickness and floated like medallions;
+  at 45° they sit on a counter top seen in perspective (the deck), Maple stands on it, and hover lifts a plate off
+  it. The photographs are shot at 45° too, and every plate is placed by its rim (`photo-manifest.ts`).
 - **Short desktops.** Under 880 px of height the doneness card stands beside the headline (the stacked column only
   fits above the board from about 880 px); under 800 px the board's heading is visually hidden and "left tonight"
   shows on the guest's own plate only; under 722 px the ticket folds into one line, as briefed.

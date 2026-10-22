@@ -2,16 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   components,
   decontaminate,
-  diskCoverage,
   distanceMap,
+  ellipseCoverage,
   enclosedHoles,
-  fitDisk,
+  findRim,
   floodFromBorder,
   floorShadow,
   keyFrame,
   medianBorder,
   removeSpecks,
-  snapToRim,
   temporalAlpha,
 } from "./keyer.mjs";
 import { coarseToFine, equalMotionPick, forceInclude, gridFor, monotoneYaw, passLevel, planAtlases, smoothMedian } from "./plan.mjs";
@@ -189,44 +188,34 @@ describe("keyer: alpha clean-up and colour", () => {
 });
 
 describe("keyer: plates", () => {
-  it("finds the plate's circle past a bone over the rim and a shaded side keyed away", () => {
-    const w = 128;
-    const h = 120;
-    const disk = { cx: 60.5, cy: 55.5, r: 40 };
-    const alpha = new Float32Array(w * h);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const d = Math.hypot(x + 0.5 - disk.cx, y + 0.5 - disk.cy);
-        const angle = Math.atan2(y + 0.5 - disk.cy, x + 0.5 - disk.cx);
-        // The upper-left fifth of the rim lost to the key (only a ring 25 px in survives there).
-        const shaded = angle < -Math.PI / 2 && angle > -Math.PI / 2 - 1.2 && d > 25;
-        const bone = y >= 52 && y <= 58 && x >= 95 && x <= 125;
-        if ((d <= disk.r && !shaded) || bone) alpha[y * w + x] = 1;
-      }
+  // A plate seen at 45°: its gold rim an ellipse 3 px wide, porcelain inside, a yellow sauce on it, and a bone
+  // (gold-ish too) reaching out past the rim on the right.
+  const w = 200;
+  const h = 140;
+  const rim = { cx: 98.5, cy: 70.5, rx: 80, ry: 54 };
+  const r = (x, y) => Math.hypot((x + 0.5 - rim.cx) / rim.rx, (y + 0.5 - rim.cy) / rim.ry);
+  const rgb = image(w, h, (x, y) => {
+    const e = r(x, y);
+    if (Math.hypot(x - 105, y - 82) < 14) return [236, 206, 120]; // sauce
+    if (y >= 60 && y <= 66 && x >= 150 && x <= 196) return [200, 168, 110]; // bone
+    if (e <= 1 && e >= 1 - 3 / rim.rx) return [196, 160, 80];
+    return e < 1 ? [242, 238, 231] : null;
+  });
+
+  it("finds the rim's outer edge as an ellipse, past a sauce and a bone that are gold too", () => {
+    const found = findRim(rgb, w, h);
+    expect(found).not.toBeNull();
+    expect(found.inliers).toBeGreaterThan(0.6);
+    const cover = ellipseCoverage(w, h, found.ellipse, 0);
+    for (let a = 0; a < 2 * Math.PI; a += Math.PI / 12) {
+      const at = (k) => cover[Math.floor(rim.cy + Math.sin(a) * rim.ry * k) * w + Math.floor(rim.cx + Math.cos(a) * rim.rx * k)];
+      expect(at(0.95)).toBe(1);
+      expect(at(1.05)).toBe(0);
     }
-    const fit = fitDisk(alpha, w, h);
-    expect(Math.abs(fit.cx - disk.cx)).toBeLessThan(1);
-    expect(Math.abs(fit.cy - disk.cy)).toBeLessThan(1);
-    expect(Math.abs(fit.r - disk.r)).toBeLessThan(1);
-    expect(fit.inliers).toBeGreaterThan(0.6);
-    // A gold line on the true rim, and a shadow that widened the key on the right: the snap lands on the line.
-    const rgb = image(w, h, (x, y) => {
-      const d = Math.hypot(x + 0.5 - disk.cx, y + 0.5 - disk.cy);
-      if (Math.abs(d - disk.r + 1) < 1) return [196, 160, 80];
-      return d < disk.r - 1 ? [240, 236, 228] : null;
-    });
-    const wide = { ...fit, cx: fit.cx + 1.2, r: fit.r + 1.4 };
-    const snapped = snapToRim(rgb, w, h, wide, { outset: 1 });
-    expect(snapped.rim).toBe(true);
-    const snappedCover = diskCoverage(w, h, snapped);
-    for (let a = 0; a < 2 * Math.PI; a += Math.PI / 8) {
-      const at = (r) => snappedCover[Math.floor(disk.cy + Math.sin(a) * r) * w + Math.floor(disk.cx + Math.cos(a) * r)];
-      expect(at(disk.r - 2.5)).toBe(1);
-      expect(at(disk.r + 2.5)).toBe(0);
-    }
-    const cover = diskCoverage(w, h, fit);
-    expect(cover[55 * w + 60]).toBe(1);
-    expect(cover[2 * w + 2]).toBe(0);
+  });
+
+  it("finds nothing without a gold rim", () => {
+    expect(findRim(image(w, h, (x, y) => (r(x, y) < 1 ? [242, 238, 231] : null)), w, h)).toBeNull();
   });
 });
 

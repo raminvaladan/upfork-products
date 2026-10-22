@@ -2,9 +2,9 @@
 
 What to enter in Admin → New product for Maple, and where its files come from.
 
-> **Not ready to list yet.** The six doneness slices are photographs now (2026-10-22), but the six plates are still
-> drawn stand-ins (SVG). Make them first, see `assets/photos/README.md`, then run `pnpm photos:build`,
-> `pnpm registry` and rebuild the ZIP.
+> **Ready to list** (2026-10-22): all six plates (shot at the board's 45°) and all six doneness slices are
+> photographs. One optional remake: the A5 wagyu's slices look lean, not marbled (`assets/photos/README.md` says how;
+> then `pnpm photos:build`, `pnpm registry` and rebuild the ZIP).
 
 | Field | Value |
 | --- | --- |
@@ -18,12 +18,12 @@ What to enter in Admin → New product for Maple, and where its files come from.
 | Preview theme | Dark |
 | Files | the 39 files in `registry/components/maple-hero/` (made by `pnpm registry`) and 2 demo-only files in `registry/components/demo/` (the palette switcher) |
 | Demos | `registry/demos/`: `default` (the full hero on Red Banquette with the palette switcher), `butcher` (Butcher Paper, the light palette, fixed); each starts with `// @upfork layout=full-page background=plain` |
-| Assets | 19 frame atlases and 16 posters in `public/maple/` (named by `maple-manifest.ts`), 12 doneness slices in `public/maple/doneness/` (named by `photo-manifest.ts`), 4 fonts in `registry/components/maple-hero/fonts/` (named by `maple-hero.css`): 51 assets, 6.5 MB |
+| Assets | 19 frame atlases and 16 posters in `public/maple/` (named by `maple-manifest.ts`), 12 plate cut-outs in `public/maple/plates/` and 12 doneness slices in `public/maple/doneness/` (named by `photo-manifest.ts`), 4 fonts in `registry/components/maple-hero/fonts/` (named by `maple-hero.css`): 63 assets, 6.8 MB |
 | Packages | `motion`, found from the imports |
 
 The ZIP to drop on the wizard: `maple-steakhouse-hero/maple-steakhouse-hero.zip`, made from the files git tracks
 plus the untracked ones it does not ignore. Checked locally with the site's importer (component, codeRoot
-`registry/`, 37 files of which 2 demo-only, 2 demos laid out full-page, 51 assets, no warnings; 39 before the slices) and its builder
+`registry/`, 37 files of which 2 demo-only, 2 demos laid out full-page, 63 assets, no warnings) and its builder
 (`builder/build.mjs`: `ok`, a 571 kB preview, rendered in Chrome at 1280×800, 1024 and 1519×629 with no errors).
 
 The title and summary lead with what buyers search for ("steakhouse hero", "restaurant hero section", "interactive
@@ -38,9 +38,9 @@ Maple is a hero section for a premium steakhouse with a character in it. Maple, 
 
 - **A character that pays attention.** Maple is a filmed character, not a drawing: an AI-generated video turned into keyed frames and scrubbed live in WebGL. Her head turns along a measured gaze axis to the plate under the pointer, and every move continues or reverses from where she is: no jump cuts, ever.
 - **She has lines.** A speech bubble that follows her mouth types her opinions: on every cut ("The fat cap is the whole point.") and every doneness ("Well done? I'll tell the chef gently."), with a nod when she is already smiling.
-- **The doneness card.** A brass probe springs between six detents on one continuous gradient (drag, click or arrow keys), a cross-section lens crossfades to the doneness, the temperature counts in °F or °C, and the chef's pick is marked for each cut.
+- **The doneness card.** A brass probe springs between six detents on one continuous gradient (drag, click or arrow keys), a lens crossfades between six photographed cross-sections of the same steak, the temperature counts in °F or °C, and the chef's pick is marked for each cut.
 - **A kitchen ticket.** It prints out of a brass slot in a monospace receipt, with the time in New York and a rubber stamp: MAPLE APPROVED. In short heroes it folds into one line.
-- **The board.** Six plates on a walnut counter with a brass rail and a drifting glint: hover lifts and turns a plate and slides up its tasting note; a pick sends up embers.
+- **The board.** Six photographed plates sit on a walnut counter seen at 45°, with a brass rail and a drifting glint along its edge: hover lifts a plate off the counter and slides up its tasting note; a pick sends up embers.
 - **Five palettes.** Red Banquette (tufted oxblood leather), Butcher Paper, Tribeca Night, Gramercy Sage and Hudson Smoke, each with its own texture, cross-faded over 600 ms; Maple's scarf is recoloured live to match. `auto` follows your site's `.dark` class or the system.
 - **Everywhere.** A desktop layout that scales with the hero's own height down to 600 px, a tablet layout, and a phone layout with a snapping board and a bottom sheet for the doneness card.
 
@@ -54,6 +54,7 @@ Maple is a hero section for a premium steakhouse with a character in it. Maple, 
 - Every word, price, palette, timing and the gaze calibration in one settings file
 - `SteakhouseJsonLd`: schema.org Restaurant data from the same settings
 - Maple's frames (desktop and mobile tiers) and posters for every palette
+- Twelve steak photographs: six plates and six doneness cross-sections, ready to swap for your own (a script cuts out new plates by their rim)
 - Two demos: the full hero with a palette switcher, and Butcher Paper
 
 ## Stack and requirements

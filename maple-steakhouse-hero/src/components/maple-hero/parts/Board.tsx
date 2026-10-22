@@ -133,6 +133,9 @@ export function Board(p: BoardProps) {
         <p className="mh-board-hint">{p.hint}</p>
       </div>
       <div className="mh-counter" aria-hidden="true">
+        <span className="mh-deck">
+          <span className="mh-deck-grain" />
+        </span>
         <span className="mh-counter-top" />
         <span className="mh-rail">
           <span className="mh-rail-glint" />

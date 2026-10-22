@@ -830,7 +830,14 @@
 
 /* ---------------------------------------------------------------------------------------------------- board */
 
+/* The plates are seen at 45°: a dish is a 3:2 ellipse sitting on the counter's top (the deck). The deck runs from
+   --mh-back behind the counter line (where Maple stands) to --mh-front before it, where the brass rail and the
+   counter's front face begin. */
 .mh-board {
+  --mh-dish-w: 136px;
+  --mh-dish-row: calc(var(--mh-dish-w) / 1.5);
+  --mh-front: calc(var(--mh-dish-row) * 0.42);
+  --mh-back: calc(var(--mh-dish-row) * 0.75);
   position: relative;
   z-index: 4;
   margin-top: -4px;
@@ -840,7 +847,14 @@
   display: flex;
   align-items: baseline;
   gap: 12px;
+  height: 30px;
   padding: 0 var(--mh-pad) 10px;
+  white-space: nowrap;
+}
+.mh-board-hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mh-board-title {
   font-family: var(--mh-ui);
@@ -857,12 +871,13 @@
   font-size: 13.5px;
   font-weight: 460;
 }
-/* The counter: dark walnut with a brass rail along its top edge and a post every 160 px. */
+/* The counter's front face: dark walnut under a brass rail along its front edge, a post every 160 px. Its top is
+   the board's head (30 px), the row's padding (18 + 10 px) and the dish row, so the plates sit just behind the rail. */
 .mh-counter {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--mh-plate, 120px) * 0.5 + 38px);
+  top: calc(60px + var(--mh-dish-row));
   bottom: 0;
   z-index: -1;
   background:
@@ -872,6 +887,35 @@
     radial-gradient(140% 160% at 30% 0%, var(--mh-walnut-1) 0%, var(--mh-walnut-2) 55%, var(--mh-walnut-3) 100%);
   box-shadow: 0 -18px 40px -24px var(--mh-shadow);
   will-change: transform;
+}
+/* The counter's top, seen at 45°: walnut planks running away from the guest, lit from above, fading into the room
+   at the back; the right end is cut at the same angle. */
+.mh-deck {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(var(--mh-front) + var(--mh-back));
+  overflow: hidden;
+  perspective: 640px;
+  perspective-origin: 38% -80%;
+  clip-path: polygon(0 0, calc(100% - var(--mh-back) * 0.55) 0, 100% 100%, 0 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.55) 30%, #000 62%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.55) 30%, #000 62%);
+}
+.mh-deck-grain {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: 0;
+  height: 320%;
+  transform-origin: 50% 100%;
+  transform: rotateX(72deg);
+  background:
+    radial-gradient(38% 30% at 34% 92%, color-mix(in srgb, var(--mh-glow) 18%, transparent), transparent 100%),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 13px, rgb(0 0 0 / 0.16) 13px 14px, rgb(255 230 200 / 0.035) 14px 20px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 47px, rgb(0 0 0 / 0.1) 47px 50px),
+    linear-gradient(0deg, color-mix(in srgb, var(--mh-walnut-1) 78%, #b98257) 0%, var(--mh-walnut-1) 22%, var(--mh-walnut-2) 70%, var(--mh-walnut-3) 100%);
 }
 .mh-counter-top {
   position: absolute;
@@ -928,7 +972,6 @@
 }
 
 .mh-plates {
-  --mh-plate: 116px;
   position: relative;
   z-index: 6;
   display: flex;
@@ -948,9 +991,10 @@
   flex: 0 0 auto;
   width: 148px;
   display: grid;
+  grid-template-rows: var(--mh-dish-row) auto;
   justify-items: center;
   align-content: start;
-  gap: 8px;
+  gap: 10px;
   padding-top: 10px;
   scroll-snap-align: center;
   text-align: center;
@@ -958,17 +1002,30 @@
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
 }
+/* The dish: as wide as the rim, never wider than its slot, standing on the bottom of its row. */
 .mh-plate-dish {
   position: relative;
-  width: var(--mh-plate);
-  height: var(--mh-plate);
+  align-self: end;
+  width: min(var(--mh-dish-w), 100%);
+  aspect-ratio: 3 / 2;
 }
+/* Its shadow on the deck: a tight contact under the front of the plate and a soft cast to the lower right, away
+   from the light. */
 .mh-plate-shadow {
   position: absolute;
-  inset: 10% 2% -8% 12%;
+  inset: 22% -7% -15% -1%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, #000 62%, var(--mh-shadow)) 0%, color-mix(in srgb, #000 30%, transparent) 55%, transparent 100%);
-  opacity: 0.55;
+  background:
+    radial-gradient(47% 30% at 49% 76%, color-mix(in srgb, #000 70%, var(--mh-shadow)) 0%, color-mix(in srgb, #000 28%, transparent) 60%, transparent 100%),
+    radial-gradient(52% 44% at 57% 64%, color-mix(in srgb, #000 40%, transparent) 0%, transparent 100%);
+}
+/* The lifted plate's shadow, wide and soft, further from the plate. */
+.mh-plate-spread {
+  position: absolute;
+  inset: 34% -14% -26% -4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, #000 42%, transparent), transparent);
+  opacity: 0.001;
 }
 .mh-plate-photo {
   position: absolute;
@@ -979,19 +1036,32 @@
 /* Layers made up front: promoting them at the first hover cost a 130 ms raster on an Iris Plus. */
 .mh-plate-photo,
 .mh-plate-shadow,
+.mh-plate-spread,
 .mh-plate-note {
   will-change: transform, opacity;
 }
-.mh-plate-photo img,
+/* The cut-out placed by its rim (--mh-rx/ry/rw/rh, from photo-manifest.ts): the rim fills the dish's width and
+   is centred in it, and anything past the rim (a tomahawk's bone) reaches out of the dish. */
+.mh-plate-photo img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% / var(--mh-rw));
+  max-width: none;
+  height: auto;
+  translate: calc(-100% * (var(--mh-rx) + var(--mh-rw) / 2)) calc(-100% * (var(--mh-ry) + var(--mh-rh) / 2));
+  display: block;
+  -webkit-user-drag: none;
+}
 .mh-plate-art {
   width: 100%;
   height: 100%;
-  object-fit: contain;
   display: block;
 }
+/* The selected plate's brass ring, close round the rim and clear of the rail in front. */
 .mh-plate-ring {
   position: absolute;
-  inset: -7px;
+  inset: -4px -5px -1px;
   border-radius: 50%;
   background: radial-gradient(closest-side, transparent calc(100% - 4px), var(--mh-brass-2) calc(100% - 3px), var(--mh-brass-1) calc(100% - 1.5px), transparent 100%);
   opacity: 0;
@@ -1026,7 +1096,7 @@
 .mh-plate-badge {
   position: absolute;
   top: 2px;
-  left: calc(50% - var(--mh-plate) * 0.56);
+  left: calc(50% - min(var(--mh-dish-w), 100%) / 2 - 6px);
   z-index: 2;
   padding: 3px 7px 2px;
   border-radius: 999px;
@@ -1678,8 +1748,8 @@
     margin: 0 0 -6px;
     height: min(560px, 64cqw);
   }
-  .mh-plates {
-    --mh-plate: 120px;
+  .mh-board {
+    --mh-dish-w: 148px;
   }
   .mh-plate {
     width: 164px;
@@ -1697,7 +1767,6 @@
     --mh-pad: clamp(32px, 4.4cqw, 76px);
     --mh-nav: 72px;
     --mh-counter: 84cqh;
-    --mh-plate: clamp(96px, 13.6cqh, 124px);
     /* Maple: 74% of the hero tall (hooves to horns), never wider than 34% of it. */
     --mh-stage-h: min(calc(74cqh / (var(--mh-fig-feet) - var(--mh-fig-top))), calc(34cqw / var(--mh-aspect)));
     --mh-stage-w: calc(var(--mh-stage-h) * var(--mh-aspect));
@@ -1802,6 +1871,7 @@
   }
 
   .mh-board {
+    --mh-dish-w: clamp(112px, 16cqh, 168px);
     position: static;
     margin: 0;
   }
@@ -1809,13 +1879,15 @@
     position: absolute;
     z-index: 4;
     left: var(--mh-pad);
-    top: calc(var(--mh-counter) - var(--mh-plate) / 2 - 36px);
+    top: calc(var(--mh-counter) + var(--mh-front) - var(--mh-dish-row) - 37px);
+    height: auto;
     padding: 0;
   }
+  /* Maple stands on the deck at the counter line; the front face starts --mh-front below it. */
   .mh-counter {
     left: 0;
     right: calc(var(--mh-stage-right) + var(--mh-stage-w) * (1 - var(--mh-hoof-left)) - var(--mh-stage-w) * 0.62);
-    top: var(--mh-counter);
+    top: calc(var(--mh-counter) + var(--mh-front));
     bottom: 0;
     z-index: 2;
     border-top-right-radius: 10px;
@@ -1826,7 +1898,7 @@
     z-index: 6;
     left: var(--mh-pad);
     right: calc(var(--mh-stage-right) + var(--mh-stage-w) * (1 - var(--mh-hoof-left)));
-    top: calc(var(--mh-counter) - var(--mh-plate) / 2 - 10px);
+    top: calc(var(--mh-counter) + var(--mh-front) - var(--mh-dish-row) - 10px);
     bottom: 0;
     justify-content: space-between;
     gap: 1cqw;
@@ -1839,7 +1911,7 @@
     flex: 1 1 0;
     min-width: 0;
     max-width: 200px;
-    gap: 7px;
+    gap: 9px;
   }
   .mh-plate-name {
     font-size: clamp(14px, 1.8cqh, 16px);
@@ -1856,7 +1928,6 @@
   /* On the frame's children: the frame is the container and cannot query its own height. */
   .mh-frame > * {
     --mh-counter: 83cqh;
-    --mh-plate: clamp(96px, 12.6cqh, 124px);
   }
   .mh-copy {
     top: calc(var(--mh-nav) + 2.2cqh);
@@ -1919,7 +1990,6 @@
   /* On the frame's children: the frame is the container and cannot query its own height. */
   .mh-frame > * {
     --mh-nav: 60px;
-    --mh-plate: 96px;
     --mh-counter: 84.5cqh;
   }
   .mh-copy {
@@ -1996,7 +2066,7 @@
     overflow: hidden;
   }
   .mh-plate {
-    gap: 5px;
+    gap: 7px;
   }
   .mh-plate-name {
     font-size: 14px;
