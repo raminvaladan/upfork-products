@@ -42,6 +42,8 @@ export interface ControllerOptions {
   /** Top speeds on `rise`, up into the smile and back down (× fps). */
   riseSpeed: number;
   riseReverseSpeed: number;
+  /** On her way to the smile she turns along the axis this many times her looking speed: a pick answers at once. */
+  smileTurn: number;
   /** The track's spring: stiffness, top speed on the axis (source frames/s) and top acceleration (frames/s²). */
   spring: { k: number; maxSpeed: number; maxAccel: number };
   nod: { frames: number; ms: number };
@@ -256,10 +258,11 @@ export class MapleController {
   private topSpeed(x: number, dir: number): number {
     const o = this.o;
     const rise = (dir >= 0 ? o.riseSpeed : o.riseReverseSpeed) * o.fps;
+    const axis = o.spring.maxSpeed * (this.goal.kind === "smile" ? o.smileTurn : 1);
     // The change is spread over the 14 axis frames before the junction, so braking to rise's speed is gentle.
     const j = o.clips.axis.to;
     const t = Math.min(1, Math.max(0, (x - (j - 14)) / 14));
-    return o.spring.maxSpeed + (rise - o.spring.maxSpeed) * t * t * (3 - 2 * t);
+    return axis + (rise - axis) * t * t * (3 - 2 * t);
   }
 
   private onTrack(u: number): FrameRef {
@@ -371,7 +374,10 @@ export function introScript(
   );
 }
 
-/** An approval: up into the smile (or a nod when she is already smiling), the line, then a held smile. */
+/**
+ * An approval: up into the smile (or a nod when she is already smiling) and the line, which she starts saying as her
+ * head starts to lift, then a held smile.
+ */
 export function approvalScript(alreadySmiling: boolean, hold: number, onEvent: (e: string) => void): ScriptRunner {
   const steps: ScriptStep[] = alreadySmiling
     ? [
@@ -379,7 +385,8 @@ export function approvalScript(alreadySmiling: boolean, hold: number, onEvent: (
         { goal: { kind: "smile" }, until: "time", seconds: hold },
       ]
     : [
-        { goal: { kind: "smile" }, until: "smiled", event: "approved" },
+        { goal: { kind: "smile" }, until: "time", seconds: 0.35, event: "approved" },
+        { goal: { kind: "smile" }, until: "smiled" },
         { goal: { kind: "smile" }, until: "time", seconds: hold },
       ];
   return new ScriptRunner("approval", steps, "hover", onEvent);

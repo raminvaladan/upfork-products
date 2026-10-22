@@ -431,8 +431,10 @@ export const heroSettings = {
       scanLeft: 1.1,
       scanBack: 1.0,
     },
-    riseSpeed: 2,
-    riseReverseSpeed: 2.4,
+    riseSpeed: 2.6,
+    riseReverseSpeed: 2.6,
+    /** Turning towards the smile (a pick, a doneness), she moves along the axis this many times faster. */
+    smileTurn: 2,
     /** After an approval she holds the smile this long before she follows the pointer again (s). */
     approvalHold: 2.2,
     nod: { frames: 10, ms: 500 },

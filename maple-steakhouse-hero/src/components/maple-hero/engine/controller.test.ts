@@ -17,6 +17,7 @@ const OPTS: ControllerOptions = {
   lowerSpeed: 1.6,
   riseSpeed: 1.5,
   riseReverseSpeed: 2.2,
+  smileTurn: 1,
   spring: { k: 120, maxSpeed: 70, maxAccel: 420 },
   nod: { frames: 10, ms: 500 },
 };
@@ -205,7 +206,7 @@ describe("controller: scripts", () => {
     expect(t).toBeLessThan(7);
   });
 
-  it("an approval while looking rises into the smile and speaks once she is there", () => {
+  it("an approval while looking rises into the smile, speaking as her head starts to lift", () => {
     const c = new MapleController(OPTS);
     toLooking(c, 190);
     const events: string[] = [];
@@ -219,7 +220,8 @@ describe("controller: scripts", () => {
       c.update(DT);
     }
     expect(events).toEqual(["approved"]);
-    expect(spokeWhile).toBe("smiling");
+    expect(spokeWhile).not.toBe("smiling");
+    expect(c.state).toBe("smiling");
     expect(a.done).toBe(true);
   });
 

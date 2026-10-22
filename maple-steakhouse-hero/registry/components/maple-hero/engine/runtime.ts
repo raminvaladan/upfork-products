@@ -145,6 +145,7 @@ export function startMaple(o: RuntimeOptions): MapleRuntime {
     junctionFrames: t.intro.junctionFrames,
     lowerSpeed: t.intro.lowerSpeed,
     riseSpeed: t.riseSpeed,
+    smileTurn: t.smileTurn,
     riseReverseSpeed: t.riseReverseSpeed,
     spring: settings.gaze.spring,
     nod: t.nod,
