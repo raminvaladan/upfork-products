@@ -21,10 +21,11 @@ each neighbouring pair 50/50: no double edges.
 `plate-template.jpg` is the template: the plate, flat warm-gray background, light and overhead framing the cut-out
 needs. Make each plate as an **edit of the template** (attach it, one new chat per plate): `node
 scripts/photos/prompts.mjs` prints the six prompts, and `node scripts/photos/generate.mjs` sends them through the
-GapGPT tools when there is credit. Text-only prompts, and tools that do not edit the attached picture (Grok's plates of
-2026-10-22 all came out at 45°), drift to a three-quarter view, a dark table, a plate cut off by the frame or side
-dishes, and none of those can be cut out: the board's plates are seen from straight above.
+GapGPT tools when there is credit. Text-only prompts, and tools that do not really edit the attached picture (a
+second batch on 2026-10-22 came out at 45°, every plate an oval), drift to a three-quarter view, a dark table, a
+plate cut off by the frame or side dishes. None of those can be cut out: the board's plates are seen from above.
 
-Look at every picture at 100% before building: straight overhead (the plate a circle, not an oval), the whole gold rim inside the picture, nothing
-crossing the rim, only the steak and its named garnish (no vegetables or potatoes), no cutlery, hands or text.
+Look at every picture at 100% before building: straight overhead (the plate a circle, not an oval), the whole gold
+rim inside the picture, nothing crossing the rim, only the steak and its named garnish (no vegetables or potatoes),
+no cutlery, hands or text.
 `pnpm photos:build` stops on a picture without a round plate in it.
