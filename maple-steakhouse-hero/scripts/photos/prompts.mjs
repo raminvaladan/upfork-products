@@ -11,7 +11,7 @@ export const PLATE_STYLE =
 // on the plain background and in the light the other plates share), so a remade plate matches the set. Image
 // models given a text prompt alone drift to another angle, a textured table or a plate cut off by the frame.
 export const PLATE_EDIT =
-  "Edit the attached photo. Keep the camera exactly where it is (about 45 degrees above the table, the plate an oval), the same square-cornered framing and picture size, the same plate (warm-white porcelain with a thin gold rim), the same plain light warm-gray background, the same soft daylight from the upper left and the same gentle shadow. Take everything off the plate. Then put on the plate only this: {SUBJECT} Nothing else on the plate: no vegetables, no potatoes, no salad, no side dishes, no other sauce. Keep the whole plate and its gold rim inside the picture. Realistic, appetising food photography with true-to-life colour. No cutlery, no hands, no napkin, no text, no logo.";
+  "Edit the attached photo. Keep the camera exactly where it is (about 45 degrees above the table, the plate an oval), the same framing and picture size, the same plate (warm-white porcelain with a thin gold rim), the same plain light warm-gray background, the same soft daylight from the upper left and the same gentle shadow. Take everything off the plate. Then put on the plate only this: {SUBJECT} Nothing else on the plate: no vegetables, no potatoes, no salad, no side dishes, no other sauce. Keep the whole plate and its gold rim inside the picture. Realistic, appetising food photography with true-to-life colour. No cutlery, no hands, no napkin, no text, no logo.";
 
 export const PLATES = {
   porterhouse:
