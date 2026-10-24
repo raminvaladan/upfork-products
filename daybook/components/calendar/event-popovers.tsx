@@ -23,6 +23,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { cn } from "@/lib/utils"
 import { AvatarStack, CategoryDot, PersonRow, Tip, useEventLook } from "./bits"
 import { useCommands } from "./commands"
+import { justDragged } from "./dnd"
 import { COLORS } from "./data"
 import { dateShort, duration, monthDay, rangeTitle, spansDays, timeRange, when } from "./format"
 import { usePeople } from "./hooks"
@@ -37,9 +38,11 @@ import { cityOf } from "./tz"
 interface HoverIntent {
   enter: (key: string, el: Element) => void
   leave: () => void
+  /** A press on an event (a click, the start of a drag): no preview now or about to open. */
+  cancel: () => void
 }
 
-const HoverContext = React.createContext<HoverIntent>({ enter: () => {}, leave: () => {} })
+const HoverContext = React.createContext<HoverIntent>({ enter: () => {}, leave: () => {}, cancel: () => {} })
 export const useHoverIntent = () => React.useContext(HoverContext)
 
 /** Opens the preview card after a short rest on an event, keeps it while the pointer is on the card. */
@@ -49,6 +52,8 @@ export function HoverProvider({ children }: { children: React.ReactNode }) {
   const value = React.useMemo<HoverIntent>(
     () => ({
       enter(key, el) {
+        // The event that lands under the pointer after a drop doesn't count as a hover.
+        if (justDragged()) return
         clearTimeout(timers.current.close)
         clearTimeout(timers.current.open)
         const s = store.getState()
@@ -66,6 +71,11 @@ export function HoverProvider({ children }: { children: React.ReactNode }) {
         clearTimeout(timers.current.open)
         clearTimeout(timers.current.close)
         timers.current.close = setTimeout(() => store.getState().set({ hover: null }), 160)
+      },
+      cancel() {
+        clearTimeout(timers.current.open)
+        clearTimeout(timers.current.close)
+        if (store.getState().hover) store.getState().set({ hover: null })
       },
     }),
     [store]
@@ -89,9 +99,13 @@ function EventHoverCard({ onEnter, onLeave }: { onEnter: () => void; onLeave: ()
   const hover = useCalendar((s) => s.hover)
   const set = useCalendar((s) => s.set)
   const commands = useCommands()
-  const o = hover ? commands.find(hover.key) : null
+  const live = hover ? commands.find(hover.key) : null
+  // The card keeps what it showed while it fades out (it closes before its content would otherwise go blank).
+  const [last, setLast] = React.useState<Occurrence | null>(null)
+  if (live && live.key !== last?.key) setLast(live)
+  const o = live ?? last
   return (
-    <PreviewCard.Root open={!!(hover && o)} onOpenChange={(open) => !open && set({ hover: null })}>
+    <PreviewCard.Root open={!!(hover && live)} onOpenChange={(open) => !open && set({ hover: null })}>
       <PreviewCard.Portal>
         <PreviewCard.Positioner anchor={hover?.anchor} side="right" align="start" sideOffset={8} collisionPadding={12} className="isolate z-50">
           <PreviewCard.Popup onPointerEnter={onEnter} onPointerLeave={onLeave} className={cn(popupClass, "w-72 p-3.5")}>
@@ -306,12 +320,16 @@ export function EventQuickView() {
   const set = useCalendar((s) => s.set)
   const commands = useCommands()
   // Re-read on every change (an RSVP, an undo) so the card never shows stale details.
-  const o = React.useMemo(() => (quickView ? commands.find(quickView.key) : null), [quickView, commands, events]) // eslint-disable-line react-hooks/exhaustive-deps
+  const live = React.useMemo(() => (quickView ? commands.find(quickView.key) : null), [quickView, commands, events]) // eslint-disable-line react-hooks/exhaustive-deps
+  // What it showed stays while it closes, so it never fades out empty.
+  const [last, setLast] = React.useState<Occurrence | null>(null)
+  if (live && live !== last) setLast(live)
+  const o = live ?? last
   const anchor = quickView?.anchor
   const close = () => set({ quickView: null })
   if (phone)
     return (
-      <Sheet open={!!(quickView && o)} onOpenChange={(open) => !open && close()}>
+      <Sheet open={!!(quickView && live)} onOpenChange={(open) => !open && close()}>
         <SheetContent side="bottom" showCloseButton={false} className="max-h-[85dvh] gap-0 overflow-y-auto rounded-t-2xl p-0 pb-[env(safe-area-inset-bottom)]">
           <SheetTitle className="sr-only">{o ? o.event.title : "Event"}</SheetTitle>
           <SheetDescription className="sr-only">Event details</SheetDescription>
@@ -320,7 +338,7 @@ export function EventQuickView() {
       </Sheet>
     )
   return (
-    <PopoverPrimitive.Root open={!!(quickView && o)} onOpenChange={(open) => !open && close()}>
+    <PopoverPrimitive.Root open={!!(quickView && live)} onOpenChange={(open) => !open && close()}>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Positioner anchor={resolveAnchor(anchor)} side="right" align="start" sideOffset={8} collisionPadding={12} className="isolate z-50">
           <PopoverPrimitive.Popup

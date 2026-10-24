@@ -274,10 +274,10 @@ await check("search (/): finds by place and opens the event", async () => {
 
 await open(`/?view=week&date=${demo("10-20")}`)
 
-await check("week: overlapping meetings sit side by side", async () => {
+await check("week: overlapping meetings never cover each other's start (side by side, or cascaded when narrow)", async () => {
   const a = await ev("team-meeting-b").boundingBox()
   const b = await ev("design-sync").boundingBox()
-  assert(a && b && Math.abs(a.x - b.x) > 20 && a.width < 120, `not side by side: ${JSON.stringify([a, b])}`)
+  assert(a && b && b.x - a.x >= 10 && b.y > a.y + 20, `overlapping starts: ${JSON.stringify([a, b])}`)
 })
 
 await check("week: drag a block down an hour moves it, with Undo", async () => {

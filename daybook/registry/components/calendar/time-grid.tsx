@@ -302,9 +302,9 @@ function DayColumn({
 				const top = p.top * pxPerMin
 				const height = Math.max(18, (p.bottom - p.top) * pxPerMin - 1)
 				const isPreviewSource = preview?.key === p.item.o.key
-				// Side by side while each keeps ~44px; narrower than that (phones, busy days) they cascade instead,
+				// Side by side while each keeps ~64px; narrower than that (three at once, phones) they cascade instead,
 				// each a little to the right of and above the one before, so every title stays readable.
-				const cascade = p.cols > 1 && colWidth / p.cols < 44
+				const cascade = p.cols > 1 && colWidth / p.cols < 64
 				const step = Math.min(14, colWidth / (p.cols + 2))
 				const width = (p.span / p.cols) * 100
 				const left = (p.col / p.cols) * 100

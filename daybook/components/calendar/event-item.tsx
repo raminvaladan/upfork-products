@@ -79,6 +79,7 @@ export function useEventProps(o: Occurrence, drag: { id: string; area: DragData[
     },
     onPointerDown: (e: React.PointerEvent) => {
       e.stopPropagation()
+      hover.cancel()
       listeners?.onPointerDown?.(e)
     },
     onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {

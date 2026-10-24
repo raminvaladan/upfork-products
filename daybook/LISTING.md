@@ -18,7 +18,7 @@ What goes into Admin → New product for Daybook, and where its files come from.
 
 Drop the whole `daybook` folder, or `daybook.zip` (made by `npm run zip`, without `node_modules`, `.next` and
 `screenshots`), on the wizard: with `registry/` there, only it is listed. Checked with the site's importer
-(`planImport`: component, 52 files, 3 full-page demos, 15 assets, 347,479 of the 400,000 characters, no warnings)
+(`planImport`: component, 52 files, 3 full-page demos, 15 assets, 348,439 of the 400,000 characters, no warnings)
 and its builder (`builder/build.mjs`: `ok`; the three demos render in light and dark with no errors).
 
 Why the primitives ship inside the component: UpFork leaves a project's own `components/ui/*` to the buyer's shadcn,

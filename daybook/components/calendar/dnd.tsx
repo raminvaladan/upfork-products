@@ -37,7 +37,7 @@ export interface DragBridge {
 
 let lastDrop = 0
 /** A drag just ended: the click the pointer-up fires must not open the event. */
-export const justDragged = () => Date.now() - lastDrop < 300
+export const justDragged = () => Date.now() - lastDrop < 400
 
 /** What a view hands the drag layer when one of its events is picked up. */
 export interface DragBridgeApi {
