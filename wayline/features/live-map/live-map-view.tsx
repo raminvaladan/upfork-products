@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Slider } from "@/components/ui/slider"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useDb, useNow, simTime } from "@/lib/data/store"
 import { useCrumbs } from "@/components/system/page"
@@ -461,11 +462,18 @@ function ReplayBar({ replay, setReplay, playing, setPlaying, speed, setSpeed, no
         aria-label="Replay time"
         className="flex-1"
       />
-      <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Replay speed" className="num h-7 rounded-md border bg-surface px-1.5 text-[12px]">
-        <option value={30}>30×</option>
-        <option value={60}>60×</option>
-        <option value={240}>240×</option>
-      </select>
+      <Select value={String(speed)} onValueChange={(v) => setSpeed(Number(v))}>
+        <SelectTrigger size="sm" aria-label="Replay speed" className="num h-7 w-[76px] text-[12px]">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {[30, 60, 240].map((s) => (
+            <SelectItem key={s} value={String(s)} className="num">
+              {s}×
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <Button variant="ghost" size="icon-sm" onClick={() => setReplay(null)} aria-label="Exit replay">
         <X />
       </Button>

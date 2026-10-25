@@ -16,7 +16,7 @@ like Sofreh and Wisp it's delivered as a download with pictures and a live demo 
 | License | UpFork Standard License (the ZIP's `LICENSE` says the same, and credits the map data and fonts) |
 | Plan | Your call (a paid product: Pro, like Sofreh and Wisp) |
 | Demo URL | https://wayline.upfork.dev (fenced like Sofreh's and Wisp's; irinlayer `deploy/demos`) |
-| Screenshots | the 8 pictures in `../dist/wayline-media/`, in the order below |
+| Screenshots & videos | the tour video `wayline-tour.mp4` first, then 7 of the 8 pictures in `../dist/wayline-media/` (leave out `07-reports-dark.jpg`: the video shows reports in dark, and the site holds 8 items in all) |
 | Extra downloads | release 1.0.0: `../dist/wayline-1.0.0.zip` |
 
 Intro for the new category (Admin → Categories, shown on /tags/logistics and in search results):
@@ -24,7 +24,14 @@ Intro for the new category (Admin → Categories, shown on /tags/logistics and i
 > Logistics for React and Tailwind CSS: fleet and delivery dashboards, live maps, route planning, dispatch boards,
 > shipment tracking pages and whole logistics back offices.
 
-## Pictures
+## Video and pictures
+
+`../dist/wayline-media/wayline-tour.mp4`: a 107 s tour, 1920 × 1080 H.264, 9 MB, made by `scripts/listing-video.mjs`
+from the production build (`WAYLINE_URL=http://localhost:6400 node scripts/listing-video.mjs`): the live map at 20×,
+a truck's inspector and the four-hour replay, Operations, an exception fixed in one click, planning and optimising a
+route, the dispatch board, the orders board, inventory, a warehouse floor plan, presets and dark mode, the customer's
+tracking page, and an end card with the live demo's address.
+
 
 2880 × 1800 (16:10), made by `scripts/listing-shots.mjs` from the production build
 (`WAYLINE_URL=http://localhost:6400 node scripts/listing-shots.mjs`) and `python scripts/listing-media.py`:

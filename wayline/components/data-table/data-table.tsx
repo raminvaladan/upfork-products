@@ -19,6 +19,7 @@ import { parseAsArrayOf, parseAsInteger, parseAsString, useQueryStates } from "n
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Columns3, Download, FilterX, ListFilter, Plus, Search, Trash2, X, ChevronRight as Chevron, Bookmark } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
@@ -583,13 +584,18 @@ export function DataTable<T>(props: Props<T>) {
             </span>
             <div className="flex items-center gap-2">
               {!isMobile && (
-                <select value={qs.size} onChange={(e) => setQs({ size: Number(e.target.value), page: 1 })} aria-label="Rows per page" className="num h-8 rounded-md border bg-surface px-2 text-[12.5px]">
-                  {pageSizes.map((s) => (
-                    <option key={s} value={s}>
-                      {s} / page
-                    </option>
-                  ))}
-                </select>
+                <Select value={String(qs.size)} onValueChange={(v) => setQs({ size: Number(v), page: 1 })}>
+                  <SelectTrigger size="sm" aria-label="Rows per page" className="num h-8 text-[12.5px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {pageSizes.map((s) => (
+                      <SelectItem key={s} value={String(s)} className="num">
+                        {s} / page
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               )}
               <Button variant="outline" size="icon-sm" disabled={page <= 1} onClick={() => setQs({ page: page - 1 })} aria-label="Previous page">
                 <ChevronLeft className="rtl:-scale-x-100" />
