@@ -89,7 +89,9 @@ export function Planner({ routeId: editId }: { routeId?: string }) {
     for (const r of db.routes) if (r.date >= today && r.id !== existing?.id && r.status !== "cancelled") for (const s of r.stops) onRoute.add(s.order)
     return db.orders.filter((o) => (o.status === "ready" || o.status === "confirmed") && !onRoute.has(o.id) && o.windowTo > now)
   }, [db, today, existing, now])
-  const visible = candidates.filter((o) => (allWh || o.warehouse === wh || stops.includes(o.id)) && (service === "all" || o.service === service))
+  // Only orders due on the route's day (their window overlaps it); stops already picked stay listed.
+  const onDay = (o: Order) => o.windowFrom < dayStartMs + DAY && o.windowTo > dayStartMs
+  const visible = candidates.filter((o) => stops.includes(o.id) || ((allWh || o.warehouse === wh) && onDay(o) && (service === "all" || o.service === service)))
   const chosen = stops.map((id) => ix.order.get(id)).filter(Boolean) as Order[]
   const v = vehicle ? ix.vehicle.get(vehicle) : undefined
   const d = driver ? ix.driver.get(driver) : undefined

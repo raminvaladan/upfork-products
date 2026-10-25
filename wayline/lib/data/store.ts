@@ -142,7 +142,10 @@ export const useData = create<DataState>((set, get) => ({
     set({ status: "loading" })
     const { anchor, now, pinned, fresh } = sessionAnchor()
     if (fresh) saveMutations([])
-    useClock.setState({ now, pinned, baseSim: now, baseReal: performance.now() })
+    // `?speed=5` or `?speed=20` starts the simulation fast (demos, screenshots, videos).
+    const asked = Number(new URLSearchParams(location.search).get("speed"))
+    const speed: Speed = asked === 5 || asked === 20 ? asked : 1
+    useClock.setState({ now, pinned, speed, baseSim: now, baseReal: performance.now() })
     // Let the shell paint its skeletons first.
     const run = () => {
       try {

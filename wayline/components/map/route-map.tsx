@@ -61,11 +61,12 @@ export function RouteMap({ lines, points, vehicle, className, interactive = fals
     if (!box.current) return
     const all = [...lines.flatMap((l) => l.coords), ...points.map((p) => p.lngLat)]
     const [sw, ne] = all.length ? bbox(all) : [[-74.3, 40.5] as LngLat, [-73.6, 41] as LngLat]
+    // A single place (the customer's address alone) has no area to fit: centre on it instead.
+    const point = Math.abs(ne[0] - sw[0]) < 1e-4 && Math.abs(ne[1] - sw[1]) < 1e-4
     const m = new maplibregl.Map({
       container: box.current,
       style: buildStyle(theme),
-      bounds: [sw, ne],
-      fitBoundsOptions: { padding, maxZoom: 15 },
+      ...(point ? { center: sw, zoom: 14 } : { bounds: [sw, ne] as [LngLat, LngLat], fitBoundsOptions: { padding, maxZoom: 15 } }),
       interactive,
       attributionControl: { compact: true },
       fadeDuration: 150,
@@ -114,7 +115,9 @@ export function RouteMap({ lines, points, vehicle, className, interactive = fals
     if (framed.current !== frameKey) {
       framed.current = frameKey
       const all = [...lines.flatMap((l) => l.coords), ...points.map((p) => p.lngLat)]
-      if (all.length) m.fitBounds(bbox(all), { padding, maxZoom: 15, duration: 0 })
+      const [sw, ne] = all.length ? bbox(all) : [null, null]
+      if (sw && ne && (Math.abs(ne[0] - sw[0]) >= 1e-4 || Math.abs(ne[1] - sw[1]) >= 1e-4)) m.fitBounds([sw, ne], { padding, maxZoom: 15, duration: 0 })
+      else if (sw) m.jumpTo({ center: sw, zoom: 14 })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, key])

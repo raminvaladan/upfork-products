@@ -125,7 +125,7 @@ export function LiveMapView() {
   const pos = useMemo(() => (selected ? vehiclePositions(db, t).get(selected) : undefined), [db, t, selected])
 
   const kpiChips = (
-    <div className={cn("flex gap-2", isMobile && "-mx-1 overflow-x-auto px-1 [scrollbar-width:none]")}>
+    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 [scrollbar-width:none] [&>*]:shrink-0">
       {(
         [
           ["Active", kpis.active, null, "neutral"],
@@ -216,7 +216,8 @@ export function LiveMapView() {
         />
 
         {/* KPI chips */}
-        {!isMobile && <div className={cn("pointer-events-auto absolute top-4 z-10", layout === "command" && panelOpen ? "start-[392px]" : "start-4")}>{kpiChips}</div>}
+        {/* Chips stop short of the map controls and the inspector, scrolling sideways when there isn't room. */}
+        {!isMobile && <div className={cn("pointer-events-auto absolute top-4 z-10", layout === "command" && panelOpen ? "start-[392px]" : "start-4", selected ? "end-[412px]" : "end-16")}>{kpiChips}</div>}
         {isMobile && <div className="absolute inset-x-3 top-3 z-10">{kpiChips}</div>}
 
         {/* Floating fleet panel (Command layout) */}

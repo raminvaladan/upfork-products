@@ -32,7 +32,7 @@ starts with a clean change log, since old changes point at records of the old co
 A route's day is a pure function of time (`lib/data/sim/timeline.ts`): departure, drive legs, dwell, break, return,
 plus delay events that slow the vehicle down. `routeLive(db, route, t)` gives stop states and ETAs; `vehiclePositions(db,
 t)` (`lib/map/position.ts`) gives positions, headings and speeds along road geometry. The clock (`useClock`) ticks once
-a second (×1, ×5, ×20, pause); the map interpolates every frame.
+a second (×1, ×5, ×20, pause; `?speed=20` in any URL starts it fast); the map interpolates every frame.
 
 ## Selectors — one truth
 
