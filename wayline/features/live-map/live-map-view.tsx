@@ -28,7 +28,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Slider } from "@/components/ui/slider"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { useDb, useNow, useClock, simTime } from "@/lib/data/store"
+import { useDb, useNow, simTime } from "@/lib/data/store"
 import { useCrumbs } from "@/components/system/page"
 import { fleetKpis, vehicleLive } from "@/lib/data/selectors/ops"
 import { eventsBetween } from "@/lib/data/selectors/events"
@@ -125,7 +125,7 @@ export function LiveMapView() {
   const pos = useMemo(() => (selected ? vehiclePositions(db, t).get(selected) : undefined), [db, t, selected])
 
   const kpiChips = (
-    <div className={cn("flex gap-2", isMobile && "overflow-x-auto")}>
+    <div className={cn("flex gap-2", isMobile && "-mx-1 overflow-x-auto px-1 [scrollbar-width:none]")}>
       {(
         [
           ["Active", kpis.active, null, "neutral"],

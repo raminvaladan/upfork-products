@@ -1,5 +1,6 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import { create } from "zustand"
 import { DEFAULT_UI, FONT_PAIRINGS, THEME_COOKIE, htmlAttrs, parseUi, serializeUi, type UiPrefs } from "./theme"
 
@@ -73,8 +74,19 @@ function pick(s: UiState): UiPrefs {
   return { mode: s.mode, preset: s.preset, fonts: s.fonts, radius: s.radius, density: s.density, layout: s.layout, scale: s.scale, map: s.map, reduceMotion: s.reduceMotion, dir: s.dir }
 }
 
-/** Effective dark mode, following the OS when the mode is "system". */
+const DARK_QUERY = "(prefers-color-scheme: dark)"
+function subscribeOs(cb: () => void) {
+  const mq = window.matchMedia(DARK_QUERY)
+  mq.addEventListener("change", cb)
+  return () => mq.removeEventListener("change", cb)
+}
+
+/**
+ * Effective dark mode, following the OS when the mode is "system". Hydrates with the server's answer (the OS is
+ * unknown there) and switches right after, so "system" never causes a hydration mismatch.
+ */
 export function useIsDark(): boolean {
   const mode = useUi((s) => s.mode)
-  return typeof window === "undefined" ? mode === "dark" : isDark(mode)
+  const osDark = useSyncExternalStore(subscribeOs, () => window.matchMedia(DARK_QUERY).matches, () => false)
+  return mode === "dark" || (mode === "system" && osDark)
 }

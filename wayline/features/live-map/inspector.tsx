@@ -12,7 +12,7 @@ import { Meter } from "@/components/system/charts"
 import { UserAvatar } from "@/components/shell/user-menu"
 import type { DB } from "@/lib/data/db-types"
 import { DOC_LABEL, docsState, driverHours, ix_, vehicleLive } from "@/lib/data/selectors/ops"
-import { VEHICLE_STATUS, DOC_STATUS } from "@/lib/domain/status"
+import { DOC_STATUS } from "@/lib/domain/status"
 import { docStatus } from "@/lib/domain/thresholds"
 import { useFormat } from "@/lib/format"
 import { SITE_BY_ID, WAREHOUSE_BY_CODE } from "@/lib/data/network"
@@ -48,7 +48,6 @@ export function Inspector({ db, id, now, pos, follow, setFollow, onClose, replay
     return { kg, pkgs }
   }, [rl, ix])
   if (!v || !live) return null
-  const def = VEHICLE_STATUS[live.status]
   const remainingKm = rl && pos?.legs ? pos.legs.slice(pos.leg).reduce((a, l, i) => a + (i === 0 && pos.at ? l.d[l.d.length - 1] - l.d[pos.at.i] : l.d[l.d.length - 1]), 0) : 0
   const band = Math.max(3, Math.round(remainingKm / 1000 / 2.2))
   const hours = driver ? driverHours(db, driver, now) : null

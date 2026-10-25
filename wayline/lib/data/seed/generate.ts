@@ -19,7 +19,6 @@ import type {
   RouteStop,
   ServiceLevel,
   Shipment,
-  ShipmentEvent,
   Supplier,
   TemperatureLog,
   User,
@@ -37,7 +36,6 @@ import {
   WAREHOUSE_SITES,
   type DeliverySite,
   type LngLat,
-  type RouteTemplate,
   type WarehouseCode,
 } from "@/lib/data/network"
 import { distance, ROAD_FACTOR } from "@/lib/geo/geo"
@@ -47,7 +45,6 @@ import type { DB } from "@/lib/data/db-types"
 import legsFile from "@/data/legs.json"
 import { createRng, hashString, type Rng } from "./rng"
 import {
-  CARRIERS,
   CATEGORIES,
   CLIENTS,
   DORMANT_CLIENT,
@@ -182,7 +179,7 @@ export function generateDb(now: number, tz = DEFAULT_TZ): DB {
     kind,
     number: `${kind.slice(0, 3).toUpperCase()}-${String(hashString(id) % 900000 + 100000)}`,
     issuedAt: today + (expiresInDays - 365 * years) * DAY,
-    expiresAt: today + expiresInDays * DAY + 17 * HOUR,
+    expiresAt: today + expiresInDays * DAY + 9 * HOUR,
   })
 
   const vehicles: Vehicle[] = VEHICLES.map(([id, type, model, fuel, kg, m3, pallets, home, year]) => {
@@ -237,7 +234,7 @@ export function generateDb(now: number, tz = DEFAULT_TZ): DB {
     const home = driverHome.get(id) ?? homes[i % 4]
     const tmpl = ROUTE_TEMPLATES.find((t) => routeDriver.get(t.vehicle) === id)
     const veh = tmpl ? vehicleById.get(tmpl.vehicle)! : null
-    const cdl = veh ? veh.type === "truck" || veh.type === "reefer" : r.chance(0.5)
+    const cdl = veh ? veh.type === "truck" || veh.type === "reefer" : id === STORY.blockedDriver || r.chance(0.5)
     const startMin = tmpl ? Math.max(5 * 60 + 30, Math.min(11 * 60, Math.round((7 * 60 + tmpl.departOffset * 0.6) / 30) * 30)) : r.pick([6 * 60, 7 * 60, 10 * 60, 12 * 60])
     let lic = r.int(90, 1200)
     let med = r.int(60, 700)
@@ -277,7 +274,8 @@ export function generateDb(now: number, tz = DEFAULT_TZ): DB {
   const templateSites = new Set(ROUTE_TEMPLATES.flatMap((t) => t.stops))
   const quietSites = DELIVERY_SITES.filter((s) => !templateSites.has(s.id)).map((s) => s.id)
   const siteOwner = new Map<string, string>()
-  const dormantSites = quietSites.slice(-3)
+  // The dormant client's sites are quiet ones the planner tray doesn't use (A01 and A09 stay for unassigned orders).
+  const dormantSites = quietSites.filter((s) => s !== "A01" && s !== "A09").slice(-3)
   dormantSites.forEach((s) => siteOwner.set(s, DORMANT_CLIENT))
   {
     const active = CLIENTS.filter(([id]) => id !== DORMANT_CLIENT)
@@ -928,6 +926,42 @@ export function generateDb(now: number, tz = DEFAULT_TZ): DB {
     users,
     story: STORY,
   })
+
+  // Open orders reserve stock. Only the two story SKUs may be short: any other confirmed line that the shelves can't
+  // cover is trimmed to what's there, or switched to a sibling product that is in stock.
+  {
+    const left = new Map(stockResult.stock.map((s) => [`${s.sku}|${s.warehouse}`, s.onHand]))
+    const storyKeys = new Set(STORY.outOfStock.map((x) => `${x.sku}|${x.warehouse}`))
+    for (const o of orders) {
+      if (o.status !== "confirmed" && o.status !== "on_hold") continue
+      let changed = false
+      o.lines = o.lines.flatMap((l) => {
+        const k = `${l.sku}|${o.warehouse}`
+        if (storyKeys.has(k)) return [l]
+        const have = left.get(k) ?? 0
+        if (have > l.qty) {
+          left.set(k, have - l.qty)
+          return [l]
+        }
+        changed = true
+        if (have >= 2) {
+          left.set(k, 1)
+          return [{ ...l, qty: have - 1 }]
+        }
+        const cat = productBySku.get(l.sku)!.category
+        const alt = (productsByCategory.get(cat) ?? []).find((p) => (left.get(`${p.sku}|${o.warehouse}`) ?? 0) > l.qty)
+        if (!alt) return []
+        left.set(`${alt.sku}|${o.warehouse}`, left.get(`${alt.sku}|${o.warehouse}`)! - l.qty)
+        return [{ sku: alt.sku, qty: l.qty, price: alt.price }]
+      })
+      if (!o.lines.length) {
+        const any = products.find((p) => (left.get(`${p.sku}|${o.warehouse}`) ?? 0) > 2)!
+        left.set(`${any.sku}|${o.warehouse}`, left.get(`${any.sku}|${o.warehouse}`)! - 2)
+        o.lines = [{ sku: any.sku, qty: 2, price: any.price }]
+      }
+      if (changed) o.packages = packagesFor(o.lines)
+    }
+  }
 
   // Warehouse utilisation: our SKUs' pallets plus client storage, calibrated to plausible fill levels.
   const targets: Record<WarehouseCode, number> = { "WH-NY-B": 0.72, "WH-NJ-N": 0.64, "WH-NY-K": 0.78, "WH-NY-Q": 0.91 }

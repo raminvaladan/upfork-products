@@ -21,6 +21,7 @@ export function DataGate({ children, fallback }: { children: React.ReactNode; fa
           onClick={() => {
             try {
               localStorage.removeItem("wayline:changes:v1")
+              localStorage.removeItem("wayline:anchor:v1")
             } catch {}
             location.reload()
           }}

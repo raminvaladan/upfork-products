@@ -31,7 +31,7 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, id, badge, meta, actions, description, className, strike }: PageHeaderProps) {
   return (
-    <div className={cn("relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("relative flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between", className)}>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           {id && <span className={cn("num rounded-md border bg-surface px-2 py-0.5 text-[13px] text-muted-foreground", strike && "line-through")}>{id}</span>}

@@ -9,7 +9,7 @@ import type { LngLat } from "@/lib/data/network"
 import { WAREHOUSE_SITES, SITE_BY_ID } from "@/lib/data/network"
 import { buildStyle, type BaseTheme } from "./style"
 import { loadGeometry, splitRoute, routeLegs } from "@/lib/map/paths"
-import { vehiclePositions, type VehiclePos } from "@/lib/map/position"
+import { vehiclePositions } from "@/lib/map/position"
 import { routeLive, vehicleLive, ix_ } from "@/lib/data/selectors/ops"
 import { VEHICLE_STATUS, type Family } from "@/lib/domain/status"
 import { simTime } from "@/lib/data/store"
@@ -82,14 +82,16 @@ const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: 
 maplibregl.setWorkerUrl(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/maplibre/maplibre-gl-worker.mjs`)
 
 export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(props, ref) {
-  const { db, theme, selected, hovered, visible, onSelect, follow, replayAt, layers, padding, reducedMotion, className, only, interactive = true, onReady } = props
+  // hovered, onSelect and follow are read through props_ inside the animation loop.
+  const { db, theme, selected, visible, replayAt, layers, padding, reducedMotion, className, only, interactive = true, onReady } = props
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<MLMap | null>(null)
   const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLButtonElement; status: string }>())
-  const clusterMarkers = useRef<maplibregl.Marker[]>([])
+  const clusterMarkers = useRef(new Map<string, maplibregl.Marker>())
   const nextPulse = useRef<maplibregl.Marker | null>(null)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
+  const readyRef = useRef(false)
   const props_ = useRef(props)
   props_.current = props
   const pitched = useRef(false)
@@ -98,6 +100,8 @@ export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(prop
   useEffect(() => {
     if (!box.current) return
     let cancelled = false
+    const vehicleMarkers = markers.current
+    const clusters = clusterMarkers.current
     const sites = only?.length ? db.routes.filter((r) => only.includes(r.vehicle)).flatMap((r) => r.stops.map((s) => SITE_BY_ID.get(s.site)!.lngLat)) : []
     const all = [...WAREHOUSE_SITES.map((w) => w.lngLat), ...sites]
     const [sw, ne] = bbox(all.length > 2 ? all : WAREHOUSE_SITES.map((w) => w.lngLat))
@@ -119,19 +123,26 @@ export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(prop
     map.current = m
     const ro = new ResizeObserver(() => m.resize())
     ro.observe(box.current)
+    // Slow tiles are fine (vehicles still draw over the plain background); only a style that never loads is fatal.
     const timeout = setTimeout(() => {
-      if (!m.loaded() && !cancelled) setFailed(true)
+      if (!readyRef.current && !cancelled) setFailed(true)
     }, 20_000)
-    loadGeometry().then(() => {
+    // Listen for the style from the start: isStyleLoaded() stays false while tiles are still arriving, so checking it
+    // after the geometry loads could miss a style.load that already fired.
+    const styleLoaded = new Promise<void>((resolve) => m.once("style.load", () => resolve()))
+    Promise.all([loadGeometry(), styleLoaded]).then(() => {
       if (cancelled) return
-      const start = () => {
-        addOverlays(m)
-        setReady(true)
-        clearTimeout(timeout)
-        onReady?.()
+      // Frame the whole fleet (vehicles can be well outside the warehouses' box), clear of the panels.
+      if (!only?.length) {
+        const pts = [...WAREHOUSE_SITES.map((w) => w.lngLat), ...[...vehiclePositions(db, simTime()).values()].map((p) => p.lngLat)]
+        m.fitBounds(bbox(pts), { padding: { top: 70, bottom: 70, left: 70, right: 70, ...(props_.current.padding ?? {}) }, duration: 0, maxZoom: 13 })
       }
-      if (m.isStyleLoaded()) start()
-      else m.once("load", start)
+      addOverlays(m)
+      readyRef.current = true
+      setReady(true)
+      setFailed(false)
+      clearTimeout(timeout)
+      onReady?.()
     })
     m.on("click", (e: MapMouseEvent) => {
       const f = m.queryRenderedFeatures(e.point, { layers: ["wl-routes-ahead", "wl-routes-done"] })[0]
@@ -140,15 +151,17 @@ export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(prop
     })
     m.on("error", (e: MLErrorEvent) => {
       // Tile hiccups are retried by MapLibre; only a style failure is fatal.
-      if (String(e.error?.message ?? "").includes("style")) setFailed(true)
+      if (!cancelled && !readyRef.current && String(e.error?.message ?? "").includes("style")) setFailed(true)
     })
     return () => {
       cancelled = true
+      readyRef.current = false
       ro.disconnect()
       clearTimeout(timeout)
-      markers.current.forEach(({ m: mk }) => mk.remove())
-      markers.current.clear()
-      clusterMarkers.current.forEach((c) => c.remove())
+      vehicleMarkers.forEach(({ m: mk }) => mk.remove())
+      vehicleMarkers.clear()
+      clusters.forEach((c) => c.remove())
+      clusters.clear()
       m.remove()
       map.current = null
     }
@@ -292,6 +305,7 @@ export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(prop
           const legs = routeLegs(db, r)
           const el = document.createElement("div")
           el.className = "wl-next-pulse"
+          el.innerHTML = "<span></span>"
           nextPulse.current = new maplibregl.Marker({ element: el }).setLngLat(legs[rl.next.index]?.pts.at(-1) ?? SITE_BY_ID.get(rl.next.site)!.lngLat).addTo(m)
         }
       }
@@ -369,11 +383,11 @@ export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(prop
       if (now - lastCluster > 500) {
         lastCluster = now
         if (box.current) box.current.dataset.zoom = m.getZoom() < 11.2 ? "far" : "near"
-        clusterMarkers.current.forEach((c) => c.remove())
-        clusterMarkers.current = []
         const z = m.getZoom()
         const ids = [...markers.current.keys()].filter((id) => !(p.visible && !p.visible.has(id)) && !(p.only && !p.only.includes(id)))
         for (const id of ids) markers.current.get(id)!.el.dataset.clustered = "0"
+        // Clusters are keyed by their members, so a stable group keeps its marker (no re-animation) and only moves.
+        const keep = new Set<string>()
         if (z < 10.3 && !p.only) {
           const pts = ids.map((id) => ({ id, px: m.project(pos.get(id)!.lngLat), lngLat: pos.get(id)!.lngLat }))
           const used = new Set<string>()
@@ -396,18 +410,29 @@ export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(prop
               acc += n
               return s
             })
-            const el = document.createElement("button")
-            el.type = "button"
-            el.className = "wl-cluster"
-            el.style.setProperty("--ring", `conic-gradient(${stops.join(",")})`)
-            el.innerHTML = `<span>${group.length}</span>`
-            el.setAttribute("aria-label", `${group.length} vehicles. Zoom in to see them.`)
-            const cx = group.reduce((s, g) => s + g.lngLat[0], 0) / group.length
-            const cy = group.reduce((s, g) => s + g.lngLat[1], 0) / group.length
-            el.addEventListener("click", () => m.easeTo({ center: [cx, cy], zoom: m.getZoom() + 1.6, duration: 500 }))
-            clusterMarkers.current.push(new maplibregl.Marker({ element: el }).setLngLat([cx, cy]).addTo(m))
+            const key = group.map((g) => g.id).sort().join(",")
+            keep.add(key)
+            const center: LngLat = [group.reduce((s, g) => s + g.lngLat[0], 0) / group.length, group.reduce((s, g) => s + g.lngLat[1], 0) / group.length]
+            let mk = clusterMarkers.current.get(key)
+            if (!mk) {
+              const el = document.createElement("button")
+              el.type = "button"
+              el.className = "wl-cluster"
+              el.innerHTML = `<span>${group.length}</span>`
+              el.setAttribute("aria-label", `${group.length} vehicles. Zoom in to see them.`)
+              const marker = new maplibregl.Marker({ element: el }).setLngLat(center).addTo(m)
+              el.addEventListener("click", () => m.easeTo({ center: marker.getLngLat(), zoom: m.getZoom() + 1.6, duration: 500 }))
+              clusterMarkers.current.set(key, marker)
+              mk = marker
+            } else mk.setLngLat(center)
+            mk.getElement().style.setProperty("--ring", `conic-gradient(${stops.join(",")})`)
           }
         }
+        for (const [key, mk] of clusterMarkers.current)
+          if (!keep.has(key)) {
+            mk.remove()
+            clusterMarkers.current.delete(key)
+          }
       }
       // Follow mode: ease the camera after the selected vehicle.
       if (p.follow && p.selected && now - lastFollow > (reduce ? 5000 : 900)) {

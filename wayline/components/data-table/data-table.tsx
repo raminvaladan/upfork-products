@@ -195,6 +195,10 @@ export function DataTable<T>(props: Props<T>) {
   const pageCount = Math.max(1, Math.ceil(sortedRows.length / qs.size))
   const page = Math.min(qs.page, pageCount)
   const visibleRows = virtualize ? sortedRows : sortedRows.slice((page - 1) * qs.size, page * qs.size)
+  // Phones list cards instead of a virtual grid: a long (virtualised) table shows 50 at a time with "Show more".
+  const [phoneLimit, setPhoneLimit] = useState(50)
+  useEffect(() => setPhoneLimit(50), [qs.q, qs.f, qs.view])
+  const phoneRows = virtualize ? visibleRows.slice(0, phoneLimit) : visibleRows
   const selectedRows = table.getSelectedRowModel().rows.map((r) => r.original)
 
   const open = (r: Row<T>, newTab = false) => {
@@ -461,7 +465,7 @@ export function DataTable<T>(props: Props<T>) {
           />
         ) : isMobile ? (
           <ul className="divide-y">
-            {visibleRows.map((r) => (
+            {phoneRows.map((r) => (
               <li key={r.id} className={cn("relative", rowClassName?.(r.original))}>
                 <div className="flex items-center gap-3 px-4 py-3">
                   {selectable && <Checkbox aria-label="Select row" checked={r.getIsSelected()} onCheckedChange={(v) => r.toggleSelected(!!v)} className="relative z-[2]" />}
@@ -471,6 +475,13 @@ export function DataTable<T>(props: Props<T>) {
                 {rowHref && <Link href={rowHref(r.original)} className="absolute inset-0 z-[1]" aria-label={`Open ${r.id}`} />}
               </li>
             ))}
+            {phoneRows.length < visibleRows.length && (
+              <li className="p-3">
+                <Button variant="outline" className="w-full" onClick={() => setPhoneLimit((n) => n + 50)}>
+                  Show more <span className="num text-muted-foreground">{(visibleRows.length - phoneRows.length).toLocaleString()} left</span>
+                </Button>
+              </li>
+            )}
           </ul>
         ) : (
           <div ref={parentRef} onScroll={onScroll} className="relative overflow-auto" style={virtualize ? { maxHeight: height } : undefined}>
@@ -594,7 +605,7 @@ export function DataTable<T>(props: Props<T>) {
         )}
         {virtualize && !noData && !noResults && (
           <div className="border-t px-4 py-2.5 text-[12.5px] text-muted-foreground">
-            <span className="num">{sortedRows.length.toLocaleString()}</span> rows · scroll to load more
+            <span className="num">{sortedRows.length.toLocaleString()}</span> rows{isMobile ? "" : " · scroll to load more"}
           </div>
         )}
       </div>

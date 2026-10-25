@@ -21,6 +21,8 @@ import type {
   Warehouse,
   MaintenanceRecord,
   ComplianceDocument,
+  DockAppointment,
+  User,
 } from "@/lib/domain/types"
 import type { OrderStatus } from "@/lib/domain/status"
 import type { ExceptionOverride } from "./selectors/exceptions"
@@ -47,6 +49,7 @@ export type Mutation =
   | { t: "transfer.receive"; at: number; id: string; by: string }
   | { t: "adjustment.create"; at: number; adjustment: StockAdjustment }
   | { t: "adjustment.post"; at: number; id: string; by: string; approvedBy: string | null }
+  | { t: "adjustment.update"; at: number; id: string; patch: Partial<StockAdjustment> }
   | { t: "vehicle.upsert"; at: number; vehicle: Vehicle }
   | { t: "vehicle.doc"; at: number; id: string; doc: ComplianceDocument }
   | { t: "maintenance.create"; at: number; record: MaintenanceRecord }
@@ -55,6 +58,8 @@ export type Mutation =
   | { t: "client.upsert"; at: number; client: Client }
   | { t: "supplier.upsert"; at: number; supplier: Supplier }
   | { t: "warehouse.upsert"; at: number; warehouse: Warehouse }
+  | { t: "dock.update"; at: number; id: string; patch: Partial<DockAppointment> }
+  | { t: "user.upsert"; at: number; user: User }
   | { t: "activity"; at: number; event: ActivityEvent }
 
 export interface Overlay {
@@ -62,7 +67,7 @@ export interface Overlay {
   read: Set<string>
 }
 
-const CREATES = new Set(["order.create", "shipment.create", "route.create", "po.create", "transfer.create", "adjustment.create", "vehicle.upsert", "driver.upsert", "product.upsert", "client.upsert", "supplier.upsert", "warehouse.upsert", "maintenance.create"])
+const CREATES = new Set(["user.upsert", "order.create", "shipment.create", "route.create", "po.create", "transfer.create", "adjustment.create", "vehicle.upsert", "driver.upsert", "product.upsert", "client.upsert", "supplier.upsert", "warehouse.upsert", "maintenance.create"])
 
 /** Edits to seeded records belong to the demo day they were made on; created records persist. */
 export function keepMutation(m: Mutation, today: number) {
@@ -166,9 +171,11 @@ export function apply(db: DB, m: Mutation, overlay: Overlay): DB {
       const a = db.adjustments.find((x) => x.id === m.id)
       if (!a) return db
       let next: DB = { ...db, adjustments: replace(db.adjustments, (x) => x.id === m.id, (x) => ({ ...x, status: "posted" as const, postedAt: m.at, approvedBy: m.approvedBy })) }
-      for (const l of a.lines) next = book(next, l.sku, a.warehouse, l.qty, "adjustment", { type: "adjustment", id: a.id }, m.by, m.at)
+      for (const l of a.lines) next = book(next, l.sku, a.warehouse, l.qty, "adjustment", { type: "adjustment", id: a.id }, m.by, m.at, a.ledgerOnly)
       return next
     }
+    case "adjustment.update":
+      return { ...db, adjustments: replace(db.adjustments, (x) => x.id === m.id && x.status !== "posted", (x) => ({ ...x, ...m.patch })) }
     case "vehicle.upsert":
       return { ...db, vehicles: upsert(db.vehicles, m.vehicle, (v) => v.id === m.vehicle.id) }
     case "vehicle.doc":
@@ -193,6 +200,10 @@ export function apply(db: DB, m: Mutation, overlay: Overlay): DB {
       return { ...db, suppliers: upsert(db.suppliers, m.supplier, (s) => s.id === m.supplier.id) }
     case "warehouse.upsert":
       return { ...db, warehouses: upsert(db.warehouses, m.warehouse, (w) => w.code === m.warehouse.code) }
+    case "dock.update":
+      return { ...db, docks: replace(db.docks, (d) => d.id === m.id, (d) => ({ ...d, ...m.patch })) }
+    case "user.upsert":
+      return { ...db, users: upsert(db.users, m.user, (u) => u.id === m.user.id) }
     case "activity":
       return { ...db, activity: [m.event, ...db.activity] }
   }
@@ -209,10 +220,11 @@ function markStop(routes: Route[], shipment: string, outcome: "delivered" | "fai
 }
 
 /** Writes a ledger row and moves the bins with it, so on-hand and the ledger stay in step. */
-function book(db: DB, sku: string, warehouse: string, qty: number, type: DB["ledger"][number]["type"], ref: DB["ledger"][number]["ref"], user: string, at: number): DB {
+function book(db: DB, sku: string, warehouse: string, qty: number, type: DB["ledger"][number]["type"], ref: DB["ledger"][number]["ref"], user: string, at: number, ledgerOnly = false): DB {
   const product = db.products.find((p) => p.sku === sku)
   const id = `LED-U${String(db.ledger.length + 1).padStart(6, "0")}`
   const ledger = [...db.ledger, { id, at, sku, warehouse: warehouse as DB["ledger"][number]["warehouse"], qty, type, ref, user, unitCost: product?.cost ?? 0 }]
+  if (ledgerOnly) return { ...db, ledger }
   const k = stockKey(sku, warehouse)
   const stock = db.stock.map((s) => {
     if (stockKey(s.sku, s.warehouse) !== k) return s

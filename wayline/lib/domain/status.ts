@@ -195,12 +195,13 @@ export const TRANSFER_STATUS: Vocab<TransferStatus> = {
 
 export const TRANSFER_FLOW: TransferStatus[] = ["draft", "in_transit", "completed"]
 
-export type AdjustmentStatus = "draft" | "pending_approval" | "posted"
+export type AdjustmentStatus = "draft" | "pending_approval" | "posted" | "rejected"
 
 export const ADJUSTMENT_STATUS: Vocab<AdjustmentStatus> = {
   draft: def("Draft", "neutral", FilePen, "Not posted"),
   pending_approval: def("Pending approval", "warning", Stamp, "Above the approval threshold"),
   posted: def("Posted", "success", BookCheck, "Written to the ledger"),
+  rejected: def("Rejected", "critical", Ban, "Returned by an approver; never posted"),
 }
 
 // ── Compliance documents ─────────────────────────────────────────────────────────────────────────────────

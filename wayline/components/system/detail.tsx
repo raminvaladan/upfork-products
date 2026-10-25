@@ -169,7 +169,7 @@ export function Timeline({ items, empty = "Nothing yet." }: { items: TimelineIte
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <time tabIndex={0} className="num text-[12px] text-faint-foreground">
-                      {it.future ? `ETA ${f.time(it.at)}` : f.when(it.at, now)}
+                      {it.future && f.day(it.at, now) === "Today" ? `ETA ${f.time(it.at)}` : f.when(it.at, now)}
                     </time>
                   </TooltipTrigger>
                   <TooltipContent>{f.dateTime(it.at)}</TooltipContent>
@@ -223,7 +223,7 @@ export function ActivityCard({ type, id, extra = [] }: { type: EntityType; id: s
 
 /** Turns IDs inside a sentence into links. */
 export function Linkify({ text }: { text: string }) {
-  const parts = text.split(/(\b(?:ORD|SHP|RT|PO|TRF|ADJ)-[\dA-Z-]+\b|\b(?:TRK|VAN|RFR|BIKE)-\d+\b)/g)
+  const parts = text.split(/(\b(?:ORD|SHP|RT|PO|TRF|ADJ)-[\dA-Z-]+\b|\b(?:TRK|VAN|RFR|BIKE|DRV|CLI|SUP)-\d+\b|\bWH-(?:NY|NJ)-[A-Z]\b)/g)
   return (
     <>
       {parts.map((p, i) => {

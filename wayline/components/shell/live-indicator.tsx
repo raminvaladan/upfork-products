@@ -24,7 +24,7 @@ export function LiveIndicator() {
         <button
           type="button"
           aria-label={paused ? "Simulation paused" : "Live"}
-          className="hidden h-8 items-center gap-2 rounded-full border bg-surface px-3 text-[12.5px] shadow-card transition-colors hover:border-border-strong sm:flex"
+          className="hidden h-8 shrink-0 items-center gap-2 rounded-full whitespace-nowrap border bg-surface px-3 text-[12.5px] shadow-card transition-colors hover:border-border-strong sm:flex"
         >
           <span className="relative flex size-2" aria-hidden>
             {!paused && <span className="absolute inset-0 rounded-full bg-signal opacity-70 motion-safe:animate-[live-ping_2.4s_var(--ease)_infinite]" />}

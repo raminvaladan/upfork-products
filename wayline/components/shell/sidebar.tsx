@@ -22,7 +22,7 @@ function useCounts() {
   const db = useData((s) => s.db)
   const review = useMemo(() => (db ? db.orders.filter((o) => o.status === "pending_review").length : 0), [db])
   const critical = open.filter((x) => x.severity === "critical").length
-  return { exceptions: open.filter((x) => x.severity !== "info").length, critical, review }
+  return { exceptions: open.length, critical, review }
 }
 
 function isActive(pathname: string, item: NavItem) {

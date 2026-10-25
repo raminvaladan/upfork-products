@@ -52,6 +52,10 @@ export function RouteMap({ lines, points, vehicle, className, interactive = fals
   const pref = useUi((s) => s.map)
   const theme = pref === "auto" ? (dark ? "dark" : "light") : pref
   const key = JSON.stringify([lines.map((l) => [l.id, l.coords.length, l.color, l.dashed]), points.map((p) => [p.id, p.kind, p.lngLat])])
+  // What the camera was framed for: reframe when lines arrive later (road geometry loads after the first paint) or
+  // the set of lines and points changes — not when a moving line merely gets shorter.
+  const frameKey = JSON.stringify([lines.map((l) => [l.id, l.coords.length > 1]), points.map((p) => p.id)])
+  const framed = useRef(frameKey)
 
   useEffect(() => {
     if (!box.current) return
@@ -67,9 +71,10 @@ export function RouteMap({ lines, points, vehicle, className, interactive = fals
       fadeDuration: 150,
     })
     map.current = m
+    framed.current = frameKey
     const ro = new ResizeObserver(() => m.resize())
     ro.observe(box.current)
-    m.on("load", () => {
+    m.once("style.load", () => {
       m.addSource("lines", { type: "geojson", data: { type: "FeatureCollection", features: [] } })
       m.addLayer({ id: "lines-case", type: "line", source: "lines", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": ["+", ["get", "width"], 3], "line-opacity": dark ? 0.15 : 0.9 } })
       m.addLayer({ id: "lines-solid", type: "line", source: "lines", filter: ["!", ["get", "dashed"]], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "color"], "line-width": ["get", "width"] } })
@@ -106,6 +111,11 @@ export function RouteMap({ lines, points, vehicle, className, interactive = fals
       }
       return new maplibregl.Marker({ element: el }).setLngLat(p.lngLat).addTo(m)
     })
+    if (framed.current !== frameKey) {
+      framed.current = frameKey
+      const all = [...lines.flatMap((l) => l.coords), ...points.map((p) => p.lngLat)]
+      if (all.length) m.fitBounds(bbox(all), { padding, maxZoom: 15, duration: 0 })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, key])
 

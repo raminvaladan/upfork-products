@@ -8,9 +8,10 @@ import { create } from "zustand"
 import type { DB } from "./db-types"
 import { generateDb } from "./seed/generate"
 import { apply, keepMutation, type Mutation, type Overlay } from "./mutations"
-import { dayStart, resolveDemoNow, DEFAULT_TZ } from "./time"
+import { dayStart, resolveDemoNow, DEFAULT_TZ, MINUTE } from "./time"
 
 const STORAGE_KEY = "wayline:changes:v1"
+const ANCHOR_KEY = "wayline:anchor:v1"
 
 export type Speed = 1 | 5 | 20
 
@@ -28,7 +29,7 @@ interface ClockState {
   jump: (to: number) => void
 }
 
-export const useClock = create<ClockState>((set, get) => ({
+export const useClock = create<ClockState>((set) => ({
   now: 0,
   speed: 1,
   paused: false,
@@ -86,6 +87,31 @@ function saveMutations(list: Mutation[]) {
   }
 }
 
+/** How long a reload keeps the same company: about as long as today's routes stay busy after it was generated. */
+const ANCHOR_KEEP = 75 * MINUTE
+
+/**
+ * The company is generated around the moment of the first visit (its "anchor"). A reload within 75 minutes keeps
+ * that same company and continues its clock, so record links and the viewer's changes stay valid. After that, or on
+ * another day, a fresh, busy operation starts with a clean slate (`fresh`), since old changes point at old records.
+ */
+function sessionAnchor(): { anchor: number; now: number; pinned: boolean; fresh: boolean } {
+  const real = Date.now()
+  const fresh = resolveDemoNow(real, DEFAULT_TZ)
+  if (process.env.NEXT_PUBLIC_DEMO_NOW) return { anchor: fresh.now, now: fresh.now, pinned: true, fresh: false }
+  try {
+    const saved = JSON.parse(localStorage.getItem(ANCHOR_KEY) ?? "null") as { anchor: number; realAt: number; pinned: boolean } | null
+    if (saved) {
+      const now = saved.anchor + (real - saved.realAt)
+      if (real >= saved.realAt && real - saved.realAt < ANCHOR_KEEP && dayStart(now, DEFAULT_TZ) === dayStart(saved.anchor, DEFAULT_TZ)) return { anchor: saved.anchor, now, pinned: saved.pinned, fresh: false }
+    }
+    localStorage.setItem(ANCHOR_KEY, JSON.stringify({ anchor: fresh.now, realAt: real, pinned: fresh.pinned }))
+  } catch {
+    // Storage blocked: every visit starts fresh.
+  }
+  return { anchor: fresh.now, now: fresh.now, pinned: fresh.pinned, fresh: true }
+}
+
 let seedCache: { anchor: number; db: DB } | null = null
 
 function materialise(anchor: number, mutations: Mutation[]) {
@@ -114,14 +140,15 @@ export const useData = create<DataState>((set, get) => ({
   boot: () => {
     if (get().status !== "idle") return
     set({ status: "loading" })
-    const { now, pinned } = resolveDemoNow(Date.now(), DEFAULT_TZ)
+    const { anchor, now, pinned, fresh } = sessionAnchor()
+    if (fresh) saveMutations([])
     useClock.setState({ now, pinned, baseSim: now, baseReal: performance.now() })
     // Let the shell paint its skeletons first.
     const run = () => {
       try {
         const today = dayStart(now, DEFAULT_TZ)
         const mutations = loadMutations().filter((m) => keepMutation(m, today))
-        const { db, overlay } = materialise(now, mutations)
+        const { db, overlay } = materialise(anchor, mutations)
         set({ status: "ready", db, mutations, overlay, version: 1 })
       } catch (e) {
         set({ status: "error", error: (e as Error).message })
@@ -164,6 +191,9 @@ export const useData = create<DataState>((set, get) => ({
   },
   reset: () => {
     saveMutations([])
+    try {
+      localStorage.removeItem(ANCHOR_KEY)
+    } catch {}
     const anchor = seedCache?.anchor ?? Date.now()
     const { db, overlay } = materialise(anchor, [])
     set({ db, overlay, mutations: [], version: get().version + 1 })

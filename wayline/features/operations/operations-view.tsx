@@ -15,6 +15,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useDb, useNow } from "@/lib/data/store"
 import { useOpenExceptions } from "@/lib/data/hooks"
+import { dockSummary } from "@/lib/data/selectors/network"
 import { useFormat } from "@/lib/format"
 import { fleetKpis, ix_, routeLive, shipmentLive, todayProgress, vehicleLive, docsState } from "@/lib/data/selectors/ops"
 import { dailyStats, deliveryHeatmap, periodStats, warehouseLoad } from "@/lib/data/selectors/metrics"
@@ -399,10 +400,7 @@ function WarehouseLoad() {
     <section aria-label="Warehouse load" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {db.warehouses.map((w) => {
         const load = warehouseLoad(db, w)
-        const appts = db.docks.filter((a) => a.warehouse === w.code)
-        const busy = appts.filter((a) => a.at <= now && a.at + a.minutes * 60_000 > now).length
-        const inbound = appts.filter((a) => a.kind === "inbound").length
-        const outbound = appts.filter((a) => a.kind === "outbound").length
+        const { busyDocks: busy, inbound, outbound } = dockSummary(db, w.code, now)
         return (
           <Link key={w.code} href={`/warehouses/${w.code}`} className="group rounded-[var(--radius)] border bg-surface p-[var(--card-p)] shadow-card transition-colors hover:border-border-strong">
             <div className="flex items-start justify-between gap-2">

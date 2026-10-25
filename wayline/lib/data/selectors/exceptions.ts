@@ -268,7 +268,8 @@ export function rawExceptions(db: DB, now: number): OpsException[] {
   const res = reservations(db)
   const inb = inbound(db)
   for (const r of allStockRows(db, now)) {
-    if (r.available > 0 || (res.get(`${r.level.sku}|${r.level.warehouse}`) ?? 0) === 0) continue
+    // A stock-out: orders are waiting and the shelf can't cover them (or it's empty).
+    if ((res.get(`${r.level.sku}|${r.level.warehouse}`) ?? 0) === 0 || (r.available >= 0 && r.onHand > 0)) continue
     const waiting = db.orders.filter((o) => o.status === "confirmed" && o.warehouse === r.level.warehouse && o.lines.some((l) => l.sku === r.level.sku))
     const next = inb.get(`${r.level.sku}|${r.level.warehouse}`)?.next
     const w = WAREHOUSE_BY_CODE.get(r.level.warehouse)!

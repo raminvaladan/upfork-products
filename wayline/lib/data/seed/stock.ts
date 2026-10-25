@@ -124,47 +124,87 @@ export function simulateStock(input: Input) {
   const adjReasons: AdjustmentReason[] = ["damaged", "cycle_count", "expired", "found", "shrinkage", "return_to_stock"]
   const receivers: Record<WarehouseCode, string> = { "WH-NY-B": "USR-05", "WH-NJ-N": "USR-04", "WH-NY-K": "USR-03", "WH-NY-Q": "USR-06" }
 
+  // A rush replenishment from the supplier, booked just before the movement that needed it.
+  const rush = (k: string, qty: number, at: number) => {
+    const [sku, wh] = k.split("|")
+    const p = productBySku.get(sku)!
+    const po: PurchaseOrder = {
+      id: `tmp-p-${poSeq++}`,
+      supplier: p.supplier,
+      warehouse: wh as WarehouseCode,
+      createdAt: at - 3 * HOUR,
+      expectedAt: at - 20 * MINUTE,
+      status: "received",
+      lines: [{ sku, qty, unitCost: p.cost }],
+      receipts: [{ id: "", at, user: receivers[wh as WarehouseCode], lines: [{ sku, qty, damaged: 0 }], note: "Rush order" }],
+      carrier: "Metro Courier",
+      createdBy: "USR-02",
+      notes: "Rush replenishment — same-day courier from the supplier.",
+      invoiced: true,
+    }
+    pos.push(po)
+    balance.set(k, balance.get(k)! + qty)
+    ledger.push({ at, sku, warehouse: wh as WarehouseCode, qty, type: "receipt", ref: { type: "po", id: po.id }, user: receivers[wh as WarehouseCode], unitCost: p.cost })
+  }
+  const pendingIn: Array<{ at: number; sku: string; wh: WarehouseCode; qty: number; id: string }> = []
+
   for (let d = -HISTORY_DAYS; d <= 0; d++) {
     const ds = dayAt(d)
-    // Receipts due today.
+    const dayEnd = ds + DAY
+    // Everything that physically happens today, applied in time order.
+    type Ev = { at: number; kind: "receipt"; po: PurchaseOrder } | { at: number; kind: "pick"; p: (typeof picks)[number] } | { at: number; kind: "in"; t: (typeof pendingIn)[number] }
+    const events: Ev[] = []
     for (const po of arrivals.get(d) ?? []) {
       const at = ds + rng.int(10 * 60, 15 * 60) * MINUTE
-      if (at > now) continue
-      const short = !shortDone && po.supplier === story.shortPoSupplier && d >= -3 && d <= -1
-      const lines = po.lines.map((l, i) => {
-        const missing = short && i === 0 ? Math.min(l.qty - 6, Math.max(12, Math.round(l.qty * 0.35))) : 0
-        return { sku: l.sku, qty: l.qty - missing, damaged: 0 }
-      })
-      po.receipts.push({ id: "", at, user: receivers[po.warehouse], lines, note: short ? `Short ${po.lines[0].qty - lines[0].qty} units — supplier backorder, balance to follow.` : "" })
-      po.status = short ? "partial" : "received"
-      po.invoiced = rng.chance(0.85)
-      if (short) {
-        po.notes = "Supplier confirmed the balance ships next week."
-        shortDone = true
-      }
-      // Arrival on the expected day: the slot was booked shortly before the truck pulled in.
-      if (dayIndex(po.expectedAt) === d) po.expectedAt = at - rng.int(-15, 40) * MINUTE
-      for (const l of lines) {
-        const k = key(l.sku, po.warehouse)
-        balance.set(k, balance.get(k)! + l.qty)
-        inbound.set(k, inbound.get(k)! - (po.lines.find((x) => x.sku === l.sku)?.qty ?? l.qty))
-        ledger.push({ at, sku: l.sku, warehouse: po.warehouse, qty: l.qty, type: "receipt", ref: { type: "po", id: po.id }, user: receivers[po.warehouse], unitCost: productBySku.get(l.sku)!.cost })
-      }
+      if (at <= now) events.push({ at, kind: "receipt", po })
     }
-    // Picks.
-    const dayEnd = ds + DAY
     while (pickIdx < picks.length && picks[pickIdx].at < dayEnd) {
       const p = picks[pickIdx++]
-      for (const l of p.order.lines) {
-        const k = key(l.sku, p.order.warehouse)
-        balance.set(k, balance.get(k)! - l.qty)
-        ledger.push({ at: p.at, sku: l.sku, warehouse: p.order.warehouse, qty: -l.qty, type: "sale", ref: { type: "order", id: p.order.id }, user: "system", unitCost: productBySku.get(l.sku)!.cost })
+      events.push({ at: p.at, kind: "pick", p })
+    }
+    for (const t of pendingIn) if (t.at >= ds && t.at < dayEnd && t.at <= now) events.push({ at: t.at, kind: "in", t })
+    events.sort((a, b) => a.at - b.at)
+    for (const ev of events) {
+      if (ev.kind === "receipt") {
+        const { po, at } = ev
+        const short = !shortDone && po.supplier === story.shortPoSupplier && d >= -3 && d <= -1
+        const lines = po.lines.map((l, i) => {
+          const missing = short && i === 0 ? Math.min(l.qty - 6, Math.max(12, Math.round(l.qty * 0.35))) : 0
+          return { sku: l.sku, qty: l.qty - missing, damaged: 0 }
+        })
+        po.receipts.push({ id: "", at, user: receivers[po.warehouse], lines, note: short ? `Short ${po.lines[0].qty - lines[0].qty} units — supplier backorder, balance to follow.` : "" })
+        po.status = short ? "partial" : "received"
+        po.invoiced = rng.chance(0.85)
+        if (short) {
+          po.notes = "Supplier confirmed the balance ships next week."
+          shortDone = true
+        }
+        // Arrival on the expected day: the slot was booked shortly before the truck pulled in.
+        if (dayIndex(po.expectedAt) === d) po.expectedAt = at - rng.int(-15, 40) * MINUTE
+        for (const l of lines) {
+          const k = key(l.sku, po.warehouse)
+          balance.set(k, balance.get(k)! + l.qty)
+          inbound.set(k, inbound.get(k)! - (po.lines.find((x) => x.sku === l.sku)?.qty ?? l.qty))
+          ledger.push({ at, sku: l.sku, warehouse: po.warehouse, qty: l.qty, type: "receipt", ref: { type: "po", id: po.id }, user: receivers[po.warehouse], unitCost: productBySku.get(l.sku)!.cost })
+        }
+      } else if (ev.kind === "pick") {
+        const p = ev.p
+        for (const l of p.order.lines) {
+          const k = key(l.sku, p.order.warehouse)
+          if (balance.get(k)! < l.qty && !outOfStock.has(k)) rush(k, l.qty - balance.get(k)! + params.get(k)!.rop, p.at - 45 * MINUTE)
+          balance.set(k, balance.get(k)! - l.qty)
+          ledger.push({ at: p.at, sku: l.sku, warehouse: p.order.warehouse, qty: -l.qty, type: "sale", ref: { type: "order", id: p.order.id }, user: "system", unitCost: productBySku.get(l.sku)!.cost })
+        }
+      } else {
+        const t = ev.t
+        balance.set(key(t.sku, t.wh), balance.get(key(t.sku, t.wh))! + t.qty)
+        ledger.push({ at: t.at, sku: t.sku, warehouse: t.wh, qty: t.qty, type: "transfer_in", ref: { type: "transfer", id: t.id }, user: receivers[t.wh], unitCost: productBySku.get(t.sku)!.cost })
       }
     }
     if (d === 0) break
     const wd = zoned(ds, tz).weekday
 
-    // Transfers, a few a week: move surplus to the warehouse running lowest.
+    // Transfers at the end of the day: move surplus to the warehouse running lowest; it lands before tomorrow's picks.
     if (wd >= 1 && wd <= 5 && rng.chance(0.4)) {
       const sku = rng.pick(products).sku
       const ranked = whs
@@ -174,18 +214,17 @@ export function simulateStock(input: Input) {
       const to = ranked[ranked.length - 1]
       const qty = Math.floor(Math.min(from.b - from.rop * 1.5, to.rop * 1.2))
       if (qty >= 6 && !outOfStock.has(key(sku, to.wh)) && !outOfStock.has(key(sku, from.wh))) {
-        const dispatchedAt = ds + rng.int(9 * 60, 11 * 60) * MINUTE
-        const receivedAt = dispatchedAt + DAY + rng.int(60, 180) * MINUTE
+        const dispatchedAt = ds + rng.int(18 * 60, 19 * 60) * MINUTE
+        const receivedAt = dayAt(d + 1) + rng.int(4 * 60, 5 * 60) * MINUTE
         const id = `tmp-t-${trfSeq++}`
-        transfers.push({ id, from: from.wh, to: to.wh, createdAt: dispatchedAt - rng.int(2, 20) * HOUR, dispatchedAt, receivedAt, status: "completed", lines: [{ sku, qty, received: qty }], createdBy: rng.pick(["USR-05", "USR-06", "USR-02"]), note: "" })
+        transfers.push({ id, from: from.wh, to: to.wh, createdAt: dispatchedAt - rng.int(2, 8) * HOUR, dispatchedAt, receivedAt, status: "completed", lines: [{ sku, qty, received: qty }], createdBy: rng.pick(["USR-05", "USR-06", "USR-02"]), note: "" })
         balance.set(key(sku, from.wh), balance.get(key(sku, from.wh))! - qty)
-        balance.set(key(sku, to.wh), balance.get(key(sku, to.wh))! + qty)
         ledger.push({ at: dispatchedAt, sku, warehouse: from.wh, qty: -qty, type: "transfer_out", ref: { type: "transfer", id }, user: receivers[from.wh], unitCost: productBySku.get(sku)!.cost })
-        ledger.push({ at: receivedAt, sku, warehouse: to.wh, qty, type: "transfer_in", ref: { type: "transfer", id }, user: receivers[to.wh], unitCost: productBySku.get(sku)!.cost })
+        pendingIn.push({ at: receivedAt, sku, wh: to.wh, qty, id })
       }
     }
 
-    // Adjustments, a few a week.
+    // Adjustments, a few a week, posted after the day's picking.
     if (rng.chance(0.4)) {
       const p = rng.pick(products)
       const wh = rng.pick(whs)
@@ -195,9 +234,9 @@ export function simulateStock(input: Input) {
         const sign = reason === "found" || reason === "return_to_stock" ? 1 : reason === "cycle_count" ? (rng.chance(0.5) ? 1 : -1) : -1
         const qty = sign * Math.min(Math.max(1, balance.get(k)! - 1), rng.int(1, reason === "expired" ? 10 : 5))
         if (balance.get(k)! + qty >= 0 && qty !== 0) {
-          const at = ds + rng.int(14 * 60, 18 * 60) * MINUTE
+          const at = ds + rng.int(19 * 60 + 15, 20 * 60 + 30) * MINUTE
           const id = `tmp-a-${adjSeq++}`
-          const by = rng.pick(["USR-05", "USR-06", "USR-10"])
+          const by = rng.pick(["USR-05", "USR-06", "USR-04"])
           adjustments.push({ id, warehouse: wh, createdAt: at - rng.int(10, 90) * MINUTE, postedAt: at, status: "posted", reason, lines: [{ sku: p.sku, qty }], createdBy: by, approvedBy: null, note: reasonNote(reason), evidence: reason === "damaged" ? "damaged-carton.jpg" : null })
           balance.set(k, balance.get(k)! + qty)
           ledger.push({ at, sku: p.sku, warehouse: wh, qty, type: "adjustment", ref: { type: "adjustment", id }, user: by, unitCost: p.cost })
@@ -243,31 +282,6 @@ export function simulateStock(input: Input) {
       }
     }
 
-    // Safety net: a rush order from the supplier if demand outran a review (keeps balances non-negative).
-    for (const [k, b] of balance) {
-      if (b >= 0 || outOfStock.has(k)) continue
-      const [sku, wh] = k.split("|")
-      const p = productBySku.get(sku)!
-      const qty = -b + params.get(k)!.rop
-      const at = ds + 20 * HOUR
-      const po: PurchaseOrder = {
-        id: `tmp-p-${poSeq++}`,
-        supplier: p.supplier,
-        warehouse: wh as WarehouseCode,
-        createdAt: ds + 12 * HOUR,
-        expectedAt: at - 30 * MINUTE,
-        status: "received",
-        lines: [{ sku, qty, unitCost: p.cost }],
-        receipts: [{ id: "", at, user: receivers[wh as WarehouseCode], lines: [{ sku, qty, damaged: 0 }], note: "Rush order" }],
-        carrier: "Metro Courier",
-        createdBy: "USR-02",
-        notes: "Rush replenishment — same-day courier from the supplier.",
-        invoiced: true,
-      }
-      pos.push(po)
-      balance.set(k, b + qty)
-      ledger.push({ at, sku, warehouse: wh as WarehouseCode, qty, type: "receipt", ref: { type: "po", id: po.id }, user: receivers[wh as WarehouseCode], unitCost: p.cost })
-    }
   }
 
   // Story: a recent receipt came in short. Prefer the apparel mill; fall back to the latest receipt.
@@ -343,7 +357,15 @@ export function simulateStock(input: Input) {
     }
     transfers.push({ id, from: "WH-NJ-N", to: "WH-NY-Q", createdAt: dispatchedAt - 3 * HOUR, dispatchedAt, receivedAt: null, status: "in_transit", lines, createdBy: "USR-02", note: "Rebalancing for the Queens weekend promotion." })
     transfers.push({ id: `tmp-t-${trfSeq++}`, from: "WH-NY-B", to: "WH-NY-K", createdAt: now - 25 * MINUTE, dispatchedAt: null, receivedAt: null, status: "draft", lines: [{ sku: "HLT-1004", qty: 48, received: 0 }], createdBy: "USR-05", note: "" })
-    adjustments.push({ id: `tmp-a-${adjSeq++}`, warehouse: "WH-NJ-N", createdAt: now - 70 * MINUTE, postedAt: null, status: "pending_approval", reason: "damaged", lines: [{ sku: "ELC-1009", qty: -14 }], createdBy: "USR-10", approvedBy: null, note: "Forklift punctured a pallet of monitors in aisle B-07.", evidence: "pallet-b07.jpg" })
+    // Damaged stock above the approval threshold: a high-value SKU that really has the units on the shelf.
+    {
+      const pick = [...productBySku.values()]
+        .filter((p) => p.cost >= 90)
+        .map((p) => ({ p, have: balance.get(key(p.sku, "WH-NJ-N")) ?? 0 }))
+        .sort((x, y) => y.have - x.have)[0]
+      const qty = Math.max(1, Math.min(14, pick.have - 2, Math.ceil(1400 / pick.p.cost)))
+      adjustments.push({ id: `tmp-a-${adjSeq++}`, warehouse: "WH-NJ-N", createdAt: now - 70 * MINUTE, postedAt: null, status: "pending_approval", reason: "damaged", lines: [{ sku: pick.p.sku, qty: -qty }], createdBy: "USR-04", approvedBy: null, note: `Forklift punctured a pallet in aisle B-07; the ${pick.p.name} cartons are crushed.`, evidence: "pallet-b07.jpg" })
+    }
     adjustments.push({ id: `tmp-a-${adjSeq++}`, warehouse: "WH-NY-Q", createdAt: now - 20 * MINUTE, postedAt: null, status: "draft", reason: "cycle_count", lines: [{ sku: "GRC-1007", qty: 4 }], createdBy: "USR-06", approvedBy: null, note: "", evidence: null })
   }
 

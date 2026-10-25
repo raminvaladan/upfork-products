@@ -280,7 +280,7 @@ export function driverHours(db: DB, d: Driver, now: number) {
   return { today, week }
 }
 
-/** Fleet headline numbers (Appendix A definitions). */
+/** Fleet headline numbers (the shared metric definitions). */
 export function fleetKpis(db: DB, now: number) {
   let active = 0
   let onRoute = 0

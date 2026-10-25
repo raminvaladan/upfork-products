@@ -41,7 +41,7 @@ export function VolumeOnTimeChart({ data, target = 0.95 }: { data: VolumePoint[]
         <YAxis yAxisId="v" tick={axis} axisLine={false} tickLine={false} allowDecimals={false} width={44} />
         <YAxis yAxisId="p" orientation="right" domain={[0.7, 1]} ticks={[0.7, 0.8, 0.9, 1]} tickFormatter={(v) => `${Math.round(v * 100)}%`} tick={axis} axisLine={false} tickLine={false} width={40} />
         <Tooltip
-          cursor={{ fill: "color-mix(in oklch, var(--foreground) 5%, transparent)" }}
+          cursor={{ fill: "color-mix(in oklab, var(--foreground) 5%, transparent)" }}
           content={({ active, payload }) =>
             active && payload?.length ? (
               <TipBox

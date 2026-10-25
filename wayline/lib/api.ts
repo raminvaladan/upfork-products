@@ -282,6 +282,12 @@ export async function createAdjustment(a: Omit<StockAdjustment, "id">, post: boo
   await write(list, { success: post ? `${id} posted` : a.status === "pending_approval" ? `${id} sent for approval` : `${id} saved` })
   return id
 }
+export function submitAdjustment(a: StockAdjustment) {
+  return write([{ t: "adjustment.update", at: now(), id: a.id, patch: { status: "pending_approval" } }, activity("inventory", "submitted", { type: "adjustment", id: a.id }, `Sent ${a.id} for approval`)], { success: `${a.id} sent for approval` })
+}
+export function rejectAdjustment(a: StockAdjustment, reason: string) {
+  return write([{ t: "adjustment.update", at: now(), id: a.id, patch: { status: "rejected", rejection: { at: now(), by: me(), reason } } }, activity("inventory", "rejected", { type: "adjustment", id: a.id }, `Rejected ${a.id}: ${reason}`)], { success: `${a.id} rejected`, description: "Nothing was written to the ledger." })
+}
 export function approveAdjustment(a: StockAdjustment) {
   return write([{ t: "adjustment.post", at: now(), id: a.id, by: me(), approvedBy: me() }, activity("inventory", "approved", { type: "adjustment", id: a.id }, `Approved and posted ${a.id}`)], { success: `${a.id} approved and posted` })
 }

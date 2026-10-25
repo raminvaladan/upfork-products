@@ -1,5 +1,5 @@
 /**
- * Every metric in Appendix A, implemented once. Pages, KPI tiles, charts and reports all call these, so the same
+ * Every business metric, implemented once. Pages, KPI tiles, charts and reports all call these, so the same
  * number is identical wherever it appears.
  */
 import type { DB } from "@/lib/data/db-types"
@@ -293,8 +293,9 @@ export function dailyStats(db: DB, now: number): DayStats[] {
 export function periodStats(db: DB, now: number, days: number, offsetDays = 0) {
   const all = dailyStats(db, now)
   const today = dayStart(now, db.tz)
-  const end = today - offsetDays * DAY
-  const from = end - (days - 1) * DAY
+  // Day arithmetic through noon, so a period that crosses a daylight-saving change still starts on a midnight.
+  const end = dayStart(today - offsetDays * DAY + 12 * HOUR, db.tz)
+  const from = dayStart(end - (days - 1) * DAY + 12 * HOUR, db.tz)
   const rows = all.filter((d) => d.day >= from && d.day <= end)
   const sum = (k: keyof DayStats) => rows.reduce((a, r) => a + (r[k] as number), 0)
   const deliveries = sum("deliveries")
@@ -351,7 +352,8 @@ const tzOffsetFor = (db: DB, t: number) => zoneOffset(t, db.tz)
 
 /** Failure reasons over a period (customer service report). */
 export function failureReasons(db: DB, now: number, days: number) {
-  const from = now - days * DAY
+  // The same calendar days as periodStats, so the reasons add up to the period's failed attempts.
+  const from = dayStart(dayStart(now, db.tz) - (days - 1) * DAY + 12 * HOUR, db.tz)
   const m = new Map<string, number>()
   for (const s of db.shipments) {
     if (!s.failReason) continue

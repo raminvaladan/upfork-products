@@ -194,7 +194,7 @@ export function Heatmap({ grid, rowLabels, colLabel, format = (v: number) => Str
                   onMouseEnter={() => setHover([r, c])}
                   onMouseLeave={() => setHover(null)}
                   className="aspect-square min-h-3 rounded-[3px] transition-transform hover:scale-110"
-                  style={{ background: v === 0 ? "var(--surface-sunken)" : `color-mix(in oklch, var(--signal) ${Math.round(12 + t * 88)}%, var(--surface-sunken))` }}
+                  style={{ background: v === 0 ? "var(--surface-sunken)" : `color-mix(in oklab, var(--signal) ${Math.round(12 + t * 88)}%, var(--surface-sunken))` }}
                 />
               )
             })}
@@ -212,7 +212,7 @@ export function Heatmap({ grid, rowLabels, colLabel, format = (v: number) => Str
         <span className="flex items-center gap-1.5">
           Fewer
           {[0.12, 0.35, 0.6, 0.85, 1].map((t) => (
-            <span key={t} className="size-3 rounded-[3px]" style={{ background: `color-mix(in oklch, var(--signal) ${Math.round(t * 100)}%, var(--surface-sunken))` }} />
+            <span key={t} className="size-3 rounded-[3px]" style={{ background: `color-mix(in oklab, var(--signal) ${Math.round(t * 100)}%, var(--surface-sunken))` }} />
           ))}
           More
         </span>

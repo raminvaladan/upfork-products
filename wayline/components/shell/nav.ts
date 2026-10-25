@@ -16,6 +16,7 @@ import {
   Settings,
   Siren,
   SlidersHorizontal,
+  Smartphone,
   Tags,
   Truck,
   Warehouse,
@@ -64,6 +65,7 @@ export const NAV: NavGroup[] = [
       { label: "Vehicles", href: "/fleet", icon: Truck, shortcut: "G F" },
       { label: "Drivers", href: "/drivers", icon: IdCard, shortcut: "G D" },
       { label: "Route planner", href: "/routes", icon: Route, shortcut: "G R" },
+      { label: "Driver app", href: "/driver", icon: Smartphone },
     ],
   },
   {

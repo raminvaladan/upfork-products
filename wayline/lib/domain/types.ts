@@ -283,6 +283,9 @@ export interface StockAdjustment {
   approvedBy: string | null
   note: string
   evidence: string | null
+  /** Raised from Reconcile: posting corrects the ledger only (the bins were already counted). */
+  ledgerOnly?: boolean
+  rejection?: { at: Ms; by: string; reason: string } | null
 }
 
 export interface OrderLine {

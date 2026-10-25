@@ -118,5 +118,6 @@ fictional carriers come from `CARRIERS` in `lib/data/seed/catalog.ts`.
 
 ## Checks
 
-`npx tsc --noEmit -p .` must pass. Don't run `next build` or the dev server yourself while other work is running
-on this laptop (low memory) — the lead runs builds.
+`npm run verify` (types, lint, tests, build) must pass before a change lands. Lint leaves the React Compiler's advisory
+rules off — Wayline doesn't run the compiler — and resetting a form's state in an effect when its dialog opens is
+deliberate.

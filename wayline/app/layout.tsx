@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { cookies } from "next/headers"
+import Script from "next/script"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { FONT_PAIRINGS, THEME_COOKIE, htmlAttrs, parseUi } from "@/lib/theme"
@@ -33,7 +34,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       {...htmlAttrs(prefs)}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Runs before hydration, so "system" resolves to light or dark without a flash. */}
+        <Script id="wl-theme" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
         {fontHref ? <link rel="stylesheet" href={fontHref} data-fonts={prefs.fonts} /> : null}
       </head>
       <body>
