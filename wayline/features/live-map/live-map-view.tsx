@@ -131,7 +131,7 @@ export function LiveMapView() {
           ["Active", kpis.active, null, "neutral"],
           ["On route", kpis.onRoute, "on_route", "info"],
           ["Delayed", kpis.delayed, "delayed", "warning"],
-          ["Alerts", exceptions.filter((x) => x.severity !== "info").length, "alerts", "critical"],
+          ["Alerts", exceptions.length, "alerts", "critical"],
         ] as const
       ).map(([label, value, key, fam]) => {
         const active = key === "alerts" ? tab === "alerts" && panelOpen : key ? statusFilter === key : false
@@ -175,7 +175,7 @@ export function LiveMapView() {
               Fleet <span className="num ms-1 text-muted-foreground">{rows.length}</span>
             </TabsTrigger>
             <TabsTrigger value="alerts">
-              Alerts <span className="num ms-1 text-critical-fg">{exceptions.filter((x) => x.severity !== "info").length}</span>
+              Alerts <span className="num ms-1 text-critical-fg">{exceptions.length}</span>
             </TabsTrigger>
           </TabsList>
         </Tabs>

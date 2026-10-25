@@ -105,7 +105,7 @@ export function OperationsView() {
           />
           <KpiTile
             label="Open exceptions"
-            value={exceptions.filter((x) => x.severity !== "info").length}
+            value={exceptions.length}
             format={(v) => f.number(Math.round(v))}
             tone={exceptions.some((x) => x.severity === "critical") ? "critical" : "default"}
             footnote={<span className="num">{exceptions.filter((x) => x.severity === "critical").length} critical</span>}
