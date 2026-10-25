@@ -341,7 +341,7 @@ export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(prop
     let raf = 0
     let lastCluster = 0
     let lastFollow = 0
-    let lastData = 0
+    let lastData = -Infinity
     let cachedStatus = new Map<string, { status: string; family: Family; delay: number; label: string }>()
     const tick = () => {
       const p = props_.current
