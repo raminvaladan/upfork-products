@@ -2,7 +2,7 @@
 
 ## 1.0.0
 
-First release of Wayline, a ground-up rebuild of a logistics admin template as a living command center.
+First release of Wayline: a logistics admin template built as a living command center.
 
 - One relational, deterministic company anchored to now; every metric from one selector.
 - Live map with gliding vehicles on precomputed road geometry, inspector, follow mode, replay, alerts rail.
@@ -16,8 +16,8 @@ First release of Wayline, a ground-up rebuild of a logistics admin template as a
 - Team invites with a signed link and an accept page; 404, 500, error and maintenance pages.
 - Themes: light and Night Ops, 8 presets, 4 type pairings, density, scale, RTL; cookie-backed with no flash.
 
-### URLs from 1.x
+### Redirects
 
-`/live-map/:id` → `/live-map?v=:id` · `/operations-overview` → `/operations` · `/route-planner` → `/routes` ·
-`/:entity/create/:uuid` → `/:entity/new` · `/fleet/create/:id` → `/fleet/:id/edit` · lowercase IDs (`ord-2040`) open
-the same record.
+Common admin-template URL shapes land on the right screen (`next.config.ts`): `/live-map/:id` → `/live-map?v=:id` ·
+`/operations-overview` → `/operations` · `/route-planner` → `/routes` · `/:entity/create/:uuid` → `/:entity/new` ·
+`/fleet/create/:id` → `/fleet/:id/edit` · lowercase IDs (`ord-2040`) open the same record.

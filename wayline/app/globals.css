@@ -7,20 +7,23 @@
    Light = paper and graphite with one high-voltage signal colour. Dark = "Night Ops", a first-class theme.
    Every -fg colour is ≥ 4.5:1 on the surface and on its own -bg tint (see tests/theme.test.ts). */
 :root {
+  /* Neutral hue: cool slate under the default blue; the lime and green presets warm it (see [data-preset]). */
+  --nh: 250;
   --radius: 14px;
-  --background: oklch(0.985 0.004 125);
+  --background: oklch(0.985 0.004 var(--nh));
   --surface: oklch(1 0 0);
-  --surface-sunken: oklch(0.965 0.005 125);
+  --surface-sunken: oklch(0.965 0.005 var(--nh));
   --surface-raised: oklch(1 0 0);
-  --border: oklch(0.92 0.006 125);
-  --border-strong: oklch(0.86 0.008 125);
-  --foreground: oklch(0.22 0.012 135);
-  --muted-foreground: oklch(0.5 0.012 135);
-  --faint-foreground: oklch(0.62 0.01 135);
+  --border: oklch(0.92 0.006 var(--nh));
+  --border-strong: oklch(0.86 0.008 var(--nh));
+  --foreground: oklch(0.22 0.012 var(--nh));
+  --muted-foreground: oklch(0.5 0.012 var(--nh));
+  --faint-foreground: oklch(0.62 0.01 var(--nh));
 
-  --signal: oklch(0.885 0.215 128);
-  --on-signal: oklch(0.24 0.05 130);
-  --signal-ink: oklch(0.5 0.135 135);
+  /* Harbor (deep sea blue) is the default preset; the others override these under [data-preset]. */
+  --signal: oklch(0.55 0.2 258);
+  --on-signal: oklch(0.99 0 0);
+  --signal-ink: oklch(0.5 0.19 258);
 
   --info-fg: oklch(0.52 0.16 250);
   --info-line: oklch(0.64 0.17 245);
@@ -36,10 +39,10 @@
   --neutral-line: oklch(0.65 0.02 250);
   --tint: 10%;
 
-  --shadow-card: 0 1px 2px oklch(0.2 0.02 135 / 0.05);
-  --shadow-float: 0 10px 30px -8px oklch(0.2 0.02 135 / 0.18), 0 2px 6px oklch(0.2 0.02 135 / 0.06);
-  --grid-dot: oklch(0.22 0.012 135 / 0.07);
-  --chart-grid: oklch(0.22 0.012 135 / 0.08);
+  --shadow-card: 0 1px 2px oklch(0.2 0.02 var(--nh) / 0.05);
+  --shadow-float: 0 10px 30px -8px oklch(0.2 0.02 var(--nh) / 0.18), 0 2px 6px oklch(0.2 0.02 var(--nh) / 0.06);
+  --grid-dot: oklch(0.22 0.012 var(--nh) / 0.07);
+  --chart-grid: oklch(0.22 0.012 var(--nh) / 0.08);
 
   --row-h: 52px;
   --card-p: 20px;
@@ -51,17 +54,19 @@
 }
 
 .dark {
-  --background: oklch(0.165 0.008 150);
-  --surface: oklch(0.205 0.01 150);
-  --surface-sunken: oklch(0.18 0.009 150);
-  --surface-raised: oklch(0.24 0.012 150);
-  --border: oklch(0.3 0.01 150);
-  --border-strong: oklch(0.36 0.012 150);
-  --foreground: oklch(0.965 0.006 125);
-  --muted-foreground: oklch(0.72 0.012 135);
-  --faint-foreground: oklch(0.6 0.01 135);
+  --background: oklch(0.165 0.008 var(--nh));
+  --surface: oklch(0.205 0.01 var(--nh));
+  --surface-sunken: oklch(0.18 0.009 var(--nh));
+  --surface-raised: oklch(0.24 0.012 var(--nh));
+  --border: oklch(0.3 0.01 var(--nh));
+  --border-strong: oklch(0.36 0.012 var(--nh));
+  --foreground: oklch(0.965 0.006 var(--nh));
+  --muted-foreground: oklch(0.72 0.012 var(--nh));
+  --faint-foreground: oklch(0.6 0.01 var(--nh));
 
-  --signal-ink: oklch(0.86 0.2 128);
+  --signal: oklch(0.68 0.16 252);
+  --on-signal: oklch(0.18 0.04 255);
+  --signal-ink: oklch(0.78 0.12 250);
 
   --info-fg: oklch(0.75 0.13 245);
   --warning-fg: oklch(0.82 0.14 75);
@@ -73,12 +78,16 @@
 
   --shadow-card: none;
   --shadow-float: 0 12px 36px -10px oklch(0 0 0 / 0.55), 0 0 0 1px oklch(1 0 0 / 0.04);
-  --grid-dot: oklch(0.965 0.006 125 / 0.06);
-  --chart-grid: oklch(0.965 0.006 125 / 0.08);
+  --grid-dot: oklch(0.965 0.006 var(--nh) / 0.06);
+  --chart-grid: oklch(0.965 0.006 var(--nh) / 0.08);
   color-scheme: dark;
 }
 
 /* Theme presets (original names only). Signal is the default above. */
+[data-preset="signal"],
+[data-preset="canopy"] { --nh: 135; }
+[data-preset="signal"] { --signal: oklch(0.885 0.215 128); --on-signal: oklch(0.24 0.05 130); --signal-ink: oklch(0.5 0.135 135); }
+.dark[data-preset="signal"] { --signal: oklch(0.885 0.215 128); --on-signal: oklch(0.24 0.05 130); --signal-ink: oklch(0.86 0.2 128); }
 [data-preset="harbor"] { --signal: oklch(0.55 0.2 258); --on-signal: oklch(0.99 0 0); --signal-ink: oklch(0.5 0.19 258); }
 .dark[data-preset="harbor"] { --signal: oklch(0.68 0.16 252); --on-signal: oklch(0.18 0.04 255); --signal-ink: oklch(0.78 0.12 250); }
 [data-preset="ember"] { --signal: oklch(0.8 0.16 65); --on-signal: oklch(0.25 0.06 50); --signal-ink: oklch(0.52 0.14 50); }
@@ -376,7 +385,7 @@
   place-items: center;
   background: var(--surface-raised);
   color: var(--foreground);
-  box-shadow: 0 0 0 2.5px var(--c), 0 3px 10px -2px oklch(0.2 0.02 135 / 0.35);
+  box-shadow: 0 0 0 2.5px var(--c), 0 3px 10px -2px oklch(0.2 0.02 var(--nh) / 0.35);
   transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
 }
 .wl-vehicle .wl-body svg { width: 16px; height: 16px; }
@@ -431,7 +440,7 @@
 .wl-vehicle[data-selected="1"] { z-index: 5; }
 .wl-vehicle[data-selected="1"] .wl-body {
   transform: scale(1.18);
-  box-shadow: 0 0 0 3px var(--c), 0 0 0 7px color-mix(in oklab, var(--signal) 45%, transparent), 0 8px 20px -4px oklch(0.2 0.02 135 / 0.45);
+  box-shadow: 0 0 0 3px var(--c), 0 0 0 7px color-mix(in oklab, var(--signal) 45%, transparent), 0 8px 20px -4px oklch(0.2 0.02 var(--nh) / 0.45);
 }
 .wl-vehicle[data-hover="1"] .wl-body,
 .wl-vehicle:hover .wl-body { transform: scale(1.12); }
@@ -448,7 +457,7 @@
   padding: 3px;
   background: var(--ring);
   cursor: pointer;
-  box-shadow: 0 4px 14px -4px oklch(0.2 0.02 135 / 0.45);
+  box-shadow: 0 4px 14px -4px oklch(0.2 0.02 var(--nh) / 0.45);
 }
 /* Animate the inside only: MapLibre positions the marker itself with transform. */
 .wl-cluster span {
@@ -471,7 +480,7 @@
   background: var(--foreground);
   color: var(--background);
   font: 600 11px/18px var(--sans);
-  box-shadow: 0 4px 12px -4px oklch(0.2 0.02 135 / 0.5);
+  box-shadow: 0 4px 12px -4px oklch(0.2 0.02 var(--nh) / 0.5);
   pointer-events: none;
 }
 .wl-warehouse svg {
@@ -508,7 +517,7 @@
   font: 700 11px/1 var(--mono);
   color: var(--foreground);
   background: var(--surface-raised);
-  box-shadow: 0 0 0 2px var(--info-line), 0 3px 8px -2px oklch(0.2 0.02 135 / 0.35);
+  box-shadow: 0 0 0 2px var(--info-line), 0 3px 8px -2px oklch(0.2 0.02 var(--nh) / 0.35);
 }
 .wl-pin-done { background: var(--success-line); color: white; box-shadow: 0 0 0 2px var(--surface-raised); }
 .wl-pin-failed { background: var(--critical-line); color: white; box-shadow: 0 0 0 2px var(--surface-raised); }

@@ -17,6 +17,8 @@ import { bbox } from "@/lib/geo/geo"
 import { glyphSvg, warehouseSvg } from "./glyphs"
 import { DAY } from "@/lib/data/time"
 import { cn } from "@/lib/utils"
+import { tokenRgba } from "@/lib/color"
+import { useUi } from "@/lib/ui-store"
 
 export interface MapLayers {
   routes: boolean
@@ -182,6 +184,19 @@ export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(prop
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme, ready])
 
+  // Preset change: the accent-coloured layers follow the new signal colour.
+  const preset = useUi((s) => s.preset)
+  useEffect(() => {
+    const m = map.current
+    if (!m || !ready) return
+    // The new [data-preset] applies on the next frame.
+    const id = requestAnimationFrame(() => {
+      if (m.getLayer("wl-heat")) m.setPaintProperty("wl-heat", "heatmap-color", heatRamp())
+      if (m.getLayer("wl-geofence-fill")) m.setPaintProperty("wl-geofence-fill", "fill-color", tokenRgba("--signal"))
+    })
+    return () => cancelAnimationFrame(id)
+  }, [preset, ready])
+
   function addOverlays(m: MLMap) {
     const add = (id: string) => {
       if (!m.getSource(id)) m.addSource(id, { type: "geojson", data: EMPTY })
@@ -190,8 +205,8 @@ export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(prop
     const layer = (spec: maplibregl.LayerSpecification) => {
       if (!m.getLayer(spec.id)) m.addLayer(spec)
     }
-    layer({ id: "wl-heat", type: "heatmap", source: "wl-heat", maxzoom: 15, paint: { "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 8, 10, 14, 26], "heatmap-intensity": 0.6, "heatmap-opacity": 0.55, "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(0,0,0,0)", 0.25, "rgba(175,242,54,0.25)", 0.6, "rgba(175,242,54,0.6)", 1, "rgba(240,156,23,0.85)"] } })
-    layer({ id: "wl-geofence-fill", type: "fill", source: "wl-geofence", paint: { "fill-color": "#aff236", "fill-opacity": 0.08 } })
+    layer({ id: "wl-heat", type: "heatmap", source: "wl-heat", maxzoom: 15, paint: { "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 8, 10, 14, 26], "heatmap-intensity": 0.6, "heatmap-opacity": 0.55, "heatmap-color": heatRamp() } })
+    layer({ id: "wl-geofence-fill", type: "fill", source: "wl-geofence", paint: { "fill-color": tokenRgba("--signal"), "fill-opacity": 0.08 } })
     layer({ id: "wl-geofence-line", type: "line", source: "wl-geofence", paint: { "line-color": "#6e9d2a", "line-width": 1.2, "line-dasharray": [3, 2], "line-opacity": 0.8 } })
     layer({ id: "wl-congestion", type: "line", source: "wl-congestion", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 6, 15, 16], "line-opacity": 0.35, "line-blur": 2 } })
     layer({ id: "wl-sel-glow", type: "line", source: "wl-sel", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 9, 15, 18], "line-opacity": 0.18, "line-blur": 3 } })
@@ -277,7 +292,7 @@ export const FleetMap = forwardRef<FleetMapHandle, Props>(function FleetMap(prop
         const fill = s.state === "done" ? FAMILY_HEX("success") : s.state === "failed" ? FAMILY_HEX("critical") : s.atRisk ? FAMILY_HEX("warning") : isSel ? "#ffffff" : color
         stopFeatures.push({
           type: "Feature",
-          properties: { n: String(i + 1), selected: isSel, dim, fill, stroke: s.state === "next" && isSel ? "#aff236" : s.atRisk ? FAMILY_HEX("warning") : isSel ? color : "#ffffff", text: s.state === "done" || s.state === "failed" || s.atRisk ? "#ffffff" : "#1c2419" },
+          properties: { n: String(i + 1), selected: isSel, dim, fill, stroke: s.state === "next" && isSel ? tokenRgba("--signal") : s.atRisk ? FAMILY_HEX("warning") : isSel ? color : "#ffffff", text: s.state === "done" || s.state === "failed" || s.atRisk ? "#ffffff" : "#1c2419" },
           geometry: { type: "Point", coordinates: lng },
         })
       })
@@ -529,4 +544,9 @@ export function MapLoading() {
       </span>
     </div>
   )
+}
+
+/** Delivery density: the theme's signal colour, warming to amber where stops cluster. */
+function heatRamp(): maplibregl.ExpressionSpecification {
+  return ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(0,0,0,0)", 0.25, tokenRgba("--signal", 0.25), 0.6, tokenRgba("--signal", 0.6), 1, "rgba(240,156,23,0.85)"]
 }

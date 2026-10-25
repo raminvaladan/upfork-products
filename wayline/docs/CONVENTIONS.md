@@ -94,7 +94,7 @@ Never format units, dates or money by hand — Settings change them app-wide.
   `Card` title (15 px sans semibold).
 - Colour tokens only: `bg-surface`, `bg-surface-sunken`, `border`, `text-muted-foreground`,
   `text-faint-foreground`, `bg-signal text-on-signal` (fills), `text-signal-ink` (links/accent text — never raw
-  lime text), status `text-{family}-fg`, `bg-{family}-bg`, `bg-{family}-line`.
+  signal text), status `text-{family}-fg`, `bg-{family}-bg`, `bg-{family}-line`.
 - Spacing: page gap `gap-[var(--gutter)]`, card padding `p-[var(--card-p)]`, radius `rounded-[var(--radius)]`
   for cards, `rounded-[10px]` controls, `rounded-full` pills. Borders first; `shadow-card` on cards,
   `shadow-float` on floating panels.

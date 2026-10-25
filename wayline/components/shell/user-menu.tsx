@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { FastForward, Keyboard, Languages, LogOut, Pause, Play, RotateCcw, Settings2, UserRound, UserCog } from "lucide-react"
+import { FastForward, Keyboard, Languages, LogOut, Pause, Play, RotateCcw, Settings2, ShoppingBag, UserRound, UserCog } from "lucide-react"
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -15,6 +15,7 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useSettings } from "@/lib/settings"
+import { SITE } from "@/lib/site"
 import { useData, useClock, type Speed } from "@/lib/data/store"
 import { ROLES, USERS } from "@/lib/data/seed/catalog"
 import { useShell } from "@/lib/shell-store"
@@ -118,6 +119,13 @@ export function UserMenuContent({ side = "bottom", align = "end" }: { side?: "to
       <DropdownMenuItem onSelect={() => setShortcuts(true)}>
         <Keyboard /> Keyboard shortcuts <DropdownMenuShortcut>?</DropdownMenuShortcut>
       </DropdownMenuItem>
+      {SITE.buyUrl && (
+        <DropdownMenuItem asChild>
+          <a href={SITE.buyUrl} target="_blank" rel="noopener">
+            <ShoppingBag /> Get {SITE.name}
+          </a>
+        </DropdownMenuItem>
+      )}
       <DropdownMenuSeparator />
       <DropdownMenuLabel className="micro text-faint-foreground">Demo controls</DropdownMenuLabel>
       <DropdownMenuItem onSelect={(e) => (e.preventDefault(), setPaused(!paused))}>

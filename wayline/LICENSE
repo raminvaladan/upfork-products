@@ -1,0 +1,14 @@
+Wayline — Logistics Command Center template
+Copyright (c) 2026 UpFork
+
+This template is licensed to the purchaser under the terms of the licence you accepted when you bought it
+(see the product page on upfork.dev). Replace this file with your own licence text if you redistribute
+an application built from it.
+
+Third-party content:
+- Every company, person, client, supplier, carrier and order in the demo data is fictional. Street names are real
+  New York and New Jersey streets used as sample addresses; no affiliation is implied.
+- Map data © OpenStreetMap contributors (ODbL); tiles by OpenFreeMap / OpenMapTiles. Keep the map attribution
+  visible. The road geometry in data/geometry.json was computed once with OSRM from OpenStreetMap data (ODbL).
+- Fonts (Geist, Geist Mono and the optional Google fonts in lib/theme.ts) are under the SIL Open Font License.
+- Open-source packages keep their own licences (see node_modules/*/LICENSE).

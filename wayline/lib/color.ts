@@ -42,3 +42,14 @@ export function toHex(css: string): string {
   const [r, g, b] = oklchToRgb(...parseOklch(css))
   return "#" + [r, g, b].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("")
 }
+
+/** A colour token as MapLibre can paint it (paint properties can't read CSS variables): `rgba()` from its oklch value. */
+export function tokenRgba(name: string, alpha = 1, fallback = "rgba(59,111,224,1)"): string {
+  if (typeof document === "undefined") return fallback
+  try {
+    const [r, g, b] = oklchToRgb(...parseOklch(getComputedStyle(document.documentElement).getPropertyValue(name)))
+    return `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${alpha})`
+  } catch {
+    return fallback
+  }
+}

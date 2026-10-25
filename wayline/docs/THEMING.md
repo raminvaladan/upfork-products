@@ -16,9 +16,12 @@ All colours, radii and spacing are CSS variables in `app/globals.css`, exposed t
 
 ## Presets
 
-Signal, Harbor, Ember, Glacier, Graphite, Canopy, Dune, Orchid (`lib/theme.ts` + `[data-preset]` blocks in globals.css).
-Each defines `--signal`, `--on-signal` and `--signal-ink` for light and dark; `tests/domain.test.ts` proves contrast.
-Add your own: a `PRESETS` entry and two CSS blocks.
+Harbor (the default, deep sea blue), Signal, Ember, Glacier, Graphite, Canopy, Dune, Orchid (`lib/theme.ts` +
+`[data-preset]` blocks in globals.css; Harbor's values also sit on `:root`/`.dark`). Each defines `--signal`,
+`--on-signal` and `--signal-ink` for light and dark; `tests/domain.test.ts` proves contrast. Add your own: a `PRESETS`
+entry and two CSS blocks. To ship another default, change `DEFAULT_UI.preset` and the `:root`/`.dark` signal values.
+Map layers can't read CSS variables, so the live map turns the token into a colour with `tokenRgba()` (`lib/color.ts`)
+and repaints when the preset changes.
 
 ## Customizer
 

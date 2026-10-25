@@ -1,7 +1,7 @@
 # Accessibility
 
 - **Contrast** — every text colour is ≥ 4.5:1 on its surface and on its own tint; presets are checked in tests.
-  Lime is a fill, never text on light backgrounds (`--signal-ink` is used for text).
+  The signal colour is a fill, never text on light backgrounds (`--signal-ink` is used for text).
 - **Focus** — a 2 px ring with offset on everything interactive; skip link to the main content.
 - **Status** — always icon + label; charts carry labels and accessible names; rings print their value.
 - **Keyboard** — ⌘K, `g` + letter, `?`; lists move with `j`/`k`; Kanban, stop sequence and dispatch board have keyboard

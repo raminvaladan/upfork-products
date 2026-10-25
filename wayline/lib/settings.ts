@@ -64,7 +64,7 @@ export const DEFAULT_SETTINGS: OrgSettings = {
     "Approvals": { inApp: true, email: true, sms: false },
     "Mentions": { inApp: true, email: true, sms: false },
   },
-  accent: "signal",
+  accent: "harbor",
   logo: null,
 }
 

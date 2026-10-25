@@ -1,0 +1,6 @@
+# Kept out of the buyer's ZIP (git archive): UpFork's own build record and listing tools.
+LISTING.md export-ignore
+docs/upgrade/ export-ignore
+scripts/listing-shots.mjs export-ignore
+scripts/listing-media.py export-ignore
+scripts/reel-*.mjs export-ignore

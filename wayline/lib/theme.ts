@@ -29,7 +29,7 @@ export interface UiPrefs {
 
 export const DEFAULT_UI: UiPrefs = {
   mode: "system",
-  preset: "signal",
+  preset: "harbor",
   fonts: "technical",
   radius: "md",
   density: "comfortable",
@@ -90,16 +90,8 @@ export interface PresetDef {
   dark: { signal: string; onSignal: string; ink: string }
 }
 
-/** Original preset names only. Each pair is contrast-checked in tests/theme.test.ts. */
+/** Original preset names only. Each pair is contrast-checked in tests/domain.test.ts. */
 export const PRESETS: PresetDef[] = [
-  {
-    id: "signal",
-    label: "Signal",
-    description: "High-voltage lime",
-    swatch: "oklch(0.885 0.215 128)",
-    light: { signal: "oklch(0.885 0.215 128)", onSignal: "oklch(0.24 0.05 130)", ink: "oklch(0.5 0.135 135)" },
-    dark: { signal: "oklch(0.885 0.215 128)", onSignal: "oklch(0.24 0.05 130)", ink: "oklch(0.86 0.2 128)" },
-  },
   {
     id: "harbor",
     label: "Harbor",
@@ -107,6 +99,14 @@ export const PRESETS: PresetDef[] = [
     swatch: "oklch(0.58 0.19 256)",
     light: { signal: "oklch(0.55 0.2 258)", onSignal: "oklch(0.99 0 0)", ink: "oklch(0.5 0.19 258)" },
     dark: { signal: "oklch(0.68 0.16 252)", onSignal: "oklch(0.18 0.04 255)", ink: "oklch(0.78 0.12 250)" },
+  },
+  {
+    id: "signal",
+    label: "Signal",
+    description: "High-voltage lime",
+    swatch: "oklch(0.885 0.215 128)",
+    light: { signal: "oklch(0.885 0.215 128)", onSignal: "oklch(0.24 0.05 130)", ink: "oklch(0.5 0.135 135)" },
+    dark: { signal: "oklch(0.885 0.215 128)", onSignal: "oklch(0.24 0.05 130)", ink: "oklch(0.86 0.2 128)" },
   },
   {
     id: "ember",

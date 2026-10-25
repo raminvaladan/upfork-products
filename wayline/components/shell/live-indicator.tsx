@@ -28,7 +28,7 @@ export function LiveIndicator() {
         >
           <span className="relative flex size-2" aria-hidden>
             {!paused && <span className="absolute inset-0 rounded-full bg-signal opacity-70 motion-safe:animate-[live-ping_2.4s_var(--ease)_infinite]" />}
-            <span className={cn("relative size-2 rounded-full", paused ? "bg-neutral-line" : "bg-signal dark:shadow-[0_0_0_4px_oklch(0.885_0.215_128/0.15)]")} />
+            <span className={cn("relative size-2 rounded-full", paused ? "bg-neutral-line" : "bg-signal dark:shadow-[0_0_0_4px_color-mix(in_oklab,var(--signal)_15%,transparent)]")} />
           </span>
           <span className="font-medium">{paused ? "Paused" : "Live"}</span>
           <span className="num text-muted-foreground">{f.time(now)}</span>

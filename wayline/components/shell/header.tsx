@@ -18,6 +18,7 @@ import {
   Plus,
   Route,
   Search,
+  ShoppingBag,
   SlidersHorizontal,
   Sun,
   Tags,
@@ -33,6 +34,7 @@ import { LiveIndicator } from "./live-indicator"
 import { NotificationsBell } from "./notifications"
 import { UserMenuContent, UserAvatar, useCurrentUser } from "./user-menu"
 import { useCan } from "@/lib/settings"
+import { SITE } from "@/lib/site"
 
 export function Header() {
   const rail = useUi((s) => s.rail)
@@ -87,6 +89,13 @@ export function Header() {
         <Button variant="ghost" size="icon-sm" className="md:hidden" aria-label="Search" onClick={() => setPalette(true)}>
           <Search />
         </Button>
+        {SITE.buyUrl && (
+          <Button asChild variant="outline" size="sm" className="hidden xl:inline-flex">
+            <a href={SITE.buyUrl} target="_blank" rel="noopener">
+              <ShoppingBag /> Get {SITE.name}
+            </a>
+          </Button>
+        )}
         <LiveIndicator />
         <QuickCreate />
         <NotificationsBell />

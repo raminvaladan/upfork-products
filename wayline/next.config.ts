@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/", destination: "/live-map", permanent: false },
-      // 1.x URLs → canonical 2.0 URLs (Appendix C).
+      // Common admin-template URL shapes → Wayline's own URLs.
       { source: "/live-map/:id", destination: "/live-map?v=:id", permanent: true },
       { source: "/operations-overview", destination: "/operations", permanent: true },
       { source: "/route-planner", destination: "/routes", permanent: true },

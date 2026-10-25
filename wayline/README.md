@@ -9,6 +9,8 @@ fixes, a route planner with an optimiser, a dispatch board, orders, shipments wi
 tracking page, a driver app, inventory with a reconcilable ledger, purchasing, warehouses with floor plans, reports
 and settings that actually drive the app.
 
+**Live demo:** [wayline.upfork.dev](https://wayline.upfork.dev) — the same build you download, running in your browser.
+
 ## Quick start
 
 ```bash
@@ -65,9 +67,13 @@ saved to it.
 `docs/` — [Getting started](docs/GETTING_STARTED.md) · [Theming](docs/THEMING.md) · [Data layer](docs/DATA_LAYER.md) ·
 [Backend](docs/BACKEND.md) · [Maps](docs/MAPS.md) · [RTL & i18n](docs/I18N.md) · [Components](docs/COMPONENTS.md) ·
 [Conventions](docs/CONVENTIONS.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Assets & licences](docs/ASSETS.md) ·
-[Changelog](docs/CHANGELOG.md) · [Decisions](docs/upgrade/DECISIONS.md) · [Audit](docs/upgrade/AUDIT.md)
+[Changelog](docs/CHANGELOG.md)
 
 ## Notes
+
+The header and user menu carry a "Get Wayline" link for the public demo: set `buyUrl` to `null` in `lib/site.ts`
+(or delete the button) in your own app.
+
 
 All companies, people, clients, suppliers and carriers are fictional. Street names are real New York and New Jersey
 streets used as sample addresses; no affiliation is implied. Map data © OpenStreetMap contributors, tiles by
