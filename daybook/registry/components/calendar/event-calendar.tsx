@@ -56,15 +56,6 @@ export interface EventCalendarProps {
 
 const VIEWS: View[] = ["month", "week", "day", "agenda"]
 
-// DEBUG-SNAPSHOT
-if (typeof window !== "undefined") {
-	const orig = console.error
-	console.error = (...a: unknown[]) => {
-		if (String(a[0]).includes("getSnapshot")) orig("SNAPSHOT STACK", new Error().stack)
-		orig(...a)
-	}
-}
-
 /**
  * A full calendar app: month, week, day and agenda views, drag to create, move and resize, repeating events,
  * attendees, teammates' calendars, search, settings and keyboard shortcuts. Lays itself out by its own width.

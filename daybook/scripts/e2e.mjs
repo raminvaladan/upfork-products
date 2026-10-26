@@ -171,6 +171,9 @@ await check("undo removes the new event", async () => {
   await dismissToasts()
 })
 
+// Saving moved the view to the new event's day, which some weeks falls in the next month: back to the demo's month.
+await open(`/?view=month&date=${demo("10-20")}`)
+
 await check("click an event: quick view with people and actions; Edit opens the editor", async () => {
   await ev("lunch-client").click()
   const qv = page.getByRole("dialog", { name: /Lunch with Client details/ })
