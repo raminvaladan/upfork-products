@@ -1,0 +1,3 @@
+# Kept out of the buyer's ZIP (git archive): UpFork's own build plan and listing tools.
+PLAN.md export-ignore
+scripts/listing-video.mjs export-ignore
