@@ -4,11 +4,11 @@
   "href": "/markets",
   "icon": { "kind": "text", "text": "₿", "bg": "#f7931a" },
   "trends": [
-    { "ticker": "MOVRUSDT.P", "name": "MOVR / TetherUS PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "M", "bg": "#53cbc8" } },
-    { "ticker": "STXUSDT", "name": "Stacks / TetherUS", "logo": { "kind": "text", "text": "S", "bg": "#fc6432" } },
-    { "ticker": "MONUSDT.P", "name": "MON / TetherUS PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "◆", "bg": "#836ef9" } },
-    { "ticker": "NIGHTUSDT.P", "name": "NIGHT / TetherUS PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "N", "bg": "#0f0f0f" } },
-    { "ticker": "FETUSDT", "name": "Fetch.AI / TetherUS", "logo": { "kind": "text", "text": "F", "bg": "#1f2a7a" } }
+    { "ticker": "ZYRUSDT.P", "name": "ZYR / USD Stablecoin PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "Z", "bg": "#53cbc8" } },
+    { "ticker": "WVLUSDT", "name": "Wavel / USD Stablecoin", "logo": { "kind": "text", "text": "W", "bg": "#fc6432" } },
+    { "ticker": "ELNUSDT.P", "name": "ELN / USD Stablecoin PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "◆", "bg": "#836ef9" } },
+    { "ticker": "OWLTUSDT.P", "name": "OWLT / USD Stablecoin PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "O", "bg": "#0f0f0f" } },
+    { "ticker": "CRTXUSDT", "name": "Cortexa / USD Stablecoin", "logo": { "kind": "text", "text": "C", "bg": "#1f2a7a" } }
   ],
   "ideas": [
     {
@@ -34,24 +34,24 @@
     {
       "title": "Crypto gainers", "href": "/markets",
       "rows": [
-        { "ticker": "MOVRUSDT", "name": "Moonriver", "logo": { "kind": "text", "text": "M", "bg": "#53cbc8" }, "changePct": 42.1 },
-        { "ticker": "STXUSDT", "name": "Stacks", "logo": { "kind": "text", "text": "S", "bg": "#fc6432" }, "changePct": 18.4 },
-        { "ticker": "FETUSDT", "name": "Fetch.AI", "logo": { "kind": "text", "text": "F", "bg": "#1f2a7a" }, "changePct": 12.9 },
-        { "ticker": "RENDERUSDT", "name": "Render", "logo": { "kind": "text", "text": "R", "bg": "#0f0f0f" }, "changePct": 9.7 },
-        { "ticker": "INJUSDT", "name": "Injective", "logo": { "kind": "text", "text": "I", "bg": "#00f2fe", "fg": "#0f0f0f" }, "changePct": 8.1 },
-        { "ticker": "SUIUSDT", "name": "Sui", "logo": { "kind": "text", "text": "S", "bg": "#4da2ff" }, "changePct": 6.3 }
+        { "ticker": "ZYRUSDT", "name": "Zyral", "logo": { "kind": "text", "text": "Z", "bg": "#53cbc8" }, "changePct": 42.1 },
+        { "ticker": "WVLUSDT", "name": "Wavel", "logo": { "kind": "text", "text": "W", "bg": "#fc6432" }, "changePct": 18.4 },
+        { "ticker": "CRTXUSDT", "name": "Cortexa", "logo": { "kind": "text", "text": "C", "bg": "#1f2a7a" }, "changePct": 12.9 },
+        { "ticker": "PXLRUSDT", "name": "Pixelar", "logo": { "kind": "text", "text": "P", "bg": "#0f0f0f" }, "changePct": 9.7 },
+        { "ticker": "SYNQUSDT", "name": "Synqo", "logo": { "kind": "text", "text": "S", "bg": "#00f2fe", "fg": "#0f0f0f" }, "changePct": 8.1 },
+        { "ticker": "ORBTUSDT", "name": "Orbita", "logo": { "kind": "text", "text": "O", "bg": "#4da2ff" }, "changePct": 6.3 }
       ],
       "seeAll": { "label": "See all crypto gainers", "href": "/markets" }
     },
     {
       "title": "Crypto losers", "href": "/markets",
       "rows": [
-        { "ticker": "NIGHTUSDT", "name": "Midnight", "logo": { "kind": "text", "text": "N", "bg": "#0f0f0f" }, "changePct": -21.6 },
-        { "ticker": "MONUSDT", "name": "Monad", "logo": { "kind": "text", "text": "◆", "bg": "#836ef9" }, "changePct": -14.2 },
-        { "ticker": "PEPEUSDT", "name": "Pepe", "logo": { "kind": "text", "text": "P", "bg": "#3d8a2e" }, "changePct": -9.8 },
-        { "ticker": "WIFUSDT", "name": "dogwifhat", "logo": { "kind": "text", "text": "W", "bg": "#b5835a" }, "changePct": -7.4 },
-        { "ticker": "ARBUSDT", "name": "Arbitrum", "logo": { "kind": "text", "text": "A", "bg": "#2d374b" }, "changePct": -5.1 },
-        { "ticker": "OPUSDT", "name": "Optimism", "logo": { "kind": "text", "text": "OP", "bg": "#ff0420" }, "changePct": -4.6 }
+        { "ticker": "OWLTUSDT", "name": "Owlet", "logo": { "kind": "text", "text": "O", "bg": "#0f0f0f" }, "changePct": -21.6 },
+        { "ticker": "ELNUSDT", "name": "Elanor", "logo": { "kind": "text", "text": "◆", "bg": "#836ef9" }, "changePct": -14.2 },
+        { "ticker": "BLEPUSDT", "name": "Blep", "logo": { "kind": "text", "text": "B", "bg": "#3d8a2e" }, "changePct": -9.8 },
+        { "ticker": "BNIEUSDT", "name": "beaniecat", "logo": { "kind": "text", "text": "B", "bg": "#b5835a" }, "changePct": -7.4 },
+        { "ticker": "ARCWUSDT", "name": "Arcwell", "logo": { "kind": "text", "text": "A", "bg": "#2d374b" }, "changePct": -5.1 },
+        { "ticker": "RSWYUSDT", "name": "Riseway", "logo": { "kind": "text", "text": "RW", "bg": "#ff0420" }, "changePct": -4.6 }
       ],
       "seeAll": { "label": "See all crypto losers", "href": "/markets" }
     }

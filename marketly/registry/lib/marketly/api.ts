@@ -1,6 +1,6 @@
 /**
  * The data layer, as a real backend would expose it. Every function is async and returns the typed mock data from
- * lib/marketly/data/mock.ts; swap the bodies for fetches (Binance, CoinGecko, Finnhub …) and no component changes.
+ * lib/marketly/data/mock.ts; swap the bodies for fetches (to your market-data API …) and no component changes.
  */
 import type {
   Broker, CalendarEvent, CountryInflation, Idea, IpoEvent, MarketCategoryData, MarketSummaryData, NewsItem, Plan, Symbol,

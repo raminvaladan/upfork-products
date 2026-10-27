@@ -6,7 +6,7 @@
   "trends": [
     { "ticker": "GC1!", "name": "Gold Futures", "logo": { "kind": "icon", "icon": "gold", "bg": "#e0a200" } },
     { "ticker": "CL1!", "name": "Light Crude Oil Futures", "logo": { "kind": "icon", "icon": "droplet", "bg": "#0f0f0f" } },
-    { "ticker": "ES1!", "name": "E-mini S&P 500 Futures", "logo": { "kind": "text", "text": "500", "bg": "#cc2f3c" } },
+    { "ticker": "ES1!", "name": "Mini US 500 Futures", "logo": { "kind": "text", "text": "500", "bg": "#cc2f3c" } },
     { "ticker": "NG1!", "name": "Natural Gas Futures", "logo": { "kind": "icon", "icon": "flame", "bg": "#2a8df5" } },
     { "ticker": "SI1!", "name": "Silver Futures", "logo": { "kind": "text", "text": "Ag", "bg": "#9c9c9c" } }
   ],
@@ -26,7 +26,7 @@
     {
       "id": "fu-i3", "kind": "idea", "editorsPick": false, "boosts": 84, "comments": 7, "publishedAt": "2026-09-30T20:30:00Z", "direction": "long",
       "title": "ES: quarter-end flows and the gap above",
-      "excerpt": "E-mini futures left an unfilled gap at 6,740. Dealers are long gamma into the print, which should keep dips shallow until Friday's payrolls.",
+      "excerpt": "Mini futures left an unfilled gap at 6,740. Dealers are long gamma into the print, which should keep dips shallow until Friday's payrolls.",
       "author": "GammaGuide", "thumb": "/ideas/idea-09.png", "symbols": [{ "kind": "text", "text": "500", "bg": "#cc2f3c" }]
     }
   ],

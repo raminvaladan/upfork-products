@@ -137,8 +137,8 @@ function pane(x0, x1, title, seed, profile, ribbons) {
   }
 }
 
-pane(72, split, "Apple Inc · 30 · NASDAQ · TPO [1, Day, 30m, 35]", 7, true, false);
-pane(split, W - 72 - 300, "Bitcoin / U.S. Dollar · 15 · Coinbase", 11, false, true);
+pane(72, split, "Avren Inc · 30 · NOVEX · TPO [1, Day, 30m, 35]", 7, true, false);
+pane(split, W - 72 - 300, "Bitcoin / U.S. Dollar · 15 · Tokenhub", 11, false, true);
 
 // Layout picker panel over the right pane
 const px = W - 72 - 300;

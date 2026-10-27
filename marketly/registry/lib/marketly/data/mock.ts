@@ -3,15 +3,15 @@
 
 // data/brokers.json
 export const brokers = [
-  { "id": "okx", "name": "OKX", "logo": { "kind": "text", "text": "✕", "bg": "#000000" }, "category": "Crypto", "rating": 4.4, "ratingLabel": "Very Good", "verified": true, "featured": true, "markets": ["Crypto", "Futures"], "minDeposit": "$0", "href": "#" },
-  { "id": "oanda", "name": "OANDA", "logo": { "kind": "text", "text": "O", "bg": "#1b2a4a" }, "category": "Forex", "rating": 4.5, "ratingLabel": "Great", "verified": true, "featured": false, "badge": "Best 2023", "markets": ["Forex", "Indices", "Commodities"], "minDeposit": "$0", "href": "#" },
-  { "id": "ninjatrader", "name": "NinjaTrader", "logo": { "kind": "text", "text": "N", "bg": "#ff5a1f" }, "category": "Futures", "rating": 4.5, "ratingLabel": "Great", "verified": true, "featured": false, "markets": ["Futures", "Forex"], "minDeposit": "$50", "href": "#" },
-  { "id": "forexcom", "name": "FOREX.com", "logo": { "kind": "text", "text": "F", "bg": "#1a9c5a" }, "category": "Forex", "rating": 4.5, "ratingLabel": "Great", "verified": true, "featured": false, "markets": ["Forex", "Indices", "Stocks"], "minDeposit": "$100", "href": "#" },
-  { "id": "tradestation", "name": "TradeStation", "logo": { "kind": "text", "text": "T", "bg": "#0f3f8a" }, "category": "Stocks", "rating": 4.3, "ratingLabel": "Very Good", "verified": true, "featured": false, "markets": ["Stocks", "Options", "Futures"], "minDeposit": "$0", "href": "#" },
-  { "id": "ibkr", "name": "Interactive Brokers", "logo": { "kind": "text", "text": "IB", "bg": "#d81e2c" }, "category": "Stocks", "rating": 4.2, "ratingLabel": "Very Good", "verified": true, "featured": false, "markets": ["Stocks", "Options", "Futures", "Forex", "Bonds"], "minDeposit": "$0", "href": "#" },
-  { "id": "bybit", "name": "Bybit", "logo": { "kind": "text", "text": "B", "bg": "#f7a600" }, "category": "Crypto", "rating": 4.3, "ratingLabel": "Very Good", "verified": true, "featured": false, "markets": ["Crypto"], "minDeposit": "$0", "href": "#" },
-  { "id": "pepperstone", "name": "Pepperstone", "logo": { "kind": "text", "text": "P", "bg": "#1c1c1c" }, "category": "Forex", "rating": 4.4, "ratingLabel": "Very Good", "verified": true, "featured": false, "markets": ["Forex", "Indices", "Commodities", "Crypto"], "minDeposit": "$200", "href": "#" },
-  { "id": "amp", "name": "AMP Futures", "logo": { "kind": "text", "text": "A", "bg": "#00529b" }, "category": "Futures", "rating": 4.1, "ratingLabel": "Good", "verified": true, "featured": false, "markets": ["Futures"], "minDeposit": "$100", "href": "#" }
+  { "id": "xentra", "name": "Xentra", "logo": { "kind": "text", "text": "✕", "bg": "#000000" }, "category": "Crypto", "rating": 4.4, "ratingLabel": "Very Good", "verified": true, "featured": true, "markets": ["Crypto", "Futures"], "minDeposit": "$0", "href": "#" },
+  { "id": "oakfield", "name": "Oakfield FX", "logo": { "kind": "text", "text": "O", "bg": "#1b2a4a" }, "category": "Forex", "rating": 4.5, "ratingLabel": "Great", "verified": true, "featured": false, "badge": "Best 2023", "markets": ["Forex", "Indices", "Commodities"], "minDeposit": "$0", "href": "#" },
+  { "id": "nimbus", "name": "Nimbus Trader", "logo": { "kind": "text", "text": "N", "bg": "#ff5a1f" }, "category": "Futures", "rating": 4.5, "ratingLabel": "Great", "verified": true, "featured": false, "markets": ["Futures", "Forex"], "minDeposit": "$50", "href": "#" },
+  { "id": "fxpoint", "name": "FX Point", "logo": { "kind": "text", "text": "F", "bg": "#1a9c5a" }, "category": "Forex", "rating": 4.5, "ratingLabel": "Great", "verified": true, "featured": false, "markets": ["Forex", "Indices", "Stocks"], "minDeposit": "$100", "href": "#" },
+  { "id": "tradehaven", "name": "TradeHaven", "logo": { "kind": "text", "text": "T", "bg": "#0f3f8a" }, "category": "Stocks", "rating": 4.3, "ratingLabel": "Very Good", "verified": true, "featured": false, "markets": ["Stocks", "Options", "Futures"], "minDeposit": "$0", "href": "#" },
+  { "id": "insight", "name": "Insight Brokers", "logo": { "kind": "text", "text": "IB", "bg": "#d81e2c" }, "category": "Stocks", "rating": 4.2, "ratingLabel": "Very Good", "verified": true, "featured": false, "markets": ["Stocks", "Options", "Futures", "Forex", "Bonds"], "minDeposit": "$0", "href": "#" },
+  { "id": "bytewave", "name": "Bytewave", "logo": { "kind": "text", "text": "B", "bg": "#f7a600" }, "category": "Crypto", "rating": 4.3, "ratingLabel": "Very Good", "verified": true, "featured": false, "markets": ["Crypto"], "minDeposit": "$0", "href": "#" },
+  { "id": "pinegate", "name": "Pinegate", "logo": { "kind": "text", "text": "P", "bg": "#1c1c1c" }, "category": "Forex", "rating": 4.4, "ratingLabel": "Very Good", "verified": true, "featured": false, "markets": ["Forex", "Indices", "Commodities", "Crypto"], "minDeposit": "$200", "href": "#" },
+  { "id": "arrowhead", "name": "Arrowhead Futures", "logo": { "kind": "text", "text": "A", "bg": "#00529b" }, "category": "Futures", "rating": 4.1, "ratingLabel": "Good", "verified": true, "featured": false, "markets": ["Futures"], "minDeposit": "$100", "href": "#" }
 ];
 
 // data/economy.json
@@ -103,7 +103,7 @@ export const economy = {
     { "id": "e1", "day": "Today", "time": "08:30", "country": "us", "event": "Nonfarm Payrolls (Sep)", "importance": 3, "actual": null, "forecast": "52K", "prior": "22K" },
     { "id": "e2", "day": "Today", "time": "08:30", "country": "us", "event": "Unemployment Rate (Sep)", "importance": 3, "actual": null, "forecast": "4.3%", "prior": "4.3%" },
     { "id": "e3", "day": "Today", "time": "10:00", "country": "us", "event": "ISM Services PMI (Sep)", "importance": 2, "actual": null, "forecast": "51.7", "prior": "52.0" },
-    { "id": "e4", "day": "Today", "time": "09:00", "country": "eu", "event": "ECB President Lagarde speaks", "importance": 2, "actual": null, "forecast": null, "prior": null },
+    { "id": "e4", "day": "Today", "time": "09:00", "country": "eu", "event": "ECB President speaks", "importance": 2, "actual": null, "forecast": null, "prior": null },
     { "id": "e5", "day": "Today", "time": "04:30", "country": "gb", "event": "Services PMI Final (Sep)", "importance": 1, "actual": "50.8", "forecast": "51.9", "prior": "51.9" },
     { "id": "e6", "day": "Tomorrow", "time": "09:30", "country": "au", "event": "RBA Interest Rate Decision", "importance": 3, "actual": null, "forecast": "3.85%", "prior": "3.60%" },
     { "id": "e7", "day": "Tomorrow", "time": "19:50", "country": "jp", "event": "Household Spending YoY (Aug)", "importance": 1, "actual": null, "forecast": "1.2%", "prior": "1.4%" },
@@ -117,9 +117,9 @@ export const ideas = {
     "editorsPicks": [
       {
         "id": "idea-1", "kind": "idea", "editorsPick": true, "boosts": 412, "comments": 38, "publishedAt": "2026-10-01T06:10:00Z",
-        "title": "MU: record memory sales, a sleepy stock",
-        "excerpt": "Micron just posted a record quarter and the stock barely moved. Memory prices are firm and high-bandwidth memory is sold out into next year, yet price keeps hugging the 20-day average. Here's what that usually means.",
-        "author": "Marketly", "thumb": "/ideas/idea-01.png", "symbols": [{ "kind": "text", "text": "MU", "bg": "#1f3a7a" }]
+        "title": "MVRX: record memory sales, a sleepy stock",
+        "excerpt": "Mervex just posted a record quarter and the stock barely moved. Memory prices are firm and high-bandwidth memory is sold out into next year, yet price keeps hugging the 20-day average. Here's what that usually means.",
+        "author": "Marketly", "thumb": "/ideas/idea-01.png", "symbols": [{ "kind": "text", "text": "MVRX", "bg": "#1f3a7a" }]
       },
       {
         "id": "idea-2", "kind": "idea", "editorsPick": true, "boosts": 286, "comments": 21, "publishedAt": "2026-10-01T04:40:00Z",
@@ -141,7 +141,7 @@ export const ideas = {
       },
       {
         "id": "idea-5", "kind": "idea", "editorsPick": true, "boosts": 143, "comments": 12, "publishedAt": "2026-09-30T15:30:00Z",
-        "title": "NVDA: consolidation under the all-time high, again",
+        "title": "NVRA: consolidation under the all-time high, again",
         "excerpt": "Third week inside a tight range below 190. Volume is drying up, which is what you want to see before a continuation. Invalidation is a daily close under 176.",
         "author": "ChartMind", "thumb": "/ideas/idea-05.png", "symbols": [{ "kind": "text", "text": "NV", "bg": "#76b900" }]
       },
@@ -155,7 +155,7 @@ export const ideas = {
     "popular": [
       {
         "id": "idea-7", "kind": "idea", "editorsPick": false, "boosts": 1204, "comments": 211, "publishedAt": "2026-09-29T09:00:00Z",
-        "title": "TSLA: the wedge that decides Q4",
+        "title": "TLVO: the wedge that decides Q4",
         "excerpt": "A rising wedge into robotaxi headlines. Either the market pays for the story or the pattern resolves lower. Levels: 430 resistance, 395 support, 368 invalidation.",
         "author": "WaveRider", "thumb": "/ideas/idea-07.png", "symbols": [{ "kind": "text", "text": "T", "bg": "#e82127" }]
       },
@@ -219,21 +219,21 @@ export const ideas = {
 
 // data/ipos.json
 export const ipos = [
-  { "symbol": { "ticker": "ANTHROPIC", "name": "Anthropic PBC", "logo": { "kind": "text", "text": "A", "bg": "#d97757" } }, "exchange": "NASDAQ", "offerPrice": null, "date": "2026-10-14" },
-  { "symbol": { "ticker": "OPENAI", "name": "OpenAI Group", "logo": { "kind": "text", "text": "O", "bg": "#0f0f0f" } }, "exchange": "NYSE", "offerPrice": null, "date": "2026-10-16" },
-  { "symbol": { "ticker": "ANDURIL", "name": "Anduril Industries", "logo": { "kind": "text", "text": "AN", "bg": "#2e2e2e" } }, "exchange": "NYSE", "offerPrice": "48.00 USD", "date": "2026-10-21" },
-  { "symbol": { "ticker": "REVOLUT", "name": "Revolut Ltd.", "logo": { "kind": "text", "text": "R", "bg": "#191c1f" } }, "exchange": "LSE", "offerPrice": "—", "date": "2026-10-23" },
-  { "symbol": { "ticker": "STRIPE", "name": "Stripe, Inc.", "logo": { "kind": "text", "text": "S", "bg": "#635bff" } }, "exchange": "NASDAQ", "offerPrice": null, "date": "2026-10-28" },
-  { "symbol": { "ticker": "DATABRICKS", "name": "Databricks, Inc.", "logo": { "kind": "text", "text": "D", "bg": "#ff3621" } }, "exchange": "NASDAQ", "offerPrice": "92.00 USD", "date": "2026-11-04" },
-  { "symbol": { "ticker": "CANVA", "name": "Canva Pty Ltd", "logo": { "kind": "text", "text": "C", "bg": "#00c4cc" } }, "exchange": "NASDAQ", "offerPrice": null, "date": "2026-11-06" },
-  { "symbol": { "ticker": "SHEIN", "name": "Shein Group", "logo": { "kind": "text", "text": "SH", "bg": "#0f0f0f" } }, "exchange": "HKEX", "offerPrice": "—", "date": "2026-11-12" }
+  { "symbol": { "ticker": "ARCLIGHT", "name": "Arclight Labs PBC", "logo": { "kind": "text", "text": "A", "bg": "#d97757" } }, "exchange": "NOVEX", "offerPrice": null, "date": "2026-10-14" },
+  { "symbol": { "ticker": "VANTIRO", "name": "Vantiro Group", "logo": { "kind": "text", "text": "V", "bg": "#0f0f0f" } }, "exchange": "UNEX", "offerPrice": null, "date": "2026-10-16" },
+  { "symbol": { "ticker": "HALCYARD", "name": "Halcyard Industries", "logo": { "kind": "text", "text": "HA", "bg": "#2e2e2e" } }, "exchange": "UNEX", "offerPrice": "48.00 USD", "date": "2026-10-21" },
+  { "symbol": { "ticker": "PAYLUME", "name": "Paylume Ltd.", "logo": { "kind": "text", "text": "P", "bg": "#191c1f" } }, "exchange": "LNDX", "offerPrice": "—", "date": "2026-10-23" },
+  { "symbol": { "ticker": "LEDGERLY", "name": "Ledgerly, Inc.", "logo": { "kind": "text", "text": "L", "bg": "#635bff" } }, "exchange": "NOVEX", "offerPrice": null, "date": "2026-10-28" },
+  { "symbol": { "ticker": "DATASTRATA", "name": "Datastrata, Inc.", "logo": { "kind": "text", "text": "D", "bg": "#ff3621" } }, "exchange": "NOVEX", "offerPrice": "92.00 USD", "date": "2026-11-04" },
+  { "symbol": { "ticker": "COLORBOX", "name": "Colorbox Pty Ltd", "logo": { "kind": "text", "text": "C", "bg": "#00c4cc" } }, "exchange": "NOVEX", "offerPrice": null, "date": "2026-11-06" },
+  { "symbol": { "ticker": "STYLEVINE", "name": "Stylevine Group", "logo": { "kind": "text", "text": "SV", "bg": "#0f0f0f" } }, "exchange": "PACX", "offerPrice": "—", "date": "2026-11-12" }
 ];
 
 // data/market-summary.json
 export const marketSummary = {
   "hero": {
-    "ticker": "SPX",
-    "name": "S&P 500",
+    "ticker": "US500",
+    "name": "US 500",
     "logo": {
       "kind": "text",
       "text": "500",
@@ -252,8 +252,8 @@ export const marketSummary = {
   },
   "majorIndices": [
     {
-      "ticker": "NDX",
-      "name": "Nasdaq 100",
+      "ticker": "USTEC",
+      "name": "US Tech 100",
       "logo": {
         "kind": "text",
         "text": "100",
@@ -265,7 +265,7 @@ export const marketSummary = {
       "delayed": true
     },
     {
-      "ticker": "NI225",
+      "ticker": "JP225",
       "name": "Japan 225",
       "logo": {
         "kind": "text",
@@ -278,8 +278,8 @@ export const marketSummary = {
       "delayed": false
     },
     {
-      "ticker": "000001",
-      "name": "SSE Composite",
+      "ticker": "CNCMP",
+      "name": "China Composite",
       "logo": {
         "kind": "text",
         "text": "SSE",
@@ -291,8 +291,8 @@ export const marketSummary = {
       "delayed": true
     },
     {
-      "ticker": "UKX",
-      "name": "FTSE 100",
+      "ticker": "UK100",
+      "name": "UK 100",
       "logo": {
         "kind": "text",
         "text": "100",
@@ -304,8 +304,8 @@ export const marketSummary = {
       "delayed": true
     },
     {
-      "ticker": "DAX",
-      "name": "DAX",
+      "ticker": "GER40",
+      "name": "Germany 40",
       "logo": {
         "kind": "text",
         "text": "X",
@@ -317,8 +317,8 @@ export const marketSummary = {
       "delayed": true
     },
     {
-      "ticker": "PX1",
-      "name": "CAC 40",
+      "ticker": "FRA40",
+      "name": "France 40",
       "logo": {
         "kind": "text",
         "text": "40",
@@ -530,11 +530,11 @@ export const crypto = {
   "href": "/markets",
   "icon": { "kind": "text", "text": "₿", "bg": "#f7931a" },
   "trends": [
-    { "ticker": "MOVRUSDT.P", "name": "MOVR / TetherUS PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "M", "bg": "#53cbc8" } },
-    { "ticker": "STXUSDT", "name": "Stacks / TetherUS", "logo": { "kind": "text", "text": "S", "bg": "#fc6432" } },
-    { "ticker": "MONUSDT.P", "name": "MON / TetherUS PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "◆", "bg": "#836ef9" } },
-    { "ticker": "NIGHTUSDT.P", "name": "NIGHT / TetherUS PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "N", "bg": "#0f0f0f" } },
-    { "ticker": "FETUSDT", "name": "Fetch.AI / TetherUS", "logo": { "kind": "text", "text": "F", "bg": "#1f2a7a" } }
+    { "ticker": "ZYRUSDT.P", "name": "ZYR / USD Stablecoin PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "Z", "bg": "#53cbc8" } },
+    { "ticker": "WVLUSDT", "name": "Wavel / USD Stablecoin", "logo": { "kind": "text", "text": "W", "bg": "#fc6432" } },
+    { "ticker": "ELNUSDT.P", "name": "ELN / USD Stablecoin PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "◆", "bg": "#836ef9" } },
+    { "ticker": "OWLTUSDT.P", "name": "OWLT / USD Stablecoin PERPETUAL CONTRACT", "logo": { "kind": "text", "text": "O", "bg": "#0f0f0f" } },
+    { "ticker": "CRTXUSDT", "name": "Cortexa / USD Stablecoin", "logo": { "kind": "text", "text": "C", "bg": "#1f2a7a" } }
   ],
   "ideas": [
     {
@@ -560,24 +560,24 @@ export const crypto = {
     {
       "title": "Crypto gainers", "href": "/markets",
       "rows": [
-        { "ticker": "MOVRUSDT", "name": "Moonriver", "logo": { "kind": "text", "text": "M", "bg": "#53cbc8" }, "changePct": 42.1 },
-        { "ticker": "STXUSDT", "name": "Stacks", "logo": { "kind": "text", "text": "S", "bg": "#fc6432" }, "changePct": 18.4 },
-        { "ticker": "FETUSDT", "name": "Fetch.AI", "logo": { "kind": "text", "text": "F", "bg": "#1f2a7a" }, "changePct": 12.9 },
-        { "ticker": "RENDERUSDT", "name": "Render", "logo": { "kind": "text", "text": "R", "bg": "#0f0f0f" }, "changePct": 9.7 },
-        { "ticker": "INJUSDT", "name": "Injective", "logo": { "kind": "text", "text": "I", "bg": "#00f2fe", "fg": "#0f0f0f" }, "changePct": 8.1 },
-        { "ticker": "SUIUSDT", "name": "Sui", "logo": { "kind": "text", "text": "S", "bg": "#4da2ff" }, "changePct": 6.3 }
+        { "ticker": "ZYRUSDT", "name": "Zyral", "logo": { "kind": "text", "text": "Z", "bg": "#53cbc8" }, "changePct": 42.1 },
+        { "ticker": "WVLUSDT", "name": "Wavel", "logo": { "kind": "text", "text": "W", "bg": "#fc6432" }, "changePct": 18.4 },
+        { "ticker": "CRTXUSDT", "name": "Cortexa", "logo": { "kind": "text", "text": "C", "bg": "#1f2a7a" }, "changePct": 12.9 },
+        { "ticker": "PXLRUSDT", "name": "Pixelar", "logo": { "kind": "text", "text": "P", "bg": "#0f0f0f" }, "changePct": 9.7 },
+        { "ticker": "SYNQUSDT", "name": "Synqo", "logo": { "kind": "text", "text": "S", "bg": "#00f2fe", "fg": "#0f0f0f" }, "changePct": 8.1 },
+        { "ticker": "ORBTUSDT", "name": "Orbita", "logo": { "kind": "text", "text": "O", "bg": "#4da2ff" }, "changePct": 6.3 }
       ],
       "seeAll": { "label": "See all crypto gainers", "href": "/markets" }
     },
     {
       "title": "Crypto losers", "href": "/markets",
       "rows": [
-        { "ticker": "NIGHTUSDT", "name": "Midnight", "logo": { "kind": "text", "text": "N", "bg": "#0f0f0f" }, "changePct": -21.6 },
-        { "ticker": "MONUSDT", "name": "Monad", "logo": { "kind": "text", "text": "◆", "bg": "#836ef9" }, "changePct": -14.2 },
-        { "ticker": "PEPEUSDT", "name": "Pepe", "logo": { "kind": "text", "text": "P", "bg": "#3d8a2e" }, "changePct": -9.8 },
-        { "ticker": "WIFUSDT", "name": "dogwifhat", "logo": { "kind": "text", "text": "W", "bg": "#b5835a" }, "changePct": -7.4 },
-        { "ticker": "ARBUSDT", "name": "Arbitrum", "logo": { "kind": "text", "text": "A", "bg": "#2d374b" }, "changePct": -5.1 },
-        { "ticker": "OPUSDT", "name": "Optimism", "logo": { "kind": "text", "text": "OP", "bg": "#ff0420" }, "changePct": -4.6 }
+        { "ticker": "OWLTUSDT", "name": "Owlet", "logo": { "kind": "text", "text": "O", "bg": "#0f0f0f" }, "changePct": -21.6 },
+        { "ticker": "ELNUSDT", "name": "Elanor", "logo": { "kind": "text", "text": "◆", "bg": "#836ef9" }, "changePct": -14.2 },
+        { "ticker": "BLEPUSDT", "name": "Blep", "logo": { "kind": "text", "text": "B", "bg": "#3d8a2e" }, "changePct": -9.8 },
+        { "ticker": "BNIEUSDT", "name": "beaniecat", "logo": { "kind": "text", "text": "B", "bg": "#b5835a" }, "changePct": -7.4 },
+        { "ticker": "ARCWUSDT", "name": "Arcwell", "logo": { "kind": "text", "text": "A", "bg": "#2d374b" }, "changePct": -5.1 },
+        { "ticker": "RSWYUSDT", "name": "Riseway", "logo": { "kind": "text", "text": "RW", "bg": "#ff0420" }, "changePct": -4.6 }
       ],
       "seeAll": { "label": "See all crypto losers", "href": "/markets" }
     }
@@ -643,7 +643,7 @@ export const futures = {
   "trends": [
     { "ticker": "GC1!", "name": "Gold Futures", "logo": { "kind": "icon", "icon": "gold", "bg": "#e0a200" } },
     { "ticker": "CL1!", "name": "Light Crude Oil Futures", "logo": { "kind": "icon", "icon": "droplet", "bg": "#0f0f0f" } },
-    { "ticker": "ES1!", "name": "E-mini S&P 500 Futures", "logo": { "kind": "text", "text": "500", "bg": "#cc2f3c" } },
+    { "ticker": "ES1!", "name": "Mini US 500 Futures", "logo": { "kind": "text", "text": "500", "bg": "#cc2f3c" } },
     { "ticker": "NG1!", "name": "Natural Gas Futures", "logo": { "kind": "icon", "icon": "flame", "bg": "#2a8df5" } },
     { "ticker": "SI1!", "name": "Silver Futures", "logo": { "kind": "text", "text": "Ag", "bg": "#9c9c9c" } }
   ],
@@ -663,7 +663,7 @@ export const futures = {
     {
       "id": "fu-i3", "kind": "idea", "editorsPick": false, "boosts": 84, "comments": 7, "publishedAt": "2026-09-30T20:30:00Z", "direction": "long",
       "title": "ES: quarter-end flows and the gap above",
-      "excerpt": "E-mini futures left an unfilled gap at 6,740. Dealers are long gamma into the print, which should keep dips shallow until Friday's payrolls.",
+      "excerpt": "Mini futures left an unfilled gap at 6,740. Dealers are long gamma into the print, which should keep dips shallow until Friday's payrolls.",
       "author": "GammaGuide", "thumb": "/ideas/idea-09.png", "symbols": [{ "kind": "text", "text": "500", "bg": "#cc2f3c" }]
     }
   ],
@@ -704,28 +704,28 @@ export const usStocks = {
   "href": "/markets",
   "icon": { "kind": "flag", "country": "us" },
   "trends": [
-    { "ticker": "MU", "name": "Micron Technology, Inc.", "logo": { "kind": "text", "text": "MU", "bg": "#1f3a7a" } },
-    { "ticker": "GOOG", "name": "Alphabet Inc (Google) Class C", "logo": { "kind": "text", "text": "G", "bg": "#4285f4" } },
-    { "ticker": "HPE", "name": "Hewlett Packard Enterprise Company", "logo": { "kind": "text", "text": "H", "bg": "#01a982" } },
-    { "ticker": "TGE", "name": "The Generation Essentials Group", "logo": { "kind": "text", "text": "TG", "bg": "#2e2e2e" } },
-    { "ticker": "TNON", "name": "Tenon Medical, Inc.", "logo": { "kind": "text", "text": "T", "bg": "#8c8c8c" } }
+    { "ticker": "MVRX", "name": "Mervex Memory Technologies, Inc.", "logo": { "kind": "text", "text": "MV", "bg": "#1f3a7a" } },
+    { "ticker": "GLVC", "name": "Galvan Holdings Inc Class C", "logo": { "kind": "text", "text": "G", "bg": "#4285f4" } },
+    { "ticker": "HLVN", "name": "Halvorn Enterprise Company", "logo": { "kind": "text", "text": "H", "bg": "#01a982" } },
+    { "ticker": "TGRV", "name": "The Grove Essentials Group", "logo": { "kind": "text", "text": "TG", "bg": "#2e2e2e" } },
+    { "ticker": "TLRN", "name": "Talern Medical, Inc.", "logo": { "kind": "text", "text": "T", "bg": "#8c8c8c" } }
   ],
   "ideas": [
     {
       "id": "us-i1", "kind": "idea", "editorsPick": false, "boosts": 254, "comments": 31, "publishedAt": "2026-10-01T05:00:00Z", "direction": "long",
-      "title": "RIOT: breakout or blow-off?",
+      "title": "RDGL: breakout or blow-off?",
       "excerpt": "Two strong legs up have put the bulls in charge, but the move still counts as three waves. Holding above the last breakout keeps the trend intact; losing it would make this a blow-off top.",
       "author": "WaveCounter", "thumb": "/ideas/idea-01.png", "symbols": [{ "kind": "text", "text": "R", "bg": "#ff6a00" }]
     },
     {
       "id": "us-i2", "kind": "idea", "editorsPick": false, "boosts": 189, "comments": 14, "publishedAt": "2026-10-01T03:00:00Z", "direction": "long",
-      "title": "AAPL: the rising trendline still holds",
-      "excerpt": "Apple keeps printing higher highs and higher lows along its rising trendline. The liquidity above 380 is the obvious magnet; a close below the line would put that view on hold.",
-      "author": "LiquidityLens", "thumb": "/ideas/idea-02.png", "symbols": [{ "kind": "text", "text": "", "bg": "#0f0f0f" }]
+      "title": "AVRN: the rising trendline still holds",
+      "excerpt": "Avren keeps printing higher highs and higher lows along its rising trendline. The liquidity above 380 is the obvious magnet; a close below the line would put that view on hold.",
+      "author": "LiquidityLens", "thumb": "/ideas/idea-02.png", "symbols": [{ "kind": "text", "text": "A", "bg": "#0f0f0f" }]
     },
     {
       "id": "us-i3", "kind": "idea", "editorsPick": false, "boosts": 97, "comments": 8, "publishedAt": "2026-09-30T22:00:00Z", "direction": "long",
-      "title": "WAY: a textbook base after the IPO",
+      "title": "WRDN: a textbook base after the IPO",
       "excerpt": "An inverse head and shoulders is forming right at the IPO price, with the stock resting on its moving averages on light volume. A push through the neckline would confirm the base.",
       "author": "PatternPilot", "thumb": "/ideas/idea-03.png", "symbols": [{ "kind": "text", "text": "W", "bg": "#ff9800" }]
     }
@@ -734,71 +734,71 @@ export const usStocks = {
     {
       "title": "Highest volume stocks", "href": "/markets",
       "rows": [
-        { "ticker": "MU", "name": "Micron Technology, Inc.", "logo": { "kind": "text", "text": "MU", "bg": "#1f3a7a" } },
-        { "ticker": "NVDA", "name": "NVIDIA Corporation", "logo": { "kind": "text", "text": "N", "bg": "#76b900" } },
-        { "ticker": "AAPL", "name": "Apple Inc.", "logo": { "kind": "text", "text": "A", "bg": "#0f0f0f" } },
-        { "ticker": "META", "name": "Meta Platforms, Inc.", "logo": { "kind": "text", "text": "M", "bg": "#0866ff" } },
-        { "ticker": "MSFT", "name": "Microsoft Corporation", "logo": { "kind": "text", "text": "MS", "bg": "#737373" } },
-        { "ticker": "TSLA", "name": "Tesla, Inc.", "logo": { "kind": "text", "text": "T", "bg": "#e82127" } }
+        { "ticker": "MVRX", "name": "Mervex Memory Technologies, Inc.", "logo": { "kind": "text", "text": "MV", "bg": "#1f3a7a" } },
+        { "ticker": "NVRA", "name": "Novara Corporation", "logo": { "kind": "text", "text": "N", "bg": "#76b900" } },
+        { "ticker": "AVRN", "name": "Avren Inc.", "logo": { "kind": "text", "text": "A", "bg": "#0f0f0f" } },
+        { "ticker": "MIRL", "name": "Mirelo Platforms, Inc.", "logo": { "kind": "text", "text": "M", "bg": "#0866ff" } },
+        { "ticker": "MRLW", "name": "Marlow Systems Corporation", "logo": { "kind": "text", "text": "MS", "bg": "#737373" } },
+        { "ticker": "TLVO", "name": "Teluvo, Inc.", "logo": { "kind": "text", "text": "T", "bg": "#e82127" } }
       ],
       "seeAll": { "label": "See all most actively traded stocks", "href": "/markets" }
     },
     {
       "title": "Most volatile stocks", "href": "/markets",
       "rows": [
-        { "ticker": "LQDA", "name": "Liquidia Corporation", "logo": { "kind": "text", "text": "L", "bg": "#2962ff" } },
-        { "ticker": "NIVF", "name": "NewGenIvf Group Limited", "logo": { "kind": "text", "text": "N", "bg": "#8c8c8c" } },
-        { "ticker": "TGE", "name": "The Generation Essentials Group", "logo": { "kind": "text", "text": "TG", "bg": "#2e2e2e" } },
-        { "ticker": "CMCT", "name": "Creative Media & Community Trust", "logo": { "kind": "text", "text": "C", "bg": "#5a3b1a" } },
-        { "ticker": "GOW", "name": "GOWell Energy Technology", "logo": { "kind": "text", "text": "G", "bg": "#8c8c8c" } },
-        { "ticker": "CHGA", "name": "Change Agents Corporation", "logo": { "kind": "text", "text": "C", "bg": "#8c8c8c" } }
+        { "ticker": "LRVX", "name": "Larvex Corporation", "logo": { "kind": "text", "text": "L", "bg": "#2962ff" } },
+        { "ticker": "NXFR", "name": "Nexfera Group Limited", "logo": { "kind": "text", "text": "N", "bg": "#8c8c8c" } },
+        { "ticker": "TGRV", "name": "The Grove Essentials Group", "logo": { "kind": "text", "text": "TG", "bg": "#2e2e2e" } },
+        { "ticker": "CDMT", "name": "Cadmere Media & Community Trust", "logo": { "kind": "text", "text": "C", "bg": "#5a3b1a" } },
+        { "ticker": "GVN", "name": "Gavion Energy Technology", "logo": { "kind": "text", "text": "G", "bg": "#8c8c8c" } },
+        { "ticker": "CHLA", "name": "Chalice Agents Corporation", "logo": { "kind": "text", "text": "C", "bg": "#8c8c8c" } }
       ],
       "seeAll": { "label": "See all stocks with biggest price changes", "href": "/markets" }
     }
   ],
   "gainers": {
     "regular": [
-      { "ticker": "LQDA", "name": "Liquidia Corporation", "logo": { "kind": "text", "text": "L", "bg": "#2962ff" }, "price": 24.18, "changePct": 31.4 },
-      { "ticker": "ANAB", "name": "AnaptysBio, Inc.", "logo": { "kind": "text", "text": "A", "bg": "#089981" }, "price": 41.02, "changePct": 18.9 },
-      { "ticker": "RIOT", "name": "Riot Platforms, Inc.", "logo": { "kind": "text", "text": "R", "bg": "#ff6a00" }, "price": 19.77, "changePct": 12.6 },
-      { "ticker": "WAY", "name": "Waystar Holding Corp.", "logo": { "kind": "text", "text": "W", "bg": "#ff9800" }, "price": 38.9, "changePct": 9.8 },
-      { "ticker": "HPE", "name": "Hewlett Packard Enterprise", "logo": { "kind": "text", "text": "H", "bg": "#01a982" }, "price": 25.31, "changePct": 7.2 }
+      { "ticker": "LRVX", "name": "Larvex Corporation", "logo": { "kind": "text", "text": "L", "bg": "#2962ff" }, "price": 24.18, "changePct": 31.4 },
+      { "ticker": "ARVB", "name": "Arvelle Bio, Inc.", "logo": { "kind": "text", "text": "A", "bg": "#089981" }, "price": 41.02, "changePct": 18.9 },
+      { "ticker": "RDGL", "name": "Ridgeline Platforms, Inc.", "logo": { "kind": "text", "text": "R", "bg": "#ff6a00" }, "price": 19.77, "changePct": 12.6 },
+      { "ticker": "WRDN", "name": "Wardane Holding Corp.", "logo": { "kind": "text", "text": "W", "bg": "#ff9800" }, "price": 38.9, "changePct": 9.8 },
+      { "ticker": "HLVN", "name": "Halvorn Enterprise", "logo": { "kind": "text", "text": "H", "bg": "#01a982" }, "price": 25.31, "changePct": 7.2 }
     ],
     "preMarket": [
-      { "ticker": "NKE", "name": "Nike, Inc.", "logo": { "kind": "text", "text": "N", "bg": "#0f0f0f" }, "price": 74.3, "changePct": 6.1 },
-      { "ticker": "AMD", "name": "Advanced Micro Devices", "logo": { "kind": "text", "text": "A", "bg": "#ed1c24" }, "price": 168.2, "changePct": 3.4 },
-      { "ticker": "BA", "name": "The Boeing Company", "logo": { "kind": "text", "text": "B", "bg": "#0a66c2" }, "price": 221.5, "changePct": 2.9 },
-      { "ticker": "COST", "name": "Costco Wholesale", "logo": { "kind": "text", "text": "C", "bg": "#e31837" }, "price": 942.1, "changePct": 1.8 },
-      { "ticker": "MU", "name": "Micron Technology, Inc.", "logo": { "kind": "text", "text": "MU", "bg": "#1f3a7a" }, "price": 171.4, "changePct": 1.2 }
+      { "ticker": "NRLO", "name": "Norlo, Inc.", "logo": { "kind": "text", "text": "N", "bg": "#0f0f0f" }, "price": 74.3, "changePct": 6.1 },
+      { "ticker": "ALDM", "name": "Aldryn Micro Devices", "logo": { "kind": "text", "text": "A", "bg": "#ed1c24" }, "price": 168.2, "changePct": 3.4 },
+      { "ticker": "BWNG", "name": "The Brightwing Company", "logo": { "kind": "text", "text": "B", "bg": "#0a66c2" }, "price": 221.5, "changePct": 2.9 },
+      { "ticker": "CRTW", "name": "Cartwell Wholesale", "logo": { "kind": "text", "text": "C", "bg": "#e31837" }, "price": 942.1, "changePct": 1.8 },
+      { "ticker": "MVRX", "name": "Mervex Memory Technologies, Inc.", "logo": { "kind": "text", "text": "MV", "bg": "#1f3a7a" }, "price": 171.4, "changePct": 1.2 }
     ]
   },
   "losers": {
     "regular": [
-      { "ticker": "NIVF", "name": "NewGenIvf Group Limited", "logo": { "kind": "text", "text": "N", "bg": "#8c8c8c" }, "price": 0.84, "changePct": -27.3 },
-      { "ticker": "CMCT", "name": "Creative Media & Community Trust", "logo": { "kind": "text", "text": "C", "bg": "#5a3b1a" }, "price": 2.11, "changePct": -19.6 },
-      { "ticker": "GOW", "name": "GOWell Energy Technology", "logo": { "kind": "text", "text": "G", "bg": "#8c8c8c" }, "price": 3.42, "changePct": -15.2 },
-      { "ticker": "CHGA", "name": "Change Agents Corporation", "logo": { "kind": "text", "text": "C", "bg": "#8c8c8c" }, "price": 1.07, "changePct": -12.8 },
-      { "ticker": "SBUX", "name": "Starbucks Corporation", "logo": { "kind": "text", "text": "S", "bg": "#00704a" }, "price": 83.6, "changePct": -4.1 }
+      { "ticker": "NXFR", "name": "Nexfera Group Limited", "logo": { "kind": "text", "text": "N", "bg": "#8c8c8c" }, "price": 0.84, "changePct": -27.3 },
+      { "ticker": "CDMT", "name": "Cadmere Media & Community Trust", "logo": { "kind": "text", "text": "C", "bg": "#5a3b1a" }, "price": 2.11, "changePct": -19.6 },
+      { "ticker": "GVN", "name": "Gavion Energy Technology", "logo": { "kind": "text", "text": "G", "bg": "#8c8c8c" }, "price": 3.42, "changePct": -15.2 },
+      { "ticker": "CHLA", "name": "Chalice Agents Corporation", "logo": { "kind": "text", "text": "C", "bg": "#8c8c8c" }, "price": 1.07, "changePct": -12.8 },
+      { "ticker": "STBR", "name": "Stonebrew Corporation", "logo": { "kind": "text", "text": "S", "bg": "#00704a" }, "price": 83.6, "changePct": -4.1 }
     ],
     "preMarket": [
-      { "ticker": "TSLA", "name": "Tesla, Inc.", "logo": { "kind": "text", "text": "T", "bg": "#e82127" }, "price": 428.7, "changePct": -2.4 },
-      { "ticker": "META", "name": "Meta Platforms, Inc.", "logo": { "kind": "text", "text": "M", "bg": "#0866ff" }, "price": 731.2, "changePct": -1.6 },
-      { "ticker": "GS", "name": "The Goldman Sachs Group", "logo": { "kind": "text", "text": "GS", "bg": "#7399c6" }, "price": 784.5, "changePct": -1.1 },
-      { "ticker": "JPM", "name": "JPMorgan Chase & Co.", "logo": { "kind": "text", "text": "J", "bg": "#5a3b1a" }, "price": 312.3, "changePct": -0.9 },
-      { "ticker": "XOM", "name": "Exxon Mobil Corporation", "logo": { "kind": "text", "text": "X", "bg": "#f23645" }, "price": 112.8, "changePct": -0.7 }
+      { "ticker": "TLVO", "name": "Teluvo, Inc.", "logo": { "kind": "text", "text": "T", "bg": "#e82127" }, "price": 428.7, "changePct": -2.4 },
+      { "ticker": "MIRL", "name": "Mirelo Platforms, Inc.", "logo": { "kind": "text", "text": "M", "bg": "#0866ff" }, "price": 731.2, "changePct": -1.6 },
+      { "ticker": "GSG", "name": "The Garnet Strand Group", "logo": { "kind": "text", "text": "GS", "bg": "#7399c6" }, "price": 784.5, "changePct": -1.1 },
+      { "ticker": "JVK", "name": "Jorvik Capital & Co.", "logo": { "kind": "text", "text": "J", "bg": "#5a3b1a" }, "price": 312.3, "changePct": -0.9 },
+      { "ticker": "XNR", "name": "Xenara Oil Corporation", "logo": { "kind": "text", "text": "X", "bg": "#f23645" }, "price": 112.8, "changePct": -0.7 }
     ]
   },
   "earnings": [
-    { "symbol": { "ticker": "AYI", "name": "Acuity Inc.", "logo": { "kind": "text", "text": "A", "bg": "#3d3d3d" } }, "when": "Today", "session": "pre", "actual": 5.77, "estimate": 5.57, "currency": "USD" },
-    { "symbol": { "ticker": "MKC", "name": "McCormick & Company, Incorporated", "logo": { "kind": "text", "text": "Mc", "bg": "#c8102e" } }, "when": "Today", "session": "pre", "actual": 0.86, "estimate": 0.76, "currency": "USD" },
-    { "symbol": { "ticker": "ACN", "name": "Accenture plc", "logo": { "kind": "text", "text": ">", "bg": "#a100ff" } }, "when": "Today", "session": "pre", "actual": 3.03, "estimate": 3.18, "currency": "USD" },
-    { "symbol": { "ticker": "VFS", "name": "VinFast Auto Ltd.", "logo": { "kind": "text", "text": "V", "bg": "#4a5a7a" } }, "when": "Today", "session": "after", "actual": null, "estimate": -0.27, "currency": "USD" }
+    { "symbol": { "ticker": "AQLT", "name": "Aqualite Inc.", "logo": { "kind": "text", "text": "A", "bg": "#3d3d3d" } }, "when": "Today", "session": "pre", "actual": 5.77, "estimate": 5.57, "currency": "USD" },
+    { "symbol": { "ticker": "MRBY", "name": "Morrowby & Company, Incorporated", "logo": { "kind": "text", "text": "Mo", "bg": "#c8102e" } }, "when": "Today", "session": "pre", "actual": 0.86, "estimate": 0.76, "currency": "USD" },
+    { "symbol": { "ticker": "ARDC", "name": "Ardent Consulting plc", "logo": { "kind": "text", "text": ">", "bg": "#a100ff" } }, "when": "Today", "session": "pre", "actual": 3.03, "estimate": 3.18, "currency": "USD" },
+    { "symbol": { "ticker": "VLMR", "name": "Valmora Auto Ltd.", "logo": { "kind": "text", "text": "V", "bg": "#4a5a7a" } }, "when": "Today", "session": "after", "actual": null, "estimate": -0.27, "currency": "USD" }
   ],
   "ipos": [
-    { "symbol": { "ticker": "ANTHROPIC", "name": "Anthropic PBC", "logo": { "kind": "text", "text": "A", "bg": "#d97757" } }, "exchange": "NASDAQ", "offerPrice": null, "date": "2026-10-14" },
-    { "symbol": { "ticker": "OPENAI", "name": "OpenAI Group", "logo": { "kind": "text", "text": "O", "bg": "#0f0f0f" } }, "exchange": "NYSE", "offerPrice": null, "date": "2026-10-16" },
-    { "symbol": { "ticker": "ANDURIL", "name": "Anduril Industries", "logo": { "kind": "text", "text": "AN", "bg": "#2e2e2e" } }, "exchange": "NYSE", "offerPrice": "48.00 USD", "date": "2026-10-21" },
-    { "symbol": { "ticker": "STRIPE", "name": "Stripe, Inc.", "logo": { "kind": "text", "text": "S", "bg": "#635bff" } }, "exchange": "NASDAQ", "offerPrice": null, "date": "2026-10-28" }
+    { "symbol": { "ticker": "ARCLIGHT", "name": "Arclight Labs PBC", "logo": { "kind": "text", "text": "A", "bg": "#d97757" } }, "exchange": "NOVEX", "offerPrice": null, "date": "2026-10-14" },
+    { "symbol": { "ticker": "VANTIRO", "name": "Vantiro Group", "logo": { "kind": "text", "text": "V", "bg": "#0f0f0f" } }, "exchange": "UNEX", "offerPrice": null, "date": "2026-10-16" },
+    { "symbol": { "ticker": "HALCYARD", "name": "Halcyard Industries", "logo": { "kind": "text", "text": "HA", "bg": "#2e2e2e" } }, "exchange": "UNEX", "offerPrice": "48.00 USD", "date": "2026-10-21" },
+    { "symbol": { "ticker": "LEDGERLY", "name": "Ledgerly, Inc.", "logo": { "kind": "text", "text": "L", "bg": "#635bff" } }, "exchange": "NOVEX", "offerPrice": null, "date": "2026-10-28" }
   ],
   "newsTitle": "US stocks news",
   "news": []
@@ -809,36 +809,36 @@ export const news = {
   "top": [
     { "id": "n1", "source": "Ridgeway", "sourceLogo": { "kind": "text", "text": "R", "bg": "#ff8000" }, "headline": "Stocks edge higher as investors weigh the latest round of Fed speakers before Friday's jobs report", "publishedAt": "2026-10-01T06:20:00Z" },
     { "id": "n2", "source": "Baystone", "sourceLogo": { "kind": "text", "text": "B", "bg": "#0f0f0f" }, "headline": "Gold extends record run as central banks keep buying and real yields drift lower", "publishedAt": "2026-10-01T05:50:00Z" },
-    { "id": "n3", "source": "CapWire", "sourceLogo": { "kind": "text", "text": "C", "bg": "#0a66c2" }, "headline": "Micron shares slip despite record HBM revenue; analysts point to a stretched valuation", "publishedAt": "2026-10-01T05:05:00Z" },
+    { "id": "n3", "source": "CapWire", "sourceLogo": { "kind": "text", "text": "C", "bg": "#0a66c2" }, "headline": "Mervex shares slip despite record HBM revenue; analysts point to a stretched valuation", "publishedAt": "2026-10-01T05:05:00Z" },
     { "id": "n4", "source": "Delta Journal", "sourceLogo": { "kind": "text", "text": "DJ", "bg": "#1f1f1f" }, "headline": "Oil steadies near $62 as OPEC+ signals another modest supply increase for November", "publishedAt": "2026-10-01T04:30:00Z" },
-    { "id": "n5", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "What to watch today: ISM services, Fed's Waller and the start of Q3 earnings previews", "publishedAt": "2026-10-01T04:00:00Z" },
+    { "id": "n5", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "What to watch today: ISM services, Fed speakers and the start of Q3 earnings previews", "publishedAt": "2026-10-01T04:00:00Z" },
     { "id": "n6", "source": "Finance Tribune", "sourceLogo": { "kind": "text", "text": "FT", "bg": "#fcd0b1", "fg": "#0f0f0f" }, "headline": "European banks rally after ECB officials hint the rate-cutting cycle is nearly complete", "publishedAt": "2026-10-01T03:40:00Z" },
     { "id": "n7", "source": "Ridgeway", "sourceLogo": { "kind": "text", "text": "R", "bg": "#ff8000" }, "headline": "Bitcoin holds above $115,000 as spot ETF inflows return for a fourth straight session", "publishedAt": "2026-10-01T03:10:00Z" },
     { "id": "n8", "source": "Baystone", "sourceLogo": { "kind": "text", "text": "B", "bg": "#0f0f0f" }, "headline": "Yen weakens past 149 as the BOJ keeps policy on hold and warns on wage growth", "publishedAt": "2026-10-01T02:45:00Z" },
-    { "id": "n9", "source": "Westbrook", "sourceLogo": { "kind": "text", "text": "W", "bg": "#0f0f0f" }, "headline": "Nvidia, Microsoft and the $100 billion question hanging over the AI build-out", "publishedAt": "2026-10-01T02:00:00Z" },
+    { "id": "n9", "source": "Westbrook", "sourceLogo": { "kind": "text", "text": "W", "bg": "#0f0f0f" }, "headline": "Novara, Marlow and the $100 billion question hanging over the AI build-out", "publishedAt": "2026-10-01T02:00:00Z" },
     { "id": "n10", "source": "CapWire", "sourceLogo": { "kind": "text", "text": "C", "bg": "#0a66c2" }, "headline": "Treasury yields tick higher ahead of a heavy week of auctions and the September payrolls report", "publishedAt": "2026-10-01T01:30:00Z" },
     { "id": "n11", "source": "Delta Journal", "sourceLogo": { "kind": "text", "text": "DJ", "bg": "#1f1f1f" }, "headline": "Copper climbs to a six-week high on Chilean supply worries and firmer Chinese demand data", "publishedAt": "2026-10-01T00:50:00Z" },
     { "id": "n12", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "Earnings season preview: the five charts that matter most going into Q3 reports", "publishedAt": "2026-09-30T23:30:00Z" }
   ],
   "stocks": [
-    { "id": "s1", "source": "Ridgeway", "sourceLogo": { "kind": "text", "text": "R", "bg": "#ff8000" }, "headline": "Apple supplier shares climb after a report of stronger-than-expected iPhone 18 orders", "publishedAt": "2026-10-01T06:00:00Z" },
-    { "id": "s2", "source": "Baystone", "sourceLogo": { "kind": "text", "text": "B", "bg": "#0f0f0f" }, "headline": "Tesla deliveries beat a lowered bar; the stock's reaction says expectations were lower still", "publishedAt": "2026-10-01T05:20:00Z" },
-    { "id": "s3", "source": "CapWire", "sourceLogo": { "kind": "text", "text": "C", "bg": "#0a66c2" }, "headline": "Nike jumps as turnaround plan shows early traction in North America", "publishedAt": "2026-10-01T04:45:00Z" },
+    { "id": "s1", "source": "Ridgeway", "sourceLogo": { "kind": "text", "text": "R", "bg": "#ff8000" }, "headline": "Avren supplier shares climb after a report of stronger-than-expected Avren 18 orders", "publishedAt": "2026-10-01T06:00:00Z" },
+    { "id": "s2", "source": "Baystone", "sourceLogo": { "kind": "text", "text": "B", "bg": "#0f0f0f" }, "headline": "Teluvo deliveries beat a lowered bar; the stock's reaction says expectations were lower still", "publishedAt": "2026-10-01T05:20:00Z" },
+    { "id": "s3", "source": "CapWire", "sourceLogo": { "kind": "text", "text": "C", "bg": "#0a66c2" }, "headline": "Norlo jumps as turnaround plan shows early traction in North America", "publishedAt": "2026-10-01T04:45:00Z" },
     { "id": "s4", "source": "Westbrook", "sourceLogo": { "kind": "text", "text": "W", "bg": "#0f0f0f" }, "headline": "Big banks prepare investors for softer trading revenue in the third quarter", "publishedAt": "2026-10-01T04:00:00Z" },
     { "id": "s5", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "Small caps lead for a third day as rate-cut bets broaden the rally", "publishedAt": "2026-10-01T03:20:00Z" },
-    { "id": "s6", "source": "Delta Journal", "sourceLogo": { "kind": "text", "text": "DJ", "bg": "#1f1f1f" }, "headline": "Boeing wins a 60-jet order from a Gulf carrier, its largest this year", "publishedAt": "2026-10-01T02:30:00Z" },
-    { "id": "s7", "source": "Ridgeway", "sourceLogo": { "kind": "text", "text": "R", "bg": "#ff8000" }, "headline": "AMD shares rise on a new data-center partnership announcement", "publishedAt": "2026-10-01T01:50:00Z" },
-    { "id": "s8", "source": "Baystone", "sourceLogo": { "kind": "text", "text": "B", "bg": "#0f0f0f" }, "headline": "Meta's capex guidance is now the number every AI investor is watching", "publishedAt": "2026-10-01T01:00:00Z" },
-    { "id": "s9", "source": "CapWire", "sourceLogo": { "kind": "text", "text": "C", "bg": "#0a66c2" }, "headline": "Costco membership fee hike lands with little pushback from shoppers", "publishedAt": "2026-10-01T00:30:00Z" },
+    { "id": "s6", "source": "Delta Journal", "sourceLogo": { "kind": "text", "text": "DJ", "bg": "#1f1f1f" }, "headline": "Brightwing wins a 60-jet order from a Gulf carrier, its largest this year", "publishedAt": "2026-10-01T02:30:00Z" },
+    { "id": "s7", "source": "Ridgeway", "sourceLogo": { "kind": "text", "text": "R", "bg": "#ff8000" }, "headline": "Aldryn shares rise on a new data-center partnership announcement", "publishedAt": "2026-10-01T01:50:00Z" },
+    { "id": "s8", "source": "Baystone", "sourceLogo": { "kind": "text", "text": "B", "bg": "#0f0f0f" }, "headline": "Mirelo's capex guidance is now the number every AI investor is watching", "publishedAt": "2026-10-01T01:00:00Z" },
+    { "id": "s9", "source": "CapWire", "sourceLogo": { "kind": "text", "text": "C", "bg": "#0a66c2" }, "headline": "Cartwell membership fee hike lands with little pushback from shoppers", "publishedAt": "2026-10-01T00:30:00Z" },
     { "id": "s10", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "Dividend aristocrats quietly hit a record as the market rotates toward quality", "publishedAt": "2026-09-30T23:00:00Z" },
-    { "id": "s11", "source": "Westbrook", "sourceLogo": { "kind": "text", "text": "W", "bg": "#0f0f0f" }, "headline": "Starbucks closes stores and cuts jobs in a sweeping reset under its new CEO", "publishedAt": "2026-09-30T22:00:00Z" },
+    { "id": "s11", "source": "Westbrook", "sourceLogo": { "kind": "text", "text": "W", "bg": "#0f0f0f" }, "headline": "Stonebrew closes stores and cuts jobs in a sweeping reset under its new CEO", "publishedAt": "2026-09-30T22:00:00Z" },
     { "id": "s12", "source": "Delta Journal", "sourceLogo": { "kind": "text", "text": "DJ", "bg": "#1f1f1f" }, "headline": "Lithium miners surge as prices rebound from a two-year slump", "publishedAt": "2026-09-30T21:00:00Z" }
   ],
   "crypto": [
     { "id": "c1", "source": "Chain Daily", "sourceLogo": { "kind": "text", "text": "CD", "bg": "#f7931a" }, "headline": "Bitcoin ETF inflows top $1.2 billion in a week as institutions return", "publishedAt": "2026-10-01T06:10:00Z" },
     { "id": "c2", "source": "Token Brief", "sourceLogo": { "kind": "text", "text": "TB", "bg": "#0f0f0f" }, "headline": "Ethereum staking queue grows to its longest since the Shanghai upgrade", "publishedAt": "2026-10-01T05:30:00Z" },
     { "id": "c3", "source": "Ridgeway", "sourceLogo": { "kind": "text", "text": "R", "bg": "#ff8000" }, "headline": "Stablecoin supply crosses $300 billion as payment firms roll out new rails", "publishedAt": "2026-10-01T04:50:00Z" },
-    { "id": "c4", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "Solana's network revenue overtakes Ethereum's for a second month", "publishedAt": "2026-10-01T04:00:00Z" },
+    { "id": "c4", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "A rival layer-1's network revenue overtakes Ethereum's for a second month", "publishedAt": "2026-10-01T04:00:00Z" },
     { "id": "c5", "source": "Baystone", "sourceLogo": { "kind": "text", "text": "B", "bg": "#0f0f0f" }, "headline": "Tokenized treasuries pass $10 billion as asset managers expand on-chain funds", "publishedAt": "2026-10-01T03:15:00Z" },
     { "id": "c6", "source": "Chain Daily", "sourceLogo": { "kind": "text", "text": "CD", "bg": "#f7931a" }, "headline": "Miners' reserves fall to a five-year low after the halving squeezes margins", "publishedAt": "2026-10-01T02:30:00Z" },
     { "id": "c7", "source": "Token Brief", "sourceLogo": { "kind": "text", "text": "TB", "bg": "#0f0f0f" }, "headline": "A major exchange lists its first tokenized stock pairs for European users", "publishedAt": "2026-10-01T01:40:00Z" },
@@ -856,11 +856,11 @@ export const news = {
     { "id": "f5", "source": "Ridgeway", "sourceLogo": { "kind": "text", "text": "R", "bg": "#ff8000" }, "headline": "Copper's six-week high: supply disruptions meet a restocking cycle", "publishedAt": "2026-10-01T02:40:00Z" },
     { "id": "f6", "source": "Baystone", "sourceLogo": { "kind": "text", "text": "B", "bg": "#0f0f0f" }, "headline": "Silver outpaces gold this quarter as industrial demand adds to the bid", "publishedAt": "2026-10-01T01:50:00Z" },
     { "id": "f7", "source": "Delta Journal", "sourceLogo": { "kind": "text", "text": "DJ", "bg": "#1f1f1f" }, "headline": "Coffee futures spike as Brazil's frost damage comes into focus", "publishedAt": "2026-10-01T01:00:00Z" },
-    { "id": "f8", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "S&P futures flat before the open as the market waits on ISM services", "publishedAt": "2026-10-01T00:10:00Z" },
+    { "id": "f8", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "US 500 futures flat before the open as the market waits on ISM services", "publishedAt": "2026-10-01T00:10:00Z" },
     { "id": "f9", "source": "Ridgeway", "sourceLogo": { "kind": "text", "text": "R", "bg": "#ff8000" }, "headline": "Cocoa retreats from records as West African weather improves", "publishedAt": "2026-09-30T23:00:00Z" },
     { "id": "f10", "source": "Baystone", "sourceLogo": { "kind": "text", "text": "B", "bg": "#0f0f0f" }, "headline": "Aluminum rises as European smelters curb output on power costs", "publishedAt": "2026-09-30T22:00:00Z" },
     { "id": "f11", "source": "Delta Journal", "sourceLogo": { "kind": "text", "text": "DJ", "bg": "#1f1f1f" }, "headline": "Soybeans gain on fresh Chinese purchases after trade talks resume", "publishedAt": "2026-09-30T21:00:00Z" },
-    { "id": "f12", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "VIX futures curve flattens: hedging demand fades into quarter-end", "publishedAt": "2026-09-30T20:00:00Z" }
+    { "id": "f12", "source": "Marketly", "sourceLogo": { "kind": "text", "text": "M", "bg": "#2962ff" }, "headline": "Volatility futures curve flattens: hedging demand fades into quarter-end", "publishedAt": "2026-09-30T20:00:00Z" }
   ],
   "forex": [
     { "id": "x1", "source": "Ridgeway", "sourceLogo": { "kind": "text", "text": "R", "bg": "#ff8000" }, "headline": "Dollar firms for a fourth day as traders trim bets on an October rate cut", "publishedAt": "2026-10-01T06:05:00Z" },
@@ -905,7 +905,7 @@ export const plans = {
     { "q": "What happens when I downgrade?", "a": "Your plan changes at the end of the current billing period. Charts, alerts and layouts above the new plan's limits are kept but become read-only until you remove some." },
     { "q": "Do you offer refunds?", "a": "Yearly plans can be refunded within 14 days of purchase. Monthly plans are not refundable, but you keep access until the period ends." },
     { "q": "Is market data included?", "a": "Delayed data for every exchange is included in all plans. Real-time data for specific exchanges is sold separately, priced by the exchange." },
-    { "q": "Can I pay with crypto?", "a": "Yearly plans can be paid in USDT and USDC. Monthly plans require a card." }
+    { "q": "Can I pay with crypto?", "a": "Yearly plans can be paid in major stablecoins. Monthly plans require a card." }
   ]
 };
 
@@ -913,18 +913,18 @@ export const plans = {
 export const search = {
   "tabs": ["All", "Stocks", "Funds", "Futures", "Forex", "Crypto", "Indices", "Bonds", "Economy"],
   "recent": [
-    { "ticker": "SPX", "name": "S&P 500", "exchange": "SP", "logo": { "kind": "text", "text": "500", "bg": "#cc2f3c" } },
-    { "ticker": "BTCUSD", "name": "Bitcoin / U.S. Dollar", "exchange": "BITSTAMP", "logo": { "kind": "text", "text": "₿", "bg": "#f7931a" } },
+    { "ticker": "US500", "name": "US 500", "exchange": "MKLY", "logo": { "kind": "text", "text": "500", "bg": "#cc2f3c" } },
+    { "ticker": "BTCUSD", "name": "Bitcoin / U.S. Dollar", "exchange": "CRYPTEX", "logo": { "kind": "text", "text": "₿", "bg": "#f7931a" } },
     { "ticker": "EURUSD", "name": "Euro / U.S. Dollar", "exchange": "FX", "logo": { "kind": "flags", "countries": ["eu", "us"] } }
   ],
   "trending": [
-    { "ticker": "NVDA", "name": "NVIDIA Corporation", "exchange": "NASDAQ", "logo": { "kind": "text", "text": "N", "bg": "#76b900" } },
-    { "ticker": "MU", "name": "Micron Technology, Inc.", "exchange": "NASDAQ", "logo": { "kind": "text", "text": "MU", "bg": "#1f3a7a" } },
-    { "ticker": "TSLA", "name": "Tesla, Inc.", "exchange": "NASDAQ", "logo": { "kind": "text", "text": "T", "bg": "#e82127" } },
-    { "ticker": "GC1!", "name": "Gold Futures", "exchange": "COMEX", "logo": { "kind": "icon", "icon": "gold", "bg": "#e0a200" } },
-    { "ticker": "ETHUSD", "name": "Ethereum / U.S. Dollar", "exchange": "COINBASE", "logo": { "kind": "text", "text": "Ξ", "bg": "#5b6ad0" } },
+    { "ticker": "NVRA", "name": "Novara Corporation", "exchange": "NOVEX", "logo": { "kind": "text", "text": "N", "bg": "#76b900" } },
+    { "ticker": "MVRX", "name": "Mervex Memory Technologies, Inc.", "exchange": "NOVEX", "logo": { "kind": "text", "text": "MV", "bg": "#1f3a7a" } },
+    { "ticker": "TLVO", "name": "Teluvo, Inc.", "exchange": "NOVEX", "logo": { "kind": "text", "text": "T", "bg": "#e82127" } },
+    { "ticker": "GC1!", "name": "Gold Futures", "exchange": "METEX", "logo": { "kind": "icon", "icon": "gold", "bg": "#e0a200" } },
+    { "ticker": "ETHUSD", "name": "Ethereum / U.S. Dollar", "exchange": "TOKENHUB", "logo": { "kind": "text", "text": "Ξ", "bg": "#5b6ad0" } },
     { "ticker": "USDJPY", "name": "U.S. Dollar / Japanese Yen", "exchange": "FX", "logo": { "kind": "flags", "countries": ["us", "jp"] } },
-    { "ticker": "US10Y", "name": "US Government Bonds 10 YR Yield", "exchange": "TVC", "logo": { "kind": "flag", "country": "us" } },
-    { "ticker": "AAPL", "name": "Apple Inc.", "exchange": "NASDAQ", "logo": { "kind": "text", "text": "A", "bg": "#0f0f0f" } }
+    { "ticker": "US10Y", "name": "US Government Bonds 10 YR Yield", "exchange": "XMKT", "logo": { "kind": "flag", "country": "us" } },
+    { "ticker": "AVRN", "name": "Avren Inc.", "exchange": "NOVEX", "logo": { "kind": "text", "text": "A", "bg": "#0f0f0f" } }
   ]
 };

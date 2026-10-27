@@ -3,9 +3,9 @@
     "editorsPicks": [
       {
         "id": "idea-1", "kind": "idea", "editorsPick": true, "boosts": 412, "comments": 38, "publishedAt": "2026-10-01T06:10:00Z",
-        "title": "MU: record memory sales, a sleepy stock",
-        "excerpt": "Micron just posted a record quarter and the stock barely moved. Memory prices are firm and high-bandwidth memory is sold out into next year, yet price keeps hugging the 20-day average. Here's what that usually means.",
-        "author": "Marketly", "thumb": "/ideas/idea-01.png", "symbols": [{ "kind": "text", "text": "MU", "bg": "#1f3a7a" }]
+        "title": "MVRX: record memory sales, a sleepy stock",
+        "excerpt": "Mervex just posted a record quarter and the stock barely moved. Memory prices are firm and high-bandwidth memory is sold out into next year, yet price keeps hugging the 20-day average. Here's what that usually means.",
+        "author": "Marketly", "thumb": "/ideas/idea-01.png", "symbols": [{ "kind": "text", "text": "MVRX", "bg": "#1f3a7a" }]
       },
       {
         "id": "idea-2", "kind": "idea", "editorsPick": true, "boosts": 286, "comments": 21, "publishedAt": "2026-10-01T04:40:00Z",
@@ -27,7 +27,7 @@
       },
       {
         "id": "idea-5", "kind": "idea", "editorsPick": true, "boosts": 143, "comments": 12, "publishedAt": "2026-09-30T15:30:00Z",
-        "title": "NVDA: consolidation under the all-time high, again",
+        "title": "NVRA: consolidation under the all-time high, again",
         "excerpt": "Third week inside a tight range below 190. Volume is drying up, which is what you want to see before a continuation. Invalidation is a daily close under 176.",
         "author": "ChartMind", "thumb": "/ideas/idea-05.png", "symbols": [{ "kind": "text", "text": "NV", "bg": "#76b900" }]
       },
@@ -41,7 +41,7 @@
     "popular": [
       {
         "id": "idea-7", "kind": "idea", "editorsPick": false, "boosts": 1204, "comments": 211, "publishedAt": "2026-09-29T09:00:00Z",
-        "title": "TSLA: the wedge that decides Q4",
+        "title": "TLVO: the wedge that decides Q4",
         "excerpt": "A rising wedge into robotaxi headlines. Either the market pays for the story or the pattern resolves lower. Levels: 430 resistance, 395 support, 368 invalidation.",
         "author": "WaveRider", "thumb": "/ideas/idea-07.png", "symbols": [{ "kind": "text", "text": "T", "bg": "#e82127" }]
       },

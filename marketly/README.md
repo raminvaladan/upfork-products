@@ -64,7 +64,7 @@ public/               textures/, ideas/, hero/, avatars/
 
 `lib/api.ts` exposes the data the way a backend would (`getMarketSummary()`, `getMarketCategory("crypto")`,
 `getNews("top")`, `getBrokers()` …) and currently returns the JSON under `data/`. Replace the function bodies
-with fetches (CoinGecko, Binance, Finnhub …) and keep the return types from `data/types.ts`; no component changes.
+with fetches (to your market-data API …) and keep the return types from `data/types.ts`; no component changes.
 The Market summary's charts read plain number lists: the big one is a trading day (`hero.spark` with
 `hero.session`: the time of the first point and the minutes between points, from which the hourly axis and the
 tooltip times are derived), the three small ones a month each. `node scripts/gen-market-series.mjs` regenerates the
@@ -118,5 +118,6 @@ Marketly itself is MIT: see [`LICENSE`](LICENSE). The assets it uses:
 - **Font**: Plus Jakarta Sans (SIL Open Font License), via `next/font/google`.
 - Everything else in this folder is the template itself. The brand name "Marketly", its mark, the mock data and the
   generated images are placeholders for you to replace.
-- The mock data names real companies, tickers and brokers only as sample content; it implies no affiliation or
-  endorsement, and its prices, ratings, headlines and ideas are made up.
+- The mock data uses invented companies, tickers, brokers, exchanges and outlets, and its prices, ratings,
+  headlines and ideas are made up; any resemblance to a real one is coincidental. The sign-in buttons (Google, Apple,
+  Facebook, X) are only the usual provider labels and wire to nothing.

@@ -24,6 +24,6 @@
     { "q": "What happens when I downgrade?", "a": "Your plan changes at the end of the current billing period. Charts, alerts and layouts above the new plan's limits are kept but become read-only until you remove some." },
     { "q": "Do you offer refunds?", "a": "Yearly plans can be refunded within 14 days of purchase. Monthly plans are not refundable, but you keep access until the period ends." },
     { "q": "Is market data included?", "a": "Delayed data for every exchange is included in all plans. Real-time data for specific exchanges is sold separately, priced by the exchange." },
-    { "q": "Can I pay with crypto?", "a": "Yearly plans can be paid in USDT and USDC. Monthly plans require a card." }
+    { "q": "Can I pay with crypto?", "a": "Yearly plans can be paid in major stablecoins. Monthly plans require a card." }
   ]
 }

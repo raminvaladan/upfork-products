@@ -1,7 +1,7 @@
 {
   "hero": {
-    "ticker": "SPX",
-    "name": "S&P 500",
+    "ticker": "US500",
+    "name": "US 500",
     "logo": {
       "kind": "text",
       "text": "500",
@@ -20,8 +20,8 @@
   },
   "majorIndices": [
     {
-      "ticker": "NDX",
-      "name": "Nasdaq 100",
+      "ticker": "USTEC",
+      "name": "US Tech 100",
       "logo": {
         "kind": "text",
         "text": "100",
@@ -33,7 +33,7 @@
       "delayed": true
     },
     {
-      "ticker": "NI225",
+      "ticker": "JP225",
       "name": "Japan 225",
       "logo": {
         "kind": "text",
@@ -46,8 +46,8 @@
       "delayed": false
     },
     {
-      "ticker": "000001",
-      "name": "SSE Composite",
+      "ticker": "CNCMP",
+      "name": "China Composite",
       "logo": {
         "kind": "text",
         "text": "SSE",
@@ -59,8 +59,8 @@
       "delayed": true
     },
     {
-      "ticker": "UKX",
-      "name": "FTSE 100",
+      "ticker": "UK100",
+      "name": "UK 100",
       "logo": {
         "kind": "text",
         "text": "100",
@@ -72,8 +72,8 @@
       "delayed": true
     },
     {
-      "ticker": "DAX",
-      "name": "DAX",
+      "ticker": "GER40",
+      "name": "Germany 40",
       "logo": {
         "kind": "text",
         "text": "X",
@@ -85,8 +85,8 @@
       "delayed": true
     },
     {
-      "ticker": "PX1",
-      "name": "CAC 40",
+      "ticker": "FRA40",
+      "name": "France 40",
       "logo": {
         "kind": "text",
         "text": "40",

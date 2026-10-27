@@ -129,11 +129,11 @@ export const nav: NavItem[] = [
     featuredBrokers: {
       label: "Featured brokers",
       brokers: [
-        { name: "OANDA", rating: 4.5, logo: { text: "O", bg: "#1b2a4a" } },
-        { name: "NinjaTrader", rating: 4.5, logo: { text: "N", bg: "#ff5a1f" } },
-        { name: "FOREX.com", rating: 4.5, logo: { text: "F", bg: "#1a9c5a" } },
-        { name: "OKX", rating: 4.4, logo: { text: "X", bg: "#000000" } },
-        { name: "TradeStation", rating: 4.3, logo: { text: "T", bg: "#0f3f8a" } },
+        { name: "Oakfield FX", rating: 4.5, logo: { text: "O", bg: "#1b2a4a" } },
+        { name: "Nimbus Trader", rating: 4.5, logo: { text: "N", bg: "#ff5a1f" } },
+        { name: "FX Point", rating: 4.5, logo: { text: "F", bg: "#1a9c5a" } },
+        { name: "Xentra", rating: 4.4, logo: { text: "X", bg: "#000000" } },
+        { name: "TradeHaven", rating: 4.3, logo: { text: "T", bg: "#0f3f8a" } },
       ],
     },
   },

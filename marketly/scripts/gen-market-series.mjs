@@ -40,7 +40,7 @@ function series({ count, points, noise, seed, digits }) {
   return out;
 }
 
-// The S&P 500's day: opens above the previous close, sells off in the second hour, ranges, rallies into the last
+// The US 500's day: opens above the previous close, sells off in the second hour, ranges, rallies into the last
 // third and holds near the high. Offsets are in points from the previous close.
 const close = data.hero.price;
 const previous = close / (1 + data.hero.changePct / 100);
