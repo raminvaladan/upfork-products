@@ -13,7 +13,7 @@ like Sofreh and Wisp it's delivered as a download with pictures and a live demo 
 | Summary | A complete logistics admin for Next.js and shadcn/ui: a live map of trucks on real roads, an exceptions inbox with one-click fixes, route planner, dispatch board, orders, shipments with proof of delivery, fleet, drivers, inventory, warehouses and reports. Light and dark. (271 of 280) |
 | Categories | Templates → By industry → **Logistics** (new; add it in Admin → Categories first: label `Logistics`, tag `logistics`, group `By industry`, intro below) |
 | Tags | fleet-management, delivery-tracking, route-planning, dispatch, inventory, admin-dashboard, nextjs, shadcn (8, the most the form takes; the Logistics category adds `logistics`) |
-| License | UpFork Standard License (the ZIP's `LICENSE` says the same, and credits the map data and fonts) |
+| License | MIT (the ZIP's `LICENSE` says the same, and credits the map data and fonts) |
 | Plan | Your call (a paid product: Pro, like Sofreh and Wisp) |
 | Demo URL | https://wayline.upfork.dev (fenced like Sofreh's and Wisp's; irinlayer `deploy/demos`) |
 | Screenshots & videos | the tour video `wayline-tour.mp4` first, then 7 of the 8 pictures in `../dist/wayline-media/` (leave out `07-reports-dark.jpg`: the video shows reports in dark, and the site holds 8 items in all) |

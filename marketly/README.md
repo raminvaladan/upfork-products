@@ -106,6 +106,8 @@ so the headline and the rest of the page come first.
 
 ## Licenses
 
+Marketly itself is MIT: see [`LICENSE`](LICENSE). The assets it uses:
+
 - **Earth textures** (`public/textures/`): the day and clouds maps from the
   [three.js](https://github.com/mrdoob/three.js) examples (MIT), themselves derived from NASA's Blue Marble; the
   night lights downscaled from NASA's [Black Marble 2016](https://earthobservatory.nasa.gov/features/NightLights)

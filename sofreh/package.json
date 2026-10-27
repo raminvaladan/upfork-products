@@ -1,6 +1,7 @@
 {
   "name": "sofreh",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "description": "Sofreh, a restaurant operating system template: back office, POS terminal, kitchen display, live floor plan with an editor, reservations and waitlist, menu, inventory and recipes, guests and loyalty, finance and cash shifts, reports, team and permissions, a guest QR menu, a customer display and an order-status board. English and Persian (RTL), light and dark, live demo simulation synced across browser tabs.",
   "scripts": {

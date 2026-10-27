@@ -114,4 +114,4 @@ variables are required (see `.env.example`).
 
 ## Licence
 
-See `LICENSE`. The dish photos are under the Unsplash licence; check it before redistributing them separately.
+MIT: see `LICENSE`. The dish photos are under the Unsplash licence; check it before redistributing them separately.

@@ -431,6 +431,5 @@ Current Chrome, Edge, Firefox and Safari (WebGL 2). Older browsers and WebGL-les
 
 ## Licence
 
-Sold under the UpFork Standard License: use it in as many personal and commercial projects as you like and change it
-however you need; don't resell or redistribute it on its own. See [LICENSE.md](LICENSE.md) for the full text and the
-licences of the packages it uses.
+MIT: use it in as many personal and commercial projects as you like, change it however you need and redistribute it.
+See [LICENSE.md](LICENSE.md) for the full text and the licences of the packages it uses.

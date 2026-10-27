@@ -1,6 +1,7 @@
 {
   "name": "maple-steakhouse-hero",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "An interactive hero for a premium steakhouse: Maple, a cartoon Hereford cow in a knitted scarf, follows the guest's pointer over a board of steaks, looks at the cut they point at and smiles when they pick a doneness. AI video turned into a keyed, recolourable frame sequence scrubbed live in WebGL2, a doneness probe rail, a cross-section lens, a kitchen ticket, five palettes in light and dark.",

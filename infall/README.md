@@ -195,3 +195,7 @@ the arch over the top hugs the shadow and the ring under it carries on the same 
 photon ring (thinner than a pixel at hero size) is off by default (`photonRing`). Stars are fully lensed near
 the rim, less so further out (`starLens`), because seen this close the whole frame lies inside the Einstein
 radius.
+
+## License
+
+MIT: see [`LICENSE`](LICENSE). Use it, change it and sell what you build with it. Photos, fonts and media named in the LICENSE or a CREDITS file keep their own licenses.

@@ -32,7 +32,7 @@ same page; only the moving terrain and the rolling logos differ between two scre
 | Summary | A dark, motion-rich landing page for an automation or AI SaaS: a three.js data-terrain hero, workflows that actually run, a pinned 3D feature deck, pricing and FAQ. Next.js 16, Tailwind 4, GSAP. |
 | Categories | none (landing pages only offer Themes) |
 | Tags | automation, ai, saas, nextjs, threejs, gsap, 3d, dark-mode |
-| License | UpFork Standard License |
+| License | MIT |
 | Plan | Pro |
 
 ## Description

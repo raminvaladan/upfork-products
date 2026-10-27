@@ -199,3 +199,7 @@ grey background and its soft shadow clings to the rim. Until a photo exists, the
 - **The hooves.** The floor-shadow cut grew into a hoof's outer toe, as light a grey as the shadow: it now stops at
   a hard edge (a shadow fades, a hoof has an outline).
 - **Ports** 6100/6101: Chrome refuses port 6000.
+
+## License
+
+MIT: see [`LICENSE`](LICENSE). Use it, change it and sell what you build with it. Photos, fonts and media named in the LICENSE or a CREDITS file keep their own licenses.

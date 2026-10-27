@@ -78,4 +78,4 @@ Verified in Chrome (Windows, Intel Iris Plus) on the production build:
 
 ## Licence
 
-Sold on UpFork under the UpFork Standard License: see [package/LICENSE.md](package/LICENSE.md).
+MIT: see [package/LICENSE.md](package/LICENSE.md).

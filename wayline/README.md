@@ -78,3 +78,7 @@ The header and user menu carry a "Get Wayline" link for the public demo: set `bu
 All companies, people, clients, suppliers and carriers are fictional. Street names are real New York and New Jersey
 streets used as sample addresses; no affiliation is implied. Map data © OpenStreetMap contributors, tiles by
 OpenFreeMap / OpenMapTiles.
+
+## License
+
+MIT: see [`LICENSE`](LICENSE). Use it, change it and sell what you build with it. Photos, fonts and media named in the LICENSE or a CREDITS file keep their own licenses.

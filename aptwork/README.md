@@ -120,7 +120,7 @@ nothing implies an affiliation.
   on desktops and 16,000 on phones, caps the pixel ratio (1.75 desktop, 1.5 phones), stops rendering when the hero is
   off screen or the tab is hidden, draws one still frame for `prefers-reduced-motion`, and falls back to its soft
   CSS light when WebGL is unavailable.
-- **Licenses.** Host Grotesk and Geist Mono: SIL Open Font License. lucide: ISC. Lenis: MIT. three.js: MIT. The
+- **Licenses.** Aptwork itself is MIT (`LICENSE`). Host Grotesk and Geist Mono: SIL Open Font License. lucide: ISC. Lenis: MIT. three.js: MIT. The
   simplex noise in `shaders.ts` is Ashima Arts / Stefan Gustavson's (MIT). GSAP and its plugins:
   GSAP's standard no-charge license (commercial use allowed; see gsap.com/standard-license). The images, videos,
   logos and icons in `public/` were made for this template.

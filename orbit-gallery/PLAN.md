@@ -81,7 +81,7 @@ orbit-gallery/
 | Corner navigation, fixed | `brand`, `nav`, `cta` props | The corners are the buyer's own content. The filter toggle sits bottom-left when `filter` is given. |
 | Wheel always rotates | `wheel: 'all' \| 'horizontal' \| 'off'`, default `'all'` | A gallery inside a long page must be able to hand vertical scrolling back to the page. Touch always leaves vertical swipes to the page. |
 | `OrbitItem` | adds `placeholder` (LQIP data URI or colour) | The blur-up needs a source; without one the card starts from its accent colour. |
-| MIT `LICENSE` | `LICENSE.md` with UpFork's licence | The component is sold on UpFork; an MIT licence would let anyone redistribute it. Third-party licences are listed. |
+| UpFork's own licence | MIT `LICENSE.md` (2026-10-27) | First sold under UpFork's licence; since 2026-10-27 all of UpFork's own products are free and MIT. Third-party licences are listed. |
 | maath for damping | the store's own exact integrals | Velocity decay, glides and the spring are solved exactly over each step (frame-rate independent and unit-testable without three.js); maath added nothing. |
 | `MeshReflectorMaterial` mixStrength ≈ 1.2 | 60 on the dark stage | drei multiplies the floor's own colour by the reflection, so on a near-black floor 1.2 shows nothing. |
 | DepthOfField in the cinematic preset | defocus in the card shader; the real pass only with `quality="high"` | The post-processing bokeh ran at about 20 fps on an integrated GPU at 2×. A mip-bias blur in the card shader looks close and costs nothing. |

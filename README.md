@@ -1,11 +1,10 @@
 # UpFork products
 
-The source of the products UpFork sells under its own name on [upfork.dev](https://upfork.dev): one folder per
+The source of the products UpFork publishes under its own name on [upfork.dev](https://upfork.dev), all free and under the MIT license (since 2026-10-27): one folder per
 product, each a complete, self-contained project with its own README. The marketplace itself lives in
 [myclover-win/upfork](https://github.com/myclover-win/upfork); nothing here is part of the site.
 
-This repository is private: the products are sold, and a buyer gets a product's source through UpFork, not from
-here.
+This repository is private; each product's source is downloaded through UpFork.
 
 | Folder | Product | Kind | What it is |
 | --- | --- | --- | --- |

@@ -13,7 +13,7 @@ installs components into a page, and Wisp needs its own app.
 | URL name | `nextjs-ai-chat-app-template` (keep it: the live demo's Buy Now button links there, `src/config/brand.ts`) |
 | Summary | A complete AI chat app for Next.js and shadcn/ui: streaming answers with reasoning, deep research with citations, image generation, code blocks with a Canvas, projects and branches, a command palette, pricing and code pages. 13 themes, light and dark, six languages with RTL. (275 of 280) |
 | Tags | ai-chat, chatbot, chat-ui, llm, nextjs, shadcn, tailwind, rtl (8, the most the form takes) |
-| License | UpFork Standard License (the ZIP's `LICENSE` says the same, and credits the photos and fonts) |
+| License | MIT (the ZIP's `LICENSE` says the same, and credits the photos and fonts) |
 | Plan | Your call (a paid product: Pro, like Marketly, Aptwork and Sofreh) |
 | Demo URL | https://wisp.upfork.dev (fenced like Sofreh's; irinlayer `deploy/demos`) |
 | Screenshots & videos | the tour video first, then 7 of the 8 pictures in `../dist/wisp-media/` (leave out `05-palette-dark.png`: the video shows the palette, and the site holds 8 items in all) |

@@ -13,7 +13,7 @@ download, with pictures and a live demo on its own address, like Marketly and Ap
 | URL name | `sofreh-restaurant-pos-template` |
 | Summary | A complete restaurant system for Next.js and shadcn/ui: POS, kitchen display, floor plan, reservations, menu and recipes, stock, guests and loyalty, invoices and shifts, reports, team, and a guest QR menu with ordering and pay at the table. English and Persian, light and dark. |
 | Tags | restaurant, pos, kitchen-display, dashboard, admin-template, nextjs, shadcn, rtl |
-| License | UpFork Standard License (the ZIP's `LICENSE` says the same, and credits the photos and fonts) |
+| License | MIT (the ZIP's `LICENSE` says the same, and credits the photos and fonts) |
 | Plan | Your call (a paid product: Pro, like Marketly and Aptwork) |
 | Demo URL | the hosted demo, once it's up (see "Live demo") |
 | Screenshots & videos | the tour video first, then 7 of the 8 pictures in `../dist/sofreh-media/` (see "Pictures and video"; the site holds 8 in all) |

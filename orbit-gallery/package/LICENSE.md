@@ -2,25 +2,27 @@
 
 ## OrbitGallery
 
-Copyright © 2026 UpFork. Sold under the **UpFork Standard License**.
+Copyright (c) 2026 UpFork (upfork.dev)
 
-You may:
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-- use OrbitGallery in as many personal and commercial projects as you like, for yourself or for your clients;
-- change it however your projects need;
-- ship it as part of what you build: a website, an app, a template, a product of your own.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-You may not:
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
-- resell, sublicense or redistribute OrbitGallery on its own, changed or not, as a component, a package, a kit or a
-  template whose main value is OrbitGallery itself;
-- publish its source in a public repository or registry where others can take it without buying it.
-
-The licence comes with your purchase on [upfork.dev](https://upfork.dev); the product's page there shows it. Questions
-about a use not covered here: write to the product's developer through UpFork.
-
-OrbitGallery is provided as is, without warranty of any kind. In no event shall the authors be liable for any claim,
-damages or other liability arising from its use.
+OrbitGallery is MIT licensed. Third-party assets (photos, fonts, media named in a CREDITS.md or similar) keep their own licenses.
 
 ## What it uses
 

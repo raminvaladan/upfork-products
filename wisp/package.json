@@ -1,6 +1,7 @@
 {
   "name": "wisp",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Wisp: an AI chat app template for Next.js and shadcn/ui with the Aurora design system, a streaming mock AI, projects, Canvas, pricing and code pages, 13 themes and 6 languages including RTL.",

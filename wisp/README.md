@@ -82,3 +82,7 @@ Every screen in Aurora light and dark and Terracotta, at 1440, 1280, 1024 and 39
 AA) finds nothing on the pages or dialogs in either mode; every theme passes its contrast check; an end-to-end run
 covers sending, Canvas, regenerate and versions, editing, stopping, reloading, errors, every mode, the palette,
 Archived, projects, temporary chats, pricing and right-to-left.
+
+## License
+
+MIT: see [`LICENSE`](LICENSE). Use it, change it and sell what you build with it. Photos, fonts and media named in the LICENSE or a CREDITS file keep their own licenses.
