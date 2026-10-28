@@ -225,13 +225,32 @@ export function formatDate(input: DateInput, style: DateStyle = "medium", option
 }
 
 const relativeFormats = new Map<string, Intl.RelativeTimeFormat>()
-function dateFormatRelative(locale: string) {
-  let format = relativeFormats.get(locale)
+function dateFormatRelative(locale: string, style: Intl.RelativeTimeFormatStyle = "long") {
+  const key = `${locale}|${style}`
+  let format = relativeFormats.get(key)
   if (!format) {
-    format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" })
-    relativeFormats.set(locale, format)
+    format = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style })
+    relativeFormats.set(key, format)
   }
   return format
+}
+
+/**
+ * When something happened, for feeds (notifications, activity): "Just now", "12m ago", "3h ago", then calendar days
+ * ("Yesterday", "3 days ago") and, after a week, the short date ("Oct 21").
+ */
+export function formatTimeAgo(input: DateInput, options: Locale & { now?: Date; timeZone?: string } = {}): string {
+  const { locale = formatDefaults.locale, timeZone = formatDefaults.timeZone } = options
+  const now = options.now ?? today()
+  const date = input instanceof Date ? input : new Date(input)
+  if (Number.isNaN(date.getTime())) return DASH
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000)
+  if (minutes < 1) return "Just now"
+  const days = -daysFromNow(date, { now, timeZone })
+  if (minutes < 60 && days === 0) return dateFormatRelative(locale, "narrow").format(-minutes, "minute")
+  if (days === 0) return dateFormatRelative(locale, "narrow").format(-Math.floor(minutes / 60), "hour")
+  if (days <= 7) return capitalize(dateFormatRelative(locale).format(-days, "day"))
+  return formatDate(date, "short", { locale, timeZone })
 }
 
 // ---------------------------------------------------------------------------------------------------------------

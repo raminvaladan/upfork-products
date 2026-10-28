@@ -21,7 +21,9 @@ const colorUtilities =
   "bg|text|border|border-[xytrblse]|ring|ring-offset|outline|fill|stroke|from|via|to|decoration|divide|shadow|inset-shadow|inset-ring|accent|caret|placeholder"
 
 const rules = [
-  { name: "hex colour", pattern: /#[0-9a-fA-F]{3,8}\b/g },
+  // Only the lengths a CSS hex colour can have (3, 4, 6, 8). Four plain digits are a record number, not a colour:
+  // "Invoice #5099" would otherwise read as #RGBA. Every other all-digit form (#000, #333333) still fails.
+  { name: "hex colour", pattern: /#(?!\d{4}\b)(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g },
   { name: "colour function", pattern: /\b(?:oklch|oklab|lch|lab|rgba?|hsla?|hwb)\(/g },
   {
     name: "Tailwind palette class",

@@ -27,3 +27,49 @@ export function collectErrors(page: Page) {
 export function htmlTag(markup: string) {
   return markup.match(/<html[^>]*>/)?.[0] ?? ""
 }
+
+/**
+ * Waits until the shell is hydrated and its listeners are attached: the sidebar wrapper gets data-motion="ready" one
+ * frame after hydration (src/components/shell/app-shell.tsx). Keyboard shortcuts pressed before that go nowhere.
+ */
+export async function shellReady(page: Page) {
+  await page.locator('[data-slot="sidebar-wrapper"][data-motion="ready"]').waitFor()
+}
+
+/** Every route of §12 with its page title (the h1 and the breadcrumb's last part) and the nav item it lights up. */
+export const shellRoutes: { path: string; title: string; nav: string }[] = [
+  { path: "/dashboard/finance", title: "Finance overview", nav: "/dashboard/finance" },
+  { path: "/dashboard/cash-flow", title: "Cash flow", nav: "/dashboard/cash-flow" },
+  { path: "/dashboard/net-worth", title: "Net worth", nav: "/dashboard/net-worth" },
+  { path: "/transactions", title: "Transactions", nav: "/transactions" },
+  { path: "/money-management/monthly-analytics", title: "Monthly analytics", nav: "/money-management/monthly-analytics" },
+  { path: "/money-management/budget", title: "Budget", nav: "/money-management/budget" },
+  { path: "/accounts", title: "Accounts", nav: "/accounts" },
+  { path: "/cards", title: "Cards", nav: "/cards" },
+  { path: "/investments/equities", title: "Equities", nav: "/investments/equities" },
+  { path: "/investments/fno", title: "Futures & options", nav: "/investments/fno" },
+  { path: "/investments/crypto", title: "Crypto", nav: "/investments/crypto" },
+  { path: "/investments/mutual-funds", title: "Mutual funds", nav: "/investments/mutual-funds" },
+  { path: "/investments/bonds-and-treasury-bills", title: "Bonds & T-Bills", nav: "/investments/bonds-and-treasury-bills" },
+  { path: "/insurance-premiums", title: "Insurance premiums", nav: "/insurance-premiums" },
+  { path: "/emis", title: "Loans & EMIs", nav: "/emis" },
+  { path: "/invoices/list", title: "Invoices", nav: "/invoices/list" },
+  { path: "/invoices/view/5099", title: "Invoice #5099", nav: "/invoices/list" },
+  { path: "/invoices/create", title: "New invoice", nav: "/invoices/create" },
+  { path: "/invoices/recurring", title: "Recurring invoices", nav: "/invoices/recurring" },
+  { path: "/invoices/reminders", title: "Invoice reminders", nav: "/invoices/reminders" },
+  { path: "/settings/general", title: "Settings", nav: "/settings" },
+]
+
+/**
+ * A full-length screenshot of a shell page. The inset panel scrolls on its own (the document doesn't), so Playwright's
+ * `fullPage` would stop at the viewport; for the shot the panel lets the document scroll instead.
+ */
+export async function screenshotFullPage(page: Page, path: string) {
+  const style = await page.addStyleTag({
+    content: `[data-slot="sidebar-wrapper"] { height: auto !important; min-height: 100svh !important; overflow: visible !important; }
+      [data-slot="sidebar-inset"], [data-slot="shell-scroller"] { overflow: visible !important; }`,
+  })
+  await page.screenshot({ path, fullPage: true })
+  await style.evaluate((node) => (node as Element).remove())
+}

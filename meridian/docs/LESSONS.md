@@ -261,3 +261,120 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
   @source not "../../docs";
   @source not "../../scripts";
   ```
+
+## 2.1 — A declined overwrite prompt ends a multi-component `shadcn add`: five later files were never written, yet it said Done
+- kind: tools
+- rule: If `shadcn add a b c` run from a script prints "Would you like to overwrite? (y/N)" then Done, check every file: the run stopped there. Back up the file, rerun with --overwrite, restore it.
+- applies_to: shadcn@>=4.23 <5, other: pnpm dlx with no TTY
+- packages: shadcn@4.23.0 (pnpm dlx), pnpm@12.8.1
+- assumed: from lesson 0.5, a closed stdin answers the overwrite question "no" for that one file (button.tsx, which phase 1 had edited) and the rest of the components are still written.
+- happened: `pnpm dlx shadcn@4.23.0 add sidebar dropdown-menu popover command dialog breadcrumb tabs avatar collapsible drawer scroll-area sonner textarea kbd separator tooltip sheet --yes < /dev/null` printed `? The file button.tsx already exists. Would you like to overwrite? » (y/N)` and `Done in 42.7s`, exit 0. 15 files were created; command.tsx, input.tsx, skeleton.tsx, sidebar.tsx and hooks/use-mobile.ts were not, and nothing said so.
+- why: the prompt (asked for sidebar's dependency `button`) ends the run when stdin is closed; the files still queued behind it are dropped.
+- fix: `add command input skeleton --yes` (no conflict) wrote the 3 missing files at once; for the sidebar, copied button.tsx aside, ran `add sidebar calendar --yes --overwrite`, copied it back.
+- check: the second runs printed `✔ Created 3 files: input.tsx, skeleton.tsx, command.tsx` and `✔ Created 3 files: use-mobile.ts, calendar.tsx, sidebar.tsx … ℹ Updated 1 file: button.tsx`; `git diff --stat -- src/components/ui/button.tsx` empty after the restore; `pnpm typecheck` exit 0.
+- evidence: `ls src/components/ui` after the first run (15 files, no sidebar/command), 2026-10-28.
+- snippet:
+  ```bash
+  cp src/components/ui/button.tsx /tmp/button.keep.tsx
+  pnpm dlx shadcn@4.23.0 add sidebar calendar --yes --overwrite < /dev/null
+  cp /tmp/button.keep.tsx src/components/ui/button.tsx   # keep your edited primitive
+  ```
+
+## 2.2 — shadcn's own sidebar.tsx fails `next lint`: SidebarMenuSkeleton calls Math.random during render (react-hooks/purity)
+- kind: newer
+- rule: If eslint-config-next 16 fails a fresh shadcn sidebar.tsx with "Cannot call impure function during render" on Math.random, derive the skeleton width from React.useId() instead.
+- applies_to: shadcn@>=4.23 <5, eslint-config-next@>=16.4 <17, eslint-plugin-react-hooks@>=7.1 <8
+- packages: shadcn@4.23.0 (new-york-v4 sidebar), eslint-config-next@16.4.3, eslint-plugin-react-hooks@7.1.1, eslint@10.13.0
+- assumed: components straight from the shadcn registry pass the Next.js lint preset (phase 0 only kept the Tailwind class-order rules off components/ui).
+- happened: `pnpm lint` → `src/components/ui/sidebar.tsx 610:26 error Error: Cannot call impure function during render. Math.random is an impure function … react-hooks/purity`, in SidebarMenuSkeleton's `React.useMemo` that builds a random 50–90% width from `Math.floor(Math.random() * 40) + 50`.
+- why: eslint-plugin-react-hooks 7 (bundled by eslint-config-next 16) ships the React Compiler rules, and purity is an error in its recommended set. A random width also differs between the server render and hydration.
+- fix: the width comes from `React.useId()` (sum of its character codes, modulo 41, plus 50) — stable per instance, identical on server and client (snippet).
+- check: `pnpm exec eslint --quiet` → no output, exit 0 (before: 3 errors, one of them this).
+- evidence: lint output before/after, 2026-10-28.
+- snippet:
+  ```tsx
+  - const width = React.useMemo(() => `${Math.floor(Math.random() * 40) + 50}%`, [])
+  + const id = React.useId()
+  + const width = `${50 + ([...id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 41)}%`
+  ```
+
+## 2.3 — A hex-colour guard (`#[0-9a-f]{3,8}`) flags invoice numbers: "Invoice #5099" reads as the colour #RGBA
+- kind: my-mistake
+- rule: If a token guard reports "hex colour: #5099" on record numbers, match only real hex lengths (3, 4, 6, 8) and let four plain digits through: /#(?!\d{4}\b)(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b/i.
+- applies_to: other: grep-style colour guards over app source (§14.1 check-tokens.mjs)
+- packages: node@22.23.1 (scripts/check-tokens.mjs)
+- assumed: phase 1's pattern `/#[0-9a-fA-F]{3,8}\b/` only ever matches colours, so scanning all of src/ (not just components) was free.
+- happened: the first fixtures with invoice numbers failed the guard: `src/lib/data/shell.ts:46:21  hex colour: #5099` … `10 raw colour(s) in 102 files`.
+- why: four decimal digits are a valid CSS hex colour (#RGBA), and the old pattern also accepted 5 and 7 characters, which no colour has.
+- fix: the pattern above (comment in the script says why).
+- check: a probe file `"#5099 #0f0 #11182799 #e2e5eb #333 #12345 #1234567 #fff8"` → flagged exactly #0f0, #11182799, #e2e5eb, #333, #fff8; `pnpm check:tokens` → "Token guard: 102 files under src/, no raw colours."
+- evidence: guard output before/after, 2026-10-28.
+- snippet:
+  ```js
+  - { name: "hex colour", pattern: /#[0-9a-fA-F]{3,8}\b/g },
+  + { name: "hex colour", pattern: /#(?!\d{4}\b)(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g },
+  ```
+
+## 2.4 — nuqs parseAsIsoDate stores react-day-picker's local-midnight dates a day early anywhere east of UTC
+- kind: not-in-docs
+- rule: If a date range picked in react-day-picker lands in the URL one day early (Oct 1 → 2026-09-30) through nuqs parseAsIsoDate, use a createParser that reads and writes the local calendar day.
+- applies_to: nuqs@>=2.10 <3, react-day-picker@>=10 <11
+- packages: nuqs@2.10.2, react-day-picker@10.0.2, next@16.4.3, Chrome 156 (machine zone Asia/Tehran, UTC+3:30)
+- assumed: parseAsIsoDate round-trips a calendar day ("2026-10-01") for any Date the picker returns.
+- happened: probe on this machine: `parseAsIsoDate.serialize(new Date(2026, 9, 1))` → `2026-09-30`, while `parseAsIsoDate.parse("2026-10-01")` gives local Oct 1. A custom period Oct 1 – Oct 15 would have been stored as `from=2026-09-30&to=2026-10-14`.
+- why: serialize uses `toISOString().slice(0, 10)` (UTC), and react-day-picker hands back local midnight, which is the previous UTC day east of Greenwich (west of it, parse shows the previous day instead).
+- fix: `parseAsCalendarDate = createParser<Date>({ parse: "YYYY-MM-DD" → new Date(y, m - 1, d), serialize: local getFullYear/getMonth/getDate, eq: same time })` in src/hooks/use-workspace.ts for `?from=` and `?to=`.
+- check: Playwright "a custom period is stored as the calendar days picked, in any time zone" clicks the 1st and 15th of the current month in the range calendar and expects `from=2026-10-01&to=2026-10-15` in the URL → passed (Chrome in Asia/Tehran).
+- evidence: probe output above, 2026-10-28; tests/e2e/shell.spec.ts.
+- snippet:
+  ```ts
+  export const parseAsCalendarDate = createParser<Date>({
+    parse: (value) => {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+      return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : null
+    },
+    serialize: (date) =>
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`,
+    eq: (a, b) => a.getTime() === b.getTime(),
+  })
+  ```
+
+## 2.5 — Ctrl+K opens a cmdk palette but can't close it: cmdk's vim bindings take Ctrl+K and call preventDefault
+- kind: not-in-docs
+- rule: If Ctrl+K opens your cmdk palette but pressing it again inside does nothing (⌘K on a Mac works), handle the toggle before your defaultPrevented check, or pass vimBindings={false}.
+- applies_to: cmdk@>=1.0 <2
+- packages: cmdk@1.1.1 (shadcn CommandDialog), radix-ui@1.8.1, Chrome 156 on Windows
+- assumed: a window keydown listener that skips `event.defaultPrevented` events sees Ctrl+K the same way inside and outside the palette.
+- happened: the shell test "⌘K and Ctrl+K open the palette…" failed at `await expect(palette).toBeHidden()` after a second Control+k: the dialog stayed open. Meta+k toggled fine.
+- why: cmdk's onKeyDown has `case "k": vimBindings && e.ctrlKey && prev(e)`, and prev starts with `e.preventDefault()` (it moves the selection up). vimBindings defaults to true; Ctrl+N/J/P are taken the same way.
+- fix: in the shell's keydown listener the ⌘K / Ctrl+K branch now runs before `if (event.defaultPrevented) return`.
+- check: the same test → passed (open with Control+k, navigate, open with Meta+k, find #5099, Control+k opens, Control+k closes).
+- evidence: node_modules/cmdk/dist/index.mjs (`case"k":{j&&e.ctrlKey&&se(e)` with `se=e=>{e.preventDefault(),…}`); test output before/after, 2026-10-28.
+- snippet:
+  ```ts
+  function onKeyDown(event: KeyboardEvent) {
+  - if (event.defaultPrevented || event.isComposing) return
+  + if (event.isComposing) return
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); togglePalette(); return }
+  + if (event.defaultPrevented) return
+  ```
+
+## 2.6 — On shadcn's icon rail, each faded group label sits over the previous group's last icon and swallows its hover and clicks
+- kind: not-in-docs
+- rule: If an icon on a collapsed shadcn Sidebar won't hover or click, the next group's label (opacity-0, -mt-8) is on top of it: add group-data-[collapsible=icon]:invisible to SidebarGroupLabel.
+- applies_to: shadcn@>=4.23 <5 (sidebar, collapsible="icon")
+- packages: shadcn@4.23.0 (new-york-v4 sidebar.tsx), radix-ui@1.8.1, @playwright/test@1.64.1
+- assumed: an `opacity-0` label is out of the way on the rail.
+- happened: `locator('a[href="/transactions"]').hover()` timed out: `<div data-sidebar="group-label" …>Money management</div> … subtree intercepts pointer events`. The Payments group's only icon could not be hovered (no tooltip) or clicked; a collapsible group's label (a button) would also have been toggled by that click and stayed in the tab order.
+- why: on the rail SidebarGroupLabel gets `-mt-8 opacity-0`; the 32px label moves up over the bottom of the group above it. Opacity doesn't stop hit-testing.
+- fix: `group-data-[collapsible=icon]:invisible` on the label, with `visibility` added to its transition list so it still fades out before hiding.
+- check: the ⌘B test then hovered the Transactions icon on the rail and read the tooltip "Transactions · 3 pending" → passed.
+- evidence: Playwright call log above, 2026-10-28.
+- snippet:
+  ```tsx
+  // components/ui/sidebar.tsx → SidebarGroupLabel
+  - "… transition-[margin,opacity] duration-200 ease-linear …",
+  - "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
+  + "… transition-[margin,opacity,visibility] duration-200 ease-linear …",
+  + "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:invisible",
+  ```

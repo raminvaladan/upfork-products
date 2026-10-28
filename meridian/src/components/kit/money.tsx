@@ -1,5 +1,6 @@
 "use client"
 
+import { useCurrency } from "@/components/kit/currency-context"
 import { usePrivacy } from "@/components/theme/privacy-provider"
 import { MINUS, formatMoney, formatMoneyParts, type MoneyOptions } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -45,12 +46,15 @@ export function Money({
   className,
 }: MoneyProps) {
   const { hidden } = usePrivacy()
-  const options: MoneyOptions = { currency, compact, sign, precision: showCents ? precision : 0 }
+  // No currency given: the selected entity's (CurrencyProvider), else the workspace default.
+  const contextCurrency = useCurrency()
+  const shownCurrency = currency ?? contextCurrency
+  const options: MoneyOptions = { currency: shownCurrency, compact, sign, precision: showCents ? precision : 0 }
   const parts = formatMoneyParts(value, options)
   // Compact amounts ($1.1M) keep their decimal at full size: there it is significant, not cents.
   const minorParts = size !== "inline"
   const minorDecimals = minorParts && !parts.some((part) => part.type === "compact")
-  const full = compact ? formatMoney(value, { currency, sign, precision: showCents ? precision : 0 }) : undefined
+  const full = compact ? formatMoney(value, { currency: shownCurrency, sign, precision: showCents ? precision : 0 }) : undefined
 
   return (
     <span

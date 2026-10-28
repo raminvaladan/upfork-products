@@ -365,27 +365,227 @@ Resolved by the orchestrator: TanStack Table stays on v8 (phase 0 question 1); d
 
 ---
 
+## Phase 2 — App shell (2026-10-28)
+
+### What was built
+
+- **Inset shell** (`src/components/shell/app-shell.tsx`, `src/app/(app)/layout.tsx`): the body is `bg-sidebar`, the sidebar
+  sits on it, every page lives in a `bg-background` panel (`m-2 rounded-2xl border shadow-xs`, border only in dark) that
+  **scrolls on its own** (`ShellScroller`; the document never scrolls) under a sticky 56px header and above the footer.
+  Skip-to-content link, `main#main`, route enter animation (fade + 6px rise, 200ms, `(app)/template.tsx`).
+- **Sidebar** (`app-sidebar.tsx`, `nav-main.tsx`, `entity-switcher.tsx`; shadcn `Sidebar variant="inset"
+  collapsible="icon"`): entity switcher (gradient "M" org mark, *Meridian Holdings Inc.*, *USD · FY2026*, 3 entities +
+  Add entity), quick search (`Ctrl K` / `⌘ K` kbd, opens the palette), the seven §10.1 groups with their icons and
+  routes, badges as worded chips (*3 pending* warning, *1 over* negative, *2 due* warning, *1 overdue* negative, *2 today*
+  primary-soft; a tone dot on the rail, the count in the tooltip), Investments and Invoicing collapsible and remembered
+  (localStorage + cookie `meridian-nav`, read by the (app) layout so a closed group paints closed; landing on a page in a
+  closed group opens it), the §7.2 active state (card + ring + shadow, primary icon, 2px primary indicator; indicator only
+  on the rail), tooltips on the rail, and a footer with Resources (Documentation, Changelog dialog, **Landing page ↗**
+  from `siteConfig.links.landing`, Keyboard shortcuts), Settings and the user card (same menu as the header avatar).
+- **Sidebar states (§7.5)**: from 1280px expanded or rail as the customizer's *Sidebar* says (⌘B / Ctrl+B flips and saves
+  it); 1024–1279px rail, ⌘B pins it open for the visit; below 1024px an off-canvas sheet that closes on navigation,
+  Escape and an outside click. The rail never animates on load (transitions switch on one frame after hydration,
+  `data-motion`).
+- **Header** (`app-header.tsx`): sidebar trigger · separator · breadcrumb (Group / Page; Invoicing / Invoices / #5099;
+  Workspace / Settings / tab; phones keep the page only) · period picker · privacy toggle (`⌘.`) · Ask Meridian ·
+  notifications (count dot) · theme toggle (icon turns on change) · Appearance · avatar. Blurred background + border once
+  the panel scrolls. Below 768px: period as an icon button, the bell, a `…` menu (privacy, Ask Meridian, theme,
+  Appearance) and the avatar.
+- **Period picker** (`period-picker.tsx`): This month · Last month · QTD · YTD · Last 12 months · Custom… (range calendar,
+  two months from 640px, nothing after today), stored in `?period=` (+ `?from=&to=` for custom) through nuqs.
+- **Global URL state** (`src/hooks/use-workspace.ts`): `useWorkspace()` → `{ period, range, entityId, currency,
+  setPeriod, setCustomRange, setEntity }`; `useWorkspaceHref()` builds in-app links that keep period/entity/currency
+  (sidebar, breadcrumbs, palette and menus use it). Defaults stay out of the URL. `?currency=` overrides the entity's
+  base currency. `CurrencyProvider` makes every `<Money>` without a `currency` prop format in the entity's currency (EUR
+  for the Europe entity).
+- **Command palette** (`command-menu.tsx`, ⌘K / Ctrl+K): Recent (last 5 pages, localStorage), Navigate (every page and
+  settings tab, group hint, `G X` keys), Actions (the 10 of §10.3; they open the owning page with `?sheet=new`, Export
+  current table dispatches `meridian:export-table`), Records (once you type: invoices, transactions, holdings by name or
+  ID, "Open invoice #5099"), Preferences (theme, privacy, switch entity, Appearance, Ask Meridian, shortcuts), an empty
+  state with tips and a key-hint footer.
+- **Notification center** (`notification-center.tsx`, `src/lib/notification-store.ts`): 400px popover (bottom drawer on
+  phones); header with the "5 new" chip, Mark all read and a settings gear (→ /settings/notifications); tabs All ·
+  Approvals · Alerts with counts; Today / Earlier; rows with a tone icon chip, the title with its amount as `<Money>`
+  (privacy hides it), detail, time · category, unread dot, dismiss × (with Undo); Approve (primary) / Decline (secondary)
+  → Approved / Declined chip + Undo + toast; Pay now / Reconnect actions; rows lead to their record. Finance items only
+  (D29).
+- **Theme Customizer sheet** (`theme-customizer.tsx`, 360px): preset swatch cards (each previews its own colours through
+  `data-preset`), font cards, colour mode (segmented, with icons), content layout (mini diagrams), scale, density,
+  sidebar, Reset — all on phase 1's `useThemeCustomizer()` (localStorage + cookie).
+- **Ask Meridian** (`assistant-sheet.tsx`, 420px, `src/lib/data/assistant.ts`): Beta chip, 4 suggested questions, a short
+  "looking at your workspace" then a 15ms/char typewriter (instant with reduced motion), inline tables and page links,
+  a polite fallback for free questions, ⌘↵ / Ctrl+↵ to send, the disclaimer line. Amounts are `<Money>` (privacy applies).
+- **Avatar menu** (`user-menu.tsx`): avatar, name, e-mail, role chip; My accounts · My cards · Monthly analytics ·
+  Settings · Keyboard shortcuts (?) · Switch theme (submenu) · Appearance… · Sign out (negative text, demo toast).
+- **Shortcuts** (`shell-provider.tsx`): ⌘K/Ctrl+K palette (also closes it), ⌘./Ctrl+. privacy (with a toast), ⌘B/Ctrl+B
+  sidebar, `?` shortcuts dialog, `G` then F/C/N/T/B/A/E/I; single keys never fire in inputs, menus or dialogs. Labels
+  show ⌘ on macOS and Ctrl elsewhere (`useModKey`).
+- **Footer and scroll-to-top** (`app-footer.tsx`): © year Meridian · v1.0.0 · "All systems normal" dot · Privacy (→
+  /settings/privacy), Terms, Support; a 36px ghost button bottom-right of the panel after 600px.
+- **Placeholder pages** for every §12 route (h1 + one muted line from `src/lib/navigation.ts`), `/invoices/view/[id]`
+  (title from the id) and `/settings/[[...tab]]` (7 tabs; an unknown tab is a 404). Nav model, breadcrumbs, page titles
+  and jump keys all come from `src/lib/navigation.ts`.
+- **Small typed fixtures** (phase 3 absorbs them): `lib/data/entities.ts` (named from `siteConfig.name`),
+  `lib/data/notifications.ts` (§13 `notifications`, times relative to the app clock), `lib/data/shell.ts` (current user,
+  nav badge counts, palette records), `lib/data/assistant.ts`; types in `src/types/entity.ts` and `notification.ts`.
+- **Kit pieces needed now**: `EntityLogo` (neutral monogram; `brand` tone for the org mark), `SegmentedControl`,
+  `CurrencyProvider`. Utilities: `scroll-fade` + `useScrollFade` (soft list ends), `formatTimeAgo` (format.ts),
+  `lib/period.ts`, `useMediaQuery`, `useIsMac` / `useModKey`; an `--overlay` token for scrims (shadcn's `bg-black/50`).
+- **shadcn primitives added**: sidebar, sheet, dialog, drawer (vaul), dropdown-menu, popover, command (cmdk), breadcrumb,
+  tabs, avatar, collapsible, scroll-area, sonner, textarea, kbd, separator, tooltip, input, skeleton, calendar
+  (react-day-picker 10.0.2, the one new dependency). Light theming: overlays → `bg-overlay`; sheets slide in 240ms;
+  popovers and menus scale 0.98 → 1 in 160ms with a 12px radius; sidebar breakpoint 1024px, width 17rem, inset panel per
+  §7.2; command rows 36px.
+
+### Checks run (final state)
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | exit 0, 0 problems |
+| `pnpm build` | exit 0 (57.1 s wall: compile 21.9 s, TypeScript 14.2 s); 24 routes, all ƒ (dynamic), plus `○ /icon.svg` |
+| `pnpm check:tokens` | "Token guard: 103 files under src/, no raw colours." |
+| `pnpm check:contrast` | "204 required pairs checked, 0 below AA." (the only new colour token is the `--overlay` scrim) |
+| `pnpm test` (Chrome 156, `next start -p 6502`) | **174 passed** (5.0 min, 4 workers): 89 smoke, 33 shell, 28 shell-visual, 7 appearance, 17 unit |
+| Ports 6500–6502 after the run | nothing listening |
+
+Tests: `tests/e2e/smoke.spec.ts` covers all 21 §12 routes + /dev/tokens × light/dark × 1440/390 (h1, breadcrumb page,
+footer, no console errors, no horizontal scroll, full-length screenshot). `tests/e2e/shell.spec.ts`: the active nav item
+per route; ⌘K/Ctrl+K opens, navigates, finds #5099, closes; ⌘B/Ctrl+B rail with its tooltip, saved across a reload;
+⌘./Ctrl+. privacy blurs amounts; notifications tabs, approve, decline, undo, mark all read, row link; the customizer's
+seven options applied, saved, rendered by the server, Reset; phone drawer open / Escape / closes on navigation, the `…`
+menu, the notification drawer; G-then-letter jumps and `?`; period and entity in the URL, kept across navigation, EUR
+formatting; a custom range stored as the days picked; Ask Meridian streams, falls back, its links close the sheet;
+collapsible groups remembered from the first paint; panel scroll, header border and scroll-to-top.
+`tests/e2e/shell-visual.spec.ts`: 14 overlays × light/dark → `qa/shell-*.png`.
+
+Screenshots (local, gitignored): `qa/shell-shell-{light,dark}-1440.png`, `qa/shell-rail-*`, `qa/shell-palette-*`,
+`qa/shell-palette-search-*`, `qa/shell-notifications-*`, `qa/shell-customizer-*`, `qa/shell-assistant-*`,
+`qa/shell-avatar-menu-*`, `qa/shell-entity-switcher-*`, `qa/shell-period-*`, `qa/shell-phone-{light,dark}-390.png`,
+`qa/shell-phone-drawer-*`, `qa/shell-phone-notifications-*`, `qa/shell-phone-menu-*`, and every route as
+`qa/{route}-{mode}-{width}.png`.
+
+### Departures from the brief (and why)
+
+1. **Invented names** (house rule): the persona is *Avery Lund*, Finance Admin, `avery.lund@meridian.example` (brief:
+   Alex Morgan); notifications use *Ines Calloway* and *Mateo Brandt* (requesters), *Northgate Auto Finance* / *Northgate
+   Bank* (brief: a real bank), *Halcyon Total Market ETF* (brief: a real fund and index), *Kestrel Robotics* viewing
+   #5099 (brief: a person) and *Orbisoft Systems* (vendor). Entity names follow `siteConfig.name`.
+2. **Badges are worded chips** ("3 pending", "1 over", "2 due", "1 overdue", "2 today"), not bare numbers: a chip is never
+   colour-only (§9.4). Counts are fixture values until phase 3 derives them.
+3. **Tablet rail (1024–1279px)**: ⌘B or the trigger pins it open for the visit; no hover-to-expand (§7.5 says "expandable
+   on hover/pin"). Hover expansion over content tends to fire by accident; question 2.
+4. **Sidebar 17rem** (shadcn: 16rem) so "Meridian Holdings Inc." fits beside the org mark.
+5. **Unread dot on the icon chip's corner**, not at the row's right edge, where phones show the dismiss ×.
+6. **Notifications on phones are a bottom drawer** (vaul, the brief's mobile drawer) rather than a side sheet.
+7. **Changelog** opens an in-app "What's new" dialog; Documentation and Terms go to `siteConfig.links.docs` / `.terms`
+   (default upfork.dev), Support to `mailto:support@meridian.example` (question 1).
+8. **Privacy toggle** also confirms with a short toast ("Amounts hidden"): the change is subtle on pages with few figures.
+9. **"Add entity" and "Sign out"** show explanatory toasts: the brief has no flows for them.
+10. **Palette actions** open the page that owns them with `?sheet=new` (phases 4–7 open their create sheets from it);
+    Create invoice goes to `/invoices/create`.
+11. **shadcn primitives edited** (marked "Meridian:" in the code): sidebar (sheet below 1024px, 17rem, inset panel per
+    §7.2, no `sidebar_state` cookie, rail labels `invisible` — lesson 2.6, skeleton width from useId — lesson 2.2),
+    overlays, sheet/popover/menu timings, command row height. `use-mobile.ts` rewritten on useSyncExternalStore with a
+    breakpoint parameter.
+12. **Token guard**: a four-digit `#NNNN` is a record number, not a colour (lesson 2.3).
+
+### Known gaps (by design — later phases)
+
+- Pages are placeholders (h1 + one line); phases 4–7 build them. The kit (§11), charts, DataTable and data layer are
+  phase 3; badge counts, notifications, palette records and assistant figures are small fixtures until then.
+- No axe spec yet (§14.1, phase 3+); the shell is keyboard-reachable with a visible focus ring.
+- At 1440×900 the expanded sidebar scrolls (19 items in 7 groups + footer): Obligations and Invoicing sit below the fold
+  until Investments is collapsed. The list fades at its edges while it overflows; the scrollbar is Chrome's overlay one.
+- `?currency=` has no picker (there are no FX rates to convert amounts); question 3.
+- `src/app/dev` still ships in the build (404 in production); phase 8 decides.
+- Every page view prefetches the sidebar links in view (20 RSC requests for 10 links, each a dynamic render). Fine for
+  placeholders; phase 8 should measure it with real pages and consider `prefetch={false}` on nav links.
+
+### Open questions for Ramin
+
+1. **Resources and footer links**: Documentation and Terms point to upfork.dev, Support to `support@meridian.example`,
+   Changelog is an in-app dialog. Where should Documentation, Terms and Support go?
+2. **Tablet sidebar (1024–1279px)**: rail with ⌘B to pin it open (current), or also expand on hover as §7.5 mentions?
+3. **Reporting currency**: switching entity switches the currency (Europe → EUR). Do you want a separate reporting-currency
+   switch (USD/EUR/GBP)? It needs FX rates in the phase 3 data layer to convert amounts honestly.
+4. **Persona name**: the brief's *Alex Morgan* became *Avery Lund* under the invented-names rule. Keep it?
+
+Still open from phase 1: the release ZIP and `src/app/dev` (phase 8).
+
+### Handover notes for phase 3
+
+- **Replace the fixtures, keep the shapes**: `src/lib/data/shell.ts` (`currentUser`; `navBadges` → derive pending
+  transactions, budgets over 100%, cards due, overdue loans, reminders due today; `searchRecords` → search the real
+  fixtures), `src/lib/data/notifications.ts` (§13 `notifications`: derive the overdue EMI, the budget, invoice #5099 …),
+  `src/lib/data/assistant.ts` (compute its figures with selectors so they reconcile with the pages). Keep
+  `src/lib/data/entities.ts` (ids `holdings` · `europe` · `capital`; key accounts, transactions and invoices to them).
+- **Names already on screen** (reuse them in the data layer): lender *Northgate Auto Finance* (EMI $610, 4 days overdue)
+  and bank *Northgate Bank* (account *Reserve Fund*, needs re-auth); fund *Halcyon Total Market ETF* (HLTM, dividend
+  +$164.90); equity *Quantara Health* (QTRH); *Treasury Note 2031* (4.25%); vendor *Orbisoft Systems* (€2,480 approval,
+  Europe); clients *Kestrel Robotics* #5099 ($3,200, unpaid, due in 3 days), *Lumen Atelier* #5098 (paid), *Brightwater
+  Clinics* #5097 ($4,860, 12 days overdue), *Osprey Logistics* #5093 ($1,940, due in 6 days); people *Ines Calloway*,
+  *Mateo Brandt*; corporate card •••• 4418 (statement $2,318.40 due in 5 days).
+- **Global state**: pages read `useWorkspace().range` (the period) and `entityId`; links go through `useWorkspaceHref()`.
+  Read the URL through nuqs, never Next's `useSearchParams` (nuqs updates shallowly). Calendar dates in the URL use
+  `parseAsCalendarDate` (lesson 2.4). `<Money>` formats in the entity's currency unless given one.
+- **Hooks for pages**: create sheets open on `?sheet=new`; the DataTable listens for `meridian:export-table`
+  (`EXPORT_TABLE_EVENT` in `command-menu.tsx`) and sets `event.detail.handled = true` when it exports.
+- `useShell().open("assistant", { prompt })` opens Ask Meridian with a question already asked (InsightCard's "Why?").
+- **Kit**: extend `components/kit/segmented-control.tsx` and `entity-logo.tsx` rather than duplicating them; long lists
+  use `scroll-fade` + `useScrollFade()`; shell overlays use `bg-popover`.
+- **Tests**: `shellRoutes` and `shellReady(page)` live in `tests/e2e/helpers.ts`; take page screenshots with
+  `screenshotFullPage(page, path)` — the panel scrolls itself, so Playwright's `fullPage` alone stops at the viewport.
+  `shell-visual.spec.ts` uses reduced motion so sheets are fully open in the shot. Long multi-step tests use `test.slow()`.
+- Ctrl+K inside cmdk is preventDefault-ed by its vim bindings (lesson 2.5): keep the palette toggle ahead of any
+  `defaultPrevented` check.
+
+### Experience notes
+
+- **One source of truth for the sidebar**: the customizer's `appearance.sidebar` drives the SidebarProvider (controlled),
+  so ⌘B, the trigger and the customizer agree and the server renders the right width from the cookie; shadcn's own
+  `sidebar_state` cookie was dropped. The nav groups' open state uses the same cookie pattern, so nothing pops on load.
+  Notification decisions stay in memory, so the demo resets on reload.
+- **The panel scrolls itself** — the brief's look — at two costs: Next's scroll-to-top on navigation acts on the window,
+  so `ShellScroller` resets itself on each pathname; and full-page screenshots need the capture helper.
+- **What the screenshots caught that tests didn't**: the entity name truncating at 16rem; the notification list cut by a
+  hard edge; the customizer's check badge sitting on the swatch (and then wrapping the mood lines); a cramped four-column
+  assistant table; 44px palette rows; the custom-range calendar opening on a wholly disabled future month. All fixed and
+  re-shot.
+- **What the tests caught that the eye didn't**: the rail's invisible group labels stealing clicks (lesson 2.6), Ctrl+K
+  not closing the palette on Windows (lesson 2.5), and a custom range stored a day early in this time zone (lesson 2.4 —
+  it only shows east of UTC: on this machine, not on a UTC CI runner).
+- **Load sensitivity**: one full run had 7 nav tests time out because a page took 7.9 s to load and 22 s to hydrate while
+  other sessions loaded the machine; earlier full runs each lost one test to time (a 14 s page load, a 200ms sheet exit still running after 5 s) while the machine was busy — the same tests pass alone and 12/12 in parallel. Playwright now allows 60 s per test and 10 s per assertion, the shell spec waits for load + hydration instead of network idle, and the final run passed 174/174. Part of the load is ours: a page view prefetches the visible sidebar links, 20 RSC requests for 10 links (each fetched twice), each a dynamic render — a phase 8 performance item.
+- **Measurements**: `shadcn add` of 17 components 42.7 s, then 9.3 s and 46 s for the reruns (with the react-day-picker
+  install); `next build` 50.5 s – 1 min 46 s wall (compile 13.8–45 s, TypeScript 22–33 s) depending on machine load; the
+  shell spec alone 32 tests in 1.9 min; the full suite 174 tests in 5.0–8.5 min.
+
+### Lessons recorded: 6 (`docs/LESSONS.md` 2.1–2.6)
+
+---
+
 ## §17 Final acceptance checklist
 
 **Shell**
 
-- [ ] entity switcher
-- [ ] search/⌘K
-- [ ] grouped nav with badges
-- [ ] collapsible groups
-- [ ] icon rail
-- [ ] resources (incl. Landing page link)
-- [ ] user card
-- [ ] breadcrumb
-- [ ] period picker
-- [ ] privacy toggle
-- [ ] Ask Meridian
-- [ ] notifications (All/Approvals/Alerts with approve/decline)
-- [ ] theme toggle
-- [ ] theme customizer (preset, font, mode, layout, scale, density, sidebar)
-- [ ] avatar menu
-- [ ] footer
-- [ ] scroll-to-top
+- [x] entity switcher (phase 2)
+- [x] search/⌘K (phase 2)
+- [x] grouped nav with badges (phase 2)
+- [x] collapsible groups (phase 2)
+- [x] icon rail (phase 2)
+- [x] resources (incl. Landing page link) (phase 2)
+- [x] user card (phase 2)
+- [x] breadcrumb (phase 2)
+- [x] period picker (phase 2)
+- [x] privacy toggle (phase 2)
+- [x] Ask Meridian (phase 2)
+- [x] notifications (All/Approvals/Alerts with approve/decline) (phase 2)
+- [x] theme toggle (phase 2)
+- [x] theme customizer (preset, font, mode, layout, scale, density, sidebar) (phase 2)
+- [x] avatar menu (phase 2)
+- [x] footer (phase 2)
+- [x] scroll-to-top (phase 2)
 
 **Pages (22)**
 

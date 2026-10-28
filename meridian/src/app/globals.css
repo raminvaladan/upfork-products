@@ -113,6 +113,8 @@
   --shadow-md: 0 8px 24px -6px oklch(0.2 0.03 264 / 0.12), 0 2px 6px oklch(0.2 0.03 264 / 0.06);
   --shadow-lg: 0 24px 48px -12px oklch(0.2 0.03 264 / 0.18);
   --highlight: inset 0 1px 0 oklch(1 0 0 / 0.6);
+  /* added: the scrim behind sheets and dialogs (shadcn's black/50 is a palette colour) */
+  --overlay: oklch(0.2 0.03 264 / 0.32);
 
   /* motion */
   --dur-fast: 120ms;
@@ -203,6 +205,7 @@
   --shadow-md: 0 12px 32px -8px oklch(0 0 0 / 0.6), 0 0 0 1px oklch(1 0 0 / 0.04);
   --shadow-lg: 0 24px 56px -12px oklch(0 0 0 / 0.7), 0 0 0 1px oklch(1 0 0 / 0.05);
   --highlight: inset 0 1px 0 oklch(1 0 0 / 0.045);
+  --overlay: oklch(0.08 0.015 264 / 0.62);
 }
 
 /*
@@ -416,6 +419,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-overlay: var(--overlay);
 
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
@@ -528,6 +532,31 @@
     radial-gradient(80% 100% at 100% 100%, color-mix(in oklch, var(--gold) 7%, transparent), transparent 60%),
     var(--card);
 }
+/* The shell turns transitions on one frame after hydration, so the sidebar settling into its rail at tablet widths
+   (the server can't know the width) doesn't animate on load. */
+[data-slot="sidebar-wrapper"]:not([data-motion="ready"]) * {
+  transition: none !important;
+}
+
+/* Soft ends for scroll areas (useScrollFade sets the data attributes): content fades out where more is hidden. */
+@utility scroll-fade {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--fade-top),
+    black calc(100% - var(--fade-bottom)),
+    transparent
+  );
+  &[data-fade-top="true"] {
+    --fade-top: 1.25rem;
+  }
+  &[data-fade-bottom="true"] {
+    --fade-bottom: 1.5rem;
+  }
+}
+
 @utility privacy-blur {
   filter: blur(max(6px, 0.3em));
   user-select: none;
