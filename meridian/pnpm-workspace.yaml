@@ -1,0 +1,16 @@
+allowBuilds:
+  sharp: true
+  unrs-resolver: false
+minimumReleaseAgeExclude:
+  - '@hookform/resolvers@6.0.2'
+  - framer-motion@14.7.1
+  - lucide-react@1.63.0
+  - motion-dom@14.7.1
+  - motion@14.7.1
+peerDependencyRules:
+  # eslint-config-next 16.4.3 bundles these three plugins, whose peer ranges stop at ESLint 9.
+  # Their rules were checked to run under ESLint 10 (docs/LESSONS.md, 0.8).
+  allowedVersions:
+    eslint-plugin-import>eslint: "10"
+    eslint-plugin-jsx-a11y>eslint: "10"
+    eslint-plugin-react>eslint: "10"

@@ -1,0 +1,30 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+/build
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# testing: Playwright output and screenshots (qa/ keeps only its README)
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/coverage
+/qa/*
+!/qa/README.md
+
+# env files
+.env*
+
+# misc
+.DS_Store
+*.pem
+*.log

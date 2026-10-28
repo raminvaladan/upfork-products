@@ -1,0 +1,5 @@
+# Kept out of the buyer's ZIP (git archive): UpFork's own build brief, palette study and build log.
+docs/BRIEF.md export-ignore
+docs/palette-preview.png export-ignore
+docs/PROGRESS.md export-ignore
+docs/LESSONS.md export-ignore
