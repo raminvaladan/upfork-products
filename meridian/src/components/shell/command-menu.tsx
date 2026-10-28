@@ -44,9 +44,10 @@ import { Kbd } from "@/components/ui/kbd"
 import { useModKey } from "@/hooks/use-platform"
 import { useWorkspace, useWorkspaceHref } from "@/hooks/use-workspace"
 import { entities } from "@/lib/data/entities"
-import { searchRecords, type SearchRecordType } from "@/lib/data/shell"
+import { searchRecordsFor, type SearchRecordType } from "@/lib/data/shell"
 import { navGroups, navItems, pageTitleOf, settingsItem, settingsTabs, type NavItem } from "@/lib/navigation"
 import { readRecentPages } from "@/lib/recent-pages"
+import { EXPORT_TABLE_EVENT, type ExportTableDetail } from "@/lib/events"
 import { siteConfig } from "@/lib/site-config"
 
 /**
@@ -65,8 +66,8 @@ const actions: { label: string; href: string; icon: LucideIcon; hint: string }[]
   { label: "New reminder", href: "/invoices/reminders?sheet=new", icon: Clock, hint: "Invoicing" },
 ]
 
-/** Pages the DataTable answers on (phase 3): it sets `detail.handled` when it exports. */
-export const EXPORT_TABLE_EVENT = "meridian:export-table"
+/** The DataTable answers on this event (lib/events.ts): it sets `detail.handled` when it exports. */
+export { EXPORT_TABLE_EVENT }
 
 const recordIcon: Record<SearchRecordType, LucideIcon> = { invoice: FileText, transaction: Receipt, holding: LineChart }
 const recordHint: Record<SearchRecordType, string> = { invoice: "Invoice", transaction: "Transaction", holding: "Holding" }
@@ -120,7 +121,7 @@ export function CommandMenu() {
 
   function exportTable() {
     run(() => {
-      const detail = { handled: false }
+      const detail: ExportTableDetail = { handled: false }
       window.dispatchEvent(new CustomEvent(EXPORT_TABLE_EVENT, { detail }))
       if (!detail.handled) toast("No table on this page", { description: "Open a page with a table, then export it." })
     })
@@ -133,6 +134,9 @@ export function CommandMenu() {
     .slice(0, 5)
 
   const query = search.trim()
+  // Records are built when someone first searches, for the selected entity.
+  const searching = query.length > 0
+  const searchRecords = React.useMemo(() => (searching ? searchRecordsFor(entityId) : []), [searching, entityId])
 
   return (
     <CommandDialog

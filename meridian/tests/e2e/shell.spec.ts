@@ -246,9 +246,15 @@ test("the period and entity live in the URL and follow navigation", async ({ pag
   await expect(page).toHaveURL(/[?&]entity=europe/)
   await expect(sidebar(page).getByRole("button", { name: /Switch entity/ })).toContainText("EUR · FY2026")
 
-  // amounts follow the entity's currency
+  // answers come from the selected entity's book, in its currency; notifications keep each record's own currency
+  await page.getByTestId("ask-trigger").click()
+  const sheet = page.getByTestId("assistant-sheet")
+  await sheet.getByRole("button", { name: "Summarise my cash runway" }).click()
+  await expect(sheet.getByRole("table")).toContainText("€", { timeout: 15_000 })
+  await page.keyboard.press("Escape")
   await page.getByTestId("notifications-trigger").click()
-  await expect(page.getByRole("dialog", { name: "Notifications" })).toContainText("€6,400.00")
+  await expect(page.getByRole("dialog", { name: "Notifications" })).toContainText("€2,480.00")
+  await expect(page.getByRole("dialog", { name: "Notifications" })).toContainText("$6,400.00")
   await page.keyboard.press("Escape")
 
   await sidebar(page).getByRole("link", { name: "Budget" }).click()

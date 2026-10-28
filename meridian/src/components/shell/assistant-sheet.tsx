@@ -12,28 +12,41 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Textarea } from "@/components/ui/textarea"
 import { useMediaQuery } from "@/hooks/use-mobile"
 import { useModKey } from "@/hooks/use-platform"
-import { useWorkspaceHref } from "@/hooks/use-workspace"
+import { useWorkspace, useWorkspaceHref } from "@/hooks/use-workspace"
 import {
-  assistantAnswers,
   assistantFallback,
+  buildAssistantAnswers,
+  type AssistantAnswer,
   type AssistantBlock,
   type AssistantCell,
   type AssistantSpan,
 } from "@/lib/data/assistant"
+import { useDataVersion } from "@/lib/data/store"
 import { siteConfig } from "@/lib/site-config"
 import { cn } from "@/lib/utils"
 
 const CHAR_MS = 15
 const THINK_MS = 450
-// Workspace-level answers are consolidated in the reporting currency of the parent entity.
-const ANSWER_CURRENCY = "USD"
 
 type Turn = { id: number; question: string; blocks: AssistantBlock[] }
 
-function answerFor(question: string): AssistantBlock[] {
+function answerFor(answers: AssistantAnswer[], question: string): AssistantBlock[] {
   const normalized = question.trim().toLowerCase().replace(/[?.!]+$/, "")
-  const match = assistantAnswers.find((answer) => answer.prompt.toLowerCase().replace(/[?.!]+$/, "") === normalized)
+  const match = answers.find((answer) => answer.prompt.toLowerCase().replace(/[?.!]+$/, "") === normalized)
   return match?.blocks ?? assistantFallback
+}
+
+/**
+ * The selected entity's prepared answers, computed from its book (amounts in its own currency, which <Money> takes
+ * from the shell's CurrencyProvider), recomputed when the data changes.
+ */
+function useAssistantAnswers() {
+  const { entityId } = useWorkspace()
+  const version = useDataVersion()
+  return React.useMemo(() => {
+    void version
+    return buildAssistantAnswers(entityId).answers
+  }, [entityId, version])
 }
 
 /** How many typewriter steps a block takes: one per character, one per amount, one for a table or link row. */
@@ -63,7 +76,7 @@ function Spans({ spans, budget }: { spans: AssistantSpan[]; budget: number }) {
         if (left[index] <= 0) return null
         const strong = span.strong ? "font-semibold text-foreground" : undefined
         if ("money" in span) {
-          return <Money key={index} value={span.money} currency={ANSWER_CURRENCY} className={strong} />
+          return <Money key={index} value={span.money} className={strong} />
         }
         const text = span.text.slice(0, left[index])
         return strong ? (
@@ -80,7 +93,7 @@ function Spans({ spans, budget }: { spans: AssistantSpan[]; budget: number }) {
 
 function Cell({ cell }: { cell: AssistantCell }) {
   if (typeof cell === "string") return <>{cell}</>
-  if ("money" in cell) return <Money value={cell.money} currency={ANSWER_CURRENCY} />
+  if ("money" in cell) return <Money value={cell.money} />
   return (
     <span className="flex flex-col">
       {cell.text}
@@ -163,8 +176,9 @@ function Answer({ blocks, steps, onNavigate }: { blocks: AssistantBlock[]; steps
 }
 
 function Conversation({ initialPrompt, onNavigate }: { initialPrompt: string | null; onNavigate: () => void }) {
+  const answers = useAssistantAnswers()
   const [turns, setTurns] = React.useState<Turn[]>(() =>
-    initialPrompt ? [{ id: 1, question: initialPrompt, blocks: answerFor(initialPrompt) }] : [],
+    initialPrompt ? [{ id: 1, question: initialPrompt, blocks: answerFor(answers, initialPrompt) }] : [],
   )
   const [phase, setPhase] = React.useState<"thinking" | "streaming" | "done">(initialPrompt ? "thinking" : "done")
   const [steps, setSteps] = React.useState(0)
@@ -209,7 +223,7 @@ function Conversation({ initialPrompt, onNavigate }: { initialPrompt: string | n
   function ask(question: string) {
     const text = question.trim()
     if (!text || phase !== "done") return
-    setTurns((previous) => [...previous, { id: previous.length + 1, question: text, blocks: answerFor(text) }])
+    setTurns((previous) => [...previous, { id: previous.length + 1, question: text, blocks: answerFor(answers, text) }])
     setSteps(0)
     setPhase("thinking")
     setDraft("")
@@ -252,7 +266,9 @@ function Conversation({ initialPrompt, onNavigate }: { initialPrompt: string | n
 
       <div className="flex flex-col gap-3 border-t px-5 pt-4 pb-5">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Suggested questions">
-          {assistantAnswers.map((answer) => (
+          {answers
+            .filter((answer) => answer.suggested)
+            .map((answer) => (
             <button
               key={answer.id}
               type="button"

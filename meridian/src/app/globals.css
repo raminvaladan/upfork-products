@@ -115,6 +115,11 @@
   --highlight: inset 0 1px 0 oklch(1 0 0 / 0.6);
   /* added: the scrim behind sheets and dialogs (shadcn's black/50 is a palette colour) */
   --overlay: oklch(0.2 0.03 264 / 0.32);
+  /* added (phase 3): primary button hover / active, 6% and 10% darker (§7.2); presets follow through --primary */
+  --primary-hover: color-mix(in oklch, var(--primary), black 6%);
+  --primary-active: color-mix(in oklch, var(--primary), black 10%);
+  /* added (phase 3): the soft edge a sticky table column casts over the rows scrolling under it */
+  --shadow-edge: 8px 0 10px -8px oklch(0.2 0.03 264 / 0.2);
 
   /* motion */
   --dur-fast: 120ms;
@@ -206,6 +211,7 @@
   --shadow-lg: 0 24px 56px -12px oklch(0 0 0 / 0.7), 0 0 0 1px oklch(1 0 0 / 0.05);
   --highlight: inset 0 1px 0 oklch(1 0 0 / 0.045);
   --overlay: oklch(0.08 0.015 264 / 0.62);
+  --shadow-edge: 8px 0 10px -8px oklch(0 0 0 / 0.55);
 }
 
 /*
@@ -334,6 +340,13 @@
   --font-ui: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-ui-features: normal;
 }
+/* A table's own density toggle (§11.6) overrides the workspace's for its rows. */
+[data-table-density="comfortable"] {
+  --row-height: 3.25rem;
+}
+[data-table-density="compact"] {
+  --row-height: 2.5rem;
+}
 :root[data-density="compact"] {
   --row-height: 2.5rem; /* 40px */
   --card-padding: 1rem; /* 16px */
@@ -420,11 +433,14 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-overlay: var(--overlay);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
 
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
+  --shadow-edge: var(--shadow-edge);
   /* cards: shadow-xs + inset-shadow-highlight (§7.2), the 1px top highlight that keeps dark cards from looking flat */
   --inset-shadow-highlight: var(--highlight);
 
@@ -560,4 +576,49 @@
 @utility privacy-blur {
   filter: blur(max(6px, 0.3em));
   user-select: none;
+}
+
+/* Over-limit meters (§7.2 ">100%: bg-negative + diagonal stripe overlay"): light stripes cut into the fill. */
+@utility meter-stripes {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--card) 38%, transparent) 0 3px,
+    transparent 3px 7px
+  );
+}
+
+/* Loading silhouettes (§8.6): a soft highlight sweeps across in 1.2s; reduced motion stops it (base layer).
+   Not named "shimmer": shadcn/tailwind.css (imported above) has a text-shimmer utility of that name with
+   background-clip: text, and Tailwind merges two @utility blocks of one name — the boxes turned invisible. */
+@utility skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklch, var(--card) 55%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: skeleton-shimmer 1.2s var(--ease-in-out) infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Live values (§7.5): a short background flash when a figure changes, positive or negative. */
+@keyframes flash-positive {
+  from {
+    background-color: var(--positive-soft);
+  }
+}
+@keyframes flash-negative {
+  from {
+    background-color: var(--negative-soft);
+  }
 }

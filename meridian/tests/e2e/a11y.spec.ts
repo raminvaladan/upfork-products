@@ -1,0 +1,117 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type Page } from "@playwright/test"
+
+import { kitReady, setAppearance, shellReady, type Mode } from "./helpers"
+
+// §14.1: axe on the kit and the shell, light and dark — no serious or critical violations (WCAG 2.2 A/AA rules).
+
+const modes: Mode[] = ["light", "dark"]
+
+type Target = { name: string; path: string; act?: (page: Page) => Promise<void> }
+
+const openShell = (path: string) => async (page: Page) => {
+  await page.goto(path, { waitUntil: "load" })
+  await shellReady(page)
+}
+
+const targets: Target[] = [
+  { name: "kit", path: "/dev/kit", act: kitReady },
+  {
+    name: "kit with the add-transaction sheet",
+    path: "/dev/kit",
+    act: async (page) => {
+      await kitReady(page)
+      await page.getByRole("button", { name: "Add transaction" }).click()
+      await page.getByRole("dialog", { name: "Add transaction" }).getByRole("button", { name: "Add transaction" }).click()
+      await expect(page.getByRole("dialog", { name: "Add transaction" })).toContainText("Enter an amount above zero")
+    },
+  },
+  {
+    name: "kit with rows selected and a chart as a table",
+    path: "/dev/kit",
+    act: async (page) => {
+      await kitReady(page)
+      await page.getByRole("checkbox", { name: "Select all rows on this page" }).first().click()
+      const card = page.locator('[data-slot="chart-card"]').filter({ has: page.getByRole("heading", { name: "Cash flow", exact: true }) })
+      await card.getByRole("button", { name: "Cash flow: chart options" }).click()
+      await page.getByRole("menuitem", { name: "View as table" }).click()
+      await expect(card.getByRole("table")).toBeVisible()
+    },
+  },
+  {
+    name: "tokens",
+    path: "/dev/tokens",
+    act: async (page) => {
+      await page.goto("/dev/tokens", { waitUntil: "load" })
+      await expect(page.locator("table tbody tr").first()).toContainText(":1")
+    },
+  },
+  { name: "finance (shell)", path: "/dashboard/finance", act: openShell("/dashboard/finance") },
+  { name: "invoice (shell)", path: "/invoices/view/5099", act: openShell("/invoices/view/5099") },
+  { name: "settings (shell)", path: "/settings/general", act: openShell("/settings/general") },
+  {
+    name: "shell with notifications",
+    path: "/dashboard/finance",
+    act: async (page) => {
+      await openShell("/dashboard/finance")(page)
+      await page.getByTestId("notifications-trigger").click()
+      await expect(page.getByRole("dialog", { name: "Notifications" })).toBeVisible()
+    },
+  },
+  {
+    name: "shell with the palette",
+    path: "/dashboard/finance",
+    act: async (page) => {
+      await openShell("/dashboard/finance")(page)
+      await page.keyboard.press("Control+k")
+      await page.keyboard.type("50")
+      await expect(page.getByRole("option", { name: /Open invoice #5099/ })).toBeVisible()
+    },
+  },
+  {
+    name: "shell with Ask Meridian",
+    path: "/dashboard/finance",
+    act: async (page) => {
+      await openShell("/dashboard/finance")(page)
+      await page.getByTestId("ask-trigger").click()
+      const sheet = page.getByTestId("assistant-sheet")
+      await sheet.getByRole("button", { name: "Show invoices at risk" }).click()
+      await expect(sheet.getByRole("table")).toBeVisible()
+    },
+  },
+  {
+    name: "shell with the customizer",
+    path: "/dashboard/finance",
+    act: async (page) => {
+      await openShell("/dashboard/finance")(page)
+      await page.getByTestId("customizer-trigger").click()
+      await expect(page.getByTestId("theme-customizer")).toBeVisible()
+    },
+  },
+]
+
+for (const target of targets) {
+  for (const mode of modes) {
+    test(`axe: ${target.name} in ${mode} has no serious or critical violations`, async ({ page, context, baseURL }) => {
+      // axe needs 27–53 s on the kit page alone (measured, 2 workers). At the start of a full run, when four workers
+      // open the kit page together, one kit check took 5.1 min: the kit targets get 10 min, the others 5.
+      test.setTimeout(target.path === "/dev/kit" ? 600_000 : 300_000)
+      await setAppearance(context, baseURL!, { mode })
+      await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" })
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await target.act!(page)
+      await page.evaluate(() => document.fonts.ready)
+
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze()
+      const blocking = results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+      const report = blocking.map(
+        (violation) =>
+          `${violation.id} (${violation.impact}): ${violation.help}\n  ${violation.nodes
+            .slice(0, 5)
+            .map((node) => `${node.target.join(" ")} — ${node.failureSummary?.split("\n")[1]?.trim() ?? ""}\n    ${node.html.slice(0, 240)}`)
+            .join("\n  ")}`,
+      )
+      expect(report, report.join("\n")).toEqual([])
+    })
+  }
+}

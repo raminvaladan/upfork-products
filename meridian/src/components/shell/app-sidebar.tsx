@@ -113,13 +113,13 @@ function UserCard() {
           <SidebarMenuButton
             size="lg"
             className="gap-2.5 data-[state=open]:bg-sidebar-accent"
-            aria-label={`${currentUser.name}, ${currentUser.role}. Account menu`}
           >
             <UserAvatar />
             <span className="grid min-w-0 flex-1 text-left">
               <span className="truncate text-body-strong text-foreground">{currentUser.name}</span>
               <span className="truncate text-caption font-normal text-muted-foreground">{currentUser.role}</span>
             </span>
+            <span className="sr-only">, account menu</span>
             <ChevronsUpDown aria-hidden strokeWidth={1.75} className="ml-auto size-4 text-muted-foreground" />
           </SidebarMenuButton>
         </DropdownMenuTrigger>

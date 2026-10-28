@@ -378,3 +378,122 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
   + "… transition-[margin,opacity,visibility] duration-200 ease-linear …",
   + "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:invisible",
   ```
+
+## 3.1 — A shadcn file copied from the registry JSON fails tsc: its imports use @/registry/new-york-v4/ui, which the CLI rewrites
+- kind: tools
+- rule: If you write a shadcn component from the registry JSON's files[].content (to skip the CLI), replace every "@/registry/new-york-v4/ui/" import with your ui alias, or tsc fails TS2307.
+- applies_to: shadcn@>=4.23 <5 (registry styles/new-york-v4)
+- packages: shadcn registry new-york-v4 (fetched 2026-10-28), recharts@3.10.1, typescript@6.0.3, next@16.4.3
+- assumed: a registry item's `content` is the file the CLI would write, so saving it under components/ui is the same as `shadcn add`.
+- happened: I wrote chart, form, checkbox, select, table, alert-dialog, switch, label, radio-group and card from https://ui.shadcn.com/r/styles/new-york-v4/<name>.json, because chart.json lists `"dependencies": ["cn", "recharts@3.8.0", "lucide-react"]` and `shadcn add chart` would have installed that pinned version over the project's recharts 3.10.1. `pnpm exec tsc --noEmit` then failed: `src/components/ui/alert-dialog.tsx(7,24): error TS2307: Cannot find module '@/registry/new-york-v4/ui/button' or its corresponding type declarations.` and the same for `src/components/ui/form.tsx(17,23)` with `'@/registry/new-york-v4/ui/label'`.
+- why: the registry stores files with the registry's own import paths; the CLI rewrites them to the aliases in components.json when it installs. Items that depend on other items (alert-dialog → button, form → label) carry those paths.
+- fix: `sed -i 's#@/registry/new-york-v4/ui/#@/components/ui/#g'` over the written files (2 imports in 10 files), then the project's usual token edits (`text-negative-text` for `text-destructive`, `bg-overlay` for `bg-black/50`).
+- check: `pnpm exec tsc --noEmit` → no output, exit 0; `pnpm build` → "✓ Compiled successfully"; `grep -rn "@/registry" src` → nothing.
+- evidence: tsc output above; registry JSON fields as fetched with curl on 2026-10-28.
+- snippet:
+  ```bash
+  curl -s https://ui.shadcn.com/r/styles/new-york-v4/alert-dialog.json -o alert-dialog.json
+  node -e "const j=require('./alert-dialog.json');require('fs').writeFileSync('src/components/ui/alert-dialog.tsx', j.files[0].content)"
+  sed -i 's#@/registry/new-york-v4/ui/#@/components/ui/#g' src/components/ui/alert-dialog.tsx   # what the CLI would have done
+  ```
+
+## 3.2 — TanStack Table v8's getSortedRowModel() holds copies of the rows: an identity filter on the filtered rows finds none
+- kind: not-in-docs
+- rule: If a list built from getSortedRowModel().rows.filter(row => filtered.includes(row)) comes out empty, the sorted model holds shallow copies: use getPrePaginationRowModel().rows (filtered + sorted).
+- applies_to: @tanstack/react-table@>=8 <9, @tanstack/table-core@>=8 <9
+- packages: @tanstack/react-table@8.21.3, @tanstack/table-core@8.21.3, react@19.3.1
+- assumed: the row models are views over the same Row objects, so the sorted rows can be intersected with the filtered rows to export "every matching row, in screen order".
+- happened: the CSV export (the toolbar button and the palette's `meridian:export-table` event) wrote only the header. The Playwright test "the palette's export event downloads the filtered rows as CSV" failed: `expect(received).toBeGreaterThan(expected) Expected: > 10 Received: 0` (lines after the header).
+- why: table-core's getSortedRowModel copies every row before sorting — `const sortedData = rows.map(row => ({ ...row }))` in build/lib/utils/getSortedRowModel.js — so no sorted row is `===` a filtered row.
+- fix: `const rows = table.getPrePaginationRowModel().rows` — the model after filtering, grouping and sorting, before pagination.
+- check: the same test → passed; the downloaded `transactions-2026-10-28.csv` has the header `Date,Merchant,Group,Category,Account,Amount,Status` and only Income rows while the Income view is active.
+- evidence: tests/e2e/kit.spec.ts before/after; node_modules/@tanstack/table-core@8.21.3 source line quoted above.
+- snippet:
+  ```ts
+  - const filtered = table.getFilteredRowModel().rows
+  - const rows = table.getSortedRowModel().rows.filter((row) => filtered.includes(row)) // always []
+  + const rows = table.getPrePaginationRowModel().rows // filtered and sorted, every page
+  ```
+
+## 3.3 — cmdk: a forceMount item inside a CommandGroup still disappears when nothing else in the group matches
+- kind: not-in-docs
+- rule: If a cmdk "Create …" item with forceMount never shows while you type a new name, its CommandGroup is hidden for having no matches: put forceMount on the group too.
+- applies_to: cmdk@>=1.1 <2
+- packages: cmdk@1.1.1 (shadcn new-york-v4 command.tsx), radix-ui@1.8.1, react@19.3.1, Chrome 156
+- assumed: the item's docs say forceMount means "forcibly rendered regardless of filtering", so a create row in its own group appears for any search text.
+- happened: in the add-transaction sheet's counterparty combobox, typing a new name left an empty list. The Playwright test timed out (180 s) at `waiting for getByRole('option', { name: /Create “Larkhaven Studio”/ })`; the page snapshot showed `combobox [expanded]: Larkhaven Studio` above an empty `listbox "Suggestions"`.
+- why: cmdk decides a group's visibility from its matching items; an item that is only force-mounted doesn't make its group visible, so the item renders inside a hidden group. The Group has its own `forceMount` prop ("Whether this group is forcibly rendered regardless of filtering").
+- fix: `<CommandGroup forceMount><CommandItem forceMount …>Create “{query}”</CommandItem></CommandGroup>`, rendered only while the query is non-empty and matches no option exactly.
+- check: the same test then created "Larkhaven Studio", saved the transaction and found it by search (1 row, "1,250.50") → passed.
+- evidence: test output and page snapshot before, test pass after, 2026-10-28 (src/components/kit/combobox.tsx).
+- snippet:
+  ```tsx
+  - <CommandGroup>
+  + <CommandGroup forceMount>
+      <CommandItem value={`create ${query}`} forceMount onSelect={() => onCreate(query)}>
+        Create “{query}”
+      </CommandItem>
+    </CommandGroup>
+  ```
+
+## 3.4 — react-hooks 7.1 warns incompatible-library on useReactTable even with "use no memo"; for RHF, useWatch clears it
+- kind: tools
+- rule: If `pnpm lint` warns react-hooks/incompatible-library on useReactTable, "use no memo" won't silence it: disable that line with a reason. For react-hook-form's watch(), switch to useWatch({ control, name }).
+- applies_to: eslint-plugin-react-hooks@>=7.1 <8, eslint-config-next@>=16.4 <17, @tanstack/react-table@>=8 <9, react-hook-form@>=7 <8
+- packages: eslint-plugin-react-hooks@7.1.1, eslint-config-next@16.4.3, eslint@10.13.0, @tanstack/react-table@8.21.3, react-hook-form@7.91.0
+- assumed: the warning means "the React Compiler will skip this component", so marking the component with the opt-out directive "use no memo" answers it. (The compiler isn't even enabled in this project's next.config.ts.)
+- happened: `pnpm lint` → `warning  Compilation Skipped: Use of incompatible library … TanStack Table's useReactTable() API returns functions that cannot be memoized safely  react-hooks/incompatible-library`, and in the kit's form `React Hook Form's useForm() API returns a watch() function which cannot be memoized safely`. With "use no memo" as the first statement of DataTable, the useReactTable warning stayed: `✖ 1 problem (0 errors, 1 warning)`.
+- why: the rule reports the call site of a library on its list whatever the directive says; useWatch is a subscribing hook, so the form no longer calls the flagged API.
+- fix: form → `const direction = useWatch({ control: form.control, name: "direction" })`; DataTable → keep "use no memo" (a buyer who turns the compiler on gets no stale rows — the parts that receive `table` carry it too) and `// eslint-disable-next-line react-hooks/incompatible-library` above useReactTable with the reason.
+- check: `pnpm lint` → exit 0, nothing printed after `$ eslint` (before: 4 problems, then 1).
+- evidence: lint output at each step, 2026-10-28.
+- snippet:
+  ```tsx
+  export function DataTable<TData>(props: DataTableProps<TData>) {
+    "use no memo" // the table instance is mutable; keep it uncompiled if the compiler is ever enabled
+    // The lint warns even with the directive (react-hooks 7.1): the opt-out is deliberate.
+    // eslint-disable-next-line react-hooks/incompatible-library
+    const table = useReactTable({ … })
+  ```
+
+## 3.5 — shadcn's Radix Checkbox draws a full tick for "indeterminate": a partly selected table header looked fully selected
+- kind: not-in-docs
+- rule: If a select-all Checkbox shows a tick while only some rows are selected, shadcn's indicator always renders CheckIcon: add a MinusIcon and switch on data-[state=indeterminate].
+- applies_to: shadcn@>=4.23 <5 (new-york-v4 checkbox), radix-ui@>=1.4 <2
+- packages: shadcn registry new-york-v4 checkbox.tsx (fetched 2026-10-28), radix-ui@1.8.1, @tanstack/react-table@8.21.3
+- assumed: Radix's Checkbox handles `checked="indeterminate"` end to end, so the shadcn wrapper shows a mixed state.
+- happened: with 2 of 10 rows selected, the DataTable header checkbox (`checked={table.getIsSomePageRowsSelected() ? "indeterminate" : …}`) showed the same tick as "all selected" in qa/kit-table-bulk-dark-1440.png. The root's fill classes only target `data-[state=checked]`, and the indicator's only child is `<CheckIcon />`.
+- why: Radix renders the Indicator for both checked and indeterminate; what it shows is up to the wrapper. UpFork lesson L-DVXR found the same gap in shadcn's Base UI checkbox; the Radix one has it too.
+- fix: `group/checkbox` on the root, `data-[state=indeterminate]:` fill classes like the checked ones, and in the indicator `<CheckIcon className="group-data-[state=indeterminate]/checkbox:hidden" />` plus `<MinusIcon className="hidden group-data-[state=indeterminate]/checkbox:block" />`.
+- check: qa/kit-table-bulk-*-1440.png re-shot after the change shows a filled box with a dash for 2 selected rows; the kit test still selects every row with the same box ("10 selected") → passed.
+- evidence: screenshots before/after, 2026-10-28.
+- snippet:
+  ```tsx
+  <CheckboxPrimitive.Indicator className="grid place-content-center text-current">
+  -  <CheckIcon className="size-3.5" />
+  +  <CheckIcon className="size-3.5 group-data-[state=indeterminate]/checkbox:hidden" />
+  +  <MinusIcon className="hidden size-3.5 group-data-[state=indeterminate]/checkbox:block" />
+  </CheckboxPrimitive.Indicator>
+  ```
+
+## 3.6 — shadcn's tailwind.css has its own `shimmer` (a text effect): my @utility shimmer merged into it and skeletons vanished
+- kind: not-in-docs
+- rule: If boxes using your own `shimmer` utility render invisible, shadcn/tailwind.css defines `shimmer` too (background-clip: text) and Tailwind merges both: give yours another name.
+- applies_to: shadcn@>=4.22 <5 (the `shadcn/tailwind.css` import), tailwindcss@>=4 <5
+- packages: shadcn@4.22.2 (devDependency providing shadcn/tailwind.css), tailwindcss@4.3.3, @tailwindcss/postcss@4.3.3, next@16.4.3
+- assumed: a utility declared with `@utility shimmer { … }` in my globals.css is mine; the name was free because nothing in the project used it.
+- happened: every skeleton (`class="shimmer rounded-md bg-muted …"`) was invisible in light and dark — the StatCard's loading state, the chart silhouettes, the table's skeleton rows — while the elements had their size (128 × 28 px) and computed `background-color` (muted). The built CSS held four `.shimmer{…}` rules: mine, and shadcn's `background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:var(--shimmer-text-fill,transparent); animation:tw-shimmer …`. With the background clipped to text and no text inside, nothing painted.
+- why: `@import "shadcn/tailwind.css"` (which globals.css needs for shadcn's variants and keyframes) declares `@utility shimmer` — a text-shimmer effect — in node_modules/shadcn/dist/tailwind.css (line 547 in 4.22.2). Tailwind 4 doesn't warn about a second `@utility` with the same name; it emits both sets of declarations under one class.
+- fix: renamed mine to `@utility skeleton-shimmer` (and its keyframes) and used that class in the Skeleton component.
+- check: the rebuilt CSS's `.skeleton-shimmer{…}` rules contain no background-clip; re-shot qa/kit-kpis-light-1440.png and qa/dev-kit-dark-390.png show the loading card's two bars and the skeleton lines; the 8 re-run screenshot tests passed.
+- evidence: `grep -o "\.shimmer{[^}]*}" .next/static/chunks/*.css` before (shadcn's rules listed above) and `grep -o "\.skeleton-shimmer{[^}]*}"` after, 2026-10-28.
+- snippet:
+  ```css
+  /* globals.css — after @import "shadcn/tailwind.css"; */
+  - @utility shimmer {            /* merges with shadcn's text shimmer: background-clip: text */
+  + @utility skeleton-shimmer {
+      background-image: linear-gradient(90deg, transparent, color-mix(in oklch, var(--card) 55%, transparent), transparent);
+      background-size: 200% 100%;
+      animation: skeleton-shimmer 1.2s var(--ease-in-out) infinite;
+    }
+  ```

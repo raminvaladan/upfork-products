@@ -16,8 +16,10 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { useWorkspaceHref } from "@/hooks/use-workspace"
-import { navBadges } from "@/lib/data/shell"
+import { useWorkspace, useWorkspaceHref } from "@/hooks/use-workspace"
+import { navBadgesFor, type NavBadge } from "@/lib/data/shell"
+import { useDataVersion } from "@/lib/data/store"
+import { getEntityData } from "@/lib/data/workspace"
 import { NAV_STATE_KEY, parseNavState, serializeNavState } from "@/lib/nav-state"
 import { isItemActive, navGroups, type NavItem } from "@/lib/navigation"
 import { createPersistedStore } from "@/lib/persisted-store"
@@ -57,10 +59,31 @@ export function ActiveIndicator() {
   )
 }
 
+/**
+ * The selected entity's badge counts, derived from its book (lib/data/shell.ts) and recomputed after any mutation. A
+ * count of zero shows no badge.
+ */
+function useNavBadges() {
+  const { entityId } = useWorkspace()
+  const version = useDataVersion()
+  return React.useMemo(() => {
+    void version
+    return navBadgesFor(getEntityData(entityId))
+  }, [entityId, version])
+}
+
+const NavBadgesContext = React.createContext<Record<string, NavBadge> | null>(null)
+
+function NavBadgesProvider({ children }: { children: React.ReactNode }) {
+  return <NavBadgesContext value={useNavBadges()}>{children}</NavBadgesContext>
+}
+
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   const href = useWorkspaceHref()
   const { isMobile, setOpenMobile } = useSidebar()
-  const badge = item.badge ? navBadges[item.badge] : undefined
+  const badges = React.useContext(NavBadgesContext)
+  const candidate = item.badge ? badges?.[item.badge] : undefined
+  const badge = candidate && candidate.count > 0 ? candidate : undefined
   const badgeText = badge ? `${badge.count} ${badge.label}` : undefined
 
   return (
@@ -124,7 +147,7 @@ export function NavMain({ initialCollapsed }: { initialCollapsed: string[] }) {
   }
 
   return (
-    <>
+    <NavBadgesProvider>
       {navGroups.map((group) => {
         const items = (
           <SidebarMenu className="gap-0.5">
@@ -173,6 +196,6 @@ export function NavMain({ initialCollapsed }: { initialCollapsed: string[] }) {
           </Collapsible>
         )
       })}
-    </>
+    </NavBadgesProvider>
   )
 }

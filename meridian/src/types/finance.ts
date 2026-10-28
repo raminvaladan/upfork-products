@@ -1,0 +1,491 @@
+import type { ISODay } from "@/lib/data/dates"
+import type { Currency, EntityId } from "@/types/entity"
+
+/**
+ * The §13 domain model. Records hold facts (balances, amounts, dates, rates); every KPI is derived from them in
+ * lib/data/selectors.ts, never stored. Dates are calendar days (ISO), generated relative to the app clock.
+ */
+
+export type { ISODay }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Institutions, accounts, cards
+
+export type InstitutionKind = "bank" | "wallet"
+
+export type Institution = {
+  id: string
+  entityId: EntityId
+  name: string
+  kind: InstitutionKind
+  status: "connected" | "needs-reauth"
+  /** ISO date-time of the last successful sync. */
+  lastSyncedAt: string
+  autoSync: boolean
+}
+
+export type AccountKind = "checking" | "savings" | "payroll" | "reserve" | "wallet"
+export type AccountGroup = "bank" | "wallet"
+
+export type Account = {
+  id: string
+  entityId: EntityId
+  name: string
+  institutionId: string
+  institution: string
+  kind: AccountKind
+  group: AccountGroup
+  /** Bank accounts: the account number (shown masked); wallets: the sign-in e-mail. */
+  number: string
+  iban?: string
+  swift?: string
+  currency: Currency
+  /** Today's balance; the history is derived backwards from the ledger. */
+  balance: number
+  status: "active" | "frozen"
+  primary: boolean
+  openedOn: ISODay
+  syncedAt: string
+}
+
+export type CardNetwork = "Arcus" | "Corda" | "Lumio" | "Tessera"
+/** §12.8 card art themes. */
+export type CardTier = "sapphire" | "graphite" | "aurum" | "pearl"
+
+export type Card = {
+  id: string
+  entityId: EntityId
+  nickname: string
+  type: "credit" | "debit"
+  network: CardNetwork
+  tier: CardTier
+  last4: string
+  holder: string
+  /** "MM/YY" */
+  expiry: string
+  status: "active" | "frozen"
+  isDefault: boolean
+  currency: Currency
+  /** Credit: what is owed today, the limit and the last statement. */
+  balance?: number
+  limit?: number
+  statementBalance?: number
+  minimumDue?: number
+  statementDue?: ISODay
+  /** Debit: the account it draws on. Credit: the account that pays the statement. */
+  linkedAccountId: string
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Ledger
+
+export type TransactionGroup = "income" | "expense" | "transfer"
+
+/** The cash-flow role of a category (§12.2 "category under name"). */
+export type CategoryKind =
+  | "Sales"
+  | "Services"
+  | "Interest & other"
+  | "Fixed cost"
+  | "Variable cost"
+  | "Financing"
+  | "Team spend"
+  | "Transfer"
+
+/** Finance overview's three revenue streams (§12.1 Yearly report). */
+export type RevenueStream = "products" | "services" | "interest"
+
+export type CategoryId =
+  // income
+  | "enterprise-subscriptions"
+  | "implementation-fees"
+  | "advisory-services"
+  | "consulting-projects"
+  | "treasury-interest"
+  | "partner-referrals"
+  | "dividends"
+  | "refunds"
+  // business expenses
+  | "payroll"
+  | "office-rent"
+  | "utilities"
+  | "software"
+  | "insurance"
+  | "loan-repayments"
+  | "vendor-purchases"
+  | "professional-services"
+  | "cloud-hosting"
+  | "marketing"
+  | "taxes-fees"
+  // team spend (budgeted, §12.5–§12.6)
+  | "food"
+  | "bills"
+  | "shopping"
+  | "transport"
+  | "entertainment"
+  | "miscellaneous"
+  // transfers
+  | "internal-transfer"
+  | "card-payment"
+  | "savings-goal"
+  | "investment"
+
+export type BudgetCategoryId = "food" | "bills" | "shopping" | "transport" | "entertainment" | "miscellaneous"
+
+export type PaymentMethod = "Bank transfer" | "Wallet" | "Auto pay" | "Card" | "Cash"
+
+export type TransactionStatus = "completed" | "pending" | "failed"
+
+export type Transaction = {
+  id: string
+  entityId: EntityId
+  date: ISODay
+  /** "HH:MM", orders the day's rows. */
+  time: string
+  /** Counterparty: merchant, client, employee group, lender. */
+  merchant: string
+  /** What it was, e.g. "Client invoice #5098", "October payroll". */
+  description: string
+  categoryId: CategoryId
+  group: TransactionGroup
+  /** Signed: + money in, − money out. */
+  amount: number
+  currency: Currency
+  /** An account id (acc-…) or a card id (card-…). */
+  accountId: string
+  method: PaymentMethod
+  status: TransactionStatus
+  flagged?: boolean
+  note?: string
+  tags?: string[]
+  invoiceId?: string
+  loanId?: string
+  policyId?: string
+  subscriptionId?: string
+  billId?: string
+  holdingId?: string
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Spending, budgets, subscriptions, bills, goals
+
+export type Budget = {
+  entityId: EntityId
+  categoryId: BudgetCategoryId
+  /** This month's limit. */
+  limit: number
+  /** Limits of earlier months, oldest first, keyed by month ("2026-05"). */
+  history: { month: string; limit: number }[]
+}
+
+export type Subscription = {
+  id: string
+  entityId: EntityId
+  name: string
+  categoryId: BudgetCategoryId
+  amount: number
+  cadence: "Monthly" | "Yearly"
+  /** Day of the month it renews on. */
+  renewalDay: number
+  nextRenewal: ISODay
+  accountId: string
+  businessUse: boolean
+}
+
+export type Bill = {
+  id: string
+  entityId: EntityId
+  name: string
+  payee: string
+  categoryId: CategoryId
+  amount: number
+  /** Monthly, on this day of the month. */
+  dayOfMonth: number
+  nextDue: ISODay
+  accountId: string
+  autopay: boolean
+  /** Payroll batches wait for an approver (§10.4). */
+  needsApproval?: { requestedBy: string }
+}
+
+export type Goal = {
+  id: string
+  entityId: EntityId
+  name: string
+  target: number
+  accountId: string
+  /** Oldest first; `saved` is their sum. */
+  contributions: { date: ISODay; amount: number }[]
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Obligations
+
+export type LoanType = "Home loan" | "Vehicle loan" | "Personal loan" | "Education loan" | "Credit card EMI"
+
+export type Loan = {
+  id: string
+  entityId: EntityId
+  type: LoanType
+  lender: string
+  /** Original amount, derived from the instalment so the schedule is exact. */
+  principal: number
+  /** APR in percent. */
+  rate: number
+  termMonths: number
+  /** Instalments already paid. */
+  paidMonths: number
+  emi: number
+  /** The next unpaid instalment (in the past when overdue). */
+  nextDue: ISODay
+  accountId: string
+  autopay: boolean
+}
+
+export type PolicyType = "Health" | "Life" | "Vehicle" | "Home" | "Travel"
+export type PremiumFrequency = "monthly" | "quarterly" | "yearly"
+
+export type Policy = {
+  id: string
+  entityId: EntityId
+  type: PolicyType
+  insurer: string
+  policyNumber: string
+  premium: number
+  frequency: PremiumFrequency
+  coverage: number
+  nextDue: ISODay
+  startedOn: ISODay
+  autopay: boolean
+  lapsed: boolean
+  beneficiaries: string[]
+  accountId: string
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Investments
+
+export type EquitySector = "Technology" | "Telecommunication" | "ETF" | "Healthcare" | "Other"
+
+export type EquityHolding = {
+  id: string
+  entityId: EntityId
+  name: string
+  ticker: string
+  sector: EquitySector
+  /** ISO 3166 alpha-2. */
+  country: string
+  quantity: number
+  avgPrice: number
+  price: number
+  prevClose: number
+  purchasedOn: ISODay
+}
+
+export type CryptoCategory = "Blue chip" | "Alt coins" | "DeFi" | "Meme coins"
+
+export type CryptoHolding = {
+  id: string
+  entityId: EntityId
+  name: string
+  symbol: string
+  category: CryptoCategory
+  quantity: number
+  avgPrice: number
+  price: number
+  /** 24 hours ago. */
+  prevClose: number
+  purchasedOn: ISODay
+}
+
+export type FundCategory = "Equity" | "Hybrid" | "Index" | "International" | "Debt"
+export type FundSector = "Technology" | "Financial services" | "FMCG" | "Corporate debt" | "Other"
+
+export type FundHolding = {
+  id: string
+  entityId: EntityId
+  name: string
+  amc: string
+  category: FundCategory
+  sector: FundSector
+  units: number
+  avgNav: number
+  nav: number
+  prevNav: number
+  /** Monthly SIP amount, or null. */
+  sip: { amount: number; nextDate: ISODay } | null
+  purchasedOn: ISODay
+}
+
+export type BondType = "Treasury bill" | "Government bond" | "Municipal bond" | "Corporate bond" | "Inflation-linked" | "Zero-coupon"
+export type BondRating = "AAA" | "AA" | "A" | "BBB" | "BB"
+export type PayoutType = "Half-yearly" | "Quarterly" | "Yearly" | "At maturity"
+
+export type BondHolding = {
+  id: string
+  entityId: EntityId
+  name: string
+  issuer: string
+  type: BondType
+  rating: BondRating
+  /** Face value held. */
+  face: number
+  invested: number
+  /** Today's market value. */
+  value: number
+  /** Annual coupon in percent (0 for bills and zero-coupon). */
+  coupon: number
+  /** Yield to maturity in percent; implied for discount instruments. */
+  yield: number
+  payout: PayoutType
+  units: number
+  maturity: ISODay
+  /** Next coupon or redemption. */
+  nextPayout: ISODay
+  purchasedOn: ISODay
+}
+
+export type FnoSegment = "Index" | "Stock" | "Commodity" | "Currency"
+
+export type FnoPosition = {
+  id: string
+  entityId: EntityId
+  contract: string
+  underlying: string
+  segment: FnoSegment
+  instrument: "option" | "future"
+  optionType?: "CE" | "PE"
+  strike?: number
+  direction: "long" | "short"
+  lots: number
+  lotSize: number
+  avgPrice: number
+  ltp: number
+  prevClose: number
+  expiry: ISODay
+}
+
+/** A market quote (watchlists, sparklines): base price, previous close and an intraday path ending at the price. */
+export type Quote = {
+  symbol: string
+  name: string
+  price: number
+  prevClose: number
+  intraday: number[]
+}
+
+export type WatchItem = { symbol: string; name: string; kind: "equity" | "crypto" | "fund" }
+
+/** Open-interest change by instrument (F&O market data). */
+export type OiChange = { instrument: string; contract: string; change: number }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Invoicing
+
+export type Client = {
+  id: string
+  entityId: EntityId
+  name: string
+  contact: string
+  role: string
+  email: string
+  phone: string
+  address: string
+  country: string
+}
+
+export type InvoiceItem = { name: string; description: string; hours: number; rate: number }
+export type InvoicePayment = { date: ISODay; amount: number; method: PaymentMethod }
+export type InvoiceEvent = { type: "created" | "sent" | "viewed" | "reminder" | "paid"; date: ISODay; time: string }
+
+export type Invoice = {
+  id: string
+  /** Shown as "#5099". */
+  number: number
+  entityId: EntityId
+  clientId: string
+  /** Which revenue category the work belongs to (its payments land there in the ledger). */
+  categoryId: CategoryId
+  issuedOn: ISODay
+  dueOn: ISODay
+  items: InvoiceItem[]
+  /** Percent. */
+  discount: number
+  /** Percent. */
+  tax: number
+  currency: Currency
+  sent: boolean
+  payments: InvoicePayment[]
+  events: InvoiceEvent[]
+  salesperson: string
+  note: string
+}
+
+export type RecurringFrequency = "Weekly" | "Every 10 days" | "Monthly" | "Quarterly" | "Yearly"
+
+export type RecurringInvoice = {
+  id: string
+  entityId: EntityId
+  clientId: string
+  frequency: RecurringFrequency
+  amount: number
+  status: "active" | "paused" | "stopped"
+  startedOn: ISODay
+  /** Null when stopped. */
+  nextRun: ISODay | null
+  autoSend: boolean
+}
+
+export type ReminderRule = "3 days before" | "7 days before" | "On due date" | "3 days after (overdue)" | "Custom date"
+
+export type Reminder = {
+  id: string
+  entityId: EntityId
+  invoiceId: string
+  remindOn: ISODay
+  rule: ReminderRule
+  channel: "email" | "sms"
+  status: "scheduled" | "sent" | "failed"
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Team, processing, insights
+
+export type TeamRole = "Owner" | "Admin" | "Approver" | "Analyst" | "Viewer"
+
+export type TeamMember = {
+  id: string
+  name: string
+  email: string
+  role: TeamRole
+  entityId: EntityId
+  /** null = no approval rights, "unlimited" = any amount. */
+  approvalLimit: number | "unlimited" | null
+  twoFactor: boolean
+  status: "active" | "invited" | "suspended"
+  /** ISO date-time. */
+  lastActiveAt: string | null
+}
+
+/** Payments the workspace processes for its customers, per day and channel (§12.1 payment widgets). */
+export type ProcessingDay = { date: ISODay; card: number; bank: number; wallet: number; volume: number }
+
+export type CounterpartyVolume = {
+  id: string
+  name: string
+  category: string
+  /** Transactions over the last 30 days and the 30 before. */
+  count: number
+  previousCount: number
+}
+
+export type InsightSpan = { text: string; strong?: boolean } | { money: number; strong?: boolean; currency?: Currency }
+
+export type Insight = {
+  id: string
+  /** The page it belongs on. */
+  page: "finance" | "cash-flow" | "monthly-analytics"
+  spans: InsightSpan[]
+  /** The question "Why?" asks Ask Meridian. */
+  prompt: string
+}

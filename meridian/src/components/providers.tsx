@@ -5,6 +5,7 @@ import { NuqsAdapter } from "nuqs/adapters/next/app"
 import { PrivacyProvider } from "@/components/theme/privacy-provider"
 import { ThemeCustomizerProvider } from "@/components/theme/theme-customizer-provider"
 import { Toaster } from "@/components/ui/sonner"
+import { QueryProvider } from "@/lib/queries/client"
 import type { Appearance } from "@/lib/appearance"
 
 /** Client-side context for the whole app. The root layout passes what it read from the cookies. */
@@ -19,6 +20,7 @@ export function Providers({
 }) {
   return (
     <NuqsAdapter>
+      <QueryProvider>
       <ThemeCustomizerProvider initial={appearance}>
         <PrivacyProvider initial={privacy}>
           {children}
@@ -35,6 +37,7 @@ export function Providers({
           />
         </PrivacyProvider>
       </ThemeCustomizerProvider>
+      </QueryProvider>
     </NuqsAdapter>
   )
 }

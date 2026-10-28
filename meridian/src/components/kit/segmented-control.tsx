@@ -21,6 +21,7 @@ export function SegmentedControl<T extends string>({
   onChange,
   ariaLabel,
   fullWidth = false,
+  size = "md",
   className,
 }: {
   value: T
@@ -28,6 +29,8 @@ export function SegmentedControl<T extends string>({
   onChange: (value: T) => void
   ariaLabel: string
   fullWidth?: boolean
+  /** `sm` (24px) sits in card headers next to a title; `md` (28px) everywhere else. */
+  size?: "sm" | "md"
   className?: string
 }) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([])
@@ -68,7 +71,8 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              "inline-flex h-7 items-center justify-center gap-1.5 rounded-lg px-2.5 text-caption whitespace-nowrap transition-[color,background-color,box-shadow] duration-(--dur-fast) [&_svg]:size-3.5 [&_svg]:shrink-0",
+              "inline-flex items-center justify-center gap-1.5 rounded-lg text-caption whitespace-nowrap transition-[color,background-color,box-shadow] duration-(--dur-fast) [&_svg]:size-3.5 [&_svg]:shrink-0",
+              size === "sm" ? "h-6 px-2" : "h-7 px-2.5",
               fullWidth && "flex-1",
               selected
                 ? "bg-card text-foreground shadow-xs inset-shadow-highlight"

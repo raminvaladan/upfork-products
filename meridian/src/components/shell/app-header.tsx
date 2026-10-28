@@ -191,10 +191,11 @@ export function AppHeader() {
                 variant="ghost"
                 size="icon-sm"
                 className="ml-1 rounded-[10px] p-0"
-                aria-label={`${currentUser.name}: account menu`}
                 data-testid="avatar-trigger"
               >
                 <UserAvatar />
+                {/* Named by text, not aria-label: the visible initials would otherwise fail axe's label-in-name. */}
+                <span className="sr-only">{currentUser.name}: account menu</span>
               </Button>
             </DropdownMenuTrigger>
             <UserMenuContent align="end" sideOffset={8} />

@@ -15,7 +15,7 @@
     "test": "playwright test",
     "test:smoke": "playwright test tests/e2e/smoke.spec.ts",
     "test:a11y": "playwright test tests/e2e/a11y.spec.ts",
-    "test:unit": "playwright test tests/unit",
+    "test:unit": "playwright test --config playwright.unit.config.ts",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:contrast": "node --no-warnings scripts/check-contrast.mjs"
   },

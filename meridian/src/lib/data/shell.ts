@@ -1,10 +1,19 @@
+import { categoryById } from "@/lib/data/categories"
+import {
+  budgetStatus,
+  cardsDue,
+  invoiceView,
+  loansSummary,
+  remindersDueToday,
+} from "@/lib/data/selectors"
+import { getEntityData, type EntityData } from "@/lib/data/workspace"
 import type { NavBadgeKey } from "@/lib/navigation"
 import { siteConfig } from "@/lib/site-config"
+import type { EntityId } from "@/types/entity"
 
 /**
- * What the shell shows before the data layer exists: the signed-in member, the sidebar's badge counts and the records
- * the command palette can open. Phase 3 (§13) replaces each with selectors over the real fixtures; the names below
- * are the ones those fixtures should use, so the palette keeps finding them.
+ * What the shell shows about the data: the signed-in member, the sidebar's badge counts and the records the command
+ * palette can open — all derived from the selected entity's book (§13), so a badge always matches its page.
  */
 
 export type CurrentUser = { name: string; role: string; email: string; initials: string }
@@ -16,15 +25,18 @@ export const currentUser: CurrentUser = {
   initials: "AL",
 }
 
+export type NavBadge = { count: number; label: string; tone: "warning" | "negative" | "primary" }
+
 /** Sidebar badges (§10.1): the count and the word that says what it counts (a chip is never a bare colour). */
-export const navBadges: Record<NavBadgeKey, { count: number; label: string; tone: "warning" | "negative" | "primary" }> =
-  {
-    pendingTransactions: { count: 3, label: "pending", tone: "warning" },
-    budgetsOver: { count: 1, label: "over", tone: "negative" },
-    cardsDue: { count: 2, label: "due", tone: "warning" },
-    overdueLoans: { count: 1, label: "overdue", tone: "negative" },
-    remindersToday: { count: 2, label: "today", tone: "primary" },
+export function navBadgesFor(data: EntityData): Record<NavBadgeKey, NavBadge> {
+  return {
+    pendingTransactions: { count: data.transactions.filter((row) => row.status === "pending").length, label: "pending", tone: "warning" },
+    budgetsOver: { count: budgetStatus(data).over.length, label: "over", tone: "negative" },
+    cardsDue: { count: cardsDue(data).length, label: "due", tone: "warning" },
+    overdueLoans: { count: loansSummary(data).overdue.length, label: "overdue", tone: "negative" },
+    remindersToday: { count: remindersDueToday(data).length, label: "today", tone: "primary" },
   }
+}
 
 export type SearchRecordType = "invoice" | "transaction" | "holding"
 
@@ -38,78 +50,50 @@ export type SearchRecord = {
   keywords: string[]
 }
 
-/** Records the palette searches by name or ID (§10.3 "Records"). */
-export const searchRecords: SearchRecord[] = [
-  {
-    id: "inv-5099",
-    type: "invoice",
-    title: "Invoice #5099",
-    subtitle: "Kestrel Robotics · Unpaid",
-    href: "/invoices/view/5099",
-    keywords: ["5099", "kestrel"],
-  },
-  {
-    id: "inv-5098",
-    type: "invoice",
-    title: "Invoice #5098",
-    subtitle: "Lumen Atelier · Paid",
-    href: "/invoices/view/5098",
-    keywords: ["5098", "lumen"],
-  },
-  {
-    id: "inv-5097",
-    type: "invoice",
-    title: "Invoice #5097",
-    subtitle: "Brightwater Clinics · Overdue",
-    href: "/invoices/view/5097",
-    keywords: ["5097", "brightwater"],
-  },
-  {
-    id: "txn-office-rent",
-    type: "transaction",
-    title: "Office rent",
-    subtitle: "Fixed cost · Business Checking",
-    href: "/transactions",
-    keywords: ["rent", "harborline properties"],
-  },
-  {
-    id: "txn-client-5099",
-    type: "transaction",
-    title: "Client invoice #5099",
-    subtitle: "Income · Business Checking",
-    href: "/transactions",
-    keywords: ["5099", "kestrel", "income"],
-  },
-  {
-    id: "txn-orbisoft",
-    type: "transaction",
-    title: "Vendor purchases — Orbisoft Systems",
-    subtitle: "Variable cost · Corporate card",
-    href: "/transactions",
-    keywords: ["orbisoft", "vendor"],
-  },
-  {
-    id: "hld-halcyon",
-    type: "holding",
-    title: "Halcyon Total Market ETF",
-    subtitle: "HLTM · Equities",
-    href: "/investments/equities",
-    keywords: ["hltm", "etf", "halcyon"],
-  },
-  {
-    id: "hld-quantara",
-    type: "holding",
-    title: "Quantara Health",
-    subtitle: "QTRH · Equities",
-    href: "/investments/equities",
-    keywords: ["qtrh", "quantara"],
-  },
-  {
-    id: "hld-treasury-2031",
-    type: "holding",
-    title: "Treasury Note 2031",
-    subtitle: "4.25% · Bonds & T-Bills",
-    href: "/investments/bonds-and-treasury-bills",
-    keywords: ["treasury", "bond", "note"],
-  },
-]
+const stateLabel = { draft: "Draft", paid: "Paid", "partially-paid": "Partially paid", overdue: "Overdue", sent: "Unpaid" } as const
+
+/** Records the palette searches by name or ID (§10.3 "Records"): every invoice, recent transactions, every holding. */
+export function searchRecordsFor(entityId: EntityId, now?: Date): SearchRecord[] {
+  const data = getEntityData(entityId, now)
+  const clients = new Map(data.clients.map((client) => [client.id, client]))
+  const accountName = new Map<string, string>([
+    ...data.accounts.map((account) => [account.id, account.name] as const),
+    ...data.cards.map((card) => [card.id, `${card.nickname} •••• ${card.last4}`] as const),
+  ])
+
+  const invoices: SearchRecord[] = [...data.invoices]
+    .sort((a, b) => b.number - a.number)
+    .map((invoice) => {
+      const client = clients.get(invoice.clientId)
+      return {
+        id: invoice.id,
+        type: "invoice",
+        title: `Invoice #${invoice.number}`,
+        subtitle: `${client?.name ?? "Client"} · ${stateLabel[invoiceView(invoice, data.today).state]}`,
+        href: `/invoices/view/${invoice.number}`,
+        keywords: [String(invoice.number), client?.name.toLowerCase() ?? "", client?.contact.toLowerCase() ?? ""],
+      }
+    })
+
+  const transactions: SearchRecord[] = data.transactions
+    .filter((row) => row.group !== "transfer")
+    .slice(-40)
+    .reverse()
+    .map((row) => ({
+      id: row.id,
+      type: "transaction",
+      title: row.description === categoryById(row.categoryId).name ? row.merchant : `${row.description} — ${row.merchant}`,
+      subtitle: `${categoryById(row.categoryId).name} · ${accountName.get(row.accountId) ?? "Account"}`,
+      href: "/transactions",
+      keywords: [row.merchant.toLowerCase(), categoryById(row.categoryId).name.toLowerCase(), ...(row.invoiceId ? [row.description.replace(/\D/g, "")] : [])],
+    }))
+
+  const holdings: SearchRecord[] = [
+    ...data.equities.map((holding) => ({ id: holding.id, title: holding.name, subtitle: `${holding.ticker} · Equities`, href: "/investments/equities", keywords: [holding.ticker.toLowerCase()] })),
+    ...data.crypto.map((holding) => ({ id: holding.id, title: holding.name, subtitle: `${holding.symbol} · Crypto`, href: "/investments/crypto", keywords: [holding.symbol.toLowerCase()] })),
+    ...data.funds.map((holding) => ({ id: holding.id, title: holding.name, subtitle: `${holding.amc} · Mutual funds`, href: "/investments/mutual-funds", keywords: [holding.amc.toLowerCase(), "fund"] })),
+    ...data.bonds.map((holding) => ({ id: holding.id, title: holding.name, subtitle: `${holding.rating} · Bonds & T-Bills`, href: "/investments/bonds-and-treasury-bills", keywords: [holding.issuer.toLowerCase(), "bond"] })),
+  ].map((record) => ({ ...record, type: "holding" as const }))
+
+  return [...invoices, ...transactions, ...holdings]
+}

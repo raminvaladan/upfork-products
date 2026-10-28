@@ -565,6 +565,299 @@ Still open from phase 1: the release ZIP and `src/app/dev` (phase 8).
 
 ---
 
+## Phase 3 — Data layer, kit, chart kit, DataTable (2026-10-28)
+
+### What was built
+
+**Data layer (§13)** — `src/lib/data/`, types in `src/types/finance.ts`:
+
+- `seed.ts` (mulberry32 + FNV seeds, money in cents: `sumMoney`, `splitMoney`, `share`, `change`), `dates.ts` (ISO calendar days
+  in the workspace time zone, month helpers, `previousRange`), `finance-math.ts` (annuity principal, outstanding balance,
+  interest, payoff schedule for the phase 7 simulator, IBAN mod-97 build/validate, SWIFT check), `categories.ts` (30
+  categories with group, cash-flow kind, revenue stream, neutral icon; the six budgeted "team spend" ones).
+- `build/*` — one builder per domain, all seeded, every date relative to the app clock's day: institutions, accounts, cards
+  (`banking.ts`); loans, policies (`obligations.ts`); equities, crypto, funds, bonds, F&O, watchlists, OI changes
+  (`investments.ts`); clients, invoices, recurring schedules, reminders (`invoicing.ts`); budgets, subscriptions, bills, goals
+  (`spending.ts`); the team (25, shared), payment-processing days, counterparties, approval requests (`team.ts`); and the
+  **ledger** (`ledger.ts`): 25 months of transactions generated *from* the other records (bills, payroll with its funding
+  transfer, loan instalments, premiums, subscriptions, invoice payments, dividends, goal contributions, card statements,
+  surplus sweeps) plus seeded day-to-day activity. One balancing row per month (a consulting payment, a wholesale order)
+  steers income and expenses to their targets; team spend is generated day by day and scaled per category.
+- `workspace.ts` — `buildEntityData(entityId, now)` → every collection for one entity (`EntityData`); `getEntityData`
+  caches one book per entity per day (mutations change it in place); the ledger is built on first read (lazy getter), so a
+  view that only needs another entity's approvals never pays for its 2,000 rows. `getTeam()`.
+- Entities: **Holdings** is the book the brief's §12 figures describe (scale 1); **Europe** (EUR, 0.42) and **Capital**
+  (USD, 0.64) have their own accounts, institutions, card numbers, record numbers (#3075–3099, #7075–7099) and noise, in
+  their own base currency, no FX (orchestrator's decision).
+- `selectors/` (re-exported from `@/lib/data/selectors`) — every KPI derived: cash totals with changes, flows by
+  week/month/year, category totals, revenue streams, profit summary, net profit 12M, monthly burn, runway; accounts summary,
+  balance history (backwards from today's balance through the ledger, so it always ends on the balance shown), balance by
+  institution, credit utilisation, cards due; team spend by category, trend, daily heatmap, streaks, recent expenses;
+  budget status (pace, projection, health ok/watch/at-risk/over) and history; subscriptions, upcoming bills, goal progress;
+  loan status (amortised outstanding, paid share, interest, tenure share, payoff date) and summary; policy status and
+  insurance summary; positions for every book (invested, value, P&L, day P&L, weight), movers, distributions, dividends TTM,
+  fund XIRR, bond ladder/ratings/payouts, F&O views; net worth (assets − liabilities from those records), 12 complete
+  weeks (D9) and 12-month growth; invoice view (lines = hours × rate, discount, tax as a labelled amount, balance, credit),
+  invoices summary and aging, recurring MRR, reminders due today; insights (each with the question its "Why?" asks);
+  processing summary.
+- `store.ts` — mutations (`addTransaction`, `removeTransactions` returning an undo, `updateTransactions`, `setCardStatus`,
+  `setBudgetLimit`) and `useDataVersion()`.
+- **Shell fixtures replaced, shapes kept**: `shell.ts` (`navBadgesFor(data)` — pending transactions, budgets over 100%,
+  cards due within 7 days, overdue loans, reminders due today; `searchRecordsFor(entity)` — every invoice, the latest 40
+  transactions, every holding), `notifications.ts` (same 8 items, ids, kinds and read flags; titles and amounts from the
+  records: Holdings' payroll approval and Europe's Orbisoft one, the overdue Northgate instalment, the busiest budget, the
+  invoice viewed today, yesterday's Halcyon dividend, the Northgate Bank re-auth, the card statement due), `assistant.ts`
+  (`buildAssistantAnswers(entity)`: the four suggestions plus an answer for every insight's "Why?", computed with the page
+  selectors, in the entity's currency). The sidebar, palette and Ask Meridian now follow the selected entity.
+
+**Queries** — `src/lib/queries/`: `client.tsx` (QueryProvider in `components/providers.tsx`, 250–600 ms simulated
+latency, `NEXT_PUBLIC_DEMO_FAST=1` for none, `useEntityQuery(domain, params, select)` keyed
+`["workspace", entityId, domain, …params]`, `usePeriodRange()`; any mutation invalidates the workspace queries), and
+hooks per domain: `cash.ts` (`useTransactions`, `useCashTotals`, `useCashFlow`, `useCategoryTotals`, `useTopFlowSources`,
+`useRevenueStreams`, `useProfitSummary`, `useInsights`, `useProcessing`, `useAddTransaction`), `accounts.ts`
+(`useAccounts`, `useAccountHistory`, `useCards`, `useSetCardStatus`), `spending.ts` (`useTeamSpend`, `useBudgets`,
+`useSetBudgetLimit`, `useSubscriptions`, `useUpcomingBills`, `useGoals`), `investments.ts` (`useEquities`, `useCrypto`,
+`useFunds`, `useBonds`, `useFno`, `useWatchlist`), `obligations.ts` (`useLoans`, `usePolicies`, `useNetWorth`),
+`invoicing.ts` (`useInvoices`, `useInvoice(number)`, `useClients`, `useRecurringInvoices`, `useReminders`, `useTeam`).
+Period-aware hooks default to `useWorkspace().range`.
+
+**Kit (§11)** — `src/components/kit/`: `PageHeader` + `AlertBanner`; `StatCard` (default · hero · alert · interactive with
+pressed state · loading) + `KpiStrip`; `SectionCard` + `CardFooterLink`; `IconChip`; `ListRow`, `RankedBarRow`,
+`TimelineRow` (relative chip: warning ≤ 3 days, negative overdue); `Meter` (limit colours 75/90/over-100 with stripes,
+goal tone, ticks, segments) and `Ring` (≤ 120px); `InsightCard` (+ skeleton; "Why?" → `useShell().open("assistant",
+{ prompt })`); `EmptyState`, `ErrorState` (digest + copy), `Skeleton`, `SkeletonLines`; `SearchInput` (200 ms debounce,
+Escape clears) + `FilterBar`; `CopyButton`; `KeyboardShortcut`; `Combobox` (icons, second line, "Create …");
+`MoneyInput` (currency prefix, grouping while typing with the caret kept, 28px `lg`); `DatePicker` (presets, ISO days);
+`FormSheet` (480px sheet / phone drawer, sticky footer submitting the form by id); `ConfirmDialog` (type-to-confirm).
+Extended: `SegmentedControl` (`size="sm"`), `EntityLogo` (`lg`, optional bundled `src`).
+
+**Chart kit (§8.7)** — `src/components/charts/`: `ChartCard` (title, description, actions, … menu with View as table ·
+Download CSV · Download PNG · Full screen; loading silhouettes bars/line/donut/heatmap/list; empty with "Adjust filters"
+at the same height; error with retry), `ChartTooltipContent`, `ChartLegend` (toggling chips, values), `ChartTableView`,
+`ChartValue`, `useChartColors`, `useValueFormatter` (compact ticks, "•••" in privacy mode), `axisWidth`/`measureText`
+(Y axis as wide as its longest label, D5), first-draw-only animation off under reduced motion. Presets on Recharts 3
+through shadcn's `ChartContainer`: `TimeSeriesArea` (+ dashed step line, low/high markers), `MultiLine` (benchmarks
+1.5px, end labels), `GroupedBars` (+ net line, budget ghost overlapped bullet-style with a negative cap when over,
+horizontal layout), `StackedBars` (2px gaps, total row), `DivergingBars` (zero line, symmetric nice ticks), `MiniArea`;
+HTML: `Donut` (68%, centre total / hovered slice, legend with value and share), `RankedBars`, `SplitBar`, `DivergingList`;
+`Sparkline`, `MiniBars`, `CalendarHeatmap` (one CSS grid, fluid square cells, month and weekday labels, tooltip, legend).
+
+**DataTable (§11.6)** — `src/components/data-table/`: saved views with counts, debounced search, faceted filters with counts
+and Clear, sortable headers (shift adds a sort; `aria-sort`), column visibility, density toggle (its own
+`data-table-density`), page size 10/25/50 with "Showing 1–10 of 240" and page numbers (current in primary-soft), row
+selection with an indeterminate header and the floating bulk bar, sticky header and sticky first column(s) with an edge
+shadow when scrolled sideways, clickable rows (click, Enter, Space; inner controls stop propagation), row `…` menus,
+skeleton (8 rows) / empty (Clear filters) / error (retry) states, phone cards via `renderCard`, CSV export of the filtered
+rows from the toolbar and from the palette's `meridian:export-table` (`EXPORT_TABLE_EVENT` now lives in `src/lib/events.ts`,
+re-exported by `command-menu.tsx`; the first table that hears it sets `detail.handled`).
+
+**shadcn primitives** — added chart, form, checkbox, select, table, alert-dialog, switch, label, radio-group, card (written
+from the registry JSON, lesson 3.1). Themed to §7.2: Button (primary with highlight and 6%/10% darker hover/active via
+`--primary-hover`/`--primary-active`; secondary = bordered card; destructive = negative outline; `destructive-solid` for
+confirm dialogs only; link in primary-soft-foreground in dark; 2px offset focus ring), Input/Textarea/Select (card surface,
+2px ring/40), Checkbox (5px, indeterminate dash — lesson 3.5), alert dialog (scrim, popover timing), form messages and
+dropdown destructive items in `negative-text`, chart container without Recharts' default-colour selectors.
+
+**/dev/kit** (`src/app/dev/kit/`, 404 in production like /dev/tokens): appearance and entity controls, then page anatomy,
+KPIs, insights, lists, meters & rings, states, forms & overlays (add-transaction sheet with react-hook-form + zod that
+really books a transaction with Undo; a field gallery; type-to-confirm dialog), 13 chart cards on real data, chart states,
+the transactions DataTable (240 newest rows, 5 views, 4 facets, bulk actions, detail sheet), Team & access (25 members,
+5 per page) and loading/empty tables. It wraps itself in `ShellProvider` + `AssistantSheet` so "Why?" works there.
+
+**Tests** — `tests/unit/data.spec.ts` (16: the brief's figures for Holdings on 28 Oct, and for each entity on three dates —
+the reference day, an early-month day and a February day — determinism, sorted ledger, no future rows, sign by group,
+totals = sum of parts, balance histories ending on balances, shares summing to 100 ± 0.1, upcoming lists sorted and in the
+future unless overdue, line totals = hours × rate, valid IBANs, 12 complete weeks, every insight answerable);
+`playwright.unit.config.ts` runs unit tests without a server (`pnpm test:unit`). `tests/e2e/kit.spec.ts` (10: render,
+sorting, views + facets + search, selection + bulk bar, row click / Enter / … menu, export event + CSV contents, chart menu
+incl. PNG and full screen, privacy on charts, InsightCard → Ask Meridian, form validation + add with create-new);
+`tests/e2e/a11y.spec.ts` (22: axe WCAG 2.2 A/AA + best-practice over the kit, the kit with the sheet open, with rows selected
+and a chart as a table, /dev/tokens, three shell routes and the shell with notifications, palette, Ask Meridian and the
+customizer — light and dark); `tests/e2e/kit-visual.spec.ts` (20 focused shots); smoke now includes /dev/kit (light/dark ×
+1440/390). Helper `kitReady(page)`.
+
+### Checks run (final state)
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | exit 0, 0 problems |
+| `pnpm build` | exit 0; 25 dynamic routes (now with `/dev/kit`) + `○ /icon.svg`; last build compiled in 8.4 s, TypeScript 10.6 s (the phase's first: 61 s wall) |
+| `pnpm check:tokens` | "Token guard: 175 files under src/, no raw colours." |
+| `pnpm check:contrast` | "204 required pairs checked, 0 below AA." (new tokens `--primary-hover`, `--primary-active`, `--shadow-edge` are no text pairs) |
+| `pnpm test:unit` | 33 passed (16 data + 17 format), 11.2 s on a quiet machine, 55.5 s on a busy one |
+| `pnpm test` (Chrome 156, `next start -p 6502`, 4 workers) | **246 passed** in 13.2 min (13 min 22 s wall), exit 0 |
+| Earlier full runs this phase | 237 passed / 9 failed in 15.6 min (kit tests over 60 s under load, two `h1`s on /dev/kit) → budgets raised, demo heading made an h2; 246 passed in 16.2 min (the build before the last two visual fixes); 244 passed / 2 failed in 13.2 min (the kit axe check over 300 s at the run's start; Chrome's "Network service crashed" at one launch) → both passed on re-run (40.5 s, 13.3 s), kit axe budget 600 s; 244 passed / 2 failed in 14.4 min (two kit screenshot tests: `kitReady` took the table's skeleton rows for loaded rows and gave the data 10 s; it now waits up to 60 s for a real row) |
+| Ports 6500–6502 after the runs | nothing listening |
+
+Suite: 33 unit · 93 smoke (23 routes incl. /dev/kit × light/dark × 1440/390, plus the redirect) · 33 shell · 28
+shell-visual · 7 appearance · 10 kit · 22 axe · 20 kit-visual = 246.
+
+Screenshots (local, gitignored): `qa/dev-kit-{light,dark}-{1440,390}.png` (full page) and `qa/kit-{kpis,lists-meters,charts,
+chart-tooltip,table-bulk,table-facet,detail-sheet,form-sheet,privacy}-{light,dark}-1440.png`,
+`qa/kit-phone-table-{light,dark}-390.png`.
+
+### What Holdings' data reproduces, and what it derives differently
+
+On 28 Oct 2026 (the brief's "today"), exactly: income this month $34,600 and expenses $26,180 (+12.2% / −8.4% vs
+September's $30,838 / $28,581); team spend $1,023.64 split as §12.6 (Food $260.60 … Miscellaneous $72.70), September
+$1,016.53 (+0.7%), May–Aug as the trend; budget $1,990, remaining $966.36, 3 days left, Entertainment 68%; busiest day
+Oct 7 · $151.41 · 6 purchases; accounts $286,986.85, liquid (not frozen) $210,486.85, 4 bank + 2 wallets; credit $11,270
+of $48,000 (23.5%), 2 statements due; equities $106.65K → $119.61K, day −$1.09K; crypto $72.59K → $108.81K, +$1.95K
+(SHIB-style coin at $0.0000121); funds $430.07K → $469.73K, +$1.73K; bonds $207,492 in 10 securities, AAA/AA/BBB/BB;
+monthly EMI $4,205 on 5 active loans, the vehicle loan 4 days overdue; insurance $6,315 a year, $1.99M cover, 5 live, one 3
+days overdue, 3 of 5 on autopay; 25 invoices, 25 clients, 8 overdue, #5099 = $3,120 + Tax (15%) $468 = $3,588; one
+"Credit $78.00"; bills due in 30 days $8,692; badges 3 pending · 2 due · 1 overdue · 2 today.
+
+Derived and different from the brief's numbers (the brief's own figures contradict each other; one ledger can't satisfy
+them all, so the more specific page wins and the summaries follow): net worth **$857,213** (brief $787,079 — the brief's
+total leaves the frozen Reserve Fund out of assets); liabilities $337,280 (brief $336.4K); loans outstanding **$326,010**
+from the amortisation of the brief's own instalments, rates and terms (brief $283.97K; home loan $296.9K, 7.9% repaid at
+month 36 of 240); education loan 95% of principal repaid, 97% of tenure (the brief's "97%"); runway **7.9 months** =
+liquid cash ÷ average monthly expenses of the last six months (brief 14.2); net profit 12M $60,977 (+5.7%); invoices paid
+$22,942.50 / unpaid $48,898 (brief $23.3K / $50.07K); MRR $14,324 (brief $13.3K); bonds value $209,357, weighted yield
+4.76% at realistic yields (brief 7.27%), average maturity 2.26 years (brief 1.8); fund XIRR 3.0% (brief 9.8%; holdings
+bought up to 4.4 years ago); F&O margin + premium $1.35M, day +$93.7K, overall +$236.4K (brief $21.36M / +$85.85K /
++$110.13K); payments this month 20,651 (−8.2%), volume $154.5K, processed in 4 months 87,356 (+22.3%) (brief 23.02K /
+$175K / 155K). Phase 4–7 pages show these derived values unless Ramin wants the fixtures re-tuned (question 2).
+
+### Departures from the brief (and why)
+
+1. **"Revenue this month" = cash income** ($34.6K, +12.2%) — the brief's Finance figure ($42.5K, −22%) and Cash-flow figure
+   ($34.6K, +12.2%) can't both come from one ledger; revenue streams (Products · Services · Interest & other) are the income
+   categories. The Transactions page's money in/out will equal Cash flow's (brief: $7.3K / $8.4K from a different sample).
+2. **"This month vs last month"** compares month-to-date with the whole previous month (that is what reproduces the brief's
+   +12.2% / −8.4% and its "Expenses fell 8.4% vs September" insight). Year to date compares with the same days last year,
+   whole months with the months before, last-12-months shifts by 12. Early in a month this reads as a big drop
+   (question 1).
+3. **Team spend** (Food, Bills, Shopping, Transport, Entertainment, Miscellaneous — the brief's Monthly analytics and Budget
+   categories) is a part of the business ledger, on the corporate and team cards; subscriptions are inside it.
+4. **Budget "1 over" badge** is derived and therefore hidden: no category is over 100% in the brief's own October figures.
+   Badges with a count of 0 show nothing.
+5. **Notification amounts carry their entity's currency** (Holdings' payroll stays $6,400.00 under Europe; Orbisoft is
+   €2,480.00). The phase 2 shell test that expected "€6,400.00" now checks the Ask Meridian answer turning into euros and
+   the two notification currencies.
+6. **Europe and Capital** are scaled books of the same business (own accounts, institutions, IBANs, card numbers, record
+   numbers and noise; client, holding and lender names shared) — question 4.
+7. **Invented names everywhere**: banks Larkspur, Corvane, Northgate, Altmark, Brenner; wallets Quillpay, Cartwise; card
+   networks Arcus, Corda, Lumio, Tessera; lenders Cedarview, Northgate Auto Finance, Kindred, Scholar Mutual, Arcus Card
+   Instalments, Tamarind; insurers Lindenwell, Stonebridge, Roadstar, Hearthstone, Wayfarer, Cypress; 19 equities (Quantara
+   Health QTRH, Halcyon Total Market ETF HLTM …), 18 coins (Basalt, Prism, Pupcoin …), 18 funds (Halcyon, Ferngrove,
+   Bramblewood, Tidewell, Cobaltline, Marrow & Pike), indices CORE50 / BANKX / FINX, 25 clients (Kestrel Robotics #5099,
+   Lumen Atelier #5098, Brightwater Clinics #5097, Osprey Logistics #5093 …) at `.example` domains with 555-01xx phones,
+   25 team members on `meridian.example`. Bills, approvals and notifications keep phase 2's names (Ines Calloway, Mateo
+   Brandt, Orbisoft Systems, •••• 4418).
+8. **Invoice #5099 totals $3,588.00** (the brief's invoice view: $3,120 + 15% tax); phase 2's assistant said $3,200 — now
+   derived, it says $3,588.
+9. **Budget vs actual** draws the budget ghost *behind* the actual bar (bullet style: Other at 50% with a dashed outline,
+   the actual over it, a 2px negative cap when over) instead of two bars side by side — thin side-by-side bars were
+   unreadable at six categories (screenshot).
+10. **Skeletons shimmer with `skeleton-shimmer`**, not a `shimmer` utility: shadcn's `tailwind.css` (imported by
+    globals.css) already defines `shimmer` as a text effect, and the two merged into invisible boxes (lesson 3.6).
+11. **Heatmap** has 27 week columns (partial weeks at both ends), not a fixed 26.
+12. **DataTable's sticky header** sticks inside the table's own scroll region (`max-h-[70svh]`): a horizontally scrolling
+    table can't also stick to the page's scroller. 10 rows fit without inner scrolling at 900px.
+13. **Shell (phase 2) fixed for axe**: the entity switcher, the sidebar user card and the header avatar used `aria-label`s
+    that replaced their visible text (label-content-name-mismatch, serious — UpFork lesson L-FTSH); they now keep the
+    visible text and add `sr-only` details.
+14. **React Compiler**: not enabled in this project; DataTable and the parts that receive the table instance carry
+    "use no memo" so turning it on later can't freeze them (lesson 3.4).
+15. **shadcn chart and friends written from the registry JSON** rather than `shadcn add`, because chart.json pins
+    `recharts@3.8.0` (the project has 3.10.1) — lesson 3.1.
+
+### Known gaps (by design — later phases)
+
+- `useLiveQuotes` (3s ticking, flashes) and the holding detail sheets are phase 6; quotes are base prices with seeded
+  intraday paths. The prepayment simulator's maths (`payoffSchedule`) is ready for phase 7.
+- Pages are still placeholders; the kit shows every component on their data. Day-grouped transaction rows with sticky
+  day headers (§12.4) are phase 5's (DataTable takes them as a renderer).
+- Charts in the kit animate on first draw only; route-level motion polish is phase 8.
+- Download PNG works for the Recharts charts; HTML charts (heatmap, ranked/split bars, diverging list) offer table and CSV
+  only.
+- The data book is rebuilt per day: a mutation made just before midnight is lost when the day changes.
+
+### Open questions for Ramin
+
+1. **"vs last month"**: month-to-date vs the whole previous month (current; matches the brief's figures, but early in a
+   month expenses look like they collapsed) — or the same days of the previous month (always fair, figures differ slightly
+   from the brief)?
+2. **Brief figures the data can't all meet** (net worth $787K, loans outstanding $283.97K, runway 14.2, Finance revenue
+   $42.5K, bond yield 7.27%, F&O $21.36M): keep the derived values (consistent across pages), or re-tune fixtures toward
+   particular ones?
+3. **Runway**: liquid cash ÷ average monthly expenses (gross burn, 7.9 months) — or net burn (expenses − income), which is
+   negative here and would read "no burn"?
+4. **Europe / Capital**: scaled copies of the same business (shared client and holding names) — fine for a template, or
+   should they get their own names?
+
+Resolved by the orchestrator (phase 2's questions): Resources and footer links stay on `siteConfig.links` (the buyer edits
+them; the phase 8 README will say so); the tablet rail stays ⌘B-to-pin; no separate reporting-currency switch — each
+entity reports in its own base currency, no FX in the data layer; the persona stays Avery Lund.
+
+### Handover notes for phase 4 (Finance, Cash flow, Net worth)
+
+- **Finance**: `useInsights("finance")` → three `InsightCard`s; KPIs from `useProfitSummary()` (income/expense/profit for the
+  period, `.twelveMonths` net profit with change, `.runway`) and `useProcessing()` (`processed`/`processedChange` for
+  "Transactions processed", `volume`/`volumeChange`/`volumeDays` for payment volume + `Sparkline`, `channels` for the
+  payment-channels `SplitBar`, `counterparties` with `change`). Revenue this month = `useCashTotals()` income; mini bars from
+  `useRevenueStreams("12m")` (see the KPI demo in `kit-basics.tsx`). Yearly report → `useRevenueStreams("ytd" | "12m")` +
+  `StackedBars` + `ChartLegend` toggles (copy `RevenueByStream` in `chart-sections.tsx`). Top revenue sources →
+  `useCategoryTotals("income")` + `RankedBarRow`. Team & access → `useTeam()` + `DataTable` (copy `TeamTable` in
+  `table-sections.tsx`).
+- **Cash flow**: `useCashTotals()` (this month, changes vs last month), `useCashFlow("week" | "month" | "year")` →
+  `GroupedBars` with `line` = net; income/expense sparklines from `useCashFlow("month")`; `useGoals()` → `Ring` + `Meter`
+  milestones (demo in `kit-basics.tsx`); `useTopFlowSources()` → `DivergingList` with `flowColors`; `useUpcomingBills(30)` →
+  `TimelineRow` + total; recent activity → `useTransactions()` filtered to non-transfers; cash movements → `DataTable`.
+- **Net worth**: `useNetWorth()` → `value` (hero `StatCard` / `Money size="display"`), `weeks` (`TimeSeriesArea` with
+  `markers`), `growth` (`DivergingBars`), `assets` (`Donut`, slots 1–5 in order), `liabilities` (`RankedBarRow` with
+  `meterTone="goal"` on `paidShare`), `liquid`/`liquidShare` (`Meter` with a tick at 20), `debtToAssets` (`SplitBar` assets
+  vs `chartChrome.other`), `debtPaidShare`, `monthlyDebtPayments`, `debtFree`. Top holdings per class: the four book hooks.
+- Hooks return `{ data, isPending, error, refetch }`; pass `isPending` to `StatCard loading`, `ChartCard loading` and
+  `DataTable loading`. Every page should keep one `surface-hero` (StatCard `variant="hero"`).
+- Numeric DataTable columns sort largest first on the first click (TanStack's default for numbers). Give each column a
+  `meta.label` (menus, CSV) and `meta.align: "right"` for figures; ids must match `facets[].columnId`.
+- In tests, wait for data like `kitReady` does (rows visible, no skeleton left) — the simulated latency is real.
+- **For phase 8 (performance)**: /dev/kit's data has taken more than 10 s to arrive under load (four test workers on a
+  busy machine; the simulated latency is only 250–600 ms, the rest is the client building the ledger and rendering 13
+  charts) — measure first-data time on the real pages before deciding on code-splitting, a lighter first query or
+  building the book off the main thread.
+
+### Experience notes
+
+- **Designing the data was the phase.** The brief's §12 figures come from a reference template whose pages never agreed
+  with each other (Finance revenue $42.5K −22% vs Cash-flow income $34.6K +12.2%; net worth $787K; loans $283.97K; runway
+  14.2 months). The ledger is generated *from* the other records, and one balancing row per month (a consulting payment,
+  a wholesale order) lands income and expenses on target, so the specific pages' figures come out exactly on 28 Oct and
+  the roll-ups (net worth, runway, profit) are whatever the records add up to. The unit test pins both: the brief's
+  figures on the reference day, and the invariants on three dates for all three entities — the February run is what
+  caught a balancing row turning into its opposite (a negative "wholesale order" early in a month) before any page used it.
+- **What the screenshots caught that tests didn't**: the "This month" expense delta read +11.0% instead of −8.4% (the
+  comparison window was the 28 days before, not September); the net-worth markers ran off the plot and onto the axis;
+  non-nice ticks (+3.5% / +0.5% / $787.7K); budget-vs-actual bars too thin to read side by side (now a bullet overlap); the
+  heatmap's weekday labels drifting from their rows and "May May"; the select-all box showing a full tick for a partial
+  selection (lesson 3.5); every skeleton invisible — first blamed on muted-on-card contrast, then traced to shadcn's own
+  `shimmer` utility (lesson 3.6); on phones, the Team table's search squeezed to "Sear" by its actions and chart titles
+  squeezed into three lines by their range controls; a truncated search placeholder.
+- **What the tests caught that the eye didn't**: CSV export with only a header (lesson 3.2), the combobox's "Create …"
+  row never appearing (lesson 3.3), TanStack sorting numbers largest-first on the first click (documented; my
+  assumption), axe label-in-name on three phase 2 shell triggers and an unfocusable scrollable table view, two `h1`s on
+  /dev/kit (the PageHeader demo), and locators that matched twice ("Status" facet vs header, "Cash flow" vs "Top cash flow
+  sources").
+- **Load**: the kit is by far the heaviest page (13 charts, two tables, the whole ledger on the client). In the first full
+  run 4 kit tests and 1 smoke test passed the 60 s limit with four workers (each passes alone in 15–30 s); the kit specs
+  and the kit's smoke shots now have 180 s, the axe spec 300 s (axe alone takes 27–53 s on the kit page with 2 workers).
+- **Measurements**: Holdings' book 2,151 transactions (Europe 2,185), built in 234 ms in Node on a quiet machine and
+  4.3 s while the suite ran alongside; 33 unit tests in 11.2 s; `next build` 61 s wall the first time (compile 22.8 s,
+  TypeScript 25 s), 40–60 s later (compile 8.4–22.8 s, TypeScript 10.6–28.4 s); full suite: 237 passed / 9 failed in
+  15.6 min, 246 passed in 16.2 min, 244 / 2 twice (load), and the final 246 passed in 13.2 min (checks table).
+- **Avoided**: `shadcn add chart` (its registry item pins recharts@3.8.0 over the installed 3.10.1) — the files were
+  written from the registry JSON instead, which needed the import rewrite of lesson 3.1. UpFork's library had no recharts
+  or TanStack Table lessons (`search_lessons`, `preflight` on the stack); L-FTSH (axe label-in-name) and L-DVXR (Base UI
+  checkbox) applied and are cited.
+
+### Lessons recorded: 6 (`docs/LESSONS.md` 3.1–3.6)
+
+---
+
 ## §17 Final acceptance checklist
 
 **Shell**

@@ -34,7 +34,6 @@ export function EntitySwitcher() {
             <SidebarMenuButton
               size="lg"
               className="gap-2.5 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-              aria-label={`Entity: ${entity.name}. Switch entity`}
             >
               <EntityLogo name={siteConfig.name} initials={siteConfig.name.charAt(0)} tone="brand" size="sm" />
               <span className="grid min-w-0 flex-1 text-left">
@@ -43,6 +42,8 @@ export function EntitySwitcher() {
                   {entity.currency} · {entity.fiscalYear}
                 </span>
               </span>
+              {/* The visible name stays the accessible name (axe label-in-name); the action is added for screen readers. */}
+              <span className="sr-only">. Switch entity</span>
               <ChevronsUpDown aria-hidden strokeWidth={1.75} className="ml-auto size-4 text-muted-foreground" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>

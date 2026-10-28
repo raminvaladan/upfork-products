@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from "@playwright/test"
+import { expect, type BrowserContext, type Page } from "@playwright/test"
 
 import { APPEARANCE_KEY, defaultAppearance, type Appearance } from "../../src/lib/appearance"
 
@@ -72,4 +72,18 @@ export async function screenshotFullPage(page: Page, path: string) {
   })
   await page.screenshot({ path, fullPage: true })
   await style.evaluate((node) => (node as Element).remove())
+}
+
+/**
+ * Opens /dev/kit and waits until the fixtures have resolved (the simulated latency is 250–600ms per query): the
+ * transactions table (or its phone cards) has rows, no skeleton is left in it, and the charts have drawn.
+ */
+export async function kitReady(page: Page) {
+  await page.goto("/dev/kit", { waitUntil: "load" })
+  const table = page.locator('[data-slot="data-table"]').first()
+  // A real row (clickable, or a phone card), not one of the 8 skeleton rows the table shows while loading; on a busy
+  // machine the data took over 10 s to arrive, hence the longer wait.
+  await expect(table.locator("tbody tr[data-clickable], ul > li").first()).toBeVisible({ timeout: 60_000 })
+  await expect(table.locator('[data-slot="skeleton"]')).toHaveCount(0)
+  await expect(page.locator(".recharts-surface").first()).toBeVisible({ timeout: 60_000 })
 }
