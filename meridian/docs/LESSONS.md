@@ -200,3 +200,64 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
   page.on("response", (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`) }) // stays empty
   // fix: add src/app/icon.svg
   ```
+
+## 1.1 — shadcn's `cn` reads a custom font size like `text-caption` as a colour and silently drops it
+- kind: tools
+- rule: If a custom `--text-*` size vanishes when merged with a text colour, register it with createCn from "cn/config", and alias "cn" in tsconfig paths so shadcn's components use it too.
+- applies_to: cn@>=0.5 <1, tailwindcss@>=4 <5, shadcn@>=4.22 <5
+- packages: cn@0.5.0, tailwindcss@4.3.3, shadcn@4.23.0, next@16.4.3
+- assumed: a font size defined in Tailwind's theme (`--text-caption: 0.75rem` with line height, weight, tracking) merges like `text-sm`: `cn("text-caption", "text-muted-foreground")` keeps both.
+- happened: probe in Node: `cn("text-caption", "text-muted-foreground")` → `"text-muted-foreground"`; `cn("text-kpi", "text-positive-text", "text-display")` → `"text-positive-text text-display"`; `cn("p-card", "p-4")` → `"p-card p-4"` (both kept, CSS order decides). The merger only knows Tailwind's built-in scales, so an unknown `text-x` lands in the text-colour group.
+- why: `cn` reproduces tailwind-merge's conflict rules, which classify classes by name, not by reading your CSS; its README notes classes that "look like" utilities are treated as such. Configuring `@/lib/utils` alone isn't enough: shadcn 4.22+ components import `{ cn } from "cn"` directly.
+- fix: `src/lib/utils.ts` exports `createCn({ extend: { theme: { spacing: ["card", "row"] }, classGroups: { "font-size": [{ text: ["display", "h1", …, "caption", "overline"] }], "max-w": [{ "max-w": ["content"] }], "inset-shadow": [{ "inset-shadow": ["highlight"] }] } } })`, and tsconfig `paths` maps the bare specifier `"cn"` to that file (exact match, so `"cn/config"` still resolves to the package).
+- check: probe after the fix → `"text-caption text-muted-foreground"`, `"text-positive-text text-display"`, `"p-4"`; in Chrome, the shadcn Button with `className="text-caption"` renders classes `… text-primary-foreground … text-caption` (its `text-sm` merged away), computed font-size 12px; `pnpm typecheck` and `pnpm build` pass with the alias.
+- evidence: Node probe output before/after; `getComputedStyle` of `[data-testid=cn-alias-check]` on /dev/tokens, 2026-10-28.
+- snippet:
+  ```ts
+  // src/lib/utils.ts
+  - export { cn } from "cn"
+  + import { createCn } from "cn/config"
+  + export const cn = createCn({
+  +   extend: { classGroups: { "font-size": [{ text: ["display", "h1", "h2", "card-title", "kpi", "body", "body-strong", "small", "caption", "overline"] }] } },
+  + })
+  ```
+  ```jsonc
+  // tsconfig.json → compilerOptions.paths
+  "cn": ["./src/lib/utils.ts"]
+  ```
+
+## 1.2 — Next.js's CSS build turns oklch() tokens into a hex fallback plus lab(): the browser reports lab(), not oklch()
+- kind: not-in-docs
+- rule: If getComputedStyle returns `lab(98.2% -.09 -1.13)` for a token you wrote as oklch(), the CSS build rewrote it: parse lab() (and oklab()) in any runtime colour maths.
+- applies_to: next@>=16.4 <17, tailwindcss@>=4.3 <5
+- packages: next@16.4.3 (Turbopack), tailwindcss@4.3.3, @tailwindcss/postcss@4.3.3, Chrome 156
+- assumed: `getComputedStyle(document.documentElement).getPropertyValue("--background")` returns the value as written in globals.css, `oklch(0.985 0.003 264)`.
+- happened: it returned `lab(98.248% -.0918508 -1.13485)`, so a contrast table that parsed only oklch()/rgb()/hex showed nothing. The served CSS had `:root { --background: #f9fafc; … }` followed by `@supports (color: lab(0% 0 0)) { :root { --background: lab(98.248% …) } }`; the stylesheet held 220 `lab(` and only 2 `oklch(` (both inside color-mix()).
+- why: the CSS is lowered for the configured browser targets (Lightning CSS): oklch() becomes a hex fallback plus lab() behind @supports, and Chrome takes the lab() branch.
+- fix: `parseColor` in src/lib/contrast.ts also reads `lab()` (CIE Lab D50 → Bradford → linear sRGB, per CSS Color 4) and `oklab()`, with numbers like `-.09` and `1e-5`.
+- check: `parseColor("lab(98.248% -.0918508 -1.13485)")` and `parseColor("oklch(0.985 0.003 264)")` both give #f9fafc and the same ratio against white (1.0441); the live table on /dev/tokens then shows the same ratios as the Node check over globals.css (muted-foreground on card 5.28:1, chart-axis on card 4.85:1).
+- evidence: fetched CSS chunk and probe output, 2026-10-28.
+- snippet:
+  ```ts
+  const NUM = String.raw`(-?[\d.]+(?:e-?\d+)?)`
+  const LAB = new RegExp(String.raw`^lab\(\s*${NUM}(%?)\s+${NUM}(%?)\s+${NUM}(?:\s*\/\s*${NUM}(%?))?\s*\)$`)
+  // lab → XYZ (D50) → Bradford to D65 → linear sRGB → WCAG luminance
+  ```
+
+## 1.3 — Tailwind 4 generated bg-green-500 because the brief and the token-guard script mention it
+- kind: tools
+- rule: If banned palette classes show up in your built CSS but no component uses them, Tailwind found them in docs or scripts: add `@source not "../../docs"` (and scripts, tests) to globals.css.
+- applies_to: tailwindcss@>=4.1 <5
+- packages: tailwindcss@4.3.3, @tailwindcss/postcss@4.3.3, next@16.4.3
+- assumed: Tailwind generates utilities from the app's source files.
+- happened: the served CSS held `--color-green-500: lab(70.5521% -66.5147 45.8072)`, `--color-emerald-600` and `--color-blue-500` — exactly the classes quoted as forbidden in docs/BRIEF.md (§14.1) and in the comment of scripts/check-tokens.mjs.
+- why: Tailwind 4's automatic source detection scans every non-ignored text file in the project, Markdown and scripts included.
+- fix: in src/app/globals.css, `@source not "../../docs"; @source not "../../scripts"; @source not "../../tests"; @source not "../../qa";`.
+- check: after a reload, none of `--color-green-500`, `--color-emerald-600`, `--color-blue-500`, `.bg-green-500`, `.text-white` occurs in any stylesheet of /dev/tokens (fetched and searched in the page).
+- evidence: stylesheet search before (3 variables found) and after (0), 2026-10-28.
+- snippet:
+  ```css
+  @import "tailwindcss";
+  @source not "../../docs";
+  @source not "../../scripts";
+  ```

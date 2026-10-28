@@ -2,41 +2,412 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Tailwind scans every file it can see for class names. These hold none of the UI's (the brief and the token guard
+   quote banned palette classes such as bg-green-500, which would otherwise be generated into the CSS). */
+@source not "../../docs";
+@source not "../../scripts";
+@source not "../../tests";
+@source not "../../qa";
+
+/*
+ * Meridian design tokens (docs/BRIEF.md §6). Components reference these tokens only: Tailwind classes such as
+ * `bg-card` / `text-positive-text`, or `var(--token)`. `scripts/check-tokens.mjs` fails the build on raw colours in
+ * components, and `scripts/check-contrast.mjs` measures every text pair below against WCAG 2.2 AA in both modes and
+ * every preset.
+ *
+ * Where a value differs from the brief's §6 block it is marked "measured:" with the ratio that made the change.
+ */
+
 @custom-variant dark (&:is(.dark *));
+/* Customizer state lives on <html> as data attributes, set on the server from the appearance cookie. */
+@custom-variant density-compact (&:where([data-density="compact"] *));
+@custom-variant privacy (&:where([data-privacy="on"] *));
+
+:root {
+  color-scheme: light;
+  --radius: 0.75rem; /* 12px base */
+
+  /* surfaces & text */
+  --background: oklch(0.985 0.003 264); /* #f9fafc  page / inset panel */
+  --foreground: oklch(0.2 0.022 264); /* #111620 */
+  --card: oklch(1 0 0); /* #ffffff */
+  --card-foreground: oklch(0.2 0.022 264);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.022 264);
+  --muted: oklch(0.965 0.005 264); /* #f2f3f7  wells, table header, skeleton */
+  --muted-foreground: oklch(0.53 0.02 264); /* #666c78  secondary text (5.28:1 on card) */
+  --secondary: oklch(0.965 0.005 264);
+  --secondary-foreground: oklch(0.25 0.03 266);
+  --accent: oklch(0.955 0.012 266); /* #ecf0f9  hover wash */
+  --accent-foreground: oklch(0.25 0.03 266); /* #1b2130 */
+  --border: oklch(0.922 0.008 264); /* #e2e5eb */
+  --input: oklch(0.9 0.01 264); /* #dbdee5 */
+
+  /* brand (the Meridian preset; other presets override this group only) */
+  --primary: oklch(0.53 0.2 266); /* #355edd  (white text 5.38:1) */
+  --primary-foreground: oklch(0.99 0.005 266);
+  --primary-soft: oklch(0.965 0.022 266); /* #eef4ff */
+  --primary-soft-foreground: oklch(0.45 0.19 266); /* #2346bc */
+  --ring: oklch(0.62 0.19 266); /* #507cf7 */
+  --hero-tint: oklch(0.6 0.2 295); /* violet, the aurora's top-right glow (§6.2) */
+  /* measured: at the brief's 14% the hero's top-left corner takes muted labels to 4.04–4.33:1 (by preset); 8% keeps
+     ≥4.55:1. Dark mode keeps 14%. */
+  --hero-strength: 8%;
+  /* measured: the brief's 60% puts big figures' symbol and cents at 4.32–4.43:1 on the hero; 65% gives ≥5.05:1 */
+  --money-minor-opacity: 0.65;
+
+  /* signature accent */
+  --gold: oklch(0.76 0.14 80); /* #dfa635 */
+  --gold-soft: oklch(0.97 0.03 85); /* #fef4df */
+  --gold-foreground: oklch(0.5 0.1 70); /* #875814 */
+
+  /* semantic (mark = fills/icons/lines, text = numbers & labels, soft = chip/alert backgrounds) */
+  --positive: oklch(0.7 0.15 178); /* #07b89e */
+  --positive-text: oklch(0.52 0.105 178); /* #037a69 */
+  --positive-soft: oklch(0.97 0.03 178); /* #e1fcf5 */
+  --negative: oklch(0.56 0.2 25); /* #d02b31 */
+  --negative-text: oklch(0.52 0.19 25); /* #be222a */
+  --negative-soft: oklch(0.97 0.018 25); /* #fff2f0 */
+  --warning: oklch(0.78 0.16 70); /* #f7a224 */
+  --warning-text: oklch(0.53 0.12 60); /* #9d580c */
+  --warning-soft: oklch(0.975 0.035 80); /* #fef6e7 */
+  --info: oklch(0.64 0.13 238); /* #2696d1 */
+  --info-text: oklch(0.5 0.12 240); /* #026a9d */
+  --info-soft: oklch(0.97 0.02 238); /* #ecf7ff */
+  --destructive: oklch(0.56 0.2 25); /* = negative; solid only inside confirm dialogs (§7.2) */
+  --destructive-foreground: oklch(0.99 0.005 25); /* added: white text on the solid destructive button (5.00:1) */
+
+  /* charts — categorical slots (fixed order, see §8.2) */
+  --chart-1: oklch(0.58 0.19 266); /* #456fe9 sapphire */
+  --chart-2: oklch(0.72 0.125 205); /* #11bac8 aqua */
+  --chart-3: oklch(0.76 0.145 80); /* #e1a52c aurum */
+  --chart-4: oklch(0.64 0.19 338); /* #d155b3 orchid */
+  --chart-5: oklch(0.7 0.16 45); /* #ed7940 tangerine */
+  --chart-6: oklch(0.46 0.15 330); /* #84307f plum */
+  --chart-other: oklch(0.78 0.012 264); /* #b3b7bf "Other" is always neutral */
+  --chart-grid: oklch(0.93 0.006 264); /* #e6e8ec */
+  /* measured: the brief's oklch(0.62 0.015 264) gives tick labels 3.64:1 on card; 0.55 gives 4.85:1 (AA text) */
+  --chart-axis: oklch(0.55 0.015 264); /* #6d727b tick labels, zero line, crosshair */
+  /* sequential / ordinal (sapphire, light → dark = low → high) */
+  --seq-1: oklch(0.86 0.08 266); /* #bcd1ff  (heatmap only; too light for ordinal) */
+  --seq-2: oklch(0.78 0.18 266); /* #96b6fe */
+  --seq-3: oklch(0.69 0.18 266); /* #6c96ff */
+  --seq-4: oklch(0.6 0.18 266); /* #4d77ea */
+  --seq-5: oklch(0.52 0.18 266); /* #375ecf */
+  --seq-6: oklch(0.45 0.18 266); /* #2648b7 */
+  --seq-7: oklch(0.38 0.18 266); /* #1631a0 */
+
+  /* sidebar (shell) */
+  --sidebar: oklch(0.975 0.004 264); /* #f5f7f9  shell behind the inset panel */
+  --sidebar-foreground: oklch(0.38 0.024 264);
+  --sidebar-primary: oklch(0.53 0.2 266);
+  --sidebar-primary-foreground: oklch(0.99 0.005 266);
+  --sidebar-accent: oklch(0.945 0.007 264); /* #eaedf2 hover */
+  --sidebar-accent-foreground: oklch(0.2 0.022 264);
+  --sidebar-border: oklch(0.922 0.008 264);
+  --sidebar-ring: oklch(0.62 0.19 266);
+
+  /* elevation */
+  --shadow-xs: 0 1px 2px oklch(0.2 0.03 264 / 0.05);
+  --shadow-sm: 0 1px 3px oklch(0.2 0.03 264 / 0.07), 0 1px 2px oklch(0.2 0.03 264 / 0.04);
+  --shadow-md: 0 8px 24px -6px oklch(0.2 0.03 264 / 0.12), 0 2px 6px oklch(0.2 0.03 264 / 0.06);
+  --shadow-lg: 0 24px 48px -12px oklch(0.2 0.03 264 / 0.18);
+  --highlight: inset 0 1px 0 oklch(1 0 0 / 0.6);
+
+  /* motion */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+
+  /* customizer: font, density (§10.5) and content width (§7.5) */
+  --font-ui: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-ui-features: "ss01", "cv11";
+  --row-height: 3.25rem; /* 52px table rows */
+  --card-padding: 1.25rem; /* 20px */
+  --content-max: 1440px; /* "Compact" content layout; "Full" removes the cap */
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.155 0.018 264); /* #080c14 */
+  --foreground: oklch(0.965 0.004 264); /* #f2f3f6 */
+  --card: oklch(0.19 0.02 264); /* #0f141d */
+  --card-foreground: oklch(0.965 0.004 264);
+  --popover: oklch(0.215 0.021 264); /* #141923 */
+  --popover-foreground: oklch(0.965 0.004 264);
+  --muted: oklch(0.235 0.02 264); /* #191e28 */
+  --muted-foreground: oklch(0.72 0.018 264); /* #9fa5b0  (7.45:1 on card) */
+  --secondary: oklch(0.235 0.02 264);
+  --secondary-foreground: oklch(0.95 0.01 266);
+  --accent: oklch(0.255 0.025 266); /* #1d232f */
+  --accent-foreground: oklch(0.95 0.01 266);
+  --border: oklch(0.29 0.02 264); /* #262b36 */
+  --input: oklch(0.31 0.02 264); /* #2b303b */
+
+  --primary: oklch(0.56 0.195 266); /* #3e68e5  (white text 4.72:1) */
+  --primary-foreground: oklch(0.99 0.005 266);
+  --primary-soft: oklch(0.28 0.07 266); /* #18274b */
+  --primary-soft-foreground: oklch(0.82 0.09 266); /* #a9c3fe  (also links in dark) */
+  --ring: oklch(0.66 0.17 266); /* #618bf9 */
+  --hero-strength: 14%;
+
+  --gold: oklch(0.78 0.13 82); /* #e1af4a */
+  --gold-soft: oklch(0.27 0.04 80); /* #31240e */
+  --gold-foreground: oklch(0.84 0.11 85); /* #ebc573 */
+
+  --positive: oklch(0.67 0.14 178); /* #0aad95 */
+  --positive-text: oklch(0.79 0.13 178); /* #3fd5bb */
+  --positive-soft: oklch(0.27 0.045 178); /* #062d26 */
+  --negative: oklch(0.6 0.19 25); /* #db4241 */
+  --negative-text: oklch(0.75 0.15 22); /* #ff8482 */
+  --negative-soft: oklch(0.27 0.06 25); /* #3f1917 */
+  --warning: oklch(0.8 0.15 72); /* #f8ac3d */
+  --warning-text: oklch(0.84 0.13 78); /* #f9bf60 */
+  --warning-soft: oklch(0.28 0.045 72); /* #37250d */
+  --info: oklch(0.7 0.12 238); /* #4ba8e0 */
+  --info-text: oklch(0.8 0.1 238); /* #7dc7f7 */
+  --info-soft: oklch(0.26 0.04 238); /* #0f2735 */
+  /* measured: the brief's oklch(0.6 0.19 25) gives white text 4.20:1; the light value gives 5.00:1 */
+  --destructive: oklch(0.56 0.2 25);
+  --destructive-foreground: oklch(0.99 0.005 25);
+
+  --chart-1: oklch(0.62 0.18 266); /* #527df1 */
+  --chart-2: oklch(0.66 0.12 205); /* #05a5b3 */
+  --chart-3: oklch(0.66 0.13 80); /* #bb881a */
+  --chart-4: oklch(0.62 0.18 338); /* #c752ab */
+  --chart-5: oklch(0.64 0.16 45); /* #d8662a */
+  --chart-6: oklch(0.52 0.15 330); /* #974391 */
+  --chart-other: oklch(0.5 0.015 264); /* #5f636c */
+  --chart-grid: oklch(0.26 0.018 264); /* #20242d */
+  --chart-axis: oklch(0.62 0.015 264); /* #828690 (5.07:1 on card) */
+  /* sequential flips anchor: low = dark, high = light */
+  --seq-1: oklch(0.38 0.17 266); /* #18349b */
+  --seq-2: oklch(0.46 0.17 266); /* #2b4db5 */
+  --seq-3: oklch(0.54 0.17 266); /* #3f66d0 */
+  --seq-4: oklch(0.62 0.17 266); /* #557feb */
+  --seq-5: oklch(0.7 0.17 266); /* #7099ff */
+  --seq-6: oklch(0.78 0.17 266); /* #96b6fe */
+  --seq-7: oklch(0.86 0.09 266); /* #bcd1ff */
+
+  --sidebar: oklch(0.13 0.017 264); /* #05070e */
+  --sidebar-foreground: oklch(0.72 0.018 264);
+  --sidebar-primary: oklch(0.56 0.195 266);
+  --sidebar-primary-foreground: oklch(0.99 0.005 266);
+  --sidebar-accent: oklch(0.2 0.02 264); /* #11161f */
+  --sidebar-accent-foreground: oklch(0.965 0.004 264);
+  --sidebar-border: oklch(0.29 0.02 264);
+  --sidebar-ring: oklch(0.66 0.17 266);
+
+  --shadow-xs: 0 0 0 transparent;
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
+  --shadow-md: 0 12px 32px -8px oklch(0 0 0 / 0.6), 0 0 0 1px oklch(1 0 0 / 0.04);
+  --shadow-lg: 0 24px 56px -12px oklch(0 0 0 / 0.7), 0 0 0 1px oklch(1 0 0 / 0.05);
+  --highlight: inset 0 1px 0 oklch(1 0 0 / 0.045);
+}
+
+/*
+ * Theme presets (§6.1) swap only the brand group: --primary*, --ring, --sidebar-primary*, --sidebar-ring and the
+ * hero tint. Semantic, gold and chart tokens are fixed. The selectors are not tied to <html>, so any element can
+ * preview a preset (the customizer's swatches: `<span data-preset="aurum" class="bg-primary">`). On <html>,
+ * `[data-preset]` (0,1,0) comes after `.dark` (0,1,0) and wins, so each preset restates its dark values under
+ * `.dark[data-preset]` (0,2,0).
+ */
+
+/* Meridian — sapphire, institutional (the default; same values as :root / .dark above) */
+[data-preset="meridian"] {
+  --primary: oklch(0.53 0.2 266);
+  --primary-foreground: oklch(0.99 0.005 266);
+  --primary-soft: oklch(0.965 0.022 266);
+  --primary-soft-foreground: oklch(0.45 0.19 266);
+  --ring: oklch(0.62 0.19 266);
+  --hero-tint: oklch(0.6 0.2 295);
+  --sidebar-primary: oklch(0.53 0.2 266);
+  --sidebar-primary-foreground: oklch(0.99 0.005 266);
+  --sidebar-ring: oklch(0.62 0.19 266);
+}
+.dark[data-preset="meridian"],
+.dark [data-preset="meridian"] {
+  --primary: oklch(0.56 0.195 266);
+  --primary-foreground: oklch(0.99 0.005 266);
+  --primary-soft: oklch(0.28 0.07 266);
+  --primary-soft-foreground: oklch(0.82 0.09 266);
+  --ring: oklch(0.66 0.17 266);
+  --hero-tint: oklch(0.6 0.2 295);
+  --sidebar-primary: oklch(0.56 0.195 266);
+  --sidebar-primary-foreground: oklch(0.99 0.005 266);
+  --sidebar-ring: oklch(0.66 0.17 266);
+}
+
+/* Midnight — deep navy, conservative banking */
+[data-preset="midnight"] {
+  --primary: oklch(0.42 0.12 262); /* #264a8e  (white text 8.36:1) */
+  --primary-foreground: oklch(0.99 0.005 262);
+  --primary-soft: oklch(0.96 0.018 262);
+  --primary-soft-foreground: oklch(0.42 0.12 262);
+  --ring: oklch(0.55 0.13 262);
+  --hero-tint: oklch(0.55 0.1 230); /* steel blue */
+  --sidebar-primary: oklch(0.42 0.12 262);
+  --sidebar-primary-foreground: oklch(0.99 0.005 262);
+  --sidebar-ring: oklch(0.55 0.13 262);
+}
+.dark[data-preset="midnight"],
+.dark [data-preset="midnight"] {
+  /* measured: the brief's oklch(0.62 0.13 262) gives white text 3.58:1; L 0.55 gives 4.78:1 */
+  --primary: oklch(0.55 0.13 262); /* #466fbd */
+  --primary-foreground: oklch(0.99 0.005 262);
+  --primary-soft: oklch(0.27 0.05 262);
+  --primary-soft-foreground: oklch(0.82 0.07 262);
+  --ring: oklch(0.68 0.12 262);
+  --hero-tint: oklch(0.55 0.1 230);
+  --sidebar-primary: oklch(0.55 0.13 262);
+  --sidebar-primary-foreground: oklch(0.99 0.005 262);
+  --sidebar-ring: oklch(0.68 0.12 262);
+}
+
+/* Graphite — monochrome, ultra minimal */
+[data-preset="graphite"] {
+  --primary: oklch(0.28 0.02 264); /* #242933 */
+  --primary-foreground: oklch(0.99 0.005 264);
+  --primary-soft: oklch(0.95 0.006 264);
+  --primary-soft-foreground: oklch(0.3 0.02 264);
+  --ring: oklch(0.5 0.02 264);
+  --hero-tint: oklch(0.6 0.03 264); /* neutral */
+  --sidebar-primary: oklch(0.28 0.02 264);
+  --sidebar-primary-foreground: oklch(0.99 0.005 264);
+  --sidebar-ring: oklch(0.5 0.02 264);
+}
+.dark[data-preset="graphite"],
+.dark [data-preset="graphite"] {
+  --primary: oklch(0.92 0.01 264); /* #e1e5eb, dark-text button */
+  --primary-foreground: oklch(0.2 0.022 264);
+  --primary-soft: oklch(0.28 0.012 264);
+  --primary-soft-foreground: oklch(0.9 0.01 264);
+  --ring: oklch(0.75 0.012 264);
+  --hero-tint: oklch(0.6 0.03 264);
+  --sidebar-primary: oklch(0.92 0.01 264);
+  --sidebar-primary-foreground: oklch(0.2 0.022 264);
+  --sidebar-ring: oklch(0.75 0.012 264);
+}
+
+/* Aurum — private wealth */
+[data-preset="aurum"] {
+  --primary: oklch(0.5 0.1 70); /* #875814 */
+  --primary-foreground: oklch(0.99 0.005 70);
+  --primary-soft: oklch(0.965 0.03 80);
+  --primary-soft-foreground: oklch(0.47 0.1 70);
+  /* measured: oklch(0.62 0.12 75) gave the focus ring 3.56:1 on the page; 0.58 gives 4.20:1 */
+  --ring: oklch(0.58 0.12 72);
+  --hero-tint: oklch(0.65 0.13 45); /* copper */
+  --sidebar-primary: oklch(0.5 0.1 70);
+  --sidebar-primary-foreground: oklch(0.99 0.005 70);
+  --sidebar-ring: oklch(0.58 0.12 72);
+}
+.dark[data-preset="aurum"],
+.dark [data-preset="aurum"] {
+  --primary: oklch(0.78 0.13 82); /* #e1af4a, dark text on gold */
+  --primary-foreground: oklch(0.2 0.03 70);
+  --primary-soft: oklch(0.28 0.045 80);
+  --primary-soft-foreground: oklch(0.85 0.1 85);
+  --ring: oklch(0.74 0.12 82);
+  --hero-tint: oklch(0.65 0.13 45);
+  --sidebar-primary: oklch(0.78 0.13 82);
+  --sidebar-primary-foreground: oklch(0.2 0.03 70);
+  --sidebar-ring: oklch(0.74 0.12 82);
+}
+
+/*
+ * Customizer: font (bundled with @fontsource-variable, downloaded only when chosen), density, width, scale (§10.5).
+ * Font selectors also work on any element, for the customizer's "Aa" samples (add `font-sans`).
+ */
+[data-font="geist"] {
+  --font-ui: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-ui-features: "ss01", "cv11";
+}
+[data-font="inter"] {
+  --font-ui: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-ui-features: "cv11";
+}
+[data-font="plex"] {
+  --font-ui: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-ui-features: normal;
+}
+:root[data-density="compact"] {
+  --row-height: 2.5rem; /* 40px */
+  --card-padding: 1rem; /* 16px */
+}
+:root[data-layout="full"] {
+  --content-max: none;
+}
+/* Root size as a share of the browser's own default, so a reader's larger default font still scales everything. */
+:root[data-scale="sm"] {
+  font-size: 87.5%; /* 14px */
+}
+:root[data-scale="md"] {
+  font-size: 93.75%; /* 15px */
+}
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-ui);
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --radius-sm: calc(var(--radius) - 6px); /* 6px  chips-in-inputs, tiny */
+  --radius-md: calc(var(--radius) - 2px); /* 10px controls */
+  --radius-lg: var(--radius); /* 12px popovers, inner panels */
+  --radius-xl: calc(var(--radius) + 4px); /* 16px cards */
+  --radius-2xl: calc(var(--radius) + 8px); /* 20px inset shell panel, hero */
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-positive: var(--positive);
+  --color-positive-text: var(--positive-text);
+  --color-positive-soft: var(--positive-soft);
+  --color-negative: var(--negative);
+  --color-negative-text: var(--negative-text);
+  --color-negative-soft: var(--negative-soft);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-text: var(--info-text);
+  --color-info-soft: var(--info-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-other: var(--chart-other);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+  --color-seq-1: var(--seq-1);
+  --color-seq-2: var(--seq-2);
+  --color-seq-3: var(--seq-3);
+  --color-seq-4: var(--seq-4);
+  --color-seq-5: var(--seq-5);
+  --color-seq-6: var(--seq-6);
+  --color-seq-7: var(--seq-7);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -45,82 +416,119 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  /* cards: shadow-xs + inset-shadow-highlight (§7.2), the 1px top highlight that keeps dark cards from looking flat */
+  --inset-shadow-highlight: var(--highlight);
+
+  /* density: p-card, px-card, h-row, … follow the customizer's Comfortable / Compact */
+  --spacing-card: var(--card-padding);
+  --spacing-row: var(--row-height);
+  /* content layout: max-w-content is 1440px (Compact) or none (Full) */
+  --container-content: var(--content-max);
 }
 
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+/*
+ * Typography (§7.4): text-display, text-h1 … text-overline set size, line height, weight and tracking together.
+ * These names are registered with the class merger in src/lib/utils.ts; without that, `cn("text-caption",
+ * "text-muted-foreground")` treats text-caption as a colour and drops it.
+ */
+@theme {
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 2rem;
+  --text-h1--font-weight: 600;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: 1.125rem;
+  --text-h2--line-height: 1.625rem;
+  --text-h2--font-weight: 600;
+  --text-h2--letter-spacing: -0.015em;
+  --text-card-title: 0.9375rem;
+  --text-card-title--line-height: 1.375rem;
+  --text-card-title--font-weight: 600;
+  --text-card-title--letter-spacing: -0.01em;
+  --text-kpi: 1.625rem;
+  --text-kpi--line-height: 2rem;
+  --text-kpi--font-weight: 600;
+  --text-kpi--letter-spacing: -0.02em;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-body--font-weight: 400;
+  --text-body-strong: 0.875rem;
+  --text-body-strong--line-height: 1.25rem;
+  --text-body-strong--font-weight: 500;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+  --text-small--font-weight: 400;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 500;
+  --text-caption--letter-spacing: 0.01em;
+  --text-overline: 0.6875rem; /* add `uppercase`; only in data tables' grouped headers */
+  --text-overline--line-height: 1rem;
+  --text-overline--font-weight: 600;
+  --text-overline--letter-spacing: 0.06em;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* motion (§6): replaces Tailwind's default ease-out / ease-in-out curves */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--border) transparent;
   }
+  body {
+    @apply bg-sidebar text-foreground font-sans;
+    font-feature-settings: var(--font-ui-features);
+  }
+  /* tabular figures; font-variant-numeric composes with the font's own features instead of replacing them */
+  .num,
+  [data-num] {
+    font-variant-numeric: tabular-nums;
+  }
+  /* every interactive element shows focus (§7.2); components with their own ring style override this */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* utilities */
+/* The one signature surface per page (§6.2): preset-tinted top-left, hero tint top-right, faint gold bottom-right. */
+@utility surface-hero {
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklch, var(--primary) var(--hero-strength), transparent), transparent 55%),
+    radial-gradient(90% 120% at 100% 0%, color-mix(in oklch, var(--hero-tint) 10%, transparent), transparent 60%),
+    radial-gradient(80% 100% at 100% 100%, color-mix(in oklch, var(--gold) 7%, transparent), transparent 60%),
+    var(--card);
+}
+@utility privacy-blur {
+  filter: blur(max(6px, 0.3em));
+  user-select: none;
 }

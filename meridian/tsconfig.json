@@ -15,7 +15,11 @@
     "incremental": true,
     "noFallthroughCasesInSwitch": true,
     "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./src/*"] }
+    "paths": {
+      "@/*": ["./src/*"],
+      // shadcn components import { cn } from "cn"; this sends them to the merger configured for Meridian's tokens.
+      "cn": ["./src/lib/utils.ts"]
+    }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", "**/*.mts"],
   "exclude": ["node_modules"]

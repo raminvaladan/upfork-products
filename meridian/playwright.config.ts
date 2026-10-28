@@ -18,6 +18,9 @@ export default defineConfig({
   projects: [{ name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } }],
   webServer: {
     command: `pnpm exec next start -p ${PORT}`,
+    // Serves the dev-only pages (/dev/tokens) from the production build, so they can be screenshot; a normal
+    // `next start` answers 404 there (src/app/dev/layout.tsx).
+    env: { MERIDIAN_DEV_PAGES: "1" },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
     timeout: 120_000,
