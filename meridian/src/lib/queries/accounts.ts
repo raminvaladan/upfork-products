@@ -3,16 +3,20 @@
 import { useMutation } from "@tanstack/react-query"
 
 import { useWorkspace } from "@/hooks/use-workspace"
+import type { DayRange } from "@/lib/data/dates"
 import {
+  accountsChange,
   accountsSummary,
   balanceByInstitution,
   balanceHistory,
+  cardSpend,
   cardsDue,
   cardsSummary,
   creditUtilization,
+  totalBalanceHistory,
 } from "@/lib/data/selectors"
 import { dataActions } from "@/lib/data/store"
-import { useEntityQuery } from "@/lib/queries/client"
+import { useEntityQuery, usePeriodRange } from "@/lib/queries/client"
 import type { Card } from "@/types/finance"
 
 /** Accounts, institutions and cards (§12.7, §12.8, §12.22 Connected accounts). */
@@ -23,6 +27,20 @@ export function useAccounts() {
     institutions: data.institutions,
     summary: accountsSummary(data),
     byInstitution: balanceByInstitution(data),
+  }))
+}
+
+/** The Accounts page (§12.7): the accounts, the 30-day total balance and the change over the period (global by default). */
+export function useAccountsOverview(range?: DayRange) {
+  const period = usePeriodRange()
+  const resolved = range ?? period
+  return useEntityQuery("accounts-overview", [resolved], (data) => ({
+    accounts: data.accounts,
+    institutions: data.institutions,
+    summary: accountsSummary(data),
+    byInstitution: balanceByInstitution(data),
+    history: totalBalanceHistory(data, 30),
+    change: accountsChange(data, resolved),
   }))
 }
 
@@ -42,6 +60,7 @@ export function useCards() {
     summary: cardsSummary(data),
     utilization: creditUtilization(data),
     due: cardsDue(data),
+    monthSpend: cardSpend(data),
   }))
 }
 

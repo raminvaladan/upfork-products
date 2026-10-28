@@ -70,16 +70,19 @@ export function useWorkspace(): Workspace {
   )
 }
 
+type WorkspaceState = { period: Period; from: Date | null; to: Date | null; entity: EntityId; currency: Currency | null }
+
 /**
  * Builds in-app links that keep the global state: the sidebar, breadcrumbs and palette use it, so moving between pages
- * never resets the period or entity.
+ * never resets the period or entity. `overrides` changes part of it for one link (a month page linking to that
+ * month's transactions).
  */
 export function useWorkspaceHref() {
   const [state] = useQueryStates(workspaceParsers)
   return React.useCallback(
-    (href: string) => {
+    (href: string, overrides?: Partial<WorkspaceState>) => {
       const [path, query] = href.split("?")
-      const withState = serializeWorkspace(path, state)
+      const withState = serializeWorkspace(path, { ...state, ...overrides })
       if (!query) return withState
       return `${withState}${withState.includes("?") ? "&" : "?"}${query}`
     },

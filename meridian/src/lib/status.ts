@@ -5,6 +5,7 @@ import {
   CircleMinus,
   CircleX,
   Clock,
+  Eye,
   FileText,
   LoaderCircle,
   RefreshCw,
@@ -43,6 +44,8 @@ export const statusMap = {
   paused: { label: "Paused", tone: "warning", icon: Clock },
   "needs-review": { label: "Needs review", tone: "warning", icon: Clock },
   expiring: { label: "Expiring", tone: "warning", icon: Clock },
+  // budget health (§12.6 "Needs attention"): ≥ 60% watch, ≥ 90% at risk, over 100% over budget, else OK (neutral)
+  watch: { label: "Watch", tone: "warning", icon: Eye },
   // negative
   overdue: { label: "Overdue", tone: "negative", icon: TriangleAlert },
   failed: { label: "Failed", tone: "negative", icon: CircleX },
@@ -51,6 +54,7 @@ export const statusMap = {
   "needs-reauth": { label: "Needs re-auth", tone: "negative", icon: TriangleAlert },
   "over-budget": { label: "Over budget", tone: "negative", icon: TriangleAlert },
   stopped: { label: "Stopped", tone: "negative", icon: CircleX },
+  "at-risk": { label: "At risk", tone: "negative", icon: TriangleAlert },
   // info
   frozen: { label: "Frozen", tone: "info", icon: Snowflake },
   processing: { label: "Processing", tone: "info", icon: LoaderCircle },
@@ -61,6 +65,7 @@ export const statusMap = {
   inactive: { label: "Inactive", tone: "neutral", icon: CircleMinus },
   cancelled: { label: "Cancelled", tone: "neutral", icon: CircleMinus },
   archived: { label: "Archived", tone: "neutral", icon: CircleMinus },
+  ok: { label: "OK", tone: "neutral", icon: CircleCheck },
   // gold: rare distinction
   primary: { label: "Primary", tone: "gold", icon: Star },
   default: { label: "Default", tone: "gold", icon: Star },

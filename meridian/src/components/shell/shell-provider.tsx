@@ -30,7 +30,7 @@ type ShellContextValue = {
 const ShellContext = React.createContext<ShellContextValue | null>(null)
 
 /** Inputs, editors and open menus keep their keys: single-letter shortcuts never fire while one has focus. */
-function ownsKeys(target: EventTarget | null) {
+export function ownsKeys(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
   if (target.closest("input, textarea, select, [role=menu], [role=listbox], [role=dialog]")) return true

@@ -1052,6 +1052,245 @@ D10 / D11 / D12 (W1–W12, holdings largest first, growth bars around zero, allo
 
 ---
 
+## Phase 5 — Transactions, Monthly analytics, Budget, Accounts, Cards (2026-10-29)
+
+### What was built
+
+**/transactions** (§12.4, `src/features/transactions/`): PageHeader (Import CSV · Add transaction with its `N` key hint;
+"Updated …" meta). KPI strip for the global period — Money in and Money out (click toggles the Income / Expenses view,
+pressed state), Net (the page's `surface-hero`, money delta), Upcoming · next 7 days (bills, team subscriptions, loan
+instalments, premiums and card statements due within a week, with a "N scheduled" chip). The table (DataTable): saved
+views All · Income · Expenses · Pending · Flagged with counts, search over merchant / description / account / note /
+category / tags, facets Group · Category · Status · Account · Method (Method column in the Columns menu), the date
+range at the right end of the views row (it *is* the global period picker), columns select · Date (and time) · Merchant
+(logo, name, description, a flag icon when flagged) · Group chip · Category · Account (name + masked mono) · Method ·
+Amount (signed per §7.2) · Status chip · `…` (View details, Edit, Split, Flag, Delete). Rows sorted date desc and
+grouped by day under sticky day headers ("Today", "Yesterday", "Mon, Oct 26") with the day's count and net; headers
+disappear when another column leads the sort. Bulk bar: Categorize (searchable category menu, rows of another kind keep
+theirs, Undo), Flag (Undo), Export (CSV of the selection), Delete (confirm, Undo). Phones: cards under the same day
+headers. URL: `?group=income|expense` → the view (Finance / Cash flow links), `?view=`, `?category=` and `?account=` ↔
+the Category / Account facets (Cards' "Transactions"), `?sheet=new` ↔ the add sheet (the palette's "New transaction").
+- **Add transaction sheet** (upgraded, shared): direction, amount, category filtered by direction, date (today by
+  default, never later), counterparty (the ledger's 40 most frequent + "Create …"), account *or card* with balances /
+  free credit (the method follows the source), method, note, **receipt** (drop zone: image or PDF ≤ 10 MB); toast with
+  Undo; the new row arrives highlighted for 1 s (switching to All if the view would hide it). `scope="team"` is
+  Budget's "Add spend" (budgeted categories only, the default card).
+- **Detail sheet** (upgraded, shared with Cash flow and /dev/kit): display amount, status chips, the status timeline
+  Created → Authorized → Settled (pending: "Expected …"; failed: Declined), the counterparty with its 90-day count and
+  total, date / account / method, **editable category** (combobox, toast with Undo), tags (add with Enter, remove),
+  note (saved on blur), receipt drop zone, similar transactions (same counterparty, else same category) that open in
+  the same sheet, Flag / Remove flag.
+- **Split sheet** (row action): 2–5 parts with categories that must add up to the amount; replaces the row, Undo.
+- **Import CSV sheet**: account, a CSV (date, merchant, amount, optional category / note; ISO or M/D/YYYY dates, quoted
+  fields), a template download, preview and skipped-line list; rows tagged "imported", Undo.
+
+**/money-management/monthly-analytics** (§12.5, `src/features/monthly-analytics/`): month picker (‹ October 2026 › with a
+month grid; `?month=`; without it, the month the global period ends in) · Export. KPIs: Team spend ($1,023.64, the
+hero; vs the same days of the month before), Average day, Savings rate (net ÷ income of the whole entity, points vs
+before), Top category (Food $260.60 · 25%). Insights (current month). Spend trend (6 months, the chosen month at full
+strength, the rest 55%, dashed 6-month average with its value in the legend, nice ticks from $0, 2px minimum bars —
+D13). Spend by category (donut, slots 1–5 by category identity, Miscellaneous as neutral Other, centre total — D12).
+Top categories (ranked, share meters, rows → that month's transactions). Recent expenses (7 newest team purchases →
+detail sheet; footer → the month's team spend in Transactions). Spending streaks (current / longest no-spend, the
+busiest day, and the month on a weekday grid in the heatmap ramp, days to come hollow). Income vs expense (the
+entity's income / expense / net with deltas, the two bars, a savings-rate ring in the header, where the expenses went:
+the three biggest operating costs, team spend, the rest). Subscriptions ($96.45 / month · 6 active, by next renewal,
+"In 2 days" warning chip, `…` Cancel reminder / Mark as business, a row opens a sheet with switches and recent charges).
+Daily spend heatmap (180 days to the month's last day, fluid, legend — D14).
+
+**/money-management/budget** (§12.6, `src/features/budget/`): month picker (6 months: the budget history) · Edit budgets
+· Export · Add spend. KPIs: Total budgeted $1,990.00, Spent so far $1,023.64 (51% of the budget), Remaining $966.36 (the
+hero; "+$856.68 left at today's pace"), Days left 3 (until Oct 31). Budget by category (spent of limit, threshold
+meter with today's-pace tick, pencil → inline limit popover with Undo; rows → that category's transactions). Budgeted vs
+actual (horizontal bullet bars, ghost budget, negative cap over limit). Total budget used (51%, 8px meter with pace tick;
+Projected savings, Ideal pace $64.19/day, Actual pace $36.56/day with On track / Over pace). Budget adherence history
+(spend bars + dashed step budget line on one axis, a negative marker over months over budget and "Over budget" in the
+tooltip — D15). Needs attention (by share used, Over budget / At risk / Watch / OK chips, projected month-end spend,
+rows → transactions). Upcoming bills (content height; Vaultbox Storage $2.99 on Oct 30 as a TimelineRow, then a designed
+"No other bills due this month" line and "View all bills →" — D16). Earlier months are read-only.
+
+**/accounts** (§12.7, `src/features/accounts/`): Transfer · Export · Add account. KPIs: Total balance ($287K, the hero,
+30-day change, liquid and frozen), Bank accounts 4 (at 3 banks), Digital wallets 2, Net change over the global period
+(with a delta vs the same days before). Balance by institution (100% bar, slots 1–5, values and shares — a share under
+10% keeps a decimal). Segmented All · Bank accounts · Digital wallets with counts; account cards (logo, name,
+institution, Primary gold / status chips, balance, 30-day sparkline, masked number or e-mail, "Synced …" or Needs
+re-auth, `…` Transfer · Statements (last month as CSV) · Details · Freeze/Unfreeze · Set as primary; hover lift; the
+card opens the **account sheet**: balance and chips, 90-day balance chart with table/CSV, recent transactions, details
+with copy buttons for number, IBAN and SWIFT, Freeze and Transfer). **Add account dialog**: step 1 search + institution
+grid, step 2 type / nickname / currency / primary, then a success state (Undo, Add another, Done). **Transfer sheet**:
+between active accounts, not more than the source holds, today or earlier, Undo.
+
+**/cards** (§12.8, `src/features/cards/`): Export · Add card. KPIs: Total cards 6, Credit 4, Debit 2, Due soon 2 (alert
+variant, statements and next date). Credit utilization (the hero surface: $11.3K of $48K · 23.5%, an 8px meter in
+per-card segments, slots 1–4, a 30% tick "Healthy < 30%", legend per card). Card panels [6][6]: card art (1.586, matte
+gradients by tier from tokens, grain, sheen on hover, invented network marks Arcus / Corda / Lumio / Tessera, outline chip,
+contactless, masked mono number, holder, expiry; frozen = frosted overlay with a snowflake) and details (type ·
+network, Default / Due soon / status chips, owed of limit meter, statement and minimum, spent this month; debit: draws
+on, spent, expiry) and one row of controls: Freeze switch, Set limit (popover, not below what's owed), Transactions
+(→ `?account=`), Reveal (confirm, then an invented full number and CVC for 30 s with a countdown and Hide).
+**Add card sheet** with a live art preview.
+
+**Shared changes** (kit / charts / table / shell / data — `/dev/kit` and the phase 4 pages use them unchanged):
+- DataTable: `groups` (header rows between groups, sticky under the column header, only while that column leads the
+  sort; cards get them on phones), controlled `columnFilters`, `highlightRowId` (1 s `row-arrive`), `viewsAside`.
+- FilterBar actions top-aligned when the filters wrap. PeriodPicker `showRange` / `align`. `ownsKeys` exported from the
+  shell. Shortcuts dialog lists `N`. `useWorkspaceHref(href, overrides)`.
+- Charts: `TrendBars` (D13), GroupedBars `flag` markers (D15), the Donut centre compact only from 10K, SplitBar shares
+  under 10% with one decimal.
+- Kit: `MonthPicker`; statuses `watch`, `at-risk`, `ok`.
+- `features/bills/upcoming-bills.tsx`: Cash flow's `UpcomingBills` moved here (Pay / Schedule / Review unchanged) and
+  `BudgetBills`.
+- Data: selectors `monthRange`, `monthlyAnalytics`, month-aware `budgetStatus` / `budgetHistory` / `spendTrend` /
+  `dailySpend` / `spendStreaks` / `recentExpenses`, `budgetBills`, `upcomingPayments`, `totalBalanceHistory`,
+  `accountsChange`, `cardSpend`; hooks `useMonthlyAnalytics`, `useBudgets(month)`, `useUpcomingPayments`,
+  `useAccountsOverview`, `useMerchants`; mutations `splitTransaction`, `transfer`, `setAccountStatus`,
+  `setPrimaryAccount`, `addAccount`, `setCardLimit`, `setDefaultCard`, `addCard`, `updateSubscription`,
+  `setBudgetLimits`. **Booking or removing a transaction now moves the account (or card) balance** — balances, net
+  worth and liquid cash follow the ledger after any add, delete, transfer or paid bill. Transactions gained `receipt`,
+  subscriptions `reminder`.
+- `globals.css`: card-art tokens and the `card-art` utility, `row-arrive`.
+- `next.config.ts`: `agentRules: false` (lesson 5.1).
+
+### Checks run (final state)
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | exit 0, 0 problems (21 warnings on the way: a CSS class the Tailwind plugin didn't know → `@utility card-art`, unused imports after the bills move, shorthand classes) |
+| `pnpm build` | exit 0; 25 dynamic routes + `○ /icon.svg`; final build compiled in 31.1 s, TypeScript 15.9 s, 88 s wall (the phase's first: 82 s / 92 s / 240 s on a loaded machine; one in between 12.4 s / 12.4 s / 39 s) |
+| `pnpm check:tokens` | "Token guard: 212 files under src/, no raw colours." (card art colours are tokens in globals.css) |
+| `pnpm check:contrast` | "204 required pairs checked, 0 below AA." |
+| `pnpm test:unit` | **42 passed** (35 + 7 new in `tests/unit/pages-data.spec.ts`) in 20.5 s |
+| `tests/e2e/money.spec.ts` (new, 16) | run 1: 2 failures — the highlight bug (fixed in the page) and a heading locator of mine; the list reporter's output stopped after 8 lines, so the run was repeated with a JSON report: 12 passed / 4 failed, all my locators (3× the badge is the link's sibling, 1× `getByText` matched twice) → fixed; run 3: **16 passed** in 2.5 min |
+| `tests/e2e/money-visual.spec.ts` (new, 28) | **28 passed** in 2.8 min (5 pages + 2 sheets × light/dark × 1440/390); after the last layout fixes the Transactions and Budget shots were re-shot: **8 passed** in 0.7 min (one worker) |
+| `tests/e2e/a11y.spec.ts -g "transactions\|monthly analytics\|budget\|accounts\|cards"` | **14 passed** in 2.7 min (5 pages + Transactions with the add sheet (validation shown) and the detail sheet × light/dark; 0 serious/critical) |
+| `tests/e2e/overview.spec.ts` (shared data / table / bills changed) | **16 passed** in 2.0 min |
+| `tests/e2e/overview-visual.spec.ts` | **12 passed** in 1.5 min |
+| `tests/e2e/kit.spec.ts` | **10 passed** in 2.1 min |
+| `tests/e2e/kit-visual.spec.ts` | 18 passed / 2 failed in 3.9 min — `chart-tooltip in light` and `in dark` (the tooltip didn't show within 10 s of the hover, 29 s each); alone, one worker: **2 passed** in 0.4 min → **load-caused** |
+| `tests/e2e/shell.spec.ts` | 29 passed / 4 failed in 5.4 min — the first four tests the four workers started together (`/dashboard/finance`, `/dashboard/cash-flow`, `/dashboard/net-worth`, `/transactions` "lights up its nav item and nothing else", 60 s timeouts at 73–74 s); alone (`-g "lights up its nav item"`, one worker): **21 passed** in 1.4 min → **load-caused** |
+| `tests/e2e/smoke.spec.ts` | the first run was stopped by a teammate session at 37 of 93 (all 37 passed; Ramin's laptop at 100% CPU); one worker: **93 passed** in 5.4 min |
+| Ports 6500–6502 after the runs | nothing listening |
+
+Tests run this phase: 42 unit + 16 money + 28 money-visual + 14 axe + 16 overview + 12 overview-visual + 10 kit + 20
+kit-visual + 33 shell + 93 smoke, each once, failures rerun alone (the full suite waits for phase 8).
+
+**Time to first data** (production build, `next start`, installed Chrome, fresh context at 1440, route rendered once
+before; navigation start → no busy section or skeleton left in `#main`): **Transactions 2.9 s** (DOMContentLoaded 0.43 s, load 1.04 s), **Monthly analytics 2.6 s** (0.23 / 0.70 s), **Budget 2.8 s** (0.64 / 0.83 s), **Accounts 2.6 s** (0.27 / 0.63 s), **Cards 1.8 s** (0.20 / 0.53 s) — measured while the Bench shared the machine (CPU at 37% right after); phase 4's pages took 1.8–2.2 s on a quiet one. The rest is the ledger built on the client, the 250–600 ms simulated latency and the first render — input for phase 8.
+
+Screenshots (local, gitignored): `qa/page-{transactions,monthly-analytics,budget,accounts,cards}-{light,dark}-{1440,390}.png`
+(full page, data loaded) and `qa/sheet-{add-transaction,transaction-detail}-{light,dark}-{1440,390}.png`. Defects shown
+fixed: D17 / D28 (newest first, status chips) in `page-transactions-light-1440.png`; D13 / D12 / D14 (trend bars from
+$0 with nice ticks, donut slots, the fluid heatmap) in `page-monthly-analytics-light-1440.png`; D15 / D16 (the budget
+step line and over-budget marker, the content-height bills card) in `page-budget-light-1440.png`.
+
+### Departures from the brief (and why)
+
+1. **Derived figures, not the brief's samples** (orchestrator's rule). Holdings on Oct 28: Transactions Money in /
+   out / Net = Cash flow's $34.6K / $26.2K / +$8.4K (brief $7.3K / $8.4K / −$1.1K); Upcoming next 7 days $9K, 10
+   scheduled (brief $2.68K, 4); Accounts' month change +$9.6K (brief −$1.4K); team spend vs the same days of September
+   +4.4% (brief +0.7% vs the whole month); Avg day $36.56 (brief $33.02).
+2. **Monthly analytics' Income vs expense and Savings rate are the whole entity's** — $34,600 / $26,180 / +$8,420,
+   24.3% (the same figures as Cash flow) — not the brief's $7,792 / $1,023.64 / 86.9%, which compared a person's salary
+   with the team's card spend. Team spend stays the page's subject (KPI, trend, categories, streaks, heatmap) and is
+   shown as 3.9% of the entity's expenses.
+3. **Month pages have their own month** (`?month=`, the brief's month picker); without one they show the month the
+   global period ends in (Last month → September). Budget's picker covers the 6 months the budget history holds;
+   earlier months are read-only (no Edit budgets / Add spend / inline limits).
+4. **Budget's Upcoming bills = the team subscriptions still to renew this month** (Vaultbox Storage $2.99 on Oct 30 —
+   the brief's iCloud+) — they are what charges the budget; operating bills (rent, payroll) stay on Cash flow, whose
+   card moved to `features/bills` unchanged. Subscriptions charge the card by themselves, so they have no Pay button.
+5. **Projected savings = limit − month-end spend at today's pace** ($856.68), not today's remaining ($966.36, which
+   is the Remaining KPI).
+6. **Pending and Flagged are open items**: those two views list them from any date (so the sidebar's "3 pending"
+   always matches the tab); All / Income / Expenses follow the period.
+7. **Method column in the Columns menu by default** so the table fits 1440 without sideways scroll; the date range is
+   the global period picker at the right end of the views row (one source of truth for the KPIs and the rows).
+8. **Day headers count the whole day** (its rows on the next page too), so the net is the day's.
+9. **Monthly analytics row 3 is [6] | [6]** (brief [7] | [5]): at 5/12 the donut legend cut category names to "Fo…".
+   **Recent expenses shows 7 rows** (brief 5) to sit beside the 6 ranked categories without a blank third.
+10. **The trend's average lives in the legend** ("6-month average $1,005.79"); as a label on the plot it covered the
+    current month's bar.
+11. **Heroes**: Transactions — Net KPI; Monthly analytics — Team spend; Budget — Remaining; Accounts — Total balance
+    (StatCard hero, as the brief allows); Cards — the Credit utilization card.
+12. **Spending streaks adds the month on a weekday grid** and Income vs expense a "where the expenses went" list — real
+    figures instead of empty space beside the 6-row Subscriptions card.
+13. **Cards**: networks are invented (Arcus, Corda, Lumio, Tessera) with their own marks; Reveal shows an invented full
+    number and CVC; holder AVERY LUND (the persona), not the brief's name. Set limit can't go below what is owed.
+14. **Add-transaction date can't be after today**; the account select also lists active cards (team spend is on cards).
+15. **Accounts' "This month" KPI follows the global period** ("Net change · this month").
+16. Status map gained `watch`, `at-risk` and `ok` (Needs attention: Watch / At risk / OK, OK in neutral as the brief says).
+
+### Known gaps
+
+- Imported rows, receipts, tags, splits, new accounts and cards live in the in-memory book (a reload resets them — by
+  design); a receipt keeps only the file's name, size and type.
+- A brand-new account starts at $0 with no history (its sparkline is flat until transactions land on it).
+- Statements download last month's rows as CSV (no PDF statement).
+- The FormSheet's phone drawer centres its title (phase 3 kit; shadcn's drawer header centres bottom drawers) — for the
+  phase 8 polish pass.
+- Insights on Monthly analytics exist for the current month only (the insight selector is this month's); an earlier
+  month shows none.
+- The palette's transaction records still open the Transactions page, not the row's sheet.
+
+### Open questions for Ramin
+
+1. **Income vs expense / Savings rate on Monthly analytics**: the whole entity (current, 24.3%, consistent with Cash
+   flow) — or something team-scoped (there is no "team income" in a business ledger)?
+2. **Budget's Upcoming bills**: team subscriptions due this month (current) — or the operating bills as on Cash flow?
+3. **`agentRules: false`** in next.config: keep (the template ships no AGENTS.md) — or let Next.js write its agent
+   rules for buyers who use AI agents?
+
+### Handover notes for phase 6 (Equities, F&O, Crypto, Mutual funds, Bonds)
+
+- Page pattern as before (PageHeader + `UpdatedMeta` + `ExportMenu` + primary; SectionCard / ChartCard with loading /
+  empty / error; one hero). New shared pieces: `MonthPicker`, `TrendBars`, GroupedBars `flag`, DataTable `groups` /
+  controlled `columnFilters` / `highlightRowId` / `viewsAside`, `useWorkspaceHref(href, overrides)` for links that set
+  their own period, `usePageMonth` for month pages.
+- **Booking a transaction moves balances now** (`moveBalances` in store.ts): an "Add investment" that pays from an
+  account should book the payment through `dataActions.addTransaction` (category `investment`, a transfer) so cash and
+  net worth stay consistent.
+- Transactions understands `?account=<id>` and `?category=<id>` (arrays, comma-separated) and `?view=`; the "Add
+  investment" / "Add position" palette actions go to `?sheet=new` on Equities / F&O.
+- Tests: `moneyPages` in helpers; badges live beside the nav link — address them through
+  `[data-slot="sidebar-menu-item"]` (see `sidebarLink` in money.spec.ts); scope sheet headings with `exact: true`
+  (a "Similar transactions with …" heading also matches a merchant's name).
+
+### Experience notes
+
+- **What the screenshots caught**: the Transactions toolbar wrapping onto two rows with its actions floating between
+  them (→ the date range moved to the views row, one toolbar row at 1440); "$1K" for a $1,023.64 team spend and in the
+  donut's centre (compact formatting rounds small totals away → compact only from 10K there); the 6-month average's
+  label sitting on the October bar; donut names cut to "Fo…" at 5/12; blank bands under Recent expenses, Spending
+  streaks, Income vs expense, Total budget used and Budget by category (filled with real content — 7 purchases, the
+  month on a weekday grid, where the expenses went, a category-health row — or shorter charts, never stretched); the
+  Accounts hero's footnote squeezed into a 50px column by its sparkline; "0%" for an institution holding 0.4%; Primary +
+  Active chips truncating "Business Checking"; card controls wrapping unevenly (→ one full-width row); the Tessera mark
+  (four squares in a 2×2 grid) too close to a well-known logo (→ a diamond); and a day header cut off at the bottom of
+  the table's 70svh scroll region (grouped tables get more height).
+- **What the tests caught**: the new row's 1 s highlight had already expired when the refetched row arrived on a busy
+  machine (the timer started when the sheet closed; it now starts when the row is in the data). The rest were my test
+  mistakes: badges are the nav link's sibling, a "Similar transactions with Saffron Kitchen" heading matched the
+  merchant's name, `getByText` matched a description and a heading.
+- **Harder than expected**: making the brief's numbers mean something in a business ledger — Monthly analytics and
+  Budget are about team spend, but "income vs expense" and "savings rate" only make sense for the whole entity, and
+  "Upcoming bills" on Budget only for what charges the budget (questions 1–2). And the sidebar's "3 pending" vs a
+  period-filtered table: pending and flagged became open items.
+- **Data**: booking a transaction now moves the balance it was booked on — before, a paid bill or an added payment
+  changed Cash flow but not Accounts or Net worth. A unit test pins add / remove / split / transfer / limits.
+- **Tooling**: Bash heredocs broke two Python patch scripts on quoting (scripts written with the Write tool instead);
+  one 500 in `next dev` right after adding a hook ("useAccountsOverview is not a function" — hot reload served the old
+  module; a fresh load was fine); the first `money.spec` run, `--reporter=list` redirected to a file, ended after 8 lines
+  with exit 1 and no summary — every later run also wrote a JSON report; `next dev` wrote an AGENTS.md (lesson 5.1).
+- **Cadence**: about 2.5 hours (23:45–02:10); one run per spec, failures rerun alone (four tests were load-caused).
+- **Load**: a teammate session stopped my spec chain while smoke ran — Ramin's laptop was at 100% CPU with the Bench
+  running; everything after that ran with `--workers=1`. Builds took 240 s (compile 82 s, TypeScript 92 s) under that
+  load, 39–88 s otherwise.
+
+### Lessons recorded: 1 (`docs/LESSONS.md` 5.1)
+
+---
+
 ## §17 Final acceptance checklist
 
 **Shell**
@@ -1079,11 +1318,11 @@ D10 / D11 / D12 (W1–W12, holdings largest first, growth bars around zero, allo
 - [x] Finance (phase 4)
 - [x] Cash flow (phase 4)
 - [x] Net worth (phase 4)
-- [ ] Transactions (+ add sheet, detail sheet)
-- [ ] Monthly analytics
-- [ ] Budget
-- [ ] Accounts (+ add dialog, detail sheet)
-- [ ] Cards
+- [x] Transactions (+ add sheet, detail sheet) (phase 5)
+- [x] Monthly analytics (phase 5)
+- [x] Budget (phase 5)
+- [x] Accounts (+ add dialog, detail sheet) (phase 5)
+- [x] Cards (phase 5)
 - [ ] Equities
 - [ ] F&O
 - [ ] Crypto

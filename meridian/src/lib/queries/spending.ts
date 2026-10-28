@@ -4,11 +4,14 @@ import { useMutation } from "@tanstack/react-query"
 
 import { useWorkspace } from "@/hooks/use-workspace"
 import type { DayRange } from "@/lib/data/dates"
+import type { ISODay } from "@/lib/data/dates"
 import {
+  budgetBills,
   budgetHistory,
   budgetStatus,
   dailySpend,
   goalProgress,
+  monthlyAnalytics,
   recentExpenses,
   spendStreaks,
   spendTrend,
@@ -16,6 +19,7 @@ import {
   teamSpendByCategory,
   thisMonth,
   upcomingBills,
+  upcomingPayments,
 } from "@/lib/data/selectors"
 import { dataActions } from "@/lib/data/store"
 import { useEntityQuery } from "@/lib/queries/client"
@@ -37,8 +41,23 @@ export function useTeamSpend(range?: DayRange) {
   })
 }
 
-export function useBudgets() {
-  return useEntityQuery("budgets", [], (data) => ({ ...budgetStatus(data), history: budgetHistory(data, 6) }))
+/** A month's budget (this month by default; `month` is any day in it), its 6-month history and the bills left in it. */
+export function useBudgets(month?: ISODay) {
+  return useEntityQuery("budgets", [month ?? "this-month"], (data) => ({
+    ...budgetStatus(data, month),
+    history: budgetHistory(data, 6, month),
+    bills: budgetBills(data, month),
+  }))
+}
+
+/** §12.5 for one month (this month by default; `month` is any day in it). */
+export function useMonthlyAnalytics(month?: ISODay) {
+  return useEntityQuery("monthly-analytics", [month ?? "this-month"], (data) => monthlyAnalytics(data, month))
+}
+
+/** Bills, subscriptions, instalments, premiums and card statements due in the next `days` days (§12.4 "Upcoming"). */
+export function useUpcomingPayments(days = 7) {
+  return useEntityQuery("upcoming-payments", [days], (data) => upcomingPayments(data, days))
 }
 
 export function useSetBudgetLimit() {

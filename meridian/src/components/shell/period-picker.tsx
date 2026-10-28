@@ -18,16 +18,17 @@ const presets = periods.filter((period): period is Exclude<Period, "custom"> => 
 
 /**
  * The global period (§10.2): This month · Last month · QTD · YTD · Last 12 months · Custom… Stored in `?period=`
- * (custom adds `?from=&to=`); period-aware pages read `useWorkspace().range`.
+ * (custom adds `?from=&to=`); period-aware pages read `useWorkspace().range`. `showRange` labels the button with the
+ * dates instead (a table toolbar's date range that inherits the global period, §12.4).
  */
-export function PeriodPicker({ compact = false }: { compact?: boolean }) {
+export function PeriodPicker({ compact = false, showRange = false, align = "end" }: { compact?: boolean; showRange?: boolean; align?: "start" | "end" }) {
   const { period, range, setPeriod, setCustomRange } = useWorkspace()
   const [open, setOpen] = React.useState(false)
   const [view, setView] = React.useState<"list" | "custom">("list")
   const [draft, setDraft] = React.useState<DayPickerRange | undefined>()
   const twoMonths = useMediaQuery("(min-width: 640px)")
 
-  const label = period === "custom" ? formatRange(range) : periodShortLabels[period]
+  const label = period === "custom" || showRange ? formatRange(range) : periodShortLabels[period]
 
   function onOpenChange(next: boolean) {
     setOpen(next)
@@ -44,13 +45,13 @@ export function PeriodPicker({ compact = false }: { compact?: boolean }) {
           variant="outline"
           size={compact ? "icon-sm" : "sm"}
           aria-label={compact ? `Period: ${label}` : undefined}
-          className="gap-1.5 bg-card text-foreground dark:bg-card dark:hover:bg-accent"
+          className={cn("gap-1.5 bg-card text-foreground dark:bg-card dark:hover:bg-accent", showRange && "h-8")}
         >
           <CalendarRange strokeWidth={1.75} className="text-muted-foreground" aria-hidden />
           {!compact && (
             <>
-              <span className="max-w-48 truncate">
-                <span className="sr-only">Period: </span>
+              <span className={cn("truncate", !showRange && "max-w-48")}>
+                <span className="sr-only">{showRange ? "Date range: " : "Period: "}</span>
                 {label}
               </span>
               <ChevronDown strokeWidth={1.75} className="text-muted-foreground" aria-hidden />
@@ -58,7 +59,7 @@ export function PeriodPicker({ compact = false }: { compact?: boolean }) {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className={cn("p-1.5", view === "list" ? "w-60" : "w-auto")}>
+      <PopoverContent align={align} sideOffset={8} className={cn("p-1.5", view === "list" ? "w-60" : "w-auto")}>
         {view === "list" ? (
           <div role="radiogroup" aria-label="Period" className="flex flex-col gap-0.5">
             <p className="px-2 pt-1 pb-1.5 text-caption text-muted-foreground">{formatRange(range)}</p>

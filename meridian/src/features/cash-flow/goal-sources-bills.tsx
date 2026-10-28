@@ -6,32 +6,30 @@ import { toast } from "sonner"
 
 import { DivergingList } from "@/components/charts/part-to-whole"
 import { ChartCard } from "@/components/charts/chart-card"
-import { TimelineRow } from "@/components/kit/list-row"
 import { Meter, Ring } from "@/components/kit/meter"
 import { Money } from "@/components/kit/money"
 import { MoneyInput } from "@/components/kit/money-input"
 import { FormSheet } from "@/components/kit/form-sheet"
-import { CardFooterLink, SectionCard } from "@/components/kit/section-card"
+import { SectionCard } from "@/components/kit/section-card"
 import { EmptyState, ErrorState, Skeleton, SkeletonLines } from "@/components/kit/states"
 import { StatusBadge } from "@/components/kit/status-badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Label } from "@/components/ui/label"
-import { useShell } from "@/components/shell/shell-provider"
 import { useWorkspace, useWorkspaceHref } from "@/hooks/use-workspace"
 import { flowColors } from "@/lib/colors"
 import { categoryById } from "@/lib/data/categories"
 import { sumBy } from "@/lib/data/seed"
 import { dataActions } from "@/lib/data/store"
-import { daysFromNow, formatDate, formatMoney } from "@/lib/format"
+import { formatDate, formatMoney } from "@/lib/format"
 import { periodPhrase } from "@/lib/period"
 import { useTopFlowSources } from "@/lib/queries/cash"
-import { useGoals, useUpcomingBills } from "@/lib/queries/spending"
+import { useGoals } from "@/lib/queries/spending"
 import { useCurrency } from "@/components/kit/currency-context"
 
 /**
- * §12.2 row 3: the savings goal as a compact card (fixes D7), the top cash-flow sources around a centre line, and the
- * bills due in 30 days, soonest first (fixes D8), each with Pay or Schedule.
+ * §12.2 row 3: the savings goal as a compact card (fixes D7) and the top cash-flow sources around a centre line (the
+ * bills beside them are features/bills/upcoming-bills.tsx, shared with Budget).
  */
 
 const monthYear = (day: string) => new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))
@@ -221,82 +219,5 @@ export function TopFlowSources({ className }: { className?: string }) {
         negativeColor={flowColors.outflow}
       />
     </ChartCard>
-  )
-}
-
-export function UpcomingBills({ className }: { className?: string }) {
-  const { entityId } = useWorkspace()
-  const currency = useCurrency()
-  const href = useWorkspaceHref()
-  const shell = useShell()
-  const query = useUpcomingBills(30)
-  const bills = query.data?.bills ?? []
-
-  function pay(bill: (typeof bills)[number]) {
-    const undo = dataActions.payBill(entityId, bill.id)
-    toast(`${bill.name} paid`, { description: `${formatMoney(bill.amount, { currency })} to ${bill.payee}`, action: { label: "Undo", onClick: undo } })
-  }
-
-  function schedule(bill: (typeof bills)[number]) {
-    dataActions.setBillAutopay(entityId, bill.id, true)
-    toast(`${bill.name} is scheduled`, {
-      description: `It pays itself on ${formatDate(bill.nextDue, "medium")}.`,
-      action: { label: "Undo", onClick: () => dataActions.setBillAutopay(entityId, bill.id, false) },
-    })
-  }
-
-  return (
-    <SectionCard
-      title="Upcoming bills"
-      description="Next 30 days, soonest first"
-      className={className}
-      footer={
-        query.data && (
-          <>
-            <span className="text-small text-muted-foreground">
-              <Money value={query.data.total} className="font-semibold text-foreground" /> due in 30 days
-            </span>
-            <CardFooterLink href={href("/money-management/budget")}>Budget</CardFooterLink>
-          </>
-        )
-      }
-    >
-      {query.error ? (
-        <ErrorState onRetry={() => void query.refetch()} className="py-0" />
-      ) : query.isPending ? (
-        <SkeletonLines lines={8} />
-      ) : !bills.length ? (
-        <EmptyState compact title="Nothing due in the next 30 days" />
-      ) : (
-        <div className="flex flex-col gap-1">
-          {bills.map((bill) => (
-            <TimelineRow
-              key={bill.id}
-              date={bill.nextDue}
-              title={bill.name}
-              subtitle={bill.needsApproval ? "Needs approval" : bill.autopay ? `${bill.payee} · Auto-pay` : bill.payee}
-              value={<Money value={bill.amount} />}
-              action={
-                // auto-pay bills need nothing; a payroll batch waits for an approver; the rest are paid now when due
-                // within 3 days, or scheduled to pay themselves on the due date
-                bill.needsApproval ? (
-                  <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => shell.open("notifications")}>
-                    Review
-                  </Button>
-                ) : bill.autopay ? undefined : daysFromNow(bill.nextDue) <= 3 ? (
-                  <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => pay(bill)}>
-                    Pay
-                  </Button>
-                ) : (
-                  <Button variant="ghost" size="sm" className="h-7 px-2" onClick={() => schedule(bill)}>
-                    Schedule
-                  </Button>
-                )
-              }
-            />
-          ))}
-        </div>
-      )}
-    </SectionCard>
   )
 }

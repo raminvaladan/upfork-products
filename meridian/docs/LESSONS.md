@@ -540,3 +540,24 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
   - <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 scrollbar-none md:grid md:grid-cols-3">
   + <div className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 scrollbar-none md:grid md:grid-cols-3">
   ```
+
+## 5.1 — `next dev` 16.4 writes an AGENTS.md into the project root on start; a template folder picks it up untracked
+- kind: newer
+- rule: If `git status` shows an untracked AGENTS.md after `next dev` (log: "Generated AGENTS.md for AI agents"), set `agentRules: false` in next.config and delete the file, unless you want it shipped.
+- applies_to: next@>=16.4 <17
+- packages: next@16.4.3
+- assumed: `next dev` only writes inside `.next/`; the project folder stays as committed.
+- happened: the dev log printed "✓ Generated AGENTS.md for AI agents. Set `agentRules: false` in next.config to disable." and `git status --short meridian` showed `?? meridian/AGENTS.md` (679 bytes, a "This is NOT the Next.js you know" block between `<!-- BEGIN:nextjs-agent-rules -->` markers). The block says `next dev` re-adds it if it is removed from a diff.
+- why: Next.js 16.4 generates agent rules (node_modules/next/dist/server/lib/generate-agent-files.js) on dev start; the option is `agentRules?: boolean` in NextConfig (config-schema.js accepts `agentRules: z.boolean().optional()`).
+- fix: `agentRules: false` in next.config.ts (with a comment), the generated file deleted.
+- check: `pnpm dev -p 6501` with the setting: the log has no "Generated AGENTS.md" line, `curl /transactions` → 200, `ls AGENTS.md` → "No such file or directory"; `pnpm typecheck` exit 0 (the key is typed); `git status --short meridian` shows no AGENTS.md.
+- evidence: dev log line above; config-shared.d.ts:1753 `agentRules?: boolean;`; `git status` before/after.
+- snippet:
+  ```ts
+  // next.config.ts
+  const nextConfig: NextConfig = {
+    devIndicators: false,
+  + // `next dev` 16.4 otherwise writes an AGENTS.md into the project root on every start
+  + agentRules: false,
+  }
+  ```

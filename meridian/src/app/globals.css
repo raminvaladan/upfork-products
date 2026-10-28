@@ -120,6 +120,21 @@
   --primary-active: color-mix(in oklch, var(--primary), black 10%);
   /* added (phase 3): the soft edge a sticky table column casts over the rows scrolling under it */
   --shadow-edge: 8px 0 10px -8px oklch(0.2 0.03 264 / 0.2);
+  /* added (phase 5): card art (§12.8) — matte gradients by tier, the same in both themes (it is a physical card);
+     Aurum and Pearl carry dark ink, Sapphire and Graphite light ink */
+  --card-art-sapphire-from: oklch(0.42 0.17 266);
+  --card-art-sapphire-to: oklch(0.3 0.12 280);
+  --card-art-graphite-from: oklch(0.3 0.015 264);
+  --card-art-graphite-to: oklch(0.2 0.02 264);
+  --card-art-aurum-from: oklch(0.78 0.11 82);
+  --card-art-aurum-to: oklch(0.62 0.12 70);
+  --card-art-pearl-from: oklch(0.97 0.005 264);
+  --card-art-pearl-to: oklch(0.9 0.01 264);
+  --card-art-ink-light: oklch(0.98 0.004 264);
+  --card-art-ink-dark: oklch(0.24 0.03 264);
+  --card-art-sheen: oklch(1 0 0 / 0.16);
+  --card-art-edge: oklch(1 0 0 / 0.12);
+  --card-art-frost: oklch(0.97 0.01 250 / 0.42);
 
   /* motion */
   --dur-fast: 120ms;
@@ -620,6 +635,85 @@
 @keyframes flash-negative {
   from {
     background-color: var(--negative-soft);
+  }
+}
+
+/* Card art (§12.8, replaces skeuomorphic card images): a matte gradient by tier, a faint grain, and a diagonal sheen
+   that slides across on hover (still under reduced motion). Ink colour follows the tier. */
+@utility card-art {
+  --art-from: var(--card-art-sapphire-from);
+  --art-to: var(--card-art-sapphire-to);
+  --art-ink: var(--card-art-ink-light);
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: hidden;
+  aspect-ratio: 1.586;
+  border-radius: 1rem;
+  color: var(--art-ink);
+  background: linear-gradient(135deg, var(--art-from), var(--art-to));
+  box-shadow:
+    inset 0 1px 0 var(--card-art-edge),
+    var(--shadow-sm);
+  &[data-tier="graphite"] {
+    --art-from: var(--card-art-graphite-from);
+    --art-to: var(--card-art-graphite-to);
+  }
+  &[data-tier="aurum"] {
+    --art-from: var(--card-art-aurum-from);
+    --art-to: var(--card-art-aurum-to);
+    --art-ink: var(--card-art-ink-dark);
+  }
+  &[data-tier="pearl"] {
+    --art-from: var(--card-art-pearl-from);
+    --art-to: var(--card-art-pearl-to);
+    --art-ink: var(--card-art-ink-dark);
+    outline: 1px solid var(--border);
+    outline-offset: -1px;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.14;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(115deg, transparent 30%, var(--card-art-sheen) 48%, transparent 66%) no-repeat;
+    background-size: 260% 100%;
+    background-position: 120% 0;
+    transition: background-position 700ms var(--ease-out);
+  }
+  &:hover::after,
+  :where(.group):hover &::after {
+    background-position: -20% 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      transition: none;
+    }
+  }
+}
+
+/* A row that was just added (§12.4 "appears at the top with a 1s highlight"): primary-soft fading into the card. */
+@keyframes row-arrive {
+  from {
+    background-color: var(--primary-soft);
+  }
+  to {
+    background-color: var(--card);
+  }
+}
+@utility row-arrive {
+  animation: row-arrive 1s var(--ease-out) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 

@@ -98,7 +98,7 @@ export function FilterBar({
   className?: string
 }) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-2", className)}>
+    <div className={cn("flex flex-wrap items-start gap-2", className)}>
       {/* Full width on phones, so the actions wrap below instead of squeezing the search. */}
       <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-1">
         {children}

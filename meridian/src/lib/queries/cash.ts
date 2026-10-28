@@ -106,6 +106,17 @@ export function useProcessing(range?: DayRange) {
   return useEntityQuery("processing", [resolved], (data) => processingSummary(data, resolved))
 }
 
+/** Counterparties of the last 180 days, most frequent first (the add sheet's counterparty combobox). */
+export function useMerchants(count = 40) {
+  return useEntityQuery("merchants", [count], (data) => {
+    const since = data.transactions.at(-1)?.date ?? data.today
+    const from = new Date(Date.parse(`${since}T00:00:00Z`) - 180 * 86_400_000).toISOString().slice(0, 10)
+    const tally = new Map<string, number>()
+    for (const row of data.transactions) if (row.date >= from && row.group !== "transfer") tally.set(row.merchant, (tally.get(row.merchant) ?? 0) + 1)
+    return [...tally.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, count).map(([name]) => name)
+  })
+}
+
 /** Books a transaction in the selected entity (the add-transaction sheet, §12.4). */
 export function useAddTransaction() {
   const { entityId } = useWorkspace()

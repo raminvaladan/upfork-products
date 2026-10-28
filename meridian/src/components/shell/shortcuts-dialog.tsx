@@ -51,6 +51,7 @@ export function ShortcutsDialog() {
               <Row label="Toggle sidebar" keys={[mod, "B"]} />
               <Row label="Hide amounts" keys={[mod, "."]} />
               <Row label="Send to assistant" keys={[mod, "↵"]} />
+              <Row label="Add a transaction (on Transactions)" keys={["N"]} />
               <Row label="This list" keys={["?"]} />
               <Row label="Close a panel" keys={["Esc"]} />
             </ul>

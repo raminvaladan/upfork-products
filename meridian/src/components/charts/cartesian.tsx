@@ -35,6 +35,7 @@ import {
 } from "@/components/charts/chart-utils"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
 import { budgetColors, chartChrome, polarityColor, polarityColors } from "@/lib/colors"
+import { formatPercent } from "@/lib/format"
 
 /**
  * Cartesian presets of the chart kit (§8.7) on Recharts 3, through shadcn's ChartContainer. They share the §8.6 specs:
@@ -309,6 +310,7 @@ export function GroupedBars({
   series,
   line,
   ghost,
+  flag,
   kind = "money",
   hidden = [],
   layout = "columns",
@@ -319,6 +321,8 @@ export function GroupedBars({
   line?: ChartSeries
   /** The key of the series drawn as a ghost (budget). */
   ghost?: string
+  /** A row field that flags a category (a month over budget): a small negative marker above its bars (§12.6). */
+  flag?: { key: string; label: string; otherwise: string }
   kind?: ValueKind
   hidden?: string[]
   layout?: "columns" | "horizontal-bars"
@@ -373,7 +377,9 @@ export function GroupedBars({
               footer={
                 ghost && actual
                   ? (row) => (Number(row[actual.key]) > Number(row[ghost]) ? <span className="text-negative-text">Over budget</span> : <span>Within budget</span>)
-                  : undefined
+                  : flag
+                    ? (row) => (row[flag.key] ? <span className="text-negative-text">{flag.label}</span> : <span>{flag.otherwise}</span>)
+                    : undefined
               }
             />
           )}
@@ -408,6 +414,20 @@ export function GroupedBars({
             </Bar>
           )
         })}
+        {flag &&
+          !horizontal &&
+          data
+            .filter((row) => row[flag.key])
+            .map((row) => (
+              <ReferenceDot
+                key={`flag-${row.label}`}
+                x={row.label}
+                y={Math.max(...tooltipSeries.map((item) => Number(row[item.key] ?? 0)))}
+                r={0}
+                ifOverflow="visible"
+                shape={(props: { cx?: number; cy?: number }) => <FlagMarker cx={props.cx} cy={props.cy} />}
+              />
+            ))}
         {line && !hidden.includes(line.key) && (
           <Line
             type={line.dashed ? "stepAfter" : "monotone"}
@@ -423,6 +443,92 @@ export function GroupedBars({
           />
         )}
       </ComposedChart>
+    </Frame>
+  )
+}
+
+/** A small negative triangle above a flagged category (a month over budget), pointing down at its bars. */
+function FlagMarker({ cx = 0, cy = 0 }: { cx?: number; cy?: number }) {
+  const top = cy - 14
+  return <path d={`M ${cx - 5} ${top} L ${cx + 5} ${top} L ${cx} ${top + 7} Z`} fill="var(--negative)" stroke="var(--card)" strokeWidth={1.5} strokeLinejoin="round" />
+}
+
+/**
+ * One measure per period as bars (§12.5 spend trend, fixes D13): a domain from zero with nice ticks, every bar at least
+ * 2px tall, the highlighted period at full strength and the others at 55%, and an optional dashed reference line (an
+ * average; its value goes in the card's legend, where it can't sit on a bar).
+ */
+export function TrendBars({
+  data,
+  valueKey = "value",
+  highlightKey = "current",
+  color,
+  reference,
+  kind = "money",
+  label,
+}: {
+  data: ChartRow[]
+  valueKey?: string
+  /** A truthy row field that marks the period drawn at full strength. */
+  highlightKey?: string
+  color: string
+  reference?: { value: number; label: string }
+  kind?: ValueKind
+  label: string
+}) {
+  const format = useValueFormatter(kind)
+  const animate = useFirstDrawAnimation()
+  const [active, handlers] = useActiveIndex()
+  const values = [...numbers(data, [valueKey]), ...(reference ? [reference.value] : [])]
+  const { domain, ticks } = niceDomain(0, Math.max(0, ...values), { room: 0 })
+  const width = axisWidth(ticks, format)
+  const series: ChartSeries[] = [{ key: valueKey, label, color }]
+  return (
+    <Frame series={series} label={label}>
+      <BarChart data={data} barCategoryGap="32%" margin={{ top: 8, right: 12, bottom: 0, left: 0 }} {...handlers}>
+        <CartesianGrid {...gridProps} />
+        <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} tickMargin={8} />
+        <YAxis tick={axisTick} tickLine={false} axisLine={false} width={width} domain={domain} ticks={ticks} tickFormatter={format} />
+        <Tooltip
+          cursor={{ fill: "var(--muted)", opacity: 0.5 }}
+          content={(props) => (
+            <ChartTooltipContent
+              active={props.active}
+              payload={props.payload}
+              label={props.label}
+              series={series}
+              kind={kind}
+              footer={
+                reference
+                  ? (row) => {
+                      const value = Number(row[valueKey] ?? 0)
+                      const versus = reference.value ? ((value - reference.value) / reference.value) * 100 : 0
+                      return (
+                        <span>
+                          {formatPercent(versus, { sign: true })} vs {reference.label.toLowerCase()}
+                        </span>
+                      )
+                    }
+                  : undefined
+              }
+            />
+          )}
+        />
+        {reference && (
+          <ReferenceLine
+            y={reference.value}
+            stroke={chartChrome.axis}
+            strokeWidth={1.5}
+            strokeDasharray="4 4"
+            ifOverflow="extendDomain"
+          />
+        )}
+        <Bar dataKey={valueKey} name={label} fill={color} radius={[4, 4, 0, 0]} minPointSize={2} isAnimationActive={animate} animationDuration={500} {...BAR}>
+          {data.map((row, index) => (
+            <Cell key={index} fillOpacity={(row[highlightKey] ? 1 : 0.55) * dimmed(active, index)} />
+          ))}
+        </Bar>
+      </BarChart>
     </Frame>
   )
 }

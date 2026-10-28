@@ -61,6 +61,32 @@ const targets: Target[] = [
       await expect(sheet).toContainText("Enter an amount above zero")
     },
   },
+  // phase 5's pages with their data, and Transactions with each of its sheets open
+  { name: "transactions", path: "/transactions", act: (page) => pageReady(page, "/transactions") },
+  {
+    name: "transactions with the add sheet",
+    path: "/transactions",
+    act: async (page) => {
+      await pageReady(page, "/transactions?sheet=new")
+      const sheet = page.getByRole("dialog", { name: "Add transaction" })
+      await sheet.getByRole("button", { name: "Add transaction" }).click()
+      await expect(sheet).toContainText("Enter an amount above zero")
+    },
+  },
+  {
+    name: "transactions with the detail sheet",
+    path: "/transactions",
+    act: async (page) => {
+      await pageReady(page, "/transactions")
+      await page.locator("#main tbody tr[data-clickable]").first().click()
+      await expect(page.locator('[data-slot="transaction-sheet"]').getByRole("heading", { name: /Similar transactions/ })).toBeVisible()
+      await expect(page.locator('[data-slot="transaction-sheet"] [data-slot="skeleton"]')).toHaveCount(0)
+    },
+  },
+  { name: "monthly analytics", path: "/money-management/monthly-analytics", act: (page) => pageReady(page, "/money-management/monthly-analytics") },
+  { name: "budget", path: "/money-management/budget", act: (page) => pageReady(page, "/money-management/budget") },
+  { name: "accounts", path: "/accounts", act: (page) => pageReady(page, "/accounts") },
+  { name: "cards", path: "/cards", act: (page) => pageReady(page, "/cards") },
   { name: "invoice (shell)", path: "/invoices/view/5099", act: openShell("/invoices/view/5099") },
   { name: "settings (shell)", path: "/settings/general", act: openShell("/settings/general") },
   {

@@ -46,6 +46,16 @@ export type SavedView<TData> = { id: string; label: string; filter?: (row: TData
 
 export type Facet = { columnId: string; title: string; options: FacetOption[] }
 
+/**
+ * Rows grouped under header rows (§12.4: transactions by day, "Today", "Yesterday", "Mon, Oct 26" with the day's net).
+ * Groups show only while the table is sorted by `columnId` first; any other sort lists the rows plainly.
+ */
+export type RowGroups<TData> = {
+  columnId: string
+  key: (row: TData) => string
+  header: (key: string, rows: TData[]) => React.ReactNode
+}
+
 export type DataTableProps<TData> = {
   /** Names the table for screen readers and the CSV file ("Transactions"). */
   title: string
@@ -71,6 +81,8 @@ export type DataTableProps<TData> = {
   bulkActions?: (rows: TData[], clear: () => void) => React.ReactNode
   /** Buttons at the right of the toolbar ("Invite member"). */
   toolbarActions?: React.ReactNode
+  /** Something at the right end of the saved-views row (the Transactions date range). */
+  viewsAside?: React.ReactNode
   /** Phones (< 768px) get these cards instead of columns (Transactions, Invoices). */
   renderCard?: (row: TData) => React.ReactNode
   emptyTitle?: string
@@ -80,6 +92,13 @@ export type DataTableProps<TData> = {
   /** The saved view, when the page controls it (a "Total liabilities" row that opens the Liabilities view). */
   view?: string
   onViewChange?: (view: string) => void
+  /** The column filters, when the page controls them (a `?category=` link that preselects the Category facet). */
+  columnFilters?: ColumnFiltersState
+  onColumnFiltersChange?: (filters: ColumnFiltersState) => void
+  /** Header rows between groups of rows, sticky under the column header (see RowGroups). */
+  groups?: RowGroups<TData>
+  /** A row that just arrived: it gets a 1s primary-soft highlight. */
+  highlightRowId?: string | null
   className?: string
 }
 
@@ -120,12 +139,17 @@ export function DataTable<TData>({
   onRowClick,
   bulkActions,
   toolbarActions,
+  viewsAside,
   renderCard,
   emptyTitle = "Nothing matches these filters",
   emptyDescription = "Try another search, or clear the filters.",
   exportable = true,
   view: viewProp,
   onViewChange,
+  columnFilters: filtersProp,
+  onColumnFiltersChange,
+  groups,
+  highlightRowId,
   className,
 }: DataTableProps<TData>) {
   // TanStack Table's instance is one mutable object whose getters change under a stable reference, which the React
@@ -141,7 +165,13 @@ export function DataTable<TData>({
     onViewChange?.(next)
   }
   const [sorting, setSorting] = React.useState<SortingState>(initialSorting)
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
+  const [ownFilters, setOwnFilters] = React.useState<ColumnFiltersState>([])
+  const columnFilters = filtersProp ?? ownFilters
+  const setColumnFilters = (updater: ColumnFiltersState | ((old: ColumnFiltersState) => ColumnFiltersState)) => {
+    const next = typeof updater === "function" ? updater(columnFilters) : updater
+    setOwnFilters(next)
+    onColumnFiltersChange?.(next)
+  }
   const [globalFilter, setGlobalFilter] = React.useState("")
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>(() => Object.fromEntries(initialHidden.map((id) => [id, false])))
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
@@ -258,6 +288,24 @@ export function DataTable<TData>({
 
   const filtered = Boolean(globalFilter) || columnFilters.length > 0
   const pageRows = table.getRowModel().rows
+  // Group headers only while the grouping column leads the sort (a day header means nothing in amount order).
+  const grouped = groups && sorting[0]?.id === groups.columnId ? groups : null
+  // every row of a group across pages (a day's net counts the rows on the next page too)
+  const groupRows = new Map<string, TData[]>()
+  if (grouped) {
+    for (const row of table.getPrePaginationRowModel().rows) {
+      const key = grouped.key(row.original)
+      const list = groupRows.get(key)
+      if (list) list.push(row.original)
+      else groupRows.set(key, [row.original])
+    }
+  }
+  const groupStart = (index: number) => {
+    if (!grouped) return null
+    const key = grouped.key(pageRows[index].original)
+    if (index > 0 && grouped.key(pageRows[index - 1].original) === key) return null
+    return { key, rows: groupRows.get(key) ?? [] }
+  }
   const selectedRows = table.getSelectedRowModel().rows.map((row) => row.original)
   const clearSelection = () => table.resetRowSelection()
   const clearFilters = () => {
@@ -281,7 +329,8 @@ export function DataTable<TData>({
   return (
     <div className={cn("flex min-w-0 flex-col gap-3", className)} data-slot="data-table">
       {views && views.length > 1 && (
-        <div role="tablist" aria-label={`${title} views`} className="flex gap-1 overflow-x-auto border-b">
+        <div className="flex items-end gap-2 border-b">
+        <div role="tablist" aria-label={`${title} views`} className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
           {views.map((candidate) => {
             const count = data ? (candidate.filter ? data.filter(candidate.filter).length : data.length) : null
             const selected = candidate.id === view
@@ -310,6 +359,8 @@ export function DataTable<TData>({
               </button>
             )
           })}
+        </div>
+        {viewsAside && <div className="shrink-0 pb-1.5">{viewsAside}</div>}
         </div>
       )}
 
@@ -359,8 +410,16 @@ export function DataTable<TData>({
       ) : mobile && renderCard && !loading ? (
         pageRows.length ? (
           <ul className="flex flex-col gap-2" aria-label={title}>
-            {pageRows.map((row) => (
-              <li key={row.id}>
+            {pageRows.map((row, index) => {
+              const start = groupStart(index)
+              return (
+              <React.Fragment key={row.id}>
+              {start && grouped && (
+                <li data-slot="group-header" className="sticky top-14 z-5 -mx-1 bg-background px-1 pt-2 pb-1 text-overline text-muted-foreground uppercase first:pt-0">
+                  {grouped.header(start.key, start.rows)}
+                </li>
+              )}
+              <li className={cn(row.id === highlightRowId && "*:row-arrive")}>
                 {onRowClick ? (
                   <button
                     type="button"
@@ -373,7 +432,9 @@ export function DataTable<TData>({
                   <div className="rounded-xl border bg-card p-3 shadow-xs">{renderCard(row.original)}</div>
                 )}
               </li>
-            ))}
+              </React.Fragment>
+              )
+            })}
           </ul>
         ) : (
           <div className="rounded-xl border bg-card">
@@ -388,7 +449,8 @@ export function DataTable<TData>({
           data-table-density={density ?? undefined}
           data-scrolled-x={scrolledX || undefined}
           onScroll={(event) => setScrolledX(event.currentTarget.scrollLeft > 0)}
-          className="group/table relative max-h-[70svh] overflow-auto rounded-xl border bg-card shadow-xs"
+          // grouped rows (day headers) need more room: 10 rows and their headers still fit a 900px window
+          className={cn("group/table relative overflow-auto rounded-xl border bg-card shadow-xs", groups ? "max-h-[calc(100svh-8rem)]" : "max-h-[70svh]")}
         >
           <table className="w-full min-w-max border-separate border-spacing-0 text-small">
             <caption className="sr-only">{title}</caption>
@@ -440,11 +502,21 @@ export function DataTable<TData>({
                   </td>
                 </tr>
               ) : (
-                pageRows.map((row) => {
+                pageRows.map((row, index) => {
                   const selected = row.getIsSelected()
+                  const start = groupStart(index)
                   return (
+                    <React.Fragment key={row.id}>
+                    {start && grouped && (
+                      <tr data-slot="group-header">
+                        {/* sticky just under the column header (h-10), opaque so rows slide beneath it */}
+                        <td colSpan={visibleColumns.length} className="sticky top-10 z-5 h-8 border-b bg-card px-3 align-middle text-overline text-muted-foreground uppercase">
+                          {grouped.header(start.key, start.rows)}
+                        </td>
+                      </tr>
+                    )}
                     <tr
-                      key={row.id}
+                      data-highlight={row.id === highlightRowId || undefined}
                       data-state={selected ? "selected" : undefined}
                       data-clickable={onRowClick ? true : undefined}
                       tabIndex={onRowClick ? 0 : undefined}
@@ -455,6 +527,7 @@ export function DataTable<TData>({
                         onRowClick && "cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                         // Row hover / selected (§7.2): accent/60 and primary-soft/60, painted on cells so sticky ones match.
                         "[&>td]:bg-card hover:[&>td]:bg-accent/60 data-[state=selected]:[&>td]:bg-primary-soft/60",
+                        "data-highlight:[&>td]:row-arrive",
                       )}
                     >
                       {row.getVisibleCells().map((cell) => {
@@ -477,6 +550,7 @@ export function DataTable<TData>({
                         )
                       })}
                     </tr>
+                    </React.Fragment>
                   )
                 })
               )}

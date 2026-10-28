@@ -158,6 +158,8 @@ export type Transaction = {
   flagged?: boolean
   note?: string
   tags?: string[]
+  /** A receipt attached in the detail or add sheet (§12.4): the file's name, size and type; kept in memory only. */
+  receipt?: { name: string; size: number; type: string }
   invoiceId?: string
   loanId?: string
   policyId?: string
@@ -190,6 +192,8 @@ export type Subscription = {
   nextRenewal: ISODay
   accountId: string
   businessUse: boolean
+  /** A reminder before each renewal (§12.5 "Cancel reminder" turns it off); on unless set to false. */
+  reminder?: boolean
 }
 
 export type Bill = {

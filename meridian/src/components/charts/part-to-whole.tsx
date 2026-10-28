@@ -81,7 +81,8 @@ export function Donut({
         </ChartContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center" aria-live="polite">
           <span className="max-w-full truncate text-caption text-muted-foreground">{focus ? focus.label : centerLabel}</span>
-          <ChartValue value={focus ? focus.value : total} kind={kind} compact className="text-h2 text-foreground" />
+          {/* compact only from 10K: "$1K" would hide what a $1,023.64 total is */}
+          <ChartValue value={focus ? focus.value : total} kind={kind} compact={Math.abs(focus ? focus.value : total) >= 10_000} className="text-h2 text-foreground" />
           {focus && (
             <span className="text-caption text-muted-foreground">
               {formatPercent(shareOf(focus.value, total))}
@@ -166,7 +167,8 @@ export function SplitBar({ parts, kind = "money", size = "md", legend = true, la
                 <span className="truncate">{part.label}</span>
               </span>
               <span className="flex items-baseline gap-1.5">
-                <span className="text-body-strong text-foreground tabular-nums">{formatPercent(shareOf(part.value, total), { decimals: 0 })}</span>
+                {/* a sliver under 10% keeps a decimal: "0.4%", never "0%" for money that is there */}
+                <span className="text-body-strong text-foreground tabular-nums">{formatPercent(shareOf(part.value, total), { decimals: shareOf(part.value, total) < 10 ? 1 : 0 })}</span>
                 <ChartValue value={part.value} kind={kind} compact className="text-caption text-muted-foreground" />
               </span>
             </li>

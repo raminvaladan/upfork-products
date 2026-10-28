@@ -100,6 +100,15 @@ export async function pageReady(page: Page, path: string) {
   await expect(main.locator('[data-slot="skeleton"]')).toHaveCount(0, { timeout: 60_000 })
 }
 
+/** Phase 5's pages (§12.4–§12.8) and their file names in qa/. */
+export const moneyPages = [
+  { path: "/transactions", name: "transactions", title: "Transactions" },
+  { path: "/money-management/monthly-analytics", name: "monthly-analytics", title: "Monthly analytics" },
+  { path: "/money-management/budget", name: "budget", title: "Budget" },
+  { path: "/accounts", name: "accounts", title: "Accounts" },
+  { path: "/cards", name: "cards", title: "Cards" },
+] as const
+
 /** The three Overview pages (§12.1–§12.3) and their file names in qa/. */
 export const overviewPages = [
   { path: "/dashboard/finance", name: "finance", title: "Finance overview" },
