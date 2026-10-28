@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider, useQuery, type UseQueryOptions } from
 import * as React from "react"
 
 import { useWorkspace } from "@/hooks/use-workspace"
-import { dayRange, type DayRange } from "@/lib/data/dates"
+import { comparisonLabel, dayRange, type DayRange } from "@/lib/data/dates"
 import { onDataChange } from "@/lib/data/store"
 import { getEntityData, type EntityData } from "@/lib/data/workspace"
 
@@ -58,6 +58,9 @@ export function useEntityQuery<T>(
   return useQuery<T>({
     queryKey: [queryRoot, entityId, domain, ...params],
     queryFn: () => fetchFromBook(entityId, select),
+    // A new period, range or bucket keeps the figures on screen until the new ones arrive (§7.5: charts change without
+    // re-drawing from a skeleton). A new entity doesn't: its book is in another currency, so it shows its skeletons.
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[1] === entityId ? previous : undefined),
     ...options,
   })
 }
@@ -66,4 +69,10 @@ export function useEntityQuery<T>(
 export function usePeriodRange(): DayRange {
   const { range } = useWorkspace()
   return React.useMemo(() => dayRange(range), [range])
+}
+
+/** What the global period's deltas compare with: "vs Sep 1–28", "vs September", "vs same days last year". */
+export function useComparisonLabel(): string {
+  const range = usePeriodRange()
+  return React.useMemo(() => comparisonLabel(range), [range])
 }

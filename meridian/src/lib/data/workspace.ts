@@ -26,6 +26,7 @@ import type {
   Institution,
   Invoice,
   Loan,
+  ManualItem,
   Policy,
   ProcessingDay,
   RecurringInvoice,
@@ -70,6 +71,8 @@ export type EntityData = {
   processing: ProcessingDay[]
   counterparties: CounterpartyVolume[]
   approvals: ApprovalRequest[]
+  /** Assets and liabilities added by hand (none in the seed). */
+  manual: ManualItem[]
 }
 
 export function buildEntityData(entityId: EntityId, now: Date = clockToday()): EntityData {
@@ -119,6 +122,7 @@ export function buildEntityData(entityId: EntityId, now: Date = clockToday()): E
     processing: buildProcessing(ctx),
     counterparties: buildCounterparties(ctx),
     approvals: buildApprovals(ctx, { amount: payroll.amount, nextDue: payroll.nextDue, requestedBy: payroll.needsApproval!.requestedBy }),
+    manual: [],
   }
 }
 

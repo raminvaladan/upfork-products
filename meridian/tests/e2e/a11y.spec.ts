@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 
-import { kitReady, setAppearance, shellReady, type Mode } from "./helpers"
+import { kitReady, pageReady, setAppearance, shellReady, type Mode } from "./helpers"
 
 // §14.1: axe on the kit and the shell, light and dark — no serious or critical violations (WCAG 2.2 A/AA rules).
 
@@ -46,7 +46,21 @@ const targets: Target[] = [
       await expect(page.locator("table tbody tr").first()).toContainText(":1")
     },
   },
-  { name: "finance (shell)", path: "/dashboard/finance", act: openShell("/dashboard/finance") },
+  // the Overview pages with their data (phase 4), and Net worth with its create sheet open
+  { name: "finance", path: "/dashboard/finance", act: (page) => pageReady(page, "/dashboard/finance") },
+  { name: "cash flow", path: "/dashboard/cash-flow", act: (page) => pageReady(page, "/dashboard/cash-flow") },
+  { name: "net worth", path: "/dashboard/net-worth", act: (page) => pageReady(page, "/dashboard/net-worth") },
+  {
+    name: "net worth with the add-asset sheet",
+    path: "/dashboard/net-worth",
+    act: async (page) => {
+      await pageReady(page, "/dashboard/net-worth")
+      await page.getByRole("button", { name: "Add asset" }).click()
+      const sheet = page.getByRole("dialog", { name: "Add asset" })
+      await sheet.getByRole("button", { name: "Add asset" }).click()
+      await expect(sheet).toContainText("Enter an amount above zero")
+    },
+  },
   { name: "invoice (shell)", path: "/invoices/view/5099", act: openShell("/invoices/view/5099") },
   { name: "settings (shell)", path: "/settings/general", act: openShell("/settings/general") },
   {

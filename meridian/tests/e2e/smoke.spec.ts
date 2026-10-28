@@ -43,6 +43,12 @@ for (const route of routes) {
 
         // Live measurements on the token page fill in after hydration; the kit's queries resolve after their latency.
         if (route === "/dev/tokens") await expect(page.locator("table tbody tr").first()).toContainText(":1")
+        // the Overview pages (phase 4) are shot with their data in
+        if (route.startsWith("/dashboard/")) {
+          const main = page.locator("#main")
+          await expect(main.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 60_000 })
+          await expect(main.locator('[data-slot="skeleton"]')).toHaveCount(0, { timeout: 60_000 })
+        }
         if (route === "/dev/kit") {
           const table = page.locator('[data-slot="data-table"]').first()
           await expect(table.locator("tbody tr, ul > li").first()).toBeVisible()

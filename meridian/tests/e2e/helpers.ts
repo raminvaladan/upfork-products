@@ -87,3 +87,22 @@ export async function kitReady(page: Page) {
   await expect(table.locator('[data-slot="skeleton"]')).toHaveCount(0)
   await expect(page.locator(".recharts-surface").first()).toBeVisible({ timeout: 60_000 })
 }
+
+/**
+ * Opens a page built on the data layer and waits until every query has answered: the shell is hydrated and nothing in
+ * <main> is busy or still a skeleton (the simulated latency is 250–600ms per query; a busy machine adds seconds).
+ */
+export async function pageReady(page: Page, path: string) {
+  await page.goto(path, { waitUntil: "load" })
+  await shellReady(page)
+  const main = page.locator("#main")
+  await expect(main.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 60_000 })
+  await expect(main.locator('[data-slot="skeleton"]')).toHaveCount(0, { timeout: 60_000 })
+}
+
+/** The three Overview pages (§12.1–§12.3) and their file names in qa/. */
+export const overviewPages = [
+  { path: "/dashboard/finance", name: "finance", title: "Finance overview" },
+  { path: "/dashboard/cash-flow", name: "cash-flow", title: "Cash flow" },
+  { path: "/dashboard/net-worth", name: "net-worth", title: "Net worth" },
+] as const

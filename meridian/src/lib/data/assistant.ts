@@ -1,10 +1,9 @@
-import { addMonths, diffDays, endOfMonth, startOfMonth } from "@/lib/data/dates"
+import { addMonths, comparisonLabel, diffDays, endOfMonth, previousRange, startOfMonth } from "@/lib/data/dates"
 import {
   cashTotals,
   categoryTotals,
   insights,
   invoicesSummary,
-  lastMonth,
   loanStatus,
   netWorth,
   runway,
@@ -46,7 +45,9 @@ const pct = (value: number | null, sign = true) => (value === null ? "—" : for
 
 function expensesAnswer(data: EntityData): AssistantAnswer {
   const current = thisMonth(data)
-  const previous = lastMonth(data)
+  // the same days of last month, like every "vs last month" on the pages
+  const previous = previousRange(current)
+  const versus = comparisonLabel(current).replace(/^vs /, "")
   const now = cashTotals(data, current)
   const before = cashTotals(data, previous)
   const delta = change(now.expense, before.expense) ?? 0
@@ -70,9 +71,9 @@ function expensesAnswer(data: EntityData): AssistantAnswer {
           { money: now.expense, strong: true },
           { text: ", " },
           { text: `${formatPercent(Math.abs(delta))} ${delta < 0 ? "lower" : "higher"}`, strong: true },
-          { text: ` than ${monthName(previous.from)}'s ` },
+          { text: ` than over ${versus} (` },
           { money: before.expense },
-          { text: fell && delta < 0 ? `. ${fell.name} fell the most.` : "." },
+          { text: fell && delta < 0 ? `). ${fell.name} fell the most.` : ")." },
           { text: rose.length ? (delta < 0 ? " A few categories still rose:" : " These rose the most:") : "" },
         ],
       },
@@ -80,7 +81,7 @@ function expensesAnswer(data: EntityData): AssistantAnswer {
         ? [
             {
               type: "table" as const,
-              caption: `Categories that rose, ${monthName(current.from)} vs ${monthName(previous.from)}`,
+              caption: `Categories that rose, ${monthName(current.from)} so far ${comparisonLabel(current)}`,
               columns: ["Category", monthName(current.from), "Change"],
               numeric: [1, 2],
               rows: rose.map((item) => [item.name, { money: item.amount }, pct(item.change)]),
@@ -109,7 +110,7 @@ function runwayAnswer(data: EntityData): AssistantAnswer {
       {
         type: "paragraph",
         spans: [
-          { text: "At the current burn you have " },
+          { text: "At current spend you have " },
           { text: months === null ? "no burn to measure" : `${months.toFixed(1)} months`, strong: true },
           { text: ` of runway. Liquid cash is ${formatPercent(worth.liquidShare, { decimals: 0 })} of net worth, ${worth.liquidShare >= 20 ? "above" : "below"} the 20% policy minimum.` },
         ],

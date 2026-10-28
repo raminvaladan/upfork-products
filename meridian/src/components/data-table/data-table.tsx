@@ -77,6 +77,9 @@ export type DataTableProps<TData> = {
   emptyDescription?: string
   /** Answers the palette's "Export current table" (only the first table on a page does). */
   exportable?: boolean
+  /** The saved view, when the page controls it (a "Total liabilities" row that opens the Liabilities view). */
+  view?: string
+  onViewChange?: (view: string) => void
   className?: string
 }
 
@@ -121,6 +124,8 @@ export function DataTable<TData>({
   emptyTitle = "Nothing matches these filters",
   emptyDescription = "Try another search, or clear the filters.",
   exportable = true,
+  view: viewProp,
+  onViewChange,
   className,
 }: DataTableProps<TData>) {
   // TanStack Table's instance is one mutable object whose getters change under a stable reference, which the React
@@ -129,13 +134,24 @@ export function DataTable<TData>({
   "use no memo"
   const { appearance } = useThemeCustomizer()
   const mobile = useIsMobile()
-  const [view, setView] = React.useState(views?.[0]?.id ?? "all")
+  const [ownView, setOwnView] = React.useState(views?.[0]?.id ?? "all")
+  const view = viewProp ?? ownView
+  const setView = (next: string) => {
+    setOwnView(next)
+    onViewChange?.(next)
+  }
   const [sorting, setSorting] = React.useState<SortingState>(initialSorting)
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
   const [globalFilter, setGlobalFilter] = React.useState("")
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>(() => Object.fromEntries(initialHidden.map((id) => [id, false])))
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
   const [pagination, setPagination] = React.useState({ pageIndex: 0, pageSize: initialPageSize })
+  // a view chosen from outside starts on its first page, like one chosen from the tabs
+  const [lastViewProp, setLastViewProp] = React.useState(viewProp)
+  if (viewProp !== lastViewProp) {
+    setLastViewProp(viewProp)
+    setPagination((current) => ({ ...current, pageIndex: 0 }))
+  }
   const [density, setDensity] = React.useState<"comfortable" | "compact" | null>(null)
   const [scrolledX, setScrolledX] = React.useState(false)
   const shownDensity = density ?? appearance.density

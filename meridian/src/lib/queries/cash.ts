@@ -13,6 +13,7 @@ import {
   processingSummary,
   profitSummary,
   revenueByStream,
+  revenueYearOverYear,
   runway,
   topFlowSources,
   yearToDateMonths,
@@ -93,8 +94,16 @@ export function useInsights(page: Insight["page"]) {
   return useEntityQuery("insights", [page], (data) => insights(data).filter((insight) => insight.page === page))
 }
 
-export function useProcessing() {
-  return useEntityQuery("processing", [], processingSummary)
+/** Revenue per month this year vs the same days last year (the Finance KPI's mini bars). */
+export function useRevenueYearOverYear(months = 6) {
+  return useEntityQuery("revenue-yoy", [months], (data) => revenueYearOverYear(data, months))
+}
+
+/** Payments processed (§12.1): channels and volume over the range (the global period by default). */
+export function useProcessing(range?: DayRange) {
+  const period = usePeriodRange()
+  const resolved = range ?? period
+  return useEntityQuery("processing", [resolved], (data) => processingSummary(data, resolved))
 }
 
 /** Books a transaction in the selected entity (the add-transaction sheet, §12.4). */

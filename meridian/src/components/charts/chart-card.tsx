@@ -99,6 +99,15 @@ function snapshotSvg(svg: SVGSVGElement) {
   return { markup: new XMLSerializer().serializeToString(clone), width, height }
 }
 
+/** The first opaque background behind an element (canvas needs a solid fill: a transparent PNG loses dark text). */
+function surfaceColor(element: HTMLElement) {
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    const color = getComputedStyle(node).backgroundColor
+    if (color && color !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(color)) return color
+  }
+  return getComputedStyle(document.body).backgroundColor
+}
+
 async function downloadPng(container: HTMLElement, title: string) {
   const svg = container.querySelector<SVGSVGElement>("svg.recharts-surface")
   if (!svg) throw new Error("No chart to capture")
@@ -111,7 +120,8 @@ async function downloadPng(container: HTMLElement, title: string) {
   canvas.width = width * scale
   canvas.height = height * scale
   const context = canvas.getContext("2d")!
-  context.fillStyle = getComputedStyle(container).backgroundColor || getComputedStyle(document.body).backgroundColor
+  // the plot's own surface: the card it sits on (the hero card's body is transparent over its aurora)
+  context.fillStyle = surfaceColor(container)
   context.fillRect(0, 0, canvas.width, canvas.height)
   context.scale(scale, scale)
   context.drawImage(image, 0, 0, width, height)
@@ -141,11 +151,17 @@ export function ChartCard({
   onAdjustFilters,
   skeleton = "bars",
   png = true,
+  variant = "default",
+  headline,
   className,
   children,
 }: {
   title: string
   description?: React.ReactNode
+  /** "hero": the page's one signature surface (§6.2) — the aurora runs behind the plot, no box around it. */
+  variant?: "default" | "hero"
+  /** The headline figure under the title (the hero's net worth and its delta). */
+  headline?: React.ReactNode
   /** Segmented ranges, a period control… (left of the menu). */
   actions?: React.ReactNode
   /** A ChartLegend, above the plot. */
@@ -222,7 +238,7 @@ export function ChartCard({
       aria-labelledby={headingId}
       aria-busy={loading || undefined}
       data-slot="chart-card"
-      className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-card shadow-xs inset-shadow-highlight", className)}
+      className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-card shadow-xs inset-shadow-highlight", variant === "hero" && "surface-hero", className)}
     >
       {/* Title, actions, menu in one row from 640px; on phones the actions (a range control) take a row of their own
           under the title so it never squeezes into a narrow column. */}
@@ -269,8 +285,9 @@ export function ChartCard({
           </DropdownMenu>
         </div>
       </div>
+      {headline && (loading ? <div aria-hidden className="flex flex-col gap-2"><Skeleton className="h-10 w-48" /><Skeleton className="h-5 w-28" /></div> : headline)}
       {legend && ready && !asTable && legend}
-      <div ref={body} className="min-w-0 bg-card">
+      <div ref={body} className={cn("min-w-0", variant === "default" && "bg-card")}>
         {content(height)}
       </div>
       {footer && <div className="-mb-1 flex items-center justify-between gap-3 border-t pt-3">{footer}</div>}

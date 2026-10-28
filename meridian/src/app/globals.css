@@ -622,3 +622,30 @@
     background-color: var(--negative-soft);
   }
 }
+
+/* Export → PDF report prints the page (§12.1): only the page itself, on white, at full length — no sidebar, header,
+   footer, page actions or scroll panels. */
+@media print {
+  [data-slot="sidebar"],
+  [data-slot="sidebar-gap"],
+  [data-slot="sidebar-container"],
+  [data-slot="sidebar-inset"] > [data-slot="shell-scroller"] > header,
+  [data-slot="sidebar-inset"] footer,
+  [data-print="hide"] {
+    display: none !important;
+  }
+  [data-slot="sidebar-wrapper"],
+  [data-slot="sidebar-inset"],
+  [data-slot="shell-scroller"] {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  [data-slot="chart-card"],
+  section {
+    break-inside: avoid;
+  }
+}

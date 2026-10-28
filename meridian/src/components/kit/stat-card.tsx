@@ -72,7 +72,8 @@ export function StatCard({
     <>
       <div className="flex items-start justify-between gap-3">
         <span className="text-caption text-muted-foreground">{label}</span>
-        {icon && <IconChip icon={icon} tone={variant === "alert" ? tone : "neutral"} />}
+        {/* phones pair the tiles two by two: the neutral chip makes way for the label (an alert keeps its own) */}
+        {icon && <IconChip icon={icon} tone={variant === "alert" ? tone : "neutral"} className={cn(variant !== "alert" && "max-sm:hidden")} />}
       </div>
       {loading ? (
         <div className="flex flex-col gap-3" aria-hidden>
@@ -88,7 +89,7 @@ export function StatCard({
                 {delta}
                 {footnote && <span className="text-caption text-muted-foreground">{footnote}</span>}
               </div>
-              {chart && <div className={cn("shrink-0", hero ? "h-12 w-40" : "h-8 w-24")}>{chart}</div>}
+              {chart && <div className={cn("shrink-0", hero ? "h-12 w-40" : "h-8 w-24 max-sm:hidden")}>{chart}</div>}
             </div>
           )}
         </>
@@ -97,7 +98,7 @@ export function StatCard({
   )
 
   const classes = cn(
-    "relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border bg-card p-card text-left shadow-xs inset-shadow-highlight",
+    "relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border bg-card p-card text-left shadow-xs inset-shadow-highlight max-sm:p-4",
     hero && "surface-hero",
     variant === "alert" && cn("before:absolute before:inset-y-0 before:left-0 before:w-0.75", ruleClass[tone]),
     interactive &&
@@ -127,7 +128,10 @@ export function StatCard({
   )
 }
 
-/** A row of KPI tiles (§11.2): one column on phones, two from 640px, four from 1280px. */
+/**
+ * A row of KPI tiles (§11.2): two columns up to 1280px, four from there. On phones the pairs are compact — no icon
+ * chip or sparkline, the comparison under the delta — so four KPIs take two rows, not four screens' worth.
+ */
 export function KpiStrip({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5", className)}>{children}</div>
+  return <div className={cn("grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 xl:gap-5", className)}>{children}</div>
 }

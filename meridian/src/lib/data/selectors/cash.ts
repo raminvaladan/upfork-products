@@ -143,6 +143,18 @@ export function revenueByStream(data: EntityData, months: ISODay[]): StreamPoint
   })
 }
 
+/**
+ * Income this year vs the same days last year for the last `months` months (§12.1 "Revenue" mini bars). The month in
+ * progress compares its days so far with the same days a year earlier.
+ */
+export function revenueYearOverYear(data: EntityData, months = 6) {
+  return lastMonths(data.today, months).map((month) => {
+    const range: DayRange = { from: month, to: endOfMonth(month) < data.today ? endOfMonth(month) : data.today }
+    const before: DayRange = { from: addMonths(range.from, -12), to: addMonths(range.to, -12) }
+    return { key: monthKey(month), label: monthLabel(month), current: cashTotals(data, range).income, previous: cashTotals(data, before).income }
+  })
+}
+
 /** The months of the current year so far (Jan → this month). */
 export const yearToDateMonths = (data: EntityData) => lastMonths(data.today, parts(data.today).month + 1)
 

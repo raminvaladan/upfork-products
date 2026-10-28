@@ -86,28 +86,53 @@ export const dayRange = (range: { from: Date; to: Date }): DayRange => ({
 
 export const inRange = (day: ISODay, range: DayRange) => day >= range.from && day <= range.to
 
+/** How a range is compared: the months it is shifted back by (0 = the same number of days just before). */
+function comparisonShift(range: DayRange) {
+  const from = parts(range.from)
+  const to = parts(range.to)
+  if (from.day !== 1) return { months: 0, span: 0, whole: false }
+  const span = (to.year - from.year) * 12 + (to.month - from.month) + 1
+  if (range.to === endOfMonth(range.to)) return { months: span, span, whole: true }
+  const months = span === 1 ? 1 : from.month === 0 && span <= 12 ? 12 : from.month % 3 === 0 && span <= 3 ? 3 : span
+  return { months, span, whole: false }
+}
+
 /**
- * The range a change is measured against ("vs last month"):
- * - within one calendar month (this month so far, or a whole month): the whole previous month — the brief's "this
- *   month vs last month" (income $34,600 vs September's $30,838 is +12.2%);
- * - whole months: the same number of whole months before;
- * - year to date: the same days last year;
- * - other ranges starting on the 1st (quarter to date, last 12 months): shifted back by the months they span;
+ * The range a change is measured against — always the same days, so a comparison is fair from the 1st (Oct 1–28 vs
+ * Sep 1–28, never vs the whole of September):
+ * - whole months (last month, a custom Jul–Sep): the same number of whole months before;
+ * - a month so far: the same days of the previous month (clamped: Mar 1–30 → Feb 1–28);
+ * - a quarter so far: the same days of the previous quarter; a year so far: the same days last year;
+ * - other ranges starting on the 1st (last 12 months): shifted back by the months they span;
  * - anything else: the same number of days just before.
  */
 export function previousRange(range: DayRange): DayRange {
-  const from = parts(range.from)
-  const to = parts(range.to)
-  if (from.day === 1) {
-    if (monthKey(range.from) === monthKey(range.to)) {
-      const previous = addMonths(range.from, -1)
-      return { from: previous, to: endOfMonth(previous) }
-    }
-    const months = (to.year - from.year) * 12 + (to.month - from.month) + 1
-    if (range.to === endOfMonth(range.to)) return { from: addMonths(range.from, -months), to: addDays(range.from, -1) }
-    if (from.month === 0) return { from: addMonths(range.from, -12), to: addMonths(range.to, -12) }
-    return { from: addMonths(range.from, -months), to: addMonths(range.to, -months) }
-  }
+  const shift = comparisonShift(range)
+  if (shift.whole) return { from: addMonths(range.from, -shift.months), to: addDays(range.from, -1) }
+  if (shift.months) return { from: addMonths(range.from, -shift.months), to: addMonths(range.to, -shift.months) }
   const length = diffDays(range.to, range.from) + 1
   return { from: addDays(range.from, -length), to: addDays(range.from, -1) }
+}
+
+const monthFormat = (options: Intl.DateTimeFormatOptions) => (day: ISODay) =>
+  new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))
+const longMonth = monthFormat({ month: "long" })
+const shortMonth = monthFormat({ month: "short" })
+
+/**
+ * What a delta is "vs", for the line under a KPI: "vs Sep 1–28", "vs September", "vs same days last year",
+ * "vs prior 12 months", "vs prior 14 days".
+ */
+export function comparisonLabel(range: DayRange): string {
+  const shift = comparisonShift(range)
+  const previous = previousRange(range)
+  if (monthKey(previous.from) === monthKey(previous.to)) {
+    const year = parts(previous.from).year !== parts(range.to).year ? ` ${parts(previous.from).year}` : ""
+    if (previous.from === startOfMonth(previous.from) && previous.to === endOfMonth(previous.to)) return `vs ${longMonth(previous.from)}${year}`
+    return `vs ${shortMonth(previous.from)} ${parts(previous.from).day}–${parts(previous.to).day}${year}`
+  }
+  if (shift.whole || (shift.months && shift.months === shift.span)) return `vs prior ${shift.span} months`
+  if (shift.months === 12) return "vs same days last year"
+  if (shift.months === 3) return "vs same days last quarter"
+  return `vs prior ${diffDays(range.to, range.from) + 1} days`
 }

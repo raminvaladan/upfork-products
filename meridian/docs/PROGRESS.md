@@ -858,6 +858,200 @@ entity reports in its own base currency, no FX in the data layer; the persona st
 
 ---
 
+## Phase 4 — Finance, Cash flow, Net worth (2026-10-28)
+
+### What was built
+
+**Same-days comparisons (orchestrator's decision)** — `previousRange` (src/lib/data/dates.ts) now always compares the
+same days: a month so far with the same days of the month before (Oct 1–28 vs Sep 1–28, clamped: Mar 1–30 vs Feb 1–28),
+a quarter or year so far with the same days of the previous quarter / last year, whole months with as many whole months
+before, last 12 months with the 12 before, anything else with as many days just before. `comparisonLabel(range)` says
+what a delta is against ("vs Sep 1–28", "vs September", "vs same days last quarter", "vs same days last year",
+"vs prior 12 months", "vs prior 14 days"); `useComparisonLabel()` gives it for the global period. The insights and Ask
+Meridian's expenses answer compare the same way ("Expenses fell 7.4% vs Sep 1–28, led by Taxes & fees."). Unit tests
+pin September's whole-month figures ($30,838 / $28,581), the same-days ones ($30,838 / $28,269.61 → +12.2% / −7.4%) and
+nine range shapes with their labels.
+
+**/dashboard/finance** (§12.1, `src/features/finance/`): PageHeader (description follows the period — "for this
+month", "for this quarter so far", a custom range's dates; "Updated just now" + refresh; Export ▾ PDF report / CSV;
+New transaction → the add-transaction sheet). Insights strip (3 InsightCards from the records; on phones a snapping
+rail). KPI strip: Revenue for the period (the page's `surface-hero`, mini bars this year vs the same days last year,
+links to income transactions), Net profit (12M), Transactions processed (last 4 months), Payment volume for the period
+(daily sparkline). Revenue by stream (StackedBars, 3 named series with YTD totals in legend chips that toggle, YTD | 12M,
+table / CSV / PNG / full screen; fixes D4) beside the Report summary (monthly average income, income / expense / profit
+= income − expense with intent deltas and share-of-income meters; fixes D3; follows the same YTD | 12M switch) whose
+"Open full report" opens a Profit & loss sheet (every income and expense category, totals, net profit). Payment
+channels (total with delta, 100% split bar Card / Bank transfer / Digital wallet in slots 1–3, share, count and delta
+per channel, volume, average ticket, busiest day; Details → channel sheet; fixes D1/D2), Top revenue sources (income
+categories for the period, ranked bars, rows → `/transactions?category=…`), Top counterparties by volume (rows open a
+counterparty sheet). Team & access (DataTable: select, member, role, entity, approval limit, 2FA, status, last active,
+… View / Edit permissions / Reset 2FA / Suspend; facets Role / Entity / Status; 5 per page; rows open a member sheet
+with a themed role select; bulk Export / Suspend; Invite member → a validated sheet that adds an Invited member).
+
+**/dashboard/cash-flow** (§12.2, `src/features/cash-flow/`): KPI strip for the period — Total inflow, Total outflow
+(both link to their transactions), Net cash flow (`surface-hero`, money delta), Runway ("7.9 months · At current spend
+· $26.5K/mo": liquid cash ÷ average monthly expenses). Cash flow chart (grouped bars Inflow chart-1 / Outflow chart-2 +
+Net line, Weekly | Monthly | Yearly, legend totals that toggle, measured Y axis — D5). Income and Expense this month
+(always the calendar month; delta by intent — D6; the comparison figure; 12-month sparklines). Savings goal (96px ring,
+saved of target, this month, projected month, milestones with gold dots, recent contributions; Add funds and … Edit
+goal sheets that change the goal — D7). Top cash flow sources (diverging list, rows → their transactions, in / out /
+net footer). Upcoming bills (soonest first — D8; Pay when due within 3 days, Schedule turns on auto-pay, Review opens
+the payroll approval; both with Undo; total due in 30 days). Recent activity (8 rows → transaction sheet) and Cash
+movements (DataTable of the period: counterparty with account, category, amount, status, …; facets Category / Status;
+8 per page; rows → transaction sheet; cards on phones).
+
+**/dashboard/net-worth** (§12.3, `src/features/net-worth/`): the hero (`ChartCard variant="hero"`: total net worth
+counting up once, delta vs last month, 12W · 6M · 1Y · All, low / high markers, the change over the span in a
+sentence; W1–W12 complete — D9) beside Breakdown (total assets / total liabilities open the register on that view,
+liquid cash → Accounts), Assets vs liabilities (split bar, debt-to-asset ratio) and Liquidity snapshot (meter with the
+20% policy tick). Asset allocation (donut, slots 1–5 in class order, "Other assets" neutral when added — D12), Top
+holdings (the four books and the largest account, largest first — D10, rows → their pages), Liabilities (5 largest
+with paid-off meters, lender and monthly payment, rows → Loans & EMIs / Cards). Net worth growth rate (diverging bars
+around a zero line, positive / negative tokens — D11). Debt payoff progress (share of loan principal repaid, remaining
+balance, monthly payments, projected debt-free, next payoff milestone with a gold dot). Assets & liabilities register
+(DataTable with All · Assets · Liabilities views, Asset = primary-soft chip, Liability = outline; assets "+" in
+positive-text, liabilities "−" in foreground; rows open their page). Add asset / Add liability → a validated sheet; the
+item counts in net worth, allocation and the register from today, with Undo; hand-added rows can be removed.
+
+**Shared changes** (kit / charts / table / data — `/dev/kit` uses them unchanged):
+- `src/features/transactions/` — `AddTransactionSheet`, `TransactionSheet`, `TransactionAmount`, `useAccountNames`,
+  `useAccountName` moved out of the kit page so pages share them.
+- Kit: `UpdatedMeta` (newest answer of the entity's queries, refetch-all button), `ExportMenu` (PDF via print, CSV built
+  on demand; on phones the header's "…" menu holding the page's secondary actions), `KpiStrip` 2 × 2 on phones
+  (StatCard drops its neutral chip and sparkline below 640px, `Delta` wraps its comparison), PageHeader's separator hidden
+  on phones, `useCountUp` (700ms, first value only, off under reduced motion), `periodPhrase()`.
+- Charts: `ChartCard variant="hero"` + `headline` (the aurora runs behind the plot — no card-coloured box; PNG export
+  takes the first opaque background behind the plot), `DivergingList` items can link.
+- DataTable: controlled saved view (`view` / `onViewChange`, page reset when it changes from outside).
+- Data: `revenueYearOverYear`, `processingSummary(data, range)` (null comparisons where the 300 days of processing data
+  don't reach), `busiest` day and average ticket; net worth from one weekly path for every span (`netWorthHistory`,
+  `netWorthSeries`, `netWorthChange`, `netWorthVsLastMonth`, `netWorthGrowth` from the same path), `netWorthRegister`,
+  `topHoldings`, hand-added items (`ManualItem`, `EntityData.manual`); mutations `payBill`, `setBillAutopay`,
+  `addGoalContribution`, `setGoalTarget`, `addManualItem` / `removeManualItem`, `inviteMember`, `updateMembers`.
+- Queries: within one entity a new period / range / bucket keeps the old figures until the new ones arrive (no
+  skeleton flash; §7.5); a new entity shows skeletons (another currency). `useTeam` returns a copy (invites change the
+  shared list in place). New hooks `useRevenueYearOverYear`, `useNetWorthSeries`, `useNetWorthRegister`.
+- `globals.css`: print rules for Export → PDF report (sidebar, header, footer and `data-print="hide"` left out).
+- Tests: `tests/e2e/overview.spec.ts` (16), `tests/e2e/overview-visual.spec.ts` (12), `pageReady()` and `overviewPages`
+  in helpers, the axe spec's Finance target now waits for data and gains Cash flow, Net worth and Net worth with the
+  add-asset sheet, smoke waits for data on the three pages.
+
+### Checks run (final state)
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | exit 0, 0 problems |
+| `pnpm build` | exit 0; 25 dynamic routes + `○ /icon.svg`; final build compiled in 17.6 s, TypeScript 24.1 s, 67.6 s wall (the phase's first: 28.3 s / 21.1 s / 68.1 s) |
+| `pnpm check:tokens` | "Token guard: 194 files under src/, no raw colours." |
+| `pnpm check:contrast` | "204 required pairs checked, 0 below AA." |
+| `pnpm test:unit` | 35 passed (18 data + 17 format) in 11.6 s |
+| `tests/e2e/overview.spec.ts` (new) | first run 14 passed / 2 failed — both my test's mistakes: `locator("main")` matched two elements (lesson 4.1) and Finance has exactly 20 `<Money>` figures, not more than 20; fixed, both passed alone (10.4 s, 14.7 s); the helper changed, so the whole spec ran once more: **16 passed** in 1.5 min |
+| `tests/e2e/overview-visual.spec.ts` (new) | **12 passed** in 1.7 min (final build) |
+| `tests/e2e/smoke.spec.ts` | 92 passed / 1 failed in 9.0 min — `/dev/kit renders in dark at 1440px`: the kit's 8th chart wasn't drawn within 10 s with four workers; alone it passed in 11.6 s → **load-caused** |
+| `tests/e2e/a11y.spec.ts -g "finance\|cash.flow\|net.worth"` | **8 passed** in 2.8 min (Finance, Cash flow, Net worth, Net worth with the add-asset sheet × light/dark; 0 serious/critical) |
+| `tests/e2e/kit.spec.ts` (shared kit changed) | **10 passed** in 2.8 min |
+| `tests/e2e/kit-visual.spec.ts` | **20 passed** in 3.5 min |
+| `tests/e2e/shell.spec.ts` (shell's main page is Finance) | 30 passed / 3 failed in 5.2 min — "phones get a navigation drawer…" (60 s test timeout), "G then a letter jumps…" (`g i` didn't reach /invoices/list within 10 s), "the period and entity live in the URL…" (notifications trigger not clickable within 60 s); alone they passed in 14.7 s, 11.8 s and 16.9 s → **load-caused** |
+| Customizer | Cash flow shot with Midnight · compact · SM · full in dark: preset, density, scale and full width all apply, no overflow, no console errors |
+| Ports 6500–6502 after the runs | nothing listening |
+
+Tests run this phase: 35 unit + 16 overview + 12 overview-visual + 93 smoke + 8 axe + 10 kit + 20 kit-visual + 33 shell
+(≈ 26 min of runs, each once; the full suite waits for phase 8).
+
+**Time to first data** (production build, `next start`, installed Chrome, fresh context at 1440, route rendered once
+before, quiet machine; navigation start → no busy section or skeleton left in `#main`): **Finance 2.2 s** (DOMContentLoaded
+0.37 s, load 0.99 s), **Cash flow 1.8 s** (0.20 / 0.54 s), **Net worth 1.8 s** (0.15 / 0.44 s). The rest is the ledger
+built on the client, the 250–600 ms simulated latency and the first render — input for phase 8.
+
+Screenshots (local, gitignored): `qa/page-{finance,cash-flow,net-worth}-{light,dark}-{1440,390}.png` (full page, data
+loaded), plus the smoke's `qa/dashboard-*-{mode}-{width}.png`. Defects shown fixed: D1 / D2 (Finance payment channels
+and counterparties), D3 / D4 (report summary, revenue by stream) in `page-finance-light-1440.png`; D5 / D6 / D7 / D8
+(cash-flow axis, expense delta in positive, goal card, bills soonest first) in `page-cash-flow-light-1440.png`; D9 /
+D10 / D11 / D12 (W1–W12, holdings largest first, growth bars around zero, allocation slots) in
+`page-net-worth-light-1440.png`.
+
+### Departures from the brief (and why)
+
+1. **Comparisons use the same days** (orchestrator): Holdings' October expenses read **−7.4% vs Sep 1–28** (brief
+   −8.4% vs the whole of September); income stays +12.2% (September's income all landed by the 28th).
+2. **Report summary follows the yearly report's YTD | 12M switch**, not the global period: a "monthly average" needs
+   months. The KPI strip, payments, revenue sources, cash-flow KPIs, sources and tables follow the global period.
+3. **Net worth history is one weekly path** for 12W / 6M / 1Y / All, the growth bars and "vs last month" (phase 3 had
+   two unrelated seeded paths). Derived: 12 weeks +$48.4K (+6.0%) to $857,213, +3.6% vs last month, 3 down months in
+   12 (brief: +$81.1K, +2.3%).
+4. **One `surface-hero` per page**: the brief names it only for Net worth; Finance's is the Revenue KPI, Cash flow's the
+   Net cash flow KPI (each page's headline figure).
+5. **Cash flow row 4 is [4] | [8]** (brief [5] | [7]): at 7/12 of a 1440 layout the Cash movements table clipped its
+   Status column into a sideways scroll. **Recent activity shows 8 rows** (brief 5) so it sits beside the 8-row table
+   without a third of the card empty.
+6. **Cash movements**: the counterparty's second line is its account (the brief's "email" — vendors and clients in the
+   ledger have none); Account and Date are in the Columns menu, hidden by default, so the table fits beside the list.
+7. **Upcoming bills' actions**: Pay (due within 3 days), Schedule (turns on auto-pay), none on bills already on auto-pay
+   (the subtitle says so), Review on the payroll batch that waits for approval (opens the notification centre).
+8. **Liabilities shows the 5 largest of 6** with "+1 more in the register"; the brief's five names were one sample.
+9. **Export → PDF report prints the page** (print stylesheet without the shell); no PDF library added.
+10. **The Net worth hero is a ChartCard** (`variant="hero"`), not a StatCard: it needs the menu, table view and CSV.
+11. **Phones**: KPIs in pairs, insights in a snapping rail, header secondary actions in "…" (§14.2 #7), tables as cards.
+12. **Transactions processed stays "last 4 months"** and **Net profit stays 12M** whatever the period (they say so).
+
+### Known gaps
+
+- The links into Transactions (`?group=income|expense`, `?category=<id>`) land on the phase 5 page, which must read them.
+- The PDF report's pages weren't looked at as a PDF (no renderer here); the print rules were checked as computed styles
+  (sidebar, header, footer `display: none`) and Chrome's `page.pdf()` of Net worth produced a 596 KB A4 file.
+- The shell has two `<main>` landmarks (shadcn's SidebarInset and the page's `#main`, lesson 4.1) — for phase 8's a11y
+  pass; axe at serious / critical doesn't flag it.
+- Invites, paid bills, goal funds and hand-added items live in the in-memory book (a reload resets them — by design).
+- The counterparty sheet is a summary (no counterparty page exists).
+
+### Open questions for Ramin
+
+1. **Heroes on Finance and Cash flow**: Revenue KPI and Net cash flow KPI wear the aurora — or should those pages have
+   none (the brief only names Net worth's)?
+2. **Cash flow row 4 at [4] | [8] with 8 activity rows** (instead of [5] | [7] with 5) — keep?
+3. **PDF report = browser print** — enough, or a generated PDF document (a new dependency)?
+
+### Handover notes for phase 5
+
+- Reuse `src/features/transactions/*` for the Transactions page (add sheet, detail sheet, amount, account names) and
+  read `?group=` and `?category=` there — Finance and Cash flow link with them (through `useWorkspaceHref`, so period
+  and entity ride along).
+- Budget (§12.6) has the same Upcoming bills card: `UpcomingBills` (features/cash-flow/goal-sources-bills.tsx) with
+  `payBill` / `setBillAutopay` is ready to move to a shared place.
+- Page pattern: PageHeader + `UpdatedMeta` + `ExportMenu csv={…} more={…}` + primary action; sections are SectionCard /
+  ChartCard with loading / empty / error each; use `useComparisonLabel()` for every "vs …"; `periodPhrase()` for copy.
+- In tests use `pageReady(page, path)` and scope to `#main` (there are two `main` elements, lesson 4.1).
+- Rows in a [4] card fit ~180px of title beside a value; put actions in the row only when they can't be the row click.
+
+### Experience notes
+
+- **What the screenshots caught**: five cards with a quarter or more of blank space under their content (Payment
+  channels, Top counterparties, Savings goal, Top cash flow sources, and the Net worth hero beside its three stacked
+  cards) — filled with real content (volume, average ticket, busiest day; a total line; recent contributions; in / out
+  / net) or a taller plot, never stretched; the Cash movements table clipping its Status column at 7/12 of a 1440
+  layout (→ [4] | [8]); bill titles truncated by a button on every row (→ a button only where there is something to
+  do); Recent activity titled by category ("Food") instead of merchant; the milestone line split into two columns; on
+  phones the Net worth header wrapping onto two rows (→ "…" menu) and a dangling "·"; and a 710 px-wide phone
+  screenshot (lesson 4.2).
+- **What the tests caught**: the shell's two `<main>` elements (lesson 4.1) and my own wrong count of `<Money>` figures.
+  Lint caught `Date.now()` during render and a `setState` in an effect in "Updated just now" (react-hooks 7) — it now
+  reads TanStack's query cache and a 30-second clock through `useSyncExternalStore`.
+- **Harder than expected**: the net-worth history. 12W, 6M, 1Y, All, the growth bars and "vs last month" only agree if
+  they come from one path; phase 3's path climbed 0.9% a week (two years back would have been less than half today)
+  and left one down month in twelve, too few to show D11's declines. A two-speed path (the last 12 weeks faster than
+  the two years before) gives 3 down months and an honest All view. Second: making every row of three cards share a
+  height with content rather than empty space took most of the screenshot rounds.
+- **Tooling**: the in-app browser pane refused localhost, so every look was a Playwright script in the installed
+  Chrome (the house rule anyway); Git Bash rewrote `/dashboard/finance` arguments into Windows paths
+  (`MSYS_NO_PATHCONV=1`); a cold `next dev` took 89.5 s to the first data on Finance, 6–9 s per page afterwards.
+- **Cadence**: one run per spec (≈ 26 min in all) instead of phase 3's repeated 13–16 min full suites; four tests
+  failed only under four workers and passed alone (checks table).
+
+### Lessons recorded: 2 (`docs/LESSONS.md` 4.1–4.2)
+
+---
+
 ## §17 Final acceptance checklist
 
 **Shell**
@@ -882,9 +1076,9 @@ entity reports in its own base currency, no FX in the data layer; the persona st
 
 **Pages (22)**
 
-- [ ] Finance
-- [ ] Cash flow
-- [ ] Net worth
+- [x] Finance (phase 4)
+- [x] Cash flow (phase 4)
+- [x] Net worth (phase 4)
 - [ ] Transactions (+ add sheet, detail sheet)
 - [ ] Monthly analytics
 - [ ] Budget

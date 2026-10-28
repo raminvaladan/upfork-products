@@ -497,3 +497,46 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
       animation: skeleton-shimmer 1.2s var(--ease-in-out) infinite;
     }
   ```
+
+## 4.1 — shadcn's SidebarInset renders a <main>: a shell that wraps each page in its own <main id="main"> has two mains
+- kind: not-in-docs
+- rule: If `page.locator("main")` hits 2 elements in a shadcn sidebar layout, SidebarInset is already a <main>: scope to your own id, and make one of the two a div.
+- applies_to: shadcn@>=4 <5 (the new-york-v4 `sidebar` registry item), @playwright/test@>=1.40
+- packages: shadcn@4.22.2 (sidebar.tsx from the new-york-v4 registry), next@16.4.3, react@19.3.1, @playwright/test@1.64.1
+- assumed: `SidebarInset` was a styled wrapper, so the shell's `<main id="main">` (the skip link's target) was the page's only main landmark.
+- happened: `expect(page.locator("main")).toContainText("Company-wide performance for this month.")` failed: "strict mode violation: locator('main') resolved to 2 elements: 1) <main data-slot="sidebar-inset" class="relative flex w-full flex-1 flex-col bg-background …"> 2) <main id="main" tabindex="-1" class="flex-1 px-4 py-6 …">". The phase 3 axe spec (serious and critical only) had never flagged it.
+- why: the registry's `function SidebarInset({ className, ...props }: React.ComponentProps<"main">) { return (<main data-slot="sidebar-inset" …` (src/components/ui/sidebar.tsx:305–307). shadcn's Sidebar page says to use SidebarInset "to wrap your main content" without saying the wrapper is itself a <main>.
+- fix: the phase 4 specs and the `pageReady` helper scope to `#main`; the nested landmark itself is left for the phase 8 accessibility pass (SidebarInset as a div, or the inner one as a div with the id).
+- check: `document.querySelectorAll("main").length` is 2 on every shell route; tests/e2e/overview.spec.ts passes 16/16 with `#main` locators.
+- evidence: Playwright output of tests/e2e/overview.spec.ts:53 on 2026-10-28 (the strict-mode error above); sidebar.tsx:305–307.
+- snippet:
+  ```tsx
+  // components/ui/sidebar.tsx (shadcn registry)
+  function SidebarInset(props: React.ComponentProps<"main">) {
+    return <main data-slot="sidebar-inset" {...props} />   // a landmark already
+  }
+  // app-shell.tsx
+  <SidebarInset>
+    <AppHeader />
+    <main id="main">{children}</main>                       // a second <main>, nested
+  </SidebarInset>
+  // tests: page.locator("main") → 2 elements; page.locator("#main") → the page
+  ```
+
+## 4.2 — Tailwind's sr-only is position:absolute: a scroll rail without `relative` doesn't clip its cards' hidden text
+- kind: not-in-docs
+- rule: If a horizontal `overflow-x-auto` rail of cards still widens the page, give the rail `relative`: the cards' `sr-only` spans are absolute and clip only inside their containing block.
+- applies_to: tailwindcss@>=3 <5 (`sr-only` = position: absolute; 1px box), any CSS overflow container
+- packages: tailwindcss@4.3.3, next@16.4.3, @playwright/test@1.64.1 (installed Chrome, `channel: "chrome"`)
+- assumed: an element with `overflow-x: auto` clips everything inside it, so three 85%-wide insight cards on a 390px phone only scroll inside their rail.
+- happened: the full-page 390px screenshot of /dashboard/finance came out 710 × 3821 px instead of 390 wide; with the shell panel opened up for the shot (`overflow: visible`, as `screenshotFullPage` does), `document.documentElement.scrollWidth` was 710. Every element past the right edge sat inside the rail; the only ones not clipped by it were the cards' `span.sr-only` (position: absolute). The live page showed no sideways scroll (the panel's own overflow hid it), so the overflow check passed.
+- why: an overflow container clips an absolutely positioned descendant only when it is, or contains, that descendant's containing block. The rail had no `position`, so the spans were placed against the nearest positioned ancestor (SidebarInset, `relative`) — outside the rail.
+- fix: `relative` on the rail (features/finance/finance-kpis.tsx).
+- check: re-shot qa/page-finance-light-390.png and …-dark-390.png are 390 px wide (were 710); the phone test asserts the rail scrolls inside itself (`scrollWidth > clientWidth`) and the page doesn't.
+- evidence: probe on 2026-10-28 — "doc 710 body 710", "span.sr-only right=393 pos=absolute" for the second card; PNG headers 710×3821 before, 390×3821 after.
+- snippet:
+  ```tsx
+  // a phone rail of cards that each hold sr-only text (an InsightCard's "Why?" label, <Money>'s "Amount hidden")
+  - <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 scrollbar-none md:grid md:grid-cols-3">
+  + <div className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 scrollbar-none md:grid md:grid-cols-3">
+  ```

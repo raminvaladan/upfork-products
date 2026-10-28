@@ -36,5 +36,8 @@ export function useReminders() {
   return useEntityQuery("reminders", [], (data) => ({ reminders: data.reminders, dueToday: remindersDueToday(data) }))
 }
 
-/** The workspace team is shared by all entities; the key still carries the entity, which costs nothing. */
-export const useTeam = () => useEntityQuery("team", [], (data) => getTeam(data.now))
+/**
+ * The workspace team is shared by all entities; the key still carries the entity, which costs nothing. A copy, so an
+ * invite (which adds to the shared list in place) reaches the table as new data.
+ */
+export const useTeam = () => useEntityQuery("team", [], (data) => [...getTeam(data.now)])

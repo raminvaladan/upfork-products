@@ -40,7 +40,7 @@ export function PageHeader({
           {(description || meta) && (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-small text-muted-foreground">
               {description && <p className="text-pretty">{description}</p>}
-              {description && meta && <span aria-hidden>·</span>}
+              {description && meta && <span aria-hidden className="max-sm:hidden">·</span>}
               {meta}
             </div>
           )}

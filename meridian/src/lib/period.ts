@@ -30,6 +30,20 @@ export const periodShortLabels: Record<Period, string> = {
   custom: "Custom",
 }
 
+/** The period in a sentence: "Revenue this month", "Company-wide performance for this quarter so far". */
+export const periodPhrases: Record<Exclude<Period, "custom">, string> = {
+  "this-month": "this month",
+  "last-month": "last month",
+  qtd: "this quarter so far",
+  ytd: "this year so far",
+  "last-12-months": "the last 12 months",
+}
+
+/** The period as words, or its dates for a custom range ("Oct 5 – Oct 18, 2026"). */
+export function periodPhrase(period: Period, range: DateRange) {
+  return period === "custom" ? formatRange(range) : periodPhrases[period]
+}
+
 export type DateRange = { from: Date; to: Date }
 
 /** The calendar day `now` falls on in the workspace time zone, as a local-midnight Date (what date-fns works in). */

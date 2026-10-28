@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 
 import { buildAssistantAnswers } from "../../src/lib/data/assistant"
 import { categoryById } from "../../src/lib/data/categories"
-import { addDays, diffDays, endOfMonth, previousRange, startOfMonth } from "../../src/lib/data/dates"
+import { addDays, comparisonLabel, diffDays, endOfMonth, previousRange, startOfMonth } from "../../src/lib/data/dates"
 import { isValidIban } from "../../src/lib/data/finance-math"
 import { buildNotifications } from "../../src/lib/data/notifications"
 import {
@@ -24,16 +24,21 @@ import {
   lastMonth,
   loansSummary,
   netWorth,
+  netWorthGrowth,
+  netWorthRegister,
+  netWorthSeries,
   netWorthWeeks,
   spendStreaks,
   spendTrend,
   teamSpendByCategory,
   thisMonth,
+  topHoldings,
   upcomingBills,
 } from "../../src/lib/data/selectors"
 import { change, sumBy } from "../../src/lib/data/seed"
 import { navBadgesFor, searchRecordsFor } from "../../src/lib/data/shell"
-import { buildEntityData } from "../../src/lib/data/workspace"
+import { dataActions } from "../../src/lib/data/store"
+import { buildEntityData, getEntityData } from "../../src/lib/data/workspace"
 import { entityIds } from "../../src/types/entity"
 
 // The data layer (§13): the brief's §12 targets for Holdings on the reference day, and the invariants that must hold
@@ -43,16 +48,42 @@ const REFERENCE = new Date("2026-10-28T16:00:00Z")
 const holdings = buildEntityData("holdings", REFERENCE)
 
 test.describe("Holdings on 28 Oct 2026 reproduces the brief's figures", () => {
-  test("cash this month and last month (§12.2, D6)", () => {
-    const now = cashTotals(holdings, thisMonth(holdings))
-    const before = cashTotals(holdings, lastMonth(holdings))
+  test("cash this month vs the same days last month (§12.2, D6)", () => {
+    const month = thisMonth(holdings)
+    const now = cashTotals(holdings, month)
     expect(now.income).toBe(34_600)
     expect(now.expense).toBe(26_180)
     expect(now.net).toBe(8_420)
-    expect(before.income).toBe(30_838)
-    expect(before.expense).toBe(28_581)
+    // the whole of September (the "Last month" period) …
+    const september = cashTotals(holdings, lastMonth(holdings))
+    expect([september.income, september.expense]).toEqual([30_838, 28_581])
+    // … but "vs last month" compares Oct 1–28 with Sep 1–28, so it is fair from the 1st (the brief's −8.4% was vs
+    // the whole month; the same days give −7.4%)
+    expect(previousRange(month)).toEqual({ from: "2026-09-01", to: "2026-09-28" })
+    expect(comparisonLabel(month)).toBe("vs Sep 1–28")
+    const before = cashTotals(holdings, previousRange(month))
+    expect([before.income, before.expense]).toEqual([30_838, 28_269.61])
     expect(change(now.income, before.income)!.toFixed(1)).toBe("12.2")
-    expect(change(now.expense, before.expense)!.toFixed(1)).toBe("-8.4")
+    expect(change(now.expense, before.expense)!.toFixed(1)).toBe("-7.4")
+    expect(insights(holdings).find((insight) => insight.id === "expenses-change")!.spans.map((span) => ("text" in span ? span.text : "")).join("")).toContain("Expenses fell 7.4% vs Sep 1–28")
+  })
+
+  test("every comparison uses the same days of the period before", () => {
+    const cases: [from: string, to: string, previous: [string, string], label: string][] = [
+      ["2026-10-01", "2026-10-28", ["2026-09-01", "2026-09-28"], "vs Sep 1–28"],
+      ["2026-03-01", "2026-03-30", ["2026-02-01", "2026-02-28"], "vs February"],
+      ["2026-01-01", "2026-01-12", ["2025-12-01", "2025-12-12"], "vs Dec 1–12 2025"],
+      ["2026-09-01", "2026-09-30", ["2026-08-01", "2026-08-31"], "vs August"],
+      ["2026-07-01", "2026-09-30", ["2026-04-01", "2026-06-30"], "vs prior 3 months"],
+      ["2026-10-01", "2026-11-15", ["2026-07-01", "2026-08-15"], "vs same days last quarter"],
+      ["2026-01-01", "2026-10-28", ["2025-01-01", "2025-10-28"], "vs same days last year"],
+      ["2025-11-01", "2026-10-28", ["2024-11-01", "2025-10-28"], "vs prior 12 months"],
+      ["2026-10-05", "2026-10-18", ["2026-09-21", "2026-10-04"], "vs prior 14 days"],
+    ]
+    for (const [from, to, [previousFrom, previousTo], label] of cases) {
+      expect(previousRange({ from, to }), `${from} → ${to}`).toEqual({ from: previousFrom, to: previousTo })
+      expect(comparisonLabel({ from, to })).toBe(label)
+    }
   })
 
   test("team spend, budgets and streaks (§12.5, §12.6)", () => {
@@ -224,9 +255,37 @@ for (const entityId of entityIds) {
       expect(data.accounts.filter((account) => account.iban).every((account) => isValidIban(account.iban!))).toBe(true)
       expect(netWorthWeeks(data).map((point) => point.label)).toEqual(Array.from({ length: 12 }, (_, i) => `W${i + 1}`))
       expect(diffDays(data.today, netWorthWeeks(data).at(-1)!.date)).toBe(0)
+      // every span of the net-worth chart ends on today's figure and is cut from the same path; the register adds up
+      const worthToday = netWorth(data)
+      for (const span of ["12w", "6m", "1y", "all"] as const) expect(netWorthSeries(data, span).at(-1)!.value).toBe(worthToday.value)
+      expect(netWorthSeries(data, "6m").slice(-12).map((point) => point.value)).toEqual(netWorthWeeks(data).map((point) => point.value))
+      expect(netWorthGrowth(data)).toHaveLength(12)
+      const register = netWorthRegister(data)
+      expect(sumBy(register.filter((row) => row.type === "asset"), (row) => row.amount)).toBeCloseTo(worthToday.totalAssets, 2)
+      expect(sumBy(register.filter((row) => row.type === "liability"), (row) => row.amount)).toBeCloseTo(worthToday.totalLiabilities, 2)
+      const holdingsList = topHoldings(data).map((row) => row.amount)
+      expect(holdingsList).toEqual([...holdingsList].sort((a, b) => b - a))
       const prompts = new Set(buildAssistantAnswers(entityId, day).answers.map((answer) => answer.prompt))
       for (const insight of insights(data)) expect(prompts.has(insight.prompt)).toBe(true)
       expect(searchRecordsFor(entityId, day).some((record) => record.type === "invoice")).toBe(true)
     })
   }
 }
+
+test("hand-added assets and liabilities count from today and undo cleanly (§12.3)", () => {
+  const data = getEntityData("capital")
+  const before = netWorth(data).value
+  const history = netWorthSeries(data, "12w").map((point) => point.value)
+  const asset = dataActions.addManualItem("capital", { kind: "asset", name: "Office building", institution: "Self-held", category: "other", amount: 250_000 })
+  const loan = dataActions.addManualItem("capital", { kind: "liability", name: "Building mortgage", institution: "Cedarview", category: "loan", amount: 180_000, monthly: 1_450 })
+  const after = netWorth(data)
+  expect(after.value).toBeCloseTo(before + 70_000, 2)
+  expect(after.assets.at(-1)).toMatchObject({ key: "other", value: 250_000 })
+  // the past stays as it was: only today's point moves
+  const moved = netWorthSeries(data, "12w").map((point) => point.value)
+  expect(moved.slice(0, -1)).toEqual(history.slice(0, -1))
+  expect(moved.at(-1)).toBeCloseTo(before + 70_000, 2)
+  loan.undo()
+  asset.undo()
+  expect(netWorth(data).value).toBe(before)
+})

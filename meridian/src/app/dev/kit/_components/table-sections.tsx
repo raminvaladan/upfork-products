@@ -9,18 +9,16 @@ import { DataTable, type Facet } from "@/components/data-table/data-table"
 import { ColumnHeader, RowActionsTrigger } from "@/components/data-table/parts"
 import { ConfirmDialog } from "@/components/kit/confirm-dialog"
 import { EntityLogo } from "@/components/kit/entity-logo"
-import { IconChip } from "@/components/kit/icon-chip"
 import { Money } from "@/components/kit/money"
 import { StatusBadge } from "@/components/kit/status-badge"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { TransactionAmount, TransactionSheet, useAccountNames } from "@/features/transactions/transaction-parts"
 import { useWorkspace } from "@/hooks/use-workspace"
 import { categories, categoryById } from "@/lib/data/categories"
 import { entityById } from "@/lib/data/entities"
 import { dataActions } from "@/lib/data/store"
-import { formatDate, formatTimeAgo, maskAccount } from "@/lib/format"
-import { useAccounts, useCards } from "@/lib/queries/accounts"
+import { formatDate, formatTimeAgo } from "@/lib/format"
 import { useTransactions } from "@/lib/queries/cash"
 import { useTeam } from "@/lib/queries/invoicing"
 import type { Status } from "@/lib/status"
@@ -35,84 +33,6 @@ const groupChip: Record<TransactionGroup, string> = {
   transfer: "bg-info-soft text-info-text",
 }
 const groupLabel: Record<TransactionGroup, string> = { income: "Income", expense: "Expense", transfer: "Transfer" }
-
-/** "Business Checking •• 1234" / "Corporate card •••• 4418". */
-function useAccountNames() {
-  const accounts = useAccounts()
-  const cards = useCards()
-  return React.useMemo(() => {
-    const names = new Map<string, { name: string; masked: string }>()
-    for (const account of accounts.data?.accounts ?? []) {
-      names.set(account.id, { name: account.name, masked: account.group === "bank" ? maskAccount(account.number) : "" })
-    }
-    for (const card of cards.data?.cards ?? []) names.set(card.id, { name: card.nickname, masked: `•••• ${card.last4}` })
-    return names
-  }, [accounts.data, cards.data])
-}
-
-function Amount({ row }: { row: Transaction }) {
-  // §7.2: inflows positive with "+", ordinary outflows foreground with "−" (an expense is not a loss).
-  return <Money value={row.amount} sign tone={row.amount > 0 ? "positive" : "default"} className={cn(row.status === "failed" && "text-muted-foreground line-through")} />
-}
-
-function TransactionSheet({ row, onOpenChange, accountName }: { row: Transaction | null; onOpenChange: (open: boolean) => void; accountName: (id: string) => string }) {
-  const category = row ? categoryById(row.categoryId) : null
-  return (
-    <Sheet open={Boolean(row)} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 bg-popover p-0 sm:max-w-md">
-        {row && category && (
-          <>
-            <SheetHeader className="gap-3 border-b p-5">
-              <div className="flex items-center gap-3">
-                <EntityLogo name={row.merchant} size="md" />
-                <div className="flex min-w-0 flex-col">
-                  <SheetTitle className="truncate text-h2">{row.merchant}</SheetTitle>
-                  <SheetDescription>{row.description}</SheetDescription>
-                </div>
-              </div>
-              <div className="flex items-end justify-between gap-3">
-                <Money value={row.amount} sign size="display" tone={row.amount > 0 ? "positive" : "default"} />
-                <StatusBadge status={row.status} />
-              </div>
-            </SheetHeader>
-            <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-3 p-5 text-small">
-              <dt className="text-muted-foreground">Date</dt>
-              <dd>
-                {formatDate(row.date, "medium")} · {row.time}
-              </dd>
-              <dt className="text-muted-foreground">Category</dt>
-              <dd className="flex items-center gap-2">
-                <IconChip icon={category.icon} size="sm" />
-                {category.name}
-                <span className="text-muted-foreground">· {category.kind}</span>
-              </dd>
-              <dt className="text-muted-foreground">Account</dt>
-              <dd>{accountName(row.accountId)}</dd>
-              <dt className="text-muted-foreground">Method</dt>
-              <dd>{row.method}</dd>
-              <dt className="text-muted-foreground">Reference</dt>
-              <dd className="font-mono text-caption text-muted-foreground">{row.id}</dd>
-              {row.note && (
-                <>
-                  <dt className="text-muted-foreground">Note</dt>
-                  <dd className="text-pretty">{row.note}</dd>
-                </>
-              )}
-              {row.flagged && (
-                <>
-                  <dt className="text-muted-foreground">Review</dt>
-                  <dd>
-                    <StatusBadge status="needs-review" label="Flagged" />
-                  </dd>
-                </>
-              )}
-            </dl>
-          </>
-        )}
-      </SheetContent>
-    </Sheet>
-  )
-}
 
 function TransactionsTable() {
   const { entityId } = useWorkspace()
@@ -201,7 +121,7 @@ function TransactionsTable() {
         id: "amount",
         accessorKey: "amount",
         header: ({ column }) => <ColumnHeader column={column} title="Amount" />,
-        cell: ({ row }) => <Amount row={row.original} />,
+        cell: ({ row }) => <TransactionAmount row={row.original} />,
         meta: { label: "Amount", align: "right" },
       },
       {
@@ -294,7 +214,7 @@ function TransactionsTable() {
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="flex items-baseline justify-between gap-2">
                 <span className="truncate text-body-strong">{row.merchant}</span>
-                <Amount row={row} />
+                <TransactionAmount row={row} />
               </span>
               <span className="flex items-center justify-between gap-2 text-caption text-muted-foreground">
                 <span className="truncate">

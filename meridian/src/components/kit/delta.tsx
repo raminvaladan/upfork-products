@@ -43,7 +43,7 @@ export function Delta({
   const Icon = shown > 0 ? ArrowUpRight : shown < 0 ? ArrowDownRight : Minus
 
   return (
-    <span className={cn("inline-flex items-center gap-1.5", className)}>
+    <span className={cn("inline-flex flex-wrap items-center gap-x-1.5 gap-y-1", className)}>
       <span
         className={cn(
           "inline-flex h-5 items-center gap-0.5 rounded-full pr-2 pl-1.5 text-caption whitespace-nowrap tabular-nums",

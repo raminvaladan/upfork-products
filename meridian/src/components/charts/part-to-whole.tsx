@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import * as React from "react"
 import { Cell, Pie, PieChart, Tooltip } from "recharts"
 
@@ -178,17 +179,17 @@ export function SplitBar({ parts, kind = "money", size = "md", legend = true, la
 
 /**
  * Sources around a centre line (§12.2 "Top cash flow sources"): inflows extend right, outflows left, each in its flow
- * colour, with the category under the name.
+ * colour, with the category under the name. An item with an `href` is a link (its transactions).
  */
-export function DivergingList({ items, positiveColor, negativeColor }: { items: (Part & { signed: number })[]; positiveColor: string; negativeColor: string }) {
+export function DivergingList({ items, positiveColor, negativeColor }: { items: (Part & { signed: number; href?: string })[]; positiveColor: string; negativeColor: string }) {
   const max = Math.max(...items.map((item) => Math.abs(item.signed)), 0)
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-1">
       {items.map((item) => {
         const width = max ? (Math.abs(item.signed) / max) * 50 : 0
         const inflow = item.signed >= 0
-        return (
-          <li key={item.key} className="flex flex-col gap-1.5">
+        const body = (
+          <>
             <div className="flex items-baseline justify-between gap-3 text-small">
               <span className="min-w-0 truncate">
                 <span className="text-foreground">{item.label}</span>
@@ -203,6 +204,20 @@ export function DivergingList({ items, positiveColor, negativeColor }: { items: 
                 style={{ width: `${width}%`, background: inflow ? positiveColor : negativeColor }}
               />
             </div>
+          </>
+        )
+        return (
+          <li key={item.key}>
+            {item.href ? (
+              <Link
+                href={item.href}
+                className="-mx-2 flex flex-col gap-1.5 rounded-lg p-2 transition-colors duration-(--dur-fast) hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {body}
+              </Link>
+            ) : (
+              <div className="flex flex-col gap-1.5 py-2">{body}</div>
+            )}
           </li>
         )
       })}

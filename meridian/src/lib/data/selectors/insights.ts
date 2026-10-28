@@ -1,10 +1,10 @@
-import { addDays, addMonths, diffDays, endOfMonth, inRange, lastMonths, previousRange, type DayRange } from "@/lib/data/dates"
+import { addDays, addMonths, comparisonLabel, diffDays, endOfMonth, inRange, lastMonths, previousRange, type DayRange } from "@/lib/data/dates"
 import { formatDate } from "@/lib/format"
-import { cashTotals, categoryTotals, lastMonth, monthlyBurn, thisMonth } from "@/lib/data/selectors/cash"
+import { cashTotals, categoryTotals, monthlyBurn, thisMonth } from "@/lib/data/selectors/cash"
 import { accountsSummary, teamSpendByCategory, upcomingBills } from "@/lib/data/selectors/spending"
 import { change, share, sumBy } from "@/lib/data/seed"
 import type { EntityData } from "@/lib/data/workspace"
-import type { Insight } from "@/types/finance"
+import type { Insight, ProcessingDay } from "@/types/finance"
 
 /**
  * Insight cards (§11.7, §12.1, §12.5) and the processing widgets, computed from the records so each sentence always
@@ -25,7 +25,9 @@ export function runway(data: EntityData) {
 export function insights(data: EntityData): Insight[] {
   const result: Insight[] = []
   const current = thisMonth(data)
-  const previous = lastMonth(data)
+  // the same days of last month (Oct 1–28 vs Sep 1–28), so the comparison is fair from the 1st
+  const previous = previousRange(current)
+  const versus = comparisonLabel(current)
   const now = cashTotals(data, current)
   const before = cashTotals(data, previous)
   const expenseChange = change(now.expense, before.expense)
@@ -41,7 +43,7 @@ export function insights(data: EntityData): Insight[] {
       spans: [
         { text: `Expenses ${expenseChange < 0 ? "fell" : "rose"} ` },
         { text: percent(expenseChange), strong: true },
-        { text: ` vs ${monthName(previous.from)}${lead ? `, led by ${lead.name}` : ""}.` },
+        { text: ` ${versus}${lead ? `, led by ${lead.name}` : ""}.` },
       ],
       prompt: `Why did expenses ${expenseChange < 0 ? "fall" : "rise"} in ${monthName(current.from)}?`,
     })
@@ -66,7 +68,7 @@ export function insights(data: EntityData): Insight[] {
     result.push({
       id: "runway",
       page: "finance",
-      spans: [{ text: "Cash runway is " }, { text: `${months.toFixed(1)} months`, strong: true }, { text: " at the current burn." }],
+      spans: [{ text: "Cash runway is " }, { text: `${months.toFixed(1)} months`, strong: true }, { text: " at current spend." }],
       prompt: "Summarise my cash runway",
     })
   }
@@ -79,7 +81,7 @@ export function insights(data: EntityData): Insight[] {
       spans: [
         { text: `Income is ${incomeChange >= 0 ? "up" : "down"} ` },
         { text: percent(incomeChange), strong: true },
-        { text: ` on ${monthName(previous.from)}, net ` },
+        { text: ` ${versus}, net ` },
         { money: now.net, strong: true },
         { text: " so far this month." },
       ],
@@ -120,26 +122,39 @@ export function insights(data: EntityData): Insight[] {
   return result
 }
 
-/** §12.1 payment widgets: this month's payments per channel vs last month, processed count and volume. */
-export function processingSummary(data: EntityData) {
-  const current = thisMonth(data)
+/**
+ * §12.1 payment widgets: payments per channel and volume over a range (this month by default) vs the same days before
+ * it, and the count processed in the last 4 months. A comparison reaching back past the 300 days of processing data is
+ * left out (null), not shown against zero.
+ */
+export function processingSummary(data: EntityData, range: DayRange = thisMonth(data)) {
+  const current = range
   const previous = previousRange(current)
-  const sum = (range: DayRange, key: "card" | "bank" | "wallet" | "volume") => sumBy(data.processing.filter((day) => inRange(day.date, range)), (day) => day[key])
+  const sum = (span: DayRange, key: "card" | "bank" | "wallet" | "volume") => sumBy(data.processing.filter((day) => inRange(day.date, span)), (day) => day[key])
+  const covered = (span: DayRange) => (data.processing[0]?.date ?? data.today) <= span.from
+  const versus = (now: number, before: number) => (covered(previous) ? change(now, before) : null)
   const channels = (["card", "bank", "wallet"] as const).map((key) => ({ key, count: sum(current, key), previous: sum(previous, key) }))
   const total = sumBy(channels, (channel) => channel.count)
   const fourMonths: DayRange = { from: addDays(addMonths(data.today, -4), 1), to: data.today }
   const beforeThat = previousRange(fourMonths)
-  const processed = (range: DayRange) => sum(range, "card") + sum(range, "bank") + sum(range, "wallet")
+  const processed = (span: DayRange) => sum(span, "card") + sum(span, "bank") + sum(span, "wallet")
+  const days = data.processing.filter((day) => inRange(day.date, current))
+  const busiest = days.reduce<ProcessingDay | null>((top, day) => (!top || day.card + day.bank + day.wallet > top.card + top.bank + top.wallet ? day : top), null)
   return {
-    channels: channels.map((channel) => ({ ...channel, share: share(channel.count, total), change: change(channel.count, channel.previous) })),
+    range: current,
+    channels: channels.map((channel) => ({ ...channel, share: share(channel.count, total), change: versus(channel.count, channel.previous) })),
     total,
-    totalChange: change(total, sumBy(channels, (channel) => channel.previous)),
+    totalChange: versus(total, sumBy(channels, (channel) => channel.previous)),
     volume: sum(current, "volume"),
-    volumeChange: change(sum(current, "volume"), sum(previous, "volume")),
-    /** Daily volume this month, for the sparkline. */
-    volumeDays: data.processing.filter((day) => inRange(day.date, current)).map((day) => ({ date: day.date, value: day.volume })),
+    volumeChange: versus(sum(current, "volume"), sum(previous, "volume")),
+    /** Average ticket: volume over payments. */
+    averageTicket: total ? sum(current, "volume") / total : 0,
+    /** The day with the most payments in the range. */
+    busiest: busiest && { date: busiest.date, count: busiest.card + busiest.bank + busiest.wallet },
+    /** Daily volume over the range, for the sparkline. */
+    volumeDays: days.map((day) => ({ date: day.date, value: day.volume })),
     processed: processed(fourMonths),
-    processedChange: change(processed(fourMonths), processed(beforeThat)),
+    processedChange: covered(beforeThat) ? change(processed(fourMonths), processed(beforeThat)) : null,
     counterparties: [...data.counterparties]
       .sort((a, b) => b.count - a.count)
       .map((item) => ({ ...item, change: change(item.count, item.previousCount) })),

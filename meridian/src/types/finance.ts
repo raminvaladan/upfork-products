@@ -467,6 +467,24 @@ export type TeamMember = {
   lastActiveAt: string | null
 }
 
+/**
+ * An asset or liability added by hand on the Net worth page (§12.3 "Add asset" / "Add liability"): a property, a
+ * private loan — anything no account or book holds. It counts in net worth from the day it was added.
+ */
+export type ManualItem = {
+  id: string
+  entityId: EntityId
+  kind: "asset" | "liability"
+  name: string
+  institution: string
+  /** Assets: the allocation class it joins ("other" folds into the donut's neutral slice); liabilities: loan or card. */
+  category: "funds" | "bonds" | "cash" | "equities" | "crypto" | "other" | "loan" | "card"
+  amount: number
+  /** Liabilities: the monthly payment, if any. */
+  monthly?: number
+  addedOn: ISODay
+}
+
 /** Payments the workspace processes for its customers, per day and channel (§12.1 payment widgets). */
 export type ProcessingDay = { date: ISODay; card: number; bank: number; wallet: number; volume: number }
 
