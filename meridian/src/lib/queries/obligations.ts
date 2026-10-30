@@ -2,6 +2,7 @@
 
 import {
   insuranceSummary,
+  loanPayments,
   loansSummary,
   netWorth,
   netWorthChange,
@@ -10,6 +11,7 @@ import {
   netWorthSeries,
   netWorthVsLastMonth,
   netWorthWeeks,
+  premiumPayments,
   topHoldings,
   type NetWorthSpan,
 } from "@/lib/data/selectors"
@@ -19,6 +21,12 @@ import { useEntityQuery } from "@/lib/queries/client"
 
 export const useLoans = () => useEntityQuery("loans", [], loansSummary)
 export const usePolicies = () => useEntityQuery("policies", [], insuranceSummary)
+
+/** Premiums booked on one policy (its detail sheet's payment history). */
+export const usePremiumPayments = (policyId: string) => useEntityQuery("premium-payments", [policyId], (data) => premiumPayments(data, policyId))
+
+/** Instalments and prepayments booked on one loan. */
+export const useLoanPayments = (loanId: string) => useEntityQuery("loan-payments", [loanId], (data) => loanPayments(data, loanId))
 
 export function useNetWorth() {
   return useEntityQuery("net-worth", [], (data) => ({

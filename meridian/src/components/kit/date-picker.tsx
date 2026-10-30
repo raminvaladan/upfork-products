@@ -39,6 +39,7 @@ export function DatePicker({
   placeholder = "Pick a date",
   min,
   max,
+  base: presetBase,
   invalid,
   className,
   "aria-describedby": describedBy,
@@ -50,12 +51,14 @@ export function DatePicker({
   placeholder?: string
   min?: ISODay
   max?: ISODay
+  /** The day presets count from (an invoice's issue date for Net 15 / 30 / 60); today when not set. */
+  base?: ISODay
   invalid?: boolean
   className?: string
   "aria-describedby"?: string
 }) {
   const [open, setOpen] = React.useState(false)
-  const base = workspaceDay(today())
+  const base = presetBase ?? workspaceDay(today())
   const disabled = [
     ...(min ? [{ before: localFromIso(min) }] : []),
     ...(max ? [{ after: localFromIso(max) }] : []),

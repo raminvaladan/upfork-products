@@ -244,6 +244,8 @@ export type Loan = {
   nextDue: ISODay
   accountId: string
   autopay: boolean
+  /** Extra principal paid on top of the instalments (§12.16 prepayments), oldest first; `afterMonth` = instalments paid by then. */
+  prepayments?: { date: ISODay; amount: number; afterMonth: number }[]
 }
 
 export type PolicyType = "Health" | "Life" | "Vehicle" | "Home" | "Travel"
@@ -264,6 +266,8 @@ export type Policy = {
   lapsed: boolean
   beneficiaries: string[]
   accountId: string
+  /** Day of the month autopay takes the premium (§12.15 "Set autopay"); the due date's day when not set. */
+  autopayDay?: number
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -442,9 +446,13 @@ export type Invoice = {
   events: InvoiceEvent[]
   salesperson: string
   note: string
+  /** Voided invoices stay on the list (numbers never repeat) but are owed by no one. */
+  voided?: boolean
+  /** Payment details printed on the invoice (§12.18 "Bill to"); the entity's primary account when not set. */
+  billTo?: { bank: string; country: string; iban: string; swift: string }
 }
 
-export type RecurringFrequency = "Weekly" | "Every 10 days" | "Monthly" | "Quarterly" | "Yearly"
+export type RecurringFrequency = "Weekly" | "Every 10 days" | "Monthly" | "Quarterly" | "Yearly" | "Custom"
 
 export type RecurringInvoice = {
   id: string
@@ -456,7 +464,18 @@ export type RecurringInvoice = {
   startedOn: ISODay
   /** Null when stopped. */
   nextRun: ISODay | null
+  /** Off: each run waits for "Run now" (and shows as an overdue run once its date passes, D27). */
   autoSend: boolean
+  /** A "Custom" frequency's interval (every N days / weeks / months). */
+  interval?: { count: number; unit: "day" | "week" | "month" }
+  /** When the schedule ends: after N runs or on a date; never when not set. */
+  end?: { after?: number; on?: ISODay }
+  /** Payment terms of the invoices it issues, in days. */
+  terms?: number
+  /** The invoice whose line items each run copies; otherwise one line for the amount. */
+  templateNumber?: number
+  /** Invoices issued so far (counts towards `end.after`). */
+  runs?: number
 }
 
 export type ReminderRule = "3 days before" | "7 days before" | "On due date" | "3 days after (overdue)" | "Custom date"
@@ -469,6 +488,16 @@ export type Reminder = {
   rule: ReminderRule
   channel: "email" | "sms"
   status: "scheduled" | "sent" | "failed"
+}
+
+/** A reminder rule (§12.21 "Reminder rules"): when, how and with which template reminders are scheduled. */
+export type ReminderRuleConfig = {
+  id: string
+  /** Days relative to the due date: negative before, 0 on, positive after. */
+  offset: number
+  channel: Reminder["channel"]
+  template: "friendly" | "firm" | "final"
+  enabled: boolean
 }
 
 // ---------------------------------------------------------------------------------------------------------------

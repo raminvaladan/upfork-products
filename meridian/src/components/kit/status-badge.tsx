@@ -1,10 +1,12 @@
+import type * as React from "react"
+
 import { statusMap, statusToneClasses, type Status } from "@/lib/status"
 import { cn } from "@/lib/utils"
 
 export type StatusBadgeProps = {
   status: Status
-  /** Overrides the standard label where the context needs its own word (the tone and icon stay). */
-  label?: string
+  /** Overrides the standard label where the context needs its own word or figure (the tone and icon stay). */
+  label?: React.ReactNode
   className?: string
 }
 

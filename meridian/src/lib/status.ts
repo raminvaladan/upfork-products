@@ -10,9 +10,11 @@ import {
   LoaderCircle,
   RefreshCw,
   Repeat,
+  Send,
   Snowflake,
   Star,
   TriangleAlert,
+  WalletCards,
   Zap,
   type LucideIcon,
 } from "lucide-react"
@@ -60,11 +62,16 @@ export const statusMap = {
   processing: { label: "Processing", tone: "info", icon: LoaderCircle },
   syncing: { label: "Syncing", tone: "info", icon: RefreshCw },
   draft: { label: "Draft", tone: "info", icon: FileText },
+  // an overpaid invoice (D25): the client is owed, which is information, not a loss
+  credit: { label: "Credit", tone: "info", icon: WalletCards },
+  // an invoice that went out and waits for payment (not done, not late): "Sent" in lists, "Unpaid" on the invoice
+  awaiting: { label: "Sent", tone: "info", icon: Send },
   // neutral
   closed: { label: "Closed", tone: "neutral", icon: CircleMinus },
   inactive: { label: "Inactive", tone: "neutral", icon: CircleMinus },
   cancelled: { label: "Cancelled", tone: "neutral", icon: CircleMinus },
   archived: { label: "Archived", tone: "neutral", icon: CircleMinus },
+  void: { label: "Void", tone: "neutral", icon: CircleMinus },
   ok: { label: "OK", tone: "neutral", icon: CircleCheck },
   // gold: rare distinction
   primary: { label: "Primary", tone: "gold", icon: Star },

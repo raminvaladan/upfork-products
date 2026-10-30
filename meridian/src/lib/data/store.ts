@@ -3,9 +3,12 @@
 import * as React from "react"
 
 import { watchlists } from "@/lib/data/build/investments"
+import { premiumMonths } from "@/lib/data/build/obligations"
 import { categoryById } from "@/lib/data/categories"
 import { addMonths, dayInMonth, type ISODay } from "@/lib/data/dates"
+import { principalFor } from "@/lib/data/finance-math"
 import { tradesOf } from "@/lib/data/selectors/investments"
+import { advanceRun, intervalOf } from "@/lib/data/selectors/invoicing"
 import { createRng, money } from "@/lib/data/seed"
 import { getEntityData, getTeam } from "@/lib/data/workspace"
 import { formatQuantity } from "@/lib/format"
@@ -16,13 +19,20 @@ import type {
   BudgetCategoryId,
   Card,
   CategoryId,
+  Client,
   CryptoHolding,
   EquityHolding,
   FnoPosition,
   FundHolding,
+  Invoice,
+  Loan,
   ManualItem,
   PaymentMethod,
+  Policy,
   PriceAlert,
+  RecurringInvoice,
+  Reminder,
+  ReminderRuleConfig,
   TeamMember,
   Transaction,
 } from "@/types/finance"
@@ -58,12 +68,19 @@ export function onDataChange(listener: () => void) {
 }
 
 export type NewTransaction = Pick<Transaction, "date" | "merchant" | "categoryId" | "amount" | "accountId" | "method"> &
-  Partial<Pick<Transaction, "description" | "note" | "tags" | "time" | "status" | "receipt" | "holdingId">>
+  Partial<Pick<Transaction, "description" | "note" | "tags" | "time" | "status" | "receipt" | "holdingId" | "invoiceId" | "loanId" | "policyId">>
 
 let added = 0
 const nextId = (prefix: string) => `${prefix}-new-${++added}`
 
 const cents = (value: number) => Math.round(value * 100) / 100
+
+/** "14:05" now, for events booked today. */
+const nowTime = () => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date())
+
+/** What an invoice form gives (§12.19); the number, currency, payments and history are the store's. */
+export type InvoiceInput = Pick<Invoice, "clientId" | "categoryId" | "issuedOn" | "dueOn" | "items" | "discount" | "tax" | "sent" | "salesperson" | "note"> &
+  Partial<Pick<Invoice, "billTo">>
 
 /**
  * Keeps today's balances true to the ledger when a row is booked or taken back (`direction` −1): an account moves by
@@ -744,5 +761,377 @@ export const dataActions = {
     team.unshift(member)
     changed()
     return member
+  },
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Obligations (§12.15, §12.16): paying moves money through the ledger, so balances, Accounts, Transactions and
+  // Net worth follow.
+
+  /** Pays a policy's premium now from `accountId` and moves its due date one period on. Returns an undo. */
+  payPremium(entityId: EntityId, policyId: string, accountId: string) {
+    const data = getEntityData(entityId)
+    const policy = data.policies.find((candidate) => candidate.id === policyId)
+    if (!policy) return () => undefined
+    const due = policy.nextDue
+    const row = dataActions.addTransaction(entityId, {
+      date: data.today,
+      merchant: policy.insurer,
+      description: `${policy.type} premium · ${policy.policyNumber}`,
+      categoryId: "insurance",
+      amount: -policy.premium,
+      accountId,
+      method: "Bank transfer",
+      policyId: policy.id,
+    })
+    policy.nextDue = addMonths(due, premiumMonths[policy.frequency])
+    changed()
+    return () => {
+      policy.nextDue = due
+      dataActions.removeTransactions(entityId, [row.id])
+    }
+  },
+
+  /** Autopay for a premium (§12.15 "Set autopay"): the funding account and the day of the month. Returns an undo. */
+  setPolicyAutopay(entityId: EntityId, policyId: string, input: { autopay: boolean; accountId?: string; day?: number }) {
+    const policy = getEntityData(entityId).policies.find((candidate) => candidate.id === policyId)
+    if (!policy) return () => undefined
+    const before = { autopay: policy.autopay, accountId: policy.accountId, autopayDay: policy.autopayDay }
+    policy.autopay = input.autopay
+    if (input.accountId) policy.accountId = input.accountId
+    if (input.day) policy.autopayDay = input.day
+    changed()
+    return () => {
+      Object.assign(policy, before)
+      changed()
+    }
+  },
+
+  /** A new policy (§12.15 "Add policy"); its first premium falls on `nextDue`. */
+  addPolicy(entityId: EntityId, input: Pick<Policy, "type" | "insurer" | "policyNumber" | "premium" | "frequency" | "coverage" | "nextDue" | "autopay" | "accountId" | "beneficiaries">) {
+    const data = getEntityData(entityId)
+    const policy: Policy = { ...input, id: nextId(`pol-${entityId}`), entityId, startedOn: data.today, lapsed: false }
+    data.policies.push(policy)
+    changed()
+    return policy
+  },
+
+  /** Pays a loan's next instalment now: one more month paid, the due date a month on. Returns an undo. */
+  payEmi(entityId: EntityId, loanId: string, accountId: string) {
+    const data = getEntityData(entityId)
+    const loan = data.loans.find((candidate) => candidate.id === loanId)
+    if (!loan || loan.paidMonths >= loan.termMonths) return () => undefined
+    const due = loan.nextDue
+    const row = dataActions.addTransaction(entityId, {
+      date: data.today,
+      merchant: loan.lender,
+      description: `${loan.type} instalment ${loan.paidMonths + 1} of ${loan.termMonths}`,
+      categoryId: "loan-repayments",
+      amount: -loan.emi,
+      accountId,
+      method: "Bank transfer",
+      loanId: loan.id,
+    })
+    loan.paidMonths += 1
+    loan.nextDue = addMonths(due, 1)
+    changed()
+    return () => {
+      loan.paidMonths -= 1
+      loan.nextDue = due
+      dataActions.removeTransactions(entityId, [row.id])
+    }
+  },
+
+  /** Pays extra principal now (§12.16 prepayment): the balance falls and the payoff comes earlier. Returns an undo. */
+  prepayLoan(entityId: EntityId, loanId: string, amount: number, accountId: string) {
+    const data = getEntityData(entityId)
+    const loan = data.loans.find((candidate) => candidate.id === loanId)
+    if (!loan || amount <= 0) return () => undefined
+    const row = dataActions.addTransaction(entityId, {
+      date: data.today,
+      merchant: loan.lender,
+      description: `${loan.type} prepayment`,
+      categoryId: "loan-repayments",
+      amount: -amount,
+      accountId,
+      method: "Bank transfer",
+      loanId: loan.id,
+    })
+    const entry = { date: data.today, amount, afterMonth: loan.paidMonths }
+    loan.prepayments = [...(loan.prepayments ?? []), entry]
+    changed()
+    return () => {
+      loan.prepayments = (loan.prepayments ?? []).filter((candidate) => candidate !== entry)
+      dataActions.removeTransactions(entityId, [row.id])
+    }
+  },
+
+  /** A new loan (§12.16 "Add loan"): the principal is rebuilt from the instalment so the schedule is exact. */
+  addLoan(entityId: EntityId, input: Pick<Loan, "type" | "lender" | "rate" | "termMonths" | "emi" | "nextDue" | "accountId" | "autopay">) {
+    const data = getEntityData(entityId)
+    const loan: Loan = { ...input, id: nextId(`loan-${entityId}`), entityId, paidMonths: 0, principal: principalFor(input.emi, input.rate, input.termMonths) }
+    data.loans.push(loan)
+    changed()
+    return loan
+  },
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Invoicing (§12.17–§12.21)
+
+  addClient(entityId: EntityId, input: Pick<Client, "name" | "contact" | "role" | "email" | "phone" | "address" | "country">) {
+    const data = getEntityData(entityId)
+    const client: Client = { ...input, id: nextId(`cli-${entityId}`), entityId }
+    data.clients.push(client)
+    changed()
+    return client
+  },
+
+  /** A new invoice, numbered after the newest (§12.19): a draft, or sent at once. */
+  addInvoice(entityId: EntityId, input: InvoiceInput) {
+    const data = getEntityData(entityId)
+    const number = Math.max(...data.invoices.map((invoice) => invoice.number)) + 1
+    const stamp = nowTime()
+    const invoice: Invoice = {
+      ...input,
+      id: nextId(`inv-${entityId}`),
+      number,
+      entityId,
+      currency: data.currency,
+      payments: [],
+      events: [{ type: "created", date: data.today, time: stamp }, ...(input.sent ? [{ type: "sent" as const, date: data.today, time: stamp }] : [])],
+    }
+    data.invoices.push(invoice)
+    changed()
+    return invoice
+  },
+
+  /** Saves an edited invoice's fields (the number, payments and history stay). */
+  updateInvoice(entityId: EntityId, invoiceId: string, patch: Partial<InvoiceInput>) {
+    const data = getEntityData(entityId)
+    const invoice = data.invoices.find((candidate) => candidate.id === invoiceId)
+    if (!invoice) return
+    const wasSent = invoice.sent
+    Object.assign(invoice, patch)
+    if (patch.sent && !wasSent) invoice.events.push({ type: "sent", date: data.today, time: nowTime() })
+    changed()
+  },
+
+  /** Sends an invoice (§12.18 "Send invoice"): a draft becomes sent; a sent one gets another "sent" event. */
+  sendInvoice(entityId: EntityId, invoiceId: string) {
+    const data = getEntityData(entityId)
+    const invoice = data.invoices.find((candidate) => candidate.id === invoiceId)
+    if (!invoice) return () => undefined
+    const before = invoice.sent
+    const event = { type: "sent" as const, date: data.today, time: nowTime() }
+    invoice.sent = true
+    invoice.events.push(event)
+    changed()
+    return () => {
+      invoice.sent = before
+      invoice.events.splice(invoice.events.indexOf(event), 1)
+      changed()
+    }
+  },
+
+  /**
+   * Records a client payment (§12.18 "Record payment", "Mark as paid"): the payment on the invoice, a "paid" event and
+   * the income in the ledger, into `accountId`. Returns an undo.
+   */
+  recordInvoicePayment(entityId: EntityId, invoiceId: string, input: { amount: number; date: ISODay; method: PaymentMethod; accountId: string }) {
+    const data = getEntityData(entityId)
+    const invoice = data.invoices.find((candidate) => candidate.id === invoiceId)
+    if (!invoice || input.amount <= 0) return () => undefined
+    const client = data.clients.find((candidate) => candidate.id === invoice.clientId)
+    const payment = { date: input.date, amount: input.amount, method: input.method }
+    const event = { type: "paid" as const, date: input.date, time: nowTime() }
+    const row = dataActions.addTransaction(entityId, {
+      date: input.date,
+      merchant: client?.name ?? "Client",
+      description: `Client invoice #${invoice.number}`,
+      categoryId: invoice.categoryId,
+      amount: input.amount,
+      accountId: input.accountId,
+      method: input.method,
+      invoiceId: invoice.id,
+    })
+    invoice.payments.push(payment)
+    invoice.events.push(event)
+    changed()
+    return () => {
+      invoice.payments.splice(invoice.payments.indexOf(payment), 1)
+      invoice.events.splice(invoice.events.indexOf(event), 1)
+      dataActions.removeTransactions(entityId, [row.id])
+    }
+  },
+
+  /** Voids an invoice: it stays on the list (numbers never repeat) and nobody owes it. Returns an undo. */
+  voidInvoice(entityId: EntityId, invoiceId: string) {
+    const invoice = getEntityData(entityId).invoices.find((candidate) => candidate.id === invoiceId)
+    if (!invoice) return () => undefined
+    invoice.voided = true
+    changed()
+    return () => {
+      invoice.voided = false
+      changed()
+    }
+  },
+
+  /** Deletes invoices with their reminders. Payments already booked stay in the ledger. Returns an undo. */
+  deleteInvoices(entityId: EntityId, ids: readonly string[]) {
+    const data = getEntityData(entityId)
+    const wanted = new Set(ids)
+    const invoices = data.invoices.filter((invoice) => wanted.has(invoice.id))
+    const reminders = data.reminders.filter((reminder) => wanted.has(reminder.invoiceId))
+    data.invoices = data.invoices.filter((invoice) => !wanted.has(invoice.id))
+    data.reminders = data.reminders.filter((reminder) => !wanted.has(reminder.invoiceId))
+    changed()
+    return () => {
+      data.invoices.push(...invoices)
+      data.reminders.push(...reminders)
+      changed()
+    }
+  },
+
+  /** A new recurring schedule (§12.20); its first run is `nextRun`. */
+  addRecurring(entityId: EntityId, input: Omit<RecurringInvoice, "id" | "entityId" | "status" | "runs" | "startedOn">) {
+    const data = getEntityData(entityId)
+    const suffix = entityId === "holdings" ? "" : `-${entityId.slice(0, 2).toUpperCase()}`
+    const highest = Math.max(1000, ...data.recurring.map((schedule) => Number(schedule.id.match(/RINV-(\d+)/)?.[1] ?? 0)))
+    const schedule: RecurringInvoice = { ...input, id: `RINV-${highest + 1}${suffix}`, entityId, status: "active", startedOn: data.today, runs: 0 }
+    data.recurring.push(schedule)
+    changed()
+    return schedule
+  },
+
+  updateRecurring(entityId: EntityId, id: string, patch: Partial<Omit<RecurringInvoice, "id" | "entityId">>) {
+    const schedule = getEntityData(entityId).recurring.find((candidate) => candidate.id === id)
+    if (!schedule) return () => undefined
+    const before = { ...schedule }
+    Object.assign(schedule, patch)
+    changed()
+    return () => {
+      Object.assign(schedule, before)
+      changed()
+    }
+  },
+
+  /** Pauses, resumes or stops a schedule. Stopping clears its next run. Returns an undo. */
+  setRecurringStatus(entityId: EntityId, id: string, status: RecurringInvoice["status"]) {
+    const data = getEntityData(entityId)
+    const schedule = data.recurring.find((candidate) => candidate.id === id)
+    if (!schedule) return () => undefined
+    const before = { status: schedule.status, nextRun: schedule.nextRun }
+    schedule.status = status
+    if (status === "stopped") schedule.nextRun = null
+    else if (!schedule.nextRun) schedule.nextRun = data.today
+    changed()
+    return () => {
+      Object.assign(schedule, before)
+      changed()
+    }
+  },
+
+  /**
+   * Runs a schedule now (§12.20 "Run now"): issues and sends its invoice (`invoiceFor` gives its lines) and moves the
+   * next run past today. Returns the invoice and an undo.
+   */
+  runRecurring(entityId: EntityId, id: string, invoiceFor: (schedule: RecurringInvoice) => InvoiceInput) {
+    const data = getEntityData(entityId)
+    const schedule = data.recurring.find((candidate) => candidate.id === id)
+    if (!schedule) return null
+    const before = { nextRun: schedule.nextRun, runs: schedule.runs, status: schedule.status }
+    const invoice = dataActions.addInvoice(entityId, invoiceFor(schedule))
+    const interval = intervalOf(schedule)
+    let next = schedule.nextRun ?? data.today
+    while (next <= data.today) next = advanceRun(next, interval)
+    schedule.runs = (schedule.runs ?? 0) + 1
+    const ended = (schedule.end?.after !== undefined && schedule.runs >= schedule.end.after) || (schedule.end?.on !== undefined && next > schedule.end.on)
+    schedule.nextRun = ended ? null : next
+    if (ended) schedule.status = "stopped"
+    changed()
+    return {
+      invoice,
+      undo: () => {
+        Object.assign(schedule, before)
+        dataActions.deleteInvoices(entityId, [invoice.id])
+      },
+    }
+  },
+
+  deleteRecurring(entityId: EntityId, ids: readonly string[]) {
+    const data = getEntityData(entityId)
+    const wanted = new Set(ids)
+    const removed = data.recurring.filter((schedule) => wanted.has(schedule.id))
+    data.recurring = data.recurring.filter((schedule) => !wanted.has(schedule.id))
+    changed()
+    return () => {
+      data.recurring.push(...removed)
+      changed()
+    }
+  },
+
+  /** Sends reminders now (§12.21 "Send now"): sent today, and each invoice's history says so. Returns an undo. */
+  sendReminders(entityId: EntityId, ids: readonly string[]) {
+    const data = getEntityData(entityId)
+    const wanted = new Set(ids)
+    const changes = data.reminders
+      .filter((reminder) => wanted.has(reminder.id))
+      .map((reminder) => {
+        const before = { status: reminder.status, remindOn: reminder.remindOn }
+        const invoice = data.invoices.find((candidate) => candidate.id === reminder.invoiceId)
+        const event = { type: "reminder" as const, date: data.today, time: nowTime() }
+        reminder.status = "sent"
+        reminder.remindOn = data.today
+        invoice?.events.push(event)
+        return { reminder, before, invoice, event }
+      })
+    changed()
+    return () => {
+      for (const { reminder, before, invoice, event } of changes) {
+        Object.assign(reminder, before)
+        if (invoice) invoice.events.splice(invoice.events.indexOf(event), 1)
+      }
+      changed()
+    }
+  },
+
+  addReminder(entityId: EntityId, input: Pick<Reminder, "invoiceId" | "remindOn" | "rule" | "channel">) {
+    const data = getEntityData(entityId)
+    const suffix = entityId === "holdings" ? "" : `-${entityId.slice(0, 2).toUpperCase()}`
+    const highest = Math.max(1000, ...data.reminders.map((reminder) => Number(reminder.id.match(/REM-(\d+)/)?.[1] ?? 0)))
+    const reminder: Reminder = { ...input, id: `REM-${highest + 1}${suffix}`, entityId, status: "scheduled" }
+    data.reminders.push(reminder)
+    changed()
+    return reminder
+  },
+
+  /** Saves an edited reminder; a failed or sent one that is rescheduled goes back in the queue. */
+  updateReminder(entityId: EntityId, id: string, patch: Partial<Pick<Reminder, "remindOn" | "rule" | "channel" | "invoiceId">>) {
+    const reminder = getEntityData(entityId).reminders.find((candidate) => candidate.id === id)
+    if (!reminder) return
+    Object.assign(reminder, patch, { status: "scheduled" })
+    changed()
+  },
+
+  deleteReminders(entityId: EntityId, ids: readonly string[]) {
+    const data = getEntityData(entityId)
+    const wanted = new Set(ids)
+    const removed = data.reminders.filter((reminder) => wanted.has(reminder.id))
+    data.reminders = data.reminders.filter((reminder) => !wanted.has(reminder.id))
+    changed()
+    return () => {
+      data.reminders.push(...removed)
+      changed()
+    }
+  },
+
+  setReminderRules(entityId: EntityId, rules: ReminderRuleConfig[]) {
+    const data = getEntityData(entityId)
+    const before = data.reminderRules
+    data.reminderRules = rules
+    changed()
+    return () => {
+      data.reminderRules = before
+      changed()
+    }
   },
 }

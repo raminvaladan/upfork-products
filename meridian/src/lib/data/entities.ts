@@ -13,6 +13,8 @@ export const entities: Entity[] = [
     currency: "USD",
     fiscalYear: "FY2026",
     country: "United States",
+    address: "Suite 149, 450 Harbor Point Drive, San Diego, CA 92101, United States",
+    phone: "+1 (555) 0100-2000",
   },
   {
     id: "europe",
@@ -21,6 +23,8 @@ export const entities: Entity[] = [
     currency: "EUR",
     fiscalYear: "FY2026",
     country: "Germany",
+    address: "Hafenstraße 12, 20457 Hamburg, Germany",
+    phone: "+49 40 555 0100",
   },
   {
     id: "capital",
@@ -29,6 +33,8 @@ export const entities: Entity[] = [
     currency: "USD",
     fiscalYear: "FY2026",
     country: "United States",
+    address: "18th Floor, 77 Lantern Street, Boston, MA 02110, United States",
+    phone: "+1 (555) 0100-3000",
   },
 ]
 

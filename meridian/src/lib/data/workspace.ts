@@ -1,7 +1,7 @@
 import { buildAccounts, buildCards, buildInstitutions } from "@/lib/data/build/banking"
 import { createContext } from "@/lib/data/build/context"
 import { buildBonds, buildCrypto, buildEquities, buildFno, buildFunds } from "@/lib/data/build/investments"
-import { buildClients, buildInvoices, buildRecurring, buildReminders } from "@/lib/data/build/invoicing"
+import { buildClients, buildInvoices, buildRecurring, buildReminderRules, buildReminders } from "@/lib/data/build/invoicing"
 import { buildLedger } from "@/lib/data/build/ledger"
 import { buildLoans, buildPolicies } from "@/lib/data/build/obligations"
 import { buildBills, buildBudgets, buildGoals, buildSubscriptions } from "@/lib/data/build/spending"
@@ -31,6 +31,7 @@ import type {
   ProcessingDay,
   RecurringInvoice,
   Reminder,
+  ReminderRuleConfig,
   Subscription,
   TeamMember,
   Transaction,
@@ -68,6 +69,7 @@ export type EntityData = {
   invoices: Invoice[]
   recurring: RecurringInvoice[]
   reminders: Reminder[]
+  reminderRules: ReminderRuleConfig[]
   processing: ProcessingDay[]
   counterparties: CounterpartyVolume[]
   approvals: ApprovalRequest[]
@@ -119,6 +121,7 @@ export function buildEntityData(entityId: EntityId, now: Date = clockToday()): E
     invoices,
     recurring: buildRecurring(ctx),
     reminders: buildReminders(ctx),
+    reminderRules: buildReminderRules(ctx),
     processing: buildProcessing(ctx),
     counterparties: buildCounterparties(ctx),
     approvals: buildApprovals(ctx, { amount: payroll.amount, nextDue: payroll.nextDue, requestedBy: payroll.needsApproval!.requestedBy }),

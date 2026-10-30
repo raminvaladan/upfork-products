@@ -826,4 +826,28 @@
   section {
     break-inside: avoid;
   }
+
+  /* An invoice prints as an invoice (§12.18): the paper alone, edge to edge on the page, no card chrome or toasts.
+     The detail page takes the dark class off <html> while the dialog is open, so it is always on white. */
+  @page {
+    margin: 14mm 12mm;
+  }
+  body:has([data-slot="invoice-document"]),
+  body:has([data-slot="invoice-document"]) [data-slot="sidebar-wrapper"],
+  body:has([data-slot="invoice-document"]) [data-slot="sidebar-inset"] {
+    background: var(--card) !important;
+  }
+  [data-slot="invoice-document"] {
+    max-width: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  [data-slot="invoice-document"] tr {
+    break-inside: avoid;
+  }
+  [data-sonner-toaster] {
+    display: none !important;
+  }
 }

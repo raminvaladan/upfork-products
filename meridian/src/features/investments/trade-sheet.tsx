@@ -11,6 +11,7 @@ import { DatePicker } from "@/components/kit/date-picker"
 import { FormSheet } from "@/components/kit/form-sheet"
 import { Money } from "@/components/kit/money"
 import { MoneyInput } from "@/components/kit/money-input"
+import { NumberInput as QuantityInput } from "@/components/kit/number-input"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -23,7 +24,6 @@ import { countryNames, type Position } from "@/lib/data/selectors"
 import { dataActions, type HoldingBook, type NewHolding } from "@/lib/data/store"
 import { formatMoney, formatPrice, formatQuantity, maskAccount } from "@/lib/format"
 import { useAccounts } from "@/lib/queries/accounts"
-import { cn } from "@/lib/utils"
 import type { CryptoCategory, EquitySector, FundCategory, FundSector } from "@/types/finance"
 
 /**
@@ -392,55 +392,8 @@ export function TradeSheet<P extends Position>({
   )
 }
 
-/** A whole-or-decimal quantity field ("12", "0.0834"), grouped while typing, with the unit after it. */
-export function QuantityInput({
-  value,
-  onChange,
-  onBlur,
-  invalid,
-  decimals,
-  unit,
-  className,
-  ...props
-}: Omit<React.ComponentProps<"input">, "value" | "onChange" | "onBlur"> & { value: number | null; onChange: (value: number | null) => void; onBlur: () => void; invalid: boolean; decimals: number; unit: string }) {
-  const [raw, setRaw] = React.useState(value === null ? "" : String(value))
-  const [last, setLast] = React.useState(value)
-  if (value !== last) {
-    setLast(value)
-    if ((raw === "" ? null : Number(raw)) !== value) setRaw(value === null ? "" : String(value))
-  }
-  return (
-    <div
-      className={cn(
-        "flex h-9 w-full min-w-0 items-center gap-1.5 rounded-md border border-input bg-card px-3 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/40",
-        invalid && "border-negative",
-        className,
-      )}
-    >
-      {/* the form's id, aria-describedby and aria-invalid (FormControl) land on the input, so its label is its name */}
-      <input
-        {...props}
-        inputMode="decimal"
-        autoComplete="off"
-        value={raw}
-        placeholder="0"
-        onBlur={onBlur}
-        aria-invalid={invalid || undefined}
-        onChange={(event) => {
-          const digits = event.target.value.replace(/[^\d.]/g, "")
-          const [whole = "", ...rest] = digits.split(".")
-          const next = decimals === 0 || !rest.length ? whole : `${whole || "0"}.${rest.join("").slice(0, decimals)}`
-          setRaw(next)
-          onChange(next === "" ? null : Number(next))
-        }}
-        className="w-full min-w-0 bg-transparent text-sm tabular-nums outline-none placeholder:text-muted-foreground"
-      />
-      <span aria-hidden className="shrink-0 text-caption text-muted-foreground">
-        {unit}
-      </span>
-    </div>
-  )
-}
+/** The quantity field moved to the kit (phase 7: the invoice form uses it for hours, discount and tax). */
+export { QuantityInput }
 
 function ThemedSelect({ control, name, label, options }: { control: ReturnType<typeof useForm<Values>>["control"]; name: "group" | "sector" | "country"; label: string; options: { value: string; label: string }[] }) {
   return (

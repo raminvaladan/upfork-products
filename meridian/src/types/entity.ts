@@ -9,6 +9,9 @@ export type Entity = {
   /** Fiscal year label shown under the name, e.g. "FY2026". */
   fiscalYear: string
   country: string
+  /** The letterhead on its invoices (§12.18 "From"): invented addresses, 555-01xx phones. */
+  address: string
+  phone: string
 }
 
 export const entityIds = ["holdings", "europe", "capital"] as const

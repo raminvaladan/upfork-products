@@ -14,6 +14,14 @@ export function principalFor(emi: number, apr: number, months: number) {
   return money((emi * (1 - (1 + r) ** -months)) / r)
 }
 
+/** The instalment that repays `principal` over `months` at `apr` (the Add loan sheet's EMI). */
+export function emiFor(principal: number, apr: number, months: number) {
+  const r = monthlyRate(apr)
+  if (months <= 0) return 0
+  if (r === 0) return money(principal / months)
+  return money((principal * r) / (1 - (1 + r) ** -months))
+}
+
 /** Balance still owed after `paid` instalments. */
 export function outstandingAfter(principal: number, apr: number, emi: number, paid: number) {
   const r = monthlyRate(apr)
@@ -42,7 +50,8 @@ export function payoffSchedule(outstanding: number, apr: number, payment: number
   let balance = outstanding
   let months = 0
   let interest = 0
-  while (balance > 0.005 && months < 1200) {
+  // a residue of a few cents (instalments are rounded to cents) is settled with the last payment, not a month more
+  while (balance > 0.05 && months < 1200) {
     const charge = balance * r
     if (payment <= charge) return { months: Infinity, interest: Infinity }
     interest += charge
@@ -50,6 +59,20 @@ export function payoffSchedule(outstanding: number, apr: number, payment: number
     months += 1
   }
   return { months, interest: money(interest) }
+}
+
+/** The balance at the end of each month while paying `payment` (the simulator's before / after lines). */
+export function balancePath(outstanding: number, apr: number, payment: number) {
+  const r = monthlyRate(apr)
+  const path = [outstanding]
+  let balance = outstanding
+  while (balance > 0.05 && path.length < 1201) {
+    if (payment <= balance * r) break
+    balance = Math.max(0, balance * (1 + r) - payment)
+    path.push(money(balance))
+  }
+  if (path.at(-1)! <= 0.05) path[path.length - 1] = 0
+  return path
 }
 
 // ---------------------------------------------------------------------------------------------------------------

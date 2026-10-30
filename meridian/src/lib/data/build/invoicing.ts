@@ -11,6 +11,7 @@ import type {
   RecurringInvoice,
   Reminder,
   ReminderRule,
+  ReminderRuleConfig,
 } from "@/types/finance"
 
 /**
@@ -189,19 +190,23 @@ function viewedTimeToday(ctx: BuildContext) {
   return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/New_York" }).format(viewed)
 }
 
-type RecurringSeed = [client: string, frequency: RecurringFrequency, amount: number, status: RecurringInvoice["status"], nextIn: number | null, startedAgo: number]
+type RecurringSeed = [client: string, frequency: RecurringFrequency, amount: number, status: RecurringInvoice["status"], nextIn: number | null, startedAgo: number, autoSend: boolean]
 
+/**
+ * Every next run is relative to today (D27). Brightwater's quarterly run waits for someone to press "Run now" (auto-send
+ * off) and its date passed two days ago: the one "Overdue run" of the list.
+ */
 const recurringSeeds: RecurringSeed[] = [
-  ["Kestrel Robotics", "Monthly", 2511.6, "active", 4, 400],
-  ["Lumen Atelier", "Weekly", 1667.5, "active", 2, 210],
-  ["Brightwater Clinics", "Quarterly", 3928.32, "active", 34, 520],
-  ["Osprey Logistics", "Yearly", 3082, "paused", 61, 700],
-  ["Halden Freight", "Every 10 days", 1766.4, "stopped", null, 160],
-  ["Juniper Analytics", "Monthly", 3277.5, "active", 9, 90],
+  ["Kestrel Robotics", "Monthly", 2511.6, "active", 4, 400, true],
+  ["Lumen Atelier", "Weekly", 1667.5, "active", 2, 210, true],
+  ["Brightwater Clinics", "Quarterly", 3928.32, "active", -2, 520, false],
+  ["Osprey Logistics", "Yearly", 3082, "paused", 61, 700, false],
+  ["Halden Freight", "Every 10 days", 1766.4, "stopped", null, 160, false],
+  ["Juniper Analytics", "Monthly", 3277.5, "active", 9, 90, true],
 ]
 
 export function buildRecurring(ctx: BuildContext): RecurringInvoice[] {
-  return recurringSeeds.map(([client, frequency, amount, status, nextIn, startedAgo], index) => ({
+  return recurringSeeds.map(([client, frequency, amount, status, nextIn, startedAgo, autoSend], index) => ({
     id: `RINV-${1001 + index}${ctx.entityId === "holdings" ? "" : `-${ctx.entityId.slice(0, 2).toUpperCase()}`}`,
     entityId: ctx.entityId,
     clientId: ctx.id("cli", slug(client)),
@@ -210,8 +215,20 @@ export function buildRecurring(ctx: BuildContext): RecurringInvoice[] {
     status,
     startedOn: ctx.day(-startedAgo),
     nextRun: nextIn === null ? null : ctx.day(nextIn),
-    autoSend: status === "active",
+    autoSend,
+    terms: 30,
   }))
+}
+
+/** The reminder rules (§12.21): a friendly note a week and three days before, a firm one on the day, an SMS after. */
+export function buildReminderRules(ctx: BuildContext): ReminderRuleConfig[] {
+  const rules: [offset: number, channel: ReminderRuleConfig["channel"], template: ReminderRuleConfig["template"], enabled: boolean][] = [
+    [-7, "email", "friendly", true],
+    [-3, "email", "friendly", true],
+    [0, "email", "firm", true],
+    [3, "sms", "final", false],
+  ]
+  return rules.map(([offset, channel, template, enabled], index) => ({ id: `${ctx.entityId}-rule-${index + 1}`, offset, channel, template, enabled }))
 }
 
 type ReminderSeed = [offset: number, rule: ReminderRule, remindIn: number, channel: Reminder["channel"], status: Reminder["status"]]

@@ -1,7 +1,7 @@
 import { premiumMonths } from "@/lib/data/build/obligations"
 import { addMonths, diffDays, type ISODay } from "@/lib/data/dates"
-import { outstandingAfter, remainingInterest, totalInterest } from "@/lib/data/finance-math"
-import { share, sumBy } from "@/lib/data/seed"
+import { balancePath, outstandingAfter, payoffSchedule, remainingInterest, totalInterest } from "@/lib/data/finance-math"
+import { money, share, sumBy } from "@/lib/data/seed"
 import type { EntityData } from "@/lib/data/workspace"
 import type { Loan, Policy } from "@/types/finance"
 
@@ -15,10 +15,32 @@ export type ObligationStatus = "overdue" | "due-soon" | "active" | "closed" | "l
 /** Due within this many days reads "Due soon". */
 const DUE_SOON_DAYS = 7
 
+/**
+ * Balance after the instalments paid so far, with the prepayments applied when they were made (a prepayment after
+ * instalment n lowers the balance the (n+1)th instalment works on).
+ */
+function balanceWithPrepayments(loan: Loan) {
+  const r = loan.rate / 100 / 12
+  const prepaid = loan.prepayments ?? []
+  const extraAfter = (month: number) => sumBy(prepaid.filter((entry) => entry.afterMonth === month), (entry) => entry.amount)
+  let balance = loan.principal - extraAfter(0)
+  for (let month = 1; month <= loan.paidMonths && balance > 0; month++) {
+    balance = balance * (1 + r) - loan.emi - extraAfter(month)
+  }
+  return Math.max(0, money(balance))
+}
+
 export function loanStatus(loan: Loan, today: ISODay) {
-  const closed = loan.paidMonths >= loan.termMonths
-  const outstanding = closed ? 0 : outstandingAfter(loan.principal, loan.rate, loan.emi, loan.paidMonths)
-  const remainingMonths = Math.max(0, loan.termMonths - loan.paidMonths)
+  const prepaid = sumBy(loan.prepayments ?? [], (entry) => entry.amount)
+  // Without prepayments the closed-form schedule (unchanged since phase 3); with them, the month-by-month one.
+  const outstanding = loan.paidMonths >= loan.termMonths ? 0 : prepaid ? balanceWithPrepayments(loan) : outstandingAfter(loan.principal, loan.rate, loan.emi, loan.paidMonths)
+  const closed = loan.paidMonths >= loan.termMonths || outstanding <= 0
+  const plan = prepaid && !closed ? payoffSchedule(outstanding, loan.rate, loan.emi) : null
+  const remainingMonths = closed ? 0 : plan ? plan.months : Math.max(0, loan.termMonths - loan.paidMonths)
+  const remaining = closed ? 0 : plan ? plan.interest : remainingInterest(outstanding, loan.emi, remainingMonths)
+  // interest over the life of the loan: what was paid in interest so far plus what is still to come
+  const interestPaid = Math.max(0, money(loan.emi * loan.paidMonths + prepaid - (loan.principal - outstanding)))
+  const lifetimeInterest = prepaid ? money(interestPaid + remaining) : totalInterest(loan.principal, loan.emi, loan.termMonths)
   const dueIn = diffDays(loan.nextDue, today)
   const status: ObligationStatus = closed ? "closed" : dueIn < 0 ? "overdue" : dueIn <= DUE_SOON_DAYS ? "due-soon" : "active"
   return {
@@ -26,10 +48,13 @@ export function loanStatus(loan: Loan, today: ISODay) {
     outstanding,
     paidShare: closed ? 100 : share(loan.principal - outstanding, loan.principal),
     remainingMonths,
-    totalInterest: totalInterest(loan.principal, loan.emi, loan.termMonths),
-    remainingInterest: closed ? 0 : remainingInterest(outstanding, loan.emi, remainingMonths),
+    /** Instalments a prepayment took off the original term. */
+    monthsSaved: closed ? 0 : Math.max(0, loan.termMonths - loan.paidMonths - remainingMonths),
+    prepaid,
+    totalInterest: lifetimeInterest,
+    remainingInterest: remaining,
     /** Share of everything paid over the term that is interest (§12.16 "Interest cost"). */
-    interestShare: share(totalInterest(loan.principal, loan.emi, loan.termMonths), loan.emi * loan.termMonths),
+    interestShare: share(lifetimeInterest, lifetimeInterest + loan.principal),
     tenureShare: share(loan.paidMonths, loan.termMonths),
     dueIn,
     status,
@@ -62,6 +87,41 @@ export function loansSummary(data: EntityData) {
   }
 }
 
+export type PrepaymentPlan = { extraMonthly: number; oneTime: number }
+
+/**
+ * The prepayment simulator (§12.16): the loan as it stands against the same loan with an extra amount every month
+ * and / or one payment now. Before is the loan's own schedule (so the page and the sheet agree); after pays the
+ * balance less the one-time amount at EMI + extra. The paths are the balance at the end of each month, both on one
+ * axis.
+ */
+export function simulatePrepayment(view: LoanView, plan: PrepaymentPlan) {
+  const { loan } = view
+  const before = { months: view.remainingMonths, interest: view.remainingInterest, payoffDate: view.payoffDate }
+  const changed = plan.extraMonthly > 0 || plan.oneTime > 0
+  const start = Math.max(0, money(view.outstanding - plan.oneTime))
+  const schedule = changed ? (start <= 0 ? { months: 0, interest: 0 } : payoffSchedule(start, loan.rate, loan.emi + plan.extraMonthly)) : null
+  const afterMonths = schedule ? Math.min(schedule.months, before.months) : before.months
+  const after = {
+    months: afterMonths,
+    interest: schedule ? Math.min(schedule.interest, before.interest) : before.interest,
+    payoffDate: afterMonths === 0 ? null : addMonths(loan.nextDue, afterMonths - 1),
+  }
+  const beforePath = balancePath(view.outstanding, loan.rate, loan.emi)
+  const afterPath = changed ? balancePath(start, loan.rate, loan.emi + plan.extraMonthly) : beforePath
+  return {
+    before,
+    after,
+    interestSaved: money(Math.max(0, before.interest - after.interest)),
+    monthsSaved: Math.max(0, before.months - after.months),
+    /** Balance month by month: index 0 is today, then one point per instalment. */
+    beforePath,
+    afterPath,
+  }
+}
+
+export type PrepaymentResult = ReturnType<typeof simulatePrepayment>
+
 export function policyStatus(policy: Policy, today: ISODay) {
   const dueIn = diffDays(policy.nextDue, today)
   const status: ObligationStatus = policy.lapsed ? "lapsed" : dueIn < 0 ? "overdue" : dueIn <= DUE_SOON_DAYS ? "due-soon" : "active"
@@ -92,4 +152,14 @@ export function insuranceSummary(data: EntityData) {
     autopay: { covered: live.filter((entry) => entry.policy.autopay).length, total: live.length },
     manual: live.filter((entry) => !entry.policy.autopay),
   }
+}
+
+/** Premiums paid on a policy (the detail sheet's payment history), newest first. */
+export function premiumPayments(data: EntityData, policyId: string) {
+  return data.transactions.filter((row) => row.policyId === policyId && row.status !== "failed").sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))
+}
+
+/** Instalments and prepayments booked on a loan, newest first. */
+export function loanPayments(data: EntityData, loanId: string) {
+  return data.transactions.filter((row) => row.loanId === loanId && row.status !== "failed").sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))
 }

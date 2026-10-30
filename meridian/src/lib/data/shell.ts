@@ -50,7 +50,7 @@ export type SearchRecord = {
   keywords: string[]
 }
 
-const stateLabel = { draft: "Draft", paid: "Paid", "partially-paid": "Partially paid", overdue: "Overdue", sent: "Unpaid" } as const
+const stateLabel = { draft: "Draft", paid: "Paid", "partially-paid": "Partially paid", overdue: "Overdue", sent: "Unpaid", void: "Void" } as const
 
 /** Records the palette searches by name or ID (§10.3 "Records"): every invoice, recent transactions, every holding. */
 export function searchRecordsFor(entityId: EntityId, now?: Date): SearchRecord[] {

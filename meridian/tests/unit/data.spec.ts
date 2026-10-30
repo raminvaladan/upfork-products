@@ -21,6 +21,7 @@ import {
   insuranceSummary,
   invoicesSummary,
   invoiceView,
+  recurringRun,
   lastMonth,
   loansSummary,
   netWorth,
@@ -242,7 +243,10 @@ for (const entityId of entityIds) {
         if (entry.dueIn < 0) expect(entry.status).toBe("overdue")
       }
       expect(data.subscriptions.every((subscription) => subscription.nextRenewal > data.today)).toBe(true)
-      expect(data.recurring.every((schedule) => schedule.nextRun === null || schedule.nextRun > data.today)).toBe(true)
+      // next runs are in the future, except an active schedule waiting for "Run now" (auto-send off): an overdue run (D27)
+      for (const schedule of data.recurring) {
+        if (schedule.nextRun && schedule.nextRun <= data.today) expect([schedule.status, schedule.autoSend, recurringRun(schedule, data.today).state]).toEqual(["active", false, "overdue"])
+      }
 
       // invoices: line totals are hours × rate; balance = total − payments
       for (const invoice of data.invoices) {
