@@ -2022,7 +2022,13 @@ bound by the queries' simulated latency, not by the chunk.
 
 ### Clean-copy build (lesson 6.1)
 
-CLEANCOPY_PLACEHOLDER
+After the final commit (9929efc), the committed tree was exported the way the ZIP is made — `git archive HEAD:meridian`
+into `%TEMP%\meridian-clean-p8`, outside the repo:
+- the export holds 336 files; `docs/` (BRIEF, PROGRESS, LESSONS, palette preview), `qa/`, `test-results/` and LICENSE
+  are absent;
+- `pnpm install --frozen-lockfile`: "Lockfile passes supply-chain policies · Lockfile is up to date · Done in 1m 13.6s";
+- `pnpm build`: "✓ Compiled successfully in 45s", TypeScript 29.7 s, 33/33 pages, exit 0 (1m 30s in all);
+- the folder was deleted afterwards.
 
 ### Departures (minor decisions)
 
