@@ -2117,14 +2117,22 @@ app). Full text for Admin → New product in `LISTING.md` (export-ignored, like 
   2026-10-30); Plan Free, MIT; demo proposed at meridian.upfork.dev, not deployed.
 - The picture to leave out: `07-cards-dark.jpg` (the video ends on Cards in dark).
 
-### Found while shooting (not fixed; the app is as approved)
+### Found while shooting, fixed in 398da7e
 
-- Equities and Crypto at 1440 px: the "Current value" sparkline runs into "this month"
-  (`features/investments/sections.tsx:103`).
-- Equities' "Sectorial distribution": its "…" wrapped under the subtitle in a 2× capture (`equities-overview.tsx:122`).
-- At a page's end the scroll-to-top button covers the footer's "Support" link (`components/shell/app-footer.tsx`).
+- KPI tiles (`components/kit/stat-card.tsx`): the text column keeps its words' width and gives way first; the chart
+  shortens after. Fixes "this month" under the Current value sparkline on Equities, Crypto and Mutual funds at
+  1280–1440 px, and "vs September" touching Finance's Payment volume chart at 1280 (lesson 9.6).
+- Chart cards (`components/charts/chart-card.tsx`): from 640 px the title and actions wrap in their own column, so the
+  "…" menu stays on the title's row; only Sectorial distribution at 1280/1440 changed (lesson 9.7).
+- Footer (`components/shell/app-footer.tsx`): its links keep room for the scroll-to-top button wherever the row
+  reaches the panel's edge (lesson 9.8). Two tests (investments.spec, shell.spec) fail on the old build and pass now.
+- Picture 03 retaken (its footer shows the links' new place); the other seven and the tour video show no fixed spot.
+- Checks: typecheck, lint 0 problems, token guard, contrast 204 pairs, unit 63 passed; investments, investments-visual,
+  shell, shell-visual, overview, responsive, smoke and a11y: 347 passed on a fresh build (the first run stalled on a
+  saturated CPU after a reboot; the 199 it left re-ran green with 3 workers). ZIP remade from the repo root (lesson
+  9.10): 828,529 bytes, 337 files, CR 0, NUL 0; unzipped outside the repo, frozen install 61 s, build 33/33, exit 0.
 
-### Lessons recorded: 5 (`docs/LESSONS.md` 9.1–9.5)
+### Lessons recorded: 10 (`docs/LESSONS.md` 9.1–9.10)
 
 ---
 

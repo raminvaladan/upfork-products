@@ -841,3 +841,72 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
   // after
   const signature = keys.join("\u0000")
   ```
+
+## 9.6 — `min-w-0` on a KPI tile's text column let "this month" run under the sparkline: it removed the column's floor
+- kind: my-mistake
+- rule: If nowrap text in a flex row runs under a fixed-width sibling (a chart), drop `min-w-0` from the text column and give the sibling `min-w-0` instead, so the graphic shortens, never the words.
+- applies_to: other: CSS flexbox (min-width: auto of flex items), tailwindcss@4
+- packages: tailwindcss@4.3.3, Google Chrome stable
+- assumed: `min-w-0` on the delta column was the usual guard for truncation inside a flex row, and the `shrink-0` sparkline (w-40 in the hero) always had room.
+- happened: four KPIs across at 1280–1440 px left the hero's column 5–45 px wide; its "this month" (whitespace-nowrap) spilled 40–55 px into the sparkline on Equities, Crypto and Mutual funds. On Finance at 1280 px, "vs September" ended against Payment volume's chart (column 69 px for 80 px of words, the 12 px gap absorbed it).
+- why: a flex item's automatic minimum width is its min-content width; `min-w-0` replaces it with 0, so the column shrank below its words while the `shrink-0` chart kept all of its 160 px.
+- fix: stat-card.tsx (398da7e): the column has no `min-w-0` and `shrink-100` (it gives way first: the comparison wraps under the pill), the chart `min-w-0` (it shortens after). Where everything fits (1920, tablets) nothing moves.
+- check: a probe of every tile with a chart on 19 routes at 1280/1440/1920 (1× and 2×), 1024, 768 and 390 (the five KPI pages also in dark): the column's text rects never meet the chart (the old build overlapped in every 1280/1440 capture of Equities, Crypto and Mutual funds). Hero sparkline 100 px at 1280, 140 at 1440, 160 at ≥1920.
+- evidence: before/after crops of the Equities and Crypto tiles in light and dark at 1440 @2×; investments.spec "four KPIs across at 1280 and 1440px" fails on the old build ("text ends 55px into the sparkline").
+- snippet:
+  ```tsx
+  // before
+  <div className="flex min-w-0 flex-col gap-1.5">{delta}</div>
+  <div className="shrink-0 h-12 w-40">{chart}</div>
+  // after
+  <div className="flex shrink-100 flex-col gap-1.5">{delta}</div>
+  <div className="min-w-0 h-12 w-40">{chart}</div>
+  ```
+
+## 9.7 — A chart card's "…" menu wrapped alone under its description: the last item of a flex-wrap row breaks first
+- kind: my-mistake
+- rule: If a header's trailing control must stay on the title's row, don't make it a sibling in the same flex-wrap row; wrap the title and actions in a column of their own that wraps, and keep the control outside it.
+- applies_to: other: CSS flexbox (flex-wrap line breaking), tailwindcss@4
+- packages: tailwindcss@4.3.3, Google Chrome stable
+- assumed: the listing shoot reported the wrap only "in a 2× capture", so device pixel ratio looked like the cause.
+- happened: Equities' "Sectorial distribution" put its "…" 48 px (1280) and 66 px (1440) under the title at 1× and 2× alike; at 1920 it fit. The 1× capture that looked fine was at another width.
+- why: the header was one `flex-wrap` row: title (`basis-40`), Bars/Donut, menu. Lines break before the first item that doesn't fit, and with title + actions just fitting, that was the menu.
+- fix: chart-card.tsx (398da7e): from 640 px the title and actions sit in their own `flex-1 flex-wrap` column, the menu outside it with the row `sm:flex-nowrap`; on phones that column is `display: contents`, so the old `order` trick still puts the actions on a row of their own.
+- check: every chart card on 19 routes at 9 widths: menu top above the title's bottom on all; 203 of 207 headers measured identical to the old build; the 4 that moved are Sectorial distribution at 1280/1440 (actions under the description, menu on the title row).
+- evidence: probe reports before/after (scratch), 2026-10-30; the investments.spec test above also checks every chart card's menu.
+
+## 9.8 — The floating scroll-to-top button sat on the footer's "Support" link at the end of every page from 768 to ~1600 px
+- kind: my-mistake
+- rule: If a floating corner button covers a footer link at a page's end, reserve its footprint in the footer row only where the centred row reaches the panel edge: `margin-right: max(0px, calc(<footprint> - (100cqw - 100%) / 2))`.
+- applies_to: other: CSS container query units (cqw) with percentage margins, tailwindcss@4
+- packages: tailwindcss@4.3.3, Google Chrome stable
+- assumed: the button, 20 px above the panel's bottom and 32 px in from its edge, cleared the one-line footer.
+- happened: at a page's end it covered "Support" (37 px into the footer band) at 768, 1024, 1280 and 1440 px in the Compact layout and at every width in Full; at 1920 Compact the centred 1440 px row ended 80 px from the edge, so nothing touched.
+- why: the footer row is `max-w-content mx-auto`; it reaches the edge whenever the panel is narrower than 1440 px plus its padding, or the layout is Full.
+- fix: app-footer.tsx (398da7e): the footer is `@container`; the links' nav has `mr-[max(0px,calc(3.75rem-(100cqw-100%)/2))]`: the button's 2.25rem + its 2rem inset + a 1rem gap − the footer's 1.5rem padding, less the centring margin (100cqw = the footer's width, 100% = the row's).
+- check: at the page's end: no footer link under the button at 1440/1024/768 in Compact and Full and at the XL scale; "Support" → button 31 px (16 + the 15 px scrollbar gutter); at 1920 Compact and on phones the crops are byte-identical to the old build. shell.spec "at a page's end scroll-to-top sits clear" fails on the old build.
+- evidence: before/after crops at 1440 @2× light and dark; a Full-layout probe (old: −29 px, new: +31 px).
+
+## 9.9 — Stopping a background `pnpm exec next start` left node serving the old build on Windows
+- kind: tools
+- rule: If you stop a background `pnpm exec next start` from Git Bash on Windows, check the port answers nothing before rebuilding; kill the node child by its command line if it still does.
+- applies_to: other: Git for Windows bash → pnpm.exe → cmd.exe → node process tree
+- packages: pnpm@12.8.1, next@16.4.3, git 2.52.0.windows.1
+- assumed: stopping the background shell task ended the server it had started on :6502.
+- happened: after the stop, :6502 still answered 307 and `next build` ran under it. Get-CimInstance Win32_Process showed sh.exe → pnpm.exe → cmd.exe → node "…\next\dist\bin\next" start -p 6502 still alive.
+- why: on Windows the shell's termination doesn't reach the grandchild node process.
+- fix: `Stop-Process` on the four PIDs found by `CommandLine -match '6502'`, then rebuilt and restarted.
+- check: the process query returned 0 matches; the fresh server served the new build (probe 0 faults).
+- evidence: the 307 and the process list, 2026-10-30.
+
+## 9.10 — `git archive … HEAD:meridian` run inside meridian/ made a 134-byte ZIP with no files
+- kind: tools
+- rule: If `git archive <rev>:<folder>` gives an empty or tiny archive, run it from the repository root: from a subdirectory git also filters by that subdirectory's path inside the tree you named.
+- applies_to: other: git archive with a `rev:path` tree-ish, run from a subdirectory
+- packages: git 2.52.0.windows.1
+- assumed: the recorded command, whose `-o ../dist/…` reads as if run from meridian/, works from there.
+- happened: from upfork-products/meridian it exited 0 and wrote dist/meridian-1.0.0.zip at 134 bytes; `unzip -l` → "0  1 file". From upfork-products with `-o dist/meridian-1.0.0.zip`: 828,529 bytes, 337 files.
+- why: git archive limits itself to the current directory's path; inside the tree `HEAD:meridian` there is no meridian/ folder, so nothing matched.
+- fix: run from the repo root, `-o dist/meridian-1.0.0.zip`; LISTING.md's "The ZIP" now says so.
+- check: `unzip -Z1 dist/meridian-1.0.0.zip | grep -v '/$' | wc -l` → 337; clean copy: CR 0, NUL 0, frozen install and build exit 0.
+- evidence: the two archives, 2026-10-30.

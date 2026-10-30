@@ -57,8 +57,9 @@ script scrolls each page so that no edge of the picture slices a line of text or
 
 ## The ZIP
 
-`meridian-1.0.0.zip` is `git archive` of the committed folder (`git -c core.autocrlf=false -c core.eol=lf archive
---format=zip --prefix=meridian/ -o ../dist/meridian-1.0.0.zip HEAD:meridian`): no `node_modules` or `.next`, and
+`meridian-1.0.0.zip` is `git archive` of the committed folder, run from the repo root (`git -c core.autocrlf=false
+-c core.eol=lf archive --format=zip --prefix=meridian/ -o dist/meridian-1.0.0.zip HEAD:meridian`; run inside
+`meridian/` the same command archives nothing, lesson 9.10): no `node_modules` or `.next`, and
 `.gitattributes` keeps this file, `docs/`, `qa/` and the three listing scripts out. Every file in it is LF: `tr -cd
 '\r' | wc -c` over the unzipped files gives 0 (it gave 103 before `chart-utils.ts` lost its two raw NUL characters,
 lesson 9.5). The buyer runs `pnpm install` and `pnpm dev` (Node.js 22, pnpm 12). A demo would be built from this same
@@ -89,14 +90,20 @@ The build log (`docs/PROGRESS.md`) lists every departure per phase; these are th
 10. **The functional scope comes from a reference template** named in the brief; none of its name, copy, logo or
     colours are in Meridian (checked: the name appears nowhere in `src/`).
 
-## Found while shooting (not fixed: the app is as approved; worth a small follow-up)
+## Found while shooting (fixed in 398da7e, in the ZIP)
 
-- **Equities and Crypto, at 1440 px**: in the "Current value" card the sparkline runs into the "this month" label
-  (`src/features/investments/sections.tsx:103`). The pictures and the video show Equities from its holdings table.
-- **Equities' "Sectorial distribution" card**: in a 2× capture its "…" menu wrapped onto its own line under the
-  subtitle (`src/features/investments/equities-overview.tsx:122`); a 1× capture kept it on the header row.
-- **At the end of a long page** the floating scroll-to-top button sits over the footer's "Support" link
-  (`src/components/shell/app-footer.tsx`, `ScrollToTop`). The pictures hide that button.
+- **"Current value" on Equities, Crypto and Mutual funds, at 1280–1440 px**: "this month" ran under the sparkline.
+  The KPI tile (`src/components/kit/stat-card.tsx`) now keeps its comparison's words whole and shortens the chart
+  instead (140 px at 1440, 100 at 1280, the full 160 from 1920 and on tablets). The same fix gives Finance's
+  "vs September" its gap from the Payment volume chart at 1280.
+- **Equities' "Sectorial distribution"**: its "…" menu wrapped under the description at 1280 and 1440 px (at 1× as
+  well as 2×). Every chart card (`src/components/charts/chart-card.tsx`) now keeps the menu on the title's row; when
+  the card is narrow the Bars/Donut switch moves under the description instead. No other card's header moved.
+- **The scroll-to-top button at the end of a page** sat over the footer's "Support" link. The footer's links
+  (`src/components/shell/app-footer.tsx`) now keep room for it wherever the footer reaches the panel's edge, so at a
+  page's end it sits after "Support" like one more link. At 1920 px (Compact) and on phones nothing moved.
+- **Media**: `03-equities-live-prices.jpg` was retaken (its footer shows the links' new place); the other seven
+  pictures and the tour video show none of these spots and are unchanged.
 
 ## Description
 
