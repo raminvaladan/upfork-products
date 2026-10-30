@@ -24,7 +24,7 @@ import {
 import { useModKey } from "@/hooks/use-platform"
 import { useScrollFade } from "@/hooks/use-scroll-fade"
 import { useWorkspaceHref } from "@/hooks/use-workspace"
-import { currentUser } from "@/lib/data/shell"
+import { useCurrentUser } from "@/lib/settings-store"
 import { isItemActive, settingsItem } from "@/lib/navigation"
 import { siteConfig } from "@/lib/site-config"
 
@@ -105,6 +105,7 @@ function Resources() {
 }
 
 function UserCard() {
+  const user = useCurrentUser()
   const { isMobile, state } = useSidebar()
   return (
     <SidebarMenuItem>
@@ -116,8 +117,8 @@ function UserCard() {
           >
             <UserAvatar />
             <span className="grid min-w-0 flex-1 text-left">
-              <span className="truncate text-body-strong text-foreground">{currentUser.name}</span>
-              <span className="truncate text-caption font-normal text-muted-foreground">{currentUser.role}</span>
+              <span className="truncate text-body-strong text-foreground">{user.name}</span>
+              <span className="truncate text-caption font-normal text-muted-foreground">{user.role}</span>
             </span>
             <span className="sr-only">, account menu</span>
             <ChevronsUpDown aria-hidden strokeWidth={1.75} className="ml-auto size-4 text-muted-foreground" />

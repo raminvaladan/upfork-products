@@ -1577,6 +1577,304 @@ D30 in `page-equities-light-1440.png` (the performance header = the KPIs; sector
 
 ---
 
+## Phase 7 — Insurance, Loans & EMIs, Invoices, Settings, system pages (2026-10-30)
+
+One session on Oct 30, started right after phase 6 (12:20). The five Invoices screens were committed and pushed as a
+checkpoint (91bf89c, 13:03) once typecheck, lint, build, tokens and contrast were green; the rest followed.
+
+### What was built
+
+**Data layer** — new `dataActions`, each returning an Undo:
+- Obligations: `payPremium` (due date moves one period), `setPolicyAutopay` (account + day), `addPolicy`, `payEmi`
+  (one more month paid, due date a month on), `prepayLoan`, `addLoan` (principal rebuilt from the EMI so the schedule is
+  exact).
+- Invoicing: `addClient`, `addInvoice` (numbered after the newest), `updateInvoice`, `sendInvoice`,
+  `recordInvoicePayment`, `voidInvoice`, `deleteInvoices` (with their reminders); `addRecurring`, `updateRecurring`,
+  `setRecurringStatus`, `runRecurring` (issues the invoice, moves the next run past today, stops at the schedule's end),
+  `deleteRecurring`; `sendReminders` (logged on the invoice's activity), `addReminder`, `updateReminder`,
+  `deleteReminders`, `setReminderRules`.
+- Settings: `setInstitutionAutoSync`, `reconnectInstitution`, `clearTransactionHistory` (rows go, today's balances stay).
+- **Every payment books through `addTransaction`**: premium → Insurance (`policyId`), EMI and prepayment → Loan
+  repayments (`loanId`), client payment → the invoice's revenue category (`invoiceId`). Balances, Accounts,
+  Transactions, Finance's revenue and Net worth move with them; the sidebar's overdue badge clears.
+
+Types: `Loan.prepayments`, `Policy.autopayDay`, `Invoice.voided` / `billTo`, `RecurringInvoice` (`Custom` frequency with
+`interval`, `end`, `terms`, `templateNumber`, `runs`), `ReminderRuleConfig`, `EntityData.reminderRules`, `Entity.address`
+/ `phone` (the invoice letterhead).
+
+Selectors:
+- `loanStatus` follows prepayments: month by month when prepaid; the closed form, unchanged since phase 3, otherwise.
+  Adds `monthsSaved` and `prepaid`.
+- `simulatePrepayment` — before = the loan's own schedule, so the page and the sheet agree; after = the balance less the
+  one-time amount, paid at EMI + extra; balance paths for both.
+- `premiumPayments`, `loanPayments`; invoice state `void`.
+- Recurring: `intervalOf`, `frequencyLabel`, `advanceRun`, `runDates`, `recurringRun` (scheduled · overdue · paused ·
+  none, D27), `pastRuns`, `recurringBilled`, `monthlyAmount` for any interval, `recurringSummary.overdue`.
+- finance-math: `emiFor`, `balancePath`; `payoffSchedule` settles a residue of cents with the last instalment instead of
+  adding a month.
+
+Builder: RINV-1003 (Brightwater, quarterly, auto-send off) was due two days ago and waits for Run now — the list's one
+"Overdue run". Four reminder rules (7 and 3 days before, on the day, 3 days after by SMS).
+
+Queries: `useInvoiceSetup`, `useInvoice` (+ lifetime billed, payee), `useRecurringInvoices` (+ billed over the period),
+`useReminders` (+ rules, open invoices), `useLoansPage` / `useInsurancePage` (+ paid over the period vs the same days
+before), `usePremiumPayments`, `useLoanPayments`.
+
+**Shared pieces**:
+- `PaySheet` (features/payments): the phase 6 trade sheet's "Pay from" select and total line, used for every payment —
+  Pay premium, Pay EMI, Prepay, Mark as paid, Record payment. Also `AccountSelect`, `usePayingAccounts`.
+- Kit: `NumberInput` (moved from trade-sheet.tsx; `QuantityInput` is re-exported there), `StatusBadge` takes a node as
+  its label, `DatePicker base` (Net 15 / 30 / 60 from the issue date), `useFormatMoney` (toasts and labels in the
+  entity's currency), `formatMonthYear`.
+- `ui/slider` (shadcn, themed, labelled thumbs).
+- Statuses: `awaiting` ("Sent" in lists / "Unpaid" on the invoice, info, Send icon), `credit`, `void`.
+- `AppearanceControls`, extracted from the customizer.
+- `lib/settings-store.ts` + `useCurrentUser`: the sidebar card, the header avatar and its menu read the saved profile
+  and photo.
+- `notificationActions.clearAll`.
+- The invoice print stylesheet.
+- Crypto's nav icon `Bitcoin` → `Coins` (navigation.ts; the palette and breadcrumb read it).
+
+**Pages** (one `surface-hero` each):
+
+- **Insurance premiums** (§12.15):
+  - The overdue banner (Pay now · Set up autopay).
+  - KPIs: annual premium (the hero, with the premiums paid in the period vs the same days before) · coverage · active ·
+    next due (alert).
+  - Your policies: 6 rows with neutral type chips, mono policy number, cover, renewal and status. A row opens the
+    policy sheet: coverage, terms, beneficiaries, documents (policy schedule / certificate as text files), payment
+    history, Pay now, autopay.
+  - Upcoming renewals, with a 30-day total.
+  - Premium by policy type: a donut, slots by type, "per year" centre, table view.
+  - Autopay coverage: a meter, plus the policies paid by hand with Set autopay → a dialog (funding account, day 1–28,
+    confirm / turn off).
+  - Add policy sheet; `?sheet=new`.
+- **Loans & EMIs** (§12.16):
+  - Banner and KPIs: EMI · outstanding (the hero, with % repaid and the period's repayments) · active with the
+    debt-free date · next due.
+  - Your loans, with a tenure meter per row. A row opens the loan sheet: payoff and tenure meters, terms, payments, Pay
+    EMI / Prepay / Simulate.
+  - Upcoming EMIs: a row opens its pay sheet; 30-day total.
+  - Payoff progress: 25 / 50 / 75 ticks, Scholar Mutual "95% · $2.3K left" (D23).
+  - Interest cost: seq-4 meters and the footnote.
+  - **Prepayment simulator**:
+    - Inputs: the loan; extra per month on a slider ($0–$1,000) or one payment now.
+    - Results: interest saved, time saved, both payoff dates with their interest, and the before / after balance on one
+      axis.
+    - Action: "Pay $X extra now" / "Prepay $X" opens the pay sheet, which shows what it saves.
+  - Add loan sheet (EMI worked out as you type); `?sheet=new|simulator`.
+- **Invoices** — list, detail, create, recurring, reminders (§12.17–§12.21): as in the checkpoint commit (91bf89c).
+  - List: aging buckets that filter the table, D24 / D25 / D28.
+  - Detail: the printable document, D26, send dialog, record payment / mark as paid, duplicate, edit, void, delete,
+    activity, client, attachments.
+  - Create: react-hook-form + zod, client picker with "New customer", IBAN / SWIFT, line items (drag or Alt + arrows,
+    Enter adds a row), live preview Edit | Preview | Split, autosave, leave guard; `?from=` / `?edit=`.
+  - Recurring: D27 and Run now, plus a new / edit sheet with custom intervals, ends and the next three runs.
+  - Reminders: KPIs, table, new / edit sheet, rules sheet with an e-mail preview.
+  - Phase 7's late change: line items are now one line (item · rate · hours · price) with the description under the
+    item.
+- **Settings** (§12.22): a sticky tab list [3] with a profile hero card, beside [9].
+  - General: language, currency, time zone, fiscal year, date and number formats, with previews.
+  - Profile: photo dropzone (JPG / PNG / WEBP ≤ 2 MB) with a crop dialog (zoom + drag, saved as a 256px square), name,
+    e-mail, phone, risk profile.
+  - Security: password with a strength meter and rules checklist; 2FA with a confirm before turning it off; app lock;
+    sessions with Sign out and Sign out all.
+  - Notifications: a 5 × 3 switch matrix and quiet hours.
+  - Connected accounts: status, accounts, last sync, auto-sync, Reconnect; "Connect an institution" opens the Accounts
+    add dialog.
+  - Privacy & data: export as CSV / JSON, data sharing, third-party apps (empty state), and a danger zone with
+    type-DELETE dialogs.
+  - Appearance: the customizer's own controls — one store, one source of truth.
+  - Forms use react-hook-form + zod with the sticky "You have unsaved changes · Discard · Save" bar and "saved" toasts
+    with Undo. Switches save at once, with Undo.
+- **System pages** (§12.23):
+  - A designed 404 inside the shell: the root not-found renders AppShell.
+  - `(app)/error.tsx` (inside the shell) and root `error.tsx` (standalone): Try again, an error reference with copy.
+  - `loading.tsx` on all 21 (app) routes: RouteSkeleton in six layouts.
+  - A bad Settings tab or a non-numeric invoice id is a 404, checked in a segment layout (lesson 7.1).
+  - `FaultProbe` on the Settings page (`window.__meridianFailRender`) lets a test trigger the error page.
+
+**Tests**:
+- `tests/unit/obligations-invoicing.spec.ts` (9): EMI ↔ principal, schedules ending on the loan's own term, simulator
+  monotonicity and payoff dates, a prepayment moving balance / cash / months with Undo, EMI and premium payments moving
+  cash and clearing the overdue lists, invoice totals with discount and "Tax (15%)", credit and void, mark as paid
+  booking income, new invoice numbering, D27 states and run-date stepping (month-end clamp, weekly, custom, ends),
+  Run now.
+- `tests/unit/data.spec.ts`: the recurring invariant now allows exactly the overdue-run case.
+- `tests/e2e/phase7.spec.ts` (19), `tests/e2e/phase7-visual.spec.ts` (56).
+- `tests/e2e/a11y.spec.ts`: 15 new targets (30 tests, names start "p7"), replacing the two placeholder shell targets.
+
+### Checks run (final state)
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | exit 0, 0 problems (on the way: 2 react-hooks/set-state-in-effect errors in my code, an unescaped apostrophe, class-order warnings — fixed) |
+| `pnpm build` | exit 0; 21 (app) routes `ƒ` + `/_not-found`; builds compiled in 12.8–30.5 s, TypeScript 15.5–26.3 s |
+| `pnpm check:tokens` | "Token guard: 281 files under src/, no raw colours." |
+| `pnpm check:contrast` | "204 required pairs checked, 0 below AA." |
+| `pnpm test:unit` | **61 passed** (52 + 9 new) in 10.0 s. The new spec's first run: 8 passed / 1 failed — my expected tax was miscomputed (1,844.97 × 15% = 276.75, not 276.74); fixed in the test, passed alone |
+| `tests/e2e/phase7.spec.ts` (19) | run 1: **17 passed / 2 failed** in 1.2 min — "mark as paid" (my locator: two `header`s in #main); "system pages": `/settings/nope` answered **200** (lesson 7.1, fixed with a segment layout). Both alone after the fixes: 2 passed. After later layout changes, the two tests they touch (create invoice, appearance) alone: 2 passed; "mark as paid" once more after the document change: 1 passed |
+| `tests/e2e/phase7-visual.spec.ts` (56) | **56 passed** in 2.1 min; after the review fixes, the 28 changed shots again: 28 passed in 1.3 min |
+| `tests/e2e/a11y.spec.ts` (p7 targets, 30) | **29 passed / 1 failed** in 2.4 min — the simulator in light: colour-contrast (serious) 2.71:1 on the "Interest saved" cents (65% opacity, positive text on its tint); cents dropped there; alone, both modes: 2 passed |
+| `tests/e2e/smoke.spec.ts` | **91 passed / 2 failed** in 6.2 min — `/invoices/view/5099` light 1440 and dark 390: `locator('footer')` resolved to 2 elements once the invoice's own `<footer>` had rendered (2 of 4 variants, depending on whether the data arrived first). The document's header / footer are plain blocks now; alone: **4 passed** |
+| `tests/e2e/kit.spec.ts` | **10 passed** in 1.3 min |
+| `tests/e2e/kit-visual.spec.ts` | **20 passed** in 1.8 min |
+| `tests/e2e/shell.spec.ts` | **33 passed** in 3.2 min |
+| `tests/e2e/overview.spec.ts` | **16 passed** in 1.2 min |
+| `tests/e2e/money.spec.ts` | **16 passed** in 1.7 min |
+| `tests/e2e/investments.spec.ts` | **13 passed** in 1.7 min |
+| Ports 6500–6502 after the runs | nothing listening |
+| `git status --short --ignored meridian` | nothing ignored under src/, tests/, scripts/ or public/ |
+
+One run per spec (workers 2), failures fixed and rerun alone; **no failure was load-caused**. The full suite waits for
+phase 8.
+
+**Time to first data**, measured as in phases 4–6: production build, `next start`, installed Chrome, a fresh context at
+1440, each route rendered once before; navigation start → no busy section and no skeleton left in #main. The script is
+not in the repo.
+
+| Page | First data | DOMContentLoaded / load |
+| --- | --- | --- |
+| Insurance | 1.25 s | 0.29 / 0.40 s |
+| Loans & EMIs | 1.53 s | 0.25 / 0.57 s |
+| Invoices | 1.42 s | 0.23 / 0.47 s |
+| Invoice #5099 | 1.11 s | 0.18 / 0.35 s |
+| Create invoice | 1.28 s | 0.13 / 0.36 s |
+| Recurring | 1.35 s | 0.19 / 0.47 s |
+| Reminders | 1.38 s | 0.20 / 0.43 s |
+| Settings | 0.45 s | 0.17 / 0.41 s — no data query; settings are local |
+
+In the same run Equities measured 1.85 s (phase 6: 2.5 s) and Finance 2.11 s: the machine was quieter than during
+phase 6's measurement.
+
+Screenshots (local, gitignored):
+- `qa/page-{insurance,emis,invoices,invoice-5099,invoice-create,invoice-create-errors,recurring,reminders,settings-general,settings-security,settings-notifications,settings-appearance,not-found}-{light,dark}-{1440,390}.png`
+- `qa/sheet-simulator-{light,dark}-{1440,390}.png`
+
+Smoke's full-page shots of every route are in `qa/{route}-{mode}-{width}.png`.
+
+Defects shown fixed:
+- D23: `page-emis-*-1440.png` (Scholar Mutual 95% · $2.3K left).
+- D24, D25, D28: `page-invoices-light-1440.png` (one date format, the Arbor & Vale row's "Credit $78.00", labelled
+  chips). Search "Arbor" for the credit row; it is on page 2.
+- D26: `page-invoice-5099-light-1440.png` ("Tax (15%)" $468.00, total $3,588.00).
+- D27, D28: `page-recurring-*-1440.png` (RINV-1003 "Overdue run", next runs "In n days", Active / Paused / Stopped
+  chips).
+- D28: `page-reminders-light-1440.png`.
+- D32: every page has its PageHeader.
+
+### Departures from the brief (and why)
+
+1. **Invoice lines are Item · Description · Hours · Rate · Total**, no Qty. Quantity would be a second multiplier; the
+   brief requires totals = hours × rate.
+2. **An invoice's "Sent" is info-toned** (Send icon), shown as "Sent" in lists and "Unpaid" on the invoice. §9.4's
+   positive "Sent" is the reminder status; green with a tick would read as settled.
+3. **RINV-1003 is seeded as an overdue run**: auto-send is off and its run was due two days ago. Without it D27's
+   "Overdue run" would never show. The "Next run" KPI is the next *scheduled* run (Lumen Atelier, weekly). MRR $14.3K
+   is derived (brief $13.3K).
+4. **Interest cost shows the interest still payable** ($205.8K, with each loan's interest as a share of its lifetime
+   cost) rather than the brief's $267.7K lifetime figure. Outstanding $326K and every figure are derived (phase 3).
+5. **Recurring and Reminders get a KPI strip** [new], so every page has its hero:
+   - Recurring: MRR, plus what the schedules billed in the period.
+   - Reminders: due today, scheduled, sent in the period, failed.
+6. **Settings → General is saved and previewed, not applied app-wide**:
+   - The formatter stays en-US / New York — one formatter (§9.1); the buyer wires the settings into lib/format.
+   - Entities keep their base currencies (no FX).
+   - فارسی doesn't switch `dir="rtl"`: the template has no RTL styles, and the caption under the language says so.
+7. **The create-invoice currency select** enables only the entity's base currency ("needs an FX account").
+8. **Settings → Profile is the shell's user**: name, e-mail, initials and photo, one source of truth.
+   - Sessions are invented devices ("Work laptop", "Phone", "Tablet"), no real product names.
+   - IPs are from the documentation ranges (RFC 5737).
+9. **PDF = the browser's print** (orchestrator): "Download PDF" prints with a "Save as PDF" toast hint.
+   - In dark mode the page takes the `dark` class off for the print dialog, so the invoice is always on white.
+   - A list row's "Download PDF" opens the invoice with `?print=1`.
+10. **Policy documents** download as plain-text files (policy schedule, certificate of insurance) — there are no stored
+    PDFs.
+11. **"Connect an institution" reuses the Accounts add dialog** (pick an institution, then the account).
+12. **"Clear transaction history" keeps today's balances**: only the rows go, with Undo.
+13. **Simulator**:
+    - "Before" is the loan's own schedule (the page's payoff date), not a fresh one.
+    - The one-time amount is capped at the balance.
+    - "Interest saved" is shown in whole dollars (contrast, above).
+14. **Rows open what they're for**:
+    - Upcoming EMI rows open the pay sheet; renewals and policies open the policy sheet.
+    - Payoff meters open the loan sheet.
+15. **Pages with nothing period-bound don't react to the period**: Create invoice, Settings and the 404. The others show
+    the period's collections, premiums, repayments, billings or sends against the same days before.
+16. **The 404's breadcrumb reads "Overview"**: the shell's default for an unknown path.
+
+### Known gaps
+
+- Nothing runs on its own date:
+  - Reminder rules are stored and previewed but don't create reminders for new invoices.
+  - Auto-send schedules don't run themselves when their date passes.
+  - Autopay doesn't pay on the due date.
+- The send dialog doesn't keep cc / subject / message (the invoice records "sent").
+- Attachments list only the invoice's own PDF row.
+- Line items reorder by mouse drag or Alt + ↑ / ↓ on the handle; touch drag isn't supported.
+- On phones the Settings tab list scrolls sideways.
+- Everything lives in the in-memory book or localStorage; a reload resets the book — by design.
+
+### Open questions for Ramin
+
+1. **Settings → General**: apply the formats, time zone and language app-wide (and build RTL for فارسی) in phase 8? Or
+   leave them as saved preferences for the buyer to wire up?
+2. **RINV-1003 seeded as an overdue run** to show D27 — fine?
+3. **Invoice "Sent" in the info tone** (blue-sky, Send icon) rather than green — fine?
+4. **Interest cost = interest still payable** ($205.8K) rather than lifetime interest — fine?
+5. **Invoice lines without a Qty column** (hours × rate only) — fine?
+
+### Handover notes for phase 8
+
+- **Every (app) route now has a loading.tsx.** Any param check that should give a 404 belongs in a segment layout, not
+  in page.tsx (lesson 7.1). Settings and the invoice view already do this.
+- **Test hooks**:
+  - `window.__meridianFailRender` (FaultProbe, Settings page only): the error page.
+  - `window.__meridianFreezeQuotes` (phase 6).
+  - `?print=1` on an invoice prints it.
+- **Use `PaySheet` for any new payment** and book through dataActions → `addTransaction`.
+- **Use `useFormatMoney()` for money in text** (toasts, button labels): plain `formatMoney` falls back to USD in the
+  Europe entity.
+- Settings live in localStorage `meridian-settings`. The create form's draft is in `meridian-invoice-draft:<entity>`.
+- **The full suite has grown**: unit 61, phase7 19, phase7-visual 56, axe +30 (net +26: the two placeholder targets' 4 tests went). Smoke covers the new routes
+  with data.
+- **Phase 8 items still open** (unchanged): `src/app/dev` in the ZIP, the two `<main>` landmarks, sidebar prefetching,
+  meters on `transform: scaleX`, first-data time (above).
+
+### Experience notes
+
+- **What the screenshots caught**:
+  - The IBAN wrapping its last group onto a second line in the document's narrow "Bill to" column.
+  - The letterhead's phone · e-mail line wrapping around its dot.
+  - The create form's line items too cramped at 1440 ("What you dic"). Each row is now one line with the description
+    under the item.
+  - The From card two-thirds empty beside Invoice to. From moved into Invoice details, and Invoice to sits beside Bill
+    to.
+  - An empty band under Upcoming renewals (→ a 30-day total).
+  - Gaps beside short sections in Settings → Appearance (→ flowing columns).
+  - On phones: the simulator's loan select clipping its amount, "2 years 2 months" wrapping at KPI size, and the
+    Security tab's "Sign out all other devices" squeezing its card title (→ moved to the card footer). The password
+    button sat above the strength meter.
+- **What the tests caught that the eye didn't**:
+  - The 404 status (lesson 7.1).
+  - A 2.71:1 contrast on cents at 65% opacity in positive text on its tint.
+  - The invoice document's own `<header>` / `<footer>` making page-level locators ambiguous: smoke, and my own spec.
+  - My own arithmetic in a unit test.
+- **Avoided**:
+  - A test hook that throws during hydration. React retries a hydration error on the client, and with a one-shot
+    counter that retry would succeed and hide the error page, so the probe throws after mount. Reasoned from how React
+    recovers, not measured — no lesson.
+  - `npx prettier`: not installed; npx went to fetch it and stalled. Stopped; formatting by hand, as in earlier phases.
+- **Tooling**: Git Bash rewrote `/insurance-premiums` script arguments into Windows paths (MSYS path conversion);
+  `MSYS_NO_PATHCONV=1` fixed the measurement run. That is the shell, not the product — no lesson.
+- **Cadence**: about 40 minutes from phase 6's commit to the Invoices checkpoint (data layer and five screens); about
+  two hours in all to the final commit. Specs ran once each with 2 workers.
+
+### Lessons recorded: 1 (`docs/LESSONS.md` 7.1)
+
+---
+
 ## §17 Final acceptance checklist
 
 **Shell**
@@ -1614,15 +1912,15 @@ D30 in `page-equities-light-1440.png` (the performance header = the KPIs; sector
 - [x] Crypto (phase 6)
 - [x] Mutual funds (phase 6)
 - [x] Bonds & T-Bills (phase 6)
-- [ ] Insurance premiums
-- [ ] Loans & EMIs (+ simulator)
-- [ ] Invoices
-- [ ] Invoice detail
-- [ ] Create invoice
-- [ ] Recurring invoices
-- [ ] Invoice reminders
-- [ ] Settings (7 tabs)
-- [ ] 404/error/loading
+- [x] Insurance premiums (phase 7)
+- [x] Loans & EMIs (+ simulator) (phase 7)
+- [x] Invoices (phase 7)
+- [x] Invoice detail (phase 7)
+- [x] Create invoice (phase 7)
+- [x] Recurring invoices (phase 7)
+- [x] Invoice reminders (phase 7)
+- [x] Settings (7 tabs) (phase 7)
+- [x] 404/error/loading (phase 7)
 
 **Defects**
 

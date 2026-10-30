@@ -15,7 +15,29 @@ import {
   topHoldings,
   type NetWorthSpan,
 } from "@/lib/data/selectors"
-import { useEntityQuery } from "@/lib/queries/client"
+import { inRange, previousRange, type DayRange } from "@/lib/data/dates"
+import { sumBy } from "@/lib/data/seed"
+import type { EntityData } from "@/lib/data/workspace"
+import { useEntityQuery, usePeriodRange } from "@/lib/queries/client"
+
+/** Money paid out on rows matching `match` over the period and over the same days before (a positive figure). */
+function paidOver(data: EntityData, range: DayRange, match: (row: EntityData["transactions"][number]) => boolean) {
+  const rows = data.transactions.filter((row) => row.status !== "failed" && match(row))
+  const sum = (span: DayRange) => -sumBy(rows.filter((row) => inRange(row.date, span)), (row) => row.amount)
+  return { current: sum(range), previous: sum(previousRange(range)) }
+}
+
+/** The Loans & EMIs page (§12.16): the loans, and what was repaid over the global period vs the same days before. */
+export function useLoansPage() {
+  const range = usePeriodRange()
+  return useEntityQuery("loans-page", [range.from, range.to], (data) => ({ ...loansSummary(data), repaid: paidOver(data, range, (row) => Boolean(row.loanId)) }))
+}
+
+/** The Insurance page (§12.15): the policies, and the premiums paid over the global period vs the same days before. */
+export function useInsurancePage() {
+  const range = usePeriodRange()
+  return useEntityQuery("insurance-page", [range.from, range.to], (data) => ({ ...insuranceSummary(data), paid: paidOver(data, range, (row) => Boolean(row.policyId)) }))
+}
 
 /** Loans, insurance (§12.15, §12.16) and the net-worth roll-up that takes them in (§12.3). */
 

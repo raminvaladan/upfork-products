@@ -224,6 +224,14 @@ export function formatDate(input: DateInput, style: DateStyle = "medium", option
   return dateFormat(locale, { ...shape, timeZone: zone }).format(date)
 }
 
+/** A month on a long time axis: "Nov 2026" (calendar days stay in UTC, like every date here). */
+export function formatMonthYear(input: DateInput, options: Locale & { timeZone?: string } = {}): string {
+  const { locale = formatDefaults.locale, timeZone = formatDefaults.timeZone } = options
+  const { date, zone } = toInstant(input, timeZone)
+  if (Number.isNaN(date.getTime())) return DASH
+  return dateFormat(locale, { month: "short", year: "numeric", timeZone: zone }).format(date)
+}
+
 const relativeFormats = new Map<string, Intl.RelativeTimeFormat>()
 function dateFormatRelative(locale: string, style: Intl.RelativeTimeFormatStyle = "long") {
   const key = `${locale}|${style}`

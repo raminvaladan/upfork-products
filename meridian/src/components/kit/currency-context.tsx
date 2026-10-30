@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { formatDefaults } from "@/lib/format"
+import { formatDefaults, formatMoney, type MoneyOptions } from "@/lib/format"
 
 /**
  * The currency amounts are shown in when a <Money> doesn't name one. The shell provides the selected entity's
@@ -16,4 +16,10 @@ export function CurrencyProvider({ currency, children }: { currency: string; chi
 
 export function useCurrency() {
   return React.useContext(CurrencyContext)
+}
+
+/** formatMoney in the selected entity's currency, for text that isn't a <Money> (toasts, button labels, messages). */
+export function useFormatMoney() {
+  const currency = useCurrency()
+  return React.useCallback((value: number, options: MoneyOptions = {}) => formatMoney(value, { currency, ...options }), [currency])
 }

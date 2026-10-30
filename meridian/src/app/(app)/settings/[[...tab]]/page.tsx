@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { PagePlaceholder } from "@/app/(app)/_components/page-placeholder"
-import { settingsItem, settingsTabs } from "@/lib/navigation"
+import { FaultProbe } from "@/components/system/fault-probe"
+import { SettingsPage } from "@/features/settings/settings-page"
+import { settingsTabs } from "@/lib/navigation"
 
 type Props = { params: Promise<{ tab?: string[] }> }
 
@@ -21,9 +22,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return { title: tab ? `${tab.title} · Settings` : "Settings" }
 }
 
-// Placeholder until phase 7 builds the settings tabs (§12.22). Unknown tabs are a 404.
-export default async function SettingsPage(props: Props) {
+/** Settings (§12.22): /settings is General; each tab is its own route; unknown tabs are a 404. */
+export default async function Settings(props: Props) {
   const tab = await tabOf(props)
   if (!tab) notFound()
-  return <PagePlaceholder title="Settings" description={`${tab.title} · ${settingsItem.description}`} />
+  return (
+    <>
+      <FaultProbe />
+      <SettingsPage tab={tab.slug} />
+    </>
+  )
 }

@@ -5,12 +5,13 @@ import * as React from "react"
 import { toast } from "sonner"
 
 import { ConfirmDialog } from "@/components/kit/confirm-dialog"
+import { useFormatMoney } from "@/components/kit/currency-context"
 import { Money } from "@/components/kit/money"
 import { PayDetail, PaySheet } from "@/features/payments/pay-sheet"
 import { useWorkspace, useWorkspaceHref } from "@/hooks/use-workspace"
 import type { InvoiceView } from "@/lib/data/selectors"
 import { dataActions } from "@/lib/data/store"
-import { formatDate, formatMoney } from "@/lib/format"
+import { formatDate } from "@/lib/format"
 import type { Client } from "@/types/finance"
 
 import { invoiceLabel } from "./invoice-parts"
@@ -24,6 +25,7 @@ type Target = { view: InvoiceView; client?: Client }
  * render once.
  */
 export function useInvoiceActions() {
+  const money = useFormatMoney()
   const { entityId } = useWorkspace()
   const href = useWorkspaceHref()
   const router = useRouter()
@@ -91,12 +93,12 @@ export function useInvoiceActions() {
           )
         }
         note={(amount) => (paying && amount > paying.view.balance + 0.004 ? <>leaves a credit of <Money value={amount - paying.view.balance} /></> : paying && amount < paying.view.balance - 0.004 ? <><Money value={paying.view.balance - amount} /> still owed</> : "settles the invoice")}
-        submitLabel={(amount) => (paying?.mode === "full" ? "Mark as paid" : `Record ${formatMoney(amount)}`)}
+        submitLabel={(amount) => (paying?.mode === "full" ? "Mark as paid" : `Record ${money(amount)}`)}
         onSubmit={(values) => {
           if (!paying) return
           const undo = dataActions.recordInvoicePayment(entityId, paying.view.invoice.id, values)
           toast(`Payment recorded on ${invoiceLabel(paying.view.invoice.number)}`, {
-            description: `${formatMoney(values.amount)} from ${paying.client?.name ?? "the client"}`,
+            description: `${money(values.amount)} from ${paying.client?.name ?? "the client"}`,
             action: { label: "Undo", onClick: undo },
           })
         }}

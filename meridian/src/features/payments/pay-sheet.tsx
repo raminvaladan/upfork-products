@@ -7,13 +7,14 @@ import { z } from "zod"
 
 import { DatePicker } from "@/components/kit/date-picker"
 import { FormSheet } from "@/components/kit/form-sheet"
+import { useFormatMoney } from "@/components/kit/currency-context"
 import { Money } from "@/components/kit/money"
 import { MoneyInput } from "@/components/kit/money-input"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { today } from "@/lib/data/clock"
 import { workspaceDay, type ISODay } from "@/lib/data/dates"
-import { formatMoney, maskAccount, maskEmail } from "@/lib/format"
+import { maskAccount, maskEmail } from "@/lib/format"
 import { useAccounts } from "@/lib/queries/accounts"
 import type { Account, PaymentMethod } from "@/types/finance"
 
@@ -121,6 +122,7 @@ export function PaySheet({
   formId: string
   onSubmit: (values: PaySheetValues) => void
 }) {
+  const money = useFormatMoney()
   const { accounts, primaryId } = usePayingAccounts()
   const initialAccount = defaultAccountId && accounts.some((account) => account.id === defaultAccountId) ? defaultAccountId : primaryId
   const defaults = (): Values => ({ amount, accountId: initialAccount, date: workspaceDay(today()), method: "Bank transfer" })
@@ -143,8 +145,8 @@ export function PaySheet({
 
   function submit(values: Values) {
     const chosen = accounts.find((candidate) => candidate.id === values.accountId)
-    if (maxAmount !== undefined && values.amount! > maxAmount + 0.004) return form.setError("amount", { message: maxMessage ?? `At most ${formatMoney(maxAmount)}` })
-    if (outgoing && chosen && values.amount! > chosen.balance) return form.setError("accountId", { message: `${chosen.name} has ${formatMoney(chosen.balance)} available` })
+    if (maxAmount !== undefined && values.amount! > maxAmount + 0.004) return form.setError("amount", { message: maxMessage ?? `At most ${money(maxAmount)}` })
+    if (outgoing && chosen && values.amount! > chosen.balance) return form.setError("accountId", { message: `${chosen.name} has ${money(chosen.balance)} available` })
     onSubmit({ amount: values.amount!, accountId: values.accountId, date: values.date, method: values.method })
     onOpenChange(false)
   }

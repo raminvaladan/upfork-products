@@ -830,10 +830,9 @@ function LineItems({ form }: { form: UseFormReturn<InvoiceFormValues> }) {
       }
       data-slot="line-items"
     >
-      <div className="hidden grid-cols-[1.5rem_minmax(0,1.2fr)_minmax(0,1.6fr)_8rem_6rem_7rem_2.25rem] gap-2 border-b pb-2 text-caption text-muted-foreground md:grid">
+      <div className="hidden grid-cols-[1.5rem_minmax(0,1fr)_8.5rem_6.5rem_7rem_2.25rem] gap-2 border-b pb-2 text-caption text-muted-foreground md:grid">
         <span />
-        <span>Item</span>
-        <span>Description</span>
+        <span>Item and description</span>
         <span>Cost (rate)</span>
         <span>Hours</span>
         <span className="text-right">Price</span>
@@ -856,7 +855,7 @@ function LineItems({ form }: { form: UseFormReturn<InvoiceFormValues> }) {
               setOver(null)
             }}
             className={cn(
-              "grid grid-cols-[1.5rem_minmax(0,1fr)_2.25rem] gap-2 border-b py-3 last:border-b-0 md:grid-cols-[1.5rem_minmax(0,1.2fr)_minmax(0,1.6fr)_8rem_6rem_7rem_2.25rem] md:items-start",
+              "grid grid-cols-[1.5rem_minmax(0,1fr)_2.25rem] gap-2 border-b py-3 last:border-b-0 md:grid-cols-[1.5rem_minmax(0,1fr)_8.5rem_6.5rem_7rem_2.25rem] md:items-start",
               dragging === index && "opacity-50",
               over === index && dragging !== null && dragging !== index && "border-t-2 border-t-primary",
             )}
@@ -889,16 +888,19 @@ function LineItems({ form }: { form: UseFormReturn<InvoiceFormValues> }) {
             >
               <GripVertical strokeWidth={1.75} className="size-4" />
             </button>
-            <div className="col-start-2 grid min-w-0 gap-2 md:col-span-5 md:col-start-2 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_8rem_6rem_7rem]">
+            {/* desktop: item, rate, hours, price on one line and the description under the item; phones stack it all */}
+            <div className="col-start-2 grid min-w-0 gap-2 md:col-span-4 md:col-start-2 md:grid-cols-[minmax(0,1fr)_8.5rem_6.5rem_7rem]">
               <ItemField control={form.control} index={index} name="name" label="Item" onEnter={add} placeholder="What you did" />
-              <ItemField control={form.control} index={index} name="description" label="Description" onEnter={add} placeholder="Optional detail" />
               <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] gap-2 md:contents">
                 <ItemMoney control={form.control} index={index} onEnter={add} />
                 <ItemHours control={form.control} index={index} onEnter={add} />
               </div>
               <LinePrice control={form.control} index={index} />
+              <div className="md:col-span-4 md:row-start-2">
+                <ItemField control={form.control} index={index} name="description" label="Description" onEnter={add} placeholder="Optional detail for the client" />
+              </div>
             </div>
-            <Button type="button" variant="ghost" size="icon-sm" className="col-start-3 mt-0.5 text-muted-foreground hover:text-negative-text md:col-start-7" aria-label={`Remove item ${index + 1}`} onClick={() => remove(index)}>
+            <Button type="button" variant="ghost" size="icon-sm" className="col-start-3 mt-0.5 text-muted-foreground hover:text-negative-text md:col-start-6" aria-label={`Remove item ${index + 1}`} onClick={() => remove(index)}>
               <Trash2 strokeWidth={1.75} />
             </Button>
           </li>

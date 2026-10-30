@@ -10,6 +10,7 @@ import { ColumnHeader, RowActionsTrigger } from "@/components/data-table/parts"
 import { ConfirmDialog } from "@/components/kit/confirm-dialog"
 import { EntityLogo } from "@/components/kit/entity-logo"
 import { ExportMenu } from "@/components/kit/export-menu"
+import { useFormatMoney } from "@/components/kit/currency-context"
 import { Money } from "@/components/kit/money"
 import { AlertBanner, PageHeader } from "@/components/kit/page-header"
 import { SectionCard } from "@/components/kit/section-card"
@@ -24,7 +25,7 @@ import { today } from "@/lib/data/clock"
 import { addDays, workspaceDay } from "@/lib/data/dates"
 import { frequencyLabel, recurringRun } from "@/lib/data/selectors"
 import { dataActions, type InvoiceInput } from "@/lib/data/store"
-import { formatDate, formatMoney, formatNumber } from "@/lib/format"
+import { formatDate, formatNumber } from "@/lib/format"
 import { intentOf } from "@/lib/intent"
 import { periodPhrase } from "@/lib/period"
 import { useComparisonLabel } from "@/lib/queries/client"
@@ -80,6 +81,7 @@ function NextRun({ row }: { row: Row }) {
 
 /** Recurring invoices (§12.20): schedules with labelled statuses (D28), next runs relative to today (D27). */
 export function RecurringOverview() {
+  const money = useFormatMoney()
   const { entityId, period, range } = useWorkspace()
   const versus = useComparisonLabel()
   const query = useRecurringInvoices()
@@ -93,11 +95,11 @@ export function RecurringOverview() {
       const result = dataActions.runRecurring(entityId, schedule.id, (current) => runInvoice(current, data?.invoices ?? []))
       if (!result) return
       toast(`${schedule.id} ran · invoice ${invoiceLabel(result.invoice.number)} sent`, {
-        description: `${formatMoney(schedule.amount)} to ${data?.clients.find((client) => client.id === schedule.clientId)?.name ?? "the client"}`,
+        description: `${money(schedule.amount)} to ${data?.clients.find((client) => client.id === schedule.clientId)?.name ?? "the client"}`,
         action: { label: "Undo", onClick: result.undo },
       })
     },
-    [data, entityId],
+    [data, entityId, money],
   )
 
   const setStatus = React.useCallback(

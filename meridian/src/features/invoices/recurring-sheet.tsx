@@ -9,6 +9,7 @@ import { z } from "zod"
 import { Combobox } from "@/components/kit/combobox"
 import { DatePicker } from "@/components/kit/date-picker"
 import { FormSheet } from "@/components/kit/form-sheet"
+import { useFormatMoney } from "@/components/kit/currency-context"
 import { Money } from "@/components/kit/money"
 import { MoneyInput } from "@/components/kit/money-input"
 import { NumberInput } from "@/components/kit/number-input"
@@ -21,7 +22,7 @@ import { today } from "@/lib/data/clock"
 import { workspaceDay } from "@/lib/data/dates"
 import { frequencyLabel, intervalOf, invoiceView, monthlyAmount, runDates } from "@/lib/data/selectors"
 import { dataActions } from "@/lib/data/store"
-import { formatDate, formatMoney } from "@/lib/format"
+import { formatDate } from "@/lib/format"
 import type { Client, Invoice, RecurringFrequency, RecurringInvoice } from "@/types/finance"
 
 import { invoiceLabel } from "./invoice-parts"
@@ -89,6 +90,7 @@ export function RecurringSheet({
   clients: Client[]
   invoices: Invoice[]
 }) {
+  const money = useFormatMoney()
   const { entityId } = useWorkspace()
   const day = workspaceDay(today())
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: defaultsFor(schedule, day) })
@@ -125,7 +127,7 @@ export function RecurringSheet({
     } else {
       const created = dataActions.addRecurring(entityId, input)
       toast(`${created.id} scheduled`, {
-        description: `${client?.name ?? "Client"} · ${formatMoney(input.amount)} ${frequencyLabel(input).toLowerCase()}, first run ${formatDate(input.nextRun, "medium")}`,
+        description: `${client?.name ?? "Client"} · ${money(input.amount)} ${frequencyLabel(input).toLowerCase()}, first run ${formatDate(input.nextRun, "medium")}`,
         action: { label: "Undo", onClick: () => void dataActions.deleteRecurring(entityId, [created.id]) },
       })
     }

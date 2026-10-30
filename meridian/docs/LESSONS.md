@@ -648,3 +648,25 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
   + expect(widestStep).toBeLessThanOrEqual(MAX_STEP + 1e-12)
   + expect(widestDrift).toBeLessThanOrEqual(BAND + 1e-12)
   ```
+
+## 7.1 — Adding loading.tsx to a route turned its notFound() into a 200: the page now calls it after the stream has started
+- kind: not-in-docs
+- rule: If a route with a loading.tsx answers 200 for a bad param, call notFound() in that segment's layout.tsx (outside the loading Suspense boundary), not in page.tsx.
+- applies_to: next@>=15 <17 (App Router, loading.js streaming)
+- packages: next@16.4.3, react@19.3.1, @playwright/test@1.64.1
+- assumed: notFound() in a server page.tsx always gives the 404 status, as it did before the route had a loading.tsx; only the HTML would differ.
+- happened: after every (app) route got a loading.tsx (route-level skeletons, §12.23), `page.goto("/settings/nope")` returned `Expected: 404 Received: 200` — the designed 404 rendered, but with status 200. An unmatched URL (`/no-such-page`) still returned 404.
+- why: loading.tsx wraps page.tsx in a Suspense boundary; Next flushes the shell (layouts + the loading fallback) with a 200 before the page renders, so a notFound() thrown inside the page can only swap the HTML (Next adds a robots noindex meta), not the status already sent. The docs describe this for streaming in general; nothing on loading.js warns that it moves a page's notFound() behind the flush.
+- fix: the tab check moved to `settings/[[...tab]]/layout.tsx` (and the invoice id check to `invoices/view/[id]/layout.tsx`); a layout renders before the loading boundary, so its notFound() lands before the first byte.
+- check: `pnpm build`, then tests/e2e/phase7.spec.ts "system pages…": `/settings/nope` and `/invoices/view/abc` → `response.status()` 404 and the 404 page's h1; `/no-such-page` → 404.
+- evidence: phase7.spec run 1: "Expected: 404 Received: 200" at `expect(unknownTab?.status()).toBe(404)`; after the layout check, rebuilt: "2 passed (14.7s)" with both statuses 404.
+- snippet:
+  ```tsx
+  // src/app/(app)/settings/[[...tab]]/layout.tsx — outside the route's loading.tsx boundary
+  export default async function SettingsLayout({ children, params }: { children: React.ReactNode; params: Promise<{ tab?: string[] }> }) {
+    const { tab } = await params
+    if ((tab && tab.length > 1) || !settingsTabs.some((t) => t.slug === (tab?.[0] ?? "general"))) notFound()
+    return children
+  }
+  // page.tsx: the same check there came after the 200 (loading.tsx streams first)
+  ```

@@ -43,6 +43,12 @@ export const notificationActions = {
       if (removed) update((items) => [...items.slice(0, index), removed, ...items.slice(index)])
     }
   },
+  /** Settings → Privacy & data: clears the history. Returns an undo. */
+  clearAll: () => {
+    const before = state.items
+    update(() => [])
+    return () => update(() => before)
+  },
   decide: (id: string, decision: ApprovalDecision) => patch(id, { decision, read: true }),
   undoDecision: (id: string) => patch(id, { decision: undefined }),
 }

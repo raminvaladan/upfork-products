@@ -123,8 +123,63 @@ const targets: Target[] = [
       await expect(page.locator('[data-slot="holding-sheet"] .recharts-surface')).toBeVisible()
     },
   },
-  { name: "invoice (shell)", path: "/invoices/view/5099", act: openShell("/invoices/view/5099") },
-  { name: "settings (shell)", path: "/settings/general", act: openShell("/settings/general") },
+  // phase 7: insurance, loans, the five invoicing screens, settings and the 404 (names start "p7" to run them alone)
+  ...[
+    ["p7 insurance", "/insurance-premiums"],
+    ["p7 loans", "/emis"],
+    ["p7 invoices", "/invoices/list"],
+    ["p7 invoice 5099", "/invoices/view/5099"],
+    ["p7 recurring", "/invoices/recurring"],
+    ["p7 reminders", "/invoices/reminders"],
+    ["p7 settings general", "/settings/general"],
+    ["p7 settings security", "/settings/security"],
+    ["p7 settings notifications", "/settings/notifications"],
+    ["p7 settings appearance", "/settings/appearance"],
+  ].map(([name, path]) => ({ name, path, act: (page: Page) => pageReady(page, path) })),
+  {
+    name: "p7 create invoice with its errors",
+    path: "/invoices/create",
+    act: async (page) => {
+      await pageReady(page, "/invoices/create")
+      await page.locator("#main").getByRole("button", { name: "Save draft" }).first().click()
+      await expect(page.locator("#main")).toContainText("Name the item")
+    },
+  },
+  {
+    name: "p7 loans with the simulator",
+    path: "/emis",
+    act: async (page) => {
+      await pageReady(page, "/emis?sheet=simulator")
+      await expect(page.getByRole("dialog", { name: "Prepayment simulator" }).locator(".recharts-surface")).toBeVisible()
+    },
+  },
+  {
+    name: "p7 invoice with the send dialog",
+    path: "/invoices/view/5099",
+    act: async (page) => {
+      await pageReady(page, "/invoices/view/5099")
+      await page.locator("#main").getByRole("button", { name: "Send again" }).click()
+      await expect(page.getByRole("dialog", { name: "Send invoice #5099" })).toBeVisible()
+    },
+  },
+  {
+    name: "p7 insurance with a policy sheet",
+    path: "/insurance-premiums",
+    act: async (page) => {
+      await pageReady(page, "/insurance-premiums")
+      await page.locator('#main [data-slot="policies"] li button').first().click()
+      await expect(page.locator('[data-slot="policy-sheet"]')).toContainText("Payment history")
+      await expect(page.locator('[data-slot="policy-sheet"] [data-slot="skeleton"]')).toHaveCount(0)
+    },
+  },
+  {
+    name: "p7 not found",
+    path: "/no-such-page",
+    act: async (page) => {
+      await page.goto("/no-such-page", { waitUntil: "load" })
+      await shellReady(page)
+    },
+  },
   {
     name: "shell with notifications",
     path: "/dashboard/finance",

@@ -1,9 +1,9 @@
 import {
   ArrowLeftRight,
   BellRing,
-  Bitcoin,
   Building2,
   ChartColumn,
+  Coins,
   CreditCard,
   FilePlus2,
   FileText,
@@ -161,7 +161,7 @@ export const navGroups: NavGroup[] = [
       {
         title: "Crypto",
         href: "/investments/crypto",
-        icon: Bitcoin,
+        icon: Coins,
         description: "Digital assets, priced live around the clock.",
       },
       {

@@ -131,7 +131,7 @@ const densityLabels: Record<Appearance["density"], string> = { comfortable: "Com
  */
 export function ThemeCustomizer() {
   const { isOpen, setOpen } = useShell()
-  const { appearance, setAppearance, setMode, reset } = useThemeCustomizer()
+  const { reset } = useThemeCustomizer()
 
   return (
     <Sheet open={isOpen("customizer")} onOpenChange={(open) => setOpen("customizer", open)}>
@@ -151,117 +151,130 @@ export function ThemeCustomizer() {
           </Button>
         </SheetHeader>
         <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-5">
-          <Section title="Theme preset" hint={presetInfo[appearance.preset].label}>
-            <OptionCards
-              label="Theme preset"
-              columns={2}
-              value={appearance.preset}
-              options={presets}
-              onChange={(preset) => setAppearance("preset", preset)}
-              render={(preset) => (
-                <>
-                  {/* data-preset previews the preset's own primary, soft and ring colours in place */}
-                  <span data-preset={preset} aria-hidden className="flex h-8 items-center gap-1.5">
-                    <span className="size-6 rounded-md bg-primary inset-shadow-highlight" />
-                    {/* mr-5 leaves the top-right corner to the selected check */}
-                    <span className="mr-5 h-6 flex-1 rounded-md bg-primary-soft" />
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="text-body-strong">{presetInfo[preset].label}</span>
-                    <span className="text-caption font-normal text-muted-foreground">
-                      {presetInfo[preset].mood.split(" — ")[1]}
-                    </span>
-                  </span>
-                </>
-              )}
-            />
-          </Section>
-
-          <Section title="Font">
-            <OptionCards
-              label="Font"
-              columns={3}
-              value={appearance.font}
-              options={fonts}
-              onChange={(font) => setAppearance("font", font)}
-              render={(font) => (
-                <>
-                  <span data-font={font} aria-hidden className="font-sans text-h1">
-                    Aa
-                  </span>
-                  <span className="text-caption leading-tight">{fontInfo[font].label}</span>
-                </>
-              )}
-            />
-          </Section>
-
-          <Section title="Color mode">
-            <SegmentedControl ariaLabel="Color mode" fullWidth value={appearance.mode} options={modeOptions} onChange={setMode} />
-          </Section>
-
-          <Section title="Content layout">
-            <OptionCards
-              label="Content layout"
-              columns={2}
-              value={appearance.layout}
-              options={["compact", "full"] as const}
-              onChange={(layout) => setAppearance("layout", layout)}
-              render={(layout) => (
-                <>
-                  <LayoutDiagram layout={layout} />
-                  <span className="flex flex-col">
-                    <span className="text-body-strong">{layout === "compact" ? "Compact" : "Full"}</span>
-                    <span className="text-caption font-normal text-muted-foreground">
-                      {layout === "compact" ? "Centred, 1440px" : "Edge to edge"}
-                    </span>
-                  </span>
-                </>
-              )}
-            />
-          </Section>
-
-          <Section title="Scale" hint={`${scaleInfo[appearance.scale].rootPx}px base`}>
-            <SegmentedControl
-              ariaLabel="Scale"
-              fullWidth
-              value={appearance.scale}
-              onChange={(scale) => setAppearance("scale", scale)}
-              options={scales.map((scale) => ({
-                value: scale,
-                label: (
-                  <>
-                    {scaleInfo[scale].label}
-                    <span className="text-muted-foreground">{scaleInfo[scale].rootPx}px</span>
-                  </>
-                ),
-              }))}
-            />
-          </Section>
-
-          <Section title="Density" hint={appearance.density === "compact" ? "Rows 40px · padding 16px" : "Rows 52px · padding 20px"}>
-            <SegmentedControl
-              ariaLabel="Density"
-              fullWidth
-              value={appearance.density}
-              onChange={(density) => setAppearance("density", density)}
-              options={densities.map((density) => ({ value: density, label: densityLabels[density] }))}
-            />
-          </Section>
-
-          <Section title="Sidebar">
-            <SegmentedControl
-              ariaLabel="Sidebar"
-              fullWidth
-              value={appearance.sidebar}
-              onChange={(sidebar) => setAppearance("sidebar", sidebar)}
-              options={[
-                { value: "expanded", label: <><PanelLeft aria-hidden strokeWidth={1.75} />Expanded</> },
-                { value: "rail", label: <><PanelLeftClose aria-hidden strokeWidth={1.75} />Icon rail</> },
-              ]}
-            />
-          </Section>
+          <AppearanceControls />
         </div>
       </SheetContent>
     </Sheet>
+  )
+}
+
+/**
+ * Every customizer control (§10.5), shared by the Appearance sheet and Settings → Appearance (§12.22): both drive the
+ * same store, so a change in one shows in the other at once.
+ */
+export function AppearanceControls() {
+  const { appearance, setAppearance, setMode } = useThemeCustomizer()
+  return (
+    <>
+      <Section title="Theme preset" hint={presetInfo[appearance.preset].label}>
+        <OptionCards
+          label="Theme preset"
+          columns={2}
+          value={appearance.preset}
+          options={presets}
+          onChange={(preset) => setAppearance("preset", preset)}
+          render={(preset) => (
+            <>
+              {/* data-preset previews the preset's own primary, soft and ring colours in place */}
+              <span data-preset={preset} aria-hidden className="flex h-8 items-center gap-1.5">
+                <span className="size-6 rounded-md bg-primary inset-shadow-highlight" />
+                {/* mr-5 leaves the top-right corner to the selected check */}
+                <span className="mr-5 h-6 flex-1 rounded-md bg-primary-soft" />
+              </span>
+              <span className="flex flex-col">
+                <span className="text-body-strong">{presetInfo[preset].label}</span>
+                <span className="text-caption font-normal text-muted-foreground">
+                  {presetInfo[preset].mood.split(" — ")[1]}
+                </span>
+              </span>
+            </>
+          )}
+        />
+      </Section>
+
+      <Section title="Font">
+        <OptionCards
+          label="Font"
+          columns={3}
+          value={appearance.font}
+          options={fonts}
+          onChange={(font) => setAppearance("font", font)}
+          render={(font) => (
+            <>
+              <span data-font={font} aria-hidden className="font-sans text-h1">
+                Aa
+              </span>
+              <span className="text-caption leading-tight">{fontInfo[font].label}</span>
+            </>
+          )}
+        />
+      </Section>
+
+      <Section title="Color mode">
+        <SegmentedControl ariaLabel="Color mode" fullWidth value={appearance.mode} options={modeOptions} onChange={setMode} />
+      </Section>
+
+      <Section title="Content layout">
+        <OptionCards
+          label="Content layout"
+          columns={2}
+          value={appearance.layout}
+          options={["compact", "full"] as const}
+          onChange={(layout) => setAppearance("layout", layout)}
+          render={(layout) => (
+            <>
+              <LayoutDiagram layout={layout} />
+              <span className="flex flex-col">
+                <span className="text-body-strong">{layout === "compact" ? "Compact" : "Full"}</span>
+                <span className="text-caption font-normal text-muted-foreground">
+                  {layout === "compact" ? "Centred, 1440px" : "Edge to edge"}
+                </span>
+              </span>
+            </>
+          )}
+        />
+      </Section>
+
+      <Section title="Scale" hint={`${scaleInfo[appearance.scale].rootPx}px base`}>
+        <SegmentedControl
+          ariaLabel="Scale"
+          fullWidth
+          value={appearance.scale}
+          onChange={(scale) => setAppearance("scale", scale)}
+          options={scales.map((scale) => ({
+            value: scale,
+            label: (
+              <>
+                {scaleInfo[scale].label}
+                <span className="text-muted-foreground">{scaleInfo[scale].rootPx}px</span>
+              </>
+            ),
+          }))}
+        />
+      </Section>
+
+      <Section title="Density" hint={appearance.density === "compact" ? "Rows 40px · padding 16px" : "Rows 52px · padding 20px"}>
+        <SegmentedControl
+          ariaLabel="Density"
+          fullWidth
+          value={appearance.density}
+          onChange={(density) => setAppearance("density", density)}
+          options={densities.map((density) => ({ value: density, label: densityLabels[density] }))}
+        />
+      </Section>
+
+      <Section title="Sidebar">
+        <SegmentedControl
+          ariaLabel="Sidebar"
+          fullWidth
+          value={appearance.sidebar}
+          onChange={(sidebar) => setAppearance("sidebar", sidebar)}
+          options={[
+            { value: "expanded", label: <><PanelLeft aria-hidden strokeWidth={1.75} />Expanded</> },
+            { value: "rail", label: <><PanelLeftClose aria-hidden strokeWidth={1.75} />Icon rail</> },
+          ]}
+        />
+      </Section>
+    </>
   )
 }

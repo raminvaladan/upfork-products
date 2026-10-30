@@ -125,18 +125,18 @@ export function InvoiceDocument({
       aria-label={`Invoice ${invoiceLabel(invoice.number)}`}
       className={cn("mx-auto flex w-full max-w-205 flex-col gap-8 rounded-xl border bg-card p-6 text-small shadow-sm sm:p-12", className)}
     >
-      <header className="flex flex-col justify-between gap-6 sm:flex-row">
+      {/* plain blocks, not <header>/<footer>: the page's own header and footer stay the only ones */}
+      <div className="flex flex-col justify-between gap-6 sm:flex-row" data-slot="invoice-head">
         <div className="flex flex-col gap-3">
           <span className="flex items-center gap-2.5">
             <EntityLogo name={siteConfig.name} initials={siteConfig.name.charAt(0)} tone="brand" size="sm" />
             <span className="text-h2 tracking-tight">{siteConfig.name}</span>
           </span>
-          <address className="flex max-w-64 flex-col gap-0.5 text-muted-foreground not-italic">
+          <address className="flex max-w-72 flex-col gap-0.5 text-muted-foreground not-italic">
             <span className="text-foreground">{issuer.name}</span>
-            <span>{issuer.address}</span>
-            <span>
-              {issuer.phone} · {issuer.email}
-            </span>
+            <span className="text-pretty">{issuer.address}</span>
+            <span className="tabular-nums">{issuer.phone}</span>
+            <span>{issuer.email}</span>
           </address>
         </div>
         <div className="flex flex-col gap-1 sm:items-end sm:text-right">
@@ -149,9 +149,9 @@ export function InvoiceDocument({
             <dd className="tabular-nums">{formatDate(invoice.dueOn, "medium")}</dd>
           </dl>
         </div>
-      </header>
+      </div>
 
-      <div className="grid gap-6 border-y py-6 sm:grid-cols-2">
+      <div className="grid gap-6 border-y py-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <section aria-label="Invoice to" className="flex flex-col gap-1.5">
           <h3 className="text-caption font-semibold tracking-wide text-muted-foreground uppercase">Invoice to</h3>
           {client ? (
@@ -168,7 +168,7 @@ export function InvoiceDocument({
         </section>
         <section aria-label="Bill to" className="flex flex-col gap-1.5">
           <h3 className="text-caption font-semibold tracking-wide text-muted-foreground uppercase">Bill to</h3>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
             <dt className="text-muted-foreground">Total due</dt>
             <dd className="text-body-strong tabular-nums">
               <Money value={due} />
@@ -179,7 +179,7 @@ export function InvoiceDocument({
             <dd>{billTo?.country || "—"}</dd>
             <dt className="text-muted-foreground">IBAN</dt>
             <dd className="flex min-w-0 items-center gap-1">
-              <span className="min-w-0 font-mono">{billTo?.iban ? formatIban(billTo.iban) : "—"}</span>
+              <span className="min-w-0 font-mono sm:whitespace-nowrap">{billTo?.iban ? formatIban(billTo.iban) : "—"}</span>
               {billTo?.iban && <CopyButton value={billTo.iban.replace(/\s+/g, "")} label="Copy IBAN" className="-my-1 size-7 print:hidden" />}
             </dd>
             <dt className="text-muted-foreground">SWIFT</dt>
@@ -225,7 +225,7 @@ export function InvoiceDocument({
         </table>
       </div>
 
-      <footer className="flex flex-col justify-between gap-6 sm:flex-row">
+      <div className="flex flex-col justify-between gap-6 sm:flex-row" data-slot="invoice-foot">
         <div className="flex flex-col gap-1">
           <span>
             <span className="text-muted-foreground">Salesperson</span> {invoice.salesperson || "—"}
@@ -252,7 +252,7 @@ export function InvoiceDocument({
             <Money value={view.total} />
           </dd>
         </dl>
-      </footer>
+      </div>
 
       {invoice.note && (
         <p className="rounded-lg bg-muted/60 px-4 py-3 text-muted-foreground">

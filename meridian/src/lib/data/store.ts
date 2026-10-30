@@ -764,6 +764,49 @@ export const dataActions = {
   },
 
   // -------------------------------------------------------------------------------------------------------------
+  // Settings (§12.22)
+
+  /** Turns an institution's automatic sync on or off (Settings → Connected accounts). Returns an undo. */
+  setInstitutionAutoSync(entityId: EntityId, institutionId: string, autoSync: boolean) {
+    const institution = getEntityData(entityId).institutions.find((candidate) => candidate.id === institutionId)
+    if (!institution) return () => undefined
+    const before = institution.autoSync
+    institution.autoSync = autoSync
+    changed()
+    return () => {
+      institution.autoSync = before
+      changed()
+    }
+  },
+
+  /** Re-authenticates an institution: connected again and synced now, its accounts too. */
+  reconnectInstitution(entityId: EntityId, institutionId: string) {
+    const data = getEntityData(entityId)
+    const institution = data.institutions.find((candidate) => candidate.id === institutionId)
+    if (!institution) return
+    const now = new Date().toISOString()
+    institution.status = "connected"
+    institution.lastSyncedAt = now
+    for (const account of data.accounts) if (account.institutionId === institutionId) account.syncedAt = now
+    changed()
+  },
+
+  /**
+   * Clears the entity's transaction history (Settings → Privacy & data, type-to-confirm): the rows go, the balances stay
+   * as they are today. Returns an undo.
+   */
+  clearTransactionHistory(entityId: EntityId) {
+    const data = getEntityData(entityId)
+    const removed = data.transactions.splice(0, data.transactions.length)
+    changed()
+    return () => {
+      data.transactions.push(...removed)
+      sortLedger(data.transactions)
+      changed()
+    }
+  },
+
+  // -------------------------------------------------------------------------------------------------------------
   // Obligations (§12.15, §12.16): paying moves money through the ledger, so balances, Accounts, Transactions and
   // Net worth follow.
 

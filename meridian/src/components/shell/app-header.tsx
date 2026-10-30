@@ -37,7 +37,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useModKey } from "@/hooks/use-platform"
 import { useWorkspaceHref } from "@/hooks/use-workspace"
-import { currentUser } from "@/lib/data/shell"
+import { useCurrentUser } from "@/lib/settings-store"
 import { breadcrumbFor } from "@/lib/navigation"
 import { siteConfig } from "@/lib/site-config"
 import { cn } from "@/lib/utils"
@@ -142,6 +142,7 @@ function OverflowMenu() {
  * once the panel scrolls.
  */
 export function AppHeader() {
+  const user = useCurrentUser()
   const { scrolled } = useShellScroll()
   const { open } = useShell()
   const mod = useModKey()
@@ -195,7 +196,7 @@ export function AppHeader() {
               >
                 <UserAvatar />
                 {/* Named by text, not aria-label: the visible initials would otherwise fail axe's label-in-name. */}
-                <span className="sr-only">{currentUser.name}: account menu</span>
+                <span className="sr-only">{user.name}: account menu</span>
               </Button>
             </DropdownMenuTrigger>
             <UserMenuContent align="end" sideOffset={8} />
