@@ -17,7 +17,7 @@ address.
 | License | MIT (the ZIP's `LICENSE` says the same, and credits the fonts and icons) |
 | Plan | Free (your 2026-10-26 decision: every UpFork product free and MIT) |
 | Demo URL | proposed https://meridian.upfork.dev (not deployed, Ramin's call). If you deploy it, build with `NEXT_PUBLIC_LANDING_URL=https://upfork.dev/products/nextjs-finance-dashboard-template` so the sidebar's "Landing page" leads back to the listing |
-| Screenshots & videos | the tour video `meridian-tour.mp4` first, then 7 of the 8 pictures in `../dist/meridian-media/`: 01–06 and 08 (leave out `07-cards-dark.jpg`: the video ends on Cards in dark, and the site holds 8 items in all) |
+| Screenshots & videos | the cover video `meridian-cover-light.mp4` first (it is the listing's cover), then 7 of the 8 pictures in `../dist/meridian-media/`: 01–06 and 08 (leave out `07-cards-dark.jpg`; the site holds 8 items in all). The older dark-mixed tour `meridian-tour.mp4` stays in the folder as a spare and isn't listed |
 | Extra downloads | release 1.0.0: `../dist/meridian-1.0.0.zip` |
 
 **Why the tag is `fintech`, not `finance`.** The site's own menu already has `finance` (Mobile → Screens by app type →
@@ -32,7 +32,16 @@ Intro for the new category (Admin → Categories, shown on /tags/fintech and in 
 
 ## Video and pictures
 
-`../dist/meridian-media/meridian-tour.mp4`: a 92 s tour, 1920 × 1080 H.264 (yuv420p, 30 fps), 8.1 MB, made by
+`../dist/meridian-media/meridian-cover-light.mp4`, the cover: 72 s, 1920 × 1080 H.264 (yuv420p, 30 fps), 7.4 MB, made
+by `scripts/listing-video.mjs --cover` from the production build of 52f410f (`MERIDIAN_URL=http://localhost:6500 node
+scripts/listing-video.mjs --cover`). Light mode and the Meridian preset all the way: the title card, Finance overview
+(12M and YTD), Cash flow by week and month, Equities with its KPIs and then its holdings ticking, Net worth over a
+year, Budget, invoice #5099, Loans & EMIs with the prepayment simulator, Ctrl K to Transactions, and the light end card
+("Free and MIT-licensed on upfork.dev"). The script watches the app while recording and printed "no skeleton, no
+Refreshing…"; the frames were checked every second.
+
+Spare, not listed: `../dist/meridian-media/meridian-tour.mp4`, a 90 s tour, 1920 × 1080 H.264 (yuv420p, 30 fps), 8.3 MB
+(re-recorded with the cover: the first take showed "Refreshing…" for about half a second on Finance), made by
 `scripts/listing-video.mjs` from the production build (`MERIDIAN_URL=http://localhost:6500 node
 scripts/listing-video.mjs`): a title card, Finance overview (12M and YTD), Cash flow by week and month, Equities'
 holdings with prices ticking, the invoice list and invoice #5099, Loans & EMIs with the prepayment simulator, the
@@ -103,7 +112,8 @@ The build log (`docs/PROGRESS.md`) lists every departure per phase; these are th
   (`src/components/shell/app-footer.tsx`) now keep room for it wherever the footer reaches the panel's edge, so at a
   page's end it sits after "Support" like one more link. At 1920 px (Compact) and on phones nothing moved.
 - **Media**: `03-equities-live-prices.jpg` was retaken (its footer shows the links' new place); the other seven
-  pictures and the tour video show none of these spots and are unchanged.
+  pictures and the tour video show none of these spots and are unchanged. The cover video was recorded after the
+  fix, so its Equities scene shows the "Current value" card as it is now.
 
 ## Description
 
