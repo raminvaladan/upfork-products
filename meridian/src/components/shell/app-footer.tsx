@@ -17,7 +17,7 @@ const linkClass =
 export function AppFooter() {
   const href = useWorkspaceHref()
   return (
-    <footer className="mt-auto px-4 lg:px-6">
+    <footer className="@container mt-auto px-4 lg:px-6">
       <div className="mx-auto flex max-w-content flex-wrap items-center gap-x-4 gap-y-2 border-t py-5 text-caption text-muted-foreground">
         <span>
           © {today().getFullYear()} {siteConfig.name}
@@ -27,7 +27,11 @@ export function AppFooter() {
           <span aria-hidden className="size-1.5 rounded-full bg-positive" />
           All systems normal
         </span>
-        <nav aria-label="Legal and support" className="flex items-center gap-4 sm:ml-auto">
+        {/* Keeps room for ScrollToTop where the row reaches the panel's edge (Full width, or Compact under ~1600px):
+            the button's 2.25rem, its 1.5–2rem inset and a 1rem gap, less the footer's own padding and whatever
+            margin centring leaves (100cqw is the footer's inner width, 100% this row's). At a page's end the button
+            then sits after "Support" like one more link, never over it. */}
+        <nav aria-label="Legal and support" className="mr-[max(0px,calc(3.75rem-(100cqw-100%)/2))] flex items-center gap-4 sm:ml-auto">
           <Link href={href("/settings/privacy")} className={linkClass}>
             Privacy
           </Link>
@@ -43,7 +47,10 @@ export function AppFooter() {
   )
 }
 
-/** A quiet way back up (§10.7): 36px ghost button, bottom-right of the panel, after 600px of scrolling. */
+/**
+ * A quiet way back up (§10.7): 36px ghost button, bottom-right of the panel, after 600px of scrolling. AppFooter's
+ * links keep room for it, so at a page's end it never covers them.
+ */
 export function ScrollToTop() {
   const { farDown, scrollToTop } = useShellScroll()
   return (

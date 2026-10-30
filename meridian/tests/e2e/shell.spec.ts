@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 import { APPEARANCE_KEY } from "../../src/lib/appearance"
 import { NAV_STATE_KEY } from "../../src/lib/nav-state"
-import { collectErrors, htmlTag, setAppearance, shellReady, shellRoutes } from "./helpers"
+import { collectErrors, htmlTag, pageReady, setAppearance, shellReady, shellRoutes } from "./helpers"
 
 // The app shell (§10, phase 2): active navigation, ⌘K / ⌘B / ⌘. (and Ctrl on Windows), notifications, customizer,
 // assistant, period and entity state, and the phone drawer.
@@ -340,4 +340,23 @@ test("the panel scrolls on its own: the header gains its border and scroll-to-to
   await toTop.click()
   await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBe(0)
   await expect(header).toHaveAttribute("data-scrolled", "false")
+})
+
+test("at a page's end scroll-to-top sits clear of the footer's links, in Compact and Full width", async ({ page, context, baseURL }) => {
+  const toTop = page.locator('button[aria-label="Scroll to top"]')
+  for (const layout of ["compact", "full"] as const) {
+    await setAppearance(context, baseURL!, { mode: "light", layout })
+    await pageReady(page, "/dashboard/finance")
+    for (const width of [1440, 1024, 768]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.locator('[data-slot="shell-scroller"]').evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
+      await expect(toTop).toHaveCSS("opacity", "1")
+      const button = (await toTop.boundingBox())!
+      for (const link of await page.locator("footer a").all()) {
+        const box = (await link.boundingBox())!
+        const clear = box.x + box.width <= button.x || box.y + box.height <= button.y || box.y >= button.y + button.height
+        expect(clear, `${layout}, ${width}px: the button covers "${await link.innerText()}"`).toBe(true)
+      }
+    }
+  }
 })

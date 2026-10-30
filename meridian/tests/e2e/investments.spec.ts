@@ -253,3 +253,30 @@ test("phones: the five pages fit 390px, KPIs in pairs, secondary actions in the 
   await main(page).getByRole("button", { name: "More actions" }).click()
   await expect(page.getByRole("menuitem", { name: "Set alert" })).toBeVisible()
 })
+
+test("four KPIs across at 1280 and 1440px: Current value's comparison stays clear of its sparkline, and every chart card keeps its … menu on the title's row", async ({ page, context }) => {
+  await freezeQuotes(context)
+  for (const path of ["/investments/equities", "/investments/crypto"]) {
+    await pageReady(page, path)
+    for (const width of [1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      const faults = await main(page).evaluate((root) => {
+        const found: string[] = []
+        const spark = root.querySelector('[data-slot="stat-card"] svg[aria-label="Value over the last 30 days"]')!
+        const chart = spark.parentElement!.getBoundingClientRect()
+        const range = document.createRange()
+        range.selectNodeContents(spark.parentElement!.previousElementSibling!)
+        for (const box of range.getClientRects()) if (box.width && box.right > chart.left) found.push(`Current value: text ends ${Math.round(box.right - chart.left)}px into the sparkline`)
+        for (const card of root.querySelectorAll('[data-slot="chart-card"]')) {
+          const title = card.querySelector("h2")!.getBoundingClientRect()
+          const menu = card.querySelector('button[aria-label$="chart options"]')!.getBoundingClientRect()
+          if (menu.top >= title.bottom) found.push(`${card.querySelector("h2")!.textContent}: … menu under the title`)
+        }
+        return found
+      })
+      expect(faults, `${path} at ${width}px`).toEqual([])
+    }
+    await page.setViewportSize(desktop)
+  }
+})

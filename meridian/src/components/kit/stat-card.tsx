@@ -85,11 +85,13 @@ export function StatCard({
           <div className={cn("-mt-1 min-w-0 truncate tabular-nums", hero ? "text-display" : "text-kpi", variant === "alert" && toneText[tone])}>{value}</div>
           {(delta || footnote || chart) && (
             <div className="flex min-h-8 items-end justify-between gap-3">
-              <div className="flex min-w-0 flex-col gap-1.5">
+              {/* Never narrower than its words. In a tight tile (four across at 1280–1440px) this column gives way first,
+                  the comparison wrapping under the pill, and then the chart shortens: the two never overlap. */}
+              <div className="flex shrink-100 flex-col gap-1.5">
                 {delta}
                 {footnote && <span className="text-caption text-muted-foreground">{footnote}</span>}
               </div>
-              {chart && <div className={cn("shrink-0 max-sm:hidden", hero ? "h-12 w-40" : "h-8 w-24")}>{chart}</div>}
+              {chart && <div className={cn("min-w-0 max-sm:hidden", hero ? "h-12 w-40" : "h-8 w-24")}>{chart}</div>}
             </div>
           )}
         </>

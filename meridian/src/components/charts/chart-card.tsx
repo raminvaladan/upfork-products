@@ -241,16 +241,19 @@ export function ChartCard({
       className={cn("flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-card shadow-xs inset-shadow-highlight", variant === "hero" && "surface-hero", className)}
     >
       {/* Title, actions, menu in one row from 640px; on phones the actions (a range control) take a row of their own
-          under the title so it never squeezes into a narrow column. */}
-      <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2">
-        <div className="flex min-w-0 flex-1 basis-40 flex-col gap-0.5">
-          <h2 id={headingId} className="text-card-title text-foreground">
-            {title}
-          </h2>
-          {description && <p className="text-small text-muted-foreground">{description}</p>}
+          under the title so it never squeezes into a narrow column. From 640px the title and actions wrap inside a
+          column of their own, so in a narrow card the actions drop under the title and the … menu stays on its row. */}
+      <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2 sm:flex-nowrap">
+        <div className="contents sm:flex sm:min-w-0 sm:flex-1 sm:flex-wrap sm:items-start sm:gap-x-3 sm:gap-y-2">
+          <div className="flex min-w-0 flex-1 basis-40 flex-col gap-0.5">
+            <h2 id={headingId} className="text-card-title text-foreground">
+              {title}
+            </h2>
+            {description && <p className="text-small text-muted-foreground">{description}</p>}
+          </div>
+          {actions && <div className="order-3 -mt-0.5 flex basis-full items-center gap-1.5 sm:order-0 sm:basis-auto">{actions}</div>}
         </div>
-        {actions && <div className="order-3 -mt-0.5 flex basis-full items-center gap-1.5 sm:order-2 sm:basis-auto">{actions}</div>}
-        <div className="order-2 -mt-0.5 shrink-0 sm:order-3">
+        <div className="order-2 -mt-0.5 shrink-0 sm:order-0">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon-sm" aria-label={`${title}: chart options`}>
