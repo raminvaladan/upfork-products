@@ -822,3 +822,22 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
     await settle(desk, 600, "/money-management/budget")
   })
   ```
+
+## 9.5 — Two raw NUL characters made git store chart-utils.ts as binary, so its CRLFs shipped in the ZIP whatever core.eol said
+- kind: not-in-docs
+- rule: If a release ZIP still holds CRs after `git -c core.eol=lf archive`, run `git ls-files --eol`: an `i/-text` source file is stored byte for byte; remove its NULs and commit it as LF.
+- applies_to: other: Git for Windows (git archive, ls-files --eol), TypeScript sources
+- packages: git 2.52.0.windows.1
+- assumed: per UpFork lesson L-83P9, archiving with `-c core.eol=lf` would bring the CR count of the unzipped ZIP to 0.
+- happened: the 1.0.0 ZIP made with `-c core.autocrlf=false` held 103 CRs, all in src/components/charts/chart-utils.ts. Archives made with core.eol=lf, crlf or unset were byte-identical; the other 334 text files were LF in every one. `git ls-files --eol` showed `i/-text w/-text` for that one file. In Git Bash, `cat -A` printed its lines without `^M` and `grep -l $'\r'` matched 327 files; only `tr -cd '\r' | wc -c` and Python counted right.
+- why: `keys.join("␀")` and `signature.split("␀")` were typed with a literal NUL character (phase 6). A NUL makes git treat the file as binary, so it is never converted on add or archive and its CRLF went in as committed. L-83P9 holds where files are text (Sponsor Bot has `* text=auto`); Meridian has no text attribute, so core.eol never applies to it.
+- fix: the two NULs became `"\u0000"` escapes (the same string at runtime) and the file was committed as LF (d85598e); `git ls-files --eol` → `i/lf w/lf`.
+- check: the ZIP remade with `git -c core.autocrlf=false -c core.eol=lf archive …`: `find … | xargs -0 cat | tr -cd '\r' | wc -c` → 0, and 0 NULs; typecheck, lint 0 problems, unit 63 passed, frozen install + build from the unzipped copy exit 0.
+- evidence: four archives (eol unset / lf / crlf / no -c) compared, 2026-10-30; commit d85598e.
+- snippet:
+  ```ts
+  // before: a literal U+0000 between the quotes, invisible in most editors
+  const signature = keys.join("␀")
+  // after
+  const signature = keys.join("\u0000")
+  ```

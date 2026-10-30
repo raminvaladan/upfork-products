@@ -2100,9 +2100,15 @@ app). Full text for Admin → New product in `LISTING.md` (export-ignored, like 
   #5099, the prepayment simulator (dark), the customizer (Aurum), Cards (dark) and three phones. Each looked at full size.
 - `scripts/listing-video.mjs` (adapted from Wayline's): `meridian-tour.mp4`, 92.1 s, 1920 × 1080 H.264
   yuv420p 30 fps, 8.06 MB; checked every 2 s and at 5 fps round its two navigations (lesson 9.4).
-- `../dist/meridian-1.0.0.zip` from `git archive HEAD:meridian` at 9611a66: 827 KB, 337 files (409 entries);
-  LICENSE and README in, docs/, qa/, LISTING.md and the listing scripts out. Unzipped into a scratch folder outside the repo:
-  `pnpm install --frozen-lockfile` done in 1m 37s, `pnpm build` exit 0 with every route; the folder was deleted.
+- `../dist/meridian-1.0.0.zip` from `git -c core.autocrlf=false -c core.eol=lf archive HEAD:meridian` at d85598e:
+  827 KB, 337 files (409 entries); LICENSE and README in, docs/, qa/, LISTING.md and the listing scripts out.
+  `tr -cd '\r' | wc -c` over the unzipped files: 0, and no NUL bytes. Unzipped into a scratch folder outside the repo:
+  `pnpm install --frozen-lockfile` done in 59 s, `pnpm build` compiled in 26.8 s, 33/33 pages, exit 0; folder deleted.
+- The first ZIP (at 9611a66) held 103 CRs, all in `src/components/charts/chart-utils.ts`: two raw NUL characters
+  made git store it as binary with CRLF, which `core.eol=lf` can't touch (lesson 9.5). d85598e writes them as
+  `"\u0000"` and commits the file as LF: typecheck, lint 0 problems, token guard, unit 63 passed. UpFork lesson
+  L-83P9 (core.eol=lf) didn't apply here: Meridian has no text attribute, so archives with core.eol lf, crlf or unset
+  were byte-identical.
 
 ### Decisions in LISTING.md for Ramin
 
@@ -2118,7 +2124,7 @@ app). Full text for Admin → New product in `LISTING.md` (export-ignored, like 
 - Equities' "Sectorial distribution": its "…" wrapped under the subtitle in a 2× capture (`equities-overview.tsx:122`).
 - At a page's end the scroll-to-top button covers the footer's "Support" link (`components/shell/app-footer.tsx`).
 
-### Lessons recorded: 4 (`docs/LESSONS.md` 9.1–9.4)
+### Lessons recorded: 5 (`docs/LESSONS.md` 9.1–9.5)
 
 ---
 

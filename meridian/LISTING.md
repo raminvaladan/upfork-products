@@ -57,10 +57,12 @@ script scrolls each page so that no edge of the picture slices a line of text or
 
 ## The ZIP
 
-`meridian-1.0.0.zip` is `git archive` of the committed folder (`git -c core.autocrlf=false archive --format=zip
---prefix=meridian/ -o ../dist/meridian-1.0.0.zip HEAD:meridian`): no `node_modules` or `.next`, and `.gitattributes`
-keeps this file, `docs/`, `qa/` and the three listing scripts out. The buyer runs `pnpm install` and `pnpm dev`
-(Node.js 22, pnpm 12). A demo would be built from this same ZIP (`pnpm install --frozen-lockfile && pnpm build`).
+`meridian-1.0.0.zip` is `git archive` of the committed folder (`git -c core.autocrlf=false -c core.eol=lf archive
+--format=zip --prefix=meridian/ -o ../dist/meridian-1.0.0.zip HEAD:meridian`): no `node_modules` or `.next`, and
+`.gitattributes` keeps this file, `docs/`, `qa/` and the three listing scripts out. Every file in it is LF: `tr -cd
+'\r' | wc -c` over the unzipped files gives 0 (it gave 103 before `chart-utils.ts` lost its two raw NUL characters,
+lesson 9.5). The buyer runs `pnpm install` and `pnpm dev` (Node.js 22, pnpm 12). A demo would be built from this same
+ZIP (`pnpm install --frozen-lockfile && pnpm build`).
 
 ## Departures from the brief, for you to check
 
