@@ -141,7 +141,7 @@ const cardSeeds: CardSeed[] = [
   { key: "4418", nickname: "Corporate card", type: "credit", network: "Arcus", tier: "sapphire", last4: "4418", expiry: "08/28", status: "active", isDefault: true, balance: 4212.6, limit: 15000, statementBalance: 2318.4, minimumDue: 69.55, statementDueIn: 5, linked: "checking" },
   { key: "8410", nickname: "Travel card", type: "credit", network: "Corda", tier: "graphite", last4: "8410", expiry: "03/27", status: "active", isDefault: false, balance: 3105.75, limit: 12000, statementBalance: 1284.1, minimumDue: 38.52, statementDueIn: 6, linked: "checking" },
   { key: "0005", nickname: "Reserve card", type: "credit", network: "Lumio", tier: "aurum", last4: "0005", expiry: "11/26", status: "frozen", isDefault: false, balance: 1450, limit: 10000, statementBalance: 0, minimumDue: 0, statementDueIn: 19, linked: "checking" },
-  { key: "1234", nickname: "Operations debit", type: "debit", network: "Arcus", tier: "pearl", last4: "1234", expiry: "06/29", status: "active", isDefault: false, linked: "checking" },
+  { key: "1234", nickname: "Operations debit", type: "debit", network: "Arcus", tier: "pearl", last4: "5521", expiry: "06/29", status: "active", isDefault: false, linked: "checking" },
   { key: "9012", nickname: "Payroll debit", type: "debit", network: "Tessera", tier: "graphite", last4: "9012", expiry: "01/28", status: "active", isDefault: false, linked: "payroll" },
   { key: "3355", nickname: "Marketing card", type: "credit", network: "Corda", tier: "sapphire", last4: "3355", expiry: "05/27", status: "active", isDefault: false, balance: 2501.65, limit: 11000, statementBalance: 812.3, minimumDue: 24.37, statementDueIn: 22, linked: "checking" },
 ]

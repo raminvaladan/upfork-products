@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { BellRing, CheckCircle2, Copy, Ellipsis, Eye, FilePlus2, FileText, Mail, Paperclip, Pencil, Phone, Printer, Send, Download, Ban, Trash2, type LucideIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import { useRouter } from "next/navigation"
 import { parseAsBoolean, useQueryStates } from "nuqs"
 import * as React from "react"

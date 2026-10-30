@@ -1,5 +1,5 @@
 import { Compass, Home } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 
 import { KeyboardShortcut } from "@/components/kit/keyboard-shortcut"
 import { Button } from "@/components/ui/button"

@@ -2,6 +2,7 @@
 
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 
+import { FormatPreferencesProvider } from "@/components/format-preferences"
 import { PrivacyProvider } from "@/components/theme/privacy-provider"
 import { ThemeCustomizerProvider } from "@/components/theme/theme-customizer-provider"
 import { Toaster } from "@/components/ui/sonner"
@@ -23,7 +24,7 @@ export function Providers({
       <QueryProvider>
       <ThemeCustomizerProvider initial={appearance}>
         <PrivacyProvider initial={privacy}>
-          {children}
+          <FormatPreferencesProvider>{children}</FormatPreferencesProvider>
           <Toaster
             position="bottom-right"
             toastOptions={{

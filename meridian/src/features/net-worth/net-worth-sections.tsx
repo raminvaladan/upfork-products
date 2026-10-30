@@ -45,6 +45,8 @@ export function AssetAllocation({ className }: { className?: string }) {
       description="Total assets by class · investments at the latest quotes"
       className={className}
       loading={query.isPending}
+      empty={query.data && parts.every((part) => part.value <= 0)}
+      emptyTitle="No assets yet"
       error={query.error}
       onRetry={() => void query.refetch()}
       skeleton="donut"
@@ -155,6 +157,8 @@ export function GrowthRate({ className }: { className?: string }) {
       description="Month over month, last 12 months · * this month so far"
       className={className}
       loading={query.isPending}
+      empty={query.data && rows.length === 0}
+      emptyTitle="Not enough history yet"
       error={query.error}
       onRetry={() => void query.refetch()}
       height={232}

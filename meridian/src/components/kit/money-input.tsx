@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { useCurrency } from "@/components/kit/currency-context"
-import { formatDefaults, formatMoneyParts } from "@/lib/format"
+import { formatMoneyParts } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /** "12345.6" → "12,345.6" (grouping in the workspace locale, the typed decimals kept as typed). */
@@ -44,7 +44,8 @@ export const MoneyInput = React.forwardRef<
 >(function MoneyInput({ value, onChange, currency, size = "md", invalid, decimals = 2, className, onBlur, ...props }, ref) {
   const contextCurrency = useCurrency()
   const shown = currency ?? contextCurrency
-  const locale = formatDefaults.locale
+  // typing takes a point for decimals in every number format, so the field groups in en-US whatever Settings says
+  const locale = "en-US"
   const symbol = formatMoneyParts(0, { currency: shown }).find((part) => part.type === "currency")?.value ?? shown
   const [raw, setRaw] = React.useState(() => toRaw(value, decimals))
   const inner = React.useRef<HTMLInputElement>(null)

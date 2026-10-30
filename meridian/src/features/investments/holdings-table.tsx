@@ -50,6 +50,59 @@ function Weight({ share }: { share: number }) {
   )
 }
 
+// The name and the row menu don't move with the price: memoised on primitives (and the holding, whose identity a tick
+// keeps), they skip the re-render each tick gives the rest of the row — about a third of the table's work per tick.
+const NameCell = React.memo(function NameCell({ name, symbol, country, alert, funds }: { name: string; symbol: string; country?: string; alert?: { direction: string; price: number }; funds: boolean }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <EntityLogo name={name} size="sm" />
+      <span className="flex min-w-0 flex-col">
+        <span className="flex items-center gap-1.5">
+          <span className="max-w-52 truncate text-body-strong" title={name}>
+            {name}
+          </span>
+          {alert && <BellRing aria-label={`Alert when the price goes ${alert.direction} ${formatPrice(alert.price)}`} strokeWidth={1.75} className="size-3.5 shrink-0 text-muted-foreground" />}
+        </span>
+        <span className={cn("max-w-52 truncate text-caption text-muted-foreground", !funds && "font-mono")}>{funds ? symbol : `${symbol}${country && country !== "US" ? ` · ${country}` : ""}`}</span>
+      </span>
+    </span>
+  )
+})
+
+type ActionTarget = { id: string; name: string; holding: BookPosition["holding"] }
+
+const ActionsCell = React.memo(function ActionsCell({ target, funds, onAction }: { target: ActionTarget; funds: boolean; onAction: (action: RowAction, id: string) => void }) {
+  const plan = "sip" in target.holding ? target.holding.sip : null
+  const act = (action: RowAction) => () => onAction(action, target.id)
+  return (
+    <DropdownMenu>
+      <RowActionsTrigger label={`Actions for ${target.name}`} />
+      <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
+        {funds ? (
+          <>
+            <DropdownMenuItem onSelect={act("sip")}>{plan ? "Edit SIP" : "Start SIP"}</DropdownMenuItem>
+            {plan && <DropdownMenuItem onSelect={act("pause-sip")}>{plan.paused ? "Resume SIP" : "Pause SIP"}</DropdownMenuItem>}
+            <DropdownMenuItem onSelect={act("buy")}>Invest more</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={act("sell")}>Redeem</DropdownMenuItem>
+          </>
+        ) : (
+          <>
+            <DropdownMenuItem onSelect={act("edit")}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onSelect={act("buy")}>Buy more</DropdownMenuItem>
+            <DropdownMenuItem onSelect={act("sell")}>Sell</DropdownMenuItem>
+            <DropdownMenuItem onSelect={act("alert")}>Set alert</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onSelect={act("remove")}>
+              Remove
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}, (before, after) => before.target.id === after.target.id && before.target.name === after.target.name && before.target.holding === after.target.holding && before.funds === after.funds && before.onAction === after.onAction)
+
 export function HoldingsTable({
   book,
   positions,
@@ -79,6 +132,15 @@ export function HoldingsTable({
   const rows = useLiveBook(book, positions, identity, live)
   const funds = book === "funds"
   const crypto = book === "crypto"
+  // the row menu acts on the row as it is now (live prices), found by id, through one stable callback
+  const latest = React.useRef({ rows, onAction })
+  React.useEffect(() => {
+    latest.current = { rows, onAction }
+  })
+  const actOn = React.useCallback((action: RowAction, id: string) => {
+    const position = latest.current.rows?.find((row) => row.id === id)
+    if (position) latest.current.onAction(action, position)
+  }, [])
 
   const columns = React.useMemo<ColumnDef<BookPosition, unknown>[]>(() => {
     const name: ColumnDef<BookPosition, unknown> = {
@@ -87,22 +149,14 @@ export function HoldingsTable({
       header: ({ column }) => <ColumnHeader column={column} title={funds ? "Fund" : "Name"} />,
       cell: ({ row }) => {
         const holding = row.original.holding
-        const alert = "alert" in holding ? holding.alert : undefined
         return (
-          <span className="flex min-w-0 items-center gap-2.5">
-            <EntityLogo name={row.original.name} size="sm" />
-            <span className="flex min-w-0 flex-col">
-              <span className="flex items-center gap-1.5">
-                <span className="max-w-52 truncate text-body-strong" title={row.original.name}>
-                  {row.original.name}
-                </span>
-                {alert && <BellRing aria-label={`Alert when the price goes ${alert.direction} ${formatPrice(alert.price)}`} strokeWidth={1.75} className="size-3.5 shrink-0 text-muted-foreground" />}
-              </span>
-              <span className={cn("max-w-52 truncate text-caption text-muted-foreground", !funds && "font-mono")}>
-                {funds ? row.original.symbol : `${row.original.symbol}${"country" in holding && holding.country !== "US" ? ` · ${holding.country}` : ""}`}
-              </span>
-            </span>
-          </span>
+          <NameCell
+            name={row.original.name}
+            symbol={row.original.symbol}
+            country={"country" in holding ? holding.country : undefined}
+            alert={"alert" in holding ? holding.alert : undefined}
+            funds={funds}
+          />
         )
       },
       meta: { label: funds ? "Fund" : "Name", csv: (row) => `${row.name} (${row.symbol})` },
@@ -171,36 +225,7 @@ export function HoldingsTable({
     const actions: ColumnDef<BookPosition, unknown> = {
       id: "actions",
       header: () => <span className="sr-only">Actions</span>,
-      cell: ({ row }) => {
-        const plan = "sip" in row.original.holding ? row.original.holding.sip : null
-        return (
-          <DropdownMenu>
-            <RowActionsTrigger label={`Actions for ${row.original.name}`} />
-            <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
-              {funds ? (
-                <>
-                  <DropdownMenuItem onSelect={() => onAction("sip", row.original)}>{plan ? "Edit SIP" : "Start SIP"}</DropdownMenuItem>
-                  {plan && <DropdownMenuItem onSelect={() => onAction("pause-sip", row.original)}>{plan.paused ? "Resume SIP" : "Pause SIP"}</DropdownMenuItem>}
-                  <DropdownMenuItem onSelect={() => onAction("buy", row.original)}>Invest more</DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => onAction("sell", row.original)}>Redeem</DropdownMenuItem>
-                </>
-              ) : (
-                <>
-                  <DropdownMenuItem onSelect={() => onAction("edit", row.original)}>Edit</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onAction("buy", row.original)}>Buy more</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onAction("sell", row.original)}>Sell</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onAction("alert", row.original)}>Set alert</DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" onSelect={() => onAction("remove", row.original)}>
-                    Remove
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )
-      },
+      cell: ({ row }) => <ActionsCell target={row.original} funds={funds} onAction={actOn} />,
       enableSorting: false,
       enableHiding: false,
       meta: { className: "w-12 text-right" },
@@ -231,7 +256,7 @@ export function HoldingsTable({
       total,
       actions,
     ]
-  }, [crypto, funds, live, onAction])
+  }, [crypto, funds, live, actOn])
 
   const facet =
     book === "equities"

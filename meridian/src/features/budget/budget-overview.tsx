@@ -1,7 +1,7 @@
 "use client"
 
 import { CalendarClock, Gauge, Pencil, Plus, Scale, SlidersHorizontal, Target, Wallet } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import * as React from "react"
 import { toast } from "sonner"
 
@@ -260,6 +260,8 @@ function BudgetedVsActual({ query, className }: QueryProps) {
       title="Budgeted vs actual"
       description="By category · a red cap marks a category over its limit"
       loading={query.isPending}
+      empty={query.data && rows.length === 0}
+      emptyTitle="No budgets set"
       error={query.error}
       onRetry={() => void query.refetch()}
       height={300}
@@ -341,6 +343,8 @@ function AdherenceHistory({ query, className }: QueryProps) {
       title="Budget adherence history"
       description={`Spend vs budget, the last 6 months · ${overCount === 0 ? "never over" : `${overCount} ${overCount === 1 ? "month" : "months"} over`}`}
       loading={query.isPending}
+      empty={query.data && history.every((entry) => !entry.budget && !entry.spent)}
+      emptyTitle="No budget history yet"
       error={query.error}
       onRetry={() => void query.refetch()}
       height={196}

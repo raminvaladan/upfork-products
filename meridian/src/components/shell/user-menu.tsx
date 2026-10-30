@@ -1,7 +1,7 @@
 "use client"
 
 import { Building2, ChartColumn, CreditCard, Keyboard, LogOut, Monitor, Moon, Palette, Settings, Sun } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import { toast } from "sonner"
 
 import { useShell } from "@/components/shell/shell-provider"

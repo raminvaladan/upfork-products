@@ -302,9 +302,11 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   )
 }
 
-function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+// Meridian: a <div>, not shadcn's <main> — the shell's own <main id="main"> inside it is the page's one main landmark
+// (it holds the page; the inset panel also holds the header and footer). Lesson 4.1.
+function SidebarInset({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <main
+    <div
       data-slot="sidebar-inset"
       className={cn(
         "relative flex w-full flex-1 flex-col bg-background",

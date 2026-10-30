@@ -540,13 +540,19 @@ export type ManualItem = {
 /** Payments the workspace processes for its customers, per day and channel (§12.1 payment widgets). */
 export type ProcessingDay = { date: ISODay; card: number; bank: number; wallet: number; volume: number }
 
+/**
+ * A counterparty that carries part of one payment channel. Its counts are not stored: they are split from the
+ * processing days (lib/data/selectors/insights.ts), so the counterparties add up to the payments processed.
+ */
 export type CounterpartyVolume = {
   id: string
   name: string
   category: string
-  /** Transactions over the last 30 days and the 30 before. */
-  count: number
-  previousCount: number
+  channel: "card" | "bank" | "wallet"
+  /** Share of the channel today, 0–1; the channel's last counterparty takes what the others leave. */
+  share: number
+  /** How the share moves per 30 days (+ gaining, − losing). */
+  drift: number
 }
 
 export type InsightSpan = { text: string; strong?: boolean } | { money: number; strong?: boolean; currency?: Currency }

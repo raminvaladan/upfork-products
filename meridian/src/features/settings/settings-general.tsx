@@ -19,7 +19,6 @@ import { Slider } from "@/components/ui/slider"
 import { useWorkspace } from "@/hooks/use-workspace"
 import { entityById } from "@/lib/data/entities"
 import { today } from "@/lib/data/clock"
-import { workspaceDay } from "@/lib/data/dates"
 import { formatDate, formatNumber } from "@/lib/format"
 import { saveSettings, useSettings, type WorkspaceSettings } from "@/lib/settings-store"
 import { cn } from "@/lib/utils"
@@ -57,9 +56,7 @@ const generalSchema = z.object({
 
 /** A sample of each date and number format, from today's date and one figure (the preview line under each select). */
 function datePreview(format: WorkspaceSettings["general"]["dateFormat"], timeZone: string) {
-  const now = today()
-  if (format === "iso") return workspaceDay(now)
-  return formatDate(now, "medium", { timeZone, locale: format === "day-first" ? "en-GB" : "en-US" })
+  return formatDate(today(), "medium", { timeZone, order: format })
 }
 const numberPreview = (locale: string) => formatNumber(1234567.89, { locale, decimals: 2 })
 
@@ -104,7 +101,15 @@ function GeneralForm({ saved }: { saved: WorkspaceSettings["general"] }) {
         className="flex flex-col gap-4 xl:gap-5"
       >
         <SectionCard title="Region" description="How Meridian speaks and counts time for you.">
-          <SettingsRow label="Language" description={values.language === "fa" ? "Saved. The template ships its interface in English; plug your translations and RTL styles in to use it." : "The interface language."} htmlFor="language">
+          <SettingsRow
+            label="Language"
+            description={
+              values.language === "fa"
+                ? "Saved as your preference only: the interface stays in English, left to right. Add translations and RTL styles to use it."
+                : "Saved as your preference only: the interface stays in English until translations are added."
+            }
+            htmlFor="language"
+          >
             <FormField control={form.control} name="language" render={({ field }) => <ThemedSelect id="language" value={field.value} onChange={field.onChange} options={languages} />} />
           </SettingsRow>
           <SettingsRow label="Currency" description={`New entities report in it. ${entity.name} keeps its own base currency (${entity.currency}) — there is no FX here.`} htmlFor="currency">
@@ -124,14 +129,14 @@ function GeneralForm({ saved }: { saved: WorkspaceSettings["general"] }) {
               )}
             />
           </SettingsRow>
-          <SettingsRow label="Time zone" description="Dates, due days and 'today' follow it." htmlFor="time-zone">
+          <SettingsRow label="Time zone" description="Saved as your preference only: dates, due days and 'today' stay on New York time in this template." htmlFor="time-zone">
             <FormField control={form.control} name="timeZone" render={({ field }) => <ThemedSelect id="time-zone" value={field.value} onChange={field.onChange} options={timeZones} />} />
           </SettingsRow>
           <SettingsRow label="Fiscal year starts" description="Year-to-date figures count from this month." htmlFor="fiscal-start">
             <FormField control={form.control} name="fiscalYearStart" render={({ field }) => <ThemedSelect id="fiscal-start" value={field.value} onChange={field.onChange} options={months} />} />
           </SettingsRow>
         </SectionCard>
-        <SectionCard title="Formats" description="One date format and one number format across the app.">
+        <SectionCard title="Formats" description="Applied across the app once saved: every page, chart and table.">
           <SettingsRow label="Date format" description={<>Today reads <span className="text-foreground tabular-nums">{datePreview(values.dateFormat, values.timeZone)}</span></>} htmlFor="date-format">
             <FormField
               control={form.control}

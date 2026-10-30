@@ -83,21 +83,24 @@ export function buildProcessing(ctx: BuildContext): ProcessingDay[] {
   return days
 }
 
-const counterpartySeeds: [name: string, category: string, count: number, previous: number][] = [
-  ["Clearwater Payments", "Card acquirer", 200_000, 190_480],
-  ["Ledgerline Bank", "Bank transfers", 80_000, 72_730],
-  ["Quillpay", "Digital wallet", 30_000, 37_500],
-  ["Cartwise", "Digital wallet", 15_000, 13_390],
-  ["Tollgate Billing", "Billing platform", 12_400, 14_590],
+// Who carries each channel's payments: a share of the channel today and its drift per 30 days. The channel's last
+// counterparty takes the rest, so every payment has exactly one counterparty.
+const counterpartySeeds: [name: string, category: string, channel: CounterpartyVolume["channel"], share: number, drift: number][] = [
+  ["Clearwater Payments", "Card acquirer", "card", 0.78, 0.035],
+  ["Tollgate Billing", "Billing platform", "card", 0, 0],
+  ["Ledgerline Bank", "Bank transfers", "bank", 0, 0],
+  ["Quillpay", "Digital wallet", "wallet", 0.58, -0.07],
+  ["Cartwise", "Digital wallet", "wallet", 0, 0],
 ]
 
 export function buildCounterparties(ctx: BuildContext): CounterpartyVolume[] {
-  return counterpartySeeds.map(([name, category, count, previous]) => ({
+  return counterpartySeeds.map(([name, category, channel, share, drift]) => ({
     id: ctx.id("cp", name.toLowerCase().replace(/[^a-z]+/g, "-")),
     name,
     category,
-    count: Math.round(count * ctx.profile.scale),
-    previousCount: Math.round(previous * ctx.profile.scale),
+    channel,
+    share,
+    drift,
   }))
 }
 

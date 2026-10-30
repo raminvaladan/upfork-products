@@ -84,7 +84,7 @@ export function searchRecordsFor(entityId: EntityId, now?: Date): SearchRecord[]
       type: "transaction",
       title: row.description === categoryById(row.categoryId).name ? row.merchant : `${row.description} — ${row.merchant}`,
       subtitle: `${categoryById(row.categoryId).name} · ${accountName.get(row.accountId) ?? "Account"}`,
-      href: "/transactions",
+      href: `/transactions?tx=${row.id}`,
       keywords: [row.merchant.toLowerCase(), categoryById(row.categoryId).name.toLowerCase(), ...(row.invoiceId ? [row.description.replace(/\D/g, "")] : [])],
     }))
 

@@ -456,12 +456,10 @@ export function bondSummary(data: EntityData) {
   const ladderYears = [...ladder.keys()]
   const firstYear = Math.min(parts(data.today).year, ...ladderYears)
   const lastYear = Math.max(...ladderYears, firstYear)
-  // the four largest by money in, the rest as Other (§12.14 investment weight)
-  const ranked = [...bonds].sort((a, b) => b.invested - a.invested)
-  const weights = [
-    ...ranked.slice(0, 4).map((bond) => ({ key: bond.id, name: bond.name, amount: bond.invested, share: share(bond.invested, invested) })),
-    ...(ranked.length > 4 ? [{ key: "other", name: "Other", amount: sumBy(ranked.slice(4), (bond) => bond.invested), share: share(sumBy(ranked.slice(4), (bond) => bond.invested), invested) }] : []),
-  ]
+  // every security by money in, largest first (§12.14 investment weight, drawn as ranked bars: §8.1 compare categories)
+  const weights = [...bonds]
+    .sort((a, b) => b.invested - a.invested)
+    .map((bond) => ({ key: bond.id, name: bond.name, amount: bond.invested, share: share(bond.invested, invested) }))
   return {
     invested,
     value,

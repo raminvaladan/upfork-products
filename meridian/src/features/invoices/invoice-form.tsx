@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { GripVertical, Plus, Save, Send, Trash2, UserPlus } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import { useRouter } from "next/navigation"
 import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs"
 import * as React from "react"

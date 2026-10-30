@@ -21,7 +21,7 @@ import { TransactionsTable, type TransactionsView } from "@/features/transaction
 import { inRange } from "@/lib/data/dates"
 import { intentOf } from "@/lib/intent"
 import { formatNumber } from "@/lib/format"
-import { useCashTotals, useTransactions } from "@/lib/queries/cash"
+import { useCashTotals, useTransaction, useTransactions } from "@/lib/queries/cash"
 import { useComparisonLabel, usePeriodRange } from "@/lib/queries/client"
 import { useUpcomingPayments } from "@/lib/queries/spending"
 import type { Transaction } from "@/types/finance"
@@ -39,6 +39,8 @@ const pageParsers = {
   category: parseAsArrayOf(parseAsString),
   account: parseAsArrayOf(parseAsString),
   sheet: parseAsStringLiteral(["new"] as const),
+  /** A row to open in its detail sheet (the command palette's transaction results). */
+  tx: parseAsString,
 }
 
 /** The facets that live in the URL: Category (`?category=`) and Account (`?account=`, Cards' "View transactions"). */
@@ -83,6 +85,20 @@ export function TransactionsOverview() {
   }
 
   const [open, setOpen] = React.useState<Transaction | null>(null)
+  // ?tx=<id> (a palette result) opens that row's sheet once it has loaded, from any date
+  const linked = useTransaction(state.tx)
+  const [shownTx, setShownTx] = React.useState<string | null>(null)
+  if (state.tx && linked.data && state.tx !== shownTx) {
+    setShownTx(state.tx)
+    setOpen(linked.data)
+  } else if (!state.tx && shownTx) {
+    // the param is gone (the sheet closed): the same result can open it again
+    setShownTx(null)
+  }
+  const closeSheet = () => {
+    setOpen(null)
+    if (state.tx) void setState({ tx: null })
+  }
   const [splitting, setSplitting] = React.useState<Transaction | null>(null)
   const [importing, setImporting] = React.useState(false)
   const [highlight, setHighlight] = React.useState<string | null>(null)
@@ -212,7 +228,7 @@ export function TransactionsOverview() {
       <AddTransactionSheet open={adding} onOpenChange={setAdding} onAdded={arrived} />
       <ImportSheet open={importing} onOpenChange={setImporting} onImported={(added) => added[0] && setHighlight(added[0].id)} />
       <SplitSheet row={splitting} onOpenChange={(next) => !next && setSplitting(null)} />
-      <TransactionSheet row={open} onOpenChange={(next) => !next && setOpen(null)} accountName={accountName} />
+      <TransactionSheet row={open} onOpenChange={(next) => !next && closeSheet()} accountName={accountName} />
     </div>
   )
 }

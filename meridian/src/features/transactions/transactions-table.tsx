@@ -48,8 +48,7 @@ export function dayLabel(day: string) {
   const now = workspaceDay(today())
   if (day === now) return "Today"
   if (day === addDays(now, -1)) return "Yesterday"
-  const date = new Date(`${day}T00:00:00Z`)
-  return new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", ...(day.slice(0, 4) !== now.slice(0, 4) ? { year: "numeric" } : {}), timeZone: "UTC" }).format(date)
+  return formatDate(day, "weekday", { year: day.slice(0, 4) !== now.slice(0, 4) })
 }
 
 function DayHeader({ day, rows }: { day: string; rows: Transaction[] }) {

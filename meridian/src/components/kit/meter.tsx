@@ -91,10 +91,14 @@ export function Meter({
             ))}
           </div>
         ) : (
-          <span
-            className={cn("absolute inset-y-0 left-0 rounded-full transition-[width] duration-(--dur-slow) ease-out", fill)}
-            style={{ width: `${width}%` }}
-          />
+          // A full-width fill slid left by what is missing, inside a clipping track: the change animates `transform`
+          // (compositor only, no layout or paint per frame on live pages) and the fill keeps its rounded end.
+          <span className="absolute inset-0 overflow-hidden rounded-full">
+            <span
+              className={cn("absolute inset-0 rounded-full transition-transform duration-(--dur-slow) ease-out", fill)}
+              style={{ transform: `translateX(${width - 100}%)` }}
+            />
+          </span>
         )}
         {ticks.map((tick) => (
           <span

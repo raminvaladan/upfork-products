@@ -16,6 +16,7 @@ import { chartSlots, flowColors } from "@/lib/colors"
 import { today } from "@/lib/data/clock"
 import { comparisonLabel, startOfMonth, workspaceDay, type DayRange } from "@/lib/data/dates"
 import { sumBy } from "@/lib/data/seed"
+import { formatNumber } from "@/lib/format"
 import { intentOf } from "@/lib/intent"
 import { useCashFlow, useCashTotals, useProfitSummary } from "@/lib/queries/cash"
 import { useComparisonLabel } from "@/lib/queries/client"
@@ -69,7 +70,7 @@ export function CashFlowKpis() {
             "No spend"
           ) : (
             <>
-              {runway.months.toFixed(1)}
+              {formatNumber(runway.months, { decimals: 1 })}
               <span className="text-body text-muted-foreground"> months</span>
             </>
           ))

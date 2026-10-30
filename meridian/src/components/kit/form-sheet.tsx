@@ -53,7 +53,8 @@ export function FormSheet({
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className={cn("h-[calc(100dvh-1.5rem)] max-h-none", className)}>
-          <DrawerHeader className="border-b text-left">
+          {/* shadcn centres a bottom drawer's header with a group-data variant, which a plain text-left can't override */}
+          <DrawerHeader className="border-b px-5 text-left group-data-[vaul-drawer-direction=bottom]/drawer-content:text-left">
             <DrawerTitle className="text-h2">{title}</DrawerTitle>
             {description && <DrawerDescription>{description}</DrawerDescription>}
           </DrawerHeader>

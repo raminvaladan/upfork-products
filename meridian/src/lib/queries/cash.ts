@@ -51,6 +51,11 @@ export function useTransactions(filters: TransactionFilters = {}) {
   )
 }
 
+/** One transaction by id, from any date (the palette opens a row's sheet with `?tx=`); null when there is none. */
+export function useTransaction(id: string | null) {
+  return useEntityQuery("transaction", [id], (data) => (id ? (data.transactions.find((row) => row.id === id) ?? null) : null), { enabled: Boolean(id) })
+}
+
 export function useCashTotals(range?: DayRange) {
   const period = usePeriodRange()
   const resolved = range ?? period

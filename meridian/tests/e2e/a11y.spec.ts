@@ -135,7 +135,23 @@ const targets: Target[] = [
     ["p7 settings security", "/settings/security"],
     ["p7 settings notifications", "/settings/notifications"],
     ["p7 settings appearance", "/settings/appearance"],
+    // phase 8: the three Settings tabs phase 7 left out, so all 7 are checked
+    ["p8 settings profile", "/settings/profile"],
+    ["p8 settings connected accounts", "/settings/connected-accounts"],
+    ["p8 settings privacy", "/settings/privacy"],
   ].map(([name, path]) => ({ name, path, act: (page: Page) => pageReady(page, path) })),
+  {
+    name: "p8 error page",
+    path: "/settings/general",
+    act: async (page) => {
+      // the FaultProbe on Settings throws after mount (window.__meridianFailRender): the in-shell error page
+      await page.addInitScript(() => {
+        ;(window as unknown as { __meridianFailRender: number }).__meridianFailRender = 1
+      })
+      await page.goto("/settings/general", { waitUntil: "load" })
+      await expect(page.locator('#main [data-slot="error-page"]')).toBeVisible({ timeout: 30_000 })
+    },
+  },
   {
     name: "p7 create invoice with its errors",
     path: "/invoices/create",

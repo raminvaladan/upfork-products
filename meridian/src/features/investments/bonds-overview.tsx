@@ -2,14 +2,12 @@
 
 import type { ColumnDef } from "@tanstack/react-table"
 import { CalendarClock, Hash, Hourglass, Landmark, Percent, Plus } from "lucide-react"
+import dynamic from "next/dynamic"
 import { parseAsStringLiteral, useQueryStates } from "nuqs"
 import * as React from "react"
-import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from "recharts"
 
-import { ChartCard, useChartHeight } from "@/components/charts/chart-card"
-import { ChartValue } from "@/components/charts/chart-parts"
-import { axisTick, axisWidth, gridProps, useFirstDrawAnimation, useValueFormatter } from "@/components/charts/chart-utils"
-import { Donut, SplitBar, type Part } from "@/components/charts/part-to-whole"
+import { ChartCard, ChartSkeleton, useChartHeight } from "@/components/charts/chart-card"
+import { Donut, RankedBars, SplitBar, type Part } from "@/components/charts/part-to-whole"
 import { DataTable } from "@/components/data-table/data-table"
 import { ColumnHeader, RowActionsTrigger } from "@/components/data-table/parts"
 import { EntityLogo } from "@/components/kit/entity-logo"
@@ -23,13 +21,14 @@ import { ErrorState, Skeleton, SkeletonLines } from "@/components/kit/states"
 import { StatusBadge } from "@/components/kit/status-badge"
 import { UpdatedMeta } from "@/components/kit/updated-meta"
 import { Button } from "@/components/ui/button"
-import { ChartContainer } from "@/components/ui/chart"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { AddBondSheet, BondSheet, PayoutChip, RatingChip, SellBondDialog, ratingColor } from "@/features/investments/bond-sheets"
+import type { Rung } from "@/features/investments/ladder-bars"
 import { useWorkspace } from "@/hooks/use-workspace"
 import { chartChrome, chartSlots } from "@/lib/colors"
 import { today } from "@/lib/data/clock"
 import { workspaceDay } from "@/lib/data/dates"
+import { sumBy } from "@/lib/data/seed"
 import { investmentGrade } from "@/lib/data/selectors"
 import { daysFromNow, formatDate, formatNumber, formatPercent } from "@/lib/format"
 import { periodPhrase } from "@/lib/period"
@@ -120,6 +119,9 @@ function BondKpis() {
   const data = query.data
   const loading = query.isPending
   const longest = data?.payouts.map((payout) => payout.bond).sort((a, b) => b.maturity.localeCompare(a.maturity))[0]
+  // a payout dated today is due, not yet booked: say so beside what the period has received
+  const dueToday = data?.payouts.filter((payout) => daysFromNow(payout.date) === 0).length ?? 0
+  const due = dueToday ? ` · ${dueToday} due today` : ""
   return (
     <KpiStrip>
       <StatCard
@@ -148,9 +150,10 @@ function BondKpis() {
           (income.data.amount > 0 ? (
             <>
               <Money value={income.data.amount} /> in coupons {periodPhrase(period, range)}
+              {due}
             </>
           ) : (
-            `No coupons received ${periodPhrase(period, range)}`
+            `None received ${periodPhrase(period, range)}${due}`
           ))
         }
       />
@@ -158,11 +161,13 @@ function BondKpis() {
   )
 }
 
-/** Investment weight (§12.14): the four largest by money in and Other, legend names truncated with the full name on hover. */
+/**
+ * Investment weight (§12.14): every security by money in, as ranked bars (§8.1 compare categories). Ten fairly even
+ * holdings made a donut of top 4 + an "Other" bigger than any slice; the bars name them all. One hue: rank, not identity.
+ */
 function InvestmentWeight({ className }: { className?: string }) {
   const query = useBonds()
-  let slot = 0
-  const parts: Part[] = (query.data?.weights ?? []).map((entry) => ({ key: entry.key, label: entry.name, value: entry.amount, color: entry.key === "other" ? chartChrome.other : chartSlots[slot++] }))
+  const parts: Part[] = (query.data?.weights ?? []).map((entry) => ({ key: entry.key, label: entry.name, value: entry.amount, color: chartSlots[0] }))
   return (
     <ChartCard
       title="Investment weight"
@@ -170,12 +175,15 @@ function InvestmentWeight({ className }: { className?: string }) {
       loading={query.isPending}
       error={query.error}
       onRetry={() => void query.refetch()}
-      skeleton="donut"
+      empty={query.data && parts.length === 0}
+      emptyTitle="No securities held"
+      skeleton="list"
       height={176}
+      png={false}
       className={className}
       table={{ columns: [{ key: "label", label: "Security", kind: "text" }, { key: "value", label: "Invested", kind: "money" }], rows: parts.map((part) => ({ label: part.label, value: part.value })) }}
     >
-      <Donut parts={parts} centerLabel="Invested" legend="below" label="Investment weight" />
+      <RankedBars parts={parts} dense />
     </ChartCard>
   )
 }
@@ -237,6 +245,8 @@ function ByType({ className }: { className?: string }) {
       title="Investment by security type"
       description="Money in, by kind of security"
       loading={query.isPending}
+      empty={query.data && parts.length === 0}
+      emptyTitle="No securities held"
       error={query.error}
       onRetry={() => void query.refetch()}
       skeleton="donut"
@@ -249,7 +259,14 @@ function ByType({ className }: { className?: string }) {
   )
 }
 
-type Rung = { label: string; amount: number; names: string[] }
+
+// the ladder's Recharts bars load on their own chunk, like the chart kit (components/charts/cartesian.tsx)
+const loadLadder = () => import("@/features/investments/ladder-bars")
+if (typeof window !== "undefined") void loadLadder()
+function LadderLoading() {
+  return <ChartSkeleton kind="bars" height={useChartHeight()} />
+}
+const LadderBars = dynamic(() => loadLadder().then((module) => module.LadderBars), { loading: LadderLoading })
 
 /** Maturity ladder (§12.14): principal coming back each year, the securities in the tooltip. */
 function MaturityLadder({ className }: { className?: string }) {
@@ -261,6 +278,8 @@ function MaturityLadder({ className }: { className?: string }) {
       title="Maturity ladder"
       description="Principal maturing each year"
       loading={query.isPending}
+      empty={query.data && !next}
+      emptyTitle="Nothing maturing"
       error={query.error}
       onRetry={() => void query.refetch()}
       height={322}
@@ -279,57 +298,6 @@ function MaturityLadder({ className }: { className?: string }) {
   )
 }
 
-function LadderBars({ rows }: { rows: Rung[] }) {
-  const height = useChartHeight()
-  const format = useValueFormatter("money")
-  const animate = useFirstDrawAnimation()
-  const width = axisWidth(rows.map((row) => row.amount), format)
-  return (
-    <ChartContainer
-      config={{ amount: { label: "Principal", color: chartSlots[0] } }}
-      role="figure"
-      aria-label="Maturity ladder"
-      className="aspect-auto w-full [&_.recharts-surface]:overflow-visible"
-      style={{ height }}
-      initialDimension={{ width: 640, height }}
-    >
-      <BarChart data={rows} barCategoryGap="32%" margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-        <CartesianGrid {...gridProps} />
-        <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} tickMargin={8} interval={0} />
-        <YAxis tick={axisTick} tickLine={false} axisLine={false} width={width} tickCount={5} tickFormatter={format} domain={[0, "auto"]} />
-        <Tooltip
-          cursor={{ fill: "var(--muted)", opacity: 0.5 }}
-          content={(props) => {
-            const rung = props.active ? (props.payload?.[0]?.payload as Rung | undefined) : undefined
-            if (!rung) return null
-            return (
-              <div className="flex min-w-48 flex-col gap-1.5 rounded-lg border bg-popover p-3 shadow-md">
-                <span className="text-caption text-muted-foreground">Maturing in {rung.label}</span>
-                <span className="flex items-baseline justify-between gap-4 text-small">
-                  <span className="flex items-center gap-1.5">
-                    <span aria-hidden className="size-2 rounded-sm" style={{ background: chartSlots[0] }} />
-                    Principal
-                  </span>
-                  <ChartValue value={rung.amount} kind="money" className="font-medium text-foreground" />
-                </span>
-                {rung.names.length > 0 ? (
-                  <ul className="flex flex-col gap-0.5 border-t pt-1.5 text-caption text-muted-foreground">
-                    {rung.names.map((name) => (
-                      <li key={name}>{name}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span className="text-caption text-muted-foreground">Nothing matures this year</span>
-                )}
-              </div>
-            )
-          }}
-        />
-        <Bar dataKey="amount" name="Principal" fill={chartSlots[0]} radius={[4, 4, 0, 0]} maxBarSize={28} minPointSize={0} isAnimationActive={animate} animationDuration={500} />
-      </BarChart>
-    </ChartContainer>
-  )
-}
 
 /** Upcoming payouts (§12.14): coupons and redemptions by date; today's in a primary-soft chip. */
 function Payouts({ onOpen, className }: { onOpen: (id: string) => void; className?: string }) {
@@ -338,6 +306,7 @@ function Payouts({ onOpen, className }: { onOpen: (id: string) => void; classNam
   const { period, range } = useWorkspace()
   const rows = (query.data?.payouts ?? []).slice(0, 6)
   const next90 = (query.data?.payouts ?? []).filter((payout) => daysFromNow(payout.date) <= 90).reduce((sum, payout) => sum + payout.amount, 0)
+  const today = (query.data?.payouts ?? []).filter((payout) => daysFromNow(payout.date) === 0)
   return (
     <SectionCard
       title="Upcoming payouts"
@@ -348,7 +317,13 @@ function Payouts({ onOpen, className }: { onOpen: (id: string) => void; classNam
         query.data && (
           <span className="text-small text-muted-foreground">
             <Money value={next90} className="font-semibold text-foreground" /> in the next 90 days
-            {income.data && (
+            {today.length > 0 && (
+              <>
+                {" "}
+                · <Money value={sumBy(today, (payout) => payout.amount)} /> due today
+              </>
+            )}
+            {income.data && income.data.amount > 0 && (
               <>
                 {" "}
                 · <Money value={income.data.amount} /> received {periodPhrase(period, range)}

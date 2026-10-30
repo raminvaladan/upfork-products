@@ -4,20 +4,43 @@ import { today } from "@/lib/data/clock"
  * Every number, amount, date and identifier on screen goes through this file (§9.1–§9.2). No `toFixed`, no string
  * concatenation for money. Negative numbers use the true minus sign (U+2212); deltas always show their sign.
  *
- * Locale, currency and time zone default to the workspace settings below; the Settings page (phase 7) and the
- * entity switcher (phase 2) pass their own.
+ * Defaults come from `formatDefaults` below. Settings → General's date and number formats replace them app-wide
+ * (`applyFormatPreferences`, called by FormatPreferences in components/providers.tsx); the entity switcher passes its
+ * currency. The interface language stays English whatever the number format: dates are written in English.
  */
 
 export const MINUS = "−"
 const BULLET = "•"
 const DASH = "—"
 
+/** Settings → General → Date format: "Oct 31, 2026", "31 Oct 2026" or "2026-10-31". */
+export type DateOrder = "medium" | "day-first" | "iso"
+
 export const formatDefaults = {
+  /** Numbers and money: grouping, decimal mark, where the currency symbol goes (Settings → Number format). */
   locale: "en-US",
+  /** Dates (Settings → Date format). */
+  dateFormat: "medium" as DateOrder,
   currency: "USD",
-  /** Settings → General → Timezone default: (UTC−05:00) Eastern Time — New York. */
+  /** Settings → General → Timezone default: (UTC−05:00) Eastern Time — New York. Saved, not applied (README). */
   timeZone: "America/New_York",
 }
+
+/** The formats the app starts with — what the server renders and what the first client render must match. */
+export const defaultFormatPreferences = { locale: "en-US", dateFormat: "medium" as DateOrder }
+export type FormatPreferences = typeof defaultFormatPreferences
+
+/**
+ * Makes these the formats every formatter uses from now on. Formatted text already on screen doesn't change by
+ * itself: FormatPreferences re-renders the app (and refetches the queries, whose labels were formatted) on a change.
+ */
+export function applyFormatPreferences(preferences: FormatPreferences) {
+  formatDefaults.locale = preferences.locale
+  formatDefaults.dateFormat = preferences.dateFormat
+}
+
+/** English either way: month first (en-US) or day first (en-GB); ISO dates are assembled from parts. */
+const dateLocaleFor = (order: DateOrder) => (order === "day-first" ? "en-GB" : "en-US")
 
 type Locale = { locale?: string }
 
@@ -162,7 +185,8 @@ export function formatQuantity(value: number, options: Locale & { maxDecimals?: 
 // Dates (one style app-wide, fixes D24)
 
 export type DateInput = Date | string | number
-export type DateStyle = "short" | "medium" | "relative"
+/** `weekday` → "Fri, Oct 30" (feeds and day headers); add `year: true` for another year's day. */
+export type DateStyle = "short" | "medium" | "relative" | "weekday"
 
 type DateOptions = Locale & {
   timeZone?: string
@@ -172,6 +196,10 @@ type DateOptions = Locale & {
   past?: "ago" | "overdue"
   /** Relative style shows dates up to this many days away; further ones fall back to the medium date. */
   within?: number
+  /** Short and weekday styles: add the year (a day in another year). */
+  year?: boolean
+  /** One date format for this call (the Settings preview); defaults to Settings → Date format. */
+  order?: DateOrder
 }
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
@@ -203,11 +231,14 @@ export function daysFromNow(input: DateInput, options: { now?: Date; timeZone?: 
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
 
 /**
- * `short` → "Oct 31", `medium` → "Oct 31, 2026", `relative` → "Today", "Tomorrow", "In 4 days", "3 days ago" or,
- * with `past: "overdue"`, "3 days overdue" (overdue dates always read relative: the count is the point).
+ * In the default format: `short` → "Oct 31", `medium` → "Oct 31, 2026", `weekday` → "Fri, Oct 30", `relative` →
+ * "Today", "Tomorrow", "In 4 days", "3 days ago" or, with `past: "overdue"`, "3 days overdue" (overdue dates always
+ * read relative: the count is the point). Day first: "31 Oct", "31 Oct 2026", "Fri 30 Oct". ISO: "10-31",
+ * "2026-10-31", "Fri 10-30".
  */
 export function formatDate(input: DateInput, style: DateStyle = "medium", options: DateOptions = {}): string {
-  const { locale = formatDefaults.locale, timeZone = formatDefaults.timeZone, past = "ago", within = 30 } = options
+  const { timeZone = formatDefaults.timeZone, past = "ago", within = 30, order = formatDefaults.dateFormat } = options
+  const locale = options.locale ?? dateLocaleFor(order)
   const { date, zone } = toInstant(input, timeZone)
   if (Number.isNaN(date.getTime())) return DASH
 
@@ -219,17 +250,31 @@ export function formatDate(input: DateInput, style: DateStyle = "medium", option
     }
     style = "medium"
   }
-  const shape: Intl.DateTimeFormatOptions =
-    style === "short" ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" }
+  const withYear = style === "medium" || options.year === true
+  if (order === "iso" && !options.locale) {
+    const parts = dateFormat("en-US", { year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", timeZone: zone }).formatToParts(date)
+    const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? ""
+    const day = withYear ? `${get("year")}-${get("month")}-${get("day")}` : `${get("month")}-${get("day")}`
+    return style === "weekday" ? `${get("weekday")} ${day}` : day
+  }
+  const shape: Intl.DateTimeFormatOptions = {
+    ...(style === "weekday" ? { weekday: "short" } : {}),
+    month: "short",
+    day: "numeric",
+    ...(withYear ? { year: "numeric" } : {}),
+  }
   return dateFormat(locale, { ...shape, timeZone: zone }).format(date)
 }
 
-/** A month on a long time axis: "Nov 2026" (calendar days stay in UTC, like every date here). */
-export function formatMonthYear(input: DateInput, options: Locale & { timeZone?: string } = {}): string {
-  const { locale = formatDefaults.locale, timeZone = formatDefaults.timeZone } = options
+/**
+ * A month: "Nov 2026" on a long time axis, `long` → "November 2026" (page titles). Months keep their names in every
+ * date format: a month has no day to put first, and "2026-11" reads poorly on an axis.
+ */
+export function formatMonthYear(input: DateInput, options: { timeZone?: string; long?: boolean } = {}): string {
+  const { timeZone = formatDefaults.timeZone } = options
   const { date, zone } = toInstant(input, timeZone)
   if (Number.isNaN(date.getTime())) return DASH
-  return dateFormat(locale, { month: "short", year: "numeric", timeZone: zone }).format(date)
+  return dateFormat("en-US", { month: options.long ? "long" : "short", year: "numeric", timeZone: zone }).format(date)
 }
 
 const relativeFormats = new Map<string, Intl.RelativeTimeFormat>()
@@ -248,7 +293,7 @@ function dateFormatRelative(locale: string, style: Intl.RelativeTimeFormatStyle 
  * ("Yesterday", "3 days ago") and, after a week, the short date ("Oct 21").
  */
 export function formatTimeAgo(input: DateInput, options: Locale & { now?: Date; timeZone?: string } = {}): string {
-  const { locale = formatDefaults.locale, timeZone = formatDefaults.timeZone } = options
+  const { locale = "en-US", timeZone = formatDefaults.timeZone } = options
   const now = options.now ?? today()
   const date = input instanceof Date ? input : new Date(input)
   if (Number.isNaN(date.getTime())) return DASH
@@ -258,7 +303,7 @@ export function formatTimeAgo(input: DateInput, options: Locale & { now?: Date; 
   if (minutes < 60 && days === 0) return dateFormatRelative(locale, "narrow").format(-minutes, "minute")
   if (days === 0) return dateFormatRelative(locale, "narrow").format(-Math.floor(minutes / 60), "hour")
   if (days <= 7) return capitalize(dateFormatRelative(locale).format(-days, "day"))
-  return formatDate(date, "short", { locale, timeZone })
+  return formatDate(date, "short", { locale: options.locale, timeZone })
 }
 
 // ---------------------------------------------------------------------------------------------------------------

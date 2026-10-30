@@ -1,5 +1,5 @@
 import { addDays, addMonths, comparisonLabel, diffDays, endOfMonth, inRange, lastMonths, previousRange, type DayRange } from "@/lib/data/dates"
-import { formatDate } from "@/lib/format"
+import { formatNumber, formatPercent } from "@/lib/format"
 import { cashTotals, categoryTotals, monthlyBurn, thisMonth } from "@/lib/data/selectors/cash"
 import { accountsSummary, teamSpendByCategory, upcomingBills } from "@/lib/data/selectors/spending"
 import { change, share, sumBy } from "@/lib/data/seed"
@@ -13,7 +13,7 @@ import type { Insight, ProcessingDay } from "@/types/finance"
 
 const monthName = (day: string) => new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))
 
-const percent = (value: number) => `${Math.abs(value).toFixed(1)}%`
+const percent = (value: number) => formatPercent(Math.abs(value))
 
 /** Months of runway: liquid cash over the average monthly expenses of the last six months. */
 export function runway(data: EntityData) {
@@ -68,7 +68,7 @@ export function insights(data: EntityData): Insight[] {
     result.push({
       id: "runway",
       page: "finance",
-      spans: [{ text: "Cash runway is " }, { text: `${months.toFixed(1)} months`, strong: true }, { text: " at current spend." }],
+      spans: [{ text: "Cash runway is " }, { text: `${formatNumber(months, { decimals: 1 })} months`, strong: true }, { text: " at current spend." }],
       prompt: "Summarise my cash runway",
     })
   }
@@ -115,7 +115,7 @@ export function insights(data: EntityData): Insight[] {
     result.push({
       id: "top-category",
       page: "monthly-analytics",
-      spans: [{ text: `${top.name} leads this month at ` }, { money: top.amount, strong: true }, { text: `, ${Math.round(top.share)}% of team spend.` }],
+      spans: [{ text: `${top.name} leads this month at ` }, { money: top.amount, strong: true }, { text: `, ${formatPercent(top.share)} of team spend.` }],
       prompt: "Where does team spending go?",
     })
   }
@@ -139,6 +139,9 @@ export function processingSummary(data: EntityData, range: DayRange = thisMonth(
   const beforeThat = previousRange(fourMonths)
   const processed = (span: DayRange) => sum(span, "card") + sum(span, "bank") + sum(span, "wallet")
   const days = data.processing.filter((day) => inRange(day.date, current))
+  const carried = (span: DayRange) => counterpartyCounts(data, span)
+  const nowCounts = carried(current)
+  const beforeCounts = carried(previous)
   const busiest = days.reduce<ProcessingDay | null>((top, day) => (!top || day.card + day.bank + day.wallet > top.card + top.bank + top.wallet ? day : top), null)
   return {
     range: current,
@@ -153,11 +156,42 @@ export function processingSummary(data: EntityData, range: DayRange = thisMonth(
     busiest: busiest && { date: busiest.date, count: busiest.card + busiest.bank + busiest.wallet },
     /** Daily volume over the range, for the sparkline. */
     volumeDays: days.map((day) => ({ date: day.date, value: day.volume })),
+    /** Payments per day over the range (Payment channels' day strip). */
+    paymentDays: days.map((day) => ({ date: day.date, value: day.card + day.bank + day.wallet })),
     processed: processed(fourMonths),
     processedChange: covered(beforeThat) ? change(processed(fourMonths), processed(beforeThat)) : null,
-    counterparties: [...data.counterparties]
-      .sort((a, b) => b.count - a.count)
-      .map((item) => ({ ...item, change: change(item.count, item.previousCount) })),
-    since: formatDate(fourMonths.from, "medium"),
+    /** The payments of the range split by counterparty (they add up to `total`), most first. */
+    counterparties: data.counterparties
+      .map((item) => {
+        const count = nowCounts.get(item.id) ?? 0
+        const previousCount = beforeCounts.get(item.id) ?? 0
+        return { ...item, count, previousCount, change: versus(count, previousCount) }
+      })
+      .sort((a, b) => b.count - a.count),
+    since: fourMonths.from,
   }
+}
+
+/**
+ * Payments per counterparty over a range, split from the processing days: each counterparty carries its share of one
+ * channel on each day (moving by its drift), and the channel's last counterparty takes the rest, so the counts add up
+ * to the channel's payments exactly.
+ */
+function counterpartyCounts(data: EntityData, range: DayRange) {
+  const counts = new Map<string, number>()
+  for (const day of data.processing) {
+    if (!inRange(day.date, range)) continue
+    const monthsAgo = diffDays(data.today, day.date) / 30
+    for (const channel of ["card", "bank", "wallet"] as const) {
+      const carriers = data.counterparties.filter((item) => item.channel === channel)
+      let left = day[channel]
+      carriers.forEach((item, index) => {
+        const last = index === carriers.length - 1
+        const taken = last ? left : Math.min(left, Math.round(day[channel] * Math.max(0, Math.min(1, item.share - item.drift * monthsAgo))))
+        left -= taken
+        counts.set(item.id, (counts.get(item.id) ?? 0) + taken)
+      })
+    }
+  }
+  return counts
 }

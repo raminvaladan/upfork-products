@@ -1,7 +1,7 @@
 "use client"
 
 import { Home, RotateCcw, ServerCrash } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import * as React from "react"
 
 import { CopyButton } from "@/components/kit/copy-button"

@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowUpRight, BookOpen, ChevronsUpDown, Globe, Keyboard, LifeBuoy, Search, Sparkle } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import { usePathname } from "next/navigation"
 
 import { EntitySwitcher } from "@/components/shell/entity-switcher"

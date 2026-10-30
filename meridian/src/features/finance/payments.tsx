@@ -83,7 +83,8 @@ export function PaymentChannels({ className }: { className?: string }) {
               </li>
             ))}
           </ul>
-          <dl className="mt-auto flex flex-col divide-y border-t text-small">
+          <PaymentDays days={data.paymentDays} busiest={data.busiest?.date} />
+          <dl className="flex flex-col divide-y border-t text-small">
             <div className="flex items-baseline justify-between gap-3 py-2.5">
               <dt className="text-muted-foreground">Payment volume</dt>
               <dd className="text-body-strong">
@@ -109,6 +110,42 @@ export function PaymentChannels({ className }: { className?: string }) {
       )}
       {data && <ChannelSheet open={open} onOpenChange={setOpen} data={data} versus={versus} />}
     </SectionCard>
+  )
+}
+
+/**
+ * Payments per day over the period as a strip of bars that takes the card's spare height (the row is as tall as its
+ * longest card), the busiest day in slot 1. Each bar names its day and count.
+ */
+function PaymentDays({ days, busiest }: { days: { date: string; value: number }[]; busiest?: string }) {
+  const max = Math.max(1, ...days.map((day) => day.value))
+  if (days.length < 2) return null
+  return (
+    <figure className="flex min-h-20 flex-1 flex-col gap-2">
+      <figcaption className="flex items-baseline justify-between gap-3 text-caption text-muted-foreground">
+        <span>Payments per day</span>
+        <span className="tabular-nums">
+          {formatDate(days[0]!.date, "short")} – {formatDate(days[days.length - 1]!.date, "short")}
+        </span>
+      </figcaption>
+      <ul className="flex min-h-14 flex-1 items-end gap-px" aria-label="Payments per day">
+        {days.map((day) => (
+          <li
+            key={day.date}
+            title={`${formatDate(day.date, "medium")} · ${formatNumber(day.value)} payments`}
+            className="flex h-full flex-1 items-end"
+          >
+            <span
+              className="block w-full rounded-t-xs"
+              style={{ height: `${Math.max(4, (day.value / max) * 100)}%`, background: day.date === busiest ? "var(--chart-1)" : "var(--chart-other)" }}
+            />
+            <span className="sr-only">
+              {formatDate(day.date, "medium")}: {formatNumber(day.value)} payments
+            </span>
+          </li>
+        ))}
+      </ul>
+    </figure>
   )
 }
 
@@ -179,20 +216,25 @@ function ChannelSheet({ open, onOpenChange, data, versus }: { open: boolean; onO
 
 type Counterparty = Processing["counterparties"][number]
 
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
 export function TopCounterparties({ className }: { className?: string }) {
+  const { period, range } = useWorkspace()
+  const versus = useComparisonLabel()
   const query = useProcessing()
   const [open, setOpen] = React.useState<Counterparty | null>(null)
   const list = query.data?.counterparties.slice(0, 5) ?? []
+  // the counterparties split the same payments as Payment channels: this is its "Total payments"
   const total = sumBy(query.data?.counterparties ?? [], (item) => item.count)
   return (
     <SectionCard
       title="Top counterparties by volume"
-      description="Transactions, last 30 days vs the 30 before"
+      description={`Payments, ${periodPhrase(period, range)}`}
       className={className}
       footer={
         query.data && (
           <span className="text-small text-muted-foreground">
-            <span className="font-semibold text-foreground tabular-nums">{formatNumber(total, { compact: true })}</span> transactions through {query.data.counterparties.length} counterparties
+            <span className="font-semibold text-foreground tabular-nums">{formatNumber(total, { compact: true })}</span> payments through {query.data.counterparties.length} counterparties
           </span>
         )
       }
@@ -201,8 +243,8 @@ export function TopCounterparties({ className }: { className?: string }) {
         <ErrorState onRetry={() => void query.refetch()} className="py-0" />
       ) : query.isPending ? (
         <SkeletonLines lines={8} />
-      ) : !list.length ? (
-        <EmptyState compact title="No counterparties yet" />
+      ) : !list.length || total === 0 ? (
+        <EmptyState compact title="No payments in this period" />
       ) : (
         <div className="flex flex-col gap-1">
           {list.map((item) => (
@@ -212,7 +254,7 @@ export function TopCounterparties({ className }: { className?: string }) {
               logoName={item.name}
               title={item.name}
               subtitle={item.category}
-              value={`${formatNumber(item.count, { compact: true })} txns`}
+              value={`${formatNumber(item.count, { compact: true })} payments`}
               secondary={item.change != null && <Delta value={item.change} intent="higher-is-better" decimals={0} />}
             />
           ))}
@@ -230,14 +272,16 @@ export function TopCounterparties({ className }: { className?: string }) {
                 </div>
               </SheetHeader>
               <dl className="grid grid-cols-[10rem_1fr] gap-x-4 gap-y-3 p-5 text-small">
-                <dt className="text-muted-foreground">Last 30 days</dt>
-                <dd className="tabular-nums">{formatNumber(open.count)} transactions</dd>
-                <dt className="text-muted-foreground">The 30 days before</dt>
-                <dd className="tabular-nums">{formatNumber(open.previousCount)} transactions</dd>
+                <dt className="text-muted-foreground">{capitalize(periodPhrase(period, range))}</dt>
+                <dd className="tabular-nums">{formatNumber(open.count)} payments</dd>
+                <dt className="text-muted-foreground">Same days before</dt>
+                <dd className="tabular-nums">{formatNumber(open.previousCount)} payments</dd>
                 <dt className="text-muted-foreground">Change</dt>
-                <dd>{open.change != null ? <Delta value={open.change} intent="higher-is-better" /> : "—"}</dd>
-                <dt className="text-muted-foreground">Share of volume</dt>
-                <dd className="tabular-nums">{formatPercent((open.count / total) * 100)} of the top {query.data?.counterparties.length} counterparties</dd>
+                <dd>{open.change != null ? <Delta value={open.change} intent="higher-is-better" suffix={versus} /> : "—"}</dd>
+                <dt className="text-muted-foreground">Share of payments</dt>
+                <dd className="tabular-nums">{formatPercent((open.count / total) * 100)} of all {formatNumber(total)}</dd>
+                <dt className="text-muted-foreground">Channel</dt>
+                <dd>{channelNames[open.channel]}</dd>
               </dl>
             </>
           )}

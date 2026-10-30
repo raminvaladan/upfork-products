@@ -1,7 +1,7 @@
 "use client"
 
 import { Bell, Building2, Download, Globe, Link2, Palette, ShieldCheck, Trash2, UserRound, type LucideIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import * as React from "react"
 import { toast } from "sonner"
 

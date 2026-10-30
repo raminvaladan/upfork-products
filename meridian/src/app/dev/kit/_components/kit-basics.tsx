@@ -32,7 +32,7 @@ import { EmptyState, ErrorState, Skeleton, SkeletonLines } from "@/components/ki
 import { StatusBadge } from "@/components/kit/status-badge"
 import { Button } from "@/components/ui/button"
 import { chartSlots, flowColors } from "@/lib/colors"
-import { formatDate, formatPercent } from "@/lib/format"
+import { formatDate, formatNumber, formatPercent } from "@/lib/format"
 import { intentOf } from "@/lib/intent"
 import { useCards } from "@/lib/queries/accounts"
 import { useCashTotals, useCategoryTotals, useInsights, useProfitSummary, useRevenueStreams } from "@/lib/queries/cash"
@@ -146,7 +146,7 @@ function Kpis() {
           label="Runway"
           icon={Hourglass}
           loading={profit.isPending}
-          value={profit.data?.runway.months ? `${profit.data.runway.months.toFixed(1)} months` : "—"}
+          value={profit.data?.runway.months ? `${formatNumber(profit.data.runway.months, { decimals: 1 })} months` : "—"}
           footnote={profit.data && <>Liquid cash over 6-month average burn</>}
         />
         <StatCard

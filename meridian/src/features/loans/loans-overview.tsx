@@ -34,6 +34,47 @@ const pageParsers = { sheet: parseAsStringLiteral(["new", "simulator"] as const)
 type Paying = { view: LoanView; kind: "emi" | "prepay"; amount: number }
 
 /** Loans & EMIs (§12.16): every loan, what is due, how far each is paid off (D23), what the interest costs, and the simulator. */
+/**
+ * The upcoming list's foot: what autopay takes care of and what someone has to pay by hand over the next 30 days, then
+ * the total. Under a short list it also fills the card's spare height (the row is as tall as Your loans).
+ */
+function DueSplit({ upcoming }: { upcoming: { loan: { emi: number; autopay?: boolean } }[] }) {
+  const total = upcoming.reduce((sum, view) => sum + view.loan.emi, 0)
+  const auto = upcoming.filter((view) => view.loan.autopay)
+  const autoTotal = auto.reduce((sum, view) => sum + view.loan.emi, 0)
+  const byHand = upcoming.length - auto.length
+  const count = (n: number) => `${formatNumber(n)} ${n === 1 ? "payment" : "payments"}`
+  return (
+    <div className="mt-auto flex flex-col gap-3 border-t pt-3 text-small">
+      <Meter value={autoTotal} max={total || 1} tone="primary" ariaLabel={`Autopay covers ${formatPercent(total ? (autoTotal / total) * 100 : 0, { decimals: 0 })} of the next 30 days`} />
+      <dl className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-0.5">
+          <dt className="flex items-center gap-1.5 text-caption text-muted-foreground">
+            <span aria-hidden className="size-2 rounded-full bg-primary" />
+            On autopay
+          </dt>
+          <dd className="tabular-nums">
+            <Money value={autoTotal} className="text-body-strong" /> <span className="text-caption text-muted-foreground">· {count(auto.length)}</span>
+          </dd>
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <dt className="flex items-center gap-1.5 text-caption text-muted-foreground">
+            <span aria-hidden className="size-2 rounded-full bg-muted ring-1 ring-border" />
+            Paid by hand
+          </dt>
+          <dd className="tabular-nums">
+            <Money value={total - autoTotal} className="text-body-strong" /> <span className="text-caption text-muted-foreground">· {count(byHand)}</span>
+          </dd>
+        </div>
+      </dl>
+      <p className="flex items-baseline justify-between gap-3 border-t pt-3">
+        <span className="text-muted-foreground">Due in the next 30 days</span>
+        <Money value={total} className="text-body-strong" />
+      </p>
+    </div>
+  )
+}
+
 export function LoansOverview() {
   const { entityId, currency, period, range } = useWorkspace()
   const versus = useComparisonLabel()
@@ -196,10 +237,7 @@ export function LoansOverview() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-auto flex items-baseline justify-between gap-3 border-t pt-3 text-small">
-                <span className="text-muted-foreground">Due in the next 30 days</span>
-                <Money value={data.upcoming.filter((view) => view.dueIn <= 30).reduce((sum, view) => sum + view.loan.emi, 0)} className="text-body-strong" />
-              </p>
+              <DueSplit upcoming={data.upcoming.filter((view) => view.dueIn <= 30)} />
             </>
           )}
         </SectionCard>

@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowUp } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 
 import { useShellScroll } from "@/components/shell/shell-scroll"
 import { Button } from "@/components/ui/button"

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import * as React from "react"
 
 import { IconChip } from "@/components/kit/icon-chip"

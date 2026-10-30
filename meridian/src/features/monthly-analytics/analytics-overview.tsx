@@ -1,6 +1,6 @@
 "use client"
 
-import { CalendarDays, CalendarX2, Flame, Gauge, PiggyBank, Trophy, Wallet } from "lucide-react"
+import { CalendarDays, CalendarX2, Flame, Gauge, PiggyBank, Sparkles, Trophy, Wallet } from "lucide-react"
 import * as React from "react"
 
 import { ChartCard } from "@/components/charts/chart-card"
@@ -21,6 +21,7 @@ import { CardFooterLink, SectionCard } from "@/components/kit/section-card"
 import { KpiStrip, StatCard } from "@/components/kit/stat-card"
 import { EmptyState, ErrorState, SkeletonLines } from "@/components/kit/states"
 import { UpdatedMeta } from "@/components/kit/updated-meta"
+import { Button } from "@/components/ui/button"
 import { SubscriptionsCard } from "@/features/monthly-analytics/subscriptions"
 import { TransactionAmount, TransactionSheet, useAccountName } from "@/features/transactions/transaction-parts"
 import { usePageMonth } from "@/hooks/use-page-month"
@@ -41,7 +42,7 @@ import type { BudgetCategoryId, Transaction } from "@/types/finance"
  * team's subscriptions. The month picker (or the global period's month) chooses the month.
  */
 
-/** Each category keeps its colour wherever it is drawn (§8.2: by identity, in the brief's order); Miscellaneous is "Other". */
+/** Each category keeps its colour wherever it is drawn (§8.2: by identity, in the brief's order); Miscellaneous takes the neutral "Other" colour. */
 export const categoryColors: Record<BudgetCategoryId, string> = {
   food: chartSlots[0],
   bills: chartSlots[1],
@@ -99,7 +100,18 @@ export function MonthlyAnalyticsOverview() {
         className="mb-1"
       />
       <AnalyticsKpis query={query} />
-      {current && <AnalyticsInsights />}
+      {current ? (
+        <AnalyticsInsights />
+      ) : (
+        // insights are written for the month in progress only (they read its pace); say so instead of a silent gap
+        <p data-slot="insights-note" className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-dashed px-4 py-3 text-small text-muted-foreground">
+          <Sparkles aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
+          Insights cover the month in progress only.
+          <Button variant="link" size="sm" className="h-auto p-0 dark:text-primary-soft-foreground" onClick={() => setMonth(latest)}>
+            Back to {monthName(latest)}
+          </Button>
+        </p>
+      )}
       <div className="grid gap-4 lg:grid-cols-2 xl:gap-5">
         <SpendTrend query={query} />
         <SpendByCategory query={query} />
@@ -161,7 +173,7 @@ function AnalyticsKpis({ query }: QueryProps) {
         footnote={
           top && (
             <>
-              <Money value={top.amount} /> · {formatPercent(top.share, { decimals: 0 })} of spend
+              <Money value={top.amount} /> · {formatPercent(top.share)} of spend
             </>
           )
         }
@@ -221,7 +233,7 @@ function SpendByCategory({ query, className }: QueryProps) {
   const partsList = donutOrder
     .map((categoryId) => byCategory.find((entry) => entry.categoryId === categoryId))
     .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry && entry.amount > 0))
-    .map((entry) => ({ key: entry.categoryId, label: entry.categoryId === "miscellaneous" ? "Other" : entry.name, value: entry.amount, color: categoryColors[entry.categoryId], sublabel: `${entry.count} purchases` }))
+    .map((entry) => ({ key: entry.categoryId, label: entry.name, value: entry.amount, color: categoryColors[entry.categoryId], sublabel: `${entry.count} purchases` }))
   return (
     <ChartCard
       title="Spend by category"
@@ -338,6 +350,7 @@ function SpendingStreaks({ query, className }: QueryProps) {
   const length = data ? daysInMonth(parts(data.range.from).year, parts(data.range.from).month) : 0
   const ahead = data ? Array.from({ length: length - month.length }, (_, index) => addDays(data.range.to, index + 1)) : []
   const lead = data ? parts(data.range.from).weekday : 0
+  const weeks = Math.ceil((lead + length) / 7)
   return (
     <SectionCard title="Spending streaks" description={data ? `${monthName(data.range.from, "short")} ${parts(data.range.from).day}–${parts(data.range.to).day}` : "This month"} className={className}>
       {query.error ? (
@@ -356,14 +369,21 @@ function SpendingStreaks({ query, className }: QueryProps) {
               detail={`${formatDate(data.streaks.highest.date, "medium")} · ${data.streaks.highest.count} ${data.streaks.highest.count === 1 ? "purchase" : "purchases"}`}
             />
           </div>
-          <div className="mt-auto flex flex-col gap-2 border-t pt-3">
+          {/* the month grid takes the card's spare height (the row is as tall as Subscriptions): taller day cells, no
+              empty band above them */}
+          <div className="flex flex-1 flex-col gap-2 border-t pt-3">
             <span className="flex items-baseline justify-between text-caption text-muted-foreground">
               <span>Days with spend</span>
               <span className="tabular-nums">
                 <span className="font-semibold text-foreground">{spendDays}</span> of {month.length}
               </span>
             </span>
-            <div className="grid grid-cols-7 gap-1" role="img" aria-label={`${spendDays} of ${month.length} days so far had team spend`}>
+            <div
+              className="grid flex-1 grid-cols-7 gap-1"
+              style={{ gridTemplateRows: `auto repeat(${weeks}, minmax(1.25rem, 1fr))` }}
+              role="img"
+              aria-label={`${spendDays} of ${month.length} days so far had team spend`}
+            >
               {weekdays.map((weekday, index) => (
                 <span key={index} aria-hidden className="text-center text-[0.625rem] leading-3 font-medium text-muted-foreground">
                   {weekday}
@@ -376,12 +396,12 @@ function SpendingStreaks({ query, className }: QueryProps) {
                 <span
                   key={day.date}
                   title={`${formatDate(day.date, "short")} · ${day.amount ? `${formatNumber(day.count)} ${day.count === 1 ? "purchase" : "purchases"}` : "no spend"}`}
-                  className={cn("h-5 rounded-[4px]", day.amount === 0 && "bg-muted")}
+                  className={cn("min-h-5 rounded-[4px]", day.amount === 0 && "bg-muted")}
                   style={day.amount ? { backgroundColor: heatColor(max ? day.amount / max : 0) } : undefined}
                 />
               ))}
               {ahead.map((day) => (
-                <span key={day} title={`${formatDate(day, "short")} · to come`} className="h-5 rounded-[4px] border border-dashed" />
+                <span key={day} title={`${formatDate(day, "short")} · to come`} className="min-h-5 rounded-[4px] border border-dashed" />
               ))}
             </div>
           </div>
@@ -470,6 +490,8 @@ function DailySpend({ query, className }: QueryProps) {
       title="Daily spend"
       description={to ? `Team spend, the 180 days to ${formatDate(to, "medium")}` : "Team spend, the last 180 days"}
       loading={query.isPending}
+      empty={query.data && daily.every((day) => day.amount === 0)}
+      emptyTitle="No team spend in these 180 days"
       error={query.error}
       onRetry={() => void query.refetch()}
       skeleton="heatmap"

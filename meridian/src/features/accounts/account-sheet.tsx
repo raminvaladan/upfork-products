@@ -80,7 +80,7 @@ function AccountDetail({ account, institution, onTransfer, onToggleFreeze }: { a
         <ChartCard
           title="Balance, 90 days"
           description={
-            history.data ? (
+            history.data?.length ? (
               <>
                 <Money value={change} sign compact tone={change < 0 ? "negative" : "positive"} /> since {formatDate(history.data[0].date, "short")}
               </>
@@ -89,6 +89,8 @@ function AccountDetail({ account, institution, onTransfer, onToggleFreeze }: { a
           loading={history.isPending}
           error={history.error}
           onRetry={() => void history.refetch()}
+          empty={history.data && history.data.length < 2}
+          emptyTitle="No balance history yet"
           skeleton="line"
           height={160}
           png={false}

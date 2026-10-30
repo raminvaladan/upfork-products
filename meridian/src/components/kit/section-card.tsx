@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"

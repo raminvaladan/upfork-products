@@ -13,7 +13,7 @@ import {
 } from "@/lib/data/selectors"
 import { change } from "@/lib/data/seed"
 import { getEntityData, type EntityData } from "@/lib/data/workspace"
-import { formatDate, formatPercent } from "@/lib/format"
+import { formatDate, formatNumber, formatPercent } from "@/lib/format"
 import type { Currency, EntityId } from "@/types/entity"
 
 /**
@@ -111,7 +111,7 @@ function runwayAnswer(data: EntityData): AssistantAnswer {
         type: "paragraph",
         spans: [
           { text: "At current spend you have " },
-          { text: months === null ? "no burn to measure" : `${months.toFixed(1)} months`, strong: true },
+          { text: months === null ? "no burn to measure" : `${formatNumber(months, { decimals: 1 })} months`, strong: true },
           { text: ` of runway. Liquid cash is ${formatPercent(worth.liquidShare, { decimals: 0 })} of net worth, ${worth.liquidShare >= 20 ? "above" : "below"} the 20% policy minimum.` },
         ],
       },
@@ -123,7 +123,7 @@ function runwayAnswer(data: EntityData): AssistantAnswer {
         rows: [
           ["Liquid cash (accounts not frozen)", { money: liquid }],
           ["Average monthly expenses (6 months)", { money: burn }],
-          ["Runway", months === null ? "—" : `${months.toFixed(1)} months`],
+          ["Runway", months === null ? "—" : `${formatNumber(months, { decimals: 1 })} months`],
         ],
       },
       {

@@ -2,7 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table"
 import { BellRing, CalendarClock, CircleX, ListChecks, Plus, Send, Trash2 } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import { parseAsStringLiteral, useQueryStates } from "nuqs"
 import * as React from "react"
 import { toast } from "sonner"

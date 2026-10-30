@@ -2,7 +2,7 @@
 
 import type { ColumnDef, ColumnFiltersState } from "@tanstack/react-table"
 import { BellRing, Building2, CircleDollarSign, Download, FilePlus2, FileText, Trash2, Wallet } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import { parseAsInteger, useQueryStates } from "nuqs"
 import * as React from "react"
 

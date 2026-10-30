@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import * as React from "react"
 
 import { EntityLogo } from "@/components/kit/entity-logo"

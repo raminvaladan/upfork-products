@@ -226,6 +226,8 @@ export function PerformanceCard({
       description={performance ? "Value of the holdings and the money put in" : "Indexed to 100 at the start of the range"}
       className={className}
       loading={busy}
+      empty={!busy && Boolean(summary) && rows.length === 0}
+      emptyTitle="No holdings to chart"
       error={error ?? path.error}
       onRetry={onRetry ?? (() => void path.refetch())}
       skeleton="line"

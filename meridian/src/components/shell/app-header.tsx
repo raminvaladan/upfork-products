@@ -1,7 +1,7 @@
 "use client"
 
 import { Ellipsis, Eye, EyeOff, Moon, Palette, Sparkles, Sun } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import { usePathname } from "next/navigation"
 import * as React from "react"
 

@@ -1,7 +1,7 @@
 "use client"
 
 import { CalendarClock, CreditCard, Eye, EyeOff, Gauge, Plus, ReceiptText, Wallet } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import { parseAsStringLiteral, useQueryStates } from "nuqs"
 import * as React from "react"
 import { toast } from "sonner"

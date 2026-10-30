@@ -9,7 +9,7 @@ import { Money } from "@/components/kit/money"
 import { KpiStrip, StatCard } from "@/components/kit/stat-card"
 import { useWorkspace, useWorkspaceHref } from "@/hooks/use-workspace"
 import { flowColors } from "@/lib/colors"
-import { formatNumber } from "@/lib/format"
+import { formatDate, formatNumber } from "@/lib/format"
 import { intentOf } from "@/lib/intent"
 import { periodPhrase } from "@/lib/period"
 import { useCashTotals, useInsights, useProcessing, useProfitSummary, useRevenueYearOverYear } from "@/lib/queries/cash"
@@ -73,7 +73,7 @@ export function FinanceKpis() {
         loading={processing.isPending}
         value={processing.data && formatNumber(processing.data.processed, { compact: true })}
         delta={processing.data && processing.data.processedChange != null && <Delta value={processing.data.processedChange} intent="higher-is-better" suffix="vs 4 months before" />}
-        footnote={processing.data && <>Last 4 months · since {processing.data.since}</>}
+        footnote={processing.data && <>Last 4 months · since {formatDate(processing.data.since, "medium")}</>}
       />
       <StatCard
         label="Payment volume"

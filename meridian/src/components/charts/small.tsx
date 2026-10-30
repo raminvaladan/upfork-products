@@ -5,7 +5,7 @@ import * as React from "react"
 import { ChartValue } from "@/components/charts/chart-parts"
 import { heatColor, sequentialSteps } from "@/lib/colors"
 import { addDays, parts, type ISODay } from "@/lib/data/dates"
-import { formatNumber } from "@/lib/format"
+import { formatDate, formatNumber } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /**
@@ -99,8 +99,7 @@ export function MiniBars({
 export type HeatDay = { date: ISODay; amount: number; count: number }
 
 const weekdayShort = ["S", "M", "T", "W", "T", "F", "S"]
-const dayLabel = (day: ISODay) =>
-  new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))
+const dayLabel = (day: ISODay) => formatDate(day, "weekday")
 const monthShort = (day: ISODay) => new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))
 
 /**

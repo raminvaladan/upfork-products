@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format"
 import { addDays, addMonths, diffDays, endOfMonth, lastMonths, type ISODay } from "@/lib/data/dates"
 import { bondSummary, cryptoSummary, equitySummary, fundSummary } from "@/lib/data/selectors/investments"
 import { loansSummary } from "@/lib/data/selectors/obligations"
@@ -96,7 +97,7 @@ export function netWorthHistory(data: EntityData): { date: ISODay; value: number
 export type NetWorthSpan = "12w" | "6m" | "1y" | "all"
 export type NetWorthPoint = { key: string; label: string; date: ISODay; value: number }
 
-const shortDay = (day: ISODay) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`))
+const shortDay = (day: ISODay) => formatDate(day, "short")
 const monthYear = (day: ISODay) => {
   const date = new Date(`${day}T00:00:00Z`)
   const month = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(date)

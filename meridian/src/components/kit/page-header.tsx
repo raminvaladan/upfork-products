@@ -34,8 +34,9 @@ export function PageHeader({
   const Heading = level === 1 ? "h1" : "h2"
   return (
     <header className={cn("flex flex-col gap-4", children && "border-b pb-0", className)}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 flex-col gap-1">
+      {/* the title keeps at least 20rem: where the actions would squeeze it (Budget at 768px), they wrap under it */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-1 sm:grow sm:basis-80">
           <Heading className="text-h1 text-balance text-foreground">{title}</Heading>
           {(description || meta) && (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-small text-muted-foreground">

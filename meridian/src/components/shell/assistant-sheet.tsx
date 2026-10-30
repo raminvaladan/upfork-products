@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRight, ArrowUp, Sparkles } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/kit/intent-link"
 import * as React from "react"
 
 import { Money } from "@/components/kit/money"
