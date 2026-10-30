@@ -1875,6 +1875,211 @@ Defects shown fixed:
 
 ---
 
+## Phase 8 — Polish, formats app-wide, performance, ship-readiness (2026-10-30)
+
+One session on Oct 30, started at 14:15 after phase 7. The polish list was committed and pushed as a checkpoint
+(9e46f77) once typecheck, lint, build, tokens and contrast were green; README, workspace clean-up, tests and this log
+followed in the final commit.
+
+### What was built or fixed
+
+**The polish list** (the orchestrator's screenshot review and earlier phases' open items):
+
+| # | Item | Fix |
+| --- | --- | --- |
+| 1 | Finance › Payment channels: an empty band between the legend and the figures | A "Payments per day" strip (one bar per day of the period, the busiest in slot 1, each bar naming its day and count) takes the card's spare height; the figures sit under it |
+| 2 | Top counterparties: 337.4K typed counts vs 87.4K processed / 20.7K this month | Counterparties are no longer counts but a share of one channel (with a drift per 30 days); `processingSummary` splits each processing day's payments among them, the channel's last counterparty taking the rest. They follow the page period like Payment channels, so the footer ("22.2K payments through 5 counterparties") equals Total payments. Unit test: the split adds up exactly for every entity and range |
+| 3 | Two `<main>` landmarks (lesson 4.1) | `SidebarInset` renders a `<div>` (marked `Meridian:`); `#main` is the only main. The header and footer became banner / contentinfo landmarks. Test: one main on all 22 routes |
+| 4 | Sidebar prefetch: ~20 RSC requests per view | `IntentLink` (components/kit/intent-link.tsx), a drop-in for next/link used everywhere: `prefetch={false}` until hover, keyboard focus or touch, then the default. **27 → 0 RSC requests** on a page view; clicking a sidebar link to the next page's h1: **475 → 304 ms** (hover-prefetched) |
+| 5 | Live ticking cost | Meters (and ranked bars) slide a full-width fill by `transform` inside a clipping track, so the rounded end stays (a `scaleX` squashes it). Holdings tables: the name cell and the row menu are memoised on primitives (the row menu was a full Radix menu per row, re-rendered each tick). Equities, 30 s with ticks: **task 3.15 → 1.54 s, layout 0.30 → 0.02 s, script 0.66 → 0.37 s, ~693 → ~570 components per commit** (2 commits per tick) |
+| 6 | Account masking "•••• 1234" vs "•• 1234" | §9.2 already holds: accounts `•• 1234`, cards `•••• 4242`. The two strings were the *same digits*: Business Checking ends 1234 and the Operations debit card was seeded with last-4 1234. The card is now ••••&nbsp;5521, so no number shows in both styles |
+| 7 | Monthly analytics: streaks band; "25%" vs "25.5%" | The month grid takes the card's spare height (rows `minmax(1.25rem, 1fr)`). The KPI, the insight ("25.5% of team spend") and the list use `formatPercent` with one decimal; insight percentages and runway went through `formatPercent` / `formatNumber` instead of `toFixed` / `Math.round` |
+| 8 | Phase 5 gaps | FormSheet's phone drawer title is left-aligned (shadcn centres it with a group-data variant, lesson 8.3). Palette transaction results link to `/transactions?tx=<id>`, which opens that row's detail sheet from any date (`useTransaction`); closing it drops `?tx=`. A past month in Monthly analytics shows "Insights cover the month in progress only · Back to October" instead of a silent gap |
+| 9 | Bonds | Today's coupons are due, not booked: the yield tile says "None received this month · 2 due today" and Upcoming payouts' footer "$651.50 due today" (the "$0.00 received" part shows only when something was received). Investment weight is ranked bars of all ten securities (§8.1 compare categories), one hue; no 44.7% "Other" |
+| 10 | Loans › Upcoming EMI band | An autopay split under the list: a meter, "On autopay $3,320.00 · 3 payments", "Paid by hand $885.00 · 2 payments", then the 30-day total — useful figures in the spare height |
+| 11 | Simulator's "Oct 2043" clipped | The chart kit's X axes use `interval="preserveStartEnd"` with their even ticks too: Recharts then slides the last label inside the plot (lesson 8.2) |
+| 12 | L-ZG08 (next-themes script warning) | Still does not reproduce: no console warning or error on any of the 22 routes in `next dev` (dark) and in the production smoke run. next-themes kept |
+| 13 | §14.2 pass over the screenshots | Found and fixed: page header actions squeezed Budget's title into a one-word column at 768 px (the title now keeps 20rem and the actions wrap under it). Checked and left: wide tables scroll inside their card at 768–1280 with the sticky first column, as §11.6 specifies; Net worth's three small cards at 768 truncate "Total liabilities" with an ellipsis |
+
+**Settings → General, app-wide** (orchestrator's decision):
+- `lib/format.ts` now has `formatDefaults.dateFormat` beside the number `locale`, `applyFormatPreferences`, and a
+  `weekday` date style. Dates: month first "Oct 31, 2026", day first "31 Oct 2026", ISO "2026-10-31" (short "10-31").
+  Months keep their names in every format ("Nov 2026" on an axis). Numbers and money follow the number format
+  (`1.234,50 $` in de-DE). Dates stay English whatever the number format.
+- `FormatPreferencesProvider` (components/format-preferences.tsx) applies the saved formats before the app renders,
+  remounts the app under a new key on a change, and invalidates the queries (selectors format some labels when they
+  resolve). The server and the hydrating render use the defaults, so there is no hydration mismatch; saved formats
+  take over right after hydration (one remount, only when they differ from the defaults).
+- The remaining ad-hoc formatters went through it: the transactions' day headers, the heatmap tooltip, Net worth's
+  week labels, the counterparties' "since" date (now formatted at render), shadcn ChartTooltip's `toLocaleString`.
+- Amount fields keep a point for decimals (en-US grouping) in every number format.
+- Time zone and language are saved preferences; their captions say so ("stay on New York time in this template",
+  "the interface stays in English"). No RTL.
+
+**§15 row 8 / §1**:
+- **Motion**: audited — the global reduced-motion rule (transitions and animations to 0.01 ms) covers sheets, drawers
+  (vaul's inline transition loses to `!important`), skeleton shimmer and spinners; charts, count-ups and live flashes
+  check the media query. New test: under reduced motion a sheet's animation and a meter's transition are 1e-05 s.
+- **States**: audited every ChartCard (21) — 11 had no empty state; 9 got one (account balance history, budgeted vs
+  actual, adherence history, security type, maturity ladder, daily spend, asset allocation, growth rate, the
+  investment performance card). Left: Net worth's hero (the book always has its 12 weeks) and the F&O sheet's intraday
+  line (a sheet opens only for a held contract, which has its path). Investment weight got one with its new form.
+  Tables have DataTable's own empty state; lists their EmptyState.
+- **Responsive**: `tests/e2e/responsive.spec.ts` — every route (21 + the 404) in light and dark, one load each, the
+  viewport stepping through 1536 / 1440 / 1280 / 1024 / 768 / 390: the document, the shell's scroller and `#main`
+  have `scrollWidth <= clientWidth`.
+- **Keyboard**: a Tab walk (qa script) over the shell + Transactions table (70 stops), the add-transaction sheet (25
+  stops, focus stays inside) and the invoice editor (60 stops): every stop had a visible outline, ring or wrapper ring.
+- **Performance**:
+  - Recharts moved out of every page's first-load JS: `components/charts/cartesian.tsx` is now `next/dynamic` wrappers
+    over `cartesian-charts.tsx`; the Donut's ring (`donut-ring.tsx`) and Bonds' ladder (`ladder-bars.tsx`) likewise.
+    The chunk is requested as soon as a chart page's JS runs, so it arrives while the queries wait on their latency;
+    until then a chart shows the ChartCard's own silhouette at the same height (the Donut keeps its legend and centre
+    and only the ring waits), so nothing shifts. First-load JS (gzip, scripts the HTML references): **Finance
+    643 → 510 KB, Equities 649 → 516 KB**; Settings (no charts) 477 KB.
+  - `next/image`: there are no raster images — the only `<img>` are the profile photo (a data URL made by the crop
+    dialog) and an optional local SVG logo, where next/image adds nothing.
+- **Hydration**: no hydration warning on any route (dev console audit of all 22 routes; smoke's console check).
+
+**Ship-readiness**:
+- `README.md` for the buyer: requirements, scripts, folders, the data layer and swapping in an API, siteConfig and
+  links, theming and formats, dev pages and `MERIDIAN_DEV_PAGES`, `agentRules: false`, the test hooks, known gaps.
+- `LICENSE` removed and `"license"` dropped from package.json: the listing step decides the license.
+- `pnpm-workspace.yaml`: the five `minimumReleaseAgeExclude` entries are gone (the versions are 2–3 days old now);
+  `pnpm install --frozen-lockfile` passes ("Lockfile passes supply-chain policies (782 entries)") and leaves the file
+  as it is. `allowBuilds` and `peerDependencyRules` kept.
+- `/dev` pages still 404 in production unless `MERIDIAN_DEV_PAGES=1`; the README says so.
+- `.gitattributes`: `docs` and `qa` are export-ignored as folders. With only the four docs files marked, `git archive
+  HEAD:meridian` still wrote an empty `docs/` and the tracked `qa/README.md` (lesson 8.4).
+
+**Tests**: `tests/e2e/phase8.spec.ts` (8: one main on every route, counterparties = payments, palette → sheet, formats
+app-wide, today's coupons, the past-month note, reduced motion, intent prefetch), `tests/e2e/responsive.spec.ts` (44),
+`a11y.spec.ts` +4 targets (Settings Profile / Connected accounts / Privacy and the error page: 8 tests), unit +2
+(format orders and locale; the counterparty split). `overview.spec.ts`: the counterparty sheet now reads "Same days
+before".
+
+### Checks run (final state)
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | exit 0, 0 problems (on the way: one unused import after moving the ladder chart — fixed) |
+| `pnpm build` | exit 0; 21 (app) routes `ƒ` + `/_not-found`; compiled in 8.7–23.1 s, TypeScript 13.4–31.5 s |
+| `pnpm check:tokens` | "Token guard: 285 files under src/, no raw colours." |
+| `pnpm check:contrast` | "204 required pairs checked, 0 below AA." |
+| `pnpm install --frozen-lockfile` (without the release-age exclusions) | "Lockfile passes supply-chain policies (782 entries in 5m 36s) · Lockfile is up to date"; `pnpm-workspace.yaml` unchanged after it |
+| Specs during the polish (one run each, 2 workers) | phase8 **8 passed** (47 s), responsive **44 passed** (3.3 min), a11y p8 targets **8 passed** (29 s) — all on their first run |
+| **Full suite, once, on a fresh production build** | `pnpm test:unit` **63 passed** (10.3 s). `playwright test tests/e2e --workers=2`: **521 passed, 0 failed, 0 flaky in 38.3 min** — a11y 90, smoke 93, phase7-visual 56, responsive 44, shell 33, shell-visual 28, money-visual 28, investments-visual 28, kit-visual 20, phase7 19, money 16, overview 16, investments 13, overview-visual 12, kit 10, phase8 8, appearance 7. Nothing to rerun alone; nothing load-caused, though other sessions kept the CPU near 99% for much of the run |
+| axe | 0 serious / critical on all 22 routes in light and dark (45 targets × 2 modes, incl. sheets, dialogs, all 7 Settings tabs, 404 and the error page) |
+| Console | dev audit of the 22 routes (dark): no warning or error but the 404 page's own 404; smoke's console check clean on every route, light and dark, 1440 and 390 |
+| Ports 6500–6502 after the runs | nothing listening (until the review server below) |
+| `git status --short --ignored meridian` | nothing ignored under src/, tests/, scripts/ or public/ |
+
+Measurements (qa scripts, not in the repo; production build, installed Chrome, 1440):
+
+| What | Before | After |
+| --- | --- | --- |
+| RSC requests on loading Finance / Equities | 27 / 26 | 0 / 0 |
+| Sidebar click → Cash flow's h1 (from Finance / Equities) | 475 / 438 ms | 304 / 265 ms |
+| Equities, 30 s of ticks: task / script / layout / style | 3.15 / 0.66 / 0.30 / 0.32 s | 1.54 / 0.37 / 0.02 / 0.20 s |
+| Components rendered per commit on a tick (2 commits per tick) | ~693 | ~570 |
+| First-load JS, gzip (scripts in the HTML): Finance / Equities / Settings | 643 / 649 / 477 KB | 510 / 516 / 477 KB (+ Recharts 97 KB and the chart kit, fetched in parallel) |
+
+**Time to first data, all 22 routes**, measured as in phases 4–7: production build, `next start`, installed Chrome, a
+fresh context at 1440, each route rendered once before; navigation start → an h1 in #main and no busy section and no
+skeleton left in it (the lazy charts' placeholders count as skeletons). The script is in qa/ (not in the repo).
+
+| Page | First data | DOMContentLoaded / load |
+| --- | --- | --- |
+| Finance | 2.12 s | 0.35 / 0.57 s |
+| Cash flow | 2.07 s | 0.59 / 0.59 s |
+| Net worth | 2.54 s | 0.22 / 0.62 s |
+| Transactions | 1.60 s | 0.31 / 0.48 s |
+| Monthly analytics | 2.04 s | 0.21 / 0.56 s |
+| Budget | 2.35 s | 0.32 / 0.50 s |
+| Accounts | 2.34 s | 0.47 / 0.47 s |
+| Cards | 1.89 s | 0.22 / 0.56 s |
+| Equities | 2.32 s | 0.25 / 0.65 s |
+| F&O | 1.69 s | 0.48 / 0.48 s |
+| Crypto | 2.17 s | 0.65 / 0.65 s |
+| Mutual funds | 2.30 s | 0.35 / 0.60 s |
+| Bonds & T-Bills | 2.20 s | 0.55 / 0.56 s |
+| Insurance | 2.03 s | 0.23 / 0.54 s |
+| Loans & EMIs | 1.61 s | 0.48 / 0.49 s |
+| Invoices | 1.65 s | 0.28 / 0.47 s |
+| Invoice #5099 | 1.37 s | 0.21 / 0.54 s |
+| Create invoice | 1.44 s | 0.18 / 0.46 s |
+| Recurring | 1.41 s | 0.30 / 0.48 s |
+| Reminders | 1.75 s | 0.17 / 0.59 s |
+| Settings | 0.51 s | 0.22 / 0.51 s — settings are local, no query |
+| 404 | 0.22 s | 0.19 / 0.49 s |
+
+The machine was shared with other sessions (an UpFork build and server); repeated runs of one route varied by up to
+1.6 s (Finance 1.92–3.55 s), so these are not comparable to phase 7's quieter run to the tenth. Whether the lazy
+charts cost first data was checked directly: in 12 runs over Finance, Net worth, Equities and Insurance the Recharts
+chunk had arrived 0.6–1.7 s before the data did (e.g. Finance: chunk 1.02 s, data 1.92 s), so first data is still
+bound by the queries' simulated latency, not by the chunk.
+
+### Clean-copy build (lesson 6.1)
+
+CLEANCOPY_PLACEHOLDER
+
+### Departures (minor decisions)
+
+1. **Counterparties follow the page period** (this month by default) instead of a fixed "last 30 days", so they add up
+   to Payment channels' total. Their counts are derived from channel shares with a drift; the shares are seed data.
+2. **Meters slide by `translateX`, not `scaleX`**: both are compositor-only; scaling a rounded fill squashes its end.
+3. **Today's coupons read "due today"** rather than being booked as received: booking would need ledger rows and
+   rolling the next payout, a data change for a copy problem.
+4. **Bonds' investment weight is ranked bars** of all ten securities in one hue (rank, not identity).
+5. **Upcoming EMIs' spare height holds an autopay split** (meter + two figures) above the 30-day total.
+6. **Masking**: §9.2's two styles stay (accounts ••, cards ••••); the debit card that shared the checking account's
+   last four digits got its own (5521).
+7. **Formats**: months keep their names in every date format; ISO short dates are "10-31"; amount fields type with a
+   point in every number format; notifications written before a format change keep their text.
+8. **Monthly insights stay current-month only**, with a note and a "Back to {month}" link on past months.
+9. **Monthly analytics' donut names Miscellaneous** (it was "Other" in the donut, "Miscellaneous" in the list); it
+   keeps the neutral colour.
+10. **Links prefetch on intent** everywhere (sidebar, breadcrumbs, cards, rows), not only in the sidebar.
+11. **LICENSE removed** (orchestrator: the listing step decides). Ramin's 2026-10-26 decision makes UpFork products MIT,
+    so the listing will likely put it back.
+
+### Known gaps
+
+- Time zone and language are saved, not applied (README). Notifications keep the text they were written with.
+- Tables wider than their card scroll inside it at 768–1280 px (sticky first column, §11.6); Transactions' Amount
+  column is past the fold at 1024 until scrolled.
+- Nothing runs on its own date (reminders, auto-send, autopay); a reload resets the book (phase 7, README).
+- The full-page screenshot helper briefly shows the icon rail's group labels at 1024 px (a capture artifact: a normal
+  screenshot and the live page show the rail correctly).
+
+### Open questions for Ramin
+
+1. **RTL / فارسی**: build it (dir="rtl", mirrored layout, translations) or leave language as a saved preference?
+2. **Time zone app-wide**: apply Settings' time zone to "today", due dates and relative dates (a broader change to the
+   data clock), or keep New York?
+3. **License**: the LICENSE file is gone per the orchestrator; MIT again at listing (your 2026-10-26 decision)?
+4. Still open from earlier phases: default scale LG vs MD; privacy blur vs dots; persona Avery Lund; F&O 10 a page;
+   RINV-1003 seeded overdue run; invoice "Sent" in info tone; interest cost = still payable; no Qty column.
+
+### Experience notes
+
+- **What the measurements showed**: the sidebar was not the only prefetcher — cards and rows add more; one drop-in Link
+  fixed all of them. The tick's layout cost was almost entirely the meters' width transitions (0.30 → 0.02 s).
+- **What the screenshots caught**: the page header squeeze at 768 px; truncated security names in a one-line ranked
+  bar (→ two-line dense rows); nothing else new beyond the orchestrator's list.
+- **Tooling surprises**: a `next start` on 6502 left by an earlier session kept serving while I rebuilt, so the first
+  "after" bytes measurement read the old process (stale manifests, missing chunks: 268 KB). Killing it by port and
+  re-measuring gave the real 510 KB. `Stop-Process` on a list where one id was already gone exited 1 but did stop the
+  rest — checked by port afterwards.
+- **Avoided**: rebuilding the format preferences on module state alone — formatted text already on screen and labels
+  cached in query results would have stayed old; the provider remounts and refetches.
+- **Cadence**: polish list to checkpoint ~2 h; the rest (README, tests, suite, docs) after it.
+
+### Lessons recorded: 4 (`docs/LESSONS.md` 8.1–8.4)
+
+---
+
 ## §17 Final acceptance checklist
 
 **Shell**
@@ -1922,18 +2127,38 @@ Defects shown fixed:
 - [x] Settings (7 tabs) (phase 7)
 - [x] 404/error/loading (phase 7)
 
-**Defects**
+**Defects** (screenshots in `qa/`, local and gitignored; the phase 8 suite re-shot them)
 
-- [ ] D1–D32 each verified fixed (note the screenshot that proves it)
+- [x] D1–D32 each verified fixed:
+  - D1, D2 (finance widgets re-framed; payment channels with real counts and units), D3 (profit = income − expense),
+    D4 (named series, legend, total tooltip): `page-finance-light-1440.png`.
+  - D5 (compact ticks, measured axis), D6 (expense delta by intent), D7 (compact goal card), D8 (bills soonest first):
+    `page-cash-flow-light-1440.png`.
+  - D9 (W1–W12), D10 (holdings largest first), D11 (growth bars around zero), D12 (slots): `page-net-worth-light-1440.png`.
+  - D12, D13 (trend bars from $0), D14 (fluid heatmap with legend): `page-monthly-analytics-light-1440.png`.
+  - D15 (budget step line), D16 (content-height bills card): `page-budget-light-1440.png`.
+  - D17 (newest first, sortable), D28: `page-transactions-light-1440.png`.
+  - D18 (Pupcoin $0.0000121), D19 (one invested figure), D30 (no radar): `page-crypto-light-1440.png`,
+    `page-equities-light-1440.png`.
+  - D20 (compact rows), D21 (expiry tone only within 2 days, semantic P&L): `page-fno-light-1440.png`.
+  - D22 (AAA → BB on the ordinal ramp): `page-bonds-light-1440.png`.
+  - D23 (Scholar Mutual 95% · $2.3K left): `page-emis-light-1440.png`.
+  - D24 (one date format), D25 ("Credit $78.00"), D28: `page-invoices-light-1440.png`.
+  - D26 ("Tax (15%)" $468.00): `page-invoice-5099-light-1440.png`.
+  - D27 (relative next runs, "Overdue run"), D28: `page-recurring-light-1440.png`, `page-reminders-light-1440.png`.
+  - D29 (finance notifications): `shell-notifications-light-1440.png`.
+  - D31 (product footer, no Buy Now): `shell-shell-light-1440.png` and every smoke shot.
+  - D32 (PageHeader everywhere): every smoke shot `{route}-{mode}-{width}.png`; smoke asserts the h1 on every route.
 
 **Quality**
 
-- [ ] typecheck
-- [ ] lint
-- [ ] build
-- [ ] smoke (light/dark × desktop/mobile)
-- [ ] axe 0 serious
-- [ ] token grep guard
-- [ ] reduced motion
-- [ ] keyboard focus visible
-- [ ] AA contrast
+- [x] typecheck — `pnpm typecheck` exit 0 (phase 8)
+- [x] lint — 0 problems (phase 8)
+- [x] build — exit 0, and again from a clean `git archive` copy (phase 8, see "Clean-copy build")
+- [x] smoke (light/dark × desktop/mobile) — 93 passed in the full run (phase 8)
+- [x] axe 0 serious — 0 serious / critical on all 22 routes, light and dark: 90 tests passed (phase 8)
+- [x] token grep guard — 285 files, no raw colours (phase 8)
+- [x] reduced motion — global rule + per-component checks audited; phase8.spec checks a sheet and a meter (phase 8)
+- [x] keyboard focus visible — Tab walk over shell, table, sheet and invoice editor: every stop visibly focused (phase 8)
+- [x] AA contrast — 204 token pairs, 0 below AA; axe colour-contrast clean on every route (phase 8)
+- [x] responsive 1536 / 1440 / 1280 / 1024 / 768 / 390, no horizontal page scroll — responsive.spec 44 passed (phase 8)

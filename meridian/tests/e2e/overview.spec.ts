@@ -87,7 +87,8 @@ test("finance: rows and links open their records; the report and channels open i
   await expect(firstSource).toHaveAttribute("href", /\/transactions\?category=/)
 
   await card(page, "Top counterparties by volume").getByRole("button").first().click()
-  await expect(page.getByRole("dialog")).toContainText("Last 30 days")
+  // the counterparties follow the page period like Payment channels (phase 8): this month vs the same days before
+  await expect(page.getByRole("dialog")).toContainText("Same days before")
   await page.keyboard.press("Escape")
   await expect(page.getByRole("dialog")).toBeHidden()
 

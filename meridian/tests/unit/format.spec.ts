@@ -4,6 +4,8 @@ import { defaultAppearance, parseAppearance } from "../../src/lib/appearance"
 import { foldToOther, heatColor, ordinalColors, seriesColors } from "../../src/lib/colors"
 import { contrastRatio, parseColor } from "../../src/lib/contrast"
 import {
+  applyFormatPreferences,
+  defaultFormatPreferences,
   formatDate,
   formatIban,
   formatMoney,
@@ -144,4 +146,23 @@ test("contrast maths matches WCAG reference values", () => {
   const viaLab = contrastRatio(parseColor("lab(98.248% -.0918508 -1.13485)")!, parseColor("#ffffff")!)
   const viaOklch = contrastRatio(parseColor("oklch(0.985 0.003 264)")!, parseColor("#ffffff")!)
   expect(viaLab).toBeCloseTo(viaOklch, 3)
+})
+
+test("Settings formats apply through the one formatter: date orders and a number locale (phase 8)", () => {
+  const day = "2026-10-31"
+  try {
+    applyFormatPreferences({ locale: "en-US", dateFormat: "day-first" })
+    expect([formatDate(day, "short"), formatDate(day, "medium"), formatDate("2026-10-30", "weekday")]).toEqual(["31 Oct", "31 Oct 2026", "Fri 30 Oct"])
+    applyFormatPreferences({ locale: "en-US", dateFormat: "iso" })
+    expect([formatDate(day, "short"), formatDate(day, "medium"), formatDate("2026-10-30", "weekday")]).toEqual(["10-31", "2026-10-31", "Fri 10-30"])
+    applyFormatPreferences({ locale: "de-DE", dateFormat: "medium" })
+    expect(formatMoney(1234.5)).toBe("1.234,50 $")
+    expect(formatMoney(-8.4)).toBe("−8,40 $")
+    expect(formatPercent(12.25, { sign: true })).toBe("+12,3 %")
+    // dates stay English whatever the number format
+    expect(formatDate(day, "medium")).toBe("Oct 31, 2026")
+  } finally {
+    applyFormatPreferences(defaultFormatPreferences)
+  }
+  expect([formatDate(day, "medium"), formatMoney(1234.5)]).toEqual(["Oct 31, 2026", "$1,234.50"])
 })

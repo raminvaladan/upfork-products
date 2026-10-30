@@ -670,3 +670,90 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
   }
   // page.tsx: the same check there came after the 200 (loading.tsx streams first)
   ```
+
+## 8.1 — Every visible Link prefetched its dynamic route: 27 RSC requests per page view, and prefetch={false} also kills hover
+- kind: newer
+- rule: If each page view fires ~20+ `_rsc` requests for visible links on dynamic routes, prefetch on intent: prefetch={false} until mouseenter/focus/touchstart, then null.
+- applies_to: next@>=15 <17 (App Router)
+- packages: next@16.4.3, react@19.3.1, @playwright/test@1.64.1
+- assumed: the default Link costs little (a dashboard's routes are cheap to prefetch), and `prefetch={false}` keeps the hover prefetch, as in the Pages Router.
+- happened: every route is dynamic (the root layout reads the appearance cookie) and has a loading.tsx, so each Link in the viewport prefetched its route up to that boundary: 27 RSC requests on loading /dashboard/finance, 26 on /investments/equities — the sidebar's ~20 links plus card and row links. next/link's typings: "`false`: Disable prefetching on both viewport and hover."
+- why: in the App Router, a dynamic route is partially prefetched (to the nearest loading.js) for every visible Link; since Next 15 `false` turns the hover prefetch off too, so turning off viewport prefetch alone needs the prop to change on intent.
+- fix: components/kit/intent-link.tsx, a drop-in for next/link used everywhere: `prefetch={false}` until hover, keyboard focus or touch, then the default (`null`).
+- check: tests/e2e/phase8.spec.ts "links prefetch on intent": ≤ 2 RSC requests after loading Finance; more than before after hovering a sidebar link; the click lands on Cash flow.
+- evidence: qa script (production build, 1440): RSC requests on load 27 / 26 → 0 / 0 (Finance / Equities); sidebar click → next page's h1 475 / 438 ms → 304 / 265 ms (hover-prefetched). 2026-10-30.
+- snippet:
+  ```tsx
+  // before: import Link from "next/link" — every link in view prefetches its (dynamic) route
+  export default function IntentLink({ prefetch, onMouseEnter, onFocus, onTouchStart, ...props }: React.ComponentProps<typeof NextLink>) {
+    const [intent, setIntent] = React.useState(false)
+    return (
+      <NextLink
+        {...props}
+        prefetch={prefetch === false ? false : intent ? (prefetch ?? null) : false}
+        onMouseEnter={(event) => { setIntent(true); onMouseEnter?.(event) }}
+        onFocus={(event) => { setIntent(true); onFocus?.(event) }}
+        onTouchStart={(event) => { setIntent(true); onTouchStart?.(event) }}
+      />
+    )
+  }
+  ```
+
+## 8.2 — Recharts clipped the last X label ("Oct 2043") with explicit ticks and interval={0}; only preserve* fits edge labels
+- kind: not-in-docs
+- rule: If a Recharts XAxis with an explicit `ticks` list cuts its last label at the plot's edge, set interval="preserveStartEnd" instead of 0: only the preserve* intervals move edge labels inside.
+- applies_to: recharts@>=2 <4
+- packages: recharts@3.10.1
+- assumed: with explicit ticks, interval={0} simply shows all of them, and Recharts keeps tick labels inside the chart as it does by default.
+- happened: the prepayment simulator's balance chart (MultiLine, 5 even ticks, right margin 12px) drew "Oct 2043" centred on the last point, half past the plot's right edge, where the sheet clipped it (orchestrator's review, light 1440).
+- why: recharts/lib/cartesian/getTicks.js returns `getNumberIntervalTicks(ticks, interval)` for a numeric interval (each label centred on its coordinate, no fitting); for "preserveStart" / "preserveStartEnd" it measures each label and sets `tickCoord = coordinate - gap` when it would overflow the view box.
+- fix: the chart kit's XAxis uses `interval="preserveStartEnd"` together with its even `ticks` (MultiLine and TimeSeriesArea).
+- check: the simulator sheet at 1440 (qa/p8/c-emis_sheet_simulator-light-1440x1400-part.png): "Oct 2043" ends at the plot's right edge, fully drawn.
+- evidence: before — the orchestrator's screenshot with "Oct 2043" touching / clipped; after — the shot above; getTicks.js lines 138–141 (numeric interval) and 172–173 (preserve*).
+- snippet:
+  ```tsx
+  // before: every even tick drawn centred on its point; the last label hangs past the plot
+  <XAxis dataKey="label" ticks={evenTicks(data, maxXTicks)} interval={maxXTicks ? 0 : "preserveStartEnd"} />
+  // after: the same ticks, and Recharts slides the edge labels inside
+  <XAxis dataKey="label" ticks={evenTicks(data, maxXTicks)} interval="preserveStartEnd" />
+  ```
+
+## 8.3 — shadcn's Drawer header stayed centred though FormSheet passed text-left: the centring is a group-data variant
+- kind: not-in-docs
+- rule: If a shadcn bottom Drawer's header stays centred despite className="text-left", it centres with group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center: override that same variant.
+- applies_to: shadcn@>=3 (new-york drawer.tsx), vaul@1
+- packages: shadcn@4.22.2, vaul@1.1.2, cn@0.5.0, tailwindcss@4.3.3
+- assumed: `cn("… group-data-[…]:text-center …", "text-left")` lets the later text-left win, like any other conflicting utility.
+- happened: on phones FormSheet (the create / edit sheets as a full-height drawer) showed its title and description centred while the desktop sheet had them left-aligned (phase 5 gap, the orchestrator's review).
+- why: cn (tailwind-merge rules) only treats classes as conflicting when their variants match; `text-left` and `group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center` both stay, and the variant's selector (an ancestor attribute plus the class) out-ranks the plain class.
+- fix: FormSheet's DrawerHeader adds `group-data-[vaul-drawer-direction=bottom]/drawer-content:text-left` (and the sheet's 20px padding).
+- check: /transactions?sheet=new at 390 px: the "Add transaction" title and its description start at the drawer's left padding (qa/p8/c-transactions_sheet_new-light-390-part.png).
+- evidence: drawer.tsx line 79's class list; the 390 px shot after the fix, 2026-10-30.
+- snippet:
+  ```tsx
+  // before — still centred on a bottom drawer
+  <DrawerHeader className="border-b text-left">
+  // after
+  <DrawerHeader className="border-b px-5 text-left group-data-[vaul-drawer-direction=bottom]/drawer-content:text-left">
+  ```
+
+## 8.4 — git archive of a subfolder kept an empty docs/ and the tracked qa/README.md: export-ignore the folders themselves
+- kind: not-in-docs
+- rule: If `git archive HEAD:<dir>` still lists an empty `docs/` after its files got export-ignore (or a tracked qa/README.md), put `export-ignore` on the folder: `docs export-ignore`.
+- applies_to: other: git archive with .gitattributes (git@>=2)
+- packages: git 2.52.0.windows.1
+- assumed: marking BRIEF.md, PROGRESS.md, LESSONS.md and palette-preview.png export-ignore (phase 6) kept docs/ out of the buyer's ZIP, and qa/ (gitignored but for its README) wasn't in it.
+- happened: `git archive HEAD:meridian | tar -t` listed `docs/` (an empty folder entry), `qa/` and `qa/README.md`. Testing a fix with `git archive --worktree-attributes HEAD:meridian` changed nothing at all: even docs/BRIEF.md came back.
+- why: export-ignore on files drops the files but not the tree entry of their folder; a folder is skipped whole only when the folder itself has the attribute. `--worktree-attributes` reads the working tree's .gitattributes against the archive's paths, which for a `HEAD:meridian` archive lack the `meridian/` prefix, so meridian/.gitattributes never matched; test with `git archive --worktree-attributes HEAD meridian` instead.
+- fix: meridian/.gitattributes adds `docs export-ignore` and `qa export-ignore` (the file lines stay).
+- check: `git archive --worktree-attributes HEAD meridian | tar -t | grep -E "^meridian/(qa|docs)"` prints nothing before the commit; after it, `git archive HEAD:meridian | tar -t` lists no docs/ or qa/ (PROGRESS, "Clean-copy build").
+- evidence: before — `git archive HEAD:meridian` gave 411 entries including `docs/`, `qa/` and `qa/README.md`; the worktree test of the fix gave 408, none of them, 2026-10-30.
+- snippet:
+  ```gitattributes
+  # before: the files go, an empty docs/ stays; qa/README.md ships
+  docs/BRIEF.md export-ignore
+  docs/PROGRESS.md export-ignore
+  # after: the folders are skipped whole
+  docs export-ignore
+  qa export-ignore
+  ```

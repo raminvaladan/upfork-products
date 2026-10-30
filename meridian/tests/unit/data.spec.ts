@@ -29,6 +29,7 @@ import {
   netWorthRegister,
   netWorthSeries,
   netWorthWeeks,
+  processingSummary,
   spendStreaks,
   spendTrend,
   teamSpendByCategory,
@@ -292,4 +293,16 @@ test("hand-added assets and liabilities count from today and undo cleanly (§12.
   loan.undo()
   asset.undo()
   expect(netWorth(data).value).toBe(before)
+})
+
+test("the counterparties split exactly the payments processed (§13, phase 8)", () => {
+  for (const entityId of entityIds) {
+    const data = buildEntityData(entityId, REFERENCE)
+    for (const range of [thisMonth(data), lastMonth(data)]) {
+      const summary = processingSummary(data, range)
+      expect(sumBy(summary.counterparties, (item) => item.count), `${entityId} ${range.from}`).toBe(summary.total)
+      expect(summary.counterparties.map((item) => item.count)).toEqual([...summary.counterparties.map((item) => item.count)].sort((a, b) => b - a))
+      expect(summary.paymentDays.reduce((sum, day) => sum + day.value, 0)).toBe(summary.total)
+    }
+  }
 })

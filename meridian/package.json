@@ -1,7 +1,6 @@
 {
   "name": "meridian",
   "version": "1.0.0",
-  "license": "MIT",
   "private": true,
   "description": "Meridian: an enterprise finance dashboard template for Next.js and shadcn/ui, with 22 screens for cash, investments, obligations and invoicing, designed in light and dark.",
   "scripts": {
