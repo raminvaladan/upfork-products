@@ -147,7 +147,7 @@ async function scrollToCard(f, heading, ms = 1400) {
     const to = Math.min(scroller.scrollHeight - scroller.clientHeight, card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - header - 12)
     const from = scroller.scrollTop, t0 = performance.now()
     if (dur === 0) { scroller.scrollTop = to; return done() }
-    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; scroller.scrollTop = from + (to - from) * e; k < 1 ? requestAnimationFrame(step) : done() }
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; scroller.scrollTop = from + (to - from) * e; if (k < 1) requestAnimationFrame(step); else done() }
     requestAnimationFrame(step)
   }), [heading, ms])
   await wait(300)
