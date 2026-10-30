@@ -757,3 +757,68 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
   docs export-ignore
   qa export-ignore
   ```
+
+## 9.1 — A 1440×900 listing shot sliced the next row's text on 11 of 21 routes; scroll to where no edge cuts a line box
+- kind: tools
+- rule: If a listing screenshot's fold or sticky header runs through a line of text, scroll the panel to the nearest offset where no text line box or control crosses either edge (±4 px), not to a guessed one.
+- applies_to: other: viewport screenshots of a dashboard whose panel scrolls under a sticky header (Playwright page.screenshot)
+- packages: @playwright/test@1.64.1, next@16.4.3, Google Chrome stable
+- assumed: like Wayline's, each picture could be the page's first screen as it loads; a card running past the fold reads as "more below".
+- happened: Cash flow's first screen cut "$6,800 of $10,000" and the "Pay" button in half; Equities cut the "Geographical distribution" and "Dividends" titles. A scan of every route's first screen found the fold inside text on 11 of 21 (Cash flow, Net worth, Transactions, Monthly analytics, Budget, Equities, F&O, Bonds, Insurance, Invoices, #5099).
+- why: three rows of cards fill 900 px on only some pages; where a third row starts at ~750 px its title and first figures sit right on the fold. With a ±3 px margin #5099 failed on a line box that only grazed the fold, and the fit scrolled its title away.
+- fix: scripts/listing-shots.mjs `fit()`: collects Range.getClientRects() of every text node plus buttons, links, inputs, sliders and small SVGs in the shell's scroller, then tries offsets from 0 (or from a named card just under the header) until neither the fold nor the header's lower edge is more than 4 px inside any box. Sheets use their own scrolling body. Cash flow is framed from its chart card down.
+- check: the seven desktop pictures at full size: no text line or control cut at either edge; #5099 back at offset 0 with its title.
+- evidence: fold scan of 21 routes at 1440×900 (scratch script), 2026-10-30; the before/after Cash flow and Equities shots.
+- snippet:
+  ```js
+  // a line box is cut only when the edge runs well inside it (glyphs sit inside the box)
+  const cuts = (edge) => bands.some(([a, b]) => a < edge - 4 && b > edge + 4)
+  const clean = (at) => !cuts(at + scroller.clientHeight) && (at === 0 || !cuts(at + header))
+  ```
+
+## 9.2 — UpFork's built-in tag `finance` (Mobile → Finance & Payments) can't be a new Templates category's tag
+- kind: not-in-docs
+- rule: If you propose a new category in Admin → Categories, check its tag against BUILT_IN_TAGS in irinlayer's frontend/src/lib/categories.ts first; a taken tag is dropped from the menu without an error.
+- applies_to: other: UpFork Admin → Categories (custom categories, 2026-10)
+- packages: upfork.dev as served on 2026-10-30
+- assumed: a "Finance" category under Templates → By industry would take the tag `finance`, as Logistics took `logistics`.
+- happened: the live /landing-pages menu shows Real estate, Restaurants and Logistics under By industry, and Mobile → Screens by app type → Finance & Payments links to /mobile/finance.
+- why: `withCustomCategories()` leaves out a custom category whose tag is in BUILT_IN_TAGS ("should the site have taken it since") or already used by another.
+- fix: LISTING.md proposes label `Finance`, tag `fintech`, group `By industry`.
+- check: `grep -n '"finance"' frontend/src/lib/categories.ts` → line 204, `mobile("Finance & Payments", "finance")`; `fintech` appears nowhere in the file.
+- evidence: categories.ts lines 406 and 419–424; the live menu fetched 2026-10-30. GET /api/v1/site/categories isn't public (404 on upfork.dev; the frontend reads it on 127.0.0.1:5090).
+
+## 9.3 — Git Bash turned a node script's "/investments/equities" argument into "C:/Program Files/Git/investments/equities"
+- kind: tools
+- rule: If a script run from Git Bash gets a path argument starting with "/" prefixed by "C:/Program Files/Git", run it with MSYS_NO_PATHCONV=1 (or pass the path without its leading slash).
+- applies_to: other: Git for Windows bash (MSYS2 path conversion) passing arguments to native programs
+- packages: git 2.52.0.windows.1, node v22.23.1
+- assumed: arguments reach node as typed.
+- happened: page.goto failed with "Cannot navigate to invalid URL" for "http://localhost:6500C:/Program Files/Git/investments/equities".
+- why: MSYS converts arguments that look like POSIX absolute paths into Windows paths for non-MSYS programs.
+- fix: `MSYS_NO_PATHCONV=1 node scripts/… /investments/equities`; the listing scripts themselves take no route arguments.
+- check: the same command with MSYS_NO_PATHCONV=1 shot all four pages.
+- evidence: the error above and the rerun, 2026-10-30.
+
+## 9.4 — The tour showed "Refreshing…" and grey chart placeholders: the ready check passed on the old page before the route changed
+- kind: my-mistake
+- rule: If a recorded click or Enter navigates, do it under the cover and wait for the new pathname before checking for skeletons; click a page's toggles once off the record (staleTime Infinity keeps them).
+- applies_to: other: recording a Next.js app with TanStack Query (placeholderData, staleTime Infinity) via Playwright
+- packages: @playwright/test@1.64.1, @tanstack/react-query@5.105.0, next@16.4.3
+- assumed: `settle()` (shell ready, no `[aria-busy]` or `[data-slot=skeleton]` in main) after pressing Enter in the palette meant the Budget page had loaded.
+- happened: the first cut (91.8 s) showed, at 57 s, Budget with its "Budgeted vs actual" chart as grey placeholder bars and "Refreshing…" in the header line; Cash flow's Weekly switch and Net worth's 1Y switch each showed "Refreshing…" for about a second.
+- why: right after Enter the frame still held the Loans page, which was ready, so the check returned before the client navigation began. The toggles change a query key; placeholderData keeps the old figures on screen while the new key fetches (250–600 ms of simulated latency), and UpdatedMeta says "Refreshing…" meanwhile.
+- fix: scripts/listing-video.mjs: `settle(f, ms, "/money-management/budget")` waits for `f.waitForURL(...)` first and also for no "Refreshing…" in main; `warm(f, names)` clicks each toggle behind the cover before the scene, then the default again. The second cut still showed #5099's "Loading the invoice…" skeleton for about half a second: the click had started the route before the cover faded in. Now the tap's ripple plays on the link and the click itself happens inside `cut()` (cover on, recording paused).
+- check: the third cut (92.1 s) every 2 s throughout and at 5 fps around both navigations: no skeleton, no placeholder bars and no "Refreshing…".
+- evidence: contact sheets of all three cuts (scratch), 2026-10-30.
+- snippet:
+  ```js
+  // before: returns at once — the old page is still "ready"
+  await page.keyboard.press("Enter")
+  await settle(desk, 600)
+  // after: the navigation happens under the cover
+  await cut(async () => {
+    await page.keyboard.press("Enter")
+    await settle(desk, 600, "/money-management/budget")
+  })
+  ```

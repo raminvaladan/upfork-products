@@ -2086,6 +2086,42 @@ into `%TEMP%\meridian-clean-p8`, outside the repo:
 
 ---
 
+## Listing — the UpFork kit (2026-10-30)
+
+Made against the production build of 728cc5f on :6500 (no rebuild: LICENSE, LISTING and the scripts don't change the
+app). Full text for Admin → New product in `LISTING.md` (export-ignored, like the three listing scripts).
+
+### What was made
+
+- `LICENSE`: MIT, "Copyright (c) 2026 UpFork (upfork.dev)", with the fonts (Geist, Geist Mono, Inter, IBM Plex Sans:
+  OFL 1.1), Lucide (ISC) and the fictional demo data credited; README gained a "License" section that says the same.
+- `scripts/listing-shots.mjs` + `scripts/listing-media.py` (adapted from Wayline's): 8 JPEGs at 2880 × 1800 in
+  `../dist/meridian-media/`, 0.37–0.52 MB each: Finance overview, Cash flow (dark), Equities' live holdings,
+  #5099, the prepayment simulator (dark), the customizer (Aurum), Cards (dark) and three phones. Each looked at full size.
+- `scripts/listing-video.mjs` (adapted from Wayline's): `meridian-tour.mp4`, 92.1 s, 1920 × 1080 H.264
+  yuv420p 30 fps, 8.06 MB; checked every 2 s and at 5 fps round its two navigations (lesson 9.4).
+- `../dist/meridian-1.0.0.zip` from `git archive HEAD:meridian` at 9611a66: 827 KB, 337 files (409 entries);
+  LICENSE and README in, docs/, qa/, LISTING.md and the listing scripts out. Unzipped into a scratch folder outside the repo:
+  `pnpm install --frozen-lockfile` done in 1m 37s, `pnpm build` exit 0 with every route; the folder was deleted.
+
+### Decisions in LISTING.md for Ramin
+
+- Kind Landing page (under Templates); new category Templates → By industry → Finance with tag `fintech` (`finance` is
+  already Mobile's "Finance & Payments" tag, lesson 9.2); URL name `nextjs-finance-dashboard-template` (free on
+  2026-10-30); Plan Free, MIT; demo proposed at meridian.upfork.dev, not deployed.
+- The picture to leave out: `07-cards-dark.jpg` (the video ends on Cards in dark).
+
+### Found while shooting (not fixed; the app is as approved)
+
+- Equities and Crypto at 1440 px: the "Current value" sparkline runs into "this month"
+  (`features/investments/sections.tsx:103`).
+- Equities' "Sectorial distribution": its "…" wrapped under the subtitle in a 2× capture (`equities-overview.tsx:122`).
+- At a page's end the scroll-to-top button covers the footer's "Support" link (`components/shell/app-footer.tsx`).
+
+### Lessons recorded: 4 (`docs/LESSONS.md` 9.1–9.4)
+
+---
+
 ## §17 Final acceptance checklist
 
 **Shell**
