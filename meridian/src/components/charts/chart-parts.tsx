@@ -29,6 +29,7 @@ export function ChartValue({
   className?: string
 }) {
   if (kind === "money") return <Money value={value} compact={compact} sign={sign} className={className} />
+  if (kind === "price") return <Money value={value} precision="auto" sign={sign} className={className} />
   return (
     <span data-num className={cn("tabular-nums", className)}>
       {kind === "percent" ? formatPercent(value, { sign, decimals: decimals ?? 1 }) : formatNumber(value, { compact, sign, decimals })}

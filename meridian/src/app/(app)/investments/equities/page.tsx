@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 
-import { PagePlaceholder } from "@/app/(app)/_components/page-placeholder"
+import { EquitiesOverview } from "@/features/investments/equities-overview"
 
 export const metadata: Metadata = { title: "Equities" }
 
-// Placeholder until phase 6 builds the page (§12).
 export default function EquitiesPage() {
-  return <PagePlaceholder href="/investments/equities" />
+  return <EquitiesOverview />
 }

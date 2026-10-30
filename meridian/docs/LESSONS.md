@@ -561,3 +561,90 @@ lesson; the fields map 1:1 onto UpFork's `draft_lesson`. Phase numbers follow `d
   + agentRules: false,
   }
   ```
+
+## 6.1 — The repo root's unanchored `build/` ignore rule swallowed a source folder: src/lib/data/build was never committed
+- kind: tools
+- rule: If a source folder is named build/ (dist/, out/) and the repo root ignores `build/` unanchored, run `git ls-files <folder>`: empty means never committed; un-ignore it with `!/path/build/`.
+- applies_to: other: git ignore rules in a monorepo (git@>=2)
+- packages: git 2.52.0.windows.1
+- assumed: `git status` lists every new source file, so anything the phases built was either committed or visibly untracked.
+- happened: `git check-ignore -v meridian/src/lib/data/build/investments.ts` → `.gitignore:6:build/	meridian/src/lib/data/build/investments.ts`. `git ls-files meridian/src/lib/data/build` printed nothing: the eight seeded data builders (banking, context, investments, invoicing, ledger, obligations, spending, team) written in phase 3 were on disk only. Every check passed because they ran on this working tree; a fresh clone — or a ZIP made with `git archive` — has no `@/lib/data/build/*` and doesn't build.
+- why: the repo-wide .gitignore (`build/`, meant for build output in every product) has no leading slash, so it matches a directory named build at any depth; ignored folders never show in `git status`.
+- fix: meridian/.gitignore gained `!/src/lib/data/build/` (a deeper .gitignore's negation wins for its subtree); the eight files are committed with phase 6.
+- check: after the fix `git check-ignore -v meridian/src/lib/data/build/investments.ts` exits 1, `git status --short -uall meridian/src/lib` lists the eight files as `??`, and `find meridian/src meridian/tests meridian/scripts meridian/public -type f | git check-ignore --stdin` prints nothing.
+- evidence: the check-ignore line above; `git ls-files meridian/src/lib/data/build` empty on origin/main b2f9d7f.
+- snippet:
+  ```gitignore
+  # meridian/.gitignore
+  /build
+  + # The repo root ignores every folder named build/; this one is source (the seeded data builders, §13)
+  + !/src/lib/data/build/
+  ```
+
+## 6.2 — shadcn's FormControl hands id and aria-* to its child via Slot: a custom input that doesn't spread them loses its label
+- kind: not-in-docs
+- rule: If getByLabel can't find a field inside a shadcn FormItem, make the component under <FormControl> accept the rest props and spread them on the real <input> (id, aria-describedby, aria-invalid).
+- applies_to: radix-ui@>=1.4 (Slot), react-hook-form@>=7, other: shadcn/ui new-york form.tsx
+- packages: radix-ui@1.8.1 (@radix-ui/react-slot@1.5.0), react-hook-form@7.91.0, @playwright/test@1.64.1
+- assumed: a component inside <FormControl> is labelled by the <FormLabel> above it, like Input, MoneyInput and DatePicker are.
+- happened: `locator.fill: Test timeout of 120000ms exceeded. - waiting for getByRole('dialog', { name: 'Add investment' }).getByLabel('Quantity')`. The quantity field (an <input> with a unit after it, wrapped in a div) rendered without an id; the <label for> pointed at nothing.
+- why: FormControl is `<Slot.Root id={formItemId} aria-describedby=… aria-invalid=… {...props}>`: Slot merges those props into its single child element — here the QuantityInput component, whose props type didn't take them, so they never reached the <input>.
+- fix: QuantityInput takes `Omit<React.ComponentProps<"input">, "value" | "onChange" | "onBlur">` plus its own props and spreads the rest on the <input>.
+- check: the same spec, rebuilt: `getByLabel("Quantity").fill("10")` works and "add investment: validates, buys…" passed; the axe run over the sheet with validation shown reports no label violation.
+- evidence: the timeout above, then "4 passed (38.4s)" for the tests that use the field.
+- snippet:
+  ```tsx
+  - export function QuantityInput({ value, onChange, onBlur, invalid, decimals, unit }: { … }) {
+  + export function QuantityInput({ value, onChange, onBlur, invalid, decimals, unit, className, ...props }:
+  +   Omit<React.ComponentProps<"input">, "value" | "onChange" | "onBlur"> & { … }) {
+      return (
+        <div className={…}>
+  -       <input inputMode="decimal" value={raw} … />
+  +       <input {...props} inputMode="decimal" value={raw} … />
+  ```
+
+## 6.3 — react-hooks 7.1 fails lint on useCallback/useMemo whose deps it can't prove immutable (`primary?.id`, a helper's result)
+- kind: newer
+- rule: If lint says preserve-manual-memoization "This dependency may be modified later", derive the primitive first (`const id = obj?.id ?? ""`) or drop the manual memo: a plain function is fine.
+- applies_to: eslint-plugin-react-hooks@>=7 <8
+- packages: eslint-plugin-react-hooks@7.1.1, eslint-config-next@16.4.3, react@19.3.1
+- assumed: a useCallback that builds form defaults, with every dependency listed, is lint-clean (exhaustive-deps was satisfied).
+- happened: `pnpm lint` → 6 errors "Compilation Skipped: Existing memoization could not be preserved … This dependency may be modified later, which could cause the value to change unexpectedly" on `}, [book, funds, mode, position, preset, primary?.id])` (trade sheet) and on `[latest, primary?.id]`; after hoisting `primaryId`, two more on `const schema = React.useMemo(() => makeSchema(earliest), [earliest])` where `earliest = addDays(latest, 1)` — while phase 5's identical `useMemo(() => makeSchema(latest), [latest])` with `latest = workspaceDay(today())` passes.
+- why: the React Compiler's validation (run by the lint rule even with the compiler off) only keeps a manual memo whose dependencies it can prove don't change after the memo; a property read through `?.` on an object from a query, or a value it treats as possibly mutable, fails that proof. Why `addDays` differs from `workspaceDay` here is not clear.
+- fix: `const primaryId = (active.find(…) ?? active[0])?.id ?? ""`; the defaults became plain functions and the two schemas `const schema = makeSchema(earliest)` (rebuilt per render, cheap).
+- check: `pnpm lint` → exit 0, 0 problems; `pnpm typecheck` exit 0; the sheets' validation tests pass.
+- evidence: lint output quoted above (6 errors → 2 → 0).
+- snippet:
+  ```tsx
+  - const primary = active.find((account) => account.primary) ?? active[0]
+  - const defaults = React.useCallback((): Values => ({ …, accountId: primary?.id ?? "" }), [latest, primary?.id])
+  - const schema = React.useMemo(() => makeSchema(earliest), [earliest])
+  + const primaryId = (active.find((account) => account.primary) ?? active[0])?.id ?? ""
+  + const defaults = (): Values => ({ …, accountId: primaryId })
+  + const schema = makeSchema(earliest)
+  ```
+
+## 6.4 — Playwright's expect() costs ~3 ms a call: 160,000 checks in a loop ran a test past 5 min; one check after it: 7 s
+- kind: tools
+- rule: If a Playwright test checks an invariant over thousands of steps, track the worst case in the loop and call expect once after it: each expect call costs milliseconds.
+- applies_to: @playwright/test@>=1.40
+- packages: @playwright/test@1.64.1, node 22
+- assumed: a synchronous `expect(x).toBeLessThanOrEqual(y)` costs about as much as the comparison, so 4 symbols × 20,000 ticks × 2 checks is nothing.
+- happened: `pnpm test:unit` was killed by its 400 s timeout; run alone, the spec ended with "the walk is bounded … Error: worker process exited unexpectedly (code=143, signal=null)" after 4.9 min while the other 8 tests had passed.
+- why: not traced into Playwright's source. Measured on its own: 20,000 `expect(Math.abs(Math.sin(i))).toBeLessThanOrEqual(1)` calls took 58,080.8 ms, the same loop without expect 9.1 ms — about 2.9 ms per call (with other specs running on the machine). The per-call bookkeeping (each expect is reported as a step) is the likely cost.
+- fix: the loop keeps `widestStep` and `widestDrift` and asserts them once (plus a check that the walk uses the band).
+- check: `pnpm exec playwright test --config playwright.unit.config.ts tests/unit/investments.spec.ts` → "10 passed (7.0s)"; the whole unit suite → "52 passed (14.0s)".
+- evidence: 4.9 min and killed → 7.0 s for the spec; the micro-measurement above (a throwaway spec, deleted after).
+- snippet:
+  ```ts
+  - for (let tick = 1; tick <= 20_000; tick++) {
+  -   const next = nextPrice(anchor, price, walkStep(symbol, tick))
+  -   expect(Math.abs(next / price - 1)).toBeLessThanOrEqual(MAX_STEP + 1e-12)
+  -   price = next
+  -   expect(Math.abs(price / anchor - 1)).toBeLessThanOrEqual(BAND + 1e-12)
+  - }
+  + let widestStep = 0, widestDrift = 0
+  + for (let tick = 1; tick <= 20_000; tick++) { /* …track the maxima… */ }
+  + expect(widestStep).toBeLessThanOrEqual(MAX_STEP + 1e-12)
+  + expect(widestDrift).toBeLessThanOrEqual(BAND + 1e-12)
+  ```

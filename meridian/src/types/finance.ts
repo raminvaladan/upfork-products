@@ -269,6 +269,15 @@ export type Policy = {
 // ---------------------------------------------------------------------------------------------------------------
 // Investments
 
+/**
+ * A buy (quantity > 0) or sell (< 0) of a holding at a price. A holding without `trades` was opened with one buy of
+ * its whole quantity at its average price on `purchasedOn`; the first trade booked on it writes that buy down first.
+ */
+export type Trade = { date: ISODay; quantity: number; price: number }
+
+/** "Tell me when the price crosses …" (§12.9 row action "Set alert"). */
+export type PriceAlert = { direction: "above" | "below"; price: number; createdOn: ISODay }
+
 export type EquitySector = "Technology" | "Telecommunication" | "ETF" | "Healthcare" | "Other"
 
 export type EquityHolding = {
@@ -284,6 +293,8 @@ export type EquityHolding = {
   price: number
   prevClose: number
   purchasedOn: ISODay
+  trades?: Trade[]
+  alert?: PriceAlert
 }
 
 export type CryptoCategory = "Blue chip" | "Alt coins" | "DeFi" | "Meme coins"
@@ -300,6 +311,8 @@ export type CryptoHolding = {
   /** 24 hours ago. */
   prevClose: number
   purchasedOn: ISODay
+  trades?: Trade[]
+  alert?: PriceAlert
 }
 
 export type FundCategory = "Equity" | "Hybrid" | "Index" | "International" | "Debt"
@@ -316,9 +329,11 @@ export type FundHolding = {
   avgNav: number
   nav: number
   prevNav: number
-  /** Monthly SIP amount, or null. */
-  sip: { amount: number; nextDate: ISODay } | null
+  /** Monthly SIP amount, or null; a paused SIP keeps its amount and date. */
+  sip: { amount: number; nextDate: ISODay; paused?: boolean } | null
   purchasedOn: ISODay
+  /** Units bought (> 0) or redeemed (< 0) at a NAV. */
+  trades?: Trade[]
 }
 
 export type BondType = "Treasury bill" | "Government bond" | "Municipal bond" | "Corporate bond" | "Inflation-linked" | "Zero-coupon"
@@ -367,6 +382,10 @@ export type FnoPosition = {
   ltp: number
   prevClose: number
   expiry: ISODay
+  /** When the position was opened. */
+  openedOn: ISODay
+  /** Square off automatically at this price (§12.11 "Set stop-loss"). */
+  stopLoss?: number
 }
 
 /** A market quote (watchlists, sparklines): base price, previous close and an intraday path ending at the price. */

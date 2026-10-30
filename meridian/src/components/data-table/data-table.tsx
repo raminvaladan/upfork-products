@@ -255,6 +255,18 @@ export function DataTable<TData>({
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
 
+  // A row that just arrived is shown: the table turns to its page once it is in the data (a new holding sorts
+  // wherever its value puts it, often past the first page).
+  const [shownHighlight, setShownHighlight] = React.useState(highlightRowId)
+  if (highlightRowId !== shownHighlight) {
+    const index = highlightRowId ? table.getPrePaginationRowModel().rows.findIndex((row) => row.id === highlightRowId) : -1
+    if (!highlightRowId || index >= 0) {
+      setShownHighlight(highlightRowId)
+      const page = Math.floor(index / pagination.pageSize)
+      if (index >= 0 && page !== pagination.pageIndex) setPagination((current) => ({ ...current, pageIndex: page }))
+    }
+  }
+
   const exportColumns = table.getVisibleLeafColumns().filter((column) => column.id !== SELECT && column.id !== "actions")
 
   const exportCsv = React.useCallback(() => {

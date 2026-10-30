@@ -14,16 +14,17 @@ function group(raw: string, locale: string) {
   return fraction === undefined ? grouped : `${grouped}.${fraction}`
 }
 
-/** Keeps digits and one decimal point, at most two decimals, no leading zeros. */
-function clean(text: string) {
+/** Keeps digits and one decimal point, at most `decimals` decimals (2: cents), no leading zeros. */
+function clean(text: string, decimals = 2) {
   const digits = text.replace(/[^\d.]/g, "")
   const [whole = "", ...rest] = digits.split(".")
-  const fraction = rest.length ? rest.join("").slice(0, 2) : undefined
+  const fraction = rest.length ? rest.join("").slice(0, decimals) : undefined
   const trimmed = whole.replace(/^0+(?=\d)/, "")
   return fraction === undefined ? trimmed : `${trimmed || "0"}.${fraction}`
 }
 
-const toRaw = (value: number | null) => (value === null || !Number.isFinite(value) ? "" : String(Math.round(value * 100) / 100))
+const toRaw = (value: number | null, decimals = 2) =>
+  value === null || !Number.isFinite(value) ? "" : String(Number(value.toFixed(decimals)))
 
 /**
  * An amount field (§11.5): the currency symbol as a prefix, tabular figures, thousand separators while typing (the
@@ -37,13 +38,15 @@ export const MoneyInput = React.forwardRef<
     currency?: string
     size?: "md" | "lg"
     invalid?: boolean
+    /** Decimals allowed while typing: 2 for amounts, more for prices (a sub-cent coin, a fund's NAV). */
+    decimals?: number
   }
->(function MoneyInput({ value, onChange, currency, size = "md", invalid, className, onBlur, ...props }, ref) {
+>(function MoneyInput({ value, onChange, currency, size = "md", invalid, decimals = 2, className, onBlur, ...props }, ref) {
   const contextCurrency = useCurrency()
   const shown = currency ?? contextCurrency
   const locale = formatDefaults.locale
   const symbol = formatMoneyParts(0, { currency: shown }).find((part) => part.type === "currency")?.value ?? shown
-  const [raw, setRaw] = React.useState(() => toRaw(value))
+  const [raw, setRaw] = React.useState(() => toRaw(value, decimals))
   const inner = React.useRef<HTMLInputElement>(null)
   React.useImperativeHandle(ref, () => inner.current!)
 
@@ -52,14 +55,14 @@ export const MoneyInput = React.forwardRef<
   if (value !== lastValue) {
     setLastValue(value)
     const parsed = raw === "" ? null : Number(raw)
-    if (parsed !== value) setRaw(toRaw(value))
+    if (parsed !== value) setRaw(toRaw(value, decimals))
   }
 
   function onInput(event: React.ChangeEvent<HTMLInputElement>) {
     const input = event.target
     const caret = input.selectionStart ?? input.value.length
     const digitsBeforeCaret = input.value.slice(0, caret).replace(/[^\d.]/g, "").length
-    const next = clean(input.value)
+    const next = clean(input.value, decimals)
     setRaw(next)
     onChange(next === "" ? null : Number(next))
     // Put the caret back after the same digit once the grouping commas have moved.

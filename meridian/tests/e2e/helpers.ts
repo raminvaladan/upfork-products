@@ -115,3 +115,29 @@ export const overviewPages = [
   { path: "/dashboard/cash-flow", name: "cash-flow", title: "Cash flow" },
   { path: "/dashboard/net-worth", name: "net-worth", title: "Net worth" },
 ] as const
+
+/** Phase 6's investment pages (§12.10–§12.14) and their file names in qa/. */
+export const investmentPages = [
+  { path: "/investments/equities", name: "equities", title: "Equities" },
+  { path: "/investments/fno", name: "fno", title: "Futures & options" },
+  { path: "/investments/crypto", name: "crypto", title: "Crypto" },
+  { path: "/investments/mutual-funds", name: "mutual-funds", title: "Mutual funds" },
+  { path: "/investments/bonds-and-treasury-bills", name: "bonds", title: "Bonds & T-Bills" },
+] as const
+
+/**
+ * Freezes the live quotes (hooks/use-live-quotes.ts) for every page the context opens: no 3-second ticks, so figures
+ * and screenshots stay put; `window.__meridianQuotes.tick()` moves them one step when a test wants a tick.
+ */
+export async function freezeQuotes(context: BrowserContext) {
+  await context.addInitScript(() => {
+    ;(window as unknown as { __meridianFreezeQuotes: boolean }).__meridianFreezeQuotes = true
+  })
+}
+
+/** "$119,610.00" / "−$1,090.00" / "€42.1K" → a number (the full value of a compact <Money> is in its title). */
+export function parseMoney(text: string) {
+  const negative = /[−-]/.test(text)
+  const value = Number(text.replace(/[^\d.]/g, ""))
+  return negative ? -value : value
+}

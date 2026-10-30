@@ -89,7 +89,7 @@ export function StatCard({
                 {delta}
                 {footnote && <span className="text-caption text-muted-foreground">{footnote}</span>}
               </div>
-              {chart && <div className={cn("shrink-0", hero ? "h-12 w-40" : "h-8 w-24 max-sm:hidden")}>{chart}</div>}
+              {chart && <div className={cn("shrink-0 max-sm:hidden", hero ? "h-12 w-40" : "h-8 w-24")}>{chart}</div>}
             </div>
           )}
         </>
@@ -109,20 +109,20 @@ export function StatCard({
 
   if (href) {
     return (
-      <Link href={href} className={classes} aria-busy={loading || undefined}>
+      <Link href={href} data-slot="stat-card" className={classes} aria-busy={loading || undefined}>
         {body}
       </Link>
     )
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} aria-pressed={pressed} className={classes} aria-busy={loading || undefined}>
+      <button type="button" onClick={onClick} aria-pressed={pressed} data-slot="stat-card" className={classes} aria-busy={loading || undefined}>
         {body}
       </button>
     )
   }
   return (
-    <div className={classes} aria-busy={loading || undefined}>
+    <div data-slot="stat-card" className={classes} aria-busy={loading || undefined}>
       {body}
     </div>
   )

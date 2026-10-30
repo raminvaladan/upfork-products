@@ -1291,6 +1291,292 @@ step line and over-budget marker, the content-height bills card) in `page-budget
 
 ---
 
+## Phase 6 — Equities, F&O, Crypto, Mutual funds, Bonds & T-Bills, live quotes (2026-10-29 → 2026-10-30)
+
+The run was cut off at 02:47 on Oct 29 (the laptop went off) with the shared layer and Equities written, nothing
+committed; it resumed from that working tree on Oct 30 and built the other four pages here, one after another (no forks).
+
+### What was built
+
+**Live quotes (§13)** — `src/lib/live-quotes.ts` (framework-free, unit-tested with a fake clock) and
+`src/hooks/use-live-quotes.ts`. A seeded random walk: every 3 s each symbol trades with a 60% chance and moves by up to
+±0.4% (`walkStep(symbol, tick)`, mulberry32 over the symbol and the tick, so the same symbol moves the same way in every
+entity); a step that would leave ±3% of the opening price is reflected (`nextPrice`). The timer runs only while a live
+component is on screen and the tab is visible: `visibilitychange` pauses it (status "paused"), the last listener leaving
+stops it. Each quote exposes `{ price, prevPrice, changedAt }` (+ the tick of the change). Hooks: `useLiveQuotes(items)`
+(registers quotes, returns id → live price, recomputed per tick), `useLiveQuote(id)`, `useFeedStatus()`,
+`useFeedTicks()`, `livePrice(id, fallback)` for one-off reads (CSV exports, sheets). Tests and screenshots freeze it:
+`window.__meridianFreezeQuotes = true` (helper `freezeQuotes(context)`) stops the timer and exposes
+`window.__meridianQuotes.tick()`.
+
+**The live layer of the pages** — `src/features/investments/live.tsx`: `useLiveBook(book, positions, derive)` reprices the
+snapshot positions with the live quotes (`repricePositions`) and rebuilds the figures with the same function the data
+layer uses (`equityBook`, `cryptoBook`, `fundBook`, `fnoBook`), so the KPI strip, the chart header, distributions,
+movers and the table are one set of numbers (fixes D19). It is called inside each section, never at page level: a tick
+re-renders the sections that show prices, not the page. `LiveIndicator` ("● Live · prices delayed 15 min", soft pulsing
+ring, "Paused" while hidden, `data-state` / `data-ticks`), `LiveFlash` (600 ms wash in positive-soft / negative-soft
+fading out, only for changes after the cell mounted, none under reduced motion; `live-flash-up/-down` and `live-pulse`
+utilities in globals.css). Each new price is written into the data book (`dataActions.setQuote`, no refresh), and when the
+last live component leaves after prices moved the cached figures refresh once (`quotesSettled`), so Net worth values the
+investments at the prices last shown.
+
+**Shared investment sections** (`src/features/investments/`): `BookKpis` (Invested · Current value — the hero, with its
+gain over the global period · Day's P&L · Overall P&L in semantic tones with the % beside the amount), `PerformanceCard`
+(value as an area + invested capital as a dashed step line on the same axis; ranges 1D 1W 1M 1Y All — funds 1M 6M 1Y All;
+Equities adds "Comparison": portfolio vs two invented benchmarks indexed to 100 with end labels; header mini-stats
+Invested / Current value / Gain over the global period with the same days before, `useComparisonLabel()`; max 6 date ticks
+on desktop, 3 on phones), `DistributionCard` (ranked bars or donut, never radar — D30; optional footer), `Concentration`
+(top 5 positions' share of the book), `MoversCard` (sorted, return in semantic text with a meter against the largest),
+`WatchlistCard` (live price with flash, day-change pill, 1D sparkline 64×24, "+ Add symbol" dialog; a row opens the add
+sheet for that symbol), `HoldingsTable` (logo + name + ticker, sortable figures right-aligned, Weight with a 40px meter,
+1D/24h return pill, total return signed in semantic text, Sector/Category facet, search "name, symbol", `…` Edit · Buy
+more · Sell · Set alert · Remove — funds: Edit SIP · Pause SIP · Invest more · Redeem; the row opens the detail sheet; a new
+holding is highlighted and the table turns to its page), `HoldingSheet` (live value with 24h/day and total return, price
+1Y from the same path the portfolio chart is built from, position figures, buys / sells / dividends, Buy more · Sell · Set
+alert), `TradeSheet` (Add investment / Add new fund, Buy more, Sell / Redeem, Edit — react-hook-form + zod; instrument
+picker over holdings, watchlist and "Create …"; new instruments get ticker / sector / country or fund house / category /
+sector in themed selects; quantity (funds: amount at NAV), price with adaptive decimals, trade date ≤ today, Pay from /
+Pay into an account with balances; a total line "You pay $X · <account> falls to $Y"; can't spend more than the account
+holds or sell more than held; toast with Undo), `AlertDialog` (above / below a price, from the header or a row),
+`SipSheet` (Start SIP from the header or `?sheet=sip`, Edit SIP, Stop SIP), `useHoldingControls` (the overlays and
+`?sheet=new` for the three quantity × price pages).
+
+**/investments/equities** (§12.10): header with the live indicator, Set alert · Export · Add investment. KPIs. Performance
+& benchmarks [8] | Sectorial distribution [4] (Bars | Donut + concentration). Geographical distribution [4] (100% bar in
+slots 1–4 + Other, countries with ISO code chips — no flag emoji, they don't render on Windows) | Dividends [8] (stacked
+bars, last 12 months by payer, $ axis, TTM $412.60 · yield, next expected payout chip). Watchlist | Top gainers | Top
+losers. Holdings (19).
+
+**/investments/fno** (§12.11): live indicator · "Next expiry: Oct 31, 2026 (tomorrow)" warning chip (only within two
+days) · Export · Add position. KPIs (open positions with how many were opened in the global period, total invested split
+into premium and margin, day's P&L, overall P&L — the hero). Top call / put positions [6][6], Top OI gainers / losers
+[6][6] (meters in the semantic tone at 70%), Commodities positions [6] | Positions expiring soon [6] — all compact list
+rows, no inner table or scrollbar (D20); expiry chips warning only within two days, P&L in semantic tokens (D21).
+Current positions table: # · Contract · Direction (Long primary-soft ↗ / Short outline ↘) · Avg. price · Qty (lots × lot
+size) · LTP (live flash) · Expiry (relative + date) · Day return · Total return · `…` Edit · Roll over · Set stop-loss ·
+Square off; views All · Options · Futures · Expiring this week; Segment facet. Add position sheet (underlying combobox
+with create, segment, option / future, CE / PE, strike, expiry, long / short, lots, lot size, premium or price, pay from
+— premium for options, 12% margin for futures). Position sheet (P&L, today's LTP path, the figures, Set stop-loss ·
+Roll over · Square off). Square off pays the premium or margin plus the P&L into the primary account.
+
+**/investments/crypto** (§12.12): live indicator "24/7". KPIs (24h P&L). Portfolio performance [8] (24-hour 1D) |
+Allocation distribution [4] (donut by category; the centre shows the hovered slice and its coin count). Coin distribution
+[6] (the four largest + Other as logo rows with identity-coloured meters, + concentration) | Watchlist [6]. Top gainers |
+Top losers [6][6]. Holdings (18) with adaptive price precision — Pupcoin's average price $0.0000121 (D18).
+
+**/investments/mutual-funds** (§12.13): "NAV as of <the previous working day>" · Start SIP · Export · Add new fund. KPIs
+(XIRR under Overall P&L). Portfolio performance [8] | Upcoming recurring investments [4] (SIP instalments by date with
+amount, NAV and a Monthly chip; due in the next 30 days). Sector allocation [6] | Investment allocation [6] (donuts with
+their tables beside them; "Other" last). Top gainers | Top losers | Watchlist [4][4][4]. Holdings (18) with the recurring
+amount ("$500 /mo" chip, "paused" when paused).
+
+**/investments/bonds-and-treasury-bills** (§12.14): "Marked at clean prices · today" · Export · Add investment. KPIs
+(Invested — the hero, with market value and unrealised P&L; average maturity; securities with issuers and ratings;
+weighted yield with the coupons received in the global period). Investment weight [4] (donut, four largest + Other,
+names truncated with the full name on hover) | Investment by rating [4] (ordinal 100% bar and the whole scale AAA → AA → A
+→ BBB → BB, each rating on its fixed step of the sapphire ramp, A shown as "None held", "Investment grade 90.9%" /
+"High yield 9.1%" warning chip — D22) | Investment by security type [4]. Maturity ladder [7] (principal per year
+2026 → 2033 with empty years, the securities in the tooltip) | Upcoming payouts [5] (coupons and redemptions; today's in a
+primary-soft "Today" chip). Holdings (10): # · Security · Invested · Market value · Yield ("implied" for discount
+instruments) · Units · Payout chip · Type · Rating chip · Maturity · `…`. Add investment sheet (security, issuer, type,
+rating, coupon schedule, face value, price per 100, coupon, yield, maturity, pay from); bond sheet (terms, coupons
+received, Sell at market value into the primary account).
+
+**Money moves with the trades** — `dataActions.trade` (buy / sell / open a holding; average cost; a holding sold to zero
+leaves the book), `addBond` / `sellBond`, `addPosition` / `squareOff` all book the cash leg through
+`dataActions.addTransaction` (category `investment`, a transfer, with `holdingId`), so the account's balance, Accounts,
+Transactions and Net worth move with the book. Also `editHolding`, `removeHolding` (stops tracking, no money),
+`setAlert`, `setSip`, `editPosition`, `rollOver`, `setStopLoss`, `addWatch`, `setQuote`, `quotesSettled`.
+
+**Data** — selectors: `repricePositions`, `summarise`, `equityBook` / `cryptoBook` / `fundBook` / `fnoBook`, `tradesOf`,
+`bookPath` (a seeded Brownian bridge per holding in log price from its first buy to yesterday's close, then today's
+price; value = Σ quantity held × close, invested = average cost replayed day by day; `equityPath`, `cryptoPath`,
+`fundPath`), `intradayPath`, `benchmarks` / `benchmarkLevels`, `periodGain` (Modified Dietz over the global period),
+`dividendSummary` (12 months by payer, next expected), `pastCoupons`, `bondIncome`, `bondSummary.ratingScale` /
+`weights` / ladder with empty years, `fnoView(position, today, ltp)`. Types: `Trade`, `PriceAlert`, `trades` / `alert` on
+holdings, `sip.paused`, F&O `openedOn` / `stopLoss`. Builder: F&O positions get `openedOn`; equities' average cost and
+funds' average NAV keep six decimals (invested reads $46,000.00, not $46,000.03). Queries: `useBookPath`,
+`useBondIncome`, `useHoldingActivity`; `useWatchlist` adds the previous close.
+
+**Shared changes** (kit / charts / table — /dev/kit and phases 4–5 use them unchanged): chart `ValueKind` "price"
+(adaptive precision, compact from 1,000 on axes), `TimeSeriesArea` / `MultiLine` `maxXTicks`; `MoneyInput` `decimals`;
+`ConfirmDialog` `tone="default"` (sell and square off aren't destructive); `StatCard` `data-slot="stat-card"`, its chart
+hidden below 640px for the hero too; DataTable turns to the page of a highlighted row once it is in the data. Net worth's
+Asset allocation says "investments at the latest quotes".
+
+**Repo** — `meridian/.gitignore` un-ignores `src/lib/data/build/`: the repo root's `build/` rule had kept the eight data
+builders out of git since phase 3 (lesson 6.1); they are committed now.
+
+**Tests** — `tests/unit/investments.spec.ts` (10: the walk seeded, bounded and pausing — fake clock; frozen feed; a quote
+registered again keeps its price, the same symbol moves alike in every entity; D19 sums at any price and the path ending on
+the KPIs; crypto / funds totals and D18; F&O direction; D22 order and shares; buy / sell / bond / square off moving cash and
+net worth). `tests/e2e/investments.spec.ts` (13), `tests/e2e/investments-visual.spec.ts` (28), the axe spec gains the five
+pages, Equities with the add sheet and Crypto with the holding sheet (14). Helpers: `investmentPages`, `freezeQuotes`,
+`parseMoney`.
+
+### Checks run (final state)
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | exit 0, 0 problems (on the way: 6 errors react-hooks/preserve-manual-memoization — lesson 6.3 — and class-order warnings, fixed) |
+| `pnpm build` | exit 0; the five investment routes `ƒ`; first build of the phase compiled in 35.6 s, TypeScript 52 s, 125 s wall; the later ones 12–94 s wall |
+| `pnpm check:tokens` | "Token guard: 229 files under src/, no raw colours." |
+| `pnpm check:contrast` | "204 required pairs checked, 0 below AA." |
+| `pnpm test:unit` | **52 passed** (42 + 10 new in `tests/unit/investments.spec.ts`) in 11.4 s. The new spec's first run: 8 passed, 2 failed — my test's mistakes: `sumBy` rounds each weight to cents (sum 100.03), and 160,000 `expect` calls in the walk test (lesson 6.4); fixed, 10 passed in 7.0 s |
+| `tests/e2e/investments.spec.ts` (new, 13) | run 1: 10 passed / 3 failed — the holding sheet test read the logo's initials as the name and the D20 check counted truncated text as scrolling (my tests), and the quantity field had no label (QuantityInput didn't forward FormControl's id — lesson 6.2, fixed in the page); then the new holding sat on page 2 (DataTable now turns to a highlighted row's page) and "Invested" matched "on invested" in another tile (my locator); each fixed and rerun alone; the whole spec once more: **13 passed** in 1.5 min, and on the final build **13 passed** in 1.8 min |
+| `tests/e2e/investments-visual.spec.ts` (new, 28) | **28 passed** in 1.6 min (5 pages + the add-investment and holding sheets × light/dark × 1440/390) |
+| `tests/e2e/a11y.spec.ts` (investment targets, 14) | 12 passed / 2 failed — F&O in light and dark: label-content-name-mismatch (serious) on the call/put rows, whose `aria-label` replaced their visible text; the labels were removed; alone: **14 passed** in 1.3 min |
+| `tests/e2e/smoke.spec.ts` | **93 passed** in 4.0 min |
+| `tests/e2e/kit.spec.ts` (shared kit / charts / table changed) | **10 passed** in 1.1 min |
+| `tests/e2e/kit-visual.spec.ts` | **20 passed** in 1.4 min |
+| `tests/e2e/shell.spec.ts` | **33 passed** in 2.1 min |
+| `tests/e2e/overview.spec.ts` | **16 passed** in 1.1 min |
+| `tests/e2e/money.spec.ts` | **16 passed** in 1.2 min |
+| Ports 6500–6502 after the runs | nothing listening |
+| `git status --short --ignored meridian` | nothing ignored under src/, tests/, scripts/ or public/ |
+
+Tests run this phase: 52 unit + 13 investments + 28 investments-visual + 14 axe + 93 smoke + 10 kit + 20 kit-visual + 33
+shell + 16 overview + 16 money, each once (workers 2), failures fixed and rerun alone; no failure was load-caused. The full
+suite waits for phase 8.
+
+**Time to first data** (production build, `next start`, installed Chrome, fresh context at 1440, route rendered once
+before; navigation start → no busy section or skeleton left in `#main`): **Equities 2.5 s** (DOMContentLoaded 0.25 s,
+load 0.67 s), **F&O 2.1 s** (0.25 / 0.64 s), **Crypto 2.6 s** (0.29 / 0.77 s), **Mutual funds 2.3 s** (0.25 / 0.57 s),
+**Bonds 2.4 s** (0.23 / 0.68 s) on the final build; on the build an hour earlier (before the flash and pulse CSS changed)
+the same script measured 2.1 / 2.0 / 1.9 / 2.1 / 1.9 s — the spread is the machine.
+
+Screenshots (local, gitignored): `qa/page-{equities,fno,crypto,mutual-funds,bonds}-{light,dark}-{1440,390}.png` (full page,
+quotes frozen) and `qa/sheet-{add-investment,holding-detail}-{light,dark}-{1440,390}.png`. Defects shown fixed: D19 and
+D30 in `page-equities-light-1440.png` (the performance header = the KPIs; sectors as ranked bars) and
+`page-crypto-light-1440.png` (D18 too: Pupcoin's average price $0.0000121 in the holdings); D20 / D21 in
+`page-fno-light-1440.png` (compact rows, "Tomorrow" in warning only, P&L in semantic tokens); D22 in
+`page-bonds-light-1440.png` (AAA → AA → A → BBB → BB on the ramp); D32 — every page has its PageHeader.
+
+### Departures from the brief (and why)
+
+1. **Mutual funds and Bonds don't tick.** A fund prices once a day at its NAV (§12.13's own header says "NAV as of …"), a
+   bond is marked once a day; ticking them would show prices that don't exist. They use the same position maths and pages
+   (`live={false}`). Equities, F&O and Crypto tick (question 1).
+2. **Net worth follows the live prices** (the phase brief let this phase choose that or "last close"): the feed writes each new quote into the data
+   book and Net worth reads the book, so at load the numbers are identical and after a visit to an investment page Net
+   worth shows the prices last seen there (it refreshes once when the live page closes). Net worth itself doesn't tick —
+   that would re-render its whole history chart every 3 s; its Asset allocation says "investments at the latest quotes".
+3. **The walk** is ±0.4% per tick as specified, plus two rules the brief doesn't state: 60% of symbols trade in a tick (a
+   screen where every price flashes every 3 s is noise), and a ±3% band around the opening price.
+4. **Derived figures** (orchestrator's rule): F&O total invested $1.3M (premium $313K + margin $1M; brief $21.36M), day
+   +$93.7K, overall +$236.4K (brief +$85.85K / +$110.13K); bonds weighted yield 4.76% and average maturity 2.3 years
+   (brief 7.27% / 1.8); fund XIRR 3.0% (brief 9.8%) — as phase 3 recorded. Equities, crypto and funds reproduce the
+   brief's invested / current / day figures for Holdings.
+5. **Invented names**: benchmarks "Northstar 500" and "Northstar Tech 100" (brief: two real indices); watchlist symbols,
+   coins, funds, issuers and F&O underlyings from phase 3 or new invented ones; logos are neutral monograms (coins
+   included, so none resembles a real one).
+6. **A performance chart on Mutual funds** (§12.9 says every investment page has one; §12.13 lists none) with 1M 6M 1Y All;
+   **F&O and Bonds follow their own sections** (§12.11 / §12.14 list no performance chart).
+7. **Mutual funds layout**: [8] performance | [4] SIPs, [6] sector | [6] investment allocation, [4][4][4] gainers /
+   losers / watchlist (brief: [6][6] rows) — at [6] the SIP list left a third of the card empty beside the sector donut.
+   The holdings table keeps the brief's columns; Current value is in the Columns menu (with it the table scrolled
+   sideways at 1440).
+8. **Heroes**: Current value KPI (Equities, Crypto, Mutual funds), Overall P&L KPI (F&O), Invested KPI (Bonds). On phones
+   the hero figure uses the KPI size (at display size "$119.6K" was cut to "$119.…" in half a phone's width).
+9. **Period, entity, privacy**: the hero's change and the performance header's gain follow the global period with the same
+   days before; F&O counts positions opened in the period; Bonds shows coupons received in the period. Entities have their
+   own books and currency (no FX).
+10. **F&O positions table shows 10 rows a page** (17 rows overflowed the table's own scroll region at 900px).
+11. **Bond rating colours are fixed per rating** (AAA seq-7, AA seq-6, A seq-5, BBB seq-4, BB seq-3) so a rating keeps its
+    colour whatever is held; the brief's four held ratings used seq-7 … seq-4.
+12. **Watchlist "+ Add symbol"** follows a symbol with a seeded quote (the demo has no market to ask); funds' watchlist has
+    no 1D sparkline (NAVs move once a day).
+13. **Remove** stops tracking a holding without moving money; Sell / Redeem / Square off book the proceeds. Square off and
+    selling a bond pay into the primary account (the confirmation names it).
+14. **Equities geography** uses ISO code chips, not flag emoji (Windows renders flags as letter pairs).
+15. **File name**: `hooks/use-live-quotes.ts` exporting `useLiveQuotes` (the project's kebab-case convention), not
+    `hooks/useLiveQuotes.ts`.
+
+### Known gaps
+
+- Price alerts and stop-losses are stored and shown, but nothing fires (no notification, no automatic square-off).
+- Performance paths are seeded (a bridge from each purchase price to today's close); the 1D path is seeded too, with only
+  its last point live — ticks don't accumulate into the 1D chart.
+- F&O and bond sheets have no year of history (an intraday LTP path / the coupon list instead).
+- With live data the holdings table re-sorts on a tick when two values sorted by a live column cross (rare; no jumping
+  otherwise).
+- Trades, alerts, SIPs, positions and watchlist additions live in the in-memory book (a reload resets them — by design).
+- Phase 8 items noted earlier stay open (`src/app/dev` in the ZIP, the two `<main>` landmarks, sidebar prefetching,
+  first-data time).
+
+### Open questions for Ramin
+
+1. **Mutual funds and Bonds without ticking** (NAV / marked once a day) — keep, or tick them like the brief's §12.9?
+2. **Net worth at the latest quotes** (refreshed after leaving an investment page, not ticking itself) — keep, or should
+   Net worth use the last close?
+3. **Benchmark names** "Northstar 500" / "Northstar Tech 100" — fine?
+4. **F&O positions at 10 a page** (pagination) rather than all 17 at once?
+5. **The sidebar's Crypto icon** is lucide's `Bitcoin` glyph (₿, since phase 2) — a real coin's symbol; swap it for a
+   generic one (`Coins`)?
+
+### Handover notes for phase 7 (Insurance, Loans & EMIs, Invoices, Settings, system pages)
+
+- Paying from an account: copy the trade sheet's "Pay from" select + total line, and book through
+  `dataActions.addTransaction` (balances move — premiums, EMIs and prepayments should).
+- Any custom input inside `<FormControl>` must spread `id` / `aria-*` onto the real input (lesson 6.2); build form
+  defaults as plain functions with primitive inputs (lesson 6.3); a sheet opened from `?sheet=new` before its data arrives
+  should fill defaults when it does (see the `primaryId` effect in trade-sheet.tsx).
+- New shared pieces: ConfirmDialog `tone="default"`, MoneyInput `decimals`, chart kind "price", `maxXTicks` (use 3 on
+  phones via `useIsMobile()`), DataTable turning to a highlighted row's page, `StatCard data-slot="stat-card"`,
+  `QuantityInput` (trade-sheet.tsx), `DistributionCard` / `Concentration` (sections.tsx).
+- Tests: `freezeQuotes(context)` for any page with a live indicator; match KPI tiles by an anchored label
+  (`tile(page, label)` in investments.spec.ts — "Invested" also matches "on invested"); keep `expect` out of hot loops
+  (lesson 6.4).
+- Before committing, `git status --short --ignored meridian` must show nothing under src/, tests/, scripts/ or public/.
+
+### Experience notes
+
+- **What the 3 s ticking costs** (final production build, installed Chrome at 1440, 30 s per run = 10 ticks; components
+  counted with a DevTools-style hook as those whose props or state changed in a commit; CPU from Chrome's performance
+  metrics). Frozen, nothing happens (1 commit, 4 components, 0.05 s of task time per 30 s). Live: **Equities ≈ 1,460
+  components re-rendered per tick in 2 commits, 174 DOM mutations, ~40–55 ms of script per tick**; Crypto ≈ 1,330 /
+  3 commits / 169 mutations / ~36 ms; F&O ≈ 840 / 1 commit / 95 mutations / ~19 ms. The page around the sections never
+  re-renders (`useLiveBook` lives in each section); most of the count is the Recharts tree of the performance chart and
+  the holdings table's cells. Task time per 30 s live: Equities 2.6 s (0.86 s with reduced motion), Crypto 2.0 s
+  (0.70 s), F&O 0.95 s (0.41 s) — under 10% of one core with motion, 1–3% without.
+- **Jank found and fixed while measuring**: the first measurement showed 6.2 s of task time per 30 s on Equities against
+  0.37 s of script — the live dot's pulse animated `box-shadow` (a repaint every frame) and the flash animated
+  `background-color` in every cell that moved. The pulse is now a pseudo-element animating transform + opacity and the
+  flash a pseudo-element fading its opacity, both run by the compositor: 6.2 s → 2.9 s → 2.6 s (F&O 5.3 s → 0.95 s). What
+  is left with motion on is mostly the meters' and ranked bars' 500 ms width transitions on every tick (layout 0.26 s vs
+  0.05 s under reduced motion) — input for phase 8 (`transform: scaleX` meters). No dropped frames were measured as such;
+  a 40–55 ms script task every 3 s can cost one frame at 60 fps.
+- **What the screenshots caught**: hero figures cut to "$119.…" and "+$236…" in a phone's half-width KPI tile and the hero
+  sparkline lying over "this month" (→ KPI size on phones, hero chart hidden below 640px like the other tiles); six date
+  ticks overlapping at 390px (→ three on phones); the Mutual funds holdings table scrolling sideways at 1440 and a third
+  of the Sector allocation card empty beside the SIP list (→ Current value in the Columns menu, SIPs beside the chart, the
+  two donuts side by side); empty bands under Top gainers / losers beside the watchlist (→ relative-return meters), under
+  Sectorial distribution (→ concentration footer), Allocation (→ summary footer) and the maturity ladder (→ taller plot);
+  "$46,000.03" invested (average cost rounded to 3 decimals in the builder → 6); "$100,000.00" on a price axis (→ compact
+  from 1,000); the add sheet opened from `?sheet=new` with no account chosen (accounts arrived after the form reset); the
+  F&O table cut by its own scroll region at 25 rows (→ 10 a page); "$0.00 in coupons this month" (→ "No coupons received
+  this month").
+- **What the tests caught that the eye didn't**: the quantity field had no accessible name (lesson 6.2); axe's
+  label-in-name on F&O rows whose `aria-label` hid their visible text (the same trap as phase 3's L-FTSH — custom row
+  labels are gone); a newly bought holding sorted onto page 2, so its highlight was never seen (DataTable now turns to the
+  row's page).
+- **Found on the way, outside the pages**: the data builders had never been committed (lesson 6.1) — every check since
+  phase 3 ran on a working tree a fresh clone doesn't have.
+- **Harder than expected**: making "live" cheap and consistent at once. One repricing function per book used by every
+  section keeps the numbers identical (D19) without lifting state to the page; writing the last quote into the data book
+  is what lets Net worth agree without ticking itself.
+- **Tooling**: Bash heredocs broke one Python patch on quoting (scripts written with the Write tool instead, as in phase
+  5); twice I rebuilt while the measurement server still ran, because Windows `netstat` printed its listener in a state
+  column my filter didn't match — both times the server was killed by PID (`Get-NetTCPConnection` found it) and the build
+  redone clean before measuring.
+- **Cadence**: about half an hour on Oct 29 (from the end of phase 5 until the laptop went off at 02:47) and about
+  2¼ hours on Oct 30 (10:16 → commit). One run per spec (workers 2), failures fixed and rerun alone.
+
+### Lessons recorded: 4 (`docs/LESSONS.md` 6.1–6.4)
+
+---
+
 ## §17 Final acceptance checklist
 
 **Shell**
@@ -1323,11 +1609,11 @@ step line and over-budget marker, the content-height bills card) in `page-budget
 - [x] Budget (phase 5)
 - [x] Accounts (+ add dialog, detail sheet) (phase 5)
 - [x] Cards (phase 5)
-- [ ] Equities
-- [ ] F&O
-- [ ] Crypto
-- [ ] Mutual funds
-- [ ] Bonds & T-Bills
+- [x] Equities (phase 6)
+- [x] F&O (phase 6)
+- [x] Crypto (phase 6)
+- [x] Mutual funds (phase 6)
+- [x] Bonds & T-Bills (phase 6)
 - [ ] Insurance premiums
 - [ ] Loans & EMIs (+ simulator)
 - [ ] Invoices

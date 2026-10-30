@@ -89,6 +89,13 @@ function useActiveIndex() {
 
 const dimmed = (active: number | null, index: number) => (active === null || active === index ? 1 : 0.45)
 
+/** At most `count` X labels, evenly spaced and always the first and last (§12.10: max 6, horizontal). */
+function evenTicks(data: ChartRow[], count?: number) {
+  if (!count || data.length <= count) return undefined
+  const last = data.length - 1
+  return [...new Set(Array.from({ length: count }, (_, index) => data[Math.round((index * last) / (count - 1))].label))]
+}
+
 /** An actual-spend bar; over its budget it wears a 2px negative cap at its end (top, or right when lying down; §12.6). */
 function CappedBar({ over, horizontal, ...props }: BarShapeProps & { over: boolean; horizontal: boolean }) {
   const { x = 0, y = 0, width = 0, height = 0 } = props
@@ -156,6 +163,7 @@ export function TimeSeriesArea({
   step,
   kind = "money",
   markers = false,
+  maxXTicks,
   label,
 }: {
   data: ChartRow[]
@@ -164,6 +172,8 @@ export function TimeSeriesArea({
   kind?: ValueKind
   /** Label the lowest and highest points ("12-week low $706K"). */
   markers?: false | { low: string; high: string }
+  /** At most this many X labels, evenly spaced (the first and last always shown). */
+  maxXTicks?: number
   label: string
 }) {
   const format = useValueFormatter(kind)
@@ -187,7 +197,7 @@ export function TimeSeriesArea({
           </linearGradient>
         </defs>
         <CartesianGrid {...gridProps} />
-        <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} interval="preserveStartEnd" />
+        <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} ticks={evenTicks(data, maxXTicks)} interval={maxXTicks ? 0 : "preserveStartEnd"} />
         <YAxis
           tick={axisTick}
           tickLine={false}
@@ -244,6 +254,7 @@ export function MultiLine({
   kind = "percent",
   endLabels = true,
   hidden = [],
+  maxXTicks,
   label,
 }: {
   data: ChartRow[]
@@ -252,6 +263,8 @@ export function MultiLine({
   kind?: ValueKind
   endLabels?: boolean
   hidden?: string[]
+  /** At most this many X labels, evenly spaced (the first and last always shown). */
+  maxXTicks?: number
   label: string
 }) {
   const format = useValueFormatter(kind, { compact: true })
@@ -263,7 +276,7 @@ export function MultiLine({
     <Frame series={series} label={label}>
       <LineChart data={data} margin={{ top: 8, right: endLabels ? 56 : 12, bottom: 0, left: 0 }}>
         <CartesianGrid {...gridProps} />
-        <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} interval="preserveStartEnd" />
+        <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} ticks={evenTicks(data, maxXTicks)} interval={maxXTicks ? 0 : "preserveStartEnd"} />
         <YAxis tick={axisTick} tickLine={false} axisLine={false} width={width} tickCount={5} tickFormatter={format} domain={["auto", "auto"]} />
         <Tooltip cursor={crosshair} content={(props) => <ChartTooltipContent active={props.active} payload={props.payload} label={props.label} series={shown} kind={kind} />} />
         {shown.map((item, index) => (

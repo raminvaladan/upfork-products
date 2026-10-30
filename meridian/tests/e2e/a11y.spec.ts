@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 
-import { kitReady, pageReady, setAppearance, shellReady, type Mode } from "./helpers"
+import { freezeQuotes, kitReady, pageReady, setAppearance, shellReady, type Mode } from "./helpers"
 
 // §14.1: axe on the kit and the shell, light and dark — no serious or critical violations (WCAG 2.2 A/AA rules).
 
@@ -87,6 +87,42 @@ const targets: Target[] = [
   { name: "budget", path: "/money-management/budget", act: (page) => pageReady(page, "/money-management/budget") },
   { name: "accounts", path: "/accounts", act: (page) => pageReady(page, "/accounts") },
   { name: "cards", path: "/cards", act: (page) => pageReady(page, "/cards") },
+  // phase 6: the investment pages with their quotes frozen (a tick during the scan would remount the flashing cells)
+  ...[
+    ["equities", "/investments/equities"],
+    ["f&o", "/investments/fno"],
+    ["crypto", "/investments/crypto"],
+    ["mutual funds", "/investments/mutual-funds"],
+    ["bonds", "/investments/bonds-and-treasury-bills"],
+  ].map(([name, path]) => ({
+    name,
+    path,
+    act: async (page: Page) => {
+      await freezeQuotes(page.context())
+      await pageReady(page, path)
+    },
+  })),
+  {
+    name: "equities with the add-investment sheet",
+    path: "/investments/equities",
+    act: async (page) => {
+      await freezeQuotes(page.context())
+      await pageReady(page, "/investments/equities?sheet=new")
+      const sheet = page.getByRole("dialog", { name: "Add investment" })
+      await sheet.getByRole("button", { name: "Buy" }).click()
+      await expect(sheet).toContainText("Enter a quantity above zero")
+    },
+  },
+  {
+    name: "crypto with the holding sheet",
+    path: "/investments/crypto",
+    act: async (page) => {
+      await freezeQuotes(page.context())
+      await pageReady(page, "/investments/crypto")
+      await page.locator('#main [data-slot="holdings"] tbody tr[data-clickable]').first().click()
+      await expect(page.locator('[data-slot="holding-sheet"] .recharts-surface')).toBeVisible()
+    },
+  },
   { name: "invoice (shell)", path: "/invoices/view/5099", act: openShell("/invoices/view/5099") },
   { name: "settings (shell)", path: "/settings/general", act: openShell("/settings/general") },
   {

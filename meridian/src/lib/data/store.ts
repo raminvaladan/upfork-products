@@ -2,11 +2,30 @@
 
 import * as React from "react"
 
+import { watchlists } from "@/lib/data/build/investments"
 import { categoryById } from "@/lib/data/categories"
 import { addMonths, dayInMonth, type ISODay } from "@/lib/data/dates"
+import { tradesOf } from "@/lib/data/selectors/investments"
+import { createRng, money } from "@/lib/data/seed"
 import { getEntityData, getTeam } from "@/lib/data/workspace"
+import { formatQuantity } from "@/lib/format"
 import type { EntityId } from "@/types/entity"
-import type { Account, BudgetCategoryId, Card, CategoryId, ManualItem, PaymentMethod, TeamMember, Transaction } from "@/types/finance"
+import type {
+  Account,
+  BondHolding,
+  BudgetCategoryId,
+  Card,
+  CategoryId,
+  CryptoHolding,
+  EquityHolding,
+  FnoPosition,
+  FundHolding,
+  ManualItem,
+  PaymentMethod,
+  PriceAlert,
+  TeamMember,
+  Transaction,
+} from "@/types/finance"
 
 /**
  * Mutations on the in-memory book (§13): "add transaction", "freeze card" and the like change the records in place,
@@ -39,7 +58,7 @@ export function onDataChange(listener: () => void) {
 }
 
 export type NewTransaction = Pick<Transaction, "date" | "merchant" | "categoryId" | "amount" | "accountId" | "method"> &
-  Partial<Pick<Transaction, "description" | "note" | "tags" | "time" | "status" | "receipt">>
+  Partial<Pick<Transaction, "description" | "note" | "tags" | "time" | "status" | "receipt" | "holdingId">>
 
 let added = 0
 const nextId = (prefix: string) => `${prefix}-new-${++added}`
@@ -73,6 +92,70 @@ function moveBalances(entityId: EntityId, row: Transaction, direction: 1 | -1) {
 const sortLedger = (rows: Transaction[]) => rows.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
 
 export type NewAccount = Pick<Account, "name" | "institution" | "kind" | "currency"> & { primary: boolean }
+
+/** The three books traded by quantity × price (§12.10, §12.12, §12.13). */
+export type HoldingBook = "equities" | "crypto" | "funds"
+type AnyHolding = EquityHolding | CryptoHolding | FundHolding
+
+/** A new holding's own fields (the trade gives its quantity, price and date). */
+export type NewHolding =
+  | ({ book: "equities" } & Pick<EquityHolding, "name" | "ticker" | "sector" | "country">)
+  | ({ book: "crypto" } & Pick<CryptoHolding, "name" | "symbol" | "category">)
+  | ({ book: "funds" } & Pick<FundHolding, "name" | "amc" | "category" | "sector">)
+
+export type TradeInput = {
+  book: HoldingBook
+  /** An existing holding, or `create` for a new one. */
+  holdingId?: string
+  create?: NewHolding
+  side: "buy" | "sell"
+  quantity: number
+  price: number
+  date: ISODay
+  /** The account the money comes from (buy) or goes to (sell). */
+  accountId: string
+}
+
+/** Quantity, average cost and symbol of a holding, whatever its book calls them (funds: units, avgNav, amc). */
+function holdingFields(holding: AnyHolding) {
+  if ("units" in holding) {
+    return {
+      quantity: holding.units,
+      avg: holding.avgNav,
+      symbol: "units",
+      set(quantity: number, avg: number) {
+        holding.units = quantity
+        holding.avgNav = avg
+      },
+    }
+  }
+  return {
+    quantity: holding.quantity,
+    avg: holding.avgPrice,
+    symbol: "ticker" in holding ? holding.ticker : holding.symbol,
+    set(quantity: number, avg: number) {
+      holding.quantity = quantity
+      holding.avgPrice = avg
+    },
+  }
+}
+
+const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+
+function newHolding(entityId: EntityId, input: NewHolding, price: number, date: ISODay): AnyHolding {
+  const prefix = input.book === "equities" ? "eq" : input.book === "crypto" ? "cr" : "mf"
+  const id = nextId(`${prefix}-${entityId}-${slug(input.name)}`)
+  if (input.book === "funds") {
+    const { name, amc, category, sector } = input
+    return { id, entityId, name, amc, category, sector, units: 0, avgNav: price, nav: price, prevNav: price, sip: null, purchasedOn: date, trades: [] }
+  }
+  if (input.book === "crypto") {
+    const { name, symbol, category } = input
+    return { id, entityId, name, symbol, category, quantity: 0, avgPrice: price, price, prevClose: price, purchasedOn: date, trades: [] }
+  }
+  const { name, ticker, sector, country } = input
+  return { id, entityId, name, ticker, sector, country, quantity: 0, avgPrice: price, price, prevClose: price, purchasedOn: date, trades: [] }
+}
 export type NewCard = Pick<Card, "nickname" | "type" | "network" | "tier" | "last4" | "expiry" | "linkedAccountId"> & { limit?: number }
 
 export const dataActions = {
@@ -394,6 +477,247 @@ export const dataActions = {
     changed()
     return () => {
       data.manual.splice(index, 0, item)
+      changed()
+    }
+  },
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Investments (§12.9–§12.14). Buying pays from an account and selling pays into one, through addTransaction
+  // (category "investment", a transfer), so cash, Accounts and Net worth move together: the cash leaves the account
+  // and arrives in the book at the same price.
+
+  /** The latest live quote (hooks/use-live-quotes.ts): kept in the book without a refresh, so later reads value it. */
+  setQuote(entityId: EntityId, book: HoldingBook | "fno", id: string, price: number) {
+    const data = getEntityData(entityId)
+    if (book === "fno") {
+      const position = data.fno.find((candidate) => candidate.id === id)
+      if (position) position.ltp = price
+      return
+    }
+    const holding = (data[book] as AnyHolding[]).find((candidate) => candidate.id === id)
+    if (!holding) return
+    if ("nav" in holding) holding.nav = price
+    else holding.price = price
+  },
+
+  /**
+   * Follows a symbol on a watchlist ("+ Add symbol"). The demo has no market feed to ask, so its quote is seeded from the
+   * symbol (the same price every time) and moves with the live quotes from there. Returns an undo.
+   */
+  addWatch(kind: keyof typeof watchlists, input: { symbol: string; name: string }) {
+    const rng = createRng("watch", input.symbol)
+    const item = { ...input, kind: kind === "equity" ? ("equity" as const) : kind === "crypto" ? ("crypto" as const) : ("fund" as const), price: money(rng.between(kind === "fund" ? 8 : 4, kind === "fund" ? 180 : 420)), day: Math.round(rng.between(-2.5, 2.5) * 100) / 100 }
+    watchlists[kind].push(item)
+    changed()
+    return () => {
+      watchlists[kind].splice(watchlists[kind].indexOf(item), 1)
+      changed()
+    }
+  },
+
+  /** The investment pages closed after their quotes moved: cached figures elsewhere (Net worth) refresh. */
+  quotesSettled() {
+    changed()
+  },
+
+  /**
+   * Buys or sells a holding (or opens a new one) at a price on a day, and books the payment. Average cost: a buy
+   * re-averages, a sell keeps the average, and a holding sold to zero leaves the book. Returns the holding's id and an
+   * undo for both legs.
+   */
+  trade(entityId: EntityId, input: TradeInput) {
+    const data = getEntityData(entityId)
+    const list = data[input.book] as AnyHolding[]
+    let holding = input.holdingId ? list.find((candidate) => candidate.id === input.holdingId) : undefined
+    const created = !holding && input.create ? newHolding(entityId, input.create, input.price, input.date) : null
+    if (created) {
+      list.push(created)
+      holding = created
+    }
+    if (!holding) return { id: null, soldOut: false, undo: () => undefined }
+    const target = holding
+    const before = { ...target, trades: target.trades ? [...target.trades] : undefined }
+    const fields = holdingFields(target)
+    const trades = created ? [] : [...tradesOf({ quantity: fields.quantity, avgPrice: fields.avg, purchasedOn: target.purchasedOn, trades: target.trades })]
+    const signed = input.side === "buy" ? input.quantity : -Math.min(input.quantity, fields.quantity)
+    trades.push({ date: input.date, quantity: signed, price: input.price })
+    target.trades = trades
+    const quantity = Math.max(0, fields.quantity + signed)
+    const avg = input.side === "buy" && quantity > 0 ? (fields.quantity * fields.avg + signed * input.price) / quantity : fields.avg
+    fields.set(quantity, avg)
+    const soldOut = quantity === 0
+    const index = list.indexOf(target)
+    if (soldOut) list.splice(index, 1)
+    const amount = cents(Math.abs(signed) * input.price)
+    const row = dataActions.addTransaction(entityId, {
+      date: input.date,
+      merchant: target.name,
+      description: `${input.side === "buy" ? "Buy" : "Sell"} · ${formatQuantity(Math.abs(signed))} ${fields.symbol}`,
+      categoryId: "investment",
+      amount: input.side === "buy" ? -amount : amount,
+      accountId: input.accountId,
+      method: "Bank transfer",
+      holdingId: target.id,
+    })
+    return {
+      id: target.id,
+      soldOut,
+      undo: () => {
+        if (created) list.splice(list.indexOf(created), 1)
+        else if (soldOut) list.splice(index, 0, Object.assign(target, before))
+        else Object.assign(target, before)
+        dataActions.removeTransactions(entityId, [row.id])
+      },
+    }
+  },
+
+  /** Corrects a holding's quantity, average cost and purchase date (no money moves). Returns an undo. */
+  editHolding(entityId: EntityId, book: HoldingBook, id: string, patch: { quantity: number; avgPrice: number; purchasedOn: ISODay }) {
+    const holding = (getEntityData(entityId)[book] as AnyHolding[]).find((candidate) => candidate.id === id)
+    if (!holding) return () => undefined
+    const before = { ...holding }
+    holdingFields(holding).set(patch.quantity, patch.avgPrice)
+    holding.purchasedOn = patch.purchasedOn
+    holding.trades = undefined
+    changed()
+    return () => {
+      Object.assign(holding, before)
+      changed()
+    }
+  },
+
+  /** Stops tracking a holding (no money moves; Sell books one). Returns an undo. */
+  removeHolding(entityId: EntityId, book: HoldingBook, id: string) {
+    const list = getEntityData(entityId)[book] as AnyHolding[]
+    const index = list.findIndex((candidate) => candidate.id === id)
+    if (index < 0) return () => undefined
+    const [holding] = list.splice(index, 1)
+    changed()
+    return () => {
+      list.splice(index, 0, holding)
+      changed()
+    }
+  },
+
+  /** A price alert on a holding, or none. Returns an undo. */
+  setAlert(entityId: EntityId, book: "equities" | "crypto", id: string, alert: PriceAlert | undefined) {
+    const holding = (getEntityData(entityId)[book] as (EquityHolding | CryptoHolding)[]).find((candidate) => candidate.id === id)
+    if (!holding) return () => undefined
+    const before = holding.alert
+    holding.alert = alert
+    changed()
+    return () => {
+      holding.alert = before
+      changed()
+    }
+  },
+
+  /** A fund's monthly SIP: start or change it, pause or resume it, or stop it (null). Returns an undo. */
+  setSip(entityId: EntityId, id: string, sip: FundHolding["sip"]) {
+    const fund = getEntityData(entityId).funds.find((candidate) => candidate.id === id)
+    if (!fund) return () => undefined
+    const before = fund.sip
+    fund.sip = sip
+    changed()
+    return () => {
+      fund.sip = before
+      changed()
+    }
+  },
+
+  /** Buys a bond or bill (§12.14 "Add investment") and books the payment. Returns an undo. */
+  addBond(entityId: EntityId, input: Omit<BondHolding, "id" | "entityId" | "value" | "units">, accountId: string) {
+    const data = getEntityData(entityId)
+    const bond: BondHolding = { ...input, id: nextId(`bd-${entityId}-${slug(input.name)}`), entityId, value: input.invested, units: Math.max(1, Math.round(input.face / 1000)) }
+    data.bonds.push(bond)
+    const row = dataActions.addTransaction(entityId, { date: input.purchasedOn, merchant: input.issuer, description: `Buy · ${input.name}`, categoryId: "investment", amount: -input.invested, accountId, method: "Bank transfer", holdingId: bond.id })
+    return {
+      bond,
+      undo: () => {
+        data.bonds.splice(data.bonds.indexOf(bond), 1)
+        dataActions.removeTransactions(entityId, [row.id])
+      },
+    }
+  },
+
+  /** Sells a bond at its market value into an account. Returns an undo. */
+  sellBond(entityId: EntityId, id: string, accountId: string) {
+    const data = getEntityData(entityId)
+    const index = data.bonds.findIndex((candidate) => candidate.id === id)
+    if (index < 0) return () => undefined
+    const [bond] = data.bonds.splice(index, 1)
+    const row = dataActions.addTransaction(entityId, { date: data.today, merchant: bond.issuer, description: `Sell · ${bond.name}`, categoryId: "investment", amount: bond.value, accountId, method: "Bank transfer", holdingId: bond.id })
+    return () => {
+      data.bonds.splice(index, 0, bond)
+      dataActions.removeTransactions(entityId, [row.id])
+    }
+  },
+
+  /** Opens an F&O position (§12.11 "Add position"): the premium (options) or margin (futures) leaves the account. */
+  addPosition(entityId: EntityId, input: Omit<FnoPosition, "id" | "entityId" | "ltp" | "prevClose">, accountId: string) {
+    const data = getEntityData(entityId)
+    const position: FnoPosition = { ...input, id: nextId(`fno-${entityId}`), entityId, ltp: input.avgPrice, prevClose: input.avgPrice }
+    data.fno.push(position)
+    const quantity = input.lots * input.lotSize
+    const cost = cents(input.instrument === "option" ? quantity * input.avgPrice : quantity * input.avgPrice * 0.12)
+    const row = dataActions.addTransaction(entityId, { date: input.openedOn, merchant: input.underlying, description: `${input.direction === "long" ? "Buy" : "Sell"} · ${input.contract} × ${input.lots}`, categoryId: "investment", amount: -cost, accountId, method: "Bank transfer", holdingId: position.id })
+    return {
+      position,
+      undo: () => {
+        data.fno.splice(data.fno.indexOf(position), 1)
+        dataActions.removeTransactions(entityId, [row.id])
+      },
+    }
+  },
+
+  /** Squares off a position at its last price: the premium or margin comes back with the P&L. Returns an undo. */
+  squareOff(entityId: EntityId, id: string, accountId: string, settle: { invested: number; pnl: number }) {
+    const data = getEntityData(entityId)
+    const index = data.fno.findIndex((candidate) => candidate.id === id)
+    if (index < 0) return () => undefined
+    const [position] = data.fno.splice(index, 1)
+    const row = dataActions.addTransaction(entityId, { date: data.today, merchant: position.underlying, description: `Square off · ${position.contract}`, categoryId: "investment", amount: cents(settle.invested + settle.pnl), accountId, method: "Bank transfer", holdingId: position.id })
+    return () => {
+      data.fno.splice(index, 0, position)
+      dataActions.removeTransactions(entityId, [row.id])
+    }
+  },
+
+  /** Corrects a position's lots and average price (no money moves). Returns an undo. */
+  editPosition(entityId: EntityId, id: string, patch: { lots: number; avgPrice: number }) {
+    const position = getEntityData(entityId).fno.find((candidate) => candidate.id === id)
+    if (!position) return () => undefined
+    const before = { lots: position.lots, avgPrice: position.avgPrice }
+    Object.assign(position, patch)
+    changed()
+    return () => {
+      Object.assign(position, before)
+      changed()
+    }
+  },
+
+  /** Rolls a position into the next month's contract (same strike and lots). Returns an undo. */
+  rollOver(entityId: EntityId, id: string) {
+    const position = getEntityData(entityId).fno.find((candidate) => candidate.id === id)
+    if (!position) return () => undefined
+    const before = position.expiry
+    position.expiry = addMonths(position.expiry, 1)
+    changed()
+    return () => {
+      position.expiry = before
+      changed()
+    }
+  },
+
+  /** A stop-loss price on a position, or none. Returns an undo. */
+  setStopLoss(entityId: EntityId, id: string, price: number | undefined) {
+    const position = getEntityData(entityId).fno.find((candidate) => candidate.id === id)
+    if (!position) return () => undefined
+    const before = position.stopLoss
+    position.stopLoss = price
+    changed()
+    return () => {
+      position.stopLoss = before
       changed()
     }
   },

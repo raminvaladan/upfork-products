@@ -26,6 +26,7 @@ export function ConfirmDialog({
   description,
   confirmLabel = "Delete",
   confirmText,
+  tone = "destructive",
   onConfirm,
 }: {
   open: boolean
@@ -35,6 +36,8 @@ export function ConfirmDialog({
   confirmLabel?: string
   /** A word to type before confirming. */
   confirmText?: string
+  /** "default" for a confirmed action that destroys nothing (sell, square off): the primary button, not the red one. */
+  tone?: "destructive" | "default"
   onConfirm: () => void
 }) {
   const [typed, setTyped] = React.useState("")
@@ -67,7 +70,7 @@ export function ConfirmDialog({
           <AlertDialogAction
             disabled={locked}
             onClick={onConfirm}
-            variant="destructive-solid"
+            variant={tone === "destructive" ? "destructive-solid" : "default"}
           >
             {confirmLabel}
           </AlertDialogAction>

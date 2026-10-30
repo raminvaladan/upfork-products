@@ -637,6 +637,90 @@
     background-color: var(--negative-soft);
   }
 }
+/* A live quote that moved (§12.9): a soft wash behind the figure fading out over 600ms, so it reads as a wash rather
+   than a blink. The wash is a pseudo-element fading its opacity (the compositor runs it), not an animated background
+   colour, which repainted every flashing cell every frame. */
+@keyframes live-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@utility live-flash-up {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--positive-soft);
+    opacity: 0;
+    animation: live-flash 600ms var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
+}
+@utility live-flash-down {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--negative-soft);
+    opacity: 0;
+    animation: live-flash 600ms var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
+}
+/* The live indicator's dot: a soft ring that grows and fades every 2s; it stops while the quotes are paused. The ring
+   is a pseudo-element animating transform and opacity only, so the compositor runs it — an animated box-shadow
+   repainted the header every frame (measured: ~6 s of task time per 30 s). */
+@keyframes live-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  70%,
+  to {
+    transform: scale(2.25);
+    opacity: 0;
+  }
+}
+@utility live-pulse {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: inherit;
+    opacity: 0;
+    animation: live-pulse 2s var(--ease-out) infinite;
+  }
+  [data-state="paused"] > &::after,
+  [data-state="frozen"] > &::after {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+    }
+  }
+}
 
 /* Card art (§12.8, replaces skeuomorphic card images): a matte gradient by tier, a faint grain, and a diagonal sheen
    that slides across on hover (still under reduced motion). Ink colour follows the tier. */

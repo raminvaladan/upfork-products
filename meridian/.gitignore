@@ -8,6 +8,9 @@
 /out/
 /build
 
+# The repo root ignores every folder named build/; this one is source (the seeded data builders, §13)
+!/src/lib/data/build/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

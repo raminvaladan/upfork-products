@@ -42,7 +42,7 @@ export function AssetAllocation({ className }: { className?: string }) {
   return (
     <ChartCard
       title="Asset allocation"
-      description="Total assets by class"
+      description="Total assets by class · investments at the latest quotes"
       className={className}
       loading={query.isPending}
       error={query.error}
