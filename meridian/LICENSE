@@ -1,0 +1,32 @@
+MIT License
+
+Copyright (c) 2026 UpFork (upfork.dev)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Third-party assets keep their own licenses.
+
+- Every company, person, bank, card network, insurer, lender, client, security, fund, coin, index and figure in the
+  demo data is fictional, and so are the logos (monograms and invented card marks). Any likeness to a real one is
+  unintended; no affiliation is implied. Demo e-mail addresses use reserved .example domains, phone numbers the
+  555-01xx range and IP addresses the documentation ranges (RFC 5737).
+- Fonts (Geist and Geist Mono from the geist package, Inter and IBM Plex Sans from Fontsource, all bundled through
+  npm) are under the SIL Open Font License 1.1.
+- Icons are Lucide (ISC license).
+- Open-source packages keep their own licences (see node_modules/*/LICENSE).

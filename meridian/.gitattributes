@@ -6,3 +6,8 @@ docs/BRIEF.md export-ignore
 docs/palette-preview.png export-ignore
 docs/PROGRESS.md export-ignore
 docs/LESSONS.md export-ignore
+# UpFork's listing kit: what goes into Admin → New product, and the tools that made the pictures and the video.
+LISTING.md export-ignore
+scripts/listing-shots.mjs export-ignore
+scripts/listing-media.py export-ignore
+scripts/listing-video.mjs export-ignore

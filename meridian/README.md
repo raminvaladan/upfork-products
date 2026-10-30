@@ -139,3 +139,9 @@ that file.
   the browser (localStorage, a cookie).
 - Entities keep their own base currencies: there is no FX conversion.
 - Notifications written before a number-format change keep their old text.
+
+## License
+
+MIT, Copyright (c) 2026 UpFork (upfork.dev): see `LICENSE`. The bundled fonts (Geist, Geist Mono, Inter, IBM Plex
+Sans) are under the SIL Open Font License 1.1, the Lucide icons under ISC, and every other package keeps its own
+licence. All names, logos and figures in the demo data are invented.
