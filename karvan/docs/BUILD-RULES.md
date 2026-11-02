@@ -108,6 +108,10 @@ built here, and **it overrides the brief where they differ**. `docs/PHASES.md` s
   failure: a check that prints nothing proves nothing (P2a.15). pnpm 12 has no `-s` flag.
 - A raw NUL in a source file makes git treat it as binary: write `\u0000`.
 - In screenshot scripts scroll with `mouse.wheel`: an instant `scrollTo` can leave a stale frame.
+- **Windows' Transparency effects is off on this laptop, so Chrome here reports `prefers-reduced-transparency: reduce` and
+  every `.glass` shows its solid fallback.** Playwright has no option for it: use `Emulation.setEmulatedMedia` with
+  `prefers-reduced-transparency: no-preference` on every screenshot and measurement, as `scripts/qa/shell.mjs` does, or
+  you'll judge a picture of the fallback (P3.16).
 - Lightning CSS keeps only `-webkit-backdrop-filter` if you hand-write it after `backdrop-filter`, and Chrome ignores it:
   write `backdrop-filter` alone.
 - Pushes from this network can stall or be reset. Retry up to 3 times, and report what actually happened; a phase is
