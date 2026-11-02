@@ -57,3 +57,11 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
   providers (`docs/PROGRESS.md`, P2a). See what the providers can defer once all routes exist.
 - The Persian copy, the visa lines and the promises in the help articles (`docs/DECISIONS.md` §D and P2a.11) go in front
   of Ramin at the review.
+- Photos P2b itself called weak (food, some stays and activities; list in `docs/PROGRESS.md`, P2b), and `dest-yazd-cover`,
+  which has scaffolding and small black flags. Ramin decides at the review, with a VPN or a key if he wants better ones.
+- Whether the photographs ship with the template at all: 195 are CC BY-SA and MIT doesn't cover them; `pnpm images:placeholders`
+  makes a copy without them. His call before listing.
+
+## Notes for later phases (from the orchestrator)
+
+- **P4a:** the hero uses `hero-1`, `2`, `3`, `4` and `6`. `hero-5` is the spare (B12): it's soft and has a mast in frame.
