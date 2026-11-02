@@ -1,1 +1,4253 @@
-{"mode":"photos","photos":[],"counts":{},"others":[]}
+{
+ "mode": "photos",
+ "photos": [
+  {
+   "key": "wikimedia:File:Bellerby & Co Desk Globe Range.jpg",
+   "provider": "wikimedia",
+   "title": "Bellerby & Co Desk Globe Range.jpg",
+   "author": "Peter Bellerby",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bellerby_%26_Co_Desk_Globe_Range.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized, cropped and recompressed to WebP",
+   "slots": [
+    "about-1",
+    "journal-what-a-tour-designer-does"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Camino-inca-dia4-c06.jpg",
+   "provider": "wikimedia",
+   "title": "Camino-inca-dia4-c06.jpg",
+   "author": "Colegota",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Colegota",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Camino-inca-dia4-c06.jpg",
+   "licence": "CC BY-SA 2.5 es",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5/es/deed.en",
+   "family": "CC BY-SA",
+   "changes": "Resized, cropped and recompressed to WebP",
+   "slots": [
+    "about-2",
+    "journal-inca-trail-and-altitude-packing"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Caravan in the desert.jpg",
+   "provider": "wikimedia",
+   "title": "Caravan in the desert.jpg",
+   "author": "Sergey Pesterev",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Black_Sickle",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Caravan_in_the_desert.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "about-3"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Campers and tent underneath a night sky (49950611437).jpg",
+   "provider": "wikimedia",
+   "title": "Campers and tent underneath a night sky (49950611437).jpg",
+   "author": "Joshua Tree National Park",
+   "authorUrl": "https://www.flickr.com/people/115357548@N08",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Campers_and_tent_underneath_a_night_sky_(49950611437).jpg",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "family": "Public domain",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "about-4"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Etosha-Safari-photo en Land Cruiser.jpg",
+   "provider": "wikimedia",
+   "title": "Etosha-Safari-photo en Land Cruiser.jpg",
+   "author": "Ji-Elle",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Ji-Elle",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Etosha-Safari-photo_en_Land_Cruiser.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "about-5"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Pedro Reinel 1504.jpg",
+   "provider": "wikimedia",
+   "title": "Pedro Reinel 1504.jpg",
+   "author": "Pedro Reinel",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Pedro_Reinel_1504.jpg",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "family": "Public domain",
+   "changes": "Resized, cropped and recompressed to WebP",
+   "slots": [
+    "about-6"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Balloons DSC4492.jpg",
+   "provider": "wikimedia",
+   "title": "Balloons DSC4492.jpg",
+   "author": "Okara07",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Okara07&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Balloons_DSC4492.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-balloon-cappadocia"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Balloon over Maasai Mara landscape, Kenya.jpg",
+   "provider": "wikimedia",
+   "title": "Balloon over Maasai Mara landscape, Kenya.jpg",
+   "author": "Daniel Case",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Daniel_Case",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Balloon_over_Maasai_Mara_landscape,_Kenya.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-balloon-mara"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Isfahan in june 2019 by Mardetanha (61) result.jpg",
+   "provider": "wikimedia",
+   "title": "Isfahan in june 2019 by Mardetanha (61) result.jpg",
+   "author": "Mardetanha",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Mardetanha",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Isfahan_in_june_2019_by_Mardetanha_(61)_result.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized, cropped and recompressed to WebP",
+   "slots": [
+    "activity-cooking-isfahan",
+    "dest-isfahan-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:تصاویر کویر مرنجاب در حوالی شهرستان آران و بیدگل در استان اصفهان 11.jpg",
+   "provider": "wikimedia",
+   "title": "تصاویر کویر مرنجاب در حوالی شهرستان آران و بیدگل در استان اصفهان 11.jpg",
+   "author": "Mostafameraji",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Mostafameraji",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:%D8%AA%D8%B5%D8%A7%D9%88%DB%8C%D8%B1_%DA%A9%D9%88%DB%8C%D8%B1_%D9%85%D8%B1%D9%86%D8%AC%D8%A7%D8%A8_%D8%AF%D8%B1_%D8%AD%D9%88%D8%A7%D9%84%DB%8C_%D8%B4%D9%87%D8%B1%D8%B3%D8%AA%D8%A7%D9%86_%D8%A2%D8%B1%D8%A7%D9%86_%D9%88_%D8%A8%DB%8C%D8%AF%DA%AF%D9%84_%D8%AF%D8%B1_%D8%A7%D8%B3%D8%AA%D8%A7%D9%86_%D8%A7%D8%B5%D9%81%D9%87%D8%A7%D9%86_11.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-desert-night-yazd"
+   ]
+  },
+  {
+   "key": "wikimedia:File:ဇန်ဇီဘာ snorkeling 01.jpg",
+   "provider": "wikimedia",
+   "title": "ဇန်ဇီဘာ snorkeling 01.jpg",
+   "author": "E.3",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:E.3&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:%E1%80%87%E1%80%94%E1%80%BA%E1%80%87%E1%80%AE%E1%80%98%E1%80%AC_snorkeling_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-diving-zanzibar"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Egypt (Aswan) A sunset view of a Mosque and feluccas on the Nile River (25743016964).jpg",
+   "provider": "wikimedia",
+   "title": "Egypt (Aswan) A sunset view of a Mosque and feluccas on the Nile River (25743016964).jpg",
+   "author": "Güldem Üstün from Istanbul, TURKEY",
+   "authorUrl": "https://www.flickr.com/people/126397594@N03",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Egypt_(Aswan)_A_sunset_view_of_a_Mosque_and_feluccas_on_the_Nile_River_(25743016964).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-felucca-aswan"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Ice Cave Explorer - Iceland.jpg",
+   "provider": "wikimedia",
+   "title": "Ice Cave Explorer - Iceland.jpg",
+   "author": "Eric Kilby",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Ice_Cave_Explorer_-_Iceland.jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-glacier-hike-iceland"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Schody na Huyana Picchu - panoramio.jpg",
+   "provider": "wikimedia",
+   "title": "Schody na Huyana Picchu - panoramio.jpg",
+   "author": "Pavel Špindler",
+   "authorUrl": "https://web.archive.org/web/20161024212116/http://www.panoramio.com/user/4062248?with_photo_id=77508472",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Schody_na_Huyana_Picchu_-_panoramio.jpg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-huayna-picchu"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Paperwork to travel to the Dominican Republic (onboard an aircraft).JPG",
+   "provider": "wikimedia",
+   "title": "Paperwork to travel to the Dominican Republic (onboard an aircraft).JPG",
+   "author": "User:Mattes",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Mattes",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Paperwork_to_travel_to_the_Dominican_Republic_(onboard_an_aircraft).JPG",
+   "licence": "CC BY 2.0 de",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0/de/deed.en",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-insurance"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Interlaken, Switzerland - panoramio (105).jpg",
+   "provider": "wikimedia",
+   "title": "Interlaken, Switzerland - panoramio (105).jpg",
+   "author": "Foto Fitti",
+   "authorUrl": "https://web.archive.org/web/20161028123351/http://www.panoramio.com/user/1406749?with_photo_id=97704646",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Interlaken,_Switzerland_-_panoramio_(105).jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-paragliding-interlaken"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Perito Moreno Tour Boat (5451883907).jpg",
+   "provider": "wikimedia",
+   "title": "Perito Moreno Tour Boat (5451883907).jpg",
+   "author": "Alex Proimos from Sydney, Australia",
+   "authorUrl": "https://www.flickr.com/people/34120957@N04",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Perito_Moreno_Tour_Boat_(5451883907).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-perito-moreno-patagonia"
+   ]
+  },
+  {
+   "key": "wikimedia:File:The Mansion Hotel Ubud Bali Indonesia - panoramio (1).jpg",
+   "provider": "wikimedia",
+   "title": "The Mansion Hotel Ubud Bali Indonesia - panoramio (1).jpg",
+   "author": "Michelle Maria",
+   "authorUrl": "https://web.archive.org/web/20161025033738/http://www.panoramio.com/user/7406641?with_photo_id=88276426",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:The_Mansion_Hotel_Ubud_Bali_Indonesia_-_panoramio_(1).jpg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-spa-bali"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Ausflugsschiff Santorin 04.jpg",
+   "provider": "wikimedia",
+   "title": "Ausflugsschiff Santorin 04.jpg",
+   "author": "Olaf Tausch",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Oltau",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Ausflugsschiff_Santorin_04.jpg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-sunset-cruise-santorini"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Japanese tea ceremony 20100502 Japan Matsuri 11.jpg",
+   "provider": "wikimedia",
+   "title": "Japanese tea ceremony 20100502 Japan Matsuri 11.jpg",
+   "author": "Georges Seguin (Okki)",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Okki",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Japanese_tea_ceremony_20100502_Japan_Matsuri_11.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-tea-ceremony-kyoto"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Land Cruiser, West Gonja (P1100488).jpg",
+   "provider": "wikimedia",
+   "title": "Land Cruiser, West Gonja (P1100488).jpg",
+   "author": "Matti Blume",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:MB-one",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Land_Cruiser,_West_Gonja_(P1100488).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-transfer"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Reception lounge at Amantaka luxury Resort & Hotel at blue hour in Luang Prabang Laos.jpg",
+   "provider": "wikimedia",
+   "title": "Reception lounge at Amantaka luxury Resort & Hotel at blue hour in Luang Prabang Laos.jpg",
+   "author": "Basile Morin",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Basile_Morin",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Reception_lounge_at_Amantaka_luxury_Resort_%26_Hotel_at_blue_hour_in_Luang_Prabang_Laos.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "activity-upgrade"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Light Through The Fog (59596778).jpeg",
+   "provider": "wikimedia",
+   "title": "Light Through The Fog (59596778).jpeg",
+   "author": "Donnie Nunley",
+   "authorUrl": "https://500px.com/DonnieNunley",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Light_Through_The_Fog_(59596778).jpeg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "auth-forgot-password"
+   ]
+  },
+  {
+   "key": "wikimedia:File:In the fog at the Dolomites.jpg",
+   "provider": "wikimedia",
+   "title": "In the fog at the Dolomites.jpg",
+   "author": "Walter799",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Walter799&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:In_the_fog_at_the_Dolomites.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "auth-login"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Lower Antelope Canyon 478.jpg",
+   "provider": "wikimedia",
+   "title": "Lower Antelope Canyon 478.jpg",
+   "author": "Uploaded by Meckimac",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Meckimac&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lower_Antelope_Canyon_478.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "auth-register"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Bieszczady - sunrise from Chatka Puchatka (2).jpg",
+   "provider": "wikimedia",
+   "title": "Bieszczady - sunrise from Chatka Puchatka (2).jpg",
+   "author": "Pudelek",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Pudelek",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bieszczady_-_sunrise_from_Chatka_Puchatka_(2).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "auth-reset-password"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Stars@desertSunset(byTdeGroot).JPG",
+   "provider": "wikimedia",
+   "title": "Stars@desertSunset(byTdeGroot).JPG",
+   "author": "Tim de Groot",
+   "authorUrl": "http://timthing.me/",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Stars@desertSunset(byTdeGroot).JPG",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "auth-two-factor"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Lavender field in Provence, France (51695613559).jpg",
+   "provider": "wikimedia",
+   "title": "Lavender field in Provence, France (51695613559).jpg",
+   "author": "dronepicr",
+   "authorUrl": "https://www.flickr.com/people/132646954@N02",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lavender_field_in_Provence,_France_(51695613559).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "auth-verify-email"
+   ]
+  },
+  {
+   "key": "wikimedia:File:GGB Bhe 2-4 Gornergrat.jpg",
+   "provider": "wikimedia",
+   "title": "GGB Bhe 2-4 Gornergrat.jpg",
+   "author": "Kabelleger / David Gubler (http://www.bahnbilder.ch)",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Kabelleger",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:GGB_Bhe_2-4_Gornergrat.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "deal-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Giali Beach (167655355).jpeg",
+   "provider": "wikimedia",
+   "title": "Giali Beach (167655355).jpeg",
+   "author": "Romanos Kalamatianos",
+   "authorUrl": "https://500px.com/romkalam",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Giali_Beach_(167655355).jpeg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "deal-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Kiyomizu-dera, Kyoto, November 2016 -02.jpg",
+   "provider": "wikimedia",
+   "title": "Kiyomizu-dera, Kyoto, November 2016 -02.jpg",
+   "author": "Martin Falbisoner",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Martin_Falbisoner",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Kiyomizu-dera,_Kyoto,_November_2016_-02.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "deal-3"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Pink-Tulip-Fields Bollenstreek Hillegom.jpg",
+   "provider": "wikimedia",
+   "title": "Pink-Tulip-Fields Bollenstreek Hillegom.jpg",
+   "author": "acediscovery",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Acediscovery",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Pink-Tulip-Fields_Bollenstreek_Hillegom.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "deal-4"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Sakura in Yoyogi Park Tokyo 20170403.jpg",
+   "provider": "wikimedia",
+   "title": "Sakura in Yoyogi Park Tokyo 20170403.jpg",
+   "author": "ウィキ太郎 (Wiki Taro)",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:%E3%82%A6%E3%82%A3%E3%82%AD%E5%A4%AA%E9%83%8E&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sakura_in_Yoyogi_Park_Tokyo_20170403.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "deal-5"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Green Northern Lights Tromsø (Unsplash).jpg",
+   "provider": "wikimedia",
+   "title": "Green Northern Lights Tromsø (Unsplash).jpg",
+   "author": "Adithya Ananth hashinclude",
+   "authorUrl": "https://unsplash.com/@hashinclude",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Green_Northern_Lights_Troms%C3%B8_(Unsplash).jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "deal-6"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Amboseli National Park, Home of The African Elephant (51209270682).jpg",
+   "provider": "wikimedia",
+   "title": "Amboseli National Park, Home of The African Elephant (51209270682).jpg",
+   "author": ". Ray in Manila",
+   "authorUrl": "https://www.flickr.com/people/21186555@N07",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Amboseli_National_Park,_Home_of_The_African_Elephant_(51209270682).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "deal-7"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Strasbourg Christmas market (51228458506).jpg",
+   "provider": "wikimedia",
+   "title": "Strasbourg Christmas market (51228458506).jpg",
+   "author": "Jorge Franganillo",
+   "authorUrl": "https://www.flickr.com/people/46191841@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Strasbourg_Christmas_market_(51228458506).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "deal-8"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Positano Beach from Above - panoramio.jpg",
+   "provider": "wikimedia",
+   "title": "Positano Beach from Above - panoramio.jpg",
+   "author": "trukdotcom",
+   "authorUrl": "https://web.archive.org/web/20161015230606/http://www.panoramio.com/user/3384745?with_photo_id=25724008",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Positano_Beach_from_Above_-_panoramio.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-amalfi-coast-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Amalfi vista dal mare 2 Campania.jpg",
+   "provider": "wikimedia",
+   "title": "Amalfi vista dal mare 2 Campania.jpg",
+   "author": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention me as the author and send me a message. This image is not in the public",
+   "authorUrl": "https://commons.wikimedia.org/wiki/File:Emblem-camera.svg",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Amalfi_vista_dal_mare_2_Campania.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-amalfi-coast-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Vermicelli alle vongole lupino.jpg",
+   "provider": "wikimedia",
+   "title": "Vermicelli alle vongole lupino.jpg",
+   "author": "Albarubescens",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Albarubescens&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Vermicelli_alle_vongole_lupino.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-amalfi-coast-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Ravello - Villa Rufolo 01.jpg",
+   "provider": "wikimedia",
+   "title": "Ravello - Villa Rufolo 01.jpg",
+   "author": "Mihael Grmek",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Meho29",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Ravello_-_Villa_Rufolo_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-amalfi-coast-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Sentiero degli Dei 15 Campania.jpg",
+   "provider": "wikimedia",
+   "title": "Sentiero degli Dei 15 Campania.jpg",
+   "author": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention me as the author and send me a message. This image is not in the public",
+   "authorUrl": "https://commons.wikimedia.org/wiki/File:Emblem-camera.svg",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sentiero_degli_Dei_15_Campania.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-amalfi-coast-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Atrani (Costiera Amalfitana, 23-8-2011).jpg",
+   "provider": "wikimedia",
+   "title": "Atrani (Costiera Amalfitana, 23-8-2011).jpg",
+   "author": "Paolo Costa Baldi",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Paolostefano1412",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Atrani_(Costiera_Amalfitana,_23-8-2011).jpg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-amalfi-coast-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Drone view of rice plantation on bali island with path to walk around and palms. (46229046541).jpg",
+   "provider": "wikimedia",
+   "title": "Drone view of rice plantation on bali island with path to walk around and palms. (46229046541).jpg",
+   "author": "Artem Beliaikin from Moscow, Russia",
+   "authorUrl": "https://www.flickr.com/people/157635012@N07",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Drone_view_of_rice_plantation_on_bali_island_with_path_to_walk_around_and_palms._(46229046541).jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-bali-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Pura Ulundanu Bedugul di pagi hari.jpg",
+   "provider": "wikimedia",
+   "title": "Pura Ulundanu Bedugul di pagi hari.jpg",
+   "author": "Irfantraveller",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Irfantraveller&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Pura_Ulundanu_Bedugul_di_pagi_hari.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-bali-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Nasi campur bali.jpg",
+   "provider": "wikimedia",
+   "title": "Nasi campur bali.jpg",
+   "author": "Komang arie",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Komang_arie&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Nasi_campur_bali.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-bali-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Pura Tirta Empul, Bali.JPG",
+   "provider": "wikimedia",
+   "title": "Pura Tirta Empul, Bali.JPG",
+   "author": "Saranabhi",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Saranabhi",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Pura_Tirta_Empul,_Bali.JPG",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-bali-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Sunrise from Mount Batur.jpg",
+   "provider": "wikimedia",
+   "title": "Sunrise from Mount Batur.jpg",
+   "author": "Aaron Rentfrew",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Arentfrew&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sunrise_from_Mount_Batur.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-bali-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Ubud market (16870234508).jpg",
+   "provider": "wikimedia",
+   "title": "Ubud market (16870234508).jpg",
+   "author": "Jorge Láscar from Melbourne, Australia",
+   "authorUrl": "https://www.flickr.com/people/8721758@N06",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Ubud_market_(16870234508).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-bali-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Moutains around Banff, with Spray River.jpg",
+   "provider": "wikimedia",
+   "title": "Moutains around Banff, with Spray River.jpg",
+   "author": "Dicklyon",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Dicklyon",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Moutains_around_Banff,_with_Spray_River.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-banff-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Lake Moraine-Banff National Park.jpg",
+   "provider": "wikimedia",
+   "title": "Lake Moraine-Banff National Park.jpg",
+   "author": "Florian Fuchs",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Florian_Fuchs",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lake_Moraine-Banff_National_Park.jpg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-banff-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Poutine déjeuner.jpg",
+   "provider": "wikimedia",
+   "title": "Poutine déjeuner.jpg",
+   "author": "Safyrr",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Safyrr",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Poutine_d%C3%A9jeuner.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-banff-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Peyto Lake 2025.jpg",
+   "provider": "wikimedia",
+   "title": "Peyto Lake 2025.jpg",
+   "author": "Douglaspperkins",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Douglaspperkins",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Peyto_Lake_2025.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-banff-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:View of First Vermillion Lake and Mount Bourgeau 20240821 1.jpg",
+   "provider": "wikimedia",
+   "title": "View of First Vermillion Lake and Mount Bourgeau 20240821 1.jpg",
+   "author": "DXR",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:DXR",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:View_of_First_Vermillion_Lake_and_Mount_Bourgeau_20240821_1.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-banff-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Cascade Mountain Banff Avenue.jpg",
+   "provider": "wikimedia",
+   "title": "Cascade Mountain Banff Avenue.jpg",
+   "author": "Adam Bishop",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Adam_Bishop",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cascade_Mountain_Banff_Avenue.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-banff-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Giza, Dahshur and Saqqara - Giza8254.jpg",
+   "provider": "wikimedia",
+   "title": "Giza, Dahshur and Saqqara - Giza8254.jpg",
+   "author": "lumoplank",
+   "authorUrl": "https://www.flickr.com/people/199350666@N08",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Giza,_Dahshur_and_Saqqara_-_Giza8254.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cairo-giza-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:All Gizah Pyramids.jpg",
+   "provider": "wikimedia",
+   "title": "All Gizah Pyramids.jpg",
+   "author": "Ricardo Liberato",
+   "authorUrl": "http://liberato.org/",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cairo-giza-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Egyptian food Koshary.jpg",
+   "provider": "wikimedia",
+   "title": "Egyptian food Koshary.jpg",
+   "author": "Dina Said",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Dinapriv",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Egyptian_food_Koshary.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cairo-giza-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Great Sphinx (أبو الهول).jpg",
+   "provider": "wikimedia",
+   "title": "Great Sphinx (أبو الهول).jpg",
+   "author": "Petar Milošević",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:PetarM",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Great_Sphinx_(%D8%A3%D8%A8%D9%88_%D8%A7%D9%84%D9%87%D9%88%D9%84).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cairo-giza-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Giza, Dahshur and Saqqara - Giza8268.jpg",
+   "provider": "wikimedia",
+   "title": "Giza, Dahshur and Saqqara - Giza8268.jpg",
+   "author": "lumoplank",
+   "authorUrl": "https://www.flickr.com/people/199350666@N08",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Giza,_Dahshur_and_Saqqara_-_Giza8268.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cairo-giza-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Madrasa of al-Nasir Muhammad - Muizz Street Cairo (1).jpg",
+   "provider": "wikimedia",
+   "title": "Madrasa of al-Nasir Muhammad - Muizz Street Cairo (1).jpg",
+   "author": "Radosław Botev",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Madrasa_of_al-Nasir_Muhammad_-_Muizz_Street_Cairo_(1).jpg",
+   "licence": "CC BY 3.0 pl",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/pl/deed.en",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cairo-giza-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Aerial View of Cape Town (iau2305a).jpg",
+   "provider": "wikimedia",
+   "title": "Aerial View of Cape Town (iau2305a).jpg",
+   "author": "Marlin Clark/Unsplash",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_Cape_Town_(iau2305a).jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cape-town-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Table Mountain from Blouberg - South Africa (3609949385).jpg",
+   "provider": "wikimedia",
+   "title": "Table Mountain from Blouberg - South Africa (3609949385).jpg",
+   "author": "South African Tourism from South Africa",
+   "authorUrl": "https://www.flickr.com/people/25779097@N08",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Table_Mountain_from_Blouberg_-_South_Africa_(3609949385).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cape-town-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Bobotie, South African dish.jpg",
+   "provider": "wikimedia",
+   "title": "Bobotie, South African dish.jpg",
+   "author": "Olga Ernst",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Olga_Ernst",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bobotie,_South_African_dish.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cape-town-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Cape Town (ZA), Cape Point Nature Reserve, Old Cape Point Lighthouse -- 2024 -- 3390.jpg",
+   "provider": "wikimedia",
+   "title": "Cape Town (ZA), Cape Point Nature Reserve, Old Cape Point Lighthouse -- 2024 -- 3390.jpg",
+   "author": "Dietmar Rabich",
+   "authorUrl": "https://www.wikidata.org/wiki/Q34788025",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cape_Town_(ZA),_Cape_Point_Nature_Reserve,_Old_Cape_Point_Lighthouse_--_2024_--_3390.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cape-town-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Penguins at Boulders Beach 04.jpg",
+   "provider": "wikimedia",
+   "title": "Penguins at Boulders Beach 04.jpg",
+   "author": "Satdeep Gill",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Satdeep_Gill",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Penguins_at_Boulders_Beach_04.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cape-town-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Bo-Kaap, Cape Town - BoKaap3893.jpg",
+   "provider": "wikimedia",
+   "title": "Bo-Kaap, Cape Town - BoKaap3893.jpg",
+   "author": "lumoplank",
+   "authorUrl": "https://www.flickr.com/people/199350666@N08",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bo-Kaap,_Cape_Town_-_BoKaap3893.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cape-town-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Cappadocia Aerial View Landscape.jpg",
+   "provider": "wikimedia",
+   "title": "Cappadocia Aerial View Landscape.jpg",
+   "author": "Benh LIEU SONG (Flickr)",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Benh",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cappadocia_Aerial_View_Landscape.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cappadocia-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Hot air balloons over valleys near Göreme, Cappadocia at dawn 2.JPG",
+   "provider": "wikimedia",
+   "title": "Hot air balloons over valleys near Göreme, Cappadocia at dawn 2.JPG",
+   "author": "MusikAnimal",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:MusikAnimal",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Hot_air_balloons_over_valleys_near_G%C3%B6reme,_Cappadocia_at_dawn_2.JPG",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cappadocia-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Kayseri Mantısı (6344302909).jpg",
+   "provider": "wikimedia",
+   "title": "Kayseri Mantısı (6344302909).jpg",
+   "author": "William Neuheisel from DC, US",
+   "authorUrl": "https://www.flickr.com/people/7678722@N07",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Kayseri_Mant%C4%B1s%C4%B1_(6344302909).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cappadocia-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Castle Uçhisar in Cappadocia.jpg",
+   "provider": "wikimedia",
+   "title": "Castle Uçhisar in Cappadocia.jpg",
+   "author": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention me as the author and send me a message. This image is not in the public",
+   "authorUrl": "https://commons.wikimedia.org/wiki/File:Emblem-camera.svg",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Castle_U%C3%A7hisar_in_Cappadocia.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cappadocia-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Love Valley in Cappadocia (3).JPG",
+   "provider": "wikimedia",
+   "title": "Love Valley in Cappadocia (3).JPG",
+   "author": "José Luiz",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Love_Valley_in_Cappadocia_(3).JPG",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cappadocia-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:In a pottery workshop in Avanos, Cappadocia, Turkey, May, 2015-1.jpg",
+   "provider": "wikimedia",
+   "title": "In a pottery workshop in Avanos, Cappadocia, Turkey, May, 2015-1.jpg",
+   "author": "Alexey Komarov",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Alexkom000",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:In_a_pottery_workshop_in_Avanos,_Cappadocia,_Turkey,_May,_2015-1.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-cappadocia-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Vereinigte Arabische Emirate - Dubai - Palm Jumeirah und Dubai Marina - im Vordergrund das Hotel Atlantis - panoramio.jpg",
+   "provider": "wikimedia",
+   "title": "Vereinigte Arabische Emirate - Dubai - Palm Jumeirah und Dubai Marina - im Vordergrund das Hotel Atlantis - panoramio.jpg",
+   "author": "giggel",
+   "authorUrl": "https://web.archive.org/web/20161023175049/http://www.panoramio.com/user/1368505?with_photo_id=50575438",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Vereinigte_Arabische_Emirate_-_Dubai_-_Palm_Jumeirah_und_Dubai_Marina_-_im_Vordergrund_das_Hotel_Atlantis_-_panoramio.jpg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-dubai-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Dubai Marina Skyline.jpg",
+   "provider": "wikimedia",
+   "title": "Dubai Marina Skyline.jpg",
+   "author": "Norlando Pobre",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Dubai_Marina_Skyline.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-dubai-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Syria, Al-Husn, Arabic meze or mezze.jpg",
+   "provider": "wikimedia",
+   "title": "Syria, Al-Husn, Arabic meze or mezze.jpg",
+   "author": "Vyacheslav Argenberg",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Argenberg",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Syria,_Al-Husn,_Arabic_meze_or_mezze.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-dubai-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Burj Khalifa (16260269606).jpg",
+   "provider": "wikimedia",
+   "title": "Burj Khalifa (16260269606).jpg",
+   "author": "Laika ac",
+   "authorUrl": "https://www.flickr.com/people/68240136@N02",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(16260269606).jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-dubai-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Sunset captured on Dubai Dunes (Wide Angle).jpg",
+   "provider": "wikimedia",
+   "title": "Sunset captured on Dubai Dunes (Wide Angle).jpg",
+   "author": "iMahesh",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:I.Mahesh",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sunset_captured_on_Dubai_Dunes_(Wide_Angle).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-dubai-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Al Fahidi Historical Neighbourhood, Dubai.jpg",
+   "provider": "wikimedia",
+   "title": "Al Fahidi Historical Neighbourhood, Dubai.jpg",
+   "author": "Delta.jpg",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Al_Fahidi_Historical_Neighbourhood,_Dubai.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-dubai-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Bao Hai Linh Thong Tu pagoda aerial view Ha Long Bay Quang Ninh Vietnam.jpg",
+   "provider": "wikimedia",
+   "title": "Bao Hai Linh Thong Tu pagoda aerial view Ha Long Bay Quang Ninh Vietnam.jpg",
+   "author": "Vivu Vietnam",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Vivu_Vietnam",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bao_Hai_Linh_Thong_Tu_pagoda_aerial_view_Ha_Long_Bay_Quang_Ninh_Vietnam.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-ha-long-bay-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Ha Long Bay - Halong1407.jpg",
+   "provider": "wikimedia",
+   "title": "Ha Long Bay - Halong1407.jpg",
+   "author": "lumoplank",
+   "authorUrl": "https://www.flickr.com/people/199350666@N08",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_-_Halong1407.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-ha-long-bay-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Chả mực.jpg",
+   "provider": "wikimedia",
+   "title": "Chả mực.jpg",
+   "author": "Hoangkid (Đặng Thái Hoàng)",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Hoangkid",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Ch%E1%BA%A3_m%E1%BB%B1c.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-ha-long-bay-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Titop Island.jpg",
+   "provider": "wikimedia",
+   "title": "Titop Island.jpg",
+   "author": "thalling55",
+   "authorUrl": "https://www.flickr.com/people/28697629@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Titop_Island.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-ha-long-bay-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Halong Bay, Hạ Long Bay, Vietnam (Unsplash).jpg",
+   "provider": "wikimedia",
+   "title": "Halong Bay, Hạ Long Bay, Vietnam (Unsplash).jpg",
+   "author": "Fré Sonneveld fresonneveld",
+   "authorUrl": "https://unsplash.com/@fresonneveld",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Halong_Bay,_H%E1%BA%A1_Long_Bay,_Vietnam_(Unsplash).jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-ha-long-bay-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Cát Bà Island.jpg",
+   "provider": "wikimedia",
+   "title": "Cát Bà Island.jpg",
+   "author": "Christophe95",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Christophe95",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:C%C3%A1t_B%C3%A0_Island.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-ha-long-bay-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Lake District - Flickr - Simaron.jpg",
+   "provider": "wikimedia",
+   "title": "Lake District - Flickr - Simaron.jpg",
+   "author": "Simaron from Lower Saxony, Germany",
+   "authorUrl": "https://www.flickr.com/people/29340537@N06",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lake_District_-_Flickr_-_Simaron.jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-iceland-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Kirkjufell, Iceland, 20240714 1631 0713.jpg",
+   "provider": "wikimedia",
+   "title": "Kirkjufell, Iceland, 20240714 1631 0713.jpg",
+   "author": "Jakub Hałun",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Jakubhal",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Kirkjufell,_Iceland,_20240714_1631_0713.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-iceland-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Plokkfiskur 2.jpg",
+   "provider": "wikimedia",
+   "title": "Plokkfiskur 2.jpg",
+   "author": "Jasnaah",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Jasnaah&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Plokkfiskur_2.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-iceland-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Gullfoss, Suðurland, Islandia, 2014-08-16, DD 123.JPG",
+   "provider": "wikimedia",
+   "title": "Gullfoss, Suðurland, Islandia, 2014-08-16, DD 123.JPG",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Gullfoss,_Su%C3%B0urland,_Islandia,_2014-08-16,_DD_123.JPG",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-iceland-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Reynisfjara, Suðurland, Islandia, 2014-08-17, DD 164.JPG",
+   "provider": "wikimedia",
+   "title": "Reynisfjara, Suðurland, Islandia, 2014-08-17, DD 164.JPG",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Reynisfjara,_Su%C3%B0urland,_Islandia,_2014-08-17,_DD_164.JPG",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-iceland-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:View of Reykjavík from Hallgrímskirkja, 20230507 1229 5733.jpg",
+   "provider": "wikimedia",
+   "title": "View of Reykjavík from Hallgrímskirkja, 20230507 1229 5733.jpg",
+   "author": "Jakub Hałun",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Jakubhal",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:View_of_Reykjav%C3%ADk_from_Hallgr%C3%ADmskirkja,_20230507_1229_5733.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-iceland-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:33 pol aerial.jpg",
+   "provider": "wikimedia",
+   "title": "33 pol aerial.jpg",
+   "author": "Ara9979",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Ara9979&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:33_pol_aerial.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-isfahan-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Mezquita Shah, Isfahán, Irán, 2016-09-20, DD 64.jpg",
+   "provider": "wikimedia",
+   "title": "Mezquita Shah, Isfahán, Irán, 2016-09-20, DD 64.jpg",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Mezquita_Shah,_Isfah%C3%A1n,_Ir%C3%A1n,_2016-09-20,_DD_64.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-isfahan-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Si-o-se-Pol.jpg",
+   "provider": "wikimedia",
+   "title": "Si-o-se-Pol.jpg",
+   "author": "Reza Haji-pour رضا حاجی‌پور",
+   "authorUrl": "https://web.archive.org/web/20161119195948/http://www.panoramio.com/user/2300473?with_photo_id=36510611",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Si-o-se-Pol.jpg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-isfahan-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Chehel Sotoun Palace, Isfahan, Iran (53787346012).jpg",
+   "provider": "wikimedia",
+   "title": "Chehel Sotoun Palace, Isfahan, Iran (53787346012).jpg",
+   "author": "Ninara",
+   "authorUrl": "https://www.flickr.com/people/37583176@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Chehel_Sotoun_Palace,_Isfahan,_Iran_(53787346012).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-isfahan-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Photowalk in Isfahan with photographers by Sevak 09.jpg",
+   "provider": "wikimedia",
+   "title": "Photowalk in Isfahan with photographers by Sevak 09.jpg",
+   "author": "Sevak alexandrian",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Sevak_alexandrian&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Photowalk_in_Isfahan_with_photographers_by_Sevak_09.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-isfahan-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Galata Tower, Golden Horn (52397065499).jpg",
+   "provider": "wikimedia",
+   "title": "Galata Tower, Golden Horn (52397065499).jpg",
+   "author": "Sonse",
+   "authorUrl": "https://www.flickr.com/people/34585612@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Galata_Tower,_Golden_Horn_(52397065499).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-istanbul-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Hagia Sophia (13947890752).jpg",
+   "provider": "wikimedia",
+   "title": "Hagia Sophia (13947890752).jpg",
+   "author": "Erik Cleves Kristensen",
+   "authorUrl": "https://www.flickr.com/people/44504567@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_(13947890752).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-istanbul-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Turkish Breakfast Spread.jpg",
+   "provider": "wikimedia",
+   "title": "Turkish Breakfast Spread.jpg",
+   "author": "Glassmug29",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Glassmug29&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Turkish_Breakfast_Spread.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-istanbul-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Courtyard of the Süleymaniye Mosque in Istanbul, Turkey 001.jpg",
+   "provider": "wikimedia",
+   "title": "Courtyard of the Süleymaniye Mosque in Istanbul, Turkey 001.jpg",
+   "author": "Moonik",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Moonik",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Courtyard_of_the_S%C3%BCleymaniye_Mosque_in_Istanbul,_Turkey_001.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-istanbul-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Bosphorus, Istanbul (P1100293).jpg",
+   "provider": "wikimedia",
+   "title": "Bosphorus, Istanbul (P1100293).jpg",
+   "author": "Matti Blume",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:MB-one",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bosphorus,_Istanbul_(P1100293).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-istanbul-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:NostalgicTramİstiklalAvenue.jpg",
+   "provider": "wikimedia",
+   "title": "NostalgicTramİstiklalAvenue.jpg",
+   "author": "CeeGee",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:CeeGee",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:NostalgicTram%C4%B0stiklalAvenue.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-istanbul-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:1 aerial view of Munnar Tea Gardens Kerala India 2016.jpg",
+   "provider": "wikimedia",
+   "title": "1 aerial view of Munnar Tea Gardens Kerala India 2016.jpg",
+   "author": "Rajeev Rajagopalan from Bangalore, India",
+   "authorUrl": "https://www.flickr.com/people/25185529@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:1_aerial_view_of_Munnar_Tea_Gardens_Kerala_India_2016.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kerala-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Kerala backwaters, Canal, Palm trees, India.jpg",
+   "provider": "wikimedia",
+   "title": "Kerala backwaters, Canal, Palm trees, India.jpg",
+   "author": "Vyacheslav Argenberg",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Argenberg",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Kerala_backwaters,_Canal,_Palm_trees,_India.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kerala-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Kerala Sadhya (കേരള സദ്യ ).jpg",
+   "provider": "wikimedia",
+   "title": "Kerala Sadhya (കേരള സദ്യ ).jpg",
+   "author": "Manukrishnan80",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Manukrishnan80&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Kerala_Sadhya_(%E0%B4%95%E0%B5%87%E0%B4%B0%E0%B4%B3_%E0%B4%B8%E0%B4%A6%E0%B5%8D%E0%B4%AF_).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kerala-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Chinese fishing nets at Fort Kochi beach IMG 20251227 153114554.jpg",
+   "provider": "wikimedia",
+   "title": "Chinese fishing nets at Fort Kochi beach IMG 20251227 153114554.jpg",
+   "author": "Ranjithsiji",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Ranjithsiji",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Chinese_fishing_nets_at_Fort_Kochi_beach_IMG_20251227_153114554.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kerala-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Varkala Cliff by KS.jpg",
+   "provider": "wikimedia",
+   "title": "Varkala Cliff by KS.jpg",
+   "author": "Krissubh",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Krissubh&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Varkala_Cliff_by_KS.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kerala-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:BAZAAR STREET of Mattancherry..JPG",
+   "provider": "wikimedia",
+   "title": "BAZAAR STREET of Mattancherry..JPG",
+   "author": "Rudolph.A.furtado",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Rudolph.A.furtado&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:BAZAAR_STREET_of_Mattancherry..JPG",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kerala-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Kyoto Skyline - Pentinlo.jpg",
+   "provider": "wikimedia",
+   "title": "Kyoto Skyline - Pentinlo.jpg",
+   "author": "Reginald Pentinlo",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Kyoto_Skyline_-_Pentinlo.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kyoto-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Torii path with lantern at Fushimi Inari Taisha Shrine, Kyoto, Japan.jpg",
+   "provider": "wikimedia",
+   "title": "Torii path with lantern at Fushimi Inari Taisha Shrine, Kyoto, Japan.jpg",
+   "author": "Basile Morin",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Basile_Morin",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine,_Kyoto,_Japan.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kyoto-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Kaiseki 001.jpg",
+   "provider": "wikimedia",
+   "title": "Kaiseki 001.jpg",
+   "author": "Yuya Tamai",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Kaiseki_001.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kyoto-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Water reflection of Kinkaku-ji Temple a sunny day, Kyoto, Japan.jpg",
+   "provider": "wikimedia",
+   "title": "Water reflection of Kinkaku-ji Temple a sunny day, Kyoto, Japan.jpg",
+   "author": "Basile Morin",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Basile_Morin",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Water_reflection_of_Kinkaku-ji_Temple_a_sunny_day,_Kyoto,_Japan.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kyoto-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Arashiyama-Bamboo-Grove-Sunset.jpg",
+   "provider": "wikimedia",
+   "title": "Arashiyama-Bamboo-Grove-Sunset.jpg",
+   "author": "Bjørn Christian Tørrissen",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Uspn",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Arashiyama-Bamboo-Grove-Sunset.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kyoto-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Yasaka-dori early morning with street lanterns and the Tower of Yasaka (Hokan-ji Temple), Kyoto, Japan.jpg",
+   "provider": "wikimedia",
+   "title": "Yasaka-dori early morning with street lanterns and the Tower of Yasaka (Hokan-ji Temple), Kyoto, Japan.jpg",
+   "author": "Basile Morin",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Basile_Morin",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_(Hokan-ji_Temple),_Kyoto,_Japan.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-kyoto-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Balloons above meandering river in Maasai Mara, Kenya.jpg",
+   "provider": "wikimedia",
+   "title": "Balloons above meandering river in Maasai Mara, Kenya.jpg",
+   "author": "Daniel Case",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Daniel_Case",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Balloons_above_meandering_river_in_Maasai_Mara,_Kenya.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maasai-mara-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Lion male.jpg",
+   "provider": "wikimedia",
+   "title": "Lion male.jpg",
+   "author": "Byrdyak",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Byrdyak",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lion_male.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maasai-mara-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Nyama choma barbeque.jpg",
+   "provider": "wikimedia",
+   "title": "Nyama choma barbeque.jpg",
+   "author": "safaritravelplus",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Nyama_choma_barbeque.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maasai-mara-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Western white-bearded wildebeest (Connochaetes taurinus mearnsi) Mara River crossing 2c.jpg",
+   "provider": "wikimedia",
+   "title": "Western white-bearded wildebeest (Connochaetes taurinus mearnsi) Mara River crossing 2c.jpg",
+   "author": "Charles J. Sharp",
+   "authorUrl": "https://www.wikidata.org/wiki/Q54800218",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Western_white-bearded_wildebeest_(Connochaetes_taurinus_mearnsi)_Mara_River_crossing_2c.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maasai-mara-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:African Bush Elephants, Maasai Mara (30502862557).jpg",
+   "provider": "wikimedia",
+   "title": "African Bush Elephants, Maasai Mara (30502862557).jpg",
+   "author": "Ray in Manila",
+   "authorUrl": "https://www.flickr.com/people/21186555@N07",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:African_Bush_Elephants,_Maasai_Mara_(30502862557).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maasai-mara-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Villa Maasai en el Parque Nacional Amboseli 14.jpg",
+   "provider": "wikimedia",
+   "title": "Villa Maasai en el Parque Nacional Amboseli 14.jpg",
+   "author": "ProtoplasmaKid",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:ProtoplasmaKid",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Villa_Maasai_en_el_Parque_Nacional_Amboseli_14.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maasai-mara-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Vista de Cusco, Perú, 2015-07-31, DD 47.jpg",
+   "provider": "wikimedia",
+   "title": "Vista de Cusco, Perú, 2015-07-31, DD 47.jpg",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Vista_de_Cusco,_Per%C3%BA,_2015-07-31,_DD_47.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-machu-picchu-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Machu Picchu, Perú, 2015-07-30, DD 47.JPG",
+   "provider": "wikimedia",
+   "title": "Machu Picchu, Perú, 2015-07-30, DD 47.JPG",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_47.JPG",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-machu-picchu-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Ceviche de Perú CM001.jpg",
+   "provider": "wikimedia",
+   "title": "Ceviche de Perú CM001.jpg",
+   "author": "Juan Carlos Fonseca Mata",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Juan_Carlos_Fonseca_Mata",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Ceviche_de_Per%C3%BA_CM001.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-machu-picchu-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Ruins at Ollantaytambo.jpg",
+   "provider": "wikimedia",
+   "title": "Ruins at Ollantaytambo.jpg",
+   "author": "Tydence Davis",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Ruins_at_Ollantaytambo.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-machu-picchu-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Salineras de Maras, Maras, Perú, 2015-07-30, DD 12.JPG",
+   "provider": "wikimedia",
+   "title": "Salineras de Maras, Maras, Perú, 2015-07-30, DD 12.JPG",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Salineras_de_Maras,_Maras,_Per%C3%BA,_2015-07-30,_DD_12.JPG",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-machu-picchu-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Calle Hatunrumiyoc, Cusco.jpg",
+   "provider": "wikimedia",
+   "title": "Calle Hatunrumiyoc, Cusco.jpg",
+   "author": "Rodolfo pimentel",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Rodolfo_pimentel",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Calle_Hatunrumiyoc,_Cusco.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-machu-picchu-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Bathala (Maldives) 2.jpg",
+   "provider": "wikimedia",
+   "title": "Bathala (Maldives) 2.jpg",
+   "author": "Gzzz",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Gzzz",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bathala_(Maldives)_2.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maldives-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Anantara Kihavah - Aerial Hero Shot 2024.jpg",
+   "provider": "wikimedia",
+   "title": "Anantara Kihavah - Aerial Hero Shot 2024.jpg",
+   "author": "Matheenfaiz",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Matheenfaiz&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Anantara_Kihavah_-_Aerial_Hero_Shot_2024.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maldives-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Maldivian dish - Kandu Kulkulhu 01.jpg",
+   "provider": "wikimedia",
+   "title": "Maldivian dish - Kandu Kulkulhu 01.jpg",
+   "author": "Satdeep Gill",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Satdeep_Gill",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Maldivian_dish_-_Kandu_Kulkulhu_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maldives-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Male' Hukuru Miskiy 4.jpg",
+   "provider": "wikimedia",
+   "title": "Male' Hukuru Miskiy 4.jpg",
+   "author": "Zairon",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Zairon",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Male%27_Hukuru_Miskiy_4.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maldives-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Maldives Ile Beach Sun Holiday Ocean Nature Sand.jpg",
+   "provider": "wikimedia",
+   "title": "Maldives Ile Beach Sun Holiday Ocean Nature Sand.jpg",
+   "author": "romaneau",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Maldives_Ile_Beach_Sun_Holiday_Ocean_Nature_Sand.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maldives-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Malé Maldives (1).jpg",
+   "provider": "wikimedia",
+   "title": "Malé Maldives (1).jpg",
+   "author": "Gzzz",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Gzzz",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Mal%C3%A9_Maldives_(1).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-maldives-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Marrakech (25561912075).jpg",
+   "provider": "wikimedia",
+   "title": "Marrakech (25561912075).jpg",
+   "author": "Ty Terrasso from Houston",
+   "authorUrl": "https://www.flickr.com/people/24299566@N04",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Marrakech_(25561912075).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-marrakech-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Jemaa el-Fnaa Marrakech at sunset.jpg",
+   "provider": "wikimedia",
+   "title": "Jemaa el-Fnaa Marrakech at sunset.jpg",
+   "author": "Herokk",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Herokk&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Jemaa_el-Fnaa_Marrakech_at_sunset.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-marrakech-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Moroccan mint tea with sweets.jpg",
+   "provider": "wikimedia",
+   "title": "Moroccan mint tea with sweets.jpg",
+   "author": "مصطفى ملو",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:%D9%85%D8%B5%D8%B7%D9%81%D9%89_%D9%85%D9%84%D9%88",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Moroccan_mint_tea_with_sweets.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-marrakech-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Bahia Palace large court.jpg",
+   "provider": "wikimedia",
+   "title": "Bahia Palace large court.jpg",
+   "author": "Val Traveler",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Navigator334&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bahia_Palace_large_court.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-marrakech-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Atlas mountains, Imlil, 2022 10 30.jpg",
+   "provider": "wikimedia",
+   "title": "Atlas mountains, Imlil, 2022 10 30.jpg",
+   "author": "Kaur Virunurm",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Kurinurm&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Atlas_mountains,_Imlil,_2022_10_30.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-marrakech-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Oriental hanging lanterns. Souk Haddadine, Marrakech Medina (سوق الحدادين مراكش).jpg",
+   "provider": "wikimedia",
+   "title": "Oriental hanging lanterns. Souk Haddadine, Marrakech Medina (سوق الحدادين مراكش).jpg",
+   "author": "Petar Milošević",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:PetarM",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Oriental_hanging_lanterns._Souk_Haddadine,_Marrakech_Medina_(%D8%B3%D9%88%D9%82_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF%D9%8A%D9%86_%D9%85%D8%B1%D8%A7%D9%83%D8%B4).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-marrakech-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:View of Empire State Building from Rockefeller Center New York City dllu.jpg",
+   "provider": "wikimedia",
+   "title": "View of Empire State Building from Rockefeller Center New York City dllu.jpg",
+   "author": "Dllu",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Dllu",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-new-york-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Lower Manhattan from Jersey City November 2016 002.jpg",
+   "provider": "wikimedia",
+   "title": "Lower Manhattan from Jersey City November 2016 002.jpg",
+   "author": "King of Hearts",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:King_of_Hearts",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lower_Manhattan_from_Jersey_City_November_2016_002.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-new-york-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Paulie Gee's Slice Shop (35386).jpg",
+   "provider": "wikimedia",
+   "title": "Paulie Gee's Slice Shop (35386).jpg",
+   "author": "Rhododendrites",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Rhododendrites",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Paulie_Gee%27s_Slice_Shop_(35386).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-new-york-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Statue of liberty front.jpg",
+   "provider": "wikimedia",
+   "title": "Statue of liberty front.jpg",
+   "author": "銀河市長",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:%E9%8A%80%E6%B2%B3%E5%B8%82%E9%95%B7&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_liberty_front.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-new-york-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:2024-11-19-Central Park-0669.jpg",
+   "provider": "wikimedia",
+   "title": "2024-11-19-Central Park-0669.jpg",
+   "author": "Superbass",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Superbass",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:2024-11-19-Central_Park-0669.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-new-york-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:New York Yellow cab Ford Crown Victoria 1020716.jpg",
+   "provider": "wikimedia",
+   "title": "New York Yellow cab Ford Crown Victoria 1020716.jpg",
+   "author": "Ermell",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Ermell",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:New_York_Yellow_cab_Ford_Crown_Victoria_1020716.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-new-york-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Tidal sandbars by Midnattsolveien on Grunnførfjorden in Vågan, Nordland, Norway, 2022 June.jpg",
+   "provider": "wikimedia",
+   "title": "Tidal sandbars by Midnattsolveien on Grunnførfjorden in Vågan, Nordland, Norway, 2022 June.jpg",
+   "author": "Ximonic (Simo Räsänen)",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Ximonic",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Tidal_sandbars_by_Midnattsolveien_on_Grunnf%C3%B8rfjorden_in_V%C3%A5gan,_Nordland,_Norway,_2022_June.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-norwegian-fjords-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Fiordo de Geiranger desde Flydalsjuvet, Noruega, 2019-09-07, DD 59.jpg",
+   "provider": "wikimedia",
+   "title": "Fiordo de Geiranger desde Flydalsjuvet, Noruega, 2019-09-07, DD 59.jpg",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Fiordo_de_Geiranger_desde_Flydalsjuvet,_Noruega,_2019-09-07,_DD_59.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-norwegian-fjords-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Waffle heart (Unsplash).jpg",
+   "provider": "wikimedia",
+   "title": "Waffle heart (Unsplash).jpg",
+   "author": "Roman Kraft romankraft",
+   "authorUrl": "https://unsplash.com/@romankraft",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Waffle_heart_(Unsplash).jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-norwegian-fjords-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Stegastein viewpoint - panoramio (1).jpg",
+   "provider": "wikimedia",
+   "title": "Stegastein viewpoint - panoramio (1).jpg",
+   "author": "TomasEE",
+   "authorUrl": "https://web.archive.org/web/20161030035900/http://www.panoramio.com/user/3773936?with_photo_id=94080808",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Stegastein_viewpoint_-_panoramio_(1).jpg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-norwegian-fjords-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Trolltunga 2.jpg",
+   "provider": "wikimedia",
+   "title": "Trolltunga 2.jpg",
+   "author": "Steinar Talmoen",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Calxibe&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Trolltunga_2.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-norwegian-fjords-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Bryggen i Bergen refleksjoner.jpg",
+   "provider": "wikimedia",
+   "title": "Bryggen i Bergen refleksjoner.jpg",
+   "author": "999Vic999",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:999Vic999",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bryggen_i_Bergen_refleksjoner.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-norwegian-fjords-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Panoramic view on the illuminated 7th arrondissement of Paris at sunset in France.jpg",
+   "provider": "wikimedia",
+   "title": "Panoramic view on the illuminated 7th arrondissement of Paris at sunset in France.jpg",
+   "author": "Basile Morin",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Basile_Morin",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Panoramic_view_on_the_illuminated_7th_arrondissement_of_Paris_at_sunset_in_France.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-paris-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Eiffel tower (369).JPG",
+   "provider": "wikimedia",
+   "title": "Eiffel tower (369).JPG",
+   "author": "This photograph was taken by Rijin S and released under the license stated below. You are free to use it for any purpose as long as you credit the author (Rijin",
+   "authorUrl": "https://commons.wikimedia.org/wiki/File:OptiCC_some_rights_reserved.svg",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Eiffel_tower_(369).JPG",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-paris-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Des macarons de chez Bouillet (mars 2023).jpg",
+   "provider": "wikimedia",
+   "title": "Des macarons de chez Bouillet (mars 2023).jpg",
+   "author": "Benoît Prieur",
+   "authorUrl": "https://www.wikidata.org/wiki/Q42790984",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Des_macarons_de_chez_Bouillet_(mars_2023).jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-paris-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Paris Notre-Dame Southeast View 01.JPG",
+   "provider": "wikimedia",
+   "title": "Paris Notre-Dame Southeast View 01.JPG",
+   "author": "Uoaei1",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Uoaei1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Paris_Notre-Dame_Southeast_View_01.JPG",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-paris-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Palais Luxembourg Sunset Edit.JPG",
+   "provider": "wikimedia",
+   "title": "Palais Luxembourg Sunset Edit.JPG",
+   "author": "Benh LIEU SONG, crane cloned out by Sanchezn",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Benh",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Palais_Luxembourg_Sunset_Edit.JPG",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-paris-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Paris 75005 Quai de Montebello Bouquinistes 20071014.jpg",
+   "provider": "wikimedia",
+   "title": "Paris 75005 Quai de Montebello Bouquinistes 20071014.jpg",
+   "author": "Benh LIEU SONG",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Benh",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Paris_75005_Quai_de_Montebello_Bouquinistes_20071014.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-paris-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Lago Sarmiento, Patagonia (39516816024).jpg",
+   "provider": "wikimedia",
+   "title": "Lago Sarmiento, Patagonia (39516816024).jpg",
+   "author": "Deensel",
+   "authorUrl": "https://www.flickr.com/people/158619309@N03",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lago_Sarmiento,_Patagonia_(39516816024).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-patagonia-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Cuernos del Paine in Torres del Paine National Park.jpg",
+   "provider": "wikimedia",
+   "title": "Cuernos del Paine in Torres del Paine National Park.jpg",
+   "author": "Pedro Szekely from Los Angeles, USA",
+   "authorUrl": "https://www.flickr.com/people/43355249@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Cuernos_del_Paine_in_Torres_del_Paine_National_Park.jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-patagonia-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Patagonia chilena, cordero al palo 3.jpg",
+   "provider": "wikimedia",
+   "title": "Patagonia chilena, cordero al palo 3.jpg",
+   "author": "LBM1948",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:LBM1948",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Patagonia_chilena,_cordero_al_palo_3.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-patagonia-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Trekking at Perito Moreno Glacier.jpg",
+   "provider": "wikimedia",
+   "title": "Trekking at Perito Moreno Glacier.jpg",
+   "author": "Fernando",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Fernando",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Trekking_at_Perito_Moreno_Glacier.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-patagonia-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Lake Pehoe (5501703508).jpg",
+   "provider": "wikimedia",
+   "title": "Lake Pehoe (5501703508).jpg",
+   "author": "Liam Quinn from Canada",
+   "authorUrl": "https://www.flickr.com/people/59222181@N03",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lake_Pehoe_(5501703508).jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-patagonia-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:El Chaltén town.jpg",
+   "provider": "wikimedia",
+   "title": "El Chaltén town.jpg",
+   "author": "Almonroth",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Almonroth",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:El_Chalt%C3%A9n_town.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-patagonia-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Wadi Rum Desert 04.jpg",
+   "provider": "wikimedia",
+   "title": "Wadi Rum Desert 04.jpg",
+   "author": "BarabaszO",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:BarabaszO&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_Desert_04.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-petra-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:The Treasury (Al Khazneh) at Petra (25).jpg",
+   "provider": "wikimedia",
+   "title": "The Treasury (Al Khazneh) at Petra (25).jpg",
+   "author": "Ankur P",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:The_Treasury_(Al_Khazneh)_at_Petra_(25).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-petra-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Jordanian Traditional Mansaf, Petra Restaurant, 2026 (01).jpg",
+   "provider": "wikimedia",
+   "title": "Jordanian Traditional Mansaf, Petra Restaurant, 2026 (01).jpg",
+   "author": "Bahnfrend",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Bahnfrend",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Jordanian_Traditional_Mansaf,_Petra_Restaurant,_2026_(01).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-petra-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:The Monastery, Petra, Jordan8.jpg",
+   "provider": "wikimedia",
+   "title": "The Monastery, Petra, Jordan8.jpg",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:The_Monastery,_Petra,_Jordan8.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-petra-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Wadi rum desert.jpg",
+   "provider": "wikimedia",
+   "title": "Wadi rum desert.jpg",
+   "author": "Peter Chisholm",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:E.3&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Wadi_rum_desert.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-petra-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Petra Siq, entrance to the ancient Nabatean city of Petra, Jordan.jpg",
+   "provider": "wikimedia",
+   "title": "Petra Siq, entrance to the ancient Nabatean city of Petra, Jordan.jpg",
+   "author": "Vyacheslav Argenberg",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Argenberg",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Petra_Siq,_entrance_to_the_ancient_Nabatean_city_of_Petra,_Jordan.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-petra-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Queenstown and Lake Wakatipu.JPG",
+   "provider": "wikimedia",
+   "title": "Queenstown and Lake Wakatipu.JPG",
+   "author": "Floreana at German Wikipedia",
+   "authorUrl": "https://en.wikipedia.org/wiki/de:User:Floreana",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Queenstown_and_Lake_Wakatipu.JPG",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "family": "Public domain",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-queenstown-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:The Remarkables from Queenstown, New Zealand 08.jpg",
+   "provider": "wikimedia",
+   "title": "The Remarkables from Queenstown, New Zealand 08.jpg",
+   "author": "Σ64",
+   "authorUrl": "https://ja.wikipedia.org/wiki/user:%CE%A364",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:The_Remarkables_from_Queenstown,_New_Zealand_08.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-queenstown-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Green-lipped mussels in coconut milk, with buttered bread - Picton, New Zealand.jpg",
+   "provider": "wikimedia",
+   "title": "Green-lipped mussels in coconut milk, with buttered bread - Picton, New Zealand.jpg",
+   "author": "Daderot",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Daderot",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Green-lipped_mussels_in_coconut_milk,_with_buttered_bread_-_Picton,_New_Zealand.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-queenstown-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Milford Sound, Mitre Peak, ships 2016-01-31.jpg",
+   "provider": "wikimedia",
+   "title": "Milford Sound, Mitre Peak, ships 2016-01-31.jpg",
+   "author": "Szilas",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Milford_Sound,_Mitre_Peak,_ships_2016-01-31.jpg",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "family": "Public domain",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-queenstown-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Lake Wakatipu, Glenorchy 06-04-2012 11-12-35 (7271900110).jpg",
+   "provider": "wikimedia",
+   "title": "Lake Wakatipu, Glenorchy 06-04-2012 11-12-35 (7271900110).jpg",
+   "author": "Mark in New Zealand",
+   "authorUrl": "https://www.flickr.com/people/43346777@N06",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lake_Wakatipu,_Glenorchy_06-04-2012_11-12-35_(7271900110).jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-queenstown-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:St Paul's, Arrowtown, Otago, New Zealand.jpg",
+   "provider": "wikimedia",
+   "title": "St Paul's, Arrowtown, Otago, New Zealand.jpg",
+   "author": "Bernard Spragg. NZ from Christchurch, New Zealand",
+   "authorUrl": "https://www.flickr.com/people/88123769@N02",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:St_Paul%27s,_Arrowtown,_Otago,_New_Zealand.jpg",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "family": "Public domain",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-queenstown-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:(An) Aerial view of Jaipur Rajasthan India 2013.jpg",
+   "provider": "wikimedia",
+   "title": "(An) Aerial view of Jaipur Rajasthan India 2013.jpg",
+   "author": "Piyush Kumar",
+   "authorUrl": "https://www.flickr.com/people/73176115@N07",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:(An)_Aerial_view_of_Jaipur_Rajasthan_India_2013.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-rajasthan-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Hawa Mahal east facade (14-07-2022).jpg",
+   "provider": "wikimedia",
+   "title": "Hawa Mahal east facade (14-07-2022).jpg",
+   "author": "Chainwit.",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Chainwit.",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Hawa_Mahal_east_facade_(14-07-2022).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-rajasthan-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Traditional Rajasthani Thali-Jaipur-Rajastan-001.jpg",
+   "provider": "wikimedia",
+   "title": "Traditional Rajasthani Thali-Jaipur-Rajastan-001.jpg",
+   "author": "Kaapeine",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Kaapeine&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Traditional_Rajasthani_Thali-Jaipur-Rajastan-001.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-rajasthan-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Doors of Jantar Mantar.jpg",
+   "provider": "wikimedia",
+   "title": "Doors of Jantar Mantar.jpg",
+   "author": "Sudipta Maulik",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Sudipta_Maulik&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Doors_of_Jantar_Mantar.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-rajasthan-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Dunes, Désert du Thar.jpg",
+   "provider": "wikimedia",
+   "title": "Dunes, Désert du Thar.jpg",
+   "author": "Clément Bardot",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Cl%C3%A9ment_Bardot",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Dunes,_D%C3%A9sert_du_Thar.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-rajasthan-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Jaipur-Hawa Mahal Bazaar-20131016.jpg",
+   "provider": "wikimedia",
+   "title": "Jaipur-Hawa Mahal Bazaar-20131016.jpg",
+   "author": "Daniel VILLAFRUELA",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Daniel_VILLAFRUELA",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Jaipur-Hawa_Mahal_Bazaar-20131016.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-rajasthan-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Santoríni aerial.jpg",
+   "provider": "wikimedia",
+   "title": "Santoríni aerial.jpg",
+   "author": "kallerna",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Kallerna",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Santor%C3%ADni_aerial.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-santorini-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:1000 Three domes of Oia in Santorini Photo by Giles Laurent.jpg",
+   "provider": "wikimedia",
+   "title": "1000 Three domes of Oia in Santorini Photo by Giles Laurent.jpg",
+   "author": "Giles Laurent",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Giles_Laurent",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:1000_Three_domes_of_Oia_in_Santorini_Photo_by_Giles_Laurent.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-santorini-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Oia, Santorini, Greece - panoramio (18).jpg",
+   "provider": "wikimedia",
+   "title": "Oia, Santorini, Greece - panoramio (18).jpg",
+   "author": "Michelle Maria",
+   "authorUrl": "https://web.archive.org/web/20161028161223/http://www.panoramio.com/user/7406641?with_photo_id=109934266",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Oia,_Santorini,_Greece_-_panoramio_(18).jpg",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-santorini-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Fira and crater rim seen from the caldera - Santorini - Greece - 02.jpg",
+   "provider": "wikimedia",
+   "title": "Fira and crater rim seen from the caldera - Santorini - Greece - 02.jpg",
+   "author": "Norbert Nagel",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:NorbertNagel",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Fira_and_crater_rim_seen_from_the_caldera_-_Santorini_-_Greece_-_02.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-santorini-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Red Beach in Santorini.jpg",
+   "provider": "wikimedia",
+   "title": "Red Beach in Santorini.jpg",
+   "author": "Anthony Baratier",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Anthony_Baratier",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Red_Beach_in_Santorini.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-santorini-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Santorin (GR), Ia -- 2017 -- 2698.jpg",
+   "provider": "wikimedia",
+   "title": "Santorin (GR), Ia -- 2017 -- 2698.jpg",
+   "author": "Dietmar Rabich",
+   "authorUrl": "https://www.wikidata.org/wiki/Q34788025",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Santorin_(GR),_Ia_--_2017_--_2698.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-santorini-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Quran Gate Night Long Exposure 2.jpg",
+   "provider": "wikimedia",
+   "title": "Quran Gate Night Long Exposure 2.jpg",
+   "author": "VahiD ST66",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:VahiD_ST66&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Quran_Gate_Night_Long_Exposure_2.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-shiraz-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:2018-09-22 Iran, Shiraz, Nasir al-Mulk Mosque (winter prayer hall) (3).jpg",
+   "provider": "wikimedia",
+   "title": "2018-09-22 Iran, Shiraz, Nasir al-Mulk Mosque (winter prayer hall) (3).jpg",
+   "author": "Laurens R. Krol",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Lrkrol",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:2018-09-22_Iran,_Shiraz,_Nasir_al-Mulk_Mosque_(winter_prayer_hall)_(3).jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-shiraz-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Salad Shirazi 765.jpg",
+   "provider": "wikimedia",
+   "title": "Salad Shirazi 765.jpg",
+   "author": "Darafsh",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Darafsh",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Salad_Shirazi_765.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-shiraz-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Persépolis, Irán, 2016-09-24, DD 56.jpg",
+   "provider": "wikimedia",
+   "title": "Persépolis, Irán, 2016-09-24, DD 56.jpg",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Pers%C3%A9polis,_Ir%C3%A1n,_2016-09-24,_DD_56.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-shiraz-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Eram Garden Shiraz باغ ارم شیراز 24.jpg",
+   "provider": "wikimedia",
+   "title": "Eram Garden Shiraz باغ ارم شیراز 24.jpg",
+   "author": "Mostafameraji",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Mostafameraji",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Eram_Garden_Shiraz_%D8%A8%D8%A7%D8%BA_%D8%A7%D8%B1%D9%85_%D8%B4%DB%8C%D8%B1%D8%A7%D8%B2_24.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-shiraz-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Bazaar de Vakil, Shiraz, Irán, 2016-09-24, DD 48.jpg",
+   "provider": "wikimedia",
+   "title": "Bazaar de Vakil, Shiraz, Irán, 2016-09-24, DD 48.jpg",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bazaar_de_Vakil,_Shiraz,_Ir%C3%A1n,_2016-09-24,_DD_48.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-shiraz-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Aerial image of Finsteraarhorn (view from the east).jpg",
+   "provider": "wikimedia",
+   "title": "Aerial image of Finsteraarhorn (view from the east).jpg",
+   "author": "Carsten Steger",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Carsten_Steger",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Finsteraarhorn_(view_from_the_east).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-swiss-alps-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:CH.VS.Zermatt 2021-10-17 Matterhorn 8726.jpg",
+   "provider": "wikimedia",
+   "title": "CH.VS.Zermatt 2021-10-17 Matterhorn 8726.jpg",
+   "author": "Roy Egloff",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Roy_Egloff",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:CH.VS.Zermatt_2021-10-17_Matterhorn_8726.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-swiss-alps-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:2018-01-11-Raclette Lokal K-1449.jpg",
+   "provider": "wikimedia",
+   "title": "2018-01-11-Raclette Lokal K-1449.jpg",
+   "author": "Superbass",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Superbass",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:2018-01-11-Raclette_Lokal_K-1449.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-swiss-alps-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:CH.BE.Grindelwald 2021-04-20 Jungfraujoch Sphinx-Observatory.jpg",
+   "provider": "wikimedia",
+   "title": "CH.BE.Grindelwald 2021-04-20 Jungfraujoch Sphinx-Observatory.jpg",
+   "author": "NOTE: This image is a panorama of Jungfraujoch Sphinx-Observatory consisting of 5 frames that were merged or stitched in PTGui Pro 12.2. As a result, this image",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:CH.BE.Grindelwald_2021-04-20_Jungfraujoch_Sphinx-Observatory.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-swiss-alps-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:1 lauterbrunnen valley 2012.jpg",
+   "provider": "wikimedia",
+   "title": "1 lauterbrunnen valley 2012.jpg",
+   "author": "chensiyuan",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:1_lauterbrunnen_valley_2012.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-swiss-alps-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:00 0020 Grindelwald - Wetterhorn.jpg",
+   "provider": "wikimedia",
+   "title": "00 0020 Grindelwald - Wetterhorn.jpg",
+   "author": "W. Bulach",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:W._Bulach",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:00_0020_Grindelwald_-_Wetterhorn.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-swiss-alps-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Bondi from above.jpg",
+   "provider": "wikimedia",
+   "title": "Bondi from above.jpg",
+   "author": "Nick Ang",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Nang18",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Bondi_from_above.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-sydney-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Sydney Harbour including Harbour bridge and Opera House.jpg",
+   "provider": "wikimedia",
+   "title": "Sydney Harbour including Harbour bridge and Opera House.jpg",
+   "author": "Gibrate1",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Gibrate1&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sydney_Harbour_including_Harbour_bridge_and_Opera_House.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-sydney-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Prawns at Sydney Fish Market - 1.jpg",
+   "provider": "wikimedia",
+   "title": "Prawns at Sydney Fish Market - 1.jpg",
+   "author": "Maksym Kozlenko",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Maxim75",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Prawns_at_Sydney_Fish_Market_-_1.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-sydney-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Sydney opera house side view.jpg",
+   "provider": "wikimedia",
+   "title": "Sydney opera house side view.jpg",
+   "author": "Mfield, Matthew Field, http://www.photography.mattfield.com",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Mfield",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sydney_opera_house_side_view.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-sydney-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Blue Mountains National Park (AU), Three Sisters -- 2019 -- 1983.jpg",
+   "provider": "wikimedia",
+   "title": "Blue Mountains National Park (AU), Three Sisters -- 2019 -- 1983.jpg",
+   "author": "Dietmar Rabich",
+   "authorUrl": "https://www.wikidata.org/wiki/Q34788025",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Blue_Mountains_National_Park_(AU),_Three_Sisters_--_2019_--_1983.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-sydney-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Sydney Harbour Bridge from Circular Quay.jpg",
+   "provider": "wikimedia",
+   "title": "Sydney Harbour Bridge from Circular Quay.jpg",
+   "author": "JJ Harrison (https://www.jjharrison.com.au/)",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:JJ_Harrison",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge_from_Circular_Quay.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-sydney-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Tokyo - Sunset Skyline.jpg",
+   "provider": "wikimedia",
+   "title": "Tokyo - Sunset Skyline.jpg",
+   "author": "Fred Cherrygarden",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Fred_Cherrygarden",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Tokyo_-_Sunset_Skyline.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-tokyo-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Minato City, Tokyo, Japan.jpg",
+   "provider": "wikimedia",
+   "title": "Minato City, Tokyo, Japan.jpg",
+   "author": "David Kernan",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Minato_City,_Tokyo,_Japan.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-tokyo-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Shoyu Ramen @ Shichisai @ Tokyo Ramen Street (13165344585).jpg",
+   "provider": "wikimedia",
+   "title": "Shoyu Ramen @ Shichisai @ Tokyo Ramen Street (13165344585).jpg",
+   "author": "Guilhem Vellut from Annecy, France",
+   "authorUrl": "https://www.flickr.com/people/22539273@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Shoyu_Ramen_@_Shichisai_@_Tokyo_Ramen_Street_(13165344585).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-tokyo-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Meiji Jingu, Tokyo; February 2011 (04).jpg",
+   "provider": "wikimedia",
+   "title": "Meiji Jingu, Tokyo; February 2011 (04).jpg",
+   "author": "TAKA@P.P.R.S",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Meiji_Jingu,_Tokyo;_February_2011_(04).jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-tokyo-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Wooden footbridge in Shinjuku Gyoen National Garden, Tokyo, Japan, a sunny day with blue sky.jpg",
+   "provider": "wikimedia",
+   "title": "Wooden footbridge in Shinjuku Gyoen National Garden, Tokyo, Japan, a sunny day with blue sky.jpg",
+   "author": "Basile Morin",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Basile_Morin",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Wooden_footbridge_in_Shinjuku_Gyoen_National_Garden,_Tokyo,_Japan,_a_sunny_day_with_blue_sky.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-tokyo-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Yanaka Ginza entrance.jpg",
+   "provider": "wikimedia",
+   "title": "Yanaka Ginza entrance.jpg",
+   "author": "1904.CC",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:1904.CC",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Yanaka_Ginza_entrance.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-tokyo-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Mehr Padin Castle-1.jpg",
+   "provider": "wikimedia",
+   "title": "Mehr Padin Castle-1.jpg",
+   "author": "10-shahramsalimi",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:10-shahramsalimi&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Mehr_Padin_Castle-1.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-yazd-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:20110103 Jame-e Kabir and Roknedin Mauseleum Yazd Iran.jpg",
+   "provider": "wikimedia",
+   "title": "20110103 Jame-e Kabir and Roknedin Mauseleum Yazd Iran.jpg",
+   "author": "User:Ggia",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Ggia",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:20110103_Jame-e_Kabir_and_Roknedin_Mauseleum_Yazd_Iran.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-yazd-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Yazd Maghot.jpg",
+   "provider": "wikimedia",
+   "title": "Yazd Maghot.jpg",
+   "author": "Mohamad.baghipoor",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Mohamad.baghipoor&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Yazd_Maghot.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-yazd-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Amir Chakhmaq Complex, Yazd.jpg",
+   "provider": "wikimedia",
+   "title": "Amir Chakhmaq Complex, Yazd.jpg",
+   "author": "Bernard Gagnon",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Bgag",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Amir_Chakhmaq_Complex,_Yazd.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-yazd-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:20110102 Kharanaq old city Iran.jpg",
+   "provider": "wikimedia",
+   "title": "20110102 Kharanaq old city Iran.jpg",
+   "author": "User:Ggia",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Ggia",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:20110102_Kharanaq_old_city_Iran.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-yazd-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Shish Badgiri, Yazd, Irán, 2016-09-21, DD 01.jpg",
+   "provider": "wikimedia",
+   "title": "Shish Badgiri, Yazd, Irán, 2016-09-21, DD 01.jpg",
+   "author": "Diego Delso",
+   "authorUrl": "https://www.wikidata.org/wiki/Q28147777",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Shish_Badgiri,_Yazd,_Ir%C3%A1n,_2016-09-21,_DD_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-yazd-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Approaching Zanzibar.jpg",
+   "provider": "wikimedia",
+   "title": "Approaching Zanzibar.jpg",
+   "author": "Rob from United Kingdom",
+   "authorUrl": "https://www.flickr.com/people/86368962@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Approaching_Zanzibar.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-zanzibar-aerial"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Sail Boat Sunset Stone Town Zanzibar Oct26 OM3 1123.jpg",
+   "provider": "wikimedia",
+   "title": "Sail Boat Sunset Stone Town Zanzibar Oct26 OM3 1123.jpg",
+   "author": "This Photo was taken by Timothy A. Gonsalves. Feel free to use my photos, but please mention me as the author. I would much appreciate if you send me an email t",
+   "authorUrl": "https://upload.wikimedia.org/wikipedia/commons/8/84/Sail_Boat_Sunset_Stone_Town_Zanzibar_Oct26_OM3_1123.jpg?utm_source=commons.wikimedia.org&utm_campaign=api&utm_content=original",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sail_Boat_Sunset_Stone_Town_Zanzibar_Oct26_OM3_1123.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-zanzibar-cover"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Fresh nutmeg in Zanzibar (Tanzania).JPG",
+   "provider": "wikimedia",
+   "title": "Fresh nutmeg in Zanzibar (Tanzania).JPG",
+   "author": "User:Babacrash",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Babacrash&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Fresh_nutmeg_in_Zanzibar_(Tanzania).JPG",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-zanzibar-food"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Ornate Carved Door in Zanzibar.jpg",
+   "provider": "wikimedia",
+   "title": "Ornate Carved Door in Zanzibar.jpg",
+   "author": "Eric Kilby",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Ornate_Carved_Door_in_Zanzibar.jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-zanzibar-landmark"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Red Colobus 7.jpg",
+   "provider": "wikimedia",
+   "title": "Red Colobus 7.jpg",
+   "author": "Olivier Lejade from France",
+   "authorUrl": "https://www.flickr.com/photos/11767702@N06",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Red_Colobus_7.jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-zanzibar-nature"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Darajani Market (Bazaar).jpg",
+   "provider": "wikimedia",
+   "title": "Darajani Market (Bazaar).jpg",
+   "author": "Luganosamwel",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Luganosamwel&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Darajani_Market_(Bazaar).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "dest-zanzibar-street"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Flying Over Cappadocia 01.jpg",
+   "provider": "wikimedia",
+   "title": "Flying Over Cappadocia 01.jpg",
+   "author": "Endersenkaya",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Endersenkaya&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Flying_Over_Cappadocia_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized, cropped and recompressed to WebP",
+   "slots": [
+    "hero-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Santorini, Greece - panoramio (59).jpg",
+   "provider": "wikimedia",
+   "title": "Santorini, Greece - panoramio (59).jpg",
+   "author": "logopop",
+   "authorUrl": "https://web.archive.org/web/20161101130332/http://www.panoramio.com/user/2412002?with_photo_id=128472751",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Santorini,_Greece_-_panoramio_(59).jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "hero-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Machu Picchu Sunrise.jpg",
+   "provider": "wikimedia",
+   "title": "Machu Picchu Sunrise.jpg",
+   "author": "Amatula11",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Amatula11",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_Sunrise.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "hero-3"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Evening in Imam Square (Naqsh-e Jahan) - Isfahan - Central Iran - 03 (7431292656).jpg",
+   "provider": "wikimedia",
+   "title": "Evening in Imam Square (Naqsh-e Jahan) - Isfahan - Central Iran - 03 (7431292656).jpg",
+   "author": "Adam Jones from Kelowna, BC, Canada",
+   "authorUrl": "https://www.flickr.com/people/41000732@N04",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Evening_in_Imam_Square_(Naqsh-e_Jahan)_-_Isfahan_-_Central_Iran_-_03_(7431292656).jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "hero-4"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Sunset at Lagoon, Emboodhoo, Male, Maldives.jpg",
+   "provider": "wikimedia",
+   "title": "Sunset at Lagoon, Emboodhoo, Male, Maldives.jpg",
+   "author": "Alexandre Hadrien Denis Faux",
+   "authorUrl": "https://www.flickr.com/photos/36863745@N08/",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sunset_at_Lagoon,_Emboodhoo,_Male,_Maldives.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "hero-5"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Acacia tree at sunset, Maasai Mara, Kenya.jpg",
+   "provider": "wikimedia",
+   "title": "Acacia tree at sunset, Maasai Mara, Kenya.jpg",
+   "author": "Daniel Case",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Daniel_Case",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Acacia_tree_at_sunset,_Maasai_Mara,_Kenya.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "hero-6"
+   ]
+  },
+  {
+   "key": "wikimedia:File:The Siq, Petra - 3289611536.jpg",
+   "provider": "wikimedia",
+   "title": "The Siq, Petra - 3289611536.jpg",
+   "author": "Indyblue",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:The_Siq,_Petra_-_3289611536.jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-a-day-in-petra"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Brazil, Iceland, UK, US passport stamps.jpg",
+   "provider": "wikimedia",
+   "title": "Brazil, Iceland, UK, US passport stamps.jpg",
+   "author": "Jon Evans",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Brazil,_Iceland,_UK,_US_passport_stamps.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-applying-for-a-schengen-visa"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Hot air balloon in Cappadocia 02.jpg",
+   "provider": "wikimedia",
+   "title": "Hot air balloon in Cappadocia 02.jpg",
+   "author": "Bernard Gagnon",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Bgag",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Hot_air_balloon_in_Cappadocia_02.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-cappadocia-balloons-honestly"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Spices on Spice Bazaar in Istanbul 03.jpg",
+   "provider": "wikimedia",
+   "title": "Spices on Spice Bazaar in Istanbul 03.jpg",
+   "author": "Miomir Magdevski",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Miomir_Magdevski",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Spices_on_Spice_Bazaar_in_Istanbul_03.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-eating-in-istanbul-by-neighbourhood"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Wildebeest enter the Mara River.jpg",
+   "provider": "wikimedia",
+   "title": "Wildebeest enter the Mara River.jpg",
+   "author": "Eric Kilby",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Wildebeest_enter_the_Mara_River.jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-great-migration-month-by-month"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Legal Contract & Signature - Warm Tones.jpg",
+   "provider": "wikimedia",
+   "title": "Legal Contract & Signature - Warm Tones.jpg",
+   "author": "Blogtrepreneur",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Wingtsungeeks&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Legal_Contract_%26_Signature_-_Warm_Tones.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-how-to-read-a-cancellation-policy"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Curving Coast in Midnight Sun.jpg",
+   "provider": "wikimedia",
+   "title": "Curving Coast in Midnight Sun.jpg",
+   "author": "Eric Kilby",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Curving_Coast_in_Midnight_Sun.jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-iceland-winter-or-summer"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Tofuku-ji, Kyoto - Tofukuji6625.jpg",
+   "provider": "wikimedia",
+   "title": "Tofuku-ji, Kyoto - Tofukuji6625.jpg",
+   "author": "lumoplank",
+   "authorUrl": "https://www.flickr.com/people/199350666@N08",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Tofuku-ji,_Kyoto_-_Tofukuji6625.jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-kyoto-autumn-colours-and-when-to-see-them"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Buiobuione Maafushi Port.jpg",
+   "provider": "wikimedia",
+   "title": "Buiobuione Maafushi Port.jpg",
+   "author": "Buiobuione",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Buiobuione",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Buiobuione_Maafushi_Port.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-maldives-on-a-sensible-budget"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Passo Pordoi-bops 01.jpg",
+   "provider": "wikimedia",
+   "title": "Passo Pordoi-bops 01.jpg",
+   "author": "Bops92",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Bops92&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Passo_Pordoi-bops_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-small-group-or-private"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Jemaa el-Fnaa at night - Maroco - Marrakesh.jpg",
+   "provider": "wikimedia",
+   "title": "Jemaa el-Fnaa at night - Maroco - Marrakesh.jpg",
+   "author": "Andrzej Kosiński",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Kosio",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Jemaa_el-Fnaa_at_night_-_Maroco_-_Marrakesh.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-street-food-in-marrakech"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Alpabzug in Stechelberg 3.jpg",
+   "provider": "wikimedia",
+   "title": "Alpabzug in Stechelberg 3.jpg",
+   "author": "Evelyscher",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Evelyscher&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Alpabzug_in_Stechelberg_3.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-swiss-alps-with-children"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Flying through the sunrise - Flickr - Lenny K Photography.jpg",
+   "provider": "wikimedia",
+   "title": "Flying through the sunrise - Flickr - Lenny K Photography.jpg",
+   "author": "Lenny K Photography from Sydney, Australia",
+   "authorUrl": "https://www.flickr.com/people/57527070@N06",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Flying_through_the_sunrise_-_Flickr_-_Lenny_K_Photography.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-the-first-hour-after-landing"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Persische Küche Hauptspeisen.jpg",
+   "provider": "wikimedia",
+   "title": "Persische Küche Hauptspeisen.jpg",
+   "author": "Alice Wiegand",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Persische_K%C3%BCche_Hauptspeisen.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-the-persian-table-in-shiraz"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Si-o-se Pol with tea house.jpg",
+   "provider": "wikimedia",
+   "title": "Si-o-se Pol with tea house.jpg",
+   "author": "Phillip Maiwald (Nikopol)",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Nikopol",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Si-o-se_Pol_with_tea_house.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-three-days-in-isfahan"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Dolat Abad Garden - Pavilion 01.jpg",
+   "provider": "wikimedia",
+   "title": "Dolat Abad Garden - Pavilion 01.jpg",
+   "author": "Bernard Gagnon",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Bgag",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Dolat_Abad_Garden_-_Pavilion_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "journal-yazd-qanats-and-the-desert-city"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Canopy bed of Amantaka Suite in Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+   "provider": "wikimedia",
+   "title": "Canopy bed of Amantaka Suite in Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+   "author": "Basile Morin",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Basile_Morin",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Canopy_bed_of_Amantaka_Suite_in_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-boutique-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Entrance lobby of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+   "provider": "wikimedia",
+   "title": "Entrance lobby of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+   "author": "Basile Morin",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Basile_Morin",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Entrance_lobby_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-boutique-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Rambagh Palace hotel Jaipur lobby courtyard.jpg",
+   "provider": "wikimedia",
+   "title": "Rambagh Palace hotel Jaipur lobby courtyard.jpg",
+   "author": "Chainwit.",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Chainwit.",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Rambagh_Palace_hotel_Jaipur_lobby_courtyard.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-boutique-3"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Restaurant table at Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+   "provider": "wikimedia",
+   "title": "Restaurant table at Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+   "author": "Basile Morin",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Basile_Morin",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Restaurant_table_at_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-boutique-4"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Safari Tent Tlopi Tented Camp Marakele National Park South Africa.jpg",
+   "provider": "wikimedia",
+   "title": "Safari Tent Tlopi Tented Camp Marakele National Park South Africa.jpg",
+   "author": "amanderson2",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Safari_Tent_Tlopi_Tented_Camp_Marakele_National_Park_South_Africa.jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-camp-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:07 Camp Dab (30).jpg",
+   "provider": "wikimedia",
+   "title": "07 Camp Dab (30).jpg",
+   "author": "Haubi|Gerhard Haubold",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Haubi",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:07_Camp_Dab_(30).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-camp-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Monaco Nile cruise ship R02.jpg",
+   "provider": "wikimedia",
+   "title": "Monaco Nile cruise ship R02.jpg",
+   "author": "Marc Ryckaert",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:MJJR",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Monaco_Nile_cruise_ship_R02.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-cruise-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Asia Cruise Junk in Halong bay.JPG",
+   "provider": "wikimedia",
+   "title": "Asia Cruise Junk in Halong bay.JPG",
+   "author": "Arianos",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Arianos&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Asia_Cruise_Junk_in_Halong_bay.JPG",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "family": "Public domain",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-cruise-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Halong bay vietnam.JPG",
+   "provider": "wikimedia",
+   "title": "Halong bay vietnam.JPG",
+   "author": "Arianos",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Arianos&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Halong_bay_vietnam.JPG",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "family": "Public domain",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-cruise-3"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Baiyu-courtyard-guesthouse.JPG",
+   "provider": "wikimedia",
+   "title": "Baiyu-courtyard-guesthouse.JPG",
+   "author": "Lene Leth Rasmussen - User: (WT-shared) Leneleth at wts wikivoyage",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Baiyu-courtyard-guesthouse.JPG",
+   "licence": "CC BY-SA 1.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/1.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-guesthouse-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Fonte Martino Bed and Breakfast in Tuscany.jpg",
+   "provider": "wikimedia",
+   "title": "Fonte Martino Bed and Breakfast in Tuscany.jpg",
+   "author": "Charmedhawk1",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Charmedhawk1&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Fonte_Martino_Bed_and_Breakfast_in_Tuscany.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-guesthouse-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Rooftop pool, Nairobi (20250808-P1048999).jpg",
+   "provider": "wikimedia",
+   "title": "Rooftop pool, Nairobi (20250808-P1048999).jpg",
+   "author": "Matti Blume",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:MB-one",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Rooftop_pool,_Nairobi_(20250808-P1048999).jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-hotel-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Hotel-suite-bedroom.jpg",
+   "provider": "wikimedia",
+   "title": "Hotel-suite-bedroom.jpg",
+   "author": "Derek Jensen (Tysto)",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Tysto",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Hotel-suite-bedroom.jpg",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "family": "Public domain",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-hotel-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Abraj Suites Hotel rooftop pool, Doha.jpg",
+   "provider": "wikimedia",
+   "title": "Abraj Suites Hotel rooftop pool, Doha.jpg",
+   "author": "Abraj Hotels & Real Estate",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Abraj_Suites_Hotel_rooftop_pool,_Doha.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-hotel-3"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Tarangire 2012 05 28 1837 (7468547974).jpg",
+   "provider": "wikimedia",
+   "title": "Tarangire 2012 05 28 1837 (7468547974).jpg",
+   "author": "Harvey Barrison from Massapequa, NY, USA",
+   "authorUrl": "https://www.flickr.com/people/10299779@N03",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Tarangire_2012_05_28_1837_(7468547974).jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-lodge-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Frasdorfer Hütte.jpg",
+   "provider": "wikimedia",
+   "title": "Frasdorfer Hütte.jpg",
+   "author": "Geowogd",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Geowogd&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Frasdorfer_H%C3%BCtte.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-lodge-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Jaci's Lodge, Madikwe Game Reserve, North West, South Africa (20533373235).jpg",
+   "provider": "wikimedia",
+   "title": "Jaci's Lodge, Madikwe Game Reserve, North West, South Africa (20533373235).jpg",
+   "author": "South African Tourism from South Africa",
+   "authorUrl": "https://www.flickr.com/people/25779097@N08",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Jaci%27s_Lodge,_Madikwe_Game_Reserve,_North_West,_South_Africa_(20533373235).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-lodge-3"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Diamonds Thudufushi Beach and Water Villas, May 2017 -04.jpg",
+   "provider": "wikimedia",
+   "title": "Diamonds Thudufushi Beach and Water Villas, May 2017 -04.jpg",
+   "author": "Martin Falbisoner",
+   "authorUrl": null,
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Diamonds_Thudufushi_Beach_and_Water_Villas,_May_2017_-04.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-resort-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Infinity Pool (1471310973).jpg",
+   "provider": "wikimedia",
+   "title": "Infinity Pool (1471310973).jpg",
+   "author": "Sean McGrath from Saint John, NB, Canada",
+   "authorUrl": "https://www.flickr.com/people/52798669@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Infinity_Pool_(1471310973).jpg",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-resort-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:A beach resort with palm trees on Holbox Island, Quintana Roo, Mexico.jpg",
+   "provider": "wikimedia",
+   "title": "A beach resort with palm trees on Holbox Island, Quintana Roo, Mexico.jpg",
+   "author": "Bruno Rijsman",
+   "authorUrl": "https://www.flickr.com/people/37003135@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:A_beach_resort_with_palm_trees_on_Holbox_Island,_Quintana_Roo,_Mexico.jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-resort-3"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Traditional Moroccan Riad Garden and Zellij Courtyard at Bahia Palace, Marrakech, Morocco.jpg",
+   "provider": "wikimedia",
+   "title": "Traditional Moroccan Riad Garden and Zellij Courtyard at Bahia Palace, Marrakech, Morocco.jpg",
+   "author": "Dahbi fatima zahrae",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Dahbi_fatima_zahrae&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Traditional_Moroccan_Riad_Garden_and_Zellij_Courtyard_at_Bahia_Palace,_Marrakech,_Morocco.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-riad-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:11 Terrace pool 11.jpg",
+   "provider": "wikimedia",
+   "title": "11 Terrace pool 11.jpg",
+   "author": "Dutch Morocco Investments SARL",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Dutch_Morocco_Investments_SARL&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:11_Terrace_pool_11.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-riad-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Morning in Ginzan Onsen town seen from the guest room of Kosekiya Bekkan A.jpg",
+   "provider": "wikimedia",
+   "title": "Morning in Ginzan Onsen town seen from the guest room of Kosekiya Bekkan A.jpg",
+   "author": "さかおり",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:%E3%81%95%E3%81%8B%E3%81%8A%E3%82%8A",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Morning_in_Ginzan_Onsen_town_seen_from_the_guest_room_of_Kosekiya_Bekkan_A.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-ryokan-1"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Shimizuya Ryokan (Yunishigawa Onsen).JPG",
+   "provider": "wikimedia",
+   "title": "Shimizuya Ryokan (Yunishigawa Onsen).JPG",
+   "author": "Abasaa",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:%E3%81%82%E3%81%B0%E3%81%95%E3%83%BC",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Shimizuya_Ryokan_(Yunishigawa_Onsen).JPG",
+   "licence": "Public domain",
+   "licenceUrl": null,
+   "family": "Public domain",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "stay-ryokan-2"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Ama Dablam, Nepal.jpg",
+   "provider": "wikimedia",
+   "title": "Ama Dablam, Nepal.jpg",
+   "author": "Vyacheslav Argenberg",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Argenberg",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Ama_Dablam,_Nepal.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "style-adventure"
+   ]
+  },
+  {
+   "key": "wikimedia:File:White sand beach and turquoise sea, Providenciales, Turks and Caicos Islands, 2026 - 07.jpg",
+   "provider": "wikimedia",
+   "title": "White sand beach and turquoise sea, Providenciales, Turks and Caicos Islands, 2026 - 07.jpg",
+   "author": "Caicos Rentals (https://caicosrentals.com)",
+   "authorUrl": "https://caicosrentals.com/",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:White_sand_beach_and_turquoise_sea,_Providenciales,_Turks_and_Caicos_Islands,_2026_-_07.jpg",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "family": "CC BY",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "style-beach"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Borobudur-Temple-Park Indonesia Stupas-of-Borobudur-04.jpg",
+   "provider": "wikimedia",
+   "title": "Borobudur-Temple-Park Indonesia Stupas-of-Borobudur-04.jpg",
+   "author": "CEphoto, Uwe Aranas",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Cccefalon",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Borobudur-Temple-Park_Indonesia_Stupas-of-Borobudur-04.jpg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "style-cultural"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Sunset, Family 2016 04.jpg",
+   "provider": "wikimedia",
+   "title": "Sunset, Family 2016 04.jpg",
+   "author": "Paul Harrison",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:ImagePerson&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Sunset,_Family_2016_04.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "style-family"
+   ]
+  },
+  {
+   "key": "wikimedia:File:A couple silhouette at Ras jebel beach during a golden sunset.jpg",
+   "provider": "wikimedia",
+   "title": "A couple silhouette at Ras jebel beach during a golden sunset.jpg",
+   "author": "Marwenwafi",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Marwenwafi",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:A_couple_silhouette_at_Ras_jebel_beach_during_a_golden_sunset.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "style-honeymoon"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Villa Angelina Luxury Suites Infinity Pool.jpg",
+   "provider": "wikimedia",
+   "title": "Villa Angelina Luxury Suites Infinity Pool.jpg",
+   "author": "Rio Ubatay",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Rioubatay&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Villa_Angelina_Luxury_Suites_Infinity_Pool.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "style-luxury"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Morning Yoga (134921595).jpeg",
+   "provider": "wikimedia",
+   "title": "Morning Yoga (134921595).jpeg",
+   "author": "Baruc Acosta",
+   "authorUrl": "https://500px.com/ahbaruc",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Morning_Yoga_(134921595).jpeg",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "style-wellness"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Lion (Panthera leo) male and cub Etosha.jpg",
+   "provider": "wikimedia",
+   "title": "Lion (Panthera leo) male and cub Etosha.jpg",
+   "author": "Charles J. Sharp",
+   "authorUrl": "https://www.wikidata.org/wiki/Q54800218",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Lion_(Panthera_leo)_male_and_cub_Etosha.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "style-wildlife"
+   ]
+  },
+  {
+   "key": "wikimedia:File:006 Dune 45 in Sossusvlei at sunrise Photo by Giles Laurent.jpg",
+   "provider": "wikimedia",
+   "title": "006 Dune 45 in Sossusvlei at sunrise Photo by Giles Laurent.jpg",
+   "author": "Giles Laurent",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Giles_Laurent",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:006_Dune_45_in_Sossusvlei_at_sunrise_Photo_by_Giles_Laurent.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "system-404"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Foggy fall road (Unsplash).jpg",
+   "provider": "wikimedia",
+   "title": "Foggy fall road (Unsplash).jpg",
+   "author": "Bernd Schulz rappel",
+   "authorUrl": "https://unsplash.com/@rappel",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Foggy_fall_road_(Unsplash).jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "system-500"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Zoutelande (NL), Strand, Blick auf die Nordsee -- 2022 -- 4984.jpg",
+   "provider": "wikimedia",
+   "title": "Zoutelande (NL), Strand, Blick auf die Nordsee -- 2022 -- 4984.jpg",
+   "author": "Dietmar Rabich",
+   "authorUrl": "https://www.wikidata.org/wiki/Q34788025",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Zoutelande_(NL),_Strand,_Blick_auf_die_Nordsee_--_2022_--_4984.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "system-coming-soon"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Footprints in the Sand 2 (3179128762).jpg",
+   "provider": "wikimedia",
+   "title": "Footprints in the Sand 2 (3179128762).jpg",
+   "author": "Benson Kua from Toronto, Canada",
+   "authorUrl": "https://www.flickr.com/people/91545223@N00",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Footprints_in_the_Sand_2_(3179128762).jpg",
+   "licence": "CC BY-SA 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "system-empty"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Antique gold compass (Unsplash).jpg",
+   "provider": "wikimedia",
+   "title": "Antique gold compass (Unsplash).jpg",
+   "author": "Barby Dalbosco barbydalbosco",
+   "authorUrl": "http://unsplash.com/@barbydalbosco",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Antique_gold_compass_(Unsplash).jpg",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "family": "CC0",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "system-maintenance"
+   ]
+  },
+  {
+   "key": "wikimedia:File:Rubjerg Knude Fyr, Hjørring, Denmark, 1807072231, ako.jpg",
+   "provider": "wikimedia",
+   "title": "Rubjerg Knude Fyr, Hjørring, Denmark, 1807072231, ako.jpg",
+   "author": "Ansgar Koreng",
+   "authorUrl": "https://commons.wikimedia.org/wiki/User:Code",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Rubjerg_Knude_Fyr,_Hj%C3%B8rring,_Denmark,_1807072231,_ako.jpg",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "family": "CC BY-SA",
+   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "slots": [
+    "system-offline"
+   ]
+  }
+ ],
+ "counts": {
+  "CC BY-SA": 195,
+  "Public domain": 9,
+  "CC BY": 56,
+  "CC0": 21
+ },
+ "others": [
+  {
+   "name": "Avatars: Lorelei by Lisa Wischofsky, through DiceBear",
+   "what": "The people in testimonials, reviews, customers and staff are generated on the spot from a seed. No real person's photograph is attached to an invented name.",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://www.figma.com/community/file/1198749693280469639"
+  },
+  {
+   "name": "Brand marks: Simple Icons 15.22.0",
+   "what": "Social, sign-in and payment marks, as single-colour paths in src/components/icons/marks.",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://simpleicons.org",
+   "note": "The marks are the property of their owners and appear only where the brief calls for them: card brands at checkout, store badges, social sign-in and social links."
+  },
+  {
+   "name": "Illustrations, textures and the Karvan mark",
+   "what": "Drawn for this template in code (suitcase, compass, passport, map pin, boarding pass, tent, camel caravan, the girih and topographic textures).",
+   "licence": "MIT, with the rest of the template",
+   "licenceUrl": "https://opensource.org/license/mit",
+   "url": "https://upfork.dev"
+  }
+ ]
+}

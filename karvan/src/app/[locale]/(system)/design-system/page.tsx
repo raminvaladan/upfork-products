@@ -3,6 +3,8 @@ import { NextIntlClientProvider } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
 import { DesignSystemPage } from "@/components/design-system/design-system-page"
+import { DS_PHOTOS } from "@/components/design-system/section-photography"
+import { creditsPage, photoCredit, resolvePhotoServer } from "@/lib/api/photos.server"
 import { LOCALES, type Locale } from "@/lib/i18n/locales"
 import { pickMessages } from "@/lib/i18n/messages"
 import { getPathname } from "@/lib/i18n/navigation"
@@ -28,9 +30,21 @@ export default async function Page({ params }: PageProps<"/[locale]/design-syste
   setRequestLocale(locale as Locale)
   const [en, fa] = await Promise.all(LOCALES.map((id) => pickMessages(["common", "designSystem"], id)))
   const messages = { en, fa }
+  // Alt texts and credits are server-only (src/lib/api/photos.server.ts): this page hands the client just the strings it shows.
+  const ids = Object.values(DS_PHOTOS)
+  const credits = creditsPage()
+  const creditLine = (id: string) => {
+    const credit = photoCredit(id)
+    return credit ? `${credit.author.slice(0, 40)} · ${credit.licence}` : ""
+  }
+  const photography = {
+    alts: Object.fromEntries(ids.map((id) => [id, resolvePhotoServer(id).alt])),
+    credits: Object.fromEntries(ids.map((id) => [id, creditLine(id)])),
+    summary: { photos: credits.photos.length, counts: credits.counts },
+  }
   return (
     <NextIntlClientProvider messages={messages[locale as Locale]}>
-      <DesignSystemPage messages={messages} />
+      <DesignSystemPage messages={messages} photography={photography} />
     </NextIntlClientProvider>
   )
 }

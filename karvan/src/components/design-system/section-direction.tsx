@@ -123,7 +123,7 @@ export function SectionDirection() {
   const t = useTranslations("designSystem.direction")
   const sections = useTranslations("designSystem.sections")
   return (
-    <Section id="direction" index={11} title={sections("direction")} lede={t("lede")}>
+    <Section id="direction" index={12} title={sections("direction")} lede={t("lede")}>
       <ul className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {PANELS.map(({ mode, locale }) => (
           <li key={`${mode}-${locale}`} className="grid min-w-0 gap-2">

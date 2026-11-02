@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto"
+import { readFileSync } from "node:fs"
 import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 
@@ -88,4 +89,16 @@ export async function download(url: string, file: string, options: Options = {})
   if (expected && buffer.length !== expected) throw new Error(`short read ${buffer.length}/${expected} ${url}`)
   await write(file, buffer)
   return true
+}
+
+/** `.env.local` (UNSPLASH_ACCESS_KEY, PEXELS_API_KEY): tsx doesn't load it the way Next does. Values already in the environment win. */
+export function loadEnvLocal() {
+  try {
+    for (const line of readFileSync(path.join(ROOT, ".env.local"), "utf8").split(/\r?\n/)) {
+      const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line)
+      if (match && !(match[1] in process.env)) process.env[match[1]] = match[2].replace(/^["']|["']$/g, "")
+    }
+  } catch {
+    // no .env.local: every provider that needs a key is skipped
+  }
 }

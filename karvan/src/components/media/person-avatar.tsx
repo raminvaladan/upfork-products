@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { cn } from "@/lib/utils"
 
 /** A person's face, drawn from their `avatarSeed` by `/api/avatar/<seed>.svg`. While it loads, or if it can't, their initials. */
-export const avatarSrc = (seed: string) => `/api/avatar/${encodeURIComponent(seed)}.svg`
+const avatarSrc = (seed: string) => `/api/avatar/${encodeURIComponent(seed)}.svg`
 
 const initials = (name: string) =>
   name

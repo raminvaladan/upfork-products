@@ -12,7 +12,8 @@ import { cn } from "@/lib/utils"
  * empty or grey; and a fade in once it has loaded. The focal point sets `object-position`, so every crop keeps the subject.
  *
  * It works in both themes because nothing here is the page's colour: the box is the photo's own. An optional `scrim` darkens
- * the edge where text sits, as a mask that reaches zero inside the box (no seam, in light or dark).
+ * the edge where text sits (P1's eased `.scrim-bottom`, a mask that reaches zero inside the box: no seam, in light or dark), and
+ * `.photo-dim` darkens every photograph by 6% in the dark theme (brief §5.1). Put text over a photo in `text-night-foreground`.
  *
  * Before hydration the picture is simply visible (no JavaScript, no problem); once it hydrates, an image that has not
  * loaded yet waits at `data-state="pending"` and fades in on `load`. `alt` is the page's job: use `photoAlt()` from
@@ -41,18 +42,6 @@ export type KarvanImageProps = {
   overlayClassName?: string
 }
 
-/** A scrim is a mask: an eased fall-off (smoothstep) so there is no visible step, reaching exactly zero at its far edge. */
-const fade = (direction: "to top" | "to bottom", max: number) =>
-  `linear-gradient(${direction}, ${Array.from({ length: 9 }, (_, i) => {
-    const t = i / 8
-    return `rgb(0 0 0 / ${(max * (1 - t * t * (3 - 2 * t))).toFixed(3)}) ${(t * 100).toFixed(1)}%`
-  }).join(", ")})`
-
-const SCRIMS = {
-  bottom: { className: "inset-x-0 bottom-0 h-3/5", image: fade("to top", 0.72) },
-  top: { className: "inset-x-0 top-0 h-2/5", image: fade("to bottom", 0.55) },
-} as const
-
 const markPending = (img: HTMLImageElement | null) => {
   if (img && !img.complete) img.parentElement?.setAttribute("data-state", "pending")
 }
@@ -68,7 +57,7 @@ export function KarvanImage({ id, alt, sizes, ratio = "auto", priority, focal, s
     <div
       data-slot="karvan-image"
       data-photo={id}
-      className={cn("group/photo relative isolate overflow-hidden bg-muted", ratio === "fill" && "size-full", className)}
+      className={cn("photo-dim group/photo relative isolate overflow-hidden bg-muted", ratio === "fill" && "size-full", className)}
       style={{ aspectRatio, backgroundColor: photo.dominant ?? undefined }}
     >
       {photo.blurDataURL ? (
@@ -94,12 +83,11 @@ export function KarvanImage({ id, alt, sizes, ratio = "auto", priority, focal, s
       ) : (
         <PhotoFallback />
       )}
-      {scrim === "full" ? <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/30" /> : null}
-      {scrim === "bottom" || scrim === "top" || scrim === "full" ? (
-        <span aria-hidden="true" className={cn("pointer-events-none absolute", SCRIMS[scrim === "top" ? "top" : "bottom"].className)} style={{ backgroundImage: SCRIMS[scrim === "top" ? "top" : "bottom"].image }} />
-      ) : null}
+      {scrim === "full" ? <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-night/30" /> : null}
+      {scrim === "bottom" || scrim === "full" ? <span aria-hidden="true" className="scrim-bottom pointer-events-none absolute inset-x-0 bottom-0 h-3/5" /> : null}
+      {scrim === "top" ? <span aria-hidden="true" className="scrim-bottom pointer-events-none absolute inset-x-0 top-0 h-2/5 -scale-y-100" /> : null}
       {caption ? (
-        <span className="type-caption pointer-events-none absolute end-3 bottom-2 z-10 max-w-[80%] truncate text-white/80 [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]">{caption}</span>
+        <span className="type-caption pointer-events-none absolute end-3 bottom-2 z-10 max-w-[80%] truncate text-night-muted [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]">{caption}</span>
       ) : null}
       {children ? <div className={cn("absolute inset-0 z-10", overlayClassName ?? "flex flex-col justify-end p-5")}>{children}</div> : null}
     </div>

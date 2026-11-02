@@ -5,7 +5,8 @@
     "scripts/**/*.mjs",
     "tests/**/*.ts",
     "scripts/seed/*.ts",
-    "src/app/**/*.fixture.tsx"
+    "src/app/**/*.fixture.tsx",
+    "scripts/images/*.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
@@ -17,8 +18,6 @@
     "src/config/routes.ts"
   ],
   "ignoreDependencies": [
-    "@dicebear/core",
-    "@dicebear/styles",
     "@dnd-kit/core",
     "@dnd-kit/modifiers",
     "@dnd-kit/sortable",
@@ -47,8 +46,10 @@
     "clsx",
     "tailwind-merge",
     "lighthouse",
-    "tsx",
     "shadcn",
     "tailwindcss"
+  ],
+  "ignoreUnresolved": [
+    "server-only"
   ]
 }

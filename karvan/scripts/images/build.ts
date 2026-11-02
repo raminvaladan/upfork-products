@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import { mkdir, readFile, readdir, rm, stat } from "node:fs/promises"
 import path from "node:path"
 import { parseArgs } from "node:util"
@@ -21,7 +22,7 @@ import { SLOTS } from "./manifest"
  * The quality drops by 4 until the folder fits the budget (MB).
  */
 const { values } = parseArgs({ options: { quality: { type: "string" }, budget: { type: "string" }, only: { type: "string" } } })
-const budgetMb = Number(values.budget ?? 56)
+const budgetMb = Number(values.budget ?? 58)
 
 const GRID = [4, 3] as const
 
@@ -32,7 +33,7 @@ const hex2 = (n: number) => n.toString(16).padStart(2, "0")
 const hex1 = (n: number) => Math.min(15, Math.round(n / 17)).toString(16)
 
 async function buildOne(slot: (typeof SLOTS)[number], entry: LockEntry, quality: number): Promise<Built> {
-  const source = fullFile({ provider: entry.provider, id: entry.source }, fullWidthFor(slot))
+  const source = fullFile({ provider: entry.provider, id: entry.source }, fullWidthFor(slot, entry.crop))
   if (!(await exists(source))) throw new Error(`${slot.id}: ${path.relative(ROOT, source)} is not downloaded yet (pnpm images:fetch full)`)
   const meta = await sharp(source).metadata()
   const swap = (meta.orientation ?? 1) >= 5
@@ -60,15 +61,15 @@ async function buildOne(slot: (typeof SLOTS)[number], entry: LockEntry, quality:
 async function main() {
   const lock = await readLock()
   const only = values.only?.split(",")
-  const slots = SLOTS.filter((slot) => lock[slot.id] && (!only || only.some((prefix) => slot.id.startsWith(prefix))))
-  let quality = Number(values.quality ?? 76)
+  const slots = SLOTS.filter((slot) => lock[slot.id] && (!only || only.some((prefix) => slot.id.startsWith(prefix)))).filter((slot) => !only || existsSync(fullFile({ provider: lock[slot.id].provider, id: lock[slot.id].source }, fullWidthFor(slot, lock[slot.id].crop))))
+  let quality = Number(values.quality ?? 62)
   let built: Built[] = []
   for (;;) {
     built = []
     for (const slot of slots) built.push(await buildOne(slot, lock[slot.id], quality))
     const total = built.reduce((sum, item) => sum + item.bytes, 0) / 1024 / 1024
     console.log(`quality ${quality}: ${built.length} files, ${total.toFixed(1)} MB`)
-    if (total <= budgetMb || quality <= 56 || only) break
+    if (total <= budgetMb || quality <= 44 || only) break
     quality -= 4
   }
 
@@ -97,7 +98,8 @@ async function main() {
   await write(metaFile, `${JSON.stringify(sorted(full), null, 1)}\n`)
   await write(liteFile, `${JSON.stringify(sorted(lite))}\n`)
 
-  const bytesBySlot = new Map(built.map((item) => [item.slot.id, item.bytes]))
+  // Credits cover every slot that has a file, not only the ones this run rebuilt (`--only` rebuilds a few).
+  const bytesBySlot = new Map(SLOTS.filter((slot) => lock[slot.id] && existsSync(path.join(ROOT, "public/images", slot.category, `${slot.id}.webp`))).map((slot) => [slot.id, 1]))
   const data = creditsData(lock, bytesBySlot)
   await write(path.join(ROOT, "src/lib/mock/credits.json"), `${JSON.stringify(data, null, 1)}\n`)
   await write(path.join(ROOT, "docs/CREDITS.md"), creditsMarkdown(data))

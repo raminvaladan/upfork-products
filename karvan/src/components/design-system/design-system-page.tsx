@@ -11,13 +11,14 @@ import { SectionDirection } from "./section-direction"
 import { SectionIcons } from "./section-icons"
 import { SectionMotion } from "./section-motion"
 import { SectionOverlays } from "./section-overlays"
+import { SectionPhotography, type PhotographyProps } from "./section-photography"
 import { SectionLayout, SectionShape } from "./section-shape"
 import { SectionStates } from "./section-states"
 import { SectionType } from "./section-type"
 import { SideNav, TopBar } from "./shell"
 
 /** The living style guide (brief §5.6): each later phase copies from what it shows. */
-export function DesignSystemPage({ messages }: { messages: DsMessages }) {
+export function DesignSystemPage({ messages, photography }: { messages: DsMessages; photography: PhotographyProps }) {
   const t = useTranslations("designSystem.shell")
   return (
     <DsMessagesProvider value={messages}>
@@ -43,6 +44,7 @@ export function DesignSystemPage({ messages }: { messages: DsMessages }) {
             <SectionOverlays />
             <SectionData />
             <SectionIcons />
+            <SectionPhotography {...photography} />
             <SectionDirection />
           </div>
         </div>

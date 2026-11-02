@@ -28,6 +28,7 @@ export const SECTION_IDS = [
   "overlays",
   "data",
   "icons",
+  "photography",
   "direction",
 ] as const
 

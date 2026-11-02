@@ -51,7 +51,7 @@ async function main() {
         const other = lock[ref.slice(1)]
         if (!other) throw new Error(`${where}: ${ref.slice(1)} isn't chosen yet`)
         base = { provider: other.provider, source: other.source, title: other.title, pageUrl: other.pageUrl, width: other.width, height: other.height, thumb: other.thumb, original: other.original, author: other.author, authorUrl: other.authorUrl, licence: other.licence, licenceUrl: other.licenceUrl, ...(other.download ? { download: other.download } : {}) }
-        reuse = true
+        reuse = ref.slice(1) !== id
       } else {
         // "<other slot>:<n>" takes candidate n from another slot's sheet (the same photograph seen under another query)
         const [from, n] = ref.includes(":") ? ref.split(":") : [id, ref]

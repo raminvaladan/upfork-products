@@ -2,7 +2,7 @@ import { statSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { parseArgs } from "node:util"
 
-import { download, exists, pool, write } from "./lib/net"
+import { download, exists, loadEnvLocal, pool, write } from "./lib/net"
 import { candidateFile, fullFile, fullWidthFor, thumbFile } from "./lib/paths"
 import { readLock } from "./lib/lock"
 import { SLOTS, type Slot } from "./manifest"
@@ -25,6 +25,7 @@ const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: { only: { type: "string" }, providers: { type: "string" }, refresh: { type: "boolean" }, rerank: { type: "boolean" }, top: { type: "string" }, concurrency: { type: "string" } },
 })
+loadEnvLocal()
 const command = positionals[0]
 const only = values.only
 const top = Number(values.top ?? 18)
@@ -146,14 +147,14 @@ async function full() {
   const lock = await readLock()
   const slots = selected().filter((slot) => lock[slot.id])
   const jobs = slots.map((slot) => ({ slot, entry: lock[slot.id] }))
-  const unique = [...new Map(jobs.map((job) => [`${job.entry.provider}:${job.entry.source}:${fullWidthFor(job.slot)}`, job])).values()]
+  const unique = [...new Map(jobs.map((job) => [`${job.entry.provider}:${job.entry.source}:${fullWidthFor(job.slot, job.entry.crop)}`, job])).values()]
   let bytes = 0
   let fetched = 0
   const started = Date.now()
   console.log(`${unique.length} full-size pictures for ${slots.length} chosen slots`)
   await pool(unique, Number(values.concurrency ?? 2), async ({ slot, entry }) => {
     const candidate = { provider: entry.provider, id: entry.source, thumb: entry.thumb, original: entry.original, width: entry.width }
-    const width = fullWidthFor(slot)
+    const width = fullWidthFor(slot, entry.crop)
     const file = fullFile(candidate, width)
     const url = entry.provider === "wikimedia" ? wikimediaAtWidth(candidate, width) : entry.original
     if (await download(url, file, { retries: 5, timeoutMs: 180_000 })) {

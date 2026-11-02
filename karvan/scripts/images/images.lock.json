@@ -140,6 +140,12 @@
       0.5,
       0.5
     ],
+    "crop": [
+      0.1,
+      0.09,
+      0.82,
+      0.8
+    ],
     "alt": {
       "en": "A weathered portolan chart from 1504, coastlines and compass lines on old parchment",
       "fa": "نقشهٔ دریایی کهنه‌شده‌ای از سال ۱۵۰۴ با خط ساحل‌ها و خطوط قطب‌نما روی پوست قدیمی"
@@ -440,24 +446,24 @@
   },
   "activity-tea-ceremony-kyoto": {
     "provider": "wikimedia",
-    "source": "File:Japanese tea ceremony setup in Sapporo, Japan (34).jpg",
-    "title": "Japanese tea ceremony setup in Sapporo, Japan (34).jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Japanese_tea_ceremony_setup_in_Sapporo,_Japan_(34).jpg",
-    "width": 4160,
-    "height": 3120,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Japanese_tea_ceremony_setup_in_Sapporo%2C_Japan_%2834%29.jpg/330px-Japanese_tea_ceremony_setup_in_Sapporo%2C_Japan_%2834%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/3/35/Japanese_tea_ceremony_setup_in_Sapporo%2C_Japan_%2834%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Savannah Rivka",
-    "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Savannah_Rivka&action=edit&redlink=1",
-    "licence": "CC BY-SA 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "File:Japanese tea ceremony 20100502 Japan Matsuri 11.jpg",
+    "title": "Japanese tea ceremony 20100502 Japan Matsuri 11.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Japanese_tea_ceremony_20100502_Japan_Matsuri_11.jpg",
+    "width": 5184,
+    "height": 3456,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Japanese_tea_ceremony_20100502_Japan_Matsuri_11.jpg/330px-Japanese_tea_ceremony_20100502_Japan_Matsuri_11.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/b/be/Japanese_tea_ceremony_20100502_Japan_Matsuri_11.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Georges Seguin (Okki)",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Okki",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "focal": [
       0.5,
       0.5
     ],
     "alt": {
-      "en": "A tea ceremony set laid out on black lacquer tables, with a kettle and tea bowls",
-      "fa": "ست مراسم چای روی میزهای لاکی سیاه، با کتری و کاسه‌های چای"
+      "en": "A host in a pink kimono pouring hot water over a tea bowl and whisk on a red tray, face out of frame",
+      "fa": "میزبانی با کیمونوی صورتی که آب داغ را روی کاسه و همزن چای در سینی‌ای سرخ می‌ریزد؛ چهره بیرون از قاب است"
     }
   },
   "activity-transfer": {
@@ -792,24 +798,24 @@
   },
   "deal-8": {
     "provider": "wikimedia",
-    "source": "File:Strasbourg Christkindelsmärik 30 nov 2014.jpg",
-    "title": "Strasbourg Christkindelsmärik 30 nov 2014.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Strasbourg_Christkindelsm%C3%A4rik_30_nov_2014.jpg",
-    "width": 5122,
-    "height": 3415,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Strasbourg_Christkindelsm%C3%A4rik_30_nov_2014.jpg/330px-Strasbourg_Christkindelsm%C3%A4rik_30_nov_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Strasbourg_Christkindelsm%C3%A4rik_30_nov_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Photo Claude TRUONG-NGOC",
-    "authorUrl": "https://commons.wikimedia.org/wiki/User:Ctruongngoc",
-    "licence": "CC BY-SA 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "File:Strasbourg Christmas market (51228458506).jpg",
+    "title": "Strasbourg Christmas market (51228458506).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Strasbourg_Christmas_market_(51228458506).jpg",
+    "width": 4512,
+    "height": 2538,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Strasbourg_Christmas_market_%2851228458506%29.jpg/330px-Strasbourg_Christmas_market_%2851228458506%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/2/27/Strasbourg_Christmas_market_%2851228458506%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Jorge Franganillo",
+    "authorUrl": "https://www.flickr.com/people/46191841@N00",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
     "focal": [
       0.5,
       0.5
     ],
     "alt": {
-      "en": "The gate of the Christkindelsmärik in Strasbourg, framed in green lights at night",
-      "fa": "سردر بازار کریسمس استراسبورگ که شب با چراغ‌های سبز قاب شده است"
+      "en": "Half-timbered houses and a crowd at the Strasbourg Christmas market at dusk",
+      "fa": "خانه‌های تیرچه‌دار و جمعیت در بازار کریسمس استراسبورگ هنگام گرگ‌ومیش"
     }
   },
   "dest-amalfi-coast-aerial": {
@@ -1298,24 +1304,24 @@
   },
   "dest-cairo-giza-nature": {
     "provider": "wikimedia",
-    "source": "File:Cairo sunset - panoramio (2).jpg",
-    "title": "Cairo sunset - panoramio (2).jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Cairo_sunset_-_panoramio_(2).jpg",
-    "width": 3008,
-    "height": 2000,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Cairo_sunset_-_panoramio_%282%29.jpg/330px-Cairo_sunset_-_panoramio_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/7/78/Cairo_sunset_-_panoramio_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Hassan Gaafar",
-    "authorUrl": "https://web.archive.org/web/20161029195730/http://www.panoramio.com/user/2254301?with_photo_id=102838116",
-    "licence": "CC BY 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "File:Giza, Dahshur and Saqqara - Giza8268.jpg",
+    "title": "Giza, Dahshur and Saqqara - Giza8268.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Giza,_Dahshur_and_Saqqara_-_Giza8268.jpg",
+    "width": 5184,
+    "height": 3456,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Giza%2C_Dahshur_and_Saqqara_-_Giza8268.jpg/330px-Giza%2C_Dahshur_and_Saqqara_-_Giza8268.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Giza%2C_Dahshur_and_Saqqara_-_Giza8268.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "lumoplank",
+    "authorUrl": "https://www.flickr.com/people/199350666@N08",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "focal": [
       0.5,
-      0.6
+      0.55
     ],
     "alt": {
-      "en": "The sun setting orange over the rooftops of Cairo",
-      "fa": "غروب نارنجی خورشید بالای بام‌های قاهره"
+      "en": "The Step Pyramid of Djoser at Saqqara rising from the desert sand under a pale blue sky",
+      "fa": "هرم پلکانی جوسر در سقاره که از شن‌های بیابان سر برآورده، زیر آسمانی آبیِ کم‌رنگ"
     }
   },
   "dest-cairo-giza-street": {
@@ -1364,24 +1370,24 @@
   },
   "dest-cape-town-cover": {
     "provider": "wikimedia",
-    "source": "File:Bloubergstrand, South Africa8.jpg",
-    "title": "Bloubergstrand, South Africa8.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Bloubergstrand,_South_Africa8.jpg",
-    "width": 5590,
-    "height": 3727,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Bloubergstrand%2C_South_Africa8.jpg/330px-Bloubergstrand%2C_South_Africa8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Bloubergstrand%2C_South_Africa8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "dconvertini",
-    "authorUrl": "https://www.flickr.com/people/42477684@N08",
-    "licence": "CC BY-SA 2.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "File:Table Mountain from Blouberg - South Africa (3609949385).jpg",
+    "title": "Table Mountain from Blouberg - South Africa (3609949385).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Table_Mountain_from_Blouberg_-_South_Africa_(3609949385).jpg",
+    "width": 4096,
+    "height": 2731,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Table_Mountain_from_Blouberg_-_South_Africa_%283609949385%29.jpg/330px-Table_Mountain_from_Blouberg_-_South_Africa_%283609949385%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Table_Mountain_from_Blouberg_-_South_Africa_%283609949385%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "South African Tourism from South Africa",
+    "authorUrl": "https://www.flickr.com/people/25779097@N08",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
     "focal": [
       0.5,
-      0.4
+      0.35
     ],
     "alt": {
-      "en": "Table Mountain across the bay from the white sand of Bloubergstrand",
-      "fa": "کوه تیبل در آن‌سوی خلیج، از شن‌های سفید بلوبرگ‌استرند"
+      "en": "Table Mountain's flat top beyond the surf of Bloubergstrand, with a few people playing in the waves",
+      "fa": "قلهٔ مسطح کوه تیبل در آن‌سوی موج‌های بلوبرگ‌استرند، با چند نفر که در موج‌ها بازی می‌کنند"
     }
   },
   "dest-cape-town-food": {
@@ -1848,24 +1854,24 @@
   },
   "dest-ha-long-bay-street": {
     "provider": "wikimedia",
-    "source": "File:Fishing Village in Ha Long Bay, Vietnam - panoramio (2).jpg",
-    "title": "Fishing Village in Ha Long Bay, Vietnam - panoramio (2).jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Fishing_Village_in_Ha_Long_Bay,_Vietnam_-_panoramio_(2).jpg",
-    "width": 4588,
-    "height": 3430,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Fishing_Village_in_Ha_Long_Bay%2C_Vietnam_-_panoramio_%282%29.jpg/330px-Fishing_Village_in_Ha_Long_Bay%2C_Vietnam_-_panoramio_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Fishing_Village_in_Ha_Long_Bay%2C_Vietnam_-_panoramio_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Michelle Maria",
-    "authorUrl": "https://web.archive.org/web/20161025034344/http://www.panoramio.com/user/7406641?with_photo_id=86427963",
-    "licence": "CC BY 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "File:Cát Bà Island.jpg",
+    "title": "Cát Bà Island.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:C%C3%A1t_B%C3%A0_Island.jpg",
+    "width": 3941,
+    "height": 2955,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/C%C3%A1t_B%C3%A0_Island.jpg/330px-C%C3%A1t_B%C3%A0_Island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/3c/C%C3%A1t_B%C3%A0_Island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Christophe95",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Christophe95",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "focal": [
       0.5,
       0.5
     ],
     "alt": {
-      "en": "A floating fishing village among the limestone peaks of Ha Long Bay",
-      "fa": "دهکده‌ای شناور از ماهیگیران، میان قله‌های آهکی خلیج ها لانگ"
+      "en": "Fishing boats moored in a calm bay below the green hills of Cát Bà Island",
+      "fa": "قایق‌های ماهیگیری لنگرانداخته در خلیجی آرام، زیر تپه‌های سبز جزیرهٔ کات با"
     }
   },
   "dest-iceland-aerial": {
@@ -2178,24 +2184,24 @@
   },
   "dest-istanbul-food": {
     "provider": "wikimedia",
-    "source": "File:Turkish breakfast in Rumelihisarı.jpg",
-    "title": "Turkish breakfast in Rumelihisarı.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Turkish_breakfast_in_Rumelihisar%C4%B1.jpg",
-    "width": 4000,
-    "height": 2251,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Turkish_breakfast_in_Rumelihisar%C4%B1.jpg/330px-Turkish_breakfast_in_Rumelihisar%C4%B1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Turkish_breakfast_in_Rumelihisar%C4%B1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Jwslubbock",
-    "authorUrl": "https://commons.wikimedia.org/wiki/User:Jwslubbock",
-    "licence": "CC BY-SA 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "File:Turkish Breakfast Spread.jpg",
+    "title": "Turkish Breakfast Spread.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Turkish_Breakfast_Spread.jpg",
+    "width": 4032,
+    "height": 3024,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Turkish_Breakfast_Spread.jpg/330px-Turkish_Breakfast_Spread.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/67/Turkish_Breakfast_Spread.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Glassmug29",
+    "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Glassmug29&action=edit&redlink=1",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "focal": [
       0.5,
       0.5
     ],
     "alt": {
-      "en": "A Turkish breakfast table with olives, cheese, eggs, bread and glasses of orange juice",
-      "fa": "میز صبحانهٔ ترکی با زیتون، پنیر، تخم‌مرغ، نان و لیوان‌های آب‌پرتقال"
+      "en": "A Turkish breakfast spread on a wooden board, tomatoes, cucumber, olives and oil",
+      "fa": "سفرهٔ صبحانهٔ ترکی روی تخته‌ای چوبی با گوجه، خیار، زیتون و روغن زیتون"
     }
   },
   "dest-istanbul-landmark": {
@@ -2332,15 +2338,15 @@
   },
   "dest-kerala-landmark": {
     "provider": "wikimedia",
-    "source": "File:Sunset with Chinese Fishing Nets, Fort Kochi 2.jpg",
-    "title": "Sunset with Chinese Fishing Nets, Fort Kochi 2.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Sunset_with_Chinese_Fishing_Nets,_Fort_Kochi_2.jpg",
-    "width": 4928,
-    "height": 3264,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Sunset_with_Chinese_Fishing_Nets%2C_Fort_Kochi_2.jpg/330px-Sunset_with_Chinese_Fishing_Nets%2C_Fort_Kochi_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/7/75/Sunset_with_Chinese_Fishing_Nets%2C_Fort_Kochi_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Rangan Datta Wiki",
-    "authorUrl": "https://commons.wikimedia.org/wiki/User:Rangan_Datta_Wiki",
+    "source": "File:Chinese fishing nets at Fort Kochi beach IMG 20251227 153114554.jpg",
+    "title": "Chinese fishing nets at Fort Kochi beach IMG 20251227 153114554.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Chinese_fishing_nets_at_Fort_Kochi_beach_IMG_20251227_153114554.jpg",
+    "width": 4096,
+    "height": 2304,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Chinese_fishing_nets_at_Fort_Kochi_beach_IMG_20251227_153114554.jpg/330px-Chinese_fishing_nets_at_Fort_Kochi_beach_IMG_20251227_153114554.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Chinese_fishing_nets_at_Fort_Kochi_beach_IMG_20251227_153114554.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Ranjithsiji",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Ranjithsiji",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "focal": [
@@ -2348,8 +2354,8 @@
       0.5
     ],
     "alt": {
-      "en": "Chinese fishing nets in silhouette against the dusk sky at Fort Kochi",
-      "fa": "تورهای ماهیگیری چینی در سیاهی غروب، در فورت کوچی"
+      "en": "Chinese fishing nets raised over the water at Fort Kochi beach, a blue-roofed boat beside them",
+      "fa": "تورهای ماهیگیری چینی که بر آب فورت کوچی بالا آمده‌اند، با قایقی سقف‌آبی در کنارشان"
     }
   },
   "dest-kerala-nature": {
@@ -2904,37 +2910,15 @@
   },
   "dest-maldives-street": {
     "provider": "wikimedia",
-    "source": "File:Maafushi island.jpg",
-    "title": "Maafushi island.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Maafushi_island.jpg",
-    "width": 3008,
-    "height": 2000,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Maafushi_island.jpg/330px-Maafushi_island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/9/95/Maafushi_island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Nattu from Male', Maldives",
-    "authorUrl": "https://www.flickr.com/people/33345813@N00",
-    "licence": "CC BY 2.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
-    "focal": [
-      0.5,
-      0.5
-    ],
-    "alt": {
-      "en": "A quiet road lined with palms on Maafushi, a local island in the Maldives",
-      "fa": "جاده‌ای آرام با نخل‌های دو سو در مافوشی، جزیره‌ای محلی در مالدیو"
-    }
-  },
-  "dest-marrakech-aerial": {
-    "provider": "wikimedia",
-    "source": "File:Koutoubia minaret from the city.JPG",
-    "title": "Koutoubia minaret from the city.JPG",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Koutoubia_minaret_from_the_city.JPG",
-    "width": 5184,
-    "height": 3456,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Koutoubia_minaret_from_the_city.JPG/330px-Koutoubia_minaret_from_the_city.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/1/10/Koutoubia_minaret_from_the_city.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Schorle",
-    "authorUrl": "https://commons.wikimedia.org/wiki/User:Schorle",
+    "source": "File:Malé Maldives (1).jpg",
+    "title": "Malé Maldives (1).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Mal%C3%A9_Maldives_(1).jpg",
+    "width": 4708,
+    "height": 2301,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Mal%C3%A9_Maldives_%281%29.jpg/330px-Mal%C3%A9_Maldives_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Mal%C3%A9_Maldives_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Gzzz",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Gzzz",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "focal": [
@@ -2942,8 +2926,30 @@
       0.5
     ],
     "alt": {
-      "en": "The Koutoubia minaret above the terracotta rooftops of Marrakech",
-      "fa": "مناره‌ٔ کوتوبیا بالای بام‌های سفالی مراکش"
+      "en": "Malé's crowded waterfront of apartment blocks and boats seen across the harbour",
+      "fa": "ساحل شلوغ ماله با ساختمان‌های مسکونی و قایق‌ها، از آن‌سوی بندر"
+    }
+  },
+  "dest-marrakech-aerial": {
+    "provider": "wikimedia",
+    "source": "File:Marrakech (25561912075).jpg",
+    "title": "Marrakech (25561912075).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Marrakech_(25561912075).jpg",
+    "width": 4032,
+    "height": 3024,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Marrakech_%2825561912075%29.jpg/330px-Marrakech_%2825561912075%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Marrakech_%2825561912075%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Ty Terrasso from Houston",
+    "authorUrl": "https://www.flickr.com/people/24299566@N04",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "focal": [
+      0.5,
+      0.5
+    ],
+    "alt": {
+      "en": "A brick tower and the flat rooftops of Marrakech glowing in the last light of sunset",
+      "fa": "برجی آجری و بام‌های مسطح مراکش در آخرین نور غروب"
     }
   },
   "dest-marrakech-cover": {
@@ -4114,24 +4120,24 @@
   },
   "dest-shiraz-aerial": {
     "provider": "wikimedia",
-    "source": "File:Iran - Pars - Perspolis - panoramio.jpg",
-    "title": "Iran - Pars - Perspolis - panoramio.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Iran_-_Pars_-_Perspolis_-_panoramio.jpg",
-    "width": 2500,
-    "height": 1750,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Iran_-_Pars_-_Perspolis_-_panoramio.jpg/330px-Iran_-_Pars_-_Perspolis_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/6/68/Iran_-_Pars_-_Perspolis_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Alireza Javaheri",
-    "authorUrl": "https://web.archive.org/web/20161025034143/http://www.panoramio.com/user/1317158?with_photo_id=83725179",
-    "licence": "CC BY 3.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "File:Quran Gate Night Long Exposure 2.jpg",
+    "title": "Quran Gate Night Long Exposure 2.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Quran_Gate_Night_Long_Exposure_2.jpg",
+    "width": 2000,
+    "height": 1333,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Quran_Gate_Night_Long_Exposure_2.jpg/330px-Quran_Gate_Night_Long_Exposure_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Quran_Gate_Night_Long_Exposure_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "VahiD ST66",
+    "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:VahiD_ST66&action=edit&redlink=1",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "focal": [
       0.5,
       0.5
     ],
     "alt": {
-      "en": "Persepolis from above, the great terrace of the palace ruins in golden light",
-      "fa": "تخت جمشید از بالا؛ سکوی بزرگ ویرانه‌های کاخ در نور زرین"
+      "en": "Shiraz at night from the hill by the Quran Gate, light trails on the road and the lit city below",
+      "fa": "شیراز در شب از تپهٔ دروازهٔ قرآن؛ رد نور خودروها روی جاده و شهر روشن در پایین"
     }
   },
   "dest-shiraz-cover": {
@@ -4400,24 +4406,24 @@
   },
   "dest-sydney-cover": {
     "provider": "wikimedia",
-    "source": "File:Sydney Opera House and Harbour Bridge, southeast view 20230224 1.jpg",
-    "title": "Sydney Opera House and Harbour Bridge, southeast view 20230224 1.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge,_southeast_view_20230224_1.jpg",
-    "width": 7924,
-    "height": 4457,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Sydney_Opera_House_and_Harbour_Bridge%2C_southeast_view_20230224_1.jpg/330px-Sydney_Opera_House_and_Harbour_Bridge%2C_southeast_view_20230224_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Sydney_Opera_House_and_Harbour_Bridge%2C_southeast_view_20230224_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "DXR",
-    "authorUrl": "https://commons.wikimedia.org/wiki/User:DXR",
-    "licence": "CC BY-SA 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "File:Sydney Harbour including Harbour bridge and Opera House.jpg",
+    "title": "Sydney Harbour including Harbour bridge and Opera House.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Sydney_Harbour_including_Harbour_bridge_and_Opera_House.jpg",
+    "width": 6000,
+    "height": 4000,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Sydney_Harbour_including_Harbour_bridge_and_Opera_House.jpg/330px-Sydney_Harbour_including_Harbour_bridge_and_Opera_House.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Sydney_Harbour_including_Harbour_bridge_and_Opera_House.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Gibrate1",
+    "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Gibrate1&action=edit&redlink=1",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "focal": [
       0.5,
       0.5
     ],
     "alt": {
-      "en": "Sydney Opera House and the Harbour Bridge across calm blue harbour water",
-      "fa": "اپرای سیدنی و پل بندر روی آب آرام و آبی بندر"
+      "en": "The Harbour Bridge and the Opera House against a blazing orange sunset over Sydney Harbour",
+      "fa": "پل بندر و اپرای سیدنی در برابر غروبی نارنجی و درخشان بر بندر سیدنی"
     }
   },
   "dest-sydney-food": {
@@ -4444,24 +4450,24 @@
   },
   "dest-sydney-landmark": {
     "provider": "wikimedia",
-    "source": "File:Sydney (AU), Opera House -- 2019 -- 3061-4.jpg",
-    "title": "Sydney (AU), Opera House -- 2019 -- 3061-4.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Sydney_(AU),_Opera_House_--_2019_--_3061-4.jpg",
-    "width": 8897,
-    "height": 5561,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Sydney_%28AU%29%2C_Opera_House_--_2019_--_3061-4.jpg/330px-Sydney_%28AU%29%2C_Opera_House_--_2019_--_3061-4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Sydney_%28AU%29%2C_Opera_House_--_2019_--_3061-4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Dietmar Rabich",
-    "authorUrl": "https://www.wikidata.org/wiki/Q34788025",
-    "licence": "CC BY-SA 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "File:Sydney opera house side view.jpg",
+    "title": "Sydney opera house side view.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Sydney_opera_house_side_view.jpg",
+    "width": 3072,
+    "height": 2048,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Sydney_opera_house_side_view.jpg/330px-Sydney_opera_house_side_view.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/38/Sydney_opera_house_side_view.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Mfield, Matthew Field, http://www.photography.mattfield.com",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Mfield",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "focal": [
       0.5,
       0.5
     ],
     "alt": {
-      "en": "The sandstone-coloured shells of the Sydney Opera House against a clear sky",
-      "fa": "پوسته‌های به‌رنگ ماسه‌سنگ اپرای سیدنی در برابر آسمانی صاف"
+      "en": "The white sail-shaped shells of the Sydney Opera House seen from the side across calm water",
+      "fa": "پوسته‌های سفید بادبانی‌شکل اپرای سیدنی از کنار و آن‌سوی آب آرام"
     }
   },
   "dest-sydney-nature": {
@@ -4774,15 +4780,15 @@
   },
   "dest-zanzibar-aerial": {
     "provider": "wikimedia",
-    "source": "File:Unguja island from Air.jpg",
-    "title": "Unguja island from Air.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Unguja_island_from_Air.jpg",
-    "width": 4023,
-    "height": 2682,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Unguja_island_from_Air.jpg/330px-Unguja_island_from_Air.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/4/49/Unguja_island_from_Air.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "David Berkowitz",
-    "authorUrl": null,
+    "source": "File:Approaching Zanzibar.jpg",
+    "title": "Approaching Zanzibar.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Approaching_Zanzibar.jpg",
+    "width": 3872,
+    "height": 2592,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Approaching_Zanzibar.jpg/330px-Approaching_Zanzibar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Approaching_Zanzibar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Rob from United Kingdom",
+    "authorUrl": "https://www.flickr.com/people/86368962@N00",
     "licence": "CC BY 2.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
     "focal": [
@@ -4790,8 +4796,8 @@
       0.5
     ],
     "alt": {
-      "en": "Unguja island from the air, a turquoise lagoon and a sandbank off the coast of Zanzibar",
-      "fa": "جزیرهٔ اونگوجا از هوا؛ تالابی فیروزه‌ای و تپه‌ای شنی در ساحل زنگبار"
+      "en": "A small green island ringed by turquoise water and white cloud, seen from an aircraft on approach to Zanzibar",
+      "fa": "جزیره‌ای کوچک و سبز با حلقه‌ای از آب فیروزه‌ای و ابر سفید، از هواپیما هنگام فرود به زنگبار"
     }
   },
   "dest-zanzibar-cover": {
@@ -4818,15 +4824,15 @@
   },
   "dest-zanzibar-food": {
     "provider": "wikimedia",
-    "source": "File:Harvesting seaweed in Jambiani.jpg",
-    "title": "Harvesting seaweed in Jambiani.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Harvesting_seaweed_in_Jambiani.jpg",
-    "width": 5457,
-    "height": 3560,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Harvesting_seaweed_in_Jambiani.jpg/330px-Harvesting_seaweed_in_Jambiani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/8/85/Harvesting_seaweed_in_Jambiani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Yann Macherez",
-    "authorUrl": "https://commons.wikimedia.org/wiki/User:Yann_Macherez",
+    "source": "File:Fresh nutmeg in Zanzibar (Tanzania).JPG",
+    "title": "Fresh nutmeg in Zanzibar (Tanzania).JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Fresh_nutmeg_in_Zanzibar_(Tanzania).JPG",
+    "width": 3008,
+    "height": 2000,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Fresh_nutmeg_in_Zanzibar_%28Tanzania%29.JPG/330px-Fresh_nutmeg_in_Zanzibar_%28Tanzania%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Fresh_nutmeg_in_Zanzibar_%28Tanzania%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "User:Babacrash",
+    "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Babacrash&action=edit&redlink=1",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "focal": [
@@ -4834,8 +4840,8 @@
       0.5
     ],
     "alt": {
-      "en": "Two women harvesting seaweed in the shallows at Jambiani, in bright kanga cloth",
-      "fa": "دو زن با پارچه‌های رنگارنگ کانگا که در آب کم‌عمق جامبیانی جلبک دریایی برداشت می‌کنند"
+      "en": "A hand holding a freshly split nutmeg fruit with its red mace, from a Zanzibar spice farm",
+      "fa": "دستی که میوهٔ جوز هندیِ تازه‌شکافته را با بادرنگ سرخش نگه داشته، از یک مزرعهٔ ادویهٔ زنگبار"
     }
   },
   "dest-zanzibar-landmark": {
@@ -4918,8 +4924,14 @@
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "focal": [
-      0.7,
-      0.4
+      0.62,
+      0.55
+    ],
+    "crop": [
+      0,
+      0.14,
+      0.8,
+      0.86
     ],
     "alt": {
       "en": "Hot air balloons drifting over the fairy-chimney valleys of Cappadocia in golden sunrise light",
@@ -4928,24 +4940,24 @@
   },
   "hero-2": {
     "provider": "wikimedia",
-    "source": "File:Santorini sunset.JPG",
-    "title": "Santorini sunset.JPG",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Santorini_sunset.JPG",
-    "width": 3024,
-    "height": 2016,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Santorini_sunset.JPG/330px-Santorini_sunset.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/0/03/Santorini_sunset.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Beatriz Posada Alonso",
-    "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Beatrizposada&action=edit&redlink=1",
+    "source": "File:Santorini, Greece - panoramio (59).jpg",
+    "title": "Santorini, Greece - panoramio (59).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Santorini,_Greece_-_panoramio_(59).jpg",
+    "width": 5472,
+    "height": 3648,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Santorini%2C_Greece_-_panoramio_%2859%29.jpg/330px-Santorini%2C_Greece_-_panoramio_%2859%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/8/89/Santorini%2C_Greece_-_panoramio_%2859%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "logopop",
+    "authorUrl": "https://web.archive.org/web/20161101130332/http://www.panoramio.com/user/2412002?with_photo_id=128472751",
     "licence": "CC BY-SA 3.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "focal": [
-      0.35,
-      0.5
+      0.5,
+      0.45
     ],
     "alt": {
-      "en": "The white houses of Santorini on the caldera cliff at sunset, a cruise ship on the sea below",
-      "fa": "خانه‌های سفید سانتورینی بر صخرهٔ کالدرا هنگام غروب و کشتی‌ای روی دریا در زیرشان"
+      "en": "The sun setting over the Santorini caldera, a palm frond and a rooftop in the foreground and the island of Thirasia beyond",
+      "fa": "غروب خورشید بر کالدرای سانتورینی، با برگ نخل و بامی در پیش‌زمینه و جزیرهٔ تیراسیا در آن‌سو"
     }
   },
   "hero-3": {
@@ -4994,24 +5006,24 @@
   },
   "hero-5": {
     "provider": "wikimedia",
-    "source": "File:Maldives (33578378613).jpg",
-    "title": "Maldives (33578378613).jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Maldives_(33578378613).jpg",
-    "width": 5705,
-    "height": 3803,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Maldives_%2833578378613%29.jpg/330px-Maldives_%2833578378613%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/6/69/Maldives_%2833578378613%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Maciej Kraus",
-    "authorUrl": "https://www.flickr.com/people/138892959@N03",
-    "licence": "CC BY 2.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "File:Sunset at Lagoon, Emboodhoo, Male, Maldives.jpg",
+    "title": "Sunset at Lagoon, Emboodhoo, Male, Maldives.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Sunset_at_Lagoon,_Emboodhoo,_Male,_Maldives.jpg",
+    "width": 8192,
+    "height": 5464,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Sunset_at_Lagoon%2C_Emboodhoo%2C_Male%2C_Maldives.jpg/330px-Sunset_at_Lagoon%2C_Emboodhoo%2C_Male%2C_Maldives.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Sunset_at_Lagoon%2C_Emboodhoo%2C_Male%2C_Maldives.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Alexandre Hadrien Denis Faux",
+    "authorUrl": "https://www.flickr.com/photos/36863745@N08/",
+    "licence": "CC0",
+    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "focal": [
-      0.4,
-      0.55
+      0.5,
+      0.4
     ],
     "alt": {
-      "en": "A wooden jetty running out into a pale turquoise Maldivian lagoon at dusk",
-      "fa": "اسکله‌ای چوبی که در غروب به تالابی فیروزه‌ای و روشن در مالدیو می‌رسد"
+      "en": "A low sun over a Maldivian lagoon at Emboodhoo, palms in silhouette along the shore",
+      "fa": "خورشیدی کم‌ارتفاع بر تالابی در مالدیو، در امبودو، با نخل‌هایی که کنار ساحل سیاه دیده می‌شوند"
     }
   },
   "hero-6": {
@@ -5764,15 +5776,15 @@
   },
   "stay-lodge-2": {
     "provider": "wikimedia",
-    "source": "File:Mountain lodge Tomčeva koča, Karawanks, Slovenia.jpg",
-    "title": "Mountain lodge Tomčeva koča, Karawanks, Slovenia.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Mountain_lodge_Tom%C4%8Deva_ko%C4%8Da,_Karawanks,_Slovenia.jpg",
-    "width": 5472,
-    "height": 3265,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Mountain_lodge_Tom%C4%8Deva_ko%C4%8Da%2C_Karawanks%2C_Slovenia.jpg/330px-Mountain_lodge_Tom%C4%8Deva_ko%C4%8Da%2C_Karawanks%2C_Slovenia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Mountain_lodge_Tom%C4%8Deva_ko%C4%8Da%2C_Karawanks%2C_Slovenia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Michal Klajban",
-    "authorUrl": "https://commons.wikimedia.org/wiki/User:Podzemnik",
+    "source": "File:Frasdorfer Hütte.jpg",
+    "title": "Frasdorfer Hütte.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Frasdorfer_H%C3%BCtte.jpg",
+    "width": 4032,
+    "height": 3024,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Frasdorfer_H%C3%BCtte.jpg/330px-Frasdorfer_H%C3%BCtte.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Frasdorfer_H%C3%BCtte.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Geowogd",
+    "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Geowogd&action=edit&redlink=1",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "focal": [
@@ -5780,30 +5792,30 @@
       0.5
     ],
     "alt": {
-      "en": "A white mountain lodge with a long pitched roof on a green meadow edged by forest",
-      "fa": "کلبهٔ کوهستانی سفید با بام شیب‌دار و بلند روی علفزاری که جنگل دورش را گرفته"
+      "en": "A chalet-style mountain lodge with a wooden sun deck and loungers among pines",
+      "fa": "لاجی کوهستانی به سبک شاله با عرشهٔ چوبی آفتاب‌گیر و تخت‌های استراحت میان کاج‌ها"
     }
   },
   "stay-lodge-3": {
     "provider": "wikimedia",
-    "source": "File:Maple Valley, WA - Lake Wilderness Lodge interior 02.jpg",
-    "title": "Maple Valley, WA - Lake Wilderness Lodge interior 02.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Maple_Valley,_WA_-_Lake_Wilderness_Lodge_interior_02.jpg",
-    "width": 3264,
-    "height": 2448,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Maple_Valley%2C_WA_-_Lake_Wilderness_Lodge_interior_02.jpg/330px-Maple_Valley%2C_WA_-_Lake_Wilderness_Lodge_interior_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Maple_Valley%2C_WA_-_Lake_Wilderness_Lodge_interior_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Joe Mabel",
-    "authorUrl": "https://commons.wikimedia.org/wiki/User:Jmabel",
-    "licence": "CC BY-SA 3.0",
-    "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "File:Jaci's Lodge, Madikwe Game Reserve, North West, South Africa (20533373235).jpg",
+    "title": "Jaci's Lodge, Madikwe Game Reserve, North West, South Africa (20533373235).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Jaci%27s_Lodge,_Madikwe_Game_Reserve,_North_West,_South_Africa_(20533373235).jpg",
+    "width": 4928,
+    "height": 3280,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Jaci%27s_Lodge%2C_Madikwe_Game_Reserve%2C_North_West%2C_South_Africa_%2820533373235%29.jpg/330px-Jaci%27s_Lodge%2C_Madikwe_Game_Reserve%2C_North_West%2C_South_Africa_%2820533373235%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/11/Jaci%27s_Lodge%2C_Madikwe_Game_Reserve%2C_North_West%2C_South_Africa_%2820533373235%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "South African Tourism from South Africa",
+    "authorUrl": "https://www.flickr.com/people/25779097@N08",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
     "focal": [
       0.5,
       0.5
     ],
     "alt": {
-      "en": "The timber-beamed hall of a wilderness lodge with a spiral staircase and a carved pole",
-      "fa": "تالار تیرکوبی‌شدهٔ یک لاج وحشی با پلهٔ مارپیچ و ستونی کنده‌کاری‌شده"
+      "en": "An open-sided suite in a South African game lodge, a bed and a tub looking out onto the bush",
+      "fa": "سوئیتی با دیوارهٔ بازِ رو به بوته‌زار در یک لاج حیات‌وحش در آفریقای جنوبی، با تخت و وان"
     }
   },
   "stay-resort-1": {
@@ -5940,24 +5952,24 @@
   },
   "stay-ryokan-2": {
     "provider": "wikimedia",
-    "source": "File:Interior of a ryokan room (2999708441).jpg",
-    "title": "Interior of a ryokan room (2999708441).jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Interior_of_a_ryokan_room_(2999708441).jpg",
-    "width": 2048,
-    "height": 1536,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Interior_of_a_ryokan_room_%282999708441%29.jpg/330px-Interior_of_a_ryokan_room_%282999708441%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/6/60/Interior_of_a_ryokan_room_%282999708441%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "ㇹヮィㇳ",
-    "authorUrl": "https://www.flickr.com/people/11302107@N05",
-    "licence": "CC BY 2.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "File:Shimizuya Ryokan (Yunishigawa Onsen).JPG",
+    "title": "Shimizuya Ryokan (Yunishigawa Onsen).JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Shimizuya_Ryokan_(Yunishigawa_Onsen).JPG",
+    "width": 2560,
+    "height": 1920,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Shimizuya_Ryokan_%28Yunishigawa_Onsen%29.JPG/330px-Shimizuya_Ryokan_%28Yunishigawa_Onsen%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Shimizuya_Ryokan_%28Yunishigawa_Onsen%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Abasaa",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:%E3%81%82%E3%81%B0%E3%81%95%E3%83%BC",
+    "licence": "Public domain",
+    "licenceUrl": null,
     "focal": [
       0.5,
       0.5
     ],
     "alt": {
-      "en": "A tatami room in a ryokan with a low table and a tea set",
-      "fa": "اتاقی تاتامی‌دار در یک ریوکان با میز کوتاه و ست چای"
+      "en": "A thatched-roof inn with tiled eaves among autumn trees in the old hot-spring village of Yunishigawa",
+      "fa": "مهمان‌سرایی با سقف کاهی و لبه‌های کاشی در میان درختان پاییزی، در دهکدهٔ قدیمی آب‌گرم یونیشیگاوا"
     }
   },
   "style-adventure": {
@@ -6110,8 +6122,8 @@
       0.5
     ],
     "alt": {
-      "en": "A person doing a yoga pose on a beach at sunrise, silhouetted against the pale sea",
-      "fa": "کسی که هنگام طلوع روی ساحل حرکتی از یوگا انجام می‌دهد و در برابر دریای کم‌رنگ به شکل سایه دیده می‌شود"
+      "en": "A person in a handstand on a wet beach at sunrise, reflected in the shallow water",
+      "fa": "کسی که هنگام طلوع روی ساحلی خیس روی دست‌هایش ایستاده و در آب کم‌عمق بازتاب یافته است"
     }
   },
   "style-wildlife": {

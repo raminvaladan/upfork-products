@@ -125,14 +125,14 @@ const STAYS: [string, string][] = [
   ["stay-hotel-3", "hotel swimming pool terrace|hotel rooftop pool"],
   ["stay-lodge-1", "safari lodge|safari lodge pool Africa"],
   ["stay-lodge-2", "mountain lodge|alpine lodge chalet"],
-  ["stay-lodge-3", "wilderness lodge lake|lodge Iceland countryside hotel"],
+  ["stay-lodge-3", "Game Lodge Botlierskop|Jaci's Lodge Madikwe|Grumeti River Migration Camp|Honey Badger lodge"],
   ["stay-resort-1", "overwater bungalow resort|overwater villa Maldives"],
   ["stay-resort-2", "resort infinity pool|infinity pool sea view"],
   ["stay-resort-3", "beach resort palm trees|tropical resort beach"],
   ["stay-riad-1", "riad courtyard Marrakech|riad Morocco courtyard fountain"],
   ["stay-riad-2", "riad pool Marrakech|riad rooftop terrace"],
   ["stay-ryokan-1", "ryokan room tatami|ryokan Japan guest room"],
-  ["stay-ryokan-2", "ryokan entrance garden|ryokan Kyoto garden"],
+  ["stay-ryokan-2", "Our room at Seikansō Ryokan|Our Japanese-style room Zenkoji shukubo|Shimizuya Ryokan|Matsunoyama Onsen ryokan entrance"],
 ]
 for (const [id, q] of STAYS) slots.push(slot(id, "stays", q))
 

@@ -1,1 +1,4262 @@
-{}
+{
+ "about-1": {
+  "category": "about",
+  "width": 1600,
+  "height": 1783,
+  "dominant": "c8c8c8",
+  "focal": [
+   0.3,
+   0.5
+  ],
+  "alt": {
+   "en": "Two desk globes in the soft light of a window, the kind of table where itineraries begin",
+   "fa": "دو کرهٔ جغرافیایی رومیزی در نور ملایم پنجره، همان میزی که برنامه‌های سفر از آن شروع می‌شود"
+  },
+  "credit": "wikimedia:File:Bellerby & Co Desk Globe Range.jpg"
+ },
+ "about-2": {
+  "category": "about",
+  "width": 1600,
+  "height": 1035,
+  "dominant": "180808",
+  "focal": [
+   0.35,
+   0.6
+  ],
+  "alt": {
+   "en": "Two walkers on a mountain path above a terraced hillside, the pace of a guided trek",
+   "fa": "دو پیاده‌رو روی مسیری کوهستانی بالای دامنه‌ای پلکانی، با ریتم یک پیاده‌روی با راهنما"
+  },
+  "credit": "wikimedia:File:Camino-inca-dia4-c06.jpg"
+ },
+ "about-3": {
+  "category": "about",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "f89838",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A camel caravan crossing orange dunes in the desert, in a long line",
+   "fa": "کاروان شتر که در صفی دراز از تپه‌های نارنجی بیابان می‌گذرد"
+  },
+  "credit": "wikimedia:File:Caravan in the desert.jpg"
+ },
+ "about-4": {
+  "category": "about",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A small tent glowing beneath the stars between two rocks in the desert",
+   "fa": "چادری کوچک که زیر ستارگان، میان دو صخره در بیابان می‌درخشد"
+  },
+  "credit": "wikimedia:File:Campers and tent underneath a night sky (49950611437).jpg"
+ },
+ "about-5": {
+  "category": "about",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "b8b8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A safari vehicle with a trailer on a dusty plain in Etosha",
+   "fa": "وسیلهٔ سافاری با تریلر روی دشتی غبارآلود در اتوشا"
+  },
+  "credit": "wikimedia:File:Etosha-Safari-photo en Land Cruiser.jpg"
+ },
+ "about-6": {
+  "category": "about",
+  "width": 1600,
+  "height": 1056,
+  "dominant": "d8c8a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A weathered portolan chart from 1504, coastlines and compass lines on old parchment",
+   "fa": "نقشهٔ دریایی کهنه‌شده‌ای از سال ۱۵۰۴ با خط ساحل‌ها و خطوط قطب‌نما روی پوست قدیمی"
+  },
+  "credit": "wikimedia:File:Pedro Reinel 1504.jpg"
+ },
+ "activity-balloon-cappadocia": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Colourful hot air balloons close above the rock pinnacles of Cappadocia in the early morning",
+   "fa": "بالن‌های هوای گرم و رنگارنگ، نزدیک و بالای صخره‌های تیز کاپادوکیه در صبح زود"
+  },
+  "credit": "wikimedia:File:Balloons DSC4492.jpg"
+ },
+ "activity-balloon-mara": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1088,
+  "dominant": "583808",
+  "focal": [
+   0.7,
+   0.5
+  ],
+  "alt": {
+   "en": "A striped hot air balloon rising over the golden plains of the Maasai Mara",
+   "fa": "بالنی راه‌راه که از دشت‌های زرین ماسایی مارا بالا می‌رود"
+  },
+  "credit": "wikimedia:File:Balloon over Maasai Mara landscape, Kenya.jpg"
+ },
+ "activity-cooking-isfahan": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1007,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A copper pan of Persian beryani with flatbread, fresh herbs and a glass of doogh, the start of a cooking class",
+   "fa": "ماهیتابهٔ مسیِ بریانی ایرانی با نان، سبزی تازه و لیوانی دوغ؛ شروع یک کلاس آشپزی"
+  },
+  "credit": "wikimedia:File:Isfahan in june 2019 by Mardetanha (61) result.jpg"
+ },
+ "activity-desert-night-yazd": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Dunes of the Maranjab desert at dusk, the sand turning from gold to deep blue",
+   "fa": "تپه‌های ماسه‌ای کویر مرنجاب در گرگ‌ومیش؛ شن که از طلایی به آبی تیره می‌گراید"
+  },
+  "credit": "wikimedia:File:تصاویر کویر مرنجاب در حوالی شهرستان آران و بیدگل در استان اصفهان 11.jpg"
+ },
+ "activity-diving-zanzibar": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "0878a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A snorkeller swimming in clear blue water off Zanzibar",
+   "fa": "شناگری با ماسک و غواصی سطحی در آب آبی و زلال کنار زنگبار"
+  },
+  "credit": "wikimedia:File:ဇန်ဇီဘာ snorkeling 01.jpg"
+ },
+ "activity-felucca-aswan": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1188,
+  "dominant": "9898a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Feluccas under sail on the Nile at Aswan with a mosque on the bank at sunset",
+   "fa": "قایق‌های فلوکا با بادبان روی نیل در اسوان، با مسجدی در ساحل هنگام غروب"
+  },
+  "credit": "wikimedia:File:Egypt (Aswan) A sunset view of a Mosque and feluccas on the Nile River (25743016964).jpg"
+ },
+ "activity-glacier-hike-iceland": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A walker with a headlamp inside a blue ice cave in an Icelandic glacier",
+   "fa": "رهگذری با چراغ پیشانی در غاری یخیِ آبی در یکی از یخچال‌های ایسلند"
+  },
+  "credit": "wikimedia:File:Ice Cave Explorer - Iceland.jpg"
+ },
+ "activity-huayna-picchu": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1060,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The steep stone steps of the Huayna Picchu path climbing through green forest",
+   "fa": "پله‌های سنگیِ پرشیب مسیر وایناپیچو که از میان جنگل سبز بالا می‌روند"
+  },
+  "credit": "wikimedia:File:Schody na Huyana Picchu - panoramio.jpg"
+ },
+ "activity-insurance": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A passport, a pen and travel forms laid out on a tray table",
+   "fa": "گذرنامه، خودکار و فرم‌های سفر که روی میز سینی‌دار چیده شده‌اند"
+  },
+  "credit": "wikimedia:File:Paperwork to travel to the Dominican Republic (onboard an aircraft).JPG"
+ },
+ "activity-paragliding-interlaken": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "6888a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A paraglider with a red and yellow canopy over the green mountains of Interlaken",
+   "fa": "چتربازِ پاراگلایدر با بادبان قرمز و زرد بالای کوه‌های سبز اینترلاکن"
+  },
+  "credit": "wikimedia:File:Interlaken, Switzerland - panoramio (105).jpg"
+ },
+ "activity-perito-moreno-patagonia": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "98a898",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A tour boat below the blue ice wall and waterfall of the Perito Moreno Glacier",
+   "fa": "قایقی گردشگری زیر دیوارهٔ یخی آبی و آبشار یخچال پریتو مورنو"
+  },
+  "credit": "wikimedia:File:Perito Moreno Tour Boat (5451883907).jpg"
+ },
+ "activity-spa-bali": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "d8d8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A thatched spa pavilion with purple drapes in a Balinese garden, pink frangipani in the foreground",
+   "fa": "آلاچیق کاه‌پوش اسپا با پرده‌های بنفش در باغی بالیایی، با گل‌های صورتی فرانژیپانی در پیش‌زمینه"
+  },
+  "credit": "wikimedia:File:The Mansion Hotel Ubud Bali Indonesia - panoramio (1).jpg"
+ },
+ "activity-sunset-cruise-santorini": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1202,
+  "dominant": "98b8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A two-masted sailing boat crossing the blue caldera below the white cliff village of Santorini",
+   "fa": "قایق دو دکله‌ای که از آبی کالدرا و زیر روستای سفید صخره‌ای سانتورینی می‌گذرد"
+  },
+  "credit": "wikimedia:File:Ausflugsschiff Santorin 04.jpg"
+ },
+ "activity-tea-ceremony-kyoto": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "f88868",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A host in a pink kimono pouring hot water over a tea bowl and whisk on a red tray, face out of frame",
+   "fa": "میزبانی با کیمونوی صورتی که آب داغ را روی کاسه و همزن چای در سینی‌ای سرخ می‌ریزد؛ چهره بیرون از قاب است"
+  },
+  "credit": "wikimedia:File:Japanese tea ceremony 20100502 Japan Matsuri 11.jpg"
+ },
+ "activity-transfer": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "180808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A safari Land Cruiser parked on a red dirt road among dry bush",
+   "fa": "لندکروزر سافاری که روی جاده‌ای خاکیِ سرخ میان بوته‌های خشک ایستاده است"
+  },
+  "credit": "wikimedia:File:Land Cruiser, West Gonja (P1100488).jpg"
+ },
+ "activity-upgrade": {
+  "category": "activities",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "d8a888",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A warm-lit reception lounge with a low table, candles and armchairs",
+   "fa": "سالن پذیرشی با نور گرم، میزی کوتاه، شمع‌ها و صندلی‌های راحتی"
+  },
+  "credit": "wikimedia:File:Reception lounge at Amantaka luxury Resort & Hotel at blue hour in Luang Prabang Laos.jpg"
+ },
+ "auth-forgot-password": {
+  "category": "auth",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "180808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Warm light and mist through bare trees in an autumn forest",
+   "fa": "نور گرم و مه از میان درخت‌های لخت در جنگلی پاییزی"
+  },
+  "credit": "wikimedia:File:Light Through The Fog (59596778).jpeg"
+ },
+ "auth-login": {
+  "category": "auth",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "b87858",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Golden peaks of the Dolomites rising through a sea of cloud and fog",
+   "fa": "قله‌های زرین دولومیت که از دریایی از ابر و مه بالا آمده‌اند"
+  },
+  "credit": "wikimedia:File:In the fog at the Dolomites.jpg"
+ },
+ "auth-register": {
+  "category": "auth",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "681808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Sunlit sandstone curves of Lower Antelope Canyon glowing orange and red",
+   "fa": "خم‌های ماسه‌سنگی کانیون لوور آنتلوپ که در نور آفتاب نارنجی و سرخ می‌درخشند"
+  },
+  "credit": "wikimedia:File:Lower Antelope Canyon 478.jpg"
+ },
+ "auth-reset-password": {
+  "category": "auth",
+  "width": 1600,
+  "height": 1157,
+  "dominant": "180808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The sun rising over a sea of cloud with a ridge in the foreground in the Bieszczady mountains",
+   "fa": "خورشیدی که بالای دریای ابر طلوع می‌کند، با یالی در پیش‌زمینه در کوه‌های بیشچادی"
+  },
+  "credit": "wikimedia:File:Bieszczady - sunrise from Chatka Puchatka (2).jpg"
+ },
+ "auth-two-factor": {
+  "category": "auth",
+  "width": 1600,
+  "height": 1063,
+  "dominant": "481808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Desert dunes glowing orange at dusk with the first stars above",
+   "fa": "تپه‌های ماسه‌ای بیابان که در گرگ‌ومیش نارنجی می‌درخشند، با نخستین ستاره‌ها در آسمان"
+  },
+  "credit": "wikimedia:File:Stars@desertSunset(byTdeGroot).JPG"
+ },
+ "auth-verify-email": {
+  "category": "auth",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "b8d8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Rows of lavender running toward the horizon in Provence under a cloud-streaked sky",
+   "fa": "ردیف‌های اسطوخودوس که در پرووانس تا افق می‌روند، زیر آسمانی با رگه‌های ابر"
+  },
+  "credit": "wikimedia:File:Lavender field in Provence, France (51695613559).jpg"
+ },
+ "deal-1": {
+  "category": "deals",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "b8c8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Matterhorn and the red Gornergrat railway in deep winter snow above Zermatt",
+   "fa": "ماترهورن و قطار سرخ گورنرگرات در برف عمیق زمستان، بالای تسرمات"
+  },
+  "credit": "wikimedia:File:GGB Bhe 2-4 Gornergrat.jpg"
+ },
+ "deal-2": {
+  "category": "deals",
+  "width": 1600,
+  "height": 681,
+  "dominant": "082828",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A small cove with white pebbles and turquoise water below a rocky headland on a Greek island",
+   "fa": "خلیجی کوچک با سنگریزهٔ سفید و آب فیروزه‌ای زیر دماغه‌ای صخره‌ای در یک جزیرهٔ یونانی"
+  },
+  "credit": "wikimedia:File:Giali Beach (167655355).jpeg"
+ },
+ "deal-3": {
+  "category": "deals",
+  "width": 1600,
+  "height": 1057,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The wooden stage of Kiyomizu-dera and its red pagoda among autumn maples in Kyoto",
+   "fa": "سکوی چوبی کیومیزودرا و پاگودای سرخش میان افراهای پاییزی کیوتو"
+  },
+  "credit": "wikimedia:File:Kiyomizu-dera, Kyoto, November 2016 -02.jpg"
+ },
+ "deal-4": {
+  "category": "deals",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Rows of pink tulips stretching to the horizon in the fields near Hillegom",
+   "fa": "ردیف‌های لاله‌های صورتی که در مزارع نزدیک هیلگوم تا افق می‌روند"
+  },
+  "credit": "wikimedia:File:Pink-Tulip-Fields Bollenstreek Hillegom.jpg"
+ },
+ "deal-5": {
+  "category": "deals",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Cherry trees in full white and pink blossom in Yoyogi Park, Tokyo, against a pale sky",
+   "fa": "درختان آلبالوی ژاپنی با شکوفه‌های سفید و صورتی در پارک یویوگی توکیو، در برابر آسمانی کم‌رنگ"
+  },
+  "credit": "wikimedia:File:Sakura in Yoyogi Park Tokyo 20170403.jpg"
+ },
+ "deal-6": {
+  "category": "deals",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "181828",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Green northern lights over a dark mountain ridge near Tromsø",
+   "fa": "شفق قطبی سبز بالای یالی تیره از کوه‌ها نزدیک ترومسو"
+  },
+  "credit": "wikimedia:File:Green Northern Lights Tromsø (Unsplash).jpg"
+ },
+ "deal-7": {
+  "category": "deals",
+  "width": 1600,
+  "height": 899,
+  "dominant": "c8c8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "African elephants walking through golden dry grass with palm trees in Amboseli",
+   "fa": "فیل‌های آفریقایی که میان علف‌های خشک و زرین و نخل‌ها در آمبوسلی راه می‌روند"
+  },
+  "credit": "wikimedia:File:Amboseli National Park, Home of The African Elephant (51209270682).jpg"
+ },
+ "deal-8": {
+  "category": "deals",
+  "width": 1600,
+  "height": 900,
+  "dominant": "88a8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Half-timbered houses and a crowd at the Strasbourg Christmas market at dusk",
+   "fa": "خانه‌های تیرچه‌دار و جمعیت در بازار کریسمس استراسبورگ هنگام گرگ‌ومیش"
+  },
+  "credit": "wikimedia:File:Strasbourg Christmas market (51228458506).jpg"
+ },
+ "dest-amalfi-coast-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "084868",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Positano's beach from above, rows of orange umbrellas and boats on turquoise water",
+   "fa": "ساحل پوزیتانو از بالا؛ ردیف چترهای نارنجی و قایق‌هایی روی آب فیروزه‌ای"
+  },
+  "credit": "wikimedia:File:Positano Beach from Above - panoramio.jpg"
+ },
+ "dest-amalfi-coast-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1199,
+  "dominant": "a8b8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Houses of Amalfi climbing the cliffs above a calm blue sea, seen from a boat",
+   "fa": "خانه‌های آمالفی که از دل صخره‌ها بالا رفته‌اند، بالای دریایی آرام و آبی، از روی قایق"
+  },
+  "credit": "wikimedia:File:Amalfi vista dal mare 2 Campania.jpg"
+ },
+ "dest-amalfi-coast-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "d8b878",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A plate of vermicelli with clams, a classic dish of the Italian coast",
+   "fa": "بشقاب ورمیچلی با صدف، از غذاهای همیشگی ساحل ایتالیا"
+  },
+  "credit": "wikimedia:File:Vermicelli alle vongole lupino.jpg"
+ },
+ "dest-amalfi-coast-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1071,
+  "dominant": "c8e8f8",
+  "focal": [
+   0.5,
+   0.55
+  ],
+  "alt": {
+   "en": "A stone terrace with an arch and a marble bust at Villa Rufolo in Ravello, looking out to sea",
+   "fa": "ایوانی سنگی با طاق و تندیسی مرمرین در ویلا روفولوی راوِلّو، رو به دریا"
+  },
+  "credit": "wikimedia:File:Ravello - Villa Rufolo 01.jpg"
+ },
+ "dest-amalfi-coast-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1121,
+  "dominant": "b8c8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Path of the Gods, a footpath along the cliffs high above the Amalfi sea",
+   "fa": "مسیر خدایان، پیاده‌راهی در دل صخره‌ها بالای دریای آمالفی"
+  },
+  "credit": "wikimedia:File:Sentiero degli Dei 15 Campania.jpg"
+ },
+ "dest-amalfi-coast-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1063,
+  "dominant": "98a8c8",
+  "focal": [
+   0.45,
+   0.5
+  ],
+  "alt": {
+   "en": "The village of Atrani on the Amalfi Coast, a stone bridge and boats in the harbour under the cliffs",
+   "fa": "روستای آتارانی در ساحل آمالفی؛ پلی سنگی و چند قایق در بندر، زیر صخره‌ها"
+  },
+  "credit": "wikimedia:File:Atrani (Costiera Amalfitana, 23-8-2011).jpg"
+ },
+ "dest-bali-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1198,
+  "dominant": "d8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Terraced rice fields and a country road seen from a drone in Bali",
+   "fa": "شالیزارهای پلکانی و جاده‌ای روستایی، از نمای پهپاد در بالی"
+  },
+  "credit": "wikimedia:File:Drone view of rice plantation on bali island with path to walk around and palms. (46229046541).jpg"
+ },
+ "dest-bali-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 936,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.55
+  ],
+  "alt": {
+   "en": "Pura Ulun Danu temple on Lake Bratan, tiered shrines behind bright flowers with mountains beyond",
+   "fa": "پورا اولون دانو کنار دریاچهٔ براتان؛ برج‌های چندطبقهٔ معبد پشت گل‌های رنگی و کوه‌ها در دور"
+  },
+  "credit": "wikimedia:File:Pura Ulundanu Bedugul di pagi hari.jpg"
+ },
+ "dest-bali-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1060,
+  "dominant": "785838",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Nasi campur from above, rice and small dishes on a banana leaf with chillies",
+   "fa": "ناسی‌چامپور از بالا؛ برنج و چند خوراک کوچک روی برگ موز، با فلفل قرمز دورش"
+  },
+  "credit": "wikimedia:File:Nasi campur bali.jpg"
+ },
+ "dest-bali-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "c8c8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The carved gate and water spouts of Pura Tirta Empul, a holy spring temple near Ubud",
+   "fa": "سردر کنده‌کاری‌شده و ناودان‌های معبد تیرتا امپول، معبدِ چشمهٔ مقدس نزدیک اوبود"
+  },
+  "credit": "wikimedia:File:Pura Tirta Empul, Bali.JPG"
+ },
+ "dest-bali-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 862,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.55
+  ],
+  "alt": {
+   "en": "The sun rising behind Mount Batur, the volcano dark against an orange sky",
+   "fa": "خورشید که از پشت کوه باتور بالا می‌آید؛ آتشفشان تیره در برابر آسمانی نارنجی"
+  },
+  "credit": "wikimedia:File:Sunrise from Mount Batur.jpg"
+ },
+ "dest-bali-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1063,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A shop-lined street in Ubud, with cloth and bags hanging outside the stalls",
+   "fa": "خیابانی پر از مغازه در اوبود، با پارچه و کیف‌هایی که بیرون دکان‌ها آویزان است"
+  },
+  "credit": "wikimedia:File:Ubud market (16870234508).jpg"
+ },
+ "dest-banff-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1143,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Snow-covered mountain ranges around Banff and the Spray River below, seen from the air",
+   "fa": "رشته‌کوه‌های برف‌پوش اطراف بنف و رود اسپری در زیر آن، از نمای هوایی"
+  },
+  "credit": "wikimedia:File:Moutains around Banff, with Spray River.jpg"
+ },
+ "dest-banff-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1000,
+  "dominant": "68a8b8",
+  "focal": [
+   0.5,
+   0.55
+  ],
+  "alt": {
+   "en": "Moraine Lake's turquoise water below the Ten Peaks, spruce trees along the shore",
+   "fa": "آب فیروزه‌ای دریاچهٔ مورین زیر قله‌های دهگانه، با درختان صنوبر کنار ساحل"
+  },
+  "credit": "wikimedia:File:Lake Moraine-Banff National Park.jpg"
+ },
+ "dest-banff-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1028,
+  "dominant": "383838",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A bowl of breakfast poutine, fried potatoes under melted cheese curds",
+   "fa": "کاسه‌ای پوتین صبحانه؛ سیب‌زمینی سرخ‌شده زیر پنیر کش‌آمده"
+  },
+  "credit": "wikimedia:File:Poutine déjeuner.jpg"
+ },
+ "dest-banff-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "68b8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Peyto Lake from above, turquoise water in a forested valley under the mountains",
+   "fa": "دریاچهٔ پیتو از بالا؛ آبی فیروزه‌ای در درّه‌ای پر از جنگل، زیر کوه‌ها"
+  },
+  "credit": "wikimedia:File:Peyto Lake 2025.jpg"
+ },
+ "dest-banff-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "282818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "First Vermilion Lake at dusk, Mount Bourgeau reflected in still water under a pink sky",
+   "fa": "نخستین دریاچهٔ ورمیلیون هنگام غروب؛ کوه بورژو در آب ساکن بازتاب یافته، زیر آسمانی صورتی"
+  },
+  "credit": "wikimedia:File:View of First Vermillion Lake and Mount Bourgeau 20240821 1.jpg"
+ },
+ "dest-banff-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "3888d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Banff Avenue running toward Cascade Mountain on a clear day",
+   "fa": "خیابان بنف که در روزی صاف به کوه کَسکِید می‌رسد"
+  },
+  "credit": "wikimedia:File:Cascade Mountain Banff Avenue.jpg"
+ },
+ "dest-cairo-giza-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "8898b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Cairo and the pyramids on the desert edge, seen from an aircraft through haze",
+   "fa": "قاهره و اهرام در لبهٔ بیابان، از هواپیما و از میان مه‌غبار"
+  },
+  "credit": "wikimedia:File:Giza, Dahshur and Saqqara - Giza8254.jpg"
+ },
+ "dest-cairo-giza-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1063,
+  "dominant": "a8c8e8",
+  "focal": [
+   0.5,
+   0.6
+  ],
+  "alt": {
+   "en": "The three great pyramids of Giza on the desert plateau under a clear sky",
+   "fa": "سه هرم بزرگ جیزه روی فلات بیابانی، زیر آسمانی صاف"
+  },
+  "credit": "wikimedia:File:All Gizah Pyramids.jpg"
+ },
+ "dest-cairo-giza-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1109,
+  "dominant": "382818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Koshari, Egypt's national dish of rice, lentils, pasta and chickpeas, on a wooden table",
+   "fa": "کوشاری، خوراک ملی مصر با برنج و عدس و ماکارونی و نخود، روی میزی چوبی"
+  },
+  "credit": "wikimedia:File:Egyptian food Koshary.jpg"
+ },
+ "dest-cairo-giza-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1034,
+  "dominant": "b8c8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Great Sphinx of Giza in profile against a blue sky with soft clouds",
+   "fa": "ابوالهول بزرگ جیزه از نیم‌رخ، در برابر آسمان آبی با ابرهای نرم"
+  },
+  "credit": "wikimedia:File:Great Sphinx (أبو الهول).jpg"
+ },
+ "dest-cairo-giza-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "587898",
+  "focal": [
+   0.5,
+   0.55
+  ],
+  "alt": {
+   "en": "The Step Pyramid of Djoser at Saqqara rising from the desert sand under a pale blue sky",
+   "fa": "هرم پلکانی جوسر در سقاره که از شن‌های بیابان سر برآورده، زیر آسمانی آبیِ کم‌رنگ"
+  },
+  "credit": "wikimedia:File:Giza, Dahshur and Saqqara - Giza8268.jpg"
+ },
+ "dest-cairo-giza-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "485858",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Al-Muizz Street in Islamic Cairo, the carved facade and minaret of the Madrasa of al-Nasir Muhammad",
+   "fa": "خیابان معز در قاهرهٔ اسلامی، با نمای کنده‌کاری‌شده و مناره‌ٔ مدرسهٔ الناصر محمد"
+  },
+  "credit": "wikimedia:File:Madrasa of al-Nasir Muhammad - Muizz Street Cairo (1).jpg"
+ },
+ "dest-cape-town-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "a8c8e8",
+  "focal": [
+   0.5,
+   0.45
+  ],
+  "alt": {
+   "en": "Cape Town from the air, the city bowl and its stadium below the flat top of Table Mountain",
+   "fa": "کیپ‌تاون از هوا؛ مرکز شهر و ورزشگاهش زیر قلهٔ مسطح کوه تیبل"
+  },
+  "credit": "wikimedia:File:Aerial View of Cape Town (iau2305a).jpg"
+ },
+ "dest-cape-town-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "c8a898",
+  "focal": [
+   0.5,
+   0.35
+  ],
+  "alt": {
+   "en": "Table Mountain's flat top beyond the surf of Bloubergstrand, with a few people playing in the waves",
+   "fa": "قلهٔ مسطح کوه تیبل در آن‌سوی موج‌های بلوبرگ‌استرند، با چند نفر که در موج‌ها بازی می‌کنند"
+  },
+  "credit": "wikimedia:File:Table Mountain from Blouberg - South Africa (3609949385).jpg"
+ },
+ "dest-cape-town-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Bobotie, South Africa's baked spiced mince dish, served with salad",
+   "fa": "بوبوتی، خوراک گوشت چرخ‌کردهٔ ادویه‌دار و پخته‌شدهٔ آفریقای جنوبی، با سالاد"
+  },
+  "credit": "wikimedia:File:Bobotie, South African dish.jpg"
+ },
+ "dest-cape-town-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "2868b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The old lighthouse and keeper's house on the cliffs of the Cape Point Nature Reserve",
+   "fa": "فانوس دریایی قدیمی و خانهٔ فانوس‌بان روی صخره‌های ذخیره‌گاه کیپ پوینت"
+  },
+  "credit": "wikimedia:File:Cape Town (ZA), Cape Point Nature Reserve, Old Cape Point Lighthouse -- 2024 -- 3390.jpg"
+ },
+ "dest-cape-town-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.55
+  ],
+  "alt": {
+   "en": "African penguins on the white sand and granite boulders of Boulders Beach",
+   "fa": "پنگوئن‌های آفریقایی روی شن سفید و میان صخره‌های گرانیتی ساحل بولدرز"
+  },
+  "credit": "wikimedia:File:Penguins at Boulders Beach 04.jpg"
+ },
+ "dest-cape-town-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 983,
+  "dominant": "4888c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Brightly painted houses of Bo-Kaap in Cape Town with Table Mountain behind",
+   "fa": "خانه‌های رنگارنگ بو-کاپ در کیپ‌تاون، با کوه تیبل پشت سرشان"
+  },
+  "credit": "wikimedia:File:Bo-Kaap, Cape Town - BoKaap3893.jpg"
+ },
+ "dest-cappadocia-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "484848",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Cappadocia's valleys seen from a balloon, ridges of pale rock lit by low sun",
+   "fa": "دره‌های کاپادوکیه از بالن؛ یال‌هایی از سنگ روشن زیر نور کم‌ارتفاع خورشید"
+  },
+  "credit": "wikimedia:File:Cappadocia Aerial View Landscape.jpg"
+ },
+ "dest-cappadocia-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "c8d8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Hot air balloons drifting over the valleys of Göreme in the early morning",
+   "fa": "بالن‌های هوای گرم در صبح زود بالای درّه‌های گورمه"
+  },
+  "credit": "wikimedia:File:Hot air balloons over valleys near Göreme, Cappadocia at dawn 2.JPG"
+ },
+ "dest-cappadocia-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "d8c8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Kayseri manti, small dumplings with yoghurt, chilli oil and sumac",
+   "fa": "منتی قیصری؛ پیراشکی‌های ریز با ماست، روغن فلفل و سماق"
+  },
+  "credit": "wikimedia:File:Kayseri Mantısı (6344302909).jpg"
+ },
+ "dest-cappadocia-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "6898d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Uçhisar Castle, a rock fortress riddled with caves, rising beside fairy chimneys",
+   "fa": "قلعهٔ اوچیسار، دژی صخره‌ای پر از غار، در کنار دودکش‌های پری"
+  },
+  "credit": "wikimedia:File:Castle Uçhisar in Cappadocia.jpg"
+ },
+ "dest-cappadocia-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "98c8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The pale cones of Love Valley under a clear sky",
+   "fa": "مخروط‌های روشن درهٔ عشق زیر آسمانی صاف"
+  },
+  "credit": "wikimedia:File:Love Valley in Cappadocia (3).JPG"
+ },
+ "dest-cappadocia-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "583818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Inside a pottery workshop in Avanos, a cave hung with painted ceramic plates",
+   "fa": "درون کارگاه سفالگری در آوانوس؛ غاری که بشقاب‌های سفالی نقاشی‌شده روی دیوارش آویخته‌اند"
+  },
+  "credit": "wikimedia:File:In a pottery workshop in Avanos, Cappadocia, Turkey, May, 2015-1.jpg"
+ },
+ "dest-dubai-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 866,
+  "dominant": "c8e8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Palm Jumeirah, a palm-shaped island with its beaches in turquoise water, from the air",
+   "fa": "نخل جمیرا، جزیره‌ای به شکل نخل با ساحل‌هایش در آب فیروزه‌ای، از هوا"
+  },
+  "credit": "wikimedia:File:Vereinigte Arabische Emirate - Dubai - Palm Jumeirah und Dubai Marina - im Vordergrund das Hotel Atlantis - panoramio.jpg"
+ },
+ "dest-dubai-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The towers of Dubai Marina at dusk, glass skyscrapers rising from the water",
+   "fa": "برج‌های دبی مارینا در گرگ‌ومیش؛ آسمان‌خراش‌های شیشه‌ای که از آب سر برمی‌کشند"
+  },
+  "credit": "wikimedia:File:Dubai Marina Skyline.jpg"
+ },
+ "dest-dubai-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "183838",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A plate of Arabic mezze, hummus, salad, olives and pickles, from above",
+   "fa": "بشقاب مزهٔ عربی با حمص، سالاد، زیتون و ترشی، از بالا"
+  },
+  "credit": "wikimedia:File:Syria, Al-Husn, Arabic meze or mezze.jpg"
+ },
+ "dest-dubai-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "6888b8",
+  "focal": [
+   0.5,
+   0.4
+  ],
+  "alt": {
+   "en": "The Burj Khalifa rising above neighbouring towers into a clear blue sky",
+   "fa": "برج خلیفه که از میان برج‌های اطراف تا آسمان آبی و صاف بالا رفته است"
+  },
+  "credit": "wikimedia:File:Burj Khalifa (16260269606).jpg"
+ },
+ "dest-dubai-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "a88878",
+  "focal": [
+   0.5,
+   0.55
+  ],
+  "alt": {
+   "en": "The sun setting low over the dunes of the Dubai desert",
+   "fa": "خورشیدی که کم‌کم پایین می‌رود، بالای تپه‌های ماسه‌ای بیابان دبی"
+  },
+  "credit": "wikimedia:File:Sunset captured on Dubai Dunes (Wide Angle).jpg"
+ },
+ "dest-dubai-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "e8d8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Wind towers of the old Al Fahidi neighbourhood in warm evening light, a plane crossing the sky",
+   "fa": "بادگیرهای محلهٔ قدیمی الفهیدی در نور گرم عصر، با هواپیمایی که از آسمان می‌گذرد"
+  },
+  "credit": "wikimedia:File:Al Fahidi Historical Neighbourhood, Dubai.jpg"
+ },
+ "dest-ha-long-bay-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 989,
+  "dominant": "081808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The roofs of a pagoda above Ha Long Bay, seen from the air",
+   "fa": "بام‌های یک پاگودا بالای خلیج ها لانگ، از نمای هوایی"
+  },
+  "credit": "wikimedia:File:Bao Hai Linh Thong Tu pagoda aerial view Ha Long Bay Quang Ninh Vietnam.jpg"
+ },
+ "dest-ha-long-bay-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "181818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Limestone karsts of Ha Long Bay at sunset, a tour boat in the foreground under an orange sky",
+   "fa": "کوه‌های آهکی خلیج ها لانگ هنگام غروب؛ قایقی گردشگری در پیش‌زمینه، زیر آسمانی نارنجی"
+  },
+  "credit": "wikimedia:File:Ha Long Bay - Halong1407.jpg"
+ },
+ "dest-ha-long-bay-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "584818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Cha muc, the squid cakes Ha Long is known for, fried golden and served on a plate",
+   "fa": "چا موک، کیک ماهی مرکب که ها لانگ به آن شهرت دارد؛ سرخ‌شده و طلایی روی بشقاب"
+  },
+  "credit": "wikimedia:File:Chả mực.jpg"
+ },
+ "dest-ha-long-bay-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Ti Top Island in Ha Long Bay, a pale beach and fishing boats under green hills",
+   "fa": "جزیرهٔ تی تاپ در خلیج ها لانگ؛ ساحلی روشن و قایق‌های ماهیگیری زیر تپه‌های سبز"
+  },
+  "credit": "wikimedia:File:Titop Island.jpg"
+ },
+ "dest-ha-long-bay-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "c8c8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Misty limestone islands on the green water of Ha Long Bay",
+   "fa": "جزیره‌های آهکی در مه، روی آب سبز خلیج ها لانگ"
+  },
+  "credit": "wikimedia:File:Halong Bay, Hạ Long Bay, Vietnam (Unsplash).jpg"
+ },
+ "dest-ha-long-bay-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "b8c8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Fishing boats moored in a calm bay below the green hills of Cát Bà Island",
+   "fa": "قایق‌های ماهیگیری لنگرانداخته در خلیجی آرام، زیر تپه‌های سبز جزیرهٔ کات با"
+  },
+  "credit": "wikimedia:File:Cát Bà Island.jpg"
+ },
+ "dest-iceland-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 988,
+  "dominant": "a8b8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Green hills, blue lakes and braided rivers in the Icelandic highlands, from above",
+   "fa": "تپه‌های سبز، دریاچه‌های آبی و رودهای بافته‌بافته در ارتفاعات ایسلند، از بالا"
+  },
+  "credit": "wikimedia:File:Lake District - Flickr - Simaron.jpg"
+ },
+ "dest-iceland-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1065,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Kirkjufell mountain behind a waterfall and a faint rainbow on Iceland's Snæfellsnes peninsula",
+   "fa": "کوه کیرکیوفل پشت یک آبشار و رنگین‌کمانی کم‌رنگ، در شبه‌جزیرهٔ اسنافلس‌نس ایسلند"
+  },
+  "credit": "wikimedia:File:Kirkjufell, Iceland, 20240714 1631 0713.jpg"
+ },
+ "dest-iceland-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "885818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Plokkfiskur, a creamy Icelandic fish stew baked in a dish, with dark rye bread and butter",
+   "fa": "پلوکفیسکور، خوراک خامه‌ای ماهی ایسلندی در ظرف فر، با نان چاودار تیره و کره"
+  },
+  "credit": "wikimedia:File:Plokkfiskur 2.jpg"
+ },
+ "dest-iceland-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 988,
+  "dominant": "584838",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Gullfoss waterfall with a rainbow over its canyon in southern Iceland",
+   "fa": "آبشار گولفوس با رنگین‌کمانی بر فراز دره‌اش در جنوب ایسلند"
+  },
+  "credit": "wikimedia:File:Gullfoss, Suðurland, Islandia, 2014-08-16, DD 123.JPG"
+ },
+ "dest-iceland-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 873,
+  "dominant": "d8e8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A sea stack on the black sand beach at Reynisfjara, reflected in a tide pool",
+   "fa": "ستونی صخره‌ای در ساحل شن سیاه رینیس‌فیارا که در آب‌ماندهٔ جزر و مد بازتاب یافته"
+  },
+  "credit": "wikimedia:File:Reynisfjara, Suðurland, Islandia, 2014-08-17, DD 164.JPG"
+ },
+ "dest-iceland-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "d8d8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Reykjavík's coloured rooftops and harbour, seen from the tower of Hallgrímskirkja",
+   "fa": "بام‌های رنگی ریکیاویک و بندرش، از برج کلیسای هالگریمور"
+  },
+  "credit": "wikimedia:File:View of Reykjavík from Hallgrímskirkja, 20230507 1229 5733.jpg"
+ },
+ "dest-isfahan-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "c8b8a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Isfahan at golden hour from above, the Si-o-se-pol bridge across the river and mountains behind",
+   "fa": "اصفهان در ساعت طلایی از بالا؛ سی‌وسه‌پل روی رود و کوه‌ها در پس‌زمینه"
+  },
+  "credit": "wikimedia:File:33 pol aerial.jpg"
+ },
+ "dest-isfahan-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1078,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The great tiled iwan and muqarnas vault of the Shah Mosque in Isfahan, in deep blue and turquoise",
+   "fa": "ایوان بزرگ کاشی‌کاری‌شده و مقرنس‌های مسجد شاه (امام) اصفهان، در آبی و فیروزه‌ای"
+  },
+  "credit": "wikimedia:File:Mezquita Shah, Isfahán, Irán, 2016-09-20, DD 64.jpg"
+ },
+ "dest-isfahan-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Isfahani beryani, minced meat in a copper pan with flatbread, fresh herbs and a glass of doogh",
+   "fa": "بریانی اصفهان؛ گوشت کوبیده در ماهیتابهٔ مسی، با نان، سبزی تازه و یک لیوان دوغ"
+  },
+  "credit": "wikimedia:File:Isfahan in june 2019 by Mardetanha (61) result.jpg"
+ },
+ "dest-isfahan-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1165,
+  "dominant": "180808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Si-o-se-pol bridge at night, its arches glowing orange and reflected in the river",
+   "fa": "سی‌وسه‌پل در شب؛ طاق‌هایش نارنجی می‌درخشند و در آب بازتاب می‌یابند"
+  },
+  "credit": "wikimedia:File:Si-o-se-Pol.jpg"
+ },
+ "dest-isfahan-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1038,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Trees and trimmed hedges in the garden of Chehel Sotoun palace",
+   "fa": "درخت‌ها و پرچین‌های هرس‌شده در باغ کاخ چهل‌ستون"
+  },
+  "credit": "wikimedia:File:Chehel Sotoun Palace, Isfahan, Iran (53787346012).jpg"
+ },
+ "dest-isfahan-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "280808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A copper bazaar in Isfahan, shelves of hammered pots and trays glowing red-orange",
+   "fa": "بازار مسگرها در اصفهان، با قفسه‌هایی پر از دیگ و سینی چکش‌کاری‌شدهٔ سرخ‌فام"
+  },
+  "credit": "wikimedia:File:Photowalk in Isfahan with photographers by Sevak 09.jpg"
+ },
+ "dest-istanbul-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "a8b8b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Galata Tower above the Golden Horn in the warm light of late afternoon",
+   "fa": "برج گالاتا بالای شاخ زرین در نور گرم آخر بعدازظهر"
+  },
+  "credit": "wikimedia:File:Galata Tower, Golden Horn (52397065499).jpg"
+ },
+ "dest-istanbul-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 899,
+  "dominant": "d8e8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Hagia Sophia and its minarets rising behind trees and pink blossom in Sultanahmet Park",
+   "fa": "ایاصوفیه و مناره‌هایش که پشت درخت‌ها و شکوفه‌های صورتی در پارک سلطان‌احمد سر برآورده‌اند"
+  },
+  "credit": "wikimedia:File:Hagia Sophia (13947890752).jpg"
+ },
+ "dest-istanbul-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "98a8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A Turkish breakfast spread on a wooden board, tomatoes, cucumber, olives and oil",
+   "fa": "سفرهٔ صبحانهٔ ترکی روی تخته‌ای چوبی با گوجه، خیار، زیتون و روغن زیتون"
+  },
+  "credit": "wikimedia:File:Turkish Breakfast Spread.jpg"
+ },
+ "dest-istanbul-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 931,
+  "dominant": "586898",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The arcaded courtyard of the Süleymaniye Mosque with its central ablution fountain",
+   "fa": "ایوان‌های طاق‌دار حیاط مسجد سلیمانیه، با حوض وضوی میانی"
+  },
+  "credit": "wikimedia:File:Courtyard of the Süleymaniye Mosque in Istanbul, Turkey 001.jpg"
+ },
+ "dest-istanbul-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A public ferry crossing the Bosphorus with a bridge in the haze behind",
+   "fa": "کشتی مسافربری عمومی که از بسفر می‌گذرد، با پلی در مه پشت سرش"
+  },
+  "credit": "wikimedia:File:Bosphorus, Istanbul (P1100293).jpg"
+ },
+ "dest-istanbul-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1060,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A red nostalgic tram on İstiklal Avenue in Istanbul",
+   "fa": "تراموای قرمز قدیمی در خیابان استقلال استانبول"
+  },
+  "credit": "wikimedia:File:NostalgicTramİstiklalAvenue.jpg"
+ },
+ "dest-kerala-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1268,
+  "dominant": "f8f8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The tea gardens of Munnar from above, green terraces curving across the hills in mist",
+   "fa": "باغ‌های چای مونار از بالا؛ پله‌های سبز که در مه دور تپه‌ها می‌پیچند"
+  },
+  "credit": "wikimedia:File:1 aerial view of Munnar Tea Gardens Kerala India 2016.jpg"
+ },
+ "dest-kerala-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "282818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A narrow Kerala backwater canal under palm trees, a wooden canoe tied at the bank",
+   "fa": "کانالی باریک در آب‌راه‌های کرالا زیر نخل‌ها، با قایقی چوبی که کنار ساحل بسته شده"
+  },
+  "credit": "wikimedia:File:Kerala backwaters, Canal, Palm trees, India.jpg"
+ },
+ "dest-kerala-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "387808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A Kerala sadhya feast on a banana leaf, rice with curries, pickles and papadam",
+   "fa": "ضیافت سادهیا در کرالا روی برگ موز؛ برنج با خورشت‌ها، ترشی و پاپاد"
+  },
+  "credit": "wikimedia:File:Kerala Sadhya (കേരള സദ്യ ).jpg"
+ },
+ "dest-kerala-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 900,
+  "dominant": "a8b8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Chinese fishing nets raised over the water at Fort Kochi beach, a blue-roofed boat beside them",
+   "fa": "تورهای ماهیگیری چینی که بر آب فورت کوچی بالا آمده‌اند، با قایقی سقف‌آبی در کنارشان"
+  },
+  "credit": "wikimedia:File:Chinese fishing nets at Fort Kochi beach IMG 20251227 153114554.jpg"
+ },
+ "dest-kerala-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 901,
+  "dominant": "180808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Varkala's cliff and beach at dusk, palm trees above a purple sea",
+   "fa": "صخره و ساحل ورکالا هنگام غروب، نخل‌هایی بالای دریایی بنفش‌فام"
+  },
+  "credit": "wikimedia:File:Varkala Cliff by KS.jpg"
+ },
+ "dest-kerala-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "b8d8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A street in the Mattancherry bazaar of Kochi, beside a yellow colonial-era building",
+   "fa": "خیابانی در بازار ماتانچری کوچی، کنار ساختمانی زرد از دورهٔ استعماری"
+  },
+  "credit": "wikimedia:File:BAZAAR STREET of Mattancherry..JPG"
+ },
+ "dest-kyoto-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "b8c8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Kyoto from a hillside, the city, Kyoto Tower and blue mountains beyond",
+   "fa": "کیوتو از دامنهٔ تپه؛ شهر، برج کیوتو و کوه‌های آبی در دورها"
+  },
+  "credit": "wikimedia:File:Kyoto Skyline - Pentinlo.jpg"
+ },
+ "dest-kyoto-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A path through the vermilion torii gates of Fushimi Inari Taisha, a lantern hanging at the entrance",
+   "fa": "مسیری میان دروازه‌های نارنجی‌فام توریی در فوشیمی ایناری تایشا، با فانوسی آویخته در ورودی"
+  },
+  "credit": "wikimedia:File:Torii path with lantern at Fushimi Inari Taisha Shrine, Kyoto, Japan.jpg"
+ },
+ "dest-kyoto-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "e8b888",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A kaiseki plate, small seasonal dishes arranged with an autumn maple leaf",
+   "fa": "بشقاب کایسکی؛ خوراک‌های کوچک فصلی با یک برگ افرای پاییزی"
+  },
+  "credit": "wikimedia:File:Kaiseki 001.jpg"
+ },
+ "dest-kyoto-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 900,
+  "dominant": "68a8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Kinkaku-ji, the Golden Pavilion, reflected in its pond among pine trees on a sunny day",
+   "fa": "کین‌کاکوجی، کوشک زرین، که در برکه‌اش میان درختان کاج بازتاب یافته، در روزی آفتابی"
+  },
+  "credit": "wikimedia:File:Water reflection of Kinkaku-ji Temple a sunny day, Kyoto, Japan.jpg"
+ },
+ "dest-kyoto-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A path through the bamboo grove of Arashiyama in warm evening light",
+   "fa": "مسیری در بیشهٔ بامبوی آراشیاما در نور گرم عصر"
+  },
+  "credit": "wikimedia:File:Arashiyama-Bamboo-Grove-Sunset.jpg"
+ },
+ "dest-kyoto-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "c8c8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Yasaka Pagoda at the end of a quiet lane of wooden townhouses in Higashiyama, early morning",
+   "fa": "پاگودای یاساکا در انتهای کوچه‌ای آرام از خانه‌های چوبی هیگاشی‌یاما، صبح زود"
+  },
+  "credit": "wikimedia:File:Yasaka-dori early morning with street lanterns and the Tower of Yasaka (Hokan-ji Temple), Kyoto, Japan.jpg"
+ },
+ "dest-maasai-mara-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "c8d8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Hot air balloons drifting above a winding river and a green plain in the Maasai Mara",
+   "fa": "بالن‌های هوای گرم بالای رودی پرپیچ‌وخم و دشتی سبز در ماسایی مارا"
+  },
+  "credit": "wikimedia:File:Balloons above meandering river in Maasai Mara, Kenya.jpg"
+ },
+ "dest-maasai-mara-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "7888a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A male lion yawning on a rise in the Maasai Mara, golden grass behind",
+   "fa": "شیر نر که روی پشته‌ای در ماسایی مارا خمیازه می‌کشد، با علف‌های طلایی پشت سرش"
+  },
+  "credit": "wikimedia:File:Lion male.jpg"
+ },
+ "dest-maasai-mara-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "283848",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Nyama choma, meat roasted over a charcoal grill, a Kenyan favourite",
+   "fa": "نیاما چوما، گوشت کباب‌شده روی ذغال، از خوراک‌های محبوب کنیا"
+  },
+  "credit": "wikimedia:File:Nyama choma barbeque.jpg"
+ },
+ "dest-maasai-mara-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Wildebeest crossing the Mara River during the Great Migration",
+   "fa": "گاومیش‌های وحشی (ویلدبیست) هنگام مهاجرت بزرگ از رود مارا می‌گذرند"
+  },
+  "credit": "wikimedia:File:Western white-bearded wildebeest (Connochaetes taurinus mearnsi) Mara River crossing 2c.jpg"
+ },
+ "dest-maasai-mara-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "886848",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A family of African bush elephants walking through tall dry grass",
+   "fa": "خانواده‌ای از فیل‌های بوتهٔ آفریقایی که میان علف‌های بلند و خشک می‌گذرند"
+  },
+  "credit": "wikimedia:File:African Bush Elephants, Maasai Mara (30502862557).jpg"
+ },
+ "dest-maasai-mara-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A Maasai village of mud-and-thatch huts, a person in a red shuka walking on the path",
+   "fa": "روستایی ماسایی با کلبه‌های گلی و کاه‌پوش و رهگذری با شوکای سرخ در مسیر"
+  },
+  "credit": "wikimedia:File:Villa Maasai en el Parque Nacional Amboseli 14.jpg"
+ },
+ "dest-machu-picchu-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 846,
+  "dominant": "a8a8a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Cusco's red-tiled roofs and Plaza de Armas seen from above",
+   "fa": "بام‌های سفالی کوزکو و میدان پلازا د آرماس از بالا"
+  },
+  "credit": "wikimedia:File:Vista de Cusco, Perú, 2015-07-31, DD 47.jpg"
+ },
+ "dest-machu-picchu-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1063,
+  "dominant": "c8c8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Inca citadel of Machu Picchu with Huayna Picchu rising behind its stone terraces",
+   "fa": "شهر باستانی اینکایی ماچوپیچو و کوه وایناپیچو که پشت پلکان‌های سنگی‌اش سر برافراشته"
+  },
+  "credit": "wikimedia:File:Machu Picchu, Perú, 2015-07-30, DD 47.JPG"
+ },
+ "dest-machu-picchu-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "b8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Peruvian ceviche with red onion, sweet potato and corn",
+   "fa": "سویچه‌ٔ پرویی با پیاز بنفش، سیب‌زمینی شیرین و ذرت"
+  },
+  "credit": "wikimedia:File:Ceviche de Perú CM001.jpg"
+ },
+ "dest-machu-picchu-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "381808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Ruins and terraces of Ollantaytambo climbing a golden mountainside in the Sacred Valley",
+   "fa": "ویرانه‌ها و پلکان‌های اولانتایتامبو که از دامنهٔ زرین کوه در دره‌ٔ مقدس بالا می‌روند"
+  },
+  "credit": "wikimedia:File:Ruins at Ollantaytambo.jpg"
+ },
+ "dest-machu-picchu-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1204,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The white salt pans of Maras below the mountains of the Sacred Valley",
+   "fa": "حوضچه‌های سفید نمک مارس زیر کوه‌های دره‌ٔ مقدس"
+  },
+  "credit": "wikimedia:File:Salineras de Maras, Maras, Perú, 2015-07-30, DD 12.JPG"
+ },
+ "dest-machu-picchu-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1063,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A narrow Cusco lane between old Inca stone walls, Calle Hatunrumiyoc",
+   "fa": "کوچه‌ای باریک در کوزکو میان دیوارهای سنگی قدیمی اینکاها، خیابان هاتونرومیوک"
+  },
+  "credit": "wikimedia:File:Calle Hatunrumiyoc, Cusco.jpg"
+ },
+ "dest-maldives-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 999,
+  "dominant": "485878",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A small palm-covered island ringed by white sand and a turquoise reef, seen from above",
+   "fa": "جزیره‌ای کوچک پوشیده از نخل با حلقه‌ای از شن سفید و صخرهٔ مرجانی فیروزه‌ای، از بالا"
+  },
+  "credit": "wikimedia:File:Bathala (Maldives) 2.jpg"
+ },
+ "dest-maldives-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 913,
+  "dominant": "083868",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A Maldivian resort island from above, a ring of white sand and overwater villas in turquoise water",
+   "fa": "جزیره‌ای تفریحی در مالدیو از بالا؛ حلقه‌ای از شن سفید و ویلاهای روی آب در دریای فیروزه‌ای"
+  },
+  "credit": "wikimedia:File:Anantara Kihavah - Aerial Hero Shot 2024.jpg"
+ },
+ "dest-maldives-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1024,
+  "dominant": "a8a8a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A Maldivian meal, rice, roshi flatbread, fish curry and sambols in painted lacquer bowls",
+   "fa": "غذای مالدیوی؛ برنج، نان روشی، کاری ماهی و سمبل در کاسه‌های لاکی نقاشی‌شده"
+  },
+  "credit": "wikimedia:File:Maldivian dish - Kandu Kulkulhu 01.jpg"
+ },
+ "dest-maldives-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1190,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Hukuru Miskiy, the old coral-stone Friday Mosque in Malé",
+   "fa": "هوکورو میسکی، مسجد جمعهٔ قدیمی از سنگ مرجانی در ماله"
+  },
+  "credit": "wikimedia:File:Male' Hukuru Miskiy 4.jpg"
+ },
+ "dest-maldives-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1071,
+  "dominant": "88b8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A wooden jetty leading to an overwater hut across clear turquoise water",
+   "fa": "اسکله‌ای چوبی که از میان آب شفاف فیروزه‌ای به کلبه‌ای روی آب می‌رسد"
+  },
+  "credit": "wikimedia:File:Maldives Ile Beach Sun Holiday Ocean Nature Sand.jpg"
+ },
+ "dest-maldives-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 782,
+  "dominant": "7888a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Malé's crowded waterfront of apartment blocks and boats seen across the harbour",
+   "fa": "ساحل شلوغ ماله با ساختمان‌های مسکونی و قایق‌ها، از آن‌سوی بندر"
+  },
+  "credit": "wikimedia:File:Malé Maldives (1).jpg"
+ },
+ "dest-marrakech-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "281818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A brick tower and the flat rooftops of Marrakech glowing in the last light of sunset",
+   "fa": "برجی آجری و بام‌های مسطح مراکش در آخرین نور غروب"
+  },
+  "credit": "wikimedia:File:Marrakech (25561912075).jpg"
+ },
+ "dest-marrakech-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Jemaa el-Fnaa square at sunset, the Koutoubia minaret above crowded market stalls",
+   "fa": "میدان جامع‌الفنا هنگام غروب؛ مناره‌ٔ کوتوبیا بالای دکه‌های شلوغ بازار"
+  },
+  "credit": "wikimedia:File:Jemaa el-Fnaa Marrakech at sunset.jpg"
+ },
+ "dest-marrakech-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1205,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Moroccan mint tea on a silver tray with a teapot, glasses and sweets",
+   "fa": "چای نعنای مراکشی روی سینی نقره‌ای، با قوری، استکان و شیرینی"
+  },
+  "credit": "wikimedia:File:Moroccan mint tea with sweets.jpg"
+ },
+ "dest-marrakech-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "0868a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The tiled courtyard and fountain of Bahia Palace under a blue sky",
+   "fa": "حیاط کاشی‌کاری‌شده و فوارهٔ کاخ باهیا زیر آسمان آبی"
+  },
+  "credit": "wikimedia:File:Bahia Palace large court.jpg"
+ },
+ "dest-marrakech-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "b89888",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A village in the High Atlas Mountains at Imlil, houses below bare peaks",
+   "fa": "روستایی در کوه‌های اطلس بلند، ایملیل؛ خانه‌ها زیر قله‌های لخت"
+  },
+  "credit": "wikimedia:File:Atlas mountains, Imlil, 2022 10 30.jpg"
+ },
+ "dest-marrakech-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1170,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Brass and glass lanterns glowing in a souk stall in Marrakech",
+   "fa": "فانوس‌های برنجی و شیشه‌ای که در دکه‌ای از بازار مراکش می‌درخشند"
+  },
+  "credit": "wikimedia:File:Oriental hanging lanterns. Souk Haddadine, Marrakech Medina (سوق الحدادين مراكش).jpg"
+ },
+ "dest-new-york-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1203,
+  "dominant": "181818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Empire State Building lit green at dusk, seen from Rockefeller Center's observation deck",
+   "fa": "ساختمان امپایر استیت در گرگ‌ومیش با نور سبز، از عرشهٔ دیدبانی راکفلر سنتر"
+  },
+  "credit": "wikimedia:File:View of Empire State Building from Rockefeller Center New York City dllu.jpg"
+ },
+ "dest-new-york-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 900,
+  "dominant": "b898b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Lower Manhattan's towers across the water from Jersey City under a pink dusk sky",
+   "fa": "برج‌های منهتن پایین، آن‌سوی آب و از جرزی‌سیتی، زیر آسمانی صورتی در غروب"
+  },
+  "credit": "wikimedia:File:Lower Manhattan from Jersey City November 2016 002.jpg"
+ },
+ "dest-new-york-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1271,
+  "dominant": "c8d8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A New York slice of pizza and a square slice on paper plates",
+   "fa": "یک تکه پیتزای نیویورکی و یک تکهٔ چهارگوش روی بشقاب‌های کاغذی"
+  },
+  "credit": "wikimedia:File:Paulie Gee's Slice Shop (35386).jpg"
+ },
+ "dest-new-york-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Statue of Liberty seen from the front on Liberty Island",
+   "fa": "مجسمهٔ آزادی از روبه‌رو، روی جزیرهٔ لیبرتی"
+  },
+  "credit": "wikimedia:File:Statue of liberty front.jpg"
+ },
+ "dest-new-york-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "a8c8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Autumn trees reflected in the lake of Central Park, the towers of Manhattan behind",
+   "fa": "درخت‌های پاییزی که در دریاچهٔ سنترال‌پارک بازتاب یافته‌اند، با برج‌های منهتن پشت سرشان"
+  },
+  "credit": "wikimedia:File:2024-11-19-Central Park-0669.jpg"
+ },
+ "dest-new-york-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1092,
+  "dominant": "382818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A yellow New York taxi speeding down a street, blurred by the pan of the camera",
+   "fa": "تاکسی زرد نیویورکی که با سرعت از خیابانی می‌گذرد، محو از حرکت دوربین"
+  },
+  "credit": "wikimedia:File:New York Yellow cab Ford Crown Victoria 1020716.jpg"
+ },
+ "dest-norwegian-fjords-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1066,
+  "dominant": "484848",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A road across tidal sandbars between a fjord and mountains, seen from a drone in northern Norway",
+   "fa": "جاده‌ای روی ماسه‌زارهای جزر و مدی میان فیورد و کوه‌ها، از نمای پهپاد در شمال نروژ"
+  },
+  "credit": "wikimedia:File:Tidal sandbars by Midnattsolveien on Grunnførfjorden in Vågan, Nordland, Norway, 2022 June.jpg"
+ },
+ "dest-norwegian-fjords-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1069,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Geirangerfjord from Flydalsjuvet, green slopes dropping to a blue fjord with a ship far below",
+   "fa": "گایرانگرفیورد از فلیدالس‌یوفت؛ دامنه‌های سبز که به فیوردی آبی می‌رسند و کشتی‌ای در دوردست"
+  },
+  "credit": "wikimedia:File:Fiordo de Geiranger desde Flydalsjuvet, Noruega, 2019-09-07, DD 59.jpg"
+ },
+ "dest-norwegian-fjords-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "c8c8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A heart-shaped Norwegian waffle on a café table",
+   "fa": "وافل قلبی‌شکل نروژی روی میز یک کافه"
+  },
+  "credit": "wikimedia:File:Waffle heart (Unsplash).jpg"
+ },
+ "dest-norwegian-fjords-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1064,
+  "dominant": "786858",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Stegastein viewpoint, a wooden platform jutting out above the Aurlandsfjord",
+   "fa": "سکوی دیدبانی استگاستاین، سازه‌ای چوبی که بالای اورلاندسفیورد بیرون زده است"
+  },
+  "credit": "wikimedia:File:Stegastein viewpoint - panoramio (1).jpg"
+ },
+ "dest-norwegian-fjords-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Trolltunga, a rock tongue jutting out above a blue lake in the sunlit mountains",
+   "fa": "ترولتونگا؛ زبانهٔ سنگی که بالای دریاچه‌ای آبی در کوه‌های آفتابی بیرون زده"
+  },
+  "credit": "wikimedia:File:Trolltunga 2.jpg"
+ },
+ "dest-norwegian-fjords-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "586888",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The colourful wooden houses of Bryggen in Bergen reflected in the harbour at golden hour",
+   "fa": "خانه‌های چوبی رنگی برگن که در بندر و در ساعت طلایی بازتاب یافته‌اند"
+  },
+  "credit": "wikimedia:File:Bryggen i Bergen refleksjoner.jpg"
+ },
+ "dest-paris-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "7898a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Paris from above at dusk, the Eiffel Tower and the lit rooftops of the 7th arrondissement",
+   "fa": "پاریس از بالا در گرگ‌ومیش؛ برج ایفل و بام‌های روشن منطقهٔ هفتم"
+  },
+  "credit": "wikimedia:File:Panoramic view on the illuminated 7th arrondissement of Paris at sunset in France.jpg"
+ },
+ "dest-paris-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1102,
+  "dominant": "a8b8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Eiffel Tower framed by trees on a clear day in Paris",
+   "fa": "برج ایفل در قاب درخت‌ها، در روزی صاف در پاریس"
+  },
+  "credit": "wikimedia:File:Eiffel tower (369).JPG"
+ },
+ "dest-paris-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 918,
+  "dominant": "381808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Rows of colourful macarons in a box, pistachio, chocolate, caramel and lemon",
+   "fa": "ردیف‌هایی از ماکارون‌های رنگارنگ در جعبه؛ پسته، شکلات، کارامل و لیمو"
+  },
+  "credit": "wikimedia:File:Des macarons de chez Bouillet (mars 2023).jpg"
+ },
+ "dest-paris-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1143,
+  "dominant": "5888c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Notre-Dame de Paris and the Seine from the south-east on a sunny day",
+   "fa": "کلیسای نوتردام پاریس و رود سن، از جنوب‌شرق در روزی آفتابی"
+  },
+  "credit": "wikimedia:File:Paris Notre-Dame Southeast View 01.JPG"
+ },
+ "dest-paris-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "a8d8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Luxembourg Palace and its garden in the warm light of a Paris sunset",
+   "fa": "کاخ لوکزامبورگ و باغش در نور گرم غروب پاریس"
+  },
+  "credit": "wikimedia:File:Palais Luxembourg Sunset Edit.JPG"
+ },
+ "dest-paris-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The green stalls of the bouquinistes along the Seine, selling old books and prints",
+   "fa": "دکه‌های سبز بوکینیست‌ها کنار رود سن، پر از کتاب قدیمی و چاپ‌های هنری"
+  },
+  "credit": "wikimedia:File:Paris 75005 Quai de Montebello Bouquinistes 20071014.jpg"
+ },
+ "dest-patagonia-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1199,
+  "dominant": "085878",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Lago Sarmiento seen from above, turquoise water against a pale gravel shore",
+   "fa": "دریاچهٔ سارمیینتو از بالا؛ آب فیروزه‌ای در کنار ساحلی از سنگ‌ریزهٔ روشن"
+  },
+  "credit": "wikimedia:File:Lago Sarmiento, Patagonia (39516816024).jpg"
+ },
+ "dest-patagonia-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "f89878",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The horns of the Cuernos del Paine glowing pink and orange at sunrise in Torres del Paine",
+   "fa": "قله‌های کوئرنوس دل پاینه که هنگام طلوع صورتی و نارنجی می‌درخشند، در تورس دل پاینه"
+  },
+  "credit": "wikimedia:File:Cuernos del Paine in Torres del Paine National Park.jpg"
+ },
+ "dest-patagonia-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1168,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A whole lamb splayed on an iron cross over the embers on a Patagonian meadow, the traditional cordero al palo",
+   "fa": "بره‌ای کامل که روی صلیبی آهنین کنار آتش در دشتی پاتاگونیایی کباب می‌شود؛ همان «کوردرو آل پالو» سنتی"
+  },
+  "credit": "wikimedia:File:Patagonia chilena, cordero al palo 3.jpg"
+ },
+ "dest-patagonia-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "c8d8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The wall of the Perito Moreno Glacier meeting a rocky shore in Argentine Patagonia",
+   "fa": "دیوارهٔ یخچال پریتو مورنو که به ساحلی سنگی می‌رسد، در پاتاگونیای آرژانتین"
+  },
+  "credit": "wikimedia:File:Trekking at Perito Moreno Glacier.jpg"
+ },
+ "dest-patagonia-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "2888b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Lake Pehoé reflecting the Paine massif in still blue water",
+   "fa": "دریاچهٔ پهوئه که کوه‌های پاینه را در آب آرام آبی بازتاب می‌دهد"
+  },
+  "credit": "wikimedia:File:Lake Pehoe (5501703508).jpg"
+ },
+ "dest-patagonia-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "c8e8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The small town of El Chaltén in its valley beneath the Fitz Roy range",
+   "fa": "شهر کوچک ال‌چالتن در درّه‌اش، زیر رشته‌کوه فیتس روی"
+  },
+  "credit": "wikimedia:File:El Chaltén town.jpg"
+ },
+ "dest-petra-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "684838",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Red cliffs and the desert floor of Wadi Rum from above at dusk",
+   "fa": "صخره‌های سرخ و کف بیابان وادی رم، از بالا در گرگ‌ومیش"
+  },
+  "credit": "wikimedia:File:Wadi Rum Desert 04.jpg"
+ },
+ "dest-petra-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "a88888",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The rose-red facade of Al-Khazneh, the Treasury, carved into the cliff at Petra",
+   "fa": "نمای سرخ‌گلی الخزنه (خزانه) که در دل صخره‌ٔ پترا کنده شده است"
+  },
+  "credit": "wikimedia:File:The Treasury (Al Khazneh) at Petra (25).jpg"
+ },
+ "dest-petra-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Jordanian mansaf, spiced rice with lamb and a yoghurt sauce on a plate",
+   "fa": "منسف اردنی؛ برنج ادویه‌دار با گوشت بره و سس ماست روی بشقاب"
+  },
+  "credit": "wikimedia:File:Jordanian Traditional Mansaf, Petra Restaurant, 2026 (01).jpg"
+ },
+ "dest-petra-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1057,
+  "dominant": "88b8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Ad-Deir, the Monastery of Petra, a huge rock-cut facade under a blue sky",
+   "fa": "دیر پترا (صومعه)؛ نمایی عظیم که در دل صخره تراشیده شده، زیر آسمانی آبی"
+  },
+  "credit": "wikimedia:File:The Monastery, Petra, Jordan8.jpg"
+ },
+ "dest-petra-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "f8a868",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Red sandstone outcrops rising from the sand of Wadi Rum",
+   "fa": "برآمدگی‌های ماسه‌سنگ سرخ که از شن‌های وادی رم سر برآورده‌اند"
+  },
+  "credit": "wikimedia:File:Wadi rum desert.jpg"
+ },
+ "dest-petra-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "280808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Sunlight in the Siq, the narrow gorge that leads to ancient Petra",
+   "fa": "نور آفتاب در سیق، تنگهٔ باریکی که به پترا می‌رسد"
+  },
+  "credit": "wikimedia:File:Petra Siq, entrance to the ancient Nabatean city of Petra, Jordan.jpg"
+ },
+ "dest-queenstown-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "88b8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Queenstown and Lake Wakatipu from above, the town curled around the bay",
+   "fa": "کوئینزتاون و دریاچهٔ واکاتیپو از بالا؛ شهر که دور خلیج حلقه زده"
+  },
+  "credit": "wikimedia:File:Queenstown and Lake Wakatipu.JPG"
+ },
+ "dest-queenstown-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The snow-dusted Remarkables above Lake Wakatipu and the green hills of Queenstown",
+   "fa": "قله‌های برف‌پوش رمارکبلز بالای دریاچهٔ واکاتیپو و تپه‌های سبز کوئینزتاون"
+  },
+  "credit": "wikimedia:File:The Remarkables from Queenstown, New Zealand 08.jpg"
+ },
+ "dest-queenstown-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 936,
+  "dominant": "d8d8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Green-lipped mussels in coconut milk served with grilled bread and lemon",
+   "fa": "صدف سبزلب در شیر نارگیل، با نان کبابی و لیمو"
+  },
+  "credit": "wikimedia:File:Green-lipped mussels in coconut milk, with buttered bread - Picton, New Zealand.jpg"
+ },
+ "dest-queenstown-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1003,
+  "dominant": "98b8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Mitre Peak rising above the dark water of Milford Sound, a cruise ship at its foot",
+   "fa": "قلهٔ میتر که بالای آب تیرهٔ میلفورد ساوند بالا رفته و کشتی‌ای زیر پایش است"
+  },
+  "credit": "wikimedia:File:Milford Sound, Mitre Peak, ships 2016-01-31.jpg"
+ },
+ "dest-queenstown-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "68b8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Willows turning gold in Lake Wakatipu near Glenorchy, mountains behind",
+   "fa": "درختان بیدی که در دریاچهٔ واکاتیپو نزدیک گلنورکی طلایی شده‌اند، با کوه‌هایی پشتشان"
+  },
+  "credit": "wikimedia:File:Lake Wakatipu, Glenorchy 06-04-2012 11-12-35 (7271900110).jpg"
+ },
+ "dest-queenstown-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 933,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A small white church among autumn trees in Arrowtown",
+   "fa": "کلیسایی کوچک و سفید میان درخت‌های پاییزی در آروتاون"
+  },
+  "credit": "wikimedia:File:St Paul's, Arrowtown, Otago, New Zealand.jpg"
+ },
+ "dest-rajasthan-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "887868",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Kesar Kyari garden floating in Maota Lake below Amber Fort, seen from a drone",
+   "fa": "باغ کسر کیاری که در دریاچهٔ ماوتا زیر قلعهٔ امبر شناور است، از نمای پهپاد"
+  },
+  "credit": "wikimedia:File:(An) Aerial view of Jaipur Rajasthan India 2013.jpg"
+ },
+ "dest-rajasthan-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "6888a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The pink sandstone facade of Hawa Mahal in Jaipur, its hundreds of small windows against a blue sky",
+   "fa": "نمای ماسه‌سنگ صورتی هوا محل در جیپور، با صدها پنجرهٔ کوچک در برابر آسمان آبی"
+  },
+  "credit": "wikimedia:File:Hawa Mahal east facade (14-07-2022).jpg"
+ },
+ "dest-rajasthan-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "381818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A Rajasthani thali, small steel bowls of dal, vegetables and chutney on a round tray",
+   "fa": "تالی راجستانی؛ کاسه‌های کوچک فلزی دال، سبزی و چاتنی روی سینی گرد"
+  },
+  "credit": "wikimedia:File:Traditional Rajasthani Thali-Jaipur-Rajastan-001.jpg"
+ },
+ "dest-rajasthan-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "583818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A stone arch at Jantar Mantar framing the curve of an enormous sundial in Jaipur",
+   "fa": "طاقی سنگی در جانتار مانتار که قوس یک ساعت آفتابی عظیم را در جیپور قاب می‌گیرد"
+  },
+  "credit": "wikimedia:File:Doors of Jantar Mantar.jpg"
+ },
+ "dest-rajasthan-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1032,
+  "dominant": "78a8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Rippled golden dunes of the Thar Desert",
+   "fa": "تپه‌های ماسه‌ای طلایی و موج‌دار بیابان تار"
+  },
+  "credit": "wikimedia:File:Dunes, Désert du Thar.jpg"
+ },
+ "dest-rajasthan-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "181818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Shops and stalls in the bazaar below Hawa Mahal in Jaipur",
+   "fa": "مغازه‌ها و دکه‌های بازار زیر هوا محل در جیپور"
+  },
+  "credit": "wikimedia:File:Jaipur-Hawa Mahal Bazaar-20131016.jpg"
+ },
+ "dest-santorini-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 993,
+  "dominant": "988898",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Santorini's caldera and its volcanic islands from above in the orange light of sunset",
+   "fa": "کالدرای سانتورینی و جزیره‌های آتشفشانی‌اش از بالا، در نور نارنجی غروب"
+  },
+  "credit": "wikimedia:File:Santoríni aerial.jpg"
+ },
+ "dest-santorini-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The three blue domes of Oia above the caldera, whitewashed walls and the sea beyond",
+   "fa": "سه گنبد آبی اویا بالای کالدرا، با دیوارهای سفیدکاری‌شده و دریا در آن‌سو"
+  },
+  "credit": "wikimedia:File:1000 Three domes of Oia in Santorini Photo by Giles Laurent.jpg"
+ },
+ "dest-santorini-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1123,
+  "dominant": "687888",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A Greek salad and bread on a table with the caldera and sea behind",
+   "fa": "سالاد یونانی و نان روی میزی با کالدرا و دریا در پس‌زمینه"
+  },
+  "credit": "wikimedia:File:Oia, Santorini, Greece - panoramio (18).jpg"
+ },
+ "dest-santorini-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 996,
+  "dominant": "6888b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Fira's white houses along the rim of the caldera, seen from the sea",
+   "fa": "خانه‌های سفید فیرا بر لبهٔ کالدرا، از سمت دریا"
+  },
+  "credit": "wikimedia:File:Fira and crater rim seen from the caldera - Santorini - Greece - 02.jpg"
+ },
+ "dest-santorini-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "5898e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Red Beach, red volcanic cliffs above clear blue water on Santorini",
+   "fa": "ساحل سرخ؛ صخره‌های آتشفشانیِ سرخ بالای آب آبی و زلال در سانتورینی"
+  },
+  "credit": "wikimedia:File:Red Beach in Santorini.jpg"
+ },
+ "dest-santorini-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "b8c8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A terrace in Oia with red geraniums on a white railing above the caldera",
+   "fa": "ایوانی در اویا با شمعدانی‌های سرخ روی نرده‌ٔ سفید، بالای کالدرا"
+  },
+  "credit": "wikimedia:File:Santorin (GR), Ia -- 2017 -- 2698.jpg"
+ },
+ "dest-shiraz-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Shiraz at night from the hill by the Quran Gate, light trails on the road and the lit city below",
+   "fa": "شیراز در شب از تپهٔ دروازهٔ قرآن؛ رد نور خودروها روی جاده و شهر روشن در پایین"
+  },
+  "credit": "wikimedia:File:Quran Gate Night Long Exposure 2.jpg"
+ },
+ "dest-shiraz-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1063,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Coloured light from the stained-glass windows falling across the prayer hall of the Nasir al-Mulk Mosque in Shiraz",
+   "fa": "نور رنگی ویترای‌ها که روی شبستان مسجد نصیرالملک شیراز می‌افتد"
+  },
+  "credit": "wikimedia:File:2018-09-22 Iran, Shiraz, Nasir al-Mulk Mosque (winter prayer hall) (3).jpg"
+ },
+ "dest-shiraz-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "f8b878",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Salad Shirazi, finely chopped cucumber, tomato and onion",
+   "fa": "سالاد شیرازی؛ خیار، گوجه و پیاز ریزِ خردشده"
+  },
+  "credit": "wikimedia:File:Salad Shirazi 765.jpg"
+ },
+ "dest-shiraz-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 708,
+  "dominant": "b8c8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The columned palace ruins of Persepolis in warm light",
+   "fa": "ویرانه‌های ستون‌دار کاخ تخت جمشید در نور گرم"
+  },
+  "credit": "wikimedia:File:Persépolis, Irán, 2016-09-24, DD 56.jpg"
+ },
+ "dest-shiraz-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The pool and palms of Eram Garden in Shiraz with the pavilion reflected in the water",
+   "fa": "حوض و نخل‌های باغ ارم شیراز، با کوشک که در آب بازتاب یافته"
+  },
+  "credit": "wikimedia:File:Eram Garden Shiraz باغ ارم شیراز 24.jpg"
+ },
+ "dest-shiraz-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The long arcaded hall of the Vakil Bazaar in Shiraz, lined with shops of carpets and textiles",
+   "fa": "تالار طاق‌دار بلند بازار وکیل شیراز، با مغازه‌هایی از فرش و پارچه در دو سو"
+  },
+  "credit": "wikimedia:File:Bazaar de Vakil, Shiraz, Irán, 2016-09-24, DD 48.jpg"
+ },
+ "dest-swiss-alps-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1048,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The snow-covered summit of the Finsteraarhorn seen from the air",
+   "fa": "قلهٔ برف‌پوش فینستر‌آرهورن از نمای هوایی"
+  },
+  "credit": "wikimedia:File:Aerial image of Finsteraarhorn (view from the east).jpg"
+ },
+ "dest-swiss-alps-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "2878b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Two hikers on a mountain path below the Matterhorn in autumn, golden larches on the slopes",
+   "fa": "دو کوهنورد روی مسیری زیر ماترهورن در پاییز، با کاج‌های طلایی دامنه"
+  },
+  "credit": "wikimedia:File:CH.VS.Zermatt 2021-10-17 Matterhorn 8726.jpg"
+ },
+ "dest-swiss-alps-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "180808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Raclette melting under the heat, cheese scraped onto a plate",
+   "fa": "راکلت که زیر گرما آب می‌شود؛ پنیری که روی بشقاب می‌ریزد"
+  },
+  "credit": "wikimedia:File:2018-01-11-Raclette Lokal K-1449.jpg"
+ },
+ "dest-swiss-alps-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "5888b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Sphinx Observatory on Jungfraujoch, perched on a rock above the snow with a Swiss flag",
+   "fa": "رصدخانهٔ اسفینکس در یونگفراویوخ، بالای صخره‌ای در میان برف، با پرچم سوئیس"
+  },
+  "credit": "wikimedia:File:CH.BE.Grindelwald 2021-04-20 Jungfraujoch Sphinx-Observatory.jpg"
+ },
+ "dest-swiss-alps-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "c8b8b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Lauterbrunnen valley, sheer cliffs and waterfalls with mist between the mountains",
+   "fa": "درهٔ لاوتربرونن؛ دیواره‌های عمودی و آبشارها با مه میان کوه‌ها"
+  },
+  "credit": "wikimedia:File:1 lauterbrunnen valley 2012.jpg"
+ },
+ "dest-swiss-alps-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "3888f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Grindelwald's houses below the snow-covered Wetterhorn under a clear sky",
+   "fa": "خانه‌های گرینده‌وال زیر قلهٔ برف‌پوش وترهورن و آسمانی صاف"
+  },
+  "credit": "wikimedia:File:00 0020 Grindelwald - Wetterhorn.jpg"
+ },
+ "dest-sydney-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 899,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Bondi Beach and its turquoise bay seen from above",
+   "fa": "ساحل بوندای و خلیج فیروزه‌ای‌اش از بالا"
+  },
+  "credit": "wikimedia:File:Bondi from above.jpg"
+ },
+ "dest-sydney-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "685858",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Harbour Bridge and the Opera House against a blazing orange sunset over Sydney Harbour",
+   "fa": "پل بندر و اپرای سیدنی در برابر غروبی نارنجی و درخشان بر بندر سیدنی"
+  },
+  "credit": "wikimedia:File:Sydney Harbour including Harbour bridge and Opera House.jpg"
+ },
+ "dest-sydney-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "786858",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A heap of fresh prawns on ice at the Sydney Fish Market",
+   "fa": "انبوهی از میگوی تازه روی یخ در بازار ماهی سیدنی"
+  },
+  "credit": "wikimedia:File:Prawns at Sydney Fish Market - 1.jpg"
+ },
+ "dest-sydney-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "4868a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The white sail-shaped shells of the Sydney Opera House seen from the side across calm water",
+   "fa": "پوسته‌های سفید بادبانی‌شکل اپرای سیدنی از کنار و آن‌سوی آب آرام"
+  },
+  "credit": "wikimedia:File:Sydney opera house side view.jpg"
+ },
+ "dest-sydney-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "c8d8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Three Sisters rock formation in the Blue Mountains, sandstone cliffs above a forested valley",
+   "fa": "صخره‌های سه خواهر در کوه‌های آبی؛ دیواره‌های ماسه‌سنگی بالای درّه‌ای جنگلی"
+  },
+  "credit": "wikimedia:File:Blue Mountains National Park (AU), Three Sisters -- 2019 -- 1983.jpg"
+ },
+ "dest-sydney-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 729,
+  "dominant": "383848",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Sydney Harbour Bridge lit up at night, seen from Circular Quay",
+   "fa": "پل بندر سیدنی در شب با نورپردازی، از سیرکولار کی"
+  },
+  "credit": "wikimedia:File:Sydney Harbour Bridge from Circular Quay.jpg"
+ },
+ "dest-tokyo-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Tokyo Skytree against the orange sunset sky and a distant Mount Fuji, seen from above the city",
+   "fa": "اسکای‌تری توکیو در برابر آسمان نارنجی غروب و فوجی در دوردست، از بالای شهر"
+  },
+  "credit": "wikimedia:File:Tokyo - Sunset Skyline.jpg"
+ },
+ "dest-tokyo-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 900,
+  "dominant": "c8d8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Tokyo's skyline at dusk, towers across the bay with Tokyo Tower among them",
+   "fa": "افق توکیو در گرگ‌ومیش؛ برج‌هایی در آن‌سوی خلیج که برج توکیو هم میانشان است"
+  },
+  "credit": "wikimedia:File:Minato City, Tokyo, Japan.jpg"
+ },
+ "dest-tokyo-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "988868",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A bowl of shoyu ramen with pork, a soft egg and spring onion at Tokyo Ramen Street",
+   "fa": "کاسه‌ای رامن شویو با گوشت خوک، تخم‌مرغ نیم‌پز و پیازچه در خیابان رامن توکیو"
+  },
+  "credit": "wikimedia:File:Shoyu Ramen @ Shichisai @ Tokyo Ramen Street (13165344585).jpg"
+ },
+ "dest-tokyo-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1063,
+  "dominant": "181818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A great wooden torii gate of Meiji Jingu framed by trees",
+   "fa": "دروازهٔ توریی بزرگ چوبی میجی جینگو در قاب درخت‌ها"
+  },
+  "credit": "wikimedia:File:Meiji Jingu, Tokyo; February 2011 (04).jpg"
+ },
+ "dest-tokyo-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "5898d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A wooden footbridge across the pond in Shinjuku Gyoen garden",
+   "fa": "پلی چوبی روی برکه در باغ شینجوکو گیئن"
+  },
+  "credit": "wikimedia:File:Wooden footbridge in Shinjuku Gyoen National Garden, Tokyo, Japan, a sunny day with blue sky.jpg"
+ },
+ "dest-tokyo-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The shopping street of Yanaka Ginza, a stair down to small shops and walkers",
+   "fa": "خیابان خرید یاناکا گینزا؛ پله‌ای به‌سوی مغازه‌های کوچک و رهگذران"
+  },
+  "credit": "wikimedia:File:Yanaka Ginza entrance.jpg"
+ },
+ "dest-yazd-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 900,
+  "dominant": "d8c8b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A square mud-brick castle seen from a drone, green fields around it, in Yazd province",
+   "fa": "قلعه‌ای چهارگوش از خشت، از نمای پهپاد و با کشتزارهای سبز اطرافش، در استان یزد"
+  },
+  "credit": "wikimedia:File:Mehr Padin Castle-1.jpg"
+ },
+ "dest-yazd-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 988,
+  "dominant": "6888a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The domes and tiled minarets of the Jameh Mosque and the Rokn al-Din mausoleum in Yazd, in warm adobe light",
+   "fa": "گنبدها و مناره‌های کاشی‌کاری‌شدهٔ مسجد جامع و مقبرهٔ رکن‌الدین یزد، در نور گرم خشت"
+  },
+  "credit": "wikimedia:File:20110103 Jame-e Kabir and Roknedin Mauseleum Yazd Iran.jpg"
+ },
+ "dest-yazd-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "d8d8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A traditional Yazd sweet cut into diamonds and scattered with pistachio",
+   "fa": "شیرینی سنتی یزد که لوزی‌لوزی بریده و روی آن پسته پاشیده‌اند"
+  },
+  "credit": "wikimedia:File:Yazd Maghot.jpg"
+ },
+ "dest-yazd-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "a8b8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Amir Chakhmaq complex in Yazd, a three-storey arcaded facade with its reflecting pool",
+   "fa": "مجموعهٔ امیرچخماق یزد؛ نمای سه‌طبقهٔ طاق‌دار و حوض آینه‌ایش"
+  },
+  "credit": "wikimedia:File:Amir Chakhmaq Complex, Yazd.jpg"
+ },
+ "dest-yazd-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1065,
+  "dominant": "186898",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The ruined mud-brick old town of Kharanaq in the desert, a tall minaret among the walls",
+   "fa": "شهر قدیمی و ویرانِ خشتیِ خرانق در کویر، با مناره‌ای بلند میان دیوارها"
+  },
+  "credit": "wikimedia:File:20110102 Kharanaq old city Iran.jpg"
+ },
+ "dest-yazd-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "a8c8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A mud-brick lane in old Yazd with domed roofs, a blue door and a wind tower",
+   "fa": "کوچه‌ای خشتی در یزد قدیم با سقف‌های گنبدی، دری آبی و یک بادگیر"
+  },
+  "credit": "wikimedia:File:Shish Badgiri, Yazd, Irán, 2016-09-21, DD 01.jpg"
+ },
+ "dest-zanzibar-aerial": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1071,
+  "dominant": "38a8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A small green island ringed by turquoise water and white cloud, seen from an aircraft on approach to Zanzibar",
+   "fa": "جزیره‌ای کوچک و سبز با حلقه‌ای از آب فیروزه‌ای و ابر سفید، از هواپیما هنگام فرود به زنگبار"
+  },
+  "credit": "wikimedia:File:Approaching Zanzibar.jpg"
+ },
+ "dest-zanzibar-cover": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "b84818",
+  "focal": [
+   0.5,
+   0.55
+  ],
+  "alt": {
+   "en": "A traditional dhow in silhouette against an orange sunset off Stone Town, Zanzibar",
+   "fa": "داوی سنتی به‌صورت سایه‌روشن در برابر غروبی نارنجی، کنار استون‌تاون زنگبار"
+  },
+  "credit": "wikimedia:File:Sail Boat Sunset Stone Town Zanzibar Oct26 OM3 1123.jpg"
+ },
+ "dest-zanzibar-food": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1064,
+  "dominant": "282818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A hand holding a freshly split nutmeg fruit with its red mace, from a Zanzibar spice farm",
+   "fa": "دستی که میوهٔ جوز هندیِ تازه‌شکافته را با بادرنگ سرخش نگه داشته، از یک مزرعهٔ ادویهٔ زنگبار"
+  },
+  "credit": "wikimedia:File:Fresh nutmeg in Zanzibar (Tanzania).JPG"
+ },
+ "dest-zanzibar-landmark": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "180808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "An ornately carved wooden door with brass studs in Stone Town, Zanzibar",
+   "fa": "دری چوبی با کنده‌کاری‌های فراوان و میخ‌های برنجی در استون‌تاون زنگبار"
+  },
+  "credit": "wikimedia:File:Ornate Carved Door in Zanzibar.jpg"
+ },
+ "dest-zanzibar-nature": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "b8b8a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Two red colobus monkeys sitting together in a tree in Jozani Forest",
+   "fa": "دو میمون کولوبوس قرمز که کنار هم روی درختی در جنگل جوزانی نشسته‌اند"
+  },
+  "credit": "wikimedia:File:Red Colobus 7.jpg"
+ },
+ "dest-zanzibar-street": {
+  "category": "destinations",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Darajani Market in Stone Town, stalls and parasols outside the old market hall",
+   "fa": "بازار داراجانی در استون‌تاون؛ دکه‌ها و چترها بیرون سالن قدیمی بازار"
+  },
+  "credit": "wikimedia:File:Darajani Market (Bazaar).jpg"
+ },
+ "hero-1": {
+  "category": "heroes",
+  "width": 2400,
+  "height": 1713,
+  "dominant": "382808",
+  "focal": [
+   0.62,
+   0.55
+  ],
+  "alt": {
+   "en": "Hot air balloons drifting over the fairy-chimney valleys of Cappadocia in golden sunrise light",
+   "fa": "بالن‌های هوای گرم که در نور زرین سپیده‌دم بالای درّه‌های دودکش‌های پری کاپادوکیه می‌گذرند"
+  },
+  "credit": "wikimedia:File:Flying Over Cappadocia 01.jpg"
+ },
+ "hero-2": {
+  "category": "heroes",
+  "width": 2400,
+  "height": 1600,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.45
+  ],
+  "alt": {
+   "en": "The sun setting over the Santorini caldera, a palm frond and a rooftop in the foreground and the island of Thirasia beyond",
+   "fa": "غروب خورشید بر کالدرای سانتورینی، با برگ نخل و بامی در پیش‌زمینه و جزیرهٔ تیراسیا در آن‌سو"
+  },
+  "credit": "wikimedia:File:Santorini, Greece - panoramio (59).jpg"
+ },
+ "hero-3": {
+  "category": "heroes",
+  "width": 2400,
+  "height": 1416,
+  "dominant": "6898c8",
+  "focal": [
+   0.6,
+   0.45
+  ],
+  "alt": {
+   "en": "Machu Picchu at sunrise, the ruins below the peak of Huayna Picchu under a blue morning sky",
+   "fa": "ماچوپیچو هنگام طلوع؛ ویرانه‌ها زیر قلهٔ وایناپیچو و آسمان آبی صبح"
+  },
+  "credit": "wikimedia:File:Machu Picchu Sunrise.jpg"
+ },
+ "hero-4": {
+  "category": "heroes",
+  "width": 2400,
+  "height": 1783,
+  "dominant": "183868",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The lit arcades of Naqsh-e Jahan Square in Isfahan at dusk, a minaret against a deep blue sky",
+   "fa": "ایوان‌های روشنِ میدان نقش جهان اصفهان در گرگ‌ومیش، با مناره‌ای در برابر آسمانی آبی و تیره"
+  },
+  "credit": "wikimedia:File:Evening in Imam Square (Naqsh-e Jahan) - Isfahan - Central Iran - 03 (7431292656).jpg"
+ },
+ "hero-5": {
+  "category": "heroes",
+  "width": 2400,
+  "height": 1601,
+  "dominant": "282828",
+  "focal": [
+   0.5,
+   0.4
+  ],
+  "alt": {
+   "en": "A low sun over a Maldivian lagoon at Emboodhoo, palms in silhouette along the shore",
+   "fa": "خورشیدی کم‌ارتفاع بر تالابی در مالدیو، در امبودو، با نخل‌هایی که کنار ساحل سیاه دیده می‌شوند"
+  },
+  "credit": "wikimedia:File:Sunset at Lagoon, Emboodhoo, Male, Maldives.jpg"
+ },
+ "hero-6": {
+  "category": "heroes",
+  "width": 2400,
+  "height": 1583,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "An acacia tree in silhouette against a red sun setting over the Maasai Mara",
+   "fa": "درخت اقاقیا به‌صورت سایه در برابر خورشید سرخی که بر ماسایی مارا فرو می‌رود"
+  },
+  "credit": "wikimedia:File:Acacia tree at sunset, Maasai Mara, Kenya.jpg"
+ },
+ "journal-a-day-in-petra": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A lone walker in the red-walled Siq of Petra, sunlight at the end of the gorge",
+   "fa": "رهگذری تنها در سیقِ دیوارسرخ پترا، با نور آفتاب در انتهای تنگه"
+  },
+  "credit": "wikimedia:File:The Siq, Petra - 3289611536.jpg"
+ },
+ "journal-applying-for-a-schengen-visa": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1094,
+  "dominant": "d8c8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Two pages of a passport covered in visa and entry stamps from several countries",
+   "fa": "دو صفحهٔ گذرنامه پر از ویزا و مهر ورود کشورهای مختلف"
+  },
+  "credit": "wikimedia:File:Brazil, Iceland, UK, US passport stamps.jpg"
+ },
+ "journal-cappadocia-balloons-honestly": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1055,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A single yellow-striped hot air balloon rising between the rock pinnacles of Cappadocia",
+   "fa": "یک بالن هوای گرم زرد و راه‌راه که میان ستون‌های صخره‌ای کاپادوکیه بالا می‌رود"
+  },
+  "credit": "wikimedia:File:Hot air balloon in Cappadocia 02.jpg"
+ },
+ "journal-eating-in-istanbul-by-neighbourhood": {
+  "category": "journal",
+  "width": 1600,
+  "height": 971,
+  "dominant": "f8d808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Pyramids of spices in the Spice Bazaar in Istanbul, red, yellow, ochre and green",
+   "fa": "هرم‌هایی از ادویه در بازار ادویهٔ استانبول؛ سرخ، زرد، خاکی و سبز"
+  },
+  "credit": "wikimedia:File:Spices on Spice Bazaar in Istanbul 03.jpg"
+ },
+ "journal-great-migration-month-by-month": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "282828",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Wildebeest leaping down the bank into the Mara River during the Great Migration",
+   "fa": "گاومیش‌های وحشی که در مهاجرت بزرگ از کنارهٔ رود به‌سوی آب رود مارا می‌پرند"
+  },
+  "credit": "wikimedia:File:Wildebeest enter the Mara River.jpg"
+ },
+ "journal-how-to-read-a-cancellation-policy": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "485858",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A contract on a desk in a pool of warm light with a fountain pen resting on the page",
+   "fa": "قراردادی روی میز در حلقه‌ای از نور گرم، با خودنویسی که روی صفحه گذاشته شده"
+  },
+  "credit": "wikimedia:File:Legal Contract & Signature - Warm Tones.jpg"
+ },
+ "journal-iceland-winter-or-summer": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "c8b8a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The midnight sun low over a curving Icelandic coast, golden light on green headlands and still water",
+   "fa": "آفتاب نیمه‌شب که پایین و کم‌ارتفاع بر ساحلی پرپیچ‌وخم در ایسلند می‌تابد؛ نور زرین بر دماغه‌های سبز و آب ساکن"
+  },
+  "credit": "wikimedia:File:Curving Coast in Midnight Sun.jpg"
+ },
+ "journal-inca-trail-and-altitude-packing": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1036,
+  "dominant": "180808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Two hikers on the Inca Trail with the peak of Huayna Picchu ahead, terraced ruins beside the path",
+   "fa": "دو کوهنورد روی راه اینکا با قلهٔ وایناپیچو در پیش رو و ویرانه‌های پلکانی کنار مسیر"
+  },
+  "credit": "wikimedia:File:Camino-inca-dia4-c06.jpg"
+ },
+ "journal-kyoto-autumn-colours-and-when-to-see-them": {
+  "category": "journal",
+  "width": 1600,
+  "height": 983,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A sea of red autumn maples around a temple roof at Tofuku-ji in Kyoto",
+   "fa": "دریایی از افراهای سرخ پاییزی دور بام یک معبد در توفوکوجی کیوتو"
+  },
+  "credit": "wikimedia:File:Tofuku-ji, Kyoto - Tofukuji6625.jpg"
+ },
+ "journal-maldives-on-a-sensible-budget": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "888878",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A quiet harbour beach on Maafushi, a local island, with a scooter parked at the edge of turquoise water",
+   "fa": "ساحل آرام بندر مافوشی، جزیره‌ای محلی، با موتوری که کنار آب فیروزه‌ای پارک شده"
+  },
+  "credit": "wikimedia:File:Buiobuione Maafushi Port.jpg"
+ },
+ "journal-small-group-or-private": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A path along a grassy ridge below the jagged peaks of the Dolomites at Passo Pordoi",
+   "fa": "مسیری بر یالی علفی زیر قله‌های تیز دولومیت در گذرگاه پوردوی"
+  },
+  "credit": "wikimedia:File:Passo Pordoi-bops 01.jpg"
+ },
+ "journal-street-food-in-marrakech": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Jemaa el-Fnaa at night, the square glowing with smoke and the lights of food stalls",
+   "fa": "میدان جامع‌الفنا در شب، پر از دود و نور دکه‌های غذا"
+  },
+  "credit": "wikimedia:File:Jemaa el-Fnaa at night - Maroco - Marrakesh.jpg"
+ },
+ "journal-swiss-alps-with-children": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1101,
+  "dominant": "588838",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A cow in a flower headdress resting on a green meadow during the Alpabzug in the Lauterbrunnen valley",
+   "fa": "گاوی با تاج گل که روی علفزاری سبز می‌آساید، هنگام آیین پایین آوردن گله در درهٔ لاوتربرونن"
+  },
+  "credit": "wikimedia:File:Alpabzug in Stechelberg 3.jpg"
+ },
+ "journal-the-first-hour-after-landing": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "080818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A wing silhouetted against the last orange band of sunset from an aircraft window",
+   "fa": "بال هواپیما که در برابر آخرین نوار نارنجی غروب از پنجرهٔ هواپیما سیاه دیده می‌شود"
+  },
+  "credit": "wikimedia:File:Flying through the sunrise - Flickr - Lenny K Photography.jpg"
+ },
+ "journal-the-persian-table-in-shiraz": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1218,
+  "dominant": "e8d8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A dish of Persian stews in a divided bowl, among them herb stew, lentils and a braised cut of meat",
+   "fa": "ظرفی با چند خورشت ایرانی در خانه‌های جداگانه، از جمله قورمه‌سبزی، عدس و تکه‌ای گوشت پخته"
+  },
+  "credit": "wikimedia:File:Persische Küche Hauptspeisen.jpg"
+ },
+ "journal-three-days-in-isfahan": {
+  "category": "journal",
+  "width": 1600,
+  "height": 988,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The arches of Si-o-se-pol lit orange at night with the tables of a tea house on the bank",
+   "fa": "طاق‌های سی‌وسه‌پل که شب نارنجی روشن شده‌اند، با میزهای یک چایخانه در ساحل"
+  },
+  "credit": "wikimedia:File:Si-o-se Pol with tea house.jpg"
+ },
+ "journal-what-a-tour-designer-does": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1070,
+  "dominant": "c8c8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Four hand-finished desk globes in a row on a dark table, in front of a window",
+   "fa": "چهار کرهٔ جغرافیایی رومیزی در یک ردیف روی میزی تیره، روبه‌روی پنجره"
+  },
+  "credit": "wikimedia:File:Bellerby & Co Desk Globe Range.jpg"
+ },
+ "journal-yazd-qanats-and-the-desert-city": {
+  "category": "journal",
+  "width": 1600,
+  "height": 1100,
+  "dominant": "c8d8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A pavilion and tall windcatcher among cypress trees in the Dolat Abad Garden in Yazd",
+   "fa": "کوشک و بادگیر بلند در میان سروها در باغ دولت‌آباد یزد"
+  },
+  "credit": "wikimedia:File:Dolat Abad Garden - Pavilion 01.jpg"
+ },
+ "stay-boutique-1": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "b89888",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A four-poster bed with a white canopy in a warm-lit suite with tall shuttered windows",
+   "fa": "تخت چهارستونه با سایبان سفید در سوئیتی با نور گرم و پنجره‌های بلند کرکره‌دار"
+  },
+  "credit": "wikimedia:File:Canopy bed of Amantaka Suite in Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg"
+ },
+ "stay-boutique-2": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1000,
+  "dominant": "989888",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A grand symmetrical entrance hall with framed pictures, a polished floor and a chandelier",
+   "fa": "تالار ورودی باشکوه و متقارن با تابلوهای قاب‌شده، کف صیقلی و لوستر"
+  },
+  "credit": "wikimedia:File:Entrance lobby of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg"
+ },
+ "stay-boutique-3": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "b8d8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The formal garden courtyard of a palace hotel in Jaipur, lawns around a central fountain",
+   "fa": "حیاط باغِ رسمی یک هتل کاخ‌مانند در جیپور، با چمن‌هایی دور فوارهٔ میانی"
+  },
+  "credit": "wikimedia:File:Rambagh Palace hotel Jaipur lobby courtyard.jpg"
+ },
+ "stay-boutique-4": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "c8c8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A table laid for dinner in a white dining room with tall windows",
+   "fa": "میزی چیده‌شده برای شام در اتاق غذاخوری سفیدرنگ با پنجره‌های بلند"
+  },
+  "credit": "wikimedia:File:Restaurant table at Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg"
+ },
+ "stay-camp-1": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1190,
+  "dominant": "4878d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A safari tent on stilts beside a quiet lake in the bush",
+   "fa": "چادر سافاری روی پایه‌های بلند، کنار دریاچه‌ای آرام در دل بوته‌زار"
+  },
+  "credit": "wikimedia:File:Safari Tent Tlopi Tented Camp Marakele National Park South Africa.jpg"
+ },
+ "stay-camp-2": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1031,
+  "dominant": "080818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A canvas tent glowing at night with a camp chair beside it",
+   "fa": "چادری کتانی که شب می‌درخشد و صندلی کمپ در کنارش"
+  },
+  "credit": "wikimedia:File:07 Camp Dab (30).jpg"
+ },
+ "stay-cruise-1": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1113,
+  "dominant": "b8c8d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A river cruise ship on the Nile in the afternoon light",
+   "fa": "کشتی کروز رودخانه‌ای روی نیل در نور بعدازظهر"
+  },
+  "credit": "wikimedia:File:Monaco Nile cruise ship R02.jpg"
+ },
+ "stay-cruise-2": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "d8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A wooden cruise junk with orange sails among limestone islands in Ha Long Bay",
+   "fa": "یک جانک چوبی با بادبان نارنجی میان جزیره‌های آهکی خلیج ها لانگ"
+  },
+  "credit": "wikimedia:File:Asia Cruise Junk in Halong bay.JPG"
+ },
+ "stay-cruise-3": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A junk sailing beneath cave stalactites toward green limestone cliffs",
+   "fa": "جانکی که زیر استالاکتیت‌های غار به‌سوی صخره‌های آهکی سبز می‌رود"
+  },
+  "credit": "wikimedia:File:Halong bay vietnam.JPG"
+ },
+ "stay-guesthouse-1": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A traditional courtyard guesthouse with carved wooden doors and potted plants",
+   "fa": "مهمان‌سرایی سنتی با حیاط، درهای چوبی کنده‌کاری‌شده و گلدان‌ها"
+  },
+  "credit": "wikimedia:File:Baiyu-courtyard-guesthouse.JPG"
+ },
+ "stay-guesthouse-2": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "0878d8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A stone farmhouse guesthouse in Tuscany with a swimming pool and blue umbrellas",
+   "fa": "مهمان‌سرایی در خانه‌ای سنگی در توسکانی با استخر و چترهای آبی"
+  },
+  "credit": "wikimedia:File:Fonte Martino Bed and Breakfast in Tuscany.jpg"
+ },
+ "stay-hotel-1": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "283828",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A hotel with a swimming pool seen from above, surrounded by trees",
+   "fa": "هتلی با استخر که از بالا و در میان درختان دیده می‌شود"
+  },
+  "credit": "wikimedia:File:Rooftop pool, Nairobi (20250808-P1048999).jpg"
+ },
+ "stay-hotel-2": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1098,
+  "dominant": "a85808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A hotel suite bed with an amber bedspread and a lamp on each side",
+   "fa": "تخت یک سوئیت هتل با روتختی کهربایی و چراغی در هر سمت"
+  },
+  "credit": "wikimedia:File:Hotel-suite-bedroom.jpg"
+ },
+ "stay-hotel-3": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "b8a8a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A white rooftop terrace with a blue swimming pool",
+   "fa": "تراس سفید پشت‌بام با استخری آبی"
+  },
+  "credit": "wikimedia:File:Abraj Suites Hotel rooftop pool, Doha.jpg"
+ },
+ "stay-lodge-1": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1071,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A timber safari lodge with a pitched roof raised among trees",
+   "fa": "لاج سافاری چوبی با سقف شیب‌دار، میان درختان و بالاتر از زمین"
+  },
+  "credit": "wikimedia:File:Tarangire 2012 05 28 1837 (7468547974).jpg"
+ },
+ "stay-lodge-2": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A chalet-style mountain lodge with a wooden sun deck and loungers among pines",
+   "fa": "لاجی کوهستانی به سبک شاله با عرشهٔ چوبی آفتاب‌گیر و تخت‌های استراحت میان کاج‌ها"
+  },
+  "credit": "wikimedia:File:Frasdorfer Hütte.jpg"
+ },
+ "stay-lodge-3": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1065,
+  "dominant": "180808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "An open-sided suite in a South African game lodge, a bed and a tub looking out onto the bush",
+   "fa": "سوئیتی با دیوارهٔ بازِ رو به بوته‌زار در یک لاج حیات‌وحش در آفریقای جنوبی، با تخت و وان"
+  },
+  "credit": "wikimedia:File:Jaci's Lodge, Madikwe Game Reserve, North West, South Africa (20533373235).jpg"
+ },
+ "stay-resort-1": {
+  "category": "stays",
+  "width": 1600,
+  "height": 857,
+  "dominant": "b8b8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Overwater villas and a long jetty over turquoise water in the Maldives",
+   "fa": "ویلاهای روی آب و اسکله‌ای بلند بر آب فیروزه‌ای در مالدیو"
+  },
+  "credit": "wikimedia:File:Diamonds Thudufushi Beach and Water Villas, May 2017 -04.jpg"
+ },
+ "stay-resort-2": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1071,
+  "dominant": "181818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A long infinity pool with loungers and parasols above a green valley",
+   "fa": "استخر بی‌پایان و بلند با تخت‌های آفتاب و چتر، بالای درّه‌ای سبز"
+  },
+  "credit": "wikimedia:File:Infinity Pool (1471310973).jpg"
+ },
+ "stay-resort-3": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "182808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A cabana on white sand under palm trees at a beach resort",
+   "fa": "کلبهٔ ساحلی روی شن سفید زیر نخل‌ها در یک ریزورت کنار دریا"
+  },
+  "credit": "wikimedia:File:A beach resort with palm trees on Holbox Island, Quintana Roo, Mexico.jpg"
+ },
+ "stay-riad-1": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1129,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A traditional Moroccan courtyard with a tiled path and planted beds",
+   "fa": "حیاط سنتی مراکشی با مسیر کاشی‌کاری‌شده و باغچه‌ها"
+  },
+  "credit": "wikimedia:File:Traditional Moroccan Riad Garden and Zellij Courtyard at Bahia Palace, Marrakech, Morocco.jpg"
+ },
+ "stay-riad-2": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "3888b8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A riad roof terrace with a green-tiled plunge pool and loungers under a blue sky",
+   "fa": "پشت‌بام یک ریاد با استخر کوچک کاشی سبز و تخت‌های آفتاب زیر آسمان آبی"
+  },
+  "credit": "wikimedia:File:11 Terrace pool 11.jpg"
+ },
+ "stay-ryokan-1": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A row of snow-covered wooden ryokan inns in Ginzan Onsen",
+   "fa": "ردیفی از مهمان‌سراهای چوبی ریوکان پوشیده از برف در گینزان اونسن"
+  },
+  "credit": "wikimedia:File:Morning in Ginzan Onsen town seen from the guest room of Kosekiya Bekkan A.jpg"
+ },
+ "stay-ryokan-2": {
+  "category": "stays",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A thatched-roof inn with tiled eaves among autumn trees in the old hot-spring village of Yunishigawa",
+   "fa": "مهمان‌سرایی با سقف کاهی و لبه‌های کاشی در میان درختان پاییزی، در دهکدهٔ قدیمی آب‌گرم یونیشیگاوا"
+  },
+  "credit": "wikimedia:File:Shimizuya Ryokan (Yunishigawa Onsen).JPG"
+ },
+ "style-adventure": {
+  "category": "styles",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "384858",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Ama Dablam, a sharp snow-covered peak in the Nepal Himalaya above a rocky valley",
+   "fa": "آما دابلام، قله‌ای تیز و برف‌پوش در هیمالیای نپال، بالای درّه‌ای سنگلاخی"
+  },
+  "credit": "wikimedia:File:Ama Dablam, Nepal.jpg"
+ },
+ "style-beach": {
+  "category": "styles",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "f8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "White sand and turquoise sea under a blue sky with clouds on a tropical beach",
+   "fa": "شن سفید و دریای فیروزه‌ای زیر آسمان آبی و ابری در ساحلی گرمسیری"
+  },
+  "credit": "wikimedia:File:White sand beach and turquoise sea, Providenciales, Turks and Caicos Islands, 2026 - 07.jpg"
+ },
+ "style-cultural": {
+  "category": "styles",
+  "width": 1600,
+  "height": 1143,
+  "dominant": "e8e8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Seated Buddha statues inside perforated stupas at Borobudur in warm light",
+   "fa": "مجسمه‌های بودای نشسته درون استوپاهای مشبک بوروبودور، در نور گرم"
+  },
+  "credit": "wikimedia:File:Borobudur-Temple-Park Indonesia Stupas-of-Borobudur-04.jpg"
+ },
+ "style-family": {
+  "category": "styles",
+  "width": 1600,
+  "height": 994,
+  "dominant": "080808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A family standing at the water's edge at sunset, silhouetted against an orange sky",
+   "fa": "خانواده‌ای که غروب لب آب ایستاده‌اند و در برابر آسمان نارنجی به‌صورت سایه دیده می‌شوند"
+  },
+  "credit": "wikimedia:File:Sunset, Family 2016 04.jpg"
+ },
+ "style-honeymoon": {
+  "category": "styles",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "180808",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A couple walking hand in hand on a beach at sunset, reflected in the wet sand",
+   "fa": "زوجی که هنگام غروب دست در دست روی ساحل قدم می‌زنند و در شن خیس بازتاب یافته‌اند"
+  },
+  "credit": "wikimedia:File:A couple silhouette at Ras jebel beach during a golden sunset.jpg"
+ },
+ "style-luxury": {
+  "category": "styles",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "d8c8c8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A blue infinity pool and teak deck with white loungers and a parasol, looking out over green hills",
+   "fa": "استخر آبی بی‌پایان و عرشهٔ چوب ساج با تخت‌های سفید و چتر، رو به تپه‌های سبز"
+  },
+  "credit": "wikimedia:File:Villa Angelina Luxury Suites Infinity Pool.jpg"
+ },
+ "style-wellness": {
+  "category": "styles",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "282818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A person in a handstand on a wet beach at sunrise, reflected in the shallow water",
+   "fa": "کسی که هنگام طلوع روی ساحلی خیس روی دست‌هایش ایستاده و در آب کم‌عمق بازتاب یافته است"
+  },
+  "credit": "wikimedia:File:Morning Yoga (134921595).jpeg"
+ },
+ "style-wildlife": {
+  "category": "styles",
+  "width": 1600,
+  "height": 1060,
+  "dominant": "484818",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A lion and cubs resting in the shade of an acacia tree in Etosha",
+   "fa": "شیری با توله‌هایش که زیر سایهٔ درخت اقاقیا در اتوشا آرمیده‌اند"
+  },
+  "credit": "wikimedia:File:Lion (Panthera leo) male and cub Etosha.jpg"
+ },
+ "system-404": {
+  "category": "system",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "a8c8e8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A red dune curving against a clear sky at Sossusvlei, in the Namib desert",
+   "fa": "تپه‌ای ماسه‌ای و سرخ که در برابر آسمانی صاف در سوسوسفلای بیابان نامیب خم می‌خورد"
+  },
+  "credit": "wikimedia:File:006 Dune 45 in Sossusvlei at sunrise Photo by Giles Laurent.jpg"
+ },
+ "system-500": {
+  "category": "system",
+  "width": 1600,
+  "height": 1064,
+  "dominant": "f8f8f8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A misty road lined with autumn leaves disappearing into fog among tall trees",
+   "fa": "جاده‌ای مه‌گرفته پوشیده از برگ‌های پاییزی که میان درختان بلند در مه گم می‌شود"
+  },
+  "credit": "wikimedia:File:Foggy fall road (Unsplash).jpg"
+ },
+ "system-coming-soon": {
+  "category": "system",
+  "width": 1600,
+  "height": 1200,
+  "dominant": "f8b848",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "A sailing boat in silhouette on a golden sea at sunset, not yet at the horizon",
+   "fa": "قایقی بادبانی به‌صورت سایه روی دریایی زرین هنگام غروب، هنوز به افق نرسیده"
+  },
+  "credit": "wikimedia:File:Zoutelande (NL), Strand, Blick auf die Nordsee -- 2022 -- 4984.jpg"
+ },
+ "system-empty": {
+  "category": "system",
+  "width": 1600,
+  "height": 1068,
+  "dominant": "a8a8a8",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "Footprints in wet sand at the edge of a quiet beach under a bright cloudy sky",
+   "fa": "رد پا روی ماسهٔ خیس لب ساحلی آرام، زیر آسمانی روشن و ابری"
+  },
+  "credit": "wikimedia:File:Footprints in the Sand 2 (3179128762).jpg"
+ },
+ "system-maintenance": {
+  "category": "system",
+  "width": 1600,
+  "height": 1056,
+  "dominant": "381838",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "An antique gold pocket compass on its chain, against patterned fabric",
+   "fa": "قطب‌نمای جیبی طلایی و قدیمی با زنجیرش، روی پارچه‌ای طرح‌دار"
+  },
+  "credit": "wikimedia:File:Antique gold compass (Unsplash).jpg"
+ },
+ "system-offline": {
+  "category": "system",
+  "width": 1600,
+  "height": 1067,
+  "dominant": "786878",
+  "focal": [
+   0.5,
+   0.5
+  ],
+  "alt": {
+   "en": "The Rubjerg Knude lighthouse alone on pale dunes under a pink and violet sky",
+   "fa": "فانوس دریایی روبیرگ کنودِ تنها روی تپه‌های ماسه‌ای روشن، زیر آسمانی صورتی و بنفش"
+  },
+  "credit": "wikimedia:File:Rubjerg Knude Fyr, Hjørring, Denmark, 1807072231, ako.jpg"
+ }
+}

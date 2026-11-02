@@ -15,7 +15,12 @@ const SEED = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,63}$/u
 
 export async function GET(_request: Request, context: { params: Promise<{ seed: string }> }) {
   const { seed: raw } = await context.params
-  const seed = decodeURIComponent(raw).replace(/\.svg$/i, "")
+  let seed: string
+  try {
+    seed = decodeURIComponent(raw).replace(/\.svg$/i, "")
+  } catch {
+    return new Response("Bad seed", { status: 400 })
+  }
   if (!SEED.test(seed)) return new Response("Bad seed", { status: 400 })
   const svg = new Avatar(style, { seed, size: 128, backgroundColor: SURFACES }).toString()
   return new Response(svg, {

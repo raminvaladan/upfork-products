@@ -56,7 +56,8 @@
       "overlays": "Layers and feedback",
       "data": "Tables and charts",
       "icons": "Icons",
-      "direction": "Both directions"
+      "direction": "Both directions",
+      "photography": "Photography"
     },
     "presets": {
       "firouzeh": {
@@ -807,6 +808,55 @@
         "islandsTitle": "What reads left to right",
         "islandsBody": "Booking references, card numbers, phone numbers and coupons, kept whole inside any sentence by a dir=\"ltr\" island."
       }
+    },
+    "photography": {
+      "lede": "Real photographs, never stock-grey boxes: one component that already knows its size, its colours and its subject, so a page never jumps and never opens empty.",
+      "cropsTitle": "One photograph, four crops",
+      "cropsNote": "The focal point is stored with each picture, so every crop keeps the subject in frame: a wide hero, a card, a tile and a phone-height banner.",
+      "crop": {
+        "wide": "16 / 9, hero",
+        "card": "4 / 3, card",
+        "square": "1 / 1, tile",
+        "tall": "9 / 16, phone"
+      },
+      "loadTitle": "Before the picture arrives",
+      "loadNote": "The box has its size from the first paint. It shows the photograph's dominant colour, then a blurred 4 × 3 grid of its colours, then the picture fades in. 60 characters of data a picture, no layout shift.",
+      "load": {
+        "colour": "1. Dominant colour",
+        "blur": "2. Blurred colour grid",
+        "photo": "3. The photograph"
+      },
+      "scrimTitle": "Words over a photograph",
+      "scrimNote": "A scrim is a mask that eases to zero inside its own box, so there is no seam and no band, on a light page or a dark one. The credit sits quietly in the corner.",
+      "mode": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "scrimOverline": "Cappadocia",
+      "scrimHeading": "Where the day starts above the valleys",
+      "cardTitle": "Santorini, four nights",
+      "cardBody": "A card with its picture beside it: the title says the place, so the picture needs no alt of its own.",
+      "directionTitle": "Both directions",
+      "directionNote": "The credit stays at the end edge, the text at the start, and the alt text is written in the page's language: it says what the picture shows, not only where.",
+      "direction": {
+        "en": "English, left to right",
+        "fa": "Persian, right to left"
+      },
+      "illustrationsTitle": "Illustrations",
+      "illustrationsNote": "Seven line drawings for empty states and errors, drawn in code with the page's own tokens, so each is right in every theme and preset.",
+      "illustrations": {
+        "suitcase": "No trips yet",
+        "compass": "Lost, or choosing",
+        "passport": "Documents",
+        "map-pin": "A place",
+        "boarding-pass": "A booking",
+        "tent": "Stays and camps",
+        "camel-caravan": "Nothing else to say"
+      },
+      "avatarsTitle": "People",
+      "avatarsNote": "Avatars are drawn on the server from a seed, in one tasteful style: no real person's photograph is ever attached to an invented name. Initials show while one loads.",
+      "creditsTitle": "The photographs keep their licences",
+      "creditsNote": "{count} photographs from Wikimedia Commons: {bySa} CC BY-SA, {by} CC BY, {zero} CC0 and {pd} public domain. Each is credited, with its author, licence and a link, in docs/CREDITS.md and on the credits page, and pnpm images:placeholders swaps them all for branded placeholders before you ship."
     }
   }
 }

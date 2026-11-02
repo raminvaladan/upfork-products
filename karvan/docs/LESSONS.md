@@ -904,3 +904,102 @@ orchestrator reviews them before anything is published. Numbers are `P<phase>.<n
 - fix: `scripts/run-fixtures.mjs` calls `%SystemRoot%/System32/WindowsPowerShell/v1.0/powershell.exe` by full path, and stops a server by command line and by port. Checks print a count, so 0 is an answer and nothing means broken.
 - check: started `next start -p 6602` by hand, then `pnpm test:fixtures --no-build -g "byte for byte"`: passed, where the same step had failed with `EADDRINUSE` twice.
 - evidence: the error text above; the leftover process's line: `14468 … next start -p 6602`, started 19:48:53, listed at 19:55:11.
+
+## P2b.1 — A Wikimedia thumbnail only exists at standard widths: 1600px answers 400, and `iiurlwidth=480` hands back 500
+- kind: not-in-docs
+- rule: If a Commons thumbnail URL at your own width returns 400, ask for a standard step (330, 500, 960, 1920, 3840) and resize yourself; derive it from the `thumburl` the API gave.
+- applies_to: other: Wikimedia Commons API (`iiurlwidth`), thumb.wikimedia.org
+- packages: none (node 22 fetch)
+- assumed: `/<width>px-<name>` works for any width, so a 1600px picture could be fetched directly.
+- happened: for one file, `500px-` gave 200 (66,549 bytes), `960px-` 200 (215,037), `1920px-` 200 (749,549), and `1600px-` gave `400` with a 2,008-byte body. Asking the API for `iiurlwidth=480` returned a `500px-` URL, and `iiurlwidth=330` a `330px-` one.
+- why: thumbnails are rendered and cached at a fixed set of sizes; the API rounds your width to one of them, and the CDN refuses the rest.
+- fix: `wikimediaAtWidth()` replaces the `NNNpx-` part of the API's own URL with 1920 (3840 for 2400px heroes), and takes the original file when it is narrower than the step; the build resizes to 1600 with sharp.
+- check: all 281 chosen pictures downloaded at 1920 or 3840 with no 400.
+- evidence: `curl` for widths 500/960/1920/1600 on the same file: 66,549 / 215,037 / 749,549 / 2,008 bytes, the last a 400.
+- snippet:
+  ```ts
+  thumb.replace(/\/\d+px-/, `/${1920}px-`).replace(/\?.*$/, "")
+  ```
+
+## P2b.2 — Commons search: `|` is the OR for statements, `filew:>1599` needs `>` not `>=`, and the two filters can't be combined
+- kind: not-in-docs
+- rule: If a Commons file search returns nothing, check the operator: use `haswbstatement:P6731=Q63348049|Q63348069` for quality or featured pictures, `filew:>1599` for width, and send them as two searches.
+- applies_to: other: Wikimedia Commons `action=query&generator=search` (CirrusSearch)
+- packages: none
+- assumed: parentheses and `OR` group the two assessment statements, and `filew:>=` and `haswbstatement` can sit in one query.
+- happened: `Positano (haswbstatement:P6731=Q63348049 OR haswbstatement:P6731=Q63348069)` returned 0 pages. `Fushimi Inari haswbstatement:P6731=Q63348049 filew:>2400` returned 0, and `filew:>=2400` returned 0 while `filew:>2400` returned 10. `haswbstatement:P6731=Q63348049|Q63348069` returned the quality and the featured pictures together. The `Assessments` field in `extmetadata` then says `quality|featured|potd|poty`.
+- why: not known; the statement filter seems to take the whole remaining query as one clause.
+- fix: two calls per query, one with the statement filter and one with `filew`, merged and ranked locally, with `iiextmetadatafilter=ImageDescription|Artist|LicenseShortName|LicenseUrl|Credit|Categories|Assessments` to keep each answer small.
+- check: `Fushimi Inari Taisha torii` gave 3 assessed and 10 plain results, all CC BY-SA or CC0.
+- evidence: the five probe queries above, run in this order, with the counts shown.
+- snippet:
+  ```
+  Fushimi Inari Taisha torii haswbstatement:P6731=Q63348049|Q63348069
+  Fushimi Inari Taisha torii filew:>2400
+  ```
+
+## P2b.3 — A "quality image" or "featured" badge says the photograph is well made, not that it shows your place
+- kind: design
+- rule: If you rank travel photos by Commons' quality and featured marks, still look at every one: for a slot named "street" or "aerial" the badge floated a crocodile, a cheetah, a heron and a Las Vegas street to the top.
+- applies_to: other: choosing photographs by search, any provider with a quality flag
+- packages: none
+- assumed: sorting by the assessment marks first would put the best picture of the place first.
+- happened: on the contact sheets, `dest-paris-street` had a mugger crocodile marked FQ, `dest-patagonia-street` had a cheetah and a buffalo marked FQ, `dest-kyoto-cover` a grey heron marked FQ, and `dest-paris-cover` a Las Vegas street at night marked FQ. They matched because the description names the city.
+- why: the search matches the words anywhere in a file page; the assessment only ranks among matches.
+- fix: a fallback query ("<place> street") only counts when the title, description or categories name the place; results are taken in turn from each query, so the first six on a sheet are different subjects; no more than three from one photographer. That cleaned up the fallbacks but not the specific queries: the Las Vegas "Paris" casino still came back first for "Eiffel Tower Paris sunset". Only looking at every sheet caught it.
+- check: after the change the Paris cover row still had the Las Vegas Strip at 1 and a 1889 poster at 2; picks 6 (Eiffel Tower framed by trees) and 4 were the right ones. 18 of the 284 slots needed a re-search with other words because nothing on the first sheet was usable.
+- evidence: sheets `pick-002-dest-paris-cover.jpg`, `dest-patagonia-cover.jpg`; the Kyoto candidate list printed four Kinkaku-ji water reflections by one photographer in the first twelve before the per-author cap.
+
+## P2b.4 — On Commons a short, plain query finds ten photographs where a specific one finds one
+- kind: tools
+- rule: If a Commons search for an activity or a dish returns 0 to 2 files, drop the adjectives: two words and the place beat a whole description.
+- applies_to: other: Wikimedia Commons search for activities, food and portraits of things
+- packages: none
+- assumed: "Balinese spa treatment flowers" would find a spa photo more exactly than "spa".
+- happened: `Bali spa treatment flowers`: 1 result. `Bali Ubud spa`: 25. `Zanzibar diving coral reef`: 1, `snorkeling Zanzibar`: 10. `Persian cooking woman kitchen`: 0, `Cuisine of Iran`: 7. `yoga pose silhouette sunset`: 0, `yoga beach sunrise`: 2, `yoga`: 11 (of which one was a yoga photo and one was a TED talk).
+- why: the file title and a one-line description are all there is to match; Commons has few photographs of activities at all, most are of places.
+- fix: the slot queries were rewritten to the short form after the first sheets, and the weak categories are listed in docs/PROGRESS.md.
+- check: the re-searched slots went from 0–4 candidates to 7–25.
+- evidence: the `[n/8] slot: k candidates` lines of `pnpm images:fetch search --refresh` before and after.
+
+## P2b.5 — tsx runs a package without `"type": "module"` as CommonJS: top-level `await` and `import.meta.dirname` fail
+- kind: tools
+- rule: If `tsx script.ts` stops with "Top-level await is currently not supported with the cjs output format", wrap the entry in an async function, and take the project folder from `process.cwd()`, not `import.meta.dirname`.
+- applies_to: tsx@4, node 22, a package.json with no "type"
+- packages: tsx@4.23.15, node 22.23.1
+- assumed: Node 22 and TypeScript 6 meant ESM, so `await main()` at the top level worked.
+- happened: `Transform failed with 3 errors: fetch.ts:156:26: ERROR: Top-level await is currently not supported with the "cjs" output format`.
+- why: tsx follows the package's `type`; without it, it compiles to CommonJS.
+- fix: `void main().catch(...)`, and `export const ROOT = process.cwd()` (scripts run through pnpm from the project folder).
+- check: `pnpm images:fetch search` runs; `tsc --noEmit` and eslint are clean on the scripts.
+- evidence: the error text above.
+
+## P2b.6 — DiceBear 10: `new Avatar(definition)` is deprecated, wrap the definition in `Style`; the licence travels in the JSON
+- kind: newer
+- rule: If DiceBear 10 logs "Passing a style definition to `new Avatar()` is deprecated", build `new Avatar(new Style(definition), { seed })`; read the credit from `definition.meta`.
+- applies_to: @dicebear/core@10, @dicebear/styles@10
+- packages: @dicebear/core@10.7.0, @dicebear/styles@10.6.0
+- assumed: the README example `new Avatar(definition, { seed })` is the current API.
+- happened: `[DiceBear] Passing a style definition to new Avatar() is deprecated and will be removed in v11. Wrap it in a Style first: new Avatar(new Style(definition), options).` The same JSON has `meta.license.name` ("CC0 1.0" for lorelei), `meta.creator` and `meta.source`, so `docs/CREDITS.md` reads them instead of repeating them by hand.
+- fix: `const style = new Style(lorelei)` once in the route, `new Avatar(style, { seed, size: 128, backgroundColor }).toString()`; the style is 118 KB of paths and only the server imports it.
+- check: `GET /api/avatar/cus-014.svg` is 200 with `image/svg+xml`, the same body twice, a different body for `cus-015`, and 400 for `<script>`.
+- evidence: the console line above.
+- snippet:
+  ```ts
+  import { Avatar, Style } from "@dicebear/core"
+  import lorelei from "@dicebear/styles/lorelei.json"
+  const style = new Style(lorelei)
+  new Avatar(style, { seed }).toString()
+  ```
+
+## P2b.7 — WebP quality barely moves the size of a travel photograph, and it was not the quality that decided the budget
+- kind: design
+- rule: If you tune WebP quality to fit a budget, measure the curve first: for 1600px travel photos 60 to 82 spans only 222 to 334 KB, so the width and how many pictures you keep matter more.
+- applies_to: sharp@0.35 (libwebp), photographs 1600px wide
+- packages: sharp@0.35.5
+- assumed: quality 76 to 60 would cut the folder by a third.
+- happened: on 8 of the chosen pictures at 1600px wide, average size at effort 4: q60 222 KB, q64 232, q68 241, q72 253, q76 270, q82 334. Effort 6 saved 4 to 5% on every one and took 1.6 times as long (680 vs 440 ms). A 480px crop at 100% of two pictures (Bali flowers, Amalfi houses) at q50, q60 and q76 looked the same side by side.
+- why: the high-frequency detail, not the flat areas, is what the quantiser keeps; travel photos are full of it.
+- fix: build at 62 and step down by 4 until the folder fits the budget; do not trade quality for the last 10%.
+- check: see docs/PROGRESS.md P2b for the folder size per quality.
+- evidence: the table above, from `.cache/q.ts`; the crops are `.cache/q-dest-bali-cover.jpg` and `.cache/q-dest-amalfi-coast-cover.jpg`.

@@ -141,9 +141,9 @@ const PICTURES: Record<IllustrationName, () => ReactElement> = {
       <circle cx={196} cy={42} r={16} className="fill-highlight-soft stroke-highlight-text" strokeWidth={2} />
       <path d="M14 158 C 48 134, 92 140, 124 152 C 160 164, 200 146, 228 158 C 190 168, 58 170, 14 158 Z" className="fill-accent-soft" stroke="none" />
       <path d="M52 164 C 96 154, 150 160, 204 164 C 150 171, 100 171, 52 164 Z" className="fill-highlight-soft" stroke="none" />
-      <Camel x={4} y={96} scale={0.5} />
-      <Camel x={50} y={76} scale={0.7} />
-      <Camel x={104} y={52} scale={0.95} lead />
+      <Camel x={0} y={102} scale={0.55} />
+      <Camel x={58} y={80} scale={0.72} />
+      <Camel x={126} y={56} scale={0.86} lead />
     </>
   ),
 }

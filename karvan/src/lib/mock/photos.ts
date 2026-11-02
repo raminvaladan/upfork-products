@@ -52,14 +52,14 @@ const FOLDERS: [prefix: string, folder: string][] = [
   ["system-", "system"],
 ]
 
-export function photoFolder(id: PhotoId) {
+function photoFolder(id: PhotoId) {
   return FOLDERS.find(([prefix]) => id.startsWith(prefix))?.[1] ?? "destinations"
 }
 
-export const photoSrc = (id: PhotoId) => `/images/${photoFolder(id)}/${id}.webp`
+const photoSrc = (id: PhotoId) => `/images/${photoFolder(id)}/${id}.webp`
 
 /** The grid as a 4 x 3 SVG, drawn stretched under a CSS blur: about 600 bytes of text instead of a 10 px picture. */
-export function blurDataUrl(grid: string) {
+function blurDataUrl(grid: string) {
   let rects = ""
   for (let i = 0; i < 12; i++) {
     const [r, g, b] = [grid[i * 3], grid[i * 3 + 1], grid[i * 3 + 2]]
@@ -81,5 +81,3 @@ export function resolvePhoto(id: PhotoId): ResolvedPhoto {
   return photo
 }
 
-/** Ids that have a picture, for the design system and the checks. */
-export const photoIds = () => Object.keys(table)

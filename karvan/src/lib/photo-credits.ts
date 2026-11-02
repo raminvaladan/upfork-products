@@ -18,7 +18,7 @@ export type PhotoCredit = {
   slots: string[]
 }
 
-export type OtherCredit = { name: string; what: string; licence: string; licenceUrl: string; url: string; note?: string }
+type OtherCredit = { name: string; what: string; licence: string; licenceUrl: string; url: string; note?: string }
 
 export type CreditsData = {
   /** `placeholders` once `pnpm images:placeholders` has swapped the photographs, so the page can say so. */

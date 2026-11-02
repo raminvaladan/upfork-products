@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import { ArrowNext, ArrowPrev, ChevronNext, ChevronPrev } from "@/components/icons/directional"
 import { BRAND_MARKS, BrandMark } from "@/components/icons/marks"
 import { TRAVEL_ICONS, TravelIcon } from "@/components/icons/travel"
+import { Flag } from "@/components/media/flag"
 
 import { Block, Section } from "./primitives"
 
@@ -61,11 +62,7 @@ export function SectionIcons() {
           <ul className="flex flex-wrap gap-3 rounded-xl border bg-card p-5">
             {FLAGS.map((code) => (
               <li key={code}>
-                <span
-                  className={`fi fi-${code} block! h-6! w-8! rounded-[3px] shadow-xs`}
-                  role="img"
-                  aria-label={t(`flags.${code}`)}
-                />
+                <Flag code={code} label={t(`flags.${code}`)} className="block h-6 w-8 rounded-[3px]" />
               </li>
             ))}
           </ul>
