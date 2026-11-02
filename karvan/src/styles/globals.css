@@ -1,0 +1,325 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Colours: one generated file per preset, each with a light and a dark block (scripts/themes/). */
+@import "./themes/firouzeh.css";
+@import "./themes/lapis.css";
+@import "./themes/sahara.css";
+@import "./themes/fjord.css";
+@import "./themes/jungle.css";
+@import "./themes/noir.css";
+@import "./utilities.css";
+
+/* Tailwind would otherwise generate classes it finds quoted in the brief and the guards (UpFork lesson L-5TKJ). */
+@source not "../../docs";
+@source not "../../scripts";
+@source not "../../tests";
+@source not "../../public";
+@source not "../../PLAN.md";
+
+/* `.light` inside a dark page (and the reverse) scopes a whole panel, for side-by-side theme previews. */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
+
+/*
+ * RTL as attribute selectors: Next's CSS build rewrites :dir(rtl) into a list of languages, which can't see a dir="ltr"
+ * island inside a Persian page (UpFork lesson L-8ETC). Holds for every nesting used here: an LTR page with an RTL panel,
+ * an RTL page with an LTR panel, and an LTR island in either.
+ */
+@custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *):not(:where([dir="rtl"] [dir="ltr"], [dir="rtl"] [dir="ltr"] *)));
+
+/*
+ * `data-force="hover focus active"` shows a state without the pointer, so /design-system can lay every state side by
+ * side. Same CSS rules as the real pseudo-classes, so nothing is duplicated and the guide can't drift from the product.
+ */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:is(:hover, [data-force~="hover"]) {
+      @slot;
+    }
+  }
+}
+@custom-variant focus-visible (&:is(:focus-visible, [data-force~="focus"]));
+@custom-variant active (&:is(:active, [data-force~="active"]));
+
+@theme {
+  /* Breakpoints (brief §5.4). Tailwind's own sm, md, lg, xl, 2xl are 640, 768, 1024, 1280, 1536. */
+  --breakpoint-xxs: 22.5rem;
+  --breakpoint-xs: 24.375rem;
+
+  /* Radius (brief §5.3): base 14, cards 20, media 24, controls 12. shadcn's rounded-lg is therefore a control. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-control: 0.75rem;
+  --radius-base: 0.875rem;
+  --radius-card: 1.25rem;
+  --radius-media: 1.5rem;
+
+  /* Motion (brief §5.5). src/lib/motion.ts holds the same numbers for motion/react. */
+  --ease-karvan: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-karvan);
+  --animate-route-dash: route-dash 1.6s linear infinite;
+  --animate-shine: shine 1.6s var(--ease-karvan) infinite;
+
+  @keyframes route-dash {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  @keyframes shine {
+    from {
+      background-position: 120% 0;
+    }
+    to {
+      background-position: -20% 0;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--app-sans);
+  --font-display: var(--app-display);
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-strong: var(--input-strong);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-highlight-text: var(--highlight-text);
+  --color-lapis: var(--lapis);
+  --color-lapis-foreground: var(--lapis-foreground);
+  --color-lapis-soft: var(--lapis-soft);
+  --color-lapis-text: var(--lapis-text);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-text: var(--destructive-text);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-text: var(--info-text);
+  --color-night: var(--night);
+  --color-night-foreground: var(--night-foreground);
+  --color-night-muted: var(--night-muted);
+  --color-night-card: var(--night-card);
+  --color-night-border: var(--night-border);
+  --color-night-primary: var(--night-primary);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-map-marker: var(--map-marker);
+  --color-map-marker-foreground: var(--map-marker-foreground);
+  --color-map-route: var(--map-route);
+
+  /* Elevation (brief §5.3): layered, tinted with the ink. Inline, so a themed panel resolves its own shadow. */
+  --shadow-xs: 0 1px 2px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent);
+  --shadow-sm:
+    0 1px 2px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent),
+    0 2px 6px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent);
+  --shadow-md:
+    0 1px 2px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent),
+    0 4px 10px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent),
+    0 10px 24px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent);
+  --shadow-lg:
+    0 2px 4px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent),
+    0 8px 18px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent),
+    0 18px 40px color-mix(in oklab, var(--shadow-ink) var(--shadow-strong), transparent);
+  --shadow-xl:
+    0 4px 8px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent),
+    0 14px 30px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent),
+    0 32px 72px color-mix(in oklab, var(--shadow-ink) var(--shadow-strong), transparent);
+}
+
+/* The stand-in until Vazirmatn arrives, Arabic script only. Measured: a Persian paragraph is 96.5% as wide in Vazirmatn as in Segoe UI. */
+@font-face {
+  font-family: "Vazirmatn Fallback";
+  src: local("Segoe UI"), local("Tahoma"), local("Arial");
+  size-adjust: 96.5%;
+  unicode-range: U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --dir: 1;
+    --is-rtl: 0;
+    --control-h: 2.75rem;
+    --control-h-sm: 2.25rem;
+    --row-h: 3.5rem;
+    --gutter: 1.5rem;
+
+    --app-sans: var(--font-geist-sans), var(--font-vazirmatn), "Vazirmatn Fallback", system-ui, sans-serif;
+    --app-display: var(--font-instrument-serif), var(--font-vazirmatn), "Vazirmatn Fallback", Georgia, serif;
+    --display-weight: 400;
+    --display-tracking: -0.012em;
+    --display-em-style: italic;
+    --display-em-weight: 400;
+    --em-tint: ;
+    --leading-scale: 1;
+    --overline-tracking: 0.12em;
+    --heading-weight: 600;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  .light {
+    color-scheme: light;
+  }
+  @media (min-width: 64rem) {
+    :root {
+      --gutter: 2rem;
+    }
+  }
+
+  /* Direction as a number: custom properties inherit from the nearest ancestor, so an LTR island reads its own. */
+  [dir="ltr"] {
+    --dir: 1;
+    --is-rtl: 0;
+  }
+  [dir="rtl"] {
+    --dir: -1;
+    --is-rtl: 1;
+  }
+
+  /* Language-driven type (brief §5.2). Persian has no italics or capitals and its letters must stay joined. */
+  [lang^="en"] {
+    --app-sans: var(--font-geist-sans), var(--font-vazirmatn), "Vazirmatn Fallback", system-ui, sans-serif;
+    --app-display: var(--font-instrument-serif), var(--font-vazirmatn), "Vazirmatn Fallback", Georgia, serif;
+    --display-weight: 400;
+    --display-tracking: -0.012em;
+    --display-em-style: italic;
+    --display-em-weight: 400;
+    --em-tint: ;
+    --leading-scale: 1;
+    --overline-tracking: 0.12em;
+    --heading-weight: 600;
+  }
+  [lang^="fa"],
+  [lang^="ar"] {
+    --app-sans: var(--font-vazirmatn), "Vazirmatn Fallback", var(--font-geist-sans), Tahoma, sans-serif;
+    --app-display: var(--font-vazirmatn), "Vazirmatn Fallback", var(--font-geist-sans), Tahoma, sans-serif;
+    --display-weight: 850;
+    --display-tracking: -0.006em;
+    --display-em-style: normal;
+    --display-em-weight: 900;
+    --em-tint: initial;
+    --leading-scale: 1.1;
+    --overline-tracking: 0;
+    --heading-weight: 700;
+  }
+  [lang] {
+    font-family: var(--app-sans);
+    line-height: calc(1.5 * var(--leading-scale));
+  }
+
+  [data-density="compact"] {
+    --control-h: 2.25rem;
+    --control-h-sm: 2rem;
+    --row-h: 2.5rem;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-block-start: 5.5rem;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+    font-optical-sizing: auto;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd,
+  blockquote {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+  /* Visible on keyboard focus everywhere (brief §5.1, §14): 2px + 2px offset, solid so it clears 3:1. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Monospace spreads Persian letters apart (UpFork lesson L-5E2P). */
+  [lang^="fa"] .font-mono::placeholder {
+    font-family: var(--app-sans);
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+/* Reduced motion: movement ends at once; the motion primitives swap it for opacity. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -131,3 +131,102 @@ collection 9; react-map-gl 8.1.3 is a shim over `@vis.gl/react-maplibre`. All we
 - **Run order for checking the registry from any phase**: `node` can import `src/config/routes.ts` directly (Node 22.23 strips
   types); `validateRegistry()` must return `[]`. Flip a route's `status` to `"built"` in the same commit that finishes it,
   and tick its line in `PLAN.md`.
+
+---
+
+## P1 — Foundation (2026-11-02)
+
+### What was built
+
+- **Scaffold:** Next.js 16.4.3 with Turbopack, TypeScript strict, React Compiler and typed routes on; the exact STACK.md pins plus `input-otp`; ESLint flat config, Prettier with the Tailwind plugin, knip, Playwright on the installed Chrome; the folder skeleton of §4; `src/config/site.ts`, `.env.example`. A holding `/` that links to `/design-system` until P4a, and a plain 404 and error screen until P5b.
+- **Tokens:** `scripts/themes/` generates six preset files, 85 OKLCH tokens × light and dark, hex in comments. `pnpm check:contrast` measures all 12 themes and simulates colour blindness on the chart palette; `pnpm check:tokens` fails on raw colours and physical direction classes.
+- **i18n + RTL:** next-intl with `[locale]`, `en` with no prefix, `fa` under `/fa`, Arabic addable by a messages file; `<html lang dir>` per locale; fonts, line height and heading weight switch by language; Persian digits and Jalali dates through `Intl`; `--dir` for anything that must read the nearest direction; `Ltr` islands; typed messages; `pnpm check:messages`; `react/jsx-no-literals` in lint.
+- **Brand:** the route-line K in full, mark, mono and inverted, with an optical small size; favicon.ico, icon.svg, apple-touch-icon and any-purpose and maskable PWA icons (`pnpm icons:build`); 24 duotone travel icons; 16 brand marks; `Stamp`, `Ticket`, `RouteLine`; `.grain`, `.topo` (real contour lines, marched), `.girih`, `.ticket`, `.glass` with its solid fallback, `.band-night`, `.scrim-bottom` (eased mask), `.photo-dim`.
+- **Motion:** `Reveal`, `WordReveal`, `RouteLine`, `CountUp`, `PriceTicker`, `HeartButton`, `CouponTear`, `fireConfetti`, `Parallax`, `SmoothScroll` (Lenis), `withViewTransition`, `Marquee`, all honouring reduced motion.
+- **Components:** 46 shadcn components on Base UI through the CLI, restyled by `pnpm shadcn:restyle` and by hand (sizes, radii, 44 px targets, states), plus `DatePicker` and the Persian calendar. Their English strings moved to messages.
+- **`/design-system`** and `/fa/design-system`, 11 sections: brand, colour, type, shape, layout, motion, every state of §5.6 for 14 kinds of component, layers and feedback, tables and charts, icons, and one composition in both themes and both directions side by side. Preset, mode and language switches at the top.
+
+### Checks (final build)
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | 0 problems |
+| `pnpm build` | exit 0, 35.3 s; both routes static (●) |
+| `pnpm check:contrast` | 960 pairs in 12 themes, 0 below their minimum. Lowest text pair 4.55:1 (Firouzeh light, `highlight-foreground` on `highlight`). Chart palettes: lowest ΔE 0.062 under simulated colour blindness, floor 0.06 |
+| `pnpm check:tokens` | 115 files, no raw colours, no physical direction classes |
+| `pnpm check:messages` | 634 keys in `en` and `fa`, same keys and ICU arguments. `routes` namespace 2 of 129: P3 fills it |
+| `pnpm peers check` | No peer dependency issues found |
+| `validateRegistry()` | `[]`; `/design-system` is `built` |
+| Playwright e2e (`pnpm test`, installed Chrome) | 22 of 22: 19 in the full run (1.7 min), then the 3 added last (11 s). Covers lang and dir, console, links, preset and mode with reload, language switch, Jalali, Persian digits, LTR islands, sheet sides, Escape, clickable row, numeric sort, opens at the top, 404 in both languages, `/en` redirect, RTL slider and switch, reduced motion |
+| axe, WCAG 2.2 A and AA tags | 0 serious or critical on both routes, light and dark |
+| `pnpm qa:design-system` | 21 variants: 390/768/1440/1600 × light/dark × en/fa, plus Sahara, Lapis, Noir, Jungle and Fjord. 0 console errors or warnings, 0 failed requests, 0 px sideways overflow, 11 min |
+| `scripts/qa/design-system-overlays.mjs` | 14 shots of dialog, sheet, date picker, menu, palette, toast and coupon in en-light and fa-dark, 0 console problems |
+| Layout shift, cold context at 390 px | CLS 0 on `/design-system` and `/fa/design-system` |
+| Build with and without the React Compiler (C2) | With: 40.8 s (compile 22.3 s). Without: 25.2 s (compile 7.5 s). Measured with this one heavy route. Kept on; P8 measures again with all routes |
+| knip | 3 unused dependencies, 23 unused exports, 1 unused type. Most are primitives later phases use; not cleaned yet |
+
+Contact sheets were opened for 1440-light-en, 390-dark-fa (parts 1, 4, 5, 8, 9), 1600-light-fa, 1440-dark-en, 1440-dark-fa-lapis, 390-dark-en-noir and 768-light-fa, plus the overlays sheet. **Not opened:** the other sheets of the matrix. For those there are only the automated numbers above.
+
+The page's document is 82.5 KB gzipped, because it carries both dictionaries. That is this route only.
+
+### Fixed after looking
+
+Cards with `h-full` running over the next heading; the display font and emphasis colour following the page's language instead of the panel's; a phone field aligned to the wrong side in an LTR panel on a Persian page; the mobile top bar taking three rows; the "Confirmed" badge invisible on a selected row; the page opening 34,000 px down (lesson P1.3); `Back to the start` label and five other axe findings.
+
+### Departures from the brief and why
+
+All in `docs/DECISIONS.md` section P1. The ones that change something visible: `highlight` and `destructive` slightly darker, and a solid focus ring instead of primary at 40%, all for measured contrast; chart series lightened or darkened to survive colour blindness; no `loading.tsx` at `[locale]`; `Sheet` has `start` and `end` instead of `left` and `right`; the Drawer is Base UI's, so `vaul` is installed but unused; the command palette only in a dialog.
+
+### Known gaps
+
+- **Phone input with a country picker is not built.** The LTR phone field is shown; the themed country select on `react-phone-number-input` belongs to the form kit (P5a or P7a). Its default is a native `<select>`, which BUILD-RULES forbids.
+- **No upload state row.** `react-dropzone` arrives with the form kit in P7a.
+- Some state tiles are absent on purpose, and the page says so: a state a component can't have isn't shown.
+- Popups opened from the Persian panels on the English page (and the reverse) use the page's direction, because they portal to `<body>`. Only the side-by-side panels on this page can do that.
+- The Persian copy is mine and hasn't been read by Ramin (DECISIONS §D).
+- Not tested on a real phone, in Safari or in Firefox: installed Chrome only.
+- The stand-in for `Vazirmatn Fallback` is measured against Segoe UI (96.5%); on other systems the same value is an approximation.
+- Stale images remain in `.cache/qa/p1` (gitignored): `1440-light-en.png` from the old full-page capture, and sheets numbered above each variant's real count from a broken run. An `rm` was refused by a safety check, and I left it. Opening one of those would show a wrong picture.
+
+### Open questions for Ramin
+
+None new. The two in DECISIONS §D stand.
+
+### UpFork lessons (preflight)
+
+`preflight` was called at the start with the exact versions and again at the end. Used:
+
+| Lesson | Used | Held? |
+|---|---|---|
+| L-ZG08 next-themes script | boot script in `<head>`; removed the `next-themes` the CLI added | held: 0 console errors |
+| L-AJE7 oklch becomes lab() | `parseColor` reads lab; `tokenToRgb` paints a pixel | held: live ratios on the page match |
+| L-8ETC `:dir()` rewritten | attribute-selector `rtl:` variant | held: LTR islands keep their arrows and switch |
+| L-DVXR indeterminate checkbox | its own minus icon | held |
+| L-NWEE `shimmer` clash | named mine `shine` | held: skeletons visible |
+| L-1VDG, L-GATW `cn` | `createCn` aliased in tsconfig | held |
+| L-0JVR `shadcn init` asks a preset | wrote `components.json` by hand, `base-nova`, `rtl: true` | held: classes came out logical |
+| L-TV0A scripted `add` | `--yes --overwrite`, checked every file arrived: 46 | held |
+| L-8DYB AGENTS.md | `agentRules: false` | not exercised (no `next dev`) |
+| L-GPEG ESLint 10 | `peerDependencyRules` | held |
+| L-5TKJ classes from docs | `@source not` for docs, scripts, tests, public, PLAN.md | held: no palette class in the built CSS |
+| L-5E2P, L-WY8E Persian in mono, middle dot beside Persian digits | placeholder rule; `•` in sample codes | held |
+| L-PTR0 `loading.tsx` and 404 | none at `[locale]` | held: 404 in both languages |
+| L-MS62 sidebar, L-VHAN nuqs dates, L-X6NA, L-7BZ4 | noted for P6a, P4b, P7a | not exercised |
+
+### Lessons recorded
+
+Nine, `P1.1`–`P1.9` in `docs/LESSONS.md`: the shadcn CLI rewriting pins; pnpm's `ERR_PNPM_IGNORED_BUILDS` after a full install; cmdk scrolling the window on mount; Chrome's full-page screenshot wrapping at 16,384 px; netstat missing a live server; a theme variable fixed at `:root`; redefining `hover:` to show states; shadcn's carousel failing lint; Base UI's slider needing its name on the thumb.
+
+### Handover for P2a (Data)
+
+- **Providers:** add `QueryClientProvider` in `src/components/providers.tsx`. It already holds direction, tooltip, theme sync and toasts.
+- **Formatting:** `src/lib/i18n/format.ts` has `formatNumber`, `formatDate`, `formatRelative`, `formatList`, `pluralCategory` and `digitsOf`, in the locale's digits and calendar. Build `lib/format` and `lib/currency` on them. `PriceTicker` takes a number plus a `prefix` or `suffix`, so money formatting should be able to give the symbol separately.
+- **Messages:** new namespaces go in both files; `pnpm check:messages` catches a miss, and `tsc` catches a wrong key. Client trees get their namespaces with `pickMessages`; the root provider carries only `common`.
+- **Copy to take from:** `/design-system` for how a thing looks, and `src/components/design-system/*` for how it's used. `Ltr` is in `primitives.tsx`: move it to `components/ui` when a page outside this guide first needs it (P2a's references, P3's phone numbers).
+- **Sample records here are invented and local** to `section-data.tsx`. P2a's seed replaces nothing on this page.
+- **New shadcn component:** `pnpm exec shadcn add <name> --yes --overwrite`, then `pnpm shadcn:restyle`, then compare `package.json` (P1.1). `sidebar` isn't installed: L-MS62 applies when P6a or P7a adds it.
+- **Commands:** `pnpm typecheck` runs `next typegen` first, because `LayoutProps` and `PageProps` come from it. Look at pages with `pnpm build` and `next start -p 6602`. **To stop a server, match its command line, not the port** (P1.5).
+- **Credits:** record Simple Icons (CC0) in `docs/CREDITS.md` in P2b.
+- **Not installed yet in practice:** `react-hook-form`, `zod`, TanStack and others are in `package.json` but unused until their phase; `knip.json` lists them.
+- **Registry:** `/` is still `planned`, though a holding page answers there. Flip it in P4a.

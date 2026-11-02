@@ -1,0 +1,382 @@
+/* Karvan's own utilities (brief §5.2–5.5). No colours of their own: everything reads a token. */
+
+/* ---- Type scale (§5.2). A bundle each, so a heading can't lose its line height to a stray class. ---- */
+@utility type-display-2xl {
+  font-family: var(--app-display);
+  font-size: clamp(3.25rem, 6.5vw, 7rem);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: calc(1 * var(--leading-scale));
+  text-wrap: balance;
+}
+@utility type-display-xl {
+  font-family: var(--app-display);
+  font-size: clamp(2.75rem, 5vw, 5.25rem);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: calc(1.02 * var(--leading-scale));
+  text-wrap: balance;
+}
+@utility type-display-lg {
+  font-family: var(--app-display);
+  font-size: clamp(2.25rem, 3.8vw, 3.75rem);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: calc(1.05 * var(--leading-scale));
+  text-wrap: balance;
+}
+@utility type-h1 {
+  font-family: var(--app-display);
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: calc(1.1 * var(--leading-scale));
+  text-wrap: balance;
+}
+@utility type-h2 {
+  font-family: var(--app-display);
+  font-size: clamp(1.625rem, 2.2vw, 2.25rem);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: calc(1.15 * var(--leading-scale));
+  text-wrap: balance;
+}
+@utility type-h3 {
+  font-size: clamp(1.25rem, 1.5vw, 1.5rem);
+  font-weight: var(--heading-weight);
+  letter-spacing: -0.01em;
+  line-height: calc(1.25 * var(--leading-scale));
+  text-wrap: balance;
+}
+@utility type-h4 {
+  font-size: 1.125rem;
+  font-weight: var(--heading-weight);
+  letter-spacing: -0.005em;
+  line-height: calc(1.35 * var(--leading-scale));
+}
+@utility type-h5 {
+  font-size: 1rem;
+  font-weight: var(--heading-weight);
+  line-height: calc(1.4 * var(--leading-scale));
+}
+@utility type-h6 {
+  font-size: 0.875rem;
+  font-weight: var(--heading-weight);
+  line-height: calc(1.4 * var(--leading-scale));
+}
+@utility type-body-lg {
+  font-size: 1.125rem;
+  line-height: calc(1.6 * var(--leading-scale));
+  text-wrap: pretty;
+}
+@utility type-body-md {
+  font-size: 1rem;
+  line-height: calc(1.55 * var(--leading-scale));
+  text-wrap: pretty;
+}
+@utility type-body-sm {
+  font-size: 0.875rem;
+  line-height: calc(1.5 * var(--leading-scale));
+  text-wrap: pretty;
+}
+@utility type-caption {
+  font-size: 0.75rem;
+  line-height: calc(1.45 * var(--leading-scale));
+}
+@utility type-overline {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: var(--overline-tracking);
+  line-height: calc(1.4 * var(--leading-scale));
+  text-transform: uppercase;
+}
+/* One emphasised word per headline: an italic in Latin, a heavier weight in the brand colour in Persian. */
+@utility type-em {
+  font-style: var(--display-em-style);
+  font-weight: var(--display-em-weight);
+  /* A switch set per language in globals.css. Resolved here, so the night band's own brand colour applies. */
+  color: var(--em-tint, var(--primary-text));
+}
+
+/* ---- Layout (§5.4, and BUILD-RULES: marketing container 1520 px). ---- */
+@utility container-marketing {
+  width: 100%;
+  max-width: calc(95rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility section-y {
+  padding-block: clamp(4rem, 2.6rem + 6vw, 9rem);
+}
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+/* ---- Direction. ---- */
+/* Mirrors directional art (chevrons, arrows, routes); media, play and brand marks never take it (§13). */
+@utility mirror-rtl {
+  scale: var(--dir) 1;
+}
+
+/* A phone or card field: typed left to right, but sitting at the reading start of a Persian form (§13). */
+[dir="rtl"] .ltr-field:not([dir="rtl"] [dir="ltr"] .ltr-field) {
+  text-align: right;
+}
+
+/* ---- Hover lift (§5.3): 3 px with a larger shadow. ---- */
+@utility lift {
+  transition:
+    translate 250ms var(--ease-karvan),
+    box-shadow 250ms var(--ease-karvan);
+  @media (hover: hover) {
+    &:is(:hover, [data-force~="hover"]) {
+      translate: 0 -3px;
+      box-shadow: var(--shadow-lg);
+    }
+  }
+  &:is(:active, [data-force~="active"]) {
+    translate: 0 -1px;
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+/* ---- Skeleton sweep. Named `shine`: shadcn/tailwind.css owns `shimmer` (UpFork lesson L-NWEE). ---- */
+@utility shine {
+  background-color: var(--muted);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklab, var(--foreground) 6%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shine);
+}
+
+/* ---- Film grain (§5.3): static, 2–4%, on a large colour field. Needs no markup of its own. ---- */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/* ---- Topographic contours (§2, §5.3): drawn in the current text colour through a mask, so presets restyle them. ---- */
+.topo {
+  position: relative;
+  isolation: isolate;
+}
+.topo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: currentColor;
+  opacity: var(--topo-opacity);
+  mask-image: url("/textures/topo.svg"), radial-gradient(ellipse 80% 80% at 50% 45%, black 40%, transparent 100%);
+  mask-size:
+    900px 900px,
+    100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
+}
+
+/* ---- Girih (§2): only the footer band and the 404 page. ---- */
+.girih {
+  position: relative;
+  isolation: isolate;
+}
+.girih::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: currentColor;
+  opacity: 0.07;
+  mask-image: url("/textures/girih.svg");
+  mask-size: 96px 96px;
+}
+
+/* ---- Ticket (§2, §5.3): perforation notches cut with a mask, the tear line placed from the inline start. ---- */
+.ticket {
+  --ticket-notch: 0.75rem;
+  --ticket-cut: 68%;
+  --ticket-stub: 7.5rem;
+  --ticket-x: calc(var(--ticket-cut) * (1 - var(--is-rtl)) + (100% - var(--ticket-cut)) * var(--is-rtl));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) var(--ticket-stub);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  /* Below 640 px: torn across, the stub a fixed height so the notches land on the line. */
+  mask-image:
+    radial-gradient(circle var(--ticket-notch) at 0 calc(100% - var(--ticket-stub)), transparent 97%, black 100%),
+    radial-gradient(circle var(--ticket-notch) at 100% calc(100% - var(--ticket-stub)), transparent 97%, black 100%);
+  mask-composite: intersect;
+}
+@media (min-width: 40rem) {
+  .ticket {
+    grid-template-columns: var(--ticket-cut) minmax(0, 1fr);
+    grid-template-rows: none;
+    mask-image:
+      radial-gradient(circle var(--ticket-notch) at var(--ticket-x) 0, transparent 97%, black 100%),
+      radial-gradient(circle var(--ticket-notch) at var(--ticket-x) 100%, transparent 97%, black 100%);
+  }
+}
+/* A mask clips box-shadow, so the shadow lives on a wrapper. */
+.ticket-shadow {
+  filter: drop-shadow(0 1px 1px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent))
+    drop-shadow(0 10px 22px color-mix(in oklab, var(--shadow-ink) var(--shadow-strong), transparent));
+}
+
+/* ---- Liquid glass (§5.3), with a solid fallback that passes contrast on its own. ---- */
+.glass {
+  position: relative;
+  background-color: var(--glass-fill);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-md);
+}
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background-color: var(--glass-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass {
+    background-color: var(--glass-solid);
+    backdrop-filter: none;
+  }
+}
+
+/* ---- Night band (§5.1): footer, app CTA, immersive sections. Dark in both modes; components inside just work. ---- */
+.band-night {
+  background-color: var(--night);
+  color: var(--night-foreground);
+  --foreground: var(--night-foreground);
+  --muted-foreground: var(--night-muted);
+  --card: var(--night-card);
+  --card-foreground: var(--night-foreground);
+  --muted: var(--night-card);
+  --border: var(--night-border);
+  --input: var(--night-border);
+  --ring: var(--night-primary);
+  --primary-text: var(--night-primary);
+  --glass-fill: color-mix(in oklab, var(--night-card) 62%, transparent);
+  --glass-solid: var(--night-card);
+  --glass-border: color-mix(in oklab, var(--night-foreground) 14%, transparent);
+  --glass-highlight: color-mix(in oklab, var(--night-foreground) 12%, transparent);
+}
+
+/* ---- Photos (§5.1): 6% darker in dark mode; text over a photo always gets a scrim. ---- */
+.photo-dim {
+  position: relative;
+}
+.photo-dim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: var(--night);
+  opacity: var(--photo-dim);
+}
+/* Eased multi-stop mask, so a scrim never shows the band a two-stop gradient does (BUILD-RULES). */
+.scrim-bottom {
+  background-color: var(--night);
+  opacity: 0.72;
+  mask-image: linear-gradient(
+    to top,
+    black 0%,
+    rgb(0 0 0 / 0.987) 8.1%,
+    rgb(0 0 0 / 0.951) 15.5%,
+    rgb(0 0 0 / 0.896) 22.5%,
+    rgb(0 0 0 / 0.825) 29%,
+    rgb(0 0 0 / 0.741) 35.3%,
+    rgb(0 0 0 / 0.648) 41.2%,
+    rgb(0 0 0 / 0.55) 47.1%,
+    rgb(0 0 0 / 0.45) 52.9%,
+    rgb(0 0 0 / 0.352) 58.8%,
+    rgb(0 0 0 / 0.259) 64.7%,
+    rgb(0 0 0 / 0.175) 71%,
+    rgb(0 0 0 / 0.104) 77.5%,
+    rgb(0 0 0 / 0.049) 84.5%,
+    rgb(0 0 0 / 0.013) 91.9%,
+    transparent 100%
+  );
+}
+
+/* ---- Rails and rolling digits: an edge fade through a mask, never a gradient painted in the background colour. ---- */
+.fade-inline {
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+.fade-block {
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+}
+
+/* ---- Marquee: reverses in RTL, stops for reduced motion and on hover. ---- */
+@keyframes marquee {
+  to {
+    translate: calc(-50% * var(--dir)) 0;
+  }
+}
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+@media (hover: hover) {
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
+
+/* ---- Passport-stamp ink: uneven coverage, static. ---- */
+.stamp-ink {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 2.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  mask-size: 180px 180px;
+}
+
+/* ---- Shared-element transitions (§5.5): a progressive enhancement, timed from the motion tokens. ---- */
+::view-transition-group(*) {
+  animation-duration: 400ms;
+  animation-timing-function: var(--ease-karvan);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

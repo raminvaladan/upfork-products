@@ -130,6 +130,55 @@ Fontsource CSS and adds a `size-adjust` fallback.
 `/AGENTS.md`; the repo root already ignores `build/`, `dist/`, `out/`, `.next/`, `next-env.d.ts`: no source folder may be
 named `build`, `dist` or `out`. `packageManager` is pinned to the installed pnpm (12.8.1); `version` is `0.1.0`.
 
+## P1. Foundation (written in P1, 2026-11-02)
+
+**P1.1 URLs.** `localePrefix: "as-needed"` as B16 says: `/design-system` is English, `/fa/design-system` is Persian, `/en/design-system` redirects to the bare path. **No language detection and no locale cookie** (`localeDetection: false`, `localeCookie: false`): the URL alone decides the language, so a shared link means the same page for everyone, pages stay static, and search engines see one version per URL. The switcher (P3) moves between them and keeps the route and query. `src/lib/i18n/routing.ts` and `withLocale`/`splitLocale` in the registry implement the same rule. next-intl 4.14.9 works from `src/proxy.ts` with a default export of `createMiddleware(routing)`; the build lists it as `ƒ Proxy (Middleware)`.
+
+**P1.2 Root layout.** `src/app/[locale]/layout.tsx` is the root layout and renders `<html lang dir>`. There is no `src/app/layout.tsx`. Unknown URLs reach `[locale]/[...rest]/page.tsx`, which calls `notFound()`, so they answer a real 404 in the right language (checked in the e2e test). `global-error.tsx` stays at `src/app/`, as Next requires, and is the one file with inline strings: no provider exists when it renders.
+
+**P1.3 No `loading.tsx` above a leaf.** §4 lists one under `[locale]`, but a parent `loading.tsx` turns every `notFound()` below it into a 200 (Meridian 7.1). Each leaf route adds its own; a dynamic route checks its param in its own `layout.tsx`.
+
+**P1.4 Theme without a cookie.** A small boot script in `<head>` (`themeBootScript` in `src/config/theme.ts`) reads localStorage and sets `.dark` and `data-preset` before the first paint; `src/stores/theme.ts` (zustand `persist`) owns the state and `ThemeSync` applies changes and follows the OS. No `next-themes` (L-ZG08), no cookie, so every page stays static. `<html>` carries `suppressHydrationWarning` for this reason only.
+
+**P1.5 Scoped themes.** `.light`, `.dark` and `data-preset` work on any element (`ThemeScope`): that is how `/design-system` shows both modes side by side. The `dark:` variant respects it. A `.light` panel needs `data-preset` too, or it gets Firouzeh.
+
+**P1.6 Tokens are generated.** `scripts/themes/presets.mjs` holds hex anchors, `scripts/themes/build.mjs` derives tints and writes `src/styles/themes/*.css` in OKLCH with the hex in a comment. Six files, 85 tokens × 2 modes. Where the brief's anchors had to move so the measured contrast passes:
+
+| Token | Brief | Karvan | Why |
+|---|---|---|---|
+| `highlight` (light) | `#E0473C` | `#D63F34` | white text on it would be about 3.9:1 (estimated before the first run); `#D63F34` measures 4.55:1, Firouzeh's lowest text pair |
+| `destructive` (light) | `#D83A34` | `#D2352F` | white text would sit just below 4.5:1 (estimated) |
+| `ring` | primary @ 40% | primary, solid | at 40% it can't reach 3:1 (WCAG 2.2 focus); §5.1 and §14 disagree and §14 wins |
+| `success`, `warning` (light) | white text implied | dark ink (`*-foreground`) | white would be about 3.2:1 (estimated) |
+| `accent`, `highlight` as text | not specified | `accent-text`, `highlight-text`, `primary-text` and the same for each status | saffron on sand can't carry text |
+| chart series 3–6 | as listed | lightness adjusted per preset and mode | measured: pomegranate and clay collapsed under deuteranopia (ΔE 0.024–0.041); the floor is now 0.06 |
+
+**P1.7 `accent` means Saffron.** In shadcn `accent` is the neutral hover fill; the brief makes it Saffron (§5.1). `scripts/restyle-shadcn.mjs` (`pnpm shadcn:restyle`) moves shadcn's hovers and highlights to `muted`, and focus to the brief's solid 2 px outline with a 2 px offset. Run it after every `shadcn add`. Radius: `rounded-lg` is the 12 px control, `rounded-xl` the 14 px base, plus `rounded-card` (20) and `rounded-media` (24).
+
+**P1.8 Input borders.** The brief's `border`/`input` hairline can't reach 3:1. Text fields, selects and outline buttons use `input-strong` at 50–60% at rest and full on hover, with a solid focus ring; checkboxes, radios and an off switch use full `input-strong` (measured ≥ 3:1), because their state depends on seeing the outline.
+
+**P1.9 Showing states.** `hover:`, `focus-visible:` and `active:` are redefined in `globals.css` to also match `data-force="hover|focus|active"`. The state grids in `/design-system` therefore use the real CSS rules, with no copies and no drift. No extra rules ship: it is one selector list.
+
+**P1.10 RTL mechanics.** `rtl:` is an attribute-selector variant (L-8ETC) that holds for every nesting used here. `--dir` (1 or −1) and `--is-rtl` (0 or 1) inherit from the nearest `dir`, so an LTR island reads its own: `mirror-rtl` icons, the switch thumb, the ticket's tear line and the marquee all use them. `Ltr` (`bdi dir="ltr"`) keeps codes, cards and phones whole; `.ltr-field` right-aligns a phone or card input in an RTL form. `pnpm check:tokens` also fails on physical classes (`ml-4`, `text-left`, `border-r`).
+
+**P1.11 Sheets and drawers.** `Sheet` has only logical sides: `start` and `end` (the physical `left`/`right` are gone), plus `top` and `bottom`. shadcn's `base-nova` Drawer is built on Base UI's own Drawer, not vaul. Karvan uses that one, so `vaul` stays installed from STACK.md but unused; P8 removes it if nothing needs it.
+
+**P1.12 Fonts.** `next/font/local` from npm files. Instrument Serif and Geist get next/font's size-adjusted fallback. Vazirmatn uses only the Arabic-script file, so Latin letters in Persian fall through to Geist; it isn't preloaded, because next/font preloads per layout and English pages would pay for it. Its fallback `@font-face` (`Vazirmatn Fallback`) is measured against Segoe UI; figures in `docs/PROGRESS.md`.
+
+**P1.13 Persian type.** Display at weight 850 and tracking −0.006em (more would break the joins), body line height +10%, overline tracking 0. There is no Persian italic: the emphasised word (`*word*` in a message, `type-em`) goes to the heaviest weight in the brand colour instead.
+
+**P1.14 Messages.** Typed against `messages/en.json` (`src/types/next-intl.d.ts`), so a wrong key fails `tsc`. The root layout's client provider carries only `common`; each route group wraps its client tree with its own namespaces through `pickMessages`. Only `/design-system` carries both dictionaries, to show both languages at once. `react/jsx-no-literals` fails on JSX text outside `src/components/ui`; `pnpm check:messages` compares keys and ICU arguments and looks for untranslated Persian. shadcn's own English strings (Close, Previous, More) moved to `common.ui`.
+
+**P1.15 Packages beyond STACK.md.** `input-otp@1.5.0`, which shadcn's `input-otp` needs. `next-themes`, added by `shadcn add sonner`, was removed and `ui/sonner.tsx` reads the theme store. `recharts`, moved down to 3.8.0 by `shadcn add chart`, was restored to 3.10.1 (lesson P1.1).
+
+**P1.16 Brand marks.** Social, sign-in and payment marks come from Simple Icons 15.22.0 (CC0) as single-colour paths in `src/components/icons/marks`. P2b records them in `docs/CREDITS.md`.
+
+**P1.17 Illustration on this page.** `/design-system` uses a drawn dune scene made of tokens (`dunes.tsx`) wherever glass, scrims and parallax need something behind them, because photographs arrive in P2b. It restyles with every preset.
+
+**P1.18 Command palette.** It always opens in a dialog: an inline `cmdk` list scrolls the whole window on mount (lesson P1.3).
+
+**P1.19 React Compiler (C2).** Measured on the final P1 build: 40.8 s with it (compile 22.3 s), 25.2 s without (compile 7.5 s), one heavy route. It stays on. P8 measures again with all routes and turns it off only if builds become unusable.
+
 ## D. Open questions for Ramin
 
 Nothing blocks the build. Two things are only his:

@@ -15,23 +15,42 @@
 // Vocabulary
 // ---------------------------------------------------------------------------------------------------------------
 
-export const LOCALES = ["en", "fa"] as const;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "en";
-export const RTL_LOCALES: readonly Locale[] = ["fa"];
+export const LOCALES = ["en", "fa"] as const
+export type Locale = (typeof LOCALES)[number]
+export const DEFAULT_LOCALE: Locale = "en"
+export const RTL_LOCALES: readonly Locale[] = ["fa"]
 
 /** The groups of the Demo Navigator, in its order (brief §4, Demo Navigator). */
-export const ROUTE_GROUPS = ["Site", "Booking", "Auth", "Account", "Admin", "System"] as const;
-export type RouteGroup = (typeof ROUTE_GROUPS)[number];
+export const ROUTE_GROUPS = ["Site", "Booking", "Auth", "Account", "Admin", "System"] as const
+export type RouteGroup = (typeof ROUTE_GROUPS)[number]
 
 /** The phases of docs/PHASES.md, in build order. */
 export const PHASE_IDS = [
-  "P0", "P1", "P2a", "P2b", "P3", "P4a", "P4b", "P4c", "P4d", "P5a", "P5b", "P6a", "P6b",
-  "P7a", "P7b", "P7c", "P7d", "P7e", "P7f", "P7g", "P8",
-] as const;
-export type PhaseId = (typeof PHASE_IDS)[number];
+  "P0",
+  "P1",
+  "P2a",
+  "P2b",
+  "P3",
+  "P4a",
+  "P4b",
+  "P4c",
+  "P4d",
+  "P5a",
+  "P5b",
+  "P6a",
+  "P6b",
+  "P7a",
+  "P7b",
+  "P7c",
+  "P7d",
+  "P7e",
+  "P7f",
+  "P7g",
+  "P8",
+] as const
+export type PhaseId = (typeof PHASE_IDS)[number]
 
-export type RouteStatus = "planned" | "built";
+export type RouteStatus = "planned" | "built"
 
 /**
  * page      a screen under app/[locale]
@@ -39,76 +58,81 @@ export type RouteStatus = "planned" | "built";
  * boundary  not-found / error UI; `expect` says which status the QA crawler should see
  * handler   a route handler or metadata file (sitemap.xml, robots.txt, manifest, OG image); never screenshotted
  */
-export type RouteKind = "page" | "redirect" | "boundary" | "handler";
+export type RouteKind = "page" | "redirect" | "boundary" | "handler"
 
 /** Who can open the route; the Demo Navigator's role switcher (Guest / Traveler / Admin) filters on it. */
-export type RouteAccess = "public" | "traveler" | "admin";
-export type DemoRole = "guest" | "traveler" | "admin";
+export type RouteAccess = "public" | "traveler" | "admin"
+export type DemoRole = "guest" | "traveler" | "admin"
 
-export type Params = Readonly<Record<string, string>>;
+export type Params = Readonly<Record<string, string>>
 
 /** The dynamic segments of a path pattern: ParamNames<"/help/[category]/[article]"> = "category" | "article". */
-export type ParamNames<P extends string> = P extends `${string}[${infer N}]${infer Rest}`
-  ? N | ParamNames<Rest>
-  : never;
+export type ParamNames<P extends string> = P extends `${string}[${infer N}]${infer Rest}` ? N | ParamNames<Rest> : never
 
 /** The eight styles of /travel-styles/[slug] (brief §4.1). */
 export const TRAVEL_STYLE_SLUGS = [
-  "adventure", "cultural", "beach", "honeymoon", "wildlife", "family", "wellness", "luxury",
-] as const;
+  "adventure",
+  "cultural",
+  "beach",
+  "honeymoon",
+  "wildlife",
+  "family",
+  "wellness",
+  "luxury",
+] as const
 
 export interface Route {
   /** Stable key, dotted: "site.tours.detail". Also the anchor used by PLAN.md. */
-  readonly id: string;
+  readonly id: string
   /** Path pattern without the locale: "/tours/[slug]". */
-  readonly path: string;
-  readonly group: RouteGroup;
-  readonly phase: PhaseId;
-  readonly status: RouteStatus;
+  readonly path: string
+  readonly group: RouteGroup
+  readonly phase: PhaseId
+  readonly status: RouteStatus
   /** Flat message key under `routes`: "routes.siteToursDetail". */
-  readonly labelKey: string;
-  readonly kind: RouteKind;
-  readonly access: RouteAccess;
+  readonly labelKey: string
+  readonly kind: RouteKind
+  readonly access: RouteAccess
   /** Brief §14: noindex for account, admin, checkout and auth (and the internal and system screens). */
-  readonly noindex: boolean;
+  readonly noindex: boolean
   /** One of the key pages of the §16 QA matrix. */
-  readonly key: boolean;
+  readonly key: boolean
   /** False for handlers and metadata files that live outside [locale]. */
-  readonly localized: boolean;
+  readonly localized: boolean
   /** The HTTP status the QA crawler should see. */
-  readonly expect: number;
+  readonly expect: number
   /** Names of the dynamic segments, in order. */
-  readonly params: readonly string[];
+  readonly params: readonly string[]
   /** One real value per dynamic segment, only where it is known before the seed exists. */
-  readonly example?: Params;
+  readonly example?: Params
   /** Every value when the set is closed (the eight travel styles). */
-  readonly allParams?: readonly Params[];
+  readonly allParams?: readonly Params[]
   /** Query string of the example link ("?step=travelers" for checkout). */
-  readonly query?: Params;
+  readonly query?: Params
   /** Other query states worth a screenshot of their own (the four checkout steps). */
-  readonly queryVariants?: readonly Params[];
-  readonly redirectTo?: string;
-  readonly note?: string;
+  readonly queryVariants?: readonly Params[]
+  readonly redirectTo?: string
+  readonly note?: string
 }
 
 interface RouteInput<P extends string> {
-  id: string;
-  path: P;
-  phase: PhaseId;
-  status?: RouteStatus;
-  kind?: RouteKind;
-  access?: RouteAccess;
-  noindex?: boolean;
-  key?: boolean;
-  localized?: boolean;
-  expect?: number;
-  redirectTo?: string;
+  id: string
+  path: P
+  phase: PhaseId
+  status?: RouteStatus
+  kind?: RouteKind
+  access?: RouteAccess
+  noindex?: boolean
+  key?: boolean
+  localized?: boolean
+  expect?: number
+  redirectTo?: string
   /** Must name every dynamic segment of `path`, or it does not compile. */
-  example?: Readonly<Record<ParamNames<P>, string>>;
-  allParams?: readonly Readonly<Record<ParamNames<P>, string>>[];
-  query?: Params;
-  queryVariants?: readonly Params[];
-  note?: string;
+  example?: Readonly<Record<ParamNames<P>, string>>
+  allParams?: readonly Readonly<Record<ParamNames<P>, string>>[]
+  query?: Params
+  queryVariants?: readonly Params[]
+  note?: string
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -117,18 +141,18 @@ interface RouteInput<P extends string> {
 
 /** "site.tours.detail" -> "routes.siteToursDetail" (flat, so a parent label never collides with a child's). */
 export function toLabelKey(id: string): string {
-  const words = id.split(/[.\-]/).filter(Boolean);
-  return "routes." + words.map((w, i) => (i === 0 ? w : w.charAt(0).toUpperCase() + w.slice(1))).join("");
+  const words = id.split(/[.\-]/).filter(Boolean)
+  return "routes." + words.map((w, i) => (i === 0 ? w : w.charAt(0).toUpperCase() + w.slice(1))).join("")
 }
 
 /** The dynamic segment names of a path pattern at run time. */
 export function paramNamesOf(path: string): string[] {
-  return (path.match(/\[[^\]]+\]/g) ?? []).map((s) => s.slice(1, -1));
+  return (path.match(/\[[^\]]+\]/g) ?? []).map((s) => s.slice(1, -1))
 }
 
 interface GroupDefaults {
-  access: RouteAccess;
-  noindex: boolean;
+  access: RouteAccess
+  noindex: boolean
 }
 
 function defineGroup(group: RouteGroup, defaults: GroupDefaults) {
@@ -152,15 +176,15 @@ function defineGroup(group: RouteGroup, defaults: GroupDefaults) {
     queryVariants: input.queryVariants,
     redirectTo: input.redirectTo,
     note: input.note,
-  });
+  })
 }
 
-const site = defineGroup("Site", { access: "public", noindex: false });
-const booking = defineGroup("Booking", { access: "public", noindex: true });
-const auth = defineGroup("Auth", { access: "public", noindex: true });
-const account = defineGroup("Account", { access: "traveler", noindex: true });
-const admin = defineGroup("Admin", { access: "admin", noindex: true });
-const system = defineGroup("System", { access: "public", noindex: true });
+const site = defineGroup("Site", { access: "public", noindex: false })
+const booking = defineGroup("Booking", { access: "public", noindex: true })
+const auth = defineGroup("Auth", { access: "public", noindex: true })
+const account = defineGroup("Account", { access: "traveler", noindex: true })
+const admin = defineGroup("Admin", { access: "admin", noindex: true })
+const system = defineGroup("System", { access: "public", noindex: true })
 
 // ---------------------------------------------------------------------------------------------------------------
 // The registry
@@ -241,7 +265,7 @@ export const ROUTES: readonly Route[] = Object.freeze([
     phase: "P6b",
     kind: "redirect",
     redirectTo: "/account/settings/profile",
-    note: "Not in the brief's list; the sidebar item \"Settings\" needs a parent URL that is not a dead end.",
+    note: 'Not in the brief\'s list; the sidebar item "Settings" needs a parent URL that is not a dead end.',
   }),
   account({ id: "account.settings.profile", path: "/account/settings/profile", phase: "P6b" }),
   account({ id: "account.settings.security", path: "/account/settings/security", phase: "P6b" }),
@@ -312,7 +336,7 @@ export const ROUTES: readonly Route[] = Object.freeze([
     phase: "P7g",
     kind: "redirect",
     redirectTo: "/admin/settings/general",
-    note: "Not in the brief's list; the sidebar group \"Settings\" needs a parent URL that is not a dead end.",
+    note: 'Not in the brief\'s list; the sidebar group "Settings" needs a parent URL that is not a dead end.',
   }),
   admin({ id: "admin.settings.general", path: "/admin/settings/general", phase: "P7g" }),
   admin({ id: "admin.settings.branding", path: "/admin/settings/branding", phase: "P7g" }),
@@ -355,6 +379,7 @@ export const ROUTES: readonly Route[] = Object.freeze([
     id: "system.design-system",
     path: "/design-system",
     phase: "P1",
+    status: "built",
     note: "Internal style guide (brief §5.6); also a selling point, so it stays public in the demo.",
   }),
   system({
@@ -382,41 +407,41 @@ export const ROUTES: readonly Route[] = Object.freeze([
     query: { title: "Autumn in Kyoto" },
     note: "Dynamic Open Graph image (next/og): route title + hero photo + logo (brief §2, §14).",
   }),
-]);
+])
 
 // ---------------------------------------------------------------------------------------------------------------
 // Lookups
 // ---------------------------------------------------------------------------------------------------------------
 
-const byId = new Map(ROUTES.map((r) => [r.id, r] as const));
+const byId = new Map(ROUTES.map((r) => [r.id, r] as const))
 
 /** The route with this id; throws on a typo so a broken Demo Navigator link fails loudly. */
 export function routeById(id: string): Route {
-  const route = byId.get(id);
-  if (!route) throw new Error(`Unknown route id "${id}"`);
-  return route;
+  const route = byId.get(id)
+  if (!route) throw new Error(`Unknown route id "${id}"`)
+  return route
 }
 
-export const routesByGroup = (group: RouteGroup): Route[] => ROUTES.filter((r) => r.group === group);
-export const routesByPhase = (phase: PhaseId): Route[] => ROUTES.filter((r) => r.phase === phase);
-export const routesByStatus = (status: RouteStatus): Route[] => ROUTES.filter((r) => r.status === status);
+export const routesByGroup = (group: RouteGroup): Route[] => ROUTES.filter((r) => r.group === group)
+export const routesByPhase = (phase: PhaseId): Route[] => ROUTES.filter((r) => r.phase === phase)
+export const routesByStatus = (status: RouteStatus): Route[] => ROUTES.filter((r) => r.status === status)
 /** P8 proves this list is empty: no link may point at a route that is still "planned". */
-export const plannedRoutes = (): Route[] => routesByStatus("planned");
+export const plannedRoutes = (): Route[] => routesByStatus("planned")
 /** The key pages of the §16 QA matrix. */
-export const keyRoutes = (): Route[] => ROUTES.filter((r) => r.key);
-export const pageRoutes = (): Route[] => ROUTES.filter((r) => r.kind === "page");
-export const isDynamic = (route: Route): boolean => route.params.length > 0;
+export const keyRoutes = (): Route[] => ROUTES.filter((r) => r.key)
+export const pageRoutes = (): Route[] => ROUTES.filter((r) => r.kind === "page")
+export const isDynamic = (route: Route): boolean => route.params.length > 0
 
 /** Demo Navigator: the routes in group order, each group in registry order. */
 export function groupedRoutes(): { group: RouteGroup; routes: Route[] }[] {
-  return ROUTE_GROUPS.map((group) => ({ group, routes: routesByGroup(group) }));
+  return ROUTE_GROUPS.map((group) => ({ group, routes: routesByGroup(group) }))
 }
 
 /** Whether the role switcher's current role may open the route. An admin opens everything. */
 export function accessibleTo(role: DemoRole, route: Route): boolean {
-  if (role === "admin") return true;
-  if (role === "traveler") return route.access !== "admin";
-  return route.access === "public";
+  if (role === "admin") return true
+  if (role === "traveler") return route.access !== "admin"
+  return route.access === "public"
 }
 
 /** Routes for sitemap.xml: indexable pages (§14). The dynamic ones are expanded from the seeded database. */
@@ -424,7 +449,7 @@ export function sitemapRoutes(): { route: Route; dynamic: boolean }[] {
   return ROUTES.filter((r) => r.kind === "page" && !r.noindex && r.access === "public").map((route) => ({
     route,
     dynamic: isDynamic(route),
-  }));
+  }))
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -436,52 +461,52 @@ export function sitemapRoutes(): { route: Route; dynamic: boolean }[] {
  * Handlers and metadata files are never prefixed (use `hrefFor`, which knows).
  */
 export function withLocale(path: string, locale: Locale): string {
-  if (locale === DEFAULT_LOCALE) return path;
-  return path === "/" ? `/${locale}` : `/${locale}${path}`;
+  if (locale === DEFAULT_LOCALE) return path
+  return path === "/" ? `/${locale}` : `/${locale}${path}`
 }
 
 /** Splits "/fa/tours/kyoto" into { locale: "fa", path: "/tours/kyoto" }; no prefix means the default locale. */
 export function splitLocale(pathname: string): { locale: Locale; path: string } {
   for (const locale of LOCALES) {
-    if (locale === DEFAULT_LOCALE) continue;
-    if (pathname === `/${locale}`) return { locale, path: "/" };
-    if (pathname.startsWith(`/${locale}/`)) return { locale, path: pathname.slice(locale.length + 1) };
+    if (locale === DEFAULT_LOCALE) continue
+    if (pathname === `/${locale}`) return { locale, path: "/" }
+    if (pathname.startsWith(`/${locale}/`)) return { locale, path: pathname.slice(locale.length + 1) }
   }
-  return { locale: DEFAULT_LOCALE, path: pathname };
+  return { locale: DEFAULT_LOCALE, path: pathname }
 }
 
 /** Fills "[slug]" segments. Throws when a value is missing. */
 export function fillPath(path: string, params: Params = {}): string {
   return path.replace(/\[([^\]]+)\]/g, (_m, name: string) => {
-    const value = params[name];
-    if (value === undefined || value === "") throw new Error(`Missing param "${name}" for ${path}`);
-    return encodeURIComponent(value);
-  });
+    const value = params[name]
+    if (value === undefined || value === "") throw new Error(`Missing param "${name}" for ${path}`)
+    return encodeURIComponent(value)
+  })
 }
 
 export function toQueryString(query?: Params): string {
-  if (!query) return "";
-  const parts = Object.keys(query).map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(query[k] as string)}`);
-  return parts.length ? `?${parts.join("&")}` : "";
+  if (!query) return ""
+  const parts = Object.keys(query).map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(query[k] as string)}`)
+  return parts.length ? `?${parts.join("&")}` : ""
 }
 
 export interface HrefOptions {
-  params?: Params;
-  query?: Params;
-  locale?: Locale;
+  params?: Params
+  query?: Params
+  locale?: Locale
 }
 
 /** The URL of a route: params filled, locale prefix applied (unless the route is not localized), query appended. */
 export function hrefFor(route: Route, options: HrefOptions = {}): string {
-  const path = fillPath(route.path, options.params);
-  const located = route.localized ? withLocale(path, options.locale ?? DEFAULT_LOCALE) : path;
-  return located + toQueryString(options.query ?? route.query);
+  const path = fillPath(route.path, options.params)
+  const located = route.localized ? withLocale(path, options.locale ?? DEFAULT_LOCALE) : path
+  return located + toQueryString(options.query ?? route.query)
 }
 
 /** The route's link with its known example values, or undefined while a param has none (P2a fills them from the seed). */
 export function exampleHref(route: Route, locale: Locale = DEFAULT_LOCALE, query?: Params): string | undefined {
-  if (isDynamic(route) && !route.example) return undefined;
-  return hrefFor(route, { params: route.example, locale, query });
+  if (isDynamic(route) && !route.example) return undefined
+  return hrefFor(route, { params: route.example, locale, query })
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -489,96 +514,98 @@ export function exampleHref(route: Route, locale: Locale = DEFAULT_LOCALE, query
 // ---------------------------------------------------------------------------------------------------------------
 
 interface Matcher {
-  route: Route;
-  pattern: RegExp;
-  dynamicSegments: number;
+  route: Route
+  pattern: RegExp
+  dynamicSegments: number
 }
 
-let matchers: Matcher[] | undefined;
+let matchers: Matcher[] | undefined
 
 function getMatchers(): Matcher[] {
-  if (matchers) return matchers;
+  if (matchers) return matchers
   matchers = ROUTES.map((route) => {
     const source = route.path
       .split("/")
       .map((segment) => (/^\[[^\]]+\]$/.test(segment) ? "([^/]+)" : segment.replace(/[.*+?^${}()|\\]/g, "\\$&")))
-      .join("/");
-    return { route, pattern: new RegExp(`^${source}/?$`), dynamicSegments: route.params.length };
-  }).sort((a, b) => a.dynamicSegments - b.dynamicSegments);
-  return matchers;
+      .join("/")
+    return { route, pattern: new RegExp(`^${source}/?$`), dynamicSegments: route.params.length }
+  }).sort((a, b) => a.dynamicSegments - b.dynamicSegments)
+  return matchers
 }
 
 /** The registry route for a concrete pathname ("/fa/admin/bookings/TRV-1" -> admin.bookings.detail). Static beats dynamic. */
 export function matchRoute(pathname: string): { route: Route; locale: Locale; params: Params } | undefined {
-  const { locale, path } = splitLocale(pathname.split("?")[0] ?? pathname);
+  const { locale, path } = splitLocale(pathname.split("?")[0] ?? pathname)
   for (const m of getMatchers()) {
-    const hit = m.pattern.exec(path);
-    if (!hit) continue;
-    const params: Record<string, string> = {};
+    const hit = m.pattern.exec(path)
+    if (!hit) continue
+    const params: Record<string, string> = {}
     m.route.params.forEach((name, i) => {
-      params[name] = decodeURIComponent(hit[i + 1] as string);
-    });
-    return { route: m.route, locale, params };
+      params[name] = decodeURIComponent(hit[i + 1] as string)
+    })
+    return { route: m.route, locale, params }
   }
-  return undefined;
+  return undefined
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // QA (brief §16, docs/BUILD-RULES.md "Finish of a phase")
 // ---------------------------------------------------------------------------------------------------------------
 
-export type Theme = "light" | "dark";
+export type Theme = "light" | "dark"
 
 export interface QaVariant {
-  width: number;
-  theme: Theme;
-  locale: Locale;
+  width: number
+  theme: Theme
+  locale: Locale
 }
 
 /** Key pages: 390/768/1440 as §16 asks, plus 1600 (Ramin's screen; docs/BUILD-RULES.md) x light/dark x en/fa. */
-export const QA_KEY_WIDTHS = [390, 768, 1440, 1600] as const;
-const THEMES: readonly Theme[] = ["light", "dark"];
+export const QA_KEY_WIDTHS = [390, 768, 1440, 1600] as const
+const THEMES: readonly Theme[] = ["light", "dark"]
 
 /** Every other route: 1440-light-en and 390-dark-fa. */
 const QA_DEFAULT_VARIANTS: readonly QaVariant[] = [
   { width: 1440, theme: "light", locale: "en" },
   { width: 390, theme: "dark", locale: "fa" },
-];
+]
 
 /** The screenshot variants of a route: 16 for a key page (4 widths x 2 themes x 2 locales), 2 for the rest, none for handlers. */
 export function qaVariants(route: Route): QaVariant[] {
-  if (route.kind === "handler") return [];
-  if (!route.key) return [...QA_DEFAULT_VARIANTS];
-  const out: QaVariant[] = [];
-  for (const width of QA_KEY_WIDTHS) for (const theme of THEMES) for (const locale of LOCALES) out.push({ width, theme, locale });
-  return out;
+  if (route.kind === "handler") return []
+  if (!route.key) return [...QA_DEFAULT_VARIANTS]
+  const out: QaVariant[] = []
+  for (const width of QA_KEY_WIDTHS)
+    for (const theme of THEMES) for (const locale of LOCALES) out.push({ width, theme, locale })
+  return out
 }
 
 export interface QaTarget {
-  route: Route;
-  href: string;
-  expect: number;
+  route: Route
+  href: string
+  expect: number
 }
 
 /**
  * The URLs qa:screens, qa:a11y and qa:links should visit. `resolve` supplies params the registry does not know
  * (a seeded tour slug, a booking ref); routes it cannot resolve are returned in `skipped`, never silently dropped.
  */
-export function qaTargets(
-  options: { locale?: Locale; resolve?: (route: Route) => Params | undefined } = {},
-): { targets: QaTarget[]; skipped: Route[] } {
-  const targets: QaTarget[] = [];
-  const skipped: Route[] = [];
+export function qaTargets(options: { locale?: Locale; resolve?: (route: Route) => Params | undefined } = {}): {
+  targets: QaTarget[]
+  skipped: Route[]
+} {
+  const targets: QaTarget[] = []
+  const skipped: Route[] = []
   for (const route of ROUTES) {
-    if (route.kind === "handler") continue;
-    const params = route.example ?? options.resolve?.(route);
+    if (route.kind === "handler") continue
+    const params = route.example ?? options.resolve?.(route)
     if (isDynamic(route) && !params) {
-      skipped.push(route);
-      continue;
+      skipped.push(route)
+      continue
     }
-    targets.push({ route, href: hrefFor(route, { params, locale: options.locale }), expect: route.expect });
+    targets.push({ route, href: hrefFor(route, { params, locale: options.locale }), expect: route.expect })
   }
-  return { targets, skipped };
+  return { targets, skipped }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -586,25 +613,25 @@ export function qaTargets(
 // ---------------------------------------------------------------------------------------------------------------
 
 export interface RegistrySummary {
-  total: number;
-  byGroup: Record<RouteGroup, number>;
-  byKind: Record<RouteKind, number>;
-  byPhase: Record<PhaseId, number>;
-  byStatus: Record<RouteStatus, number>;
-  keyPages: number;
-  dynamic: number;
+  total: number
+  byGroup: Record<RouteGroup, number>
+  byKind: Record<RouteKind, number>
+  byPhase: Record<PhaseId, number>
+  byStatus: Record<RouteStatus, number>
+  keyPages: number
+  dynamic: number
 }
 
 export function summarize(): RegistrySummary {
-  const byGroup = Object.fromEntries(ROUTE_GROUPS.map((g) => [g, 0])) as Record<RouteGroup, number>;
-  const byKind: Record<RouteKind, number> = { page: 0, redirect: 0, boundary: 0, handler: 0 };
-  const byPhase = Object.fromEntries(PHASE_IDS.map((p) => [p, 0])) as Record<PhaseId, number>;
-  const byStatus: Record<RouteStatus, number> = { planned: 0, built: 0 };
+  const byGroup = Object.fromEntries(ROUTE_GROUPS.map((g) => [g, 0])) as Record<RouteGroup, number>
+  const byKind: Record<RouteKind, number> = { page: 0, redirect: 0, boundary: 0, handler: 0 }
+  const byPhase = Object.fromEntries(PHASE_IDS.map((p) => [p, 0])) as Record<PhaseId, number>
+  const byStatus: Record<RouteStatus, number> = { planned: 0, built: 0 }
   for (const r of ROUTES) {
-    byGroup[r.group]++;
-    byKind[r.kind]++;
-    byPhase[r.phase]++;
-    byStatus[r.status]++;
+    byGroup[r.group]++
+    byKind[r.kind]++
+    byPhase[r.phase]++
+    byStatus[r.status]++
   }
   return {
     total: ROUTES.length,
@@ -614,37 +641,43 @@ export function summarize(): RegistrySummary {
     byStatus,
     keyPages: keyRoutes().length,
     dynamic: ROUTES.filter(isDynamic).length,
-  };
+  }
 }
 
-const GROUP_PREFIX: Partial<Record<RouteGroup, string>> = { Account: "/account", Admin: "/admin" };
+const GROUP_PREFIX: Partial<Record<RouteGroup, string>> = { Account: "/account", Admin: "/admin" }
 
 /** Problems in the registry itself; an empty list is healthy. Run from a QA script or a unit test. */
 export function validateRegistry(): string[] {
-  const problems: string[] = [];
-  const ids = new Set<string>();
-  const paths = new Set<string>();
+  const problems: string[] = []
+  const ids = new Set<string>()
+  const paths = new Set<string>()
   for (const r of ROUTES) {
-    if (ids.has(r.id)) problems.push(`duplicate id ${r.id}`);
-    ids.add(r.id);
-    if (paths.has(r.path)) problems.push(`duplicate path ${r.path}`);
-    paths.add(r.path);
-    if (!r.path.startsWith("/")) problems.push(`${r.id}: path must start with /`);
-    if (r.kind === "redirect" && !r.redirectTo) problems.push(`${r.id}: redirect without redirectTo`);
-    if (r.kind !== "redirect" && r.redirectTo) problems.push(`${r.id}: redirectTo on a ${r.kind}`);
-    const prefix = GROUP_PREFIX[r.group];
-    if (prefix && r.path !== prefix && !r.path.startsWith(`${prefix}/`)) problems.push(`${r.id}: ${r.group} route outside ${prefix}`);
+    if (ids.has(r.id)) problems.push(`duplicate id ${r.id}`)
+    ids.add(r.id)
+    if (paths.has(r.path)) problems.push(`duplicate path ${r.path}`)
+    paths.add(r.path)
+    if (!r.path.startsWith("/")) problems.push(`${r.id}: path must start with /`)
+    if (r.kind === "redirect" && !r.redirectTo) problems.push(`${r.id}: redirect without redirectTo`)
+    if (r.kind !== "redirect" && r.redirectTo) problems.push(`${r.id}: redirectTo on a ${r.kind}`)
+    const prefix = GROUP_PREFIX[r.group]
+    if (prefix && r.path !== prefix && !r.path.startsWith(`${prefix}/`))
+      problems.push(`${r.id}: ${r.group} route outside ${prefix}`)
     if (r.example) {
-      const missing = r.params.filter((p) => !r.example?.[p]);
-      if (missing.length) problems.push(`${r.id}: example lacks ${missing.join(", ")}`);
+      const missing = r.params.filter((p) => !r.example?.[p])
+      if (missing.length) problems.push(`${r.id}: example lacks ${missing.join(", ")}`)
     }
     for (const set of r.allParams ?? []) {
-      const missing = r.params.filter((p) => !set[p]);
-      if (missing.length) problems.push(`${r.id}: allParams entry lacks ${missing.join(", ")}`);
+      const missing = r.params.filter((p) => !set[p])
+      if (missing.length) problems.push(`${r.id}: allParams entry lacks ${missing.join(", ")}`)
     }
-    if (r.kind === "redirect" && r.redirectTo && !paths.has(r.redirectTo) && !ROUTES.some((o) => o.path === r.redirectTo)) {
-      problems.push(`${r.id}: redirectTo ${r.redirectTo} is not in the registry`);
+    if (
+      r.kind === "redirect" &&
+      r.redirectTo &&
+      !paths.has(r.redirectTo) &&
+      !ROUTES.some((o) => o.path === r.redirectTo)
+    ) {
+      problems.push(`${r.id}: redirectTo ${r.redirectTo} is not in the registry`)
     }
   }
-  return problems;
+  return problems
 }

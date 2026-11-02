@@ -1,0 +1,812 @@
+{
+  "common": {
+    "openDesignSystem": "Open the design system",
+    "notFoundTitle": "This road doesn't go anywhere",
+    "notFoundBody": "The page you were looking for has moved, or never existed.",
+    "backHome": "Back to the start",
+    "errorTitle": "Something went wrong",
+    "errorBody": "It isn't you. Try again, and if it keeps happening we'd like to hear about it.",
+    "retry": "Try again",
+    "ui": {
+      "close": "Close",
+      "openList": "Show the options",
+      "clear": "Clear",
+      "more": "More",
+      "morePages": "More pages",
+      "breadcrumb": "Breadcrumb",
+      "pagination": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "previousPage": "Go to the previous page",
+      "nextPage": "Go to the next page",
+      "previousSlide": "Previous slide",
+      "nextSlide": "Next slide"
+    }
+  },
+  "routes": {
+    "siteHome": "Home",
+    "systemDesignSystem": "Design system"
+  },
+  "designSystem": {
+    "meta": {
+      "title": "Design system",
+      "description": "Silk Road Modern: every token, type size, component and state Karvan is built from, in light and dark, left to right and right to left."
+    },
+    "shell": {
+      "title": "Design system",
+      "skip": "Skip to the guide",
+      "presetLabel": "Theme preset",
+      "modeLabel": "Colour mode",
+      "languageLabel": "Language",
+      "mode": {
+        "light": "Light",
+        "dark": "Dark",
+        "system": "Follow the system"
+      }
+    },
+    "sections": {
+      "label": "Sections",
+      "brand": "Brand",
+      "colour": "Colour",
+      "type": "Typography",
+      "shape": "Shape and depth",
+      "layout": "Layout",
+      "motion": "Motion",
+      "states": "Component states",
+      "overlays": "Layers and feedback",
+      "data": "Tables and charts",
+      "icons": "Icons",
+      "direction": "Both directions"
+    },
+    "presets": {
+      "firouzeh": {
+        "name": "Firouzeh",
+        "mood": "Persian turquoise and saffron on warm sand. The house style."
+      },
+      "lapis": {
+        "name": "Lapis & Gold",
+        "mood": "Deep lapis lazuli with old gold, for cultural journeys."
+      },
+      "sahara": {
+        "name": "Sahara",
+        "mood": "Terracotta and sand, warm from the first screen."
+      },
+      "fjord": {
+        "name": "Fjord",
+        "mood": "Glacier blue and ice, for northern and polar operators."
+      },
+      "jungle": {
+        "name": "Jungle",
+        "mood": "Emerald and lime, for safari and rainforest trips."
+      },
+      "noir": {
+        "name": "Noir Luxe",
+        "mood": "Near-black and champagne, for luxury operators."
+      }
+    },
+    "hero": {
+      "overline": "Silk Road Modern",
+      "title": "A design language for *long* journeys.",
+      "lede": "An editorial travel magazine that works like precise software. Everything Karvan is built from lives on this page, and it all answers to the switches above.",
+      "stats": {
+        "presets": "theme presets, light and dark",
+        "tokens": "colour tokens in each",
+        "pairs": "colour pairs measured",
+        "components": "components on Base UI"
+      },
+      "stampRing": "KARVAN • SILK ROAD • ESTD 2026",
+      "stampLabel": "Isfahan",
+      "stampRectRing": "Stamped",
+      "stampRectLabel": "Verified",
+      "ticket": {
+        "gate": "Gate",
+        "route": "Tehran to Kyoto",
+        "detail": "18 December, seat 12F, one bag included."
+      }
+    },
+    "brand": {
+      "lede": "A K drawn as a route: the stem is the road you start on, the arm climbs to a waypoint, and the leg runs on as a dotted line.",
+      "logoTitle": "Logo",
+      "logoNote": "Four variants. The wordmark switches with the language and the mark never mirrors.",
+      "variants": {
+        "full": "Full",
+        "mark": "Mark",
+        "mono": "One ink",
+        "inverted": "On the night band"
+      },
+      "sizesTitle": "Sizes",
+      "sizesNote": "Below 24 px the dotted leg turns solid, because the dots would blur.",
+      "appIcon": "App icon",
+      "favicon": "Favicon",
+      "routeTitle": "Route line",
+      "routeNote": "A dashed arc that draws itself on as it scrolls into view, with a dot travelling along it.",
+      "stampTitle": "Passport stamps",
+      "stampNote": "Ink with uneven coverage, a few degrees crooked. For achievements, visited countries and best sellers.",
+      "stamps": {
+        "ring": "KARVAN • VISITED • 2026",
+        "isfahan": "Isfahan",
+        "statusRing": "This season",
+        "bestSeller": "Best seller",
+        "newRing": "Just added",
+        "new": "New"
+      },
+      "ticketTitle": "Tickets",
+      "ticketNote": "Notches cut with a mask and a perforated tear line. The stub moves to the other side in RTL and tears across on a phone.",
+      "ticket": {
+        "off": "15% off",
+        "couponLabel": "Coupon",
+        "couponTitle": "The Silk Road, for less",
+        "couponBody": "On any departure before the end of March.",
+        "seat": "Seat",
+        "passLabel": "Boarding pass",
+        "passTitle": "Tehran to Kyoto",
+        "passBody": "Boards at 09:40 from gate A7."
+      },
+      "voiceTitle": "Voice",
+      "voiceNote": "How Karvan talks, on every screen and in both languages.",
+      "voice": {
+        "warmTitle": "Warm and confident",
+        "warmBody": "A well-travelled friend, never a salesperson. No exclamation marks, except when someone has just booked.",
+        "specificTitle": "Specific",
+        "specificBody": "Sunrise at Kinkaku-ji before the crowds, not an amazing destination.",
+        "shortTitle": "Short",
+        "shortBody": "Short sentences. One idea each. If a word can go, it goes."
+      }
+    },
+    "colour": {
+      "lede": "Semantic tokens in OKLCH, so components never name a colour. Pick a preset and everything follows: charts, map markers and illustrations too.",
+      "sample": "Aa",
+      "aa": "Passes AA",
+      "noText": "Not for text",
+      "presetsTitle": "Six presets",
+      "presetsNote": "Each is one generated CSS file with a light and a dark block. Adding your own takes one entry in a list.",
+      "modes": {
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "presetAction": "Book this trip",
+      "presetActive": "In use",
+      "presetApply": "Use {name}",
+      "groups": {
+        "surfaces": "Surfaces and lines",
+        "brand": "Brand and accents",
+        "status": "Status",
+        "night": "Night band and focus",
+        "charts": "Chart series",
+        "illustration": "Maps and illustrations"
+      },
+      "measuredTitle": "Measured, not eyeballed",
+      "measuredNote": "pnpm check:contrast reads the theme files and fails the build if a text pair drops below 4.5:1 or a focus ring below 3:1. It also simulates three kinds of colour blindness on the chart palette.",
+      "measured": {
+        "themes": "themes checked",
+        "pairs": "pairs measured",
+        "failures": "below the minimum",
+        "floor": "lowest text pair"
+      }
+    },
+    "type": {
+      "lede": "Big confident serif headlines, crisp sans for the interface, and Vazirmatn for Persian, which changes weight and line height to suit its own script.",
+      "familiesTitle": "Families",
+      "familiesNote": "Self-hosted through next/font. The fonts switch with the language by themselves.",
+      "fonts": {
+        "display": "Instrument Serif: display",
+        "sans": "Geist: interface and body",
+        "mono": "Geist Mono: codes and references",
+        "persian": "Vazirmatn: all Persian"
+      },
+      "scaleTitle": "Scale",
+      "scaleNote": "Fluid from a phone to a wide screen. Persian headings run heavier and lines sit 10% further apart.",
+      "numbersTitle": "Numbers",
+      "numbersNote": "Prices and tables use tabular figures, so columns line up. Persian pages use Persian digits.",
+      "codesTitle": "Codes",
+      "codesNote": "References, coupons and card numbers are mono and always read left to right.",
+      "specimen": {
+        "display": "The long *way* home",
+        "headline": "Journeys, *beautifully* orchestrated",
+        "body": "Sunrise at Kinkaku-ji before the crowds, then a slow walk through the moss garden with a guide who has known it for thirty years.",
+        "short": "Sunrise at Kinkaku-ji",
+        "overline": "Next departure"
+      }
+    },
+    "shape": {
+      "lede": "Soft corners with a rule behind them, shadows tinted with ink, and texture you feel more than you see.",
+      "radiusTitle": "Radius",
+      "radiusNote": "Inputs and buttons 12, the base 14, cards 20, media 24, chips fully round.",
+      "radii": {
+        "control": "Control",
+        "base": "Base",
+        "card": "Card",
+        "media": "Media",
+        "full": "Chip"
+      },
+      "nestedTitle": "Nesting",
+      "nestedNote": "An inner corner is the outer corner minus the padding, so curves stay parallel.",
+      "nestedInner": "Inner corner",
+      "shadowTitle": "Elevation",
+      "shadowNote": "Layered and tinted with the ink. Cards lift 3 px on hover and the shadow grows with them.",
+      "glassTitle": "Liquid glass and scrims",
+      "glassNote": "Glass blurs and saturates what is behind it and falls back to a solid fill that passes contrast alone. Text over a picture always sits on an eased mask. In dark mode pictures dim by 6%.",
+      "glassBadge": "Over a picture",
+      "glassCardTitle": "Kaluts of Shahdad, at dusk",
+      "glassAction": "See the trip",
+      "scrimOverline": "Scrim",
+      "scrimTitle": "No colour seam, in either theme",
+      "texturesTitle": "Texture",
+      "texturesNote": "Static grain and contour lines at a few percent, drawn in the current colour so every preset restyles them. Girih belongs to the footer band and the 404 page only.",
+      "textures": {
+        "grain": "Film grain",
+        "grainWord": "Grain",
+        "topo": "Topographic contours",
+        "topoWord": "Contours",
+        "girih": "Girih",
+        "girihWord": "Girih",
+        "night": "Night band",
+        "nightWord": "Night"
+      }
+    },
+    "layout": {
+      "lede": "A wide 12-column page for marketing and fluid consoles for work.",
+      "gridTitle": "Twelve columns",
+      "gridNote": "Gutters of 24 and 32 px. Marketing sections break the grid on purpose: never the same layout twice in a row.",
+      "containerTitle": "Container",
+      "containerNote": "Marketing pages stop at 1520 px. Consoles have no limit.",
+      "rhythmTitle": "Section rhythm",
+      "rhythmNote": "From 64 px on a phone to 144 px on a wide screen.",
+      "breakpointsTitle": "Breakpoints",
+      "breakpointsNote": "Mobile first, with touch targets of at least 44 px."
+    },
+    "motion": {
+      "lede": "Fluid and quiet. Motion explains what changed and then gets out of the way, and it always honours reduced motion.",
+      "replay": "Replay",
+      "tokensTitle": "Timing",
+      "tokensNote": "Four durations on one curve, with a spring for drag and press.",
+      "durations": {
+        "fast": "Fast",
+        "base": "Base",
+        "slow": "Slow",
+        "cinematic": "Cinematic"
+      },
+      "reducedTitle": "Reduced motion",
+      "reducedNote": "Set in the operating system, read on every primitive.",
+      "reducedOn": "Your system asks for reduced motion",
+      "reducedOff": "Your system allows motion",
+      "reducedBody": "With the setting on, movement becomes a fade, and smooth scrolling, parallax and marquees stop.",
+      "words": {
+        "title": "Headline reveal",
+        "note": "Word by word, never letter by letter: Persian letters have to stay joined.",
+        "sample": "Every road has a *story*"
+      },
+      "route": {
+        "title": "Route draw-on",
+        "note": "The dashes stay still and a mask reveals them, so the line never crawls."
+      },
+      "reveal": {
+        "title": "Scroll reveal",
+        "note": "Fade and a 12 px rise, 50 ms apart, once."
+      },
+      "count": {
+        "title": "Count-up",
+        "note": "Counts when it comes into view, in the language's own digits."
+      },
+      "price": {
+        "title": "Price roll",
+        "note": "Digits roll when travelers or currency change, and screen readers hear the final price once.",
+        "fewer": "One traveler fewer",
+        "more": "One traveler more",
+        "travelers": "{count, plural, one {# traveler} other {# travelers}}",
+        "toman": "toman"
+      },
+      "heart": {
+        "title": "Save",
+        "note": "The heart pops with a burst of particles.",
+        "hint": "Press the heart.",
+        "label": "Save this trip"
+      },
+      "coupon": {
+        "title": "Coupon tear-off",
+        "note": "Copying the code tears the stub off along the perforation.",
+        "hint": "Press the stub.",
+        "label": "Spring coupon",
+        "copy": "Copy",
+        "copied": "Copied to your clipboard"
+      },
+      "confetti": {
+        "title": "Confetti",
+        "note": "Only for real celebrations, in the preset's colours.",
+        "fire": "Celebrate",
+        "sample": "You're going to Kyoto"
+      },
+      "shared": {
+        "title": "Card to detail",
+        "note": "The picture flies from the card into the page where the browser supports View Transitions. Elsewhere the page simply changes.",
+        "open": "Open the trip",
+        "back": "Back to the card",
+        "cardTitle": "Kaluts of Shahdad",
+        "detailTitle": "Kaluts of Shahdad, four days"
+      },
+      "parallax": {
+        "title": "Parallax",
+        "note": "At most 8% of the picture's height, and off with reduced motion.",
+        "hint": "Scroll the page to see it."
+      },
+      "marquee": {
+        "title": "Marquee",
+        "note": "Runs the other way in RTL, stops on hover, stops for reduced motion.",
+        "hint": "Hold the pointer over it to stop it.",
+        "one": "The Wayfarer",
+        "two": "Atlas & Ink",
+        "three": "Far Horizons",
+        "four": "Slow Roads"
+      },
+      "smooth": {
+        "title": "Smooth scrolling",
+        "note": "Lenis, on marketing pages only and never in the consoles.",
+        "label": "Smooth scrolling on this page",
+        "on": "On",
+        "off": "Off"
+      }
+    },
+    "states": {
+      "lede": "Every interactive component in every state it can have. The hover, focus and press shown here use the same CSS rules as the real thing.",
+      "how": "A state a component can't have isn't shown: a button is never empty, and a checkbox never loads on its own. Tab through the page to see focus for real.",
+      "names": {
+        "default": "Default",
+        "hover": "Hover",
+        "focus": "Focus",
+        "active": "Pressed",
+        "selected": "Selected",
+        "disabled": "Disabled",
+        "loading": "Loading",
+        "error": "Error",
+        "empty": "Empty",
+        "success": "Success"
+      },
+      "rows": {
+        "button": "Button",
+        "variants": "Button variants and sizes",
+        "iconButton": "Icon button",
+        "input": "Text input",
+        "textarea": "Text area",
+        "select": "Select",
+        "date": "Date picker",
+        "dateNote": "Gregorian in English, Jalali in Persian. Open one to see it.",
+        "checkbox": "Checkbox",
+        "radio": "Radio",
+        "switch": "Switch",
+        "slider": "Slider",
+        "chip": "Filter chip",
+        "tabs": "Tabs",
+        "card": "Card",
+        "cardNote": "Hover lifts it, selection tints it, and loading keeps its size.",
+        "badges": "Badges",
+        "badgesNote": "Not interactive, so they have no states of their own: a tone for each meaning.",
+        "form": "A field in a form",
+        "formNote": "Labels stay outside, hints sit under the field, and errors are tied to their input for screen readers."
+      },
+      "variants": {
+        "primary": "Primary",
+        "accent": "Saffron",
+        "secondary": "Secondary",
+        "outline": "Outline",
+        "ghost": "Ghost",
+        "destructive": "Destructive",
+        "link": "Link",
+        "small": "Small",
+        "large": "Large"
+      },
+      "sample": {
+        "book": "Book this trip",
+        "booked": "Booked",
+        "retry": "Try again",
+        "search": "Search",
+        "save": "Save this trip",
+        "email": "Email",
+        "emailPlaceholder": "info@example.com",
+        "emailValue": "hello@example.com",
+        "emailBad": "hello@example",
+        "emailError": "That address is missing its ending.",
+        "emailOk": "We can reach this address.",
+        "emptyHint": "Nothing entered yet",
+        "checking": "Checking the address",
+        "notes": "Notes for your guide",
+        "notesPlaceholder": "A birthday, an allergy, a slow walker in the group",
+        "notesBad": "No",
+        "destination": "Destination",
+        "noOptions": "No destinations yet",
+        "kyoto": "Kyoto",
+        "isfahan": "Isfahan",
+        "cusco": "Cusco",
+        "departure": "Departure date",
+        "insurance": "Add travel insurance",
+        "partly": "Some travelers insured",
+        "room": "Room type",
+        "alerts": "Price alerts",
+        "saving": "Saving",
+        "budget": "Budget per person",
+        "budgetFrom": "Lowest budget",
+        "budgetTo": "Highest budget",
+        "smallGroups": "Small groups",
+        "itinerary": "Itinerary",
+        "stays": "Stays",
+        "tour": "Kyoto in maple season",
+        "cardError": "This trip didn't load",
+        "cardEmpty": "No trips here yet",
+        "cardSuccess": "Added to your plan",
+        "fullName": "Full name",
+        "namePlaceholder": "Sam Rivera",
+        "nameHint": "As it appears on your passport.",
+        "continue": "Continue",
+        "notesValue": "We're celebrating an anniversary on the second night.",
+        "notesOk": "Your guide will see this before you arrive.",
+        "selectOk": "Isfahan has departures every week.",
+        "dateOk": "Seats are open on this date."
+      },
+      "badges": {
+        "confirmed": "Confirmed",
+        "signature": "Signature",
+        "bestSeller": "Best seller",
+        "fewLeft": "3 seats left",
+        "discount": "15% off",
+        "lastMinute": "Last minute",
+        "visaFree": "Visa free",
+        "paid": "Paid",
+        "pending": "Awaiting payment",
+        "cancelled": "Cancelled",
+        "draft": "Draft",
+        "group": "Up to 12",
+        "private": "Private"
+      }
+    },
+    "overlays": {
+      "lede": "Everything that floats above the page. Every one of them closes on an outside click and on Escape, and traps focus while it's open.",
+      "cancel": "Cancel",
+      "layersTitle": "Layers",
+      "layersNote": "Sheets open from the logical side: start and end swap in RTL. Open each one in both languages.",
+      "dialog": {
+        "open": "Dialog",
+        "title": "Change your departure",
+        "body": "Move this trip to any open date. Your deposit stays where it is.",
+        "confirm": "Change the date"
+      },
+      "alert": {
+        "open": "Confirmation",
+        "title": "Cancel this booking?",
+        "body": "You'll get 80% back within five working days. This can't be undone.",
+        "keep": "Keep my trip",
+        "confirm": "Cancel the booking"
+      },
+      "sheet": {
+        "start": "Sheet from the start",
+        "startTitle": "Filters",
+        "startBody": "This one opens from the side where the line starts.",
+        "end": "Sheet from the end",
+        "endTitle": "Booking summary",
+        "endBody": "This one opens from the side where the line ends.",
+        "apply": "Apply"
+      },
+      "drawer": {
+        "open": "Bottom drawer",
+        "title": "Show 42 tours",
+        "body": "Swipe down to close it on a phone.",
+        "action": "Show the tours"
+      },
+      "popover": {
+        "open": "Popover",
+        "title": "Free cancellation",
+        "body": "Until 30 days before you leave."
+      },
+      "menu": {
+        "open": "Menu",
+        "label": "This booking",
+        "view": "View the itinerary",
+        "settings": "Traveler details",
+        "flexible": "Flexible dates",
+        "cancel": "Cancel the booking"
+      },
+      "tooltip": {
+        "label": "About the deposit",
+        "body": "20% now, the rest 45 days before you leave"
+      },
+      "hover": {
+        "trigger": "Your guide",
+        "initial": "NV",
+        "name": "Nava Vaziri",
+        "body": "Twelve years walking the Silk Road. Speaks Persian, English and Japanese."
+      },
+      "toastTitle": "Toasts",
+      "toastNote": "They sit at the bottom corner on the end side, and mirror in RTL. Screen readers announce them.",
+      "toast": {
+        "success": "Success",
+        "info": "Information",
+        "warning": "Warning",
+        "error": "Error",
+        "loading": "Promise",
+        "successTitle": "Your seat is held",
+        "successBody": "We'll keep it for you until midnight.",
+        "infoTitle": "A new date opened",
+        "infoBody": "Kyoto, 18 December.",
+        "warningTitle": "Only 3 seats left",
+        "warningBody": "This departure fills up fast.",
+        "errorTitle": "The payment didn't go through",
+        "errorBody": "Your card wasn't charged.",
+        "loadingTitle": "Checking availability",
+        "saved": "Saved",
+        "cancelled": "Booking cancelled",
+        "filtersCleared": "Filters cleared",
+        "reconnected": "Back online",
+        "voucher": "Your voucher is on its way"
+      },
+      "searchTitle": "Search and command",
+      "searchNote": "A themed combobox and a command list, never a native dropdown.",
+      "combo": {
+        "label": "Destination",
+        "placeholder": "Where to?",
+        "empty": "No destination by that name",
+        "kyoto": "Kyoto",
+        "isfahan": "Isfahan",
+        "shiraz": "Shiraz",
+        "cusco": "Cusco",
+        "marrakech": "Marrakech",
+        "reykjavik": "Reykjavík"
+      },
+      "command": {
+        "title": "Command palette",
+        "description": "Search for a tour, a date or a page.",
+        "placeholder": "Search tours, dates and help",
+        "empty": "Nothing found",
+        "group": "Jump to",
+        "tours": "All tours",
+        "dates": "Open dates",
+        "help": "Help center"
+      },
+      "panelsTitle": "Whole-panel states",
+      "panelsNote": "Empty, no results, error and success. Each one says what happened and offers the next step.",
+      "panels": {
+        "emptyTitle": "No trips yet",
+        "emptyBody": "Your booked journeys will wait for you here.",
+        "emptyAction": "Find a journey",
+        "noResultsTitle": "Nothing matches",
+        "noResultsBody": "Try fewer filters, or a wider date range.",
+        "noResultsAction": "Clear the filters",
+        "errorTitle": "We lost the connection",
+        "errorBody": "Your trip is safe. Check your connection and try again.",
+        "errorAction": "Try again",
+        "successTitle": "You're going to Kyoto",
+        "successBody": "Your reference and voucher are in your email.",
+        "successAction": "See the voucher"
+      },
+      "alertsTitle": "Inline messages",
+      "alerts": {
+        "infoTitle": "Visa on arrival",
+        "infoBody": "Most passports can get one at the airport.",
+        "warningTitle": "Passport expiry",
+        "warningBody": "It must stay valid for six months after you travel.",
+        "errorTitle": "Departure full",
+        "errorBody": "Pick another date, and your details will stay as they are."
+      },
+      "loadingTitle": "Loading",
+      "loadingNote": "Skeletons match the final layout, so nothing moves when the content arrives.",
+      "progressLabel": "Uploading your passport",
+      "structureTitle": "Breadcrumbs and accordions",
+      "crumbs": {
+        "home": "Home",
+        "japan": "Japan",
+        "kyoto": "Kyoto"
+      },
+      "accordion": {
+        "oneTitle": "What's included",
+        "oneBody": "All stays, private transfers, and breakfast every day. Your guide stays with you from arrival to departure.",
+        "twoTitle": "Do I need a visa?",
+        "twoBody": "It depends on your passport. We check it with you when you book and help with the paperwork."
+      },
+      "detailsTitle": "Small details",
+      "detailsNote": "Keyboard hints, one-time codes and compact actions. Codes stay left to right in both languages.",
+      "details": {
+        "kbd": "Opens the command palette",
+        "otp": "Verification code",
+        "sort": "Sort",
+        "search": "Search",
+        "sorted": "Sorted by price",
+        "searching": "Search opens here"
+      },
+      "navTitle": "Menus, disclosure and scrolling",
+      "navNote": "The navigation menu is the base of the site's mega menus. A scroll area keeps its bar inside its own box.",
+      "nav": {
+        "tours": "Tours",
+        "byRegion": "By region",
+        "byStyle": "By travel style",
+        "signature": "Signature journeys",
+        "journal": "Journal",
+        "collapsibleTitle": "What should I pack?",
+        "collapsibleBody": "Layers for cold desert nights, sun protection and shoes you've already walked in.",
+        "days": "Days of the trip",
+        "dayOne": "Day 1: Arrive in Isfahan",
+        "dayTwo": "Day 2: Naqsh-e Jahan Square",
+        "dayThree": "Day 3: Yazd's windcatchers",
+        "dayFour": "Day 4: Across the desert",
+        "dayFive": "Day 5: Shiraz and Persepolis"
+      }
+    },
+    "data": {
+      "lede": "Tables that work like tools and charts that read at a glance. The full DataTable and chart kit arrive with the console: this is the look they inherit.",
+      "tableTitle": "Table",
+      "tableNote": "Click a row to open it, press Enter on a focused row, sort a number largest first, and switch density. The other tabs show its loading, empty and error states.",
+      "views": {
+        "data": "Data",
+        "loading": "Loading",
+        "empty": "Empty",
+        "error": "Error",
+        "emptyTitle": "No bookings yet",
+        "emptyBody": "New bookings land here the moment they're made.",
+        "emptyAction": "Create a booking",
+        "errorTitle": "The bookings didn't load",
+        "errorBody": "Nothing has been lost. Try again in a moment.",
+        "errorAction": "Try again"
+      },
+      "density": {
+        "label": "Row density",
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      },
+      "pages": {
+        "one": "1",
+        "two": "2"
+      },
+      "table": {
+        "selectAll": "Select all rows",
+        "select": "Select {ref}",
+        "open": "Open booking {ref}",
+        "ref": "Reference",
+        "traveler": "Traveler",
+        "tour": "Tour",
+        "status": "Status",
+        "departure": "Departure",
+        "amount": "Amount",
+        "travelerA": "Lena Forsberg",
+        "travelerB": "Omid Kasra",
+        "travelerC": "Mira Santos",
+        "travelerD": "Jonas Weber",
+        "travelerE": "Aylin Demir",
+        "tourA": "Kyoto in maple season",
+        "tourB": "Isfahan and Yazd",
+        "tourC": "Patagonia end to end",
+        "tourD": "Marrakech to the dunes",
+        "confirmed": "Confirmed",
+        "pending": "Awaiting payment",
+        "paid": "Paid",
+        "cancelled": "Cancelled"
+      },
+      "chartsTitle": "Charts",
+      "chartsNote": "Series come from the preset, the x-axis mirrors in RTL, numbers follow the language, and each chart turns into a table with the button in its corner.",
+      "charts": {
+        "asTable": "View as a table",
+        "month": "Month",
+        "region": "Region",
+        "style": "Travel style",
+        "share": "Share (%)",
+        "bookingsLabel": "Bookings",
+        "thisYear": "This year",
+        "lastYear": "Last year",
+        "areaTitle": "Bookings",
+        "areaSummary": "Bookings grew from 186 to 402 over eight months.",
+        "lineTitle": "This year and last",
+        "lineSummary": "This year runs ahead of last year in every month.",
+        "barTitle": "Bookings by region",
+        "barSummary": "The Middle East leads with 412 bookings, ahead of Asia with 368.",
+        "pieTitle": "Bookings by travel style",
+        "pieSummary": "Cultural trips make up a third of all bookings.",
+        "regions": {
+          "middleEast": "Middle East",
+          "asia": "Asia",
+          "europe": "Europe",
+          "africa": "Africa",
+          "americas": "Americas"
+        },
+        "styles": {
+          "cultural": "Cultural",
+          "adventure": "Adventure",
+          "beach": "Beach",
+          "honeymoon": "Honeymoon",
+          "wildlife": "Wildlife",
+          "family": "Family"
+        }
+      },
+      "carouselTitle": "Carousel",
+      "carouselNote": "Embla, with its direction set from the language: swipe and arrow keys follow what you see.",
+      "carousel": {
+        "one": "Isfahan's blue domes",
+        "two": "The Annapurna circuit",
+        "three": "Zanzibar's quiet coast",
+        "four": "Cappadocia at first light",
+        "five": "Across the Lut desert"
+      }
+    },
+    "icons": {
+      "lede": "Lucide for the interface, a duotone set drawn for Karvan for everything about travel, and real brand marks only where they belong.",
+      "travelTitle": "Travel icons",
+      "travelNote": "Drawn on a 32 px grid. A soft fill and a line, both in the current colour, so every preset restyles them.",
+      "names": {
+        "compass": "Compass",
+        "camel": "Caravan",
+        "plane": "Flight",
+        "suitcase": "Suitcase",
+        "passport": "Passport",
+        "ticket": "Ticket",
+        "pin": "Place",
+        "route": "Route",
+        "globe": "Globe",
+        "tent": "Camp",
+        "mountain": "Mountain",
+        "palm": "Beach",
+        "ship": "Cruise",
+        "train": "Train",
+        "balloon": "Balloon",
+        "iwan": "Iwan",
+        "lantern": "Lantern",
+        "binoculars": "Wildlife",
+        "camera": "Camera",
+        "backpack": "Backpack",
+        "sunrise": "Sunrise",
+        "bowl": "Food",
+        "bed": "Stay",
+        "jeep": "Safari"
+      },
+      "mirrorTitle": "These mirror in RTL",
+      "mirrorNote": "Anything that points along the reading direction.",
+      "mirrored": "Chevrons and arrows",
+      "stayTitle": "These never do",
+      "stayNote": "Media controls, tools and brand marks keep their shape.",
+      "unmirrored": "Play, pause, volume, search, download",
+      "marksTitle": "Brand marks",
+      "marksNote": "Social links, sign-in and payment only, in a single ink.",
+      "flagsTitle": "Flags",
+      "flagsNote": "Local SVGs from flag-icons. Nothing loads from another server.",
+      "flags": {
+        "ir": "Iran",
+        "tr": "Türkiye",
+        "jp": "Japan",
+        "ma": "Morocco",
+        "pe": "Peru",
+        "is": "Iceland",
+        "it": "Italy",
+        "ae": "United Arab Emirates"
+      }
+    },
+    "direction": {
+      "lede": "One slice of a real screen in both themes and both directions, side by side. Nothing here is flipped with a transform: it is laid out with logical properties.",
+      "labels": {
+        "light-en": "Light, left to right",
+        "dark-en": "Dark, left to right",
+        "light-fa": "Light, right to left",
+        "dark-fa": "Dark, right to left"
+      },
+      "panel": {
+        "confirmed": "Confirmed",
+        "title": "Your trip to *Kyoto*",
+        "ref": "Reference",
+        "card": "Card",
+        "phone": "Phone",
+        "departure": "Departure",
+        "total": "Total",
+        "toman": "toman",
+        "search": "Search",
+        "searchPlaceholder": "Search your trip",
+        "alerts": "Price alerts",
+        "insurance": "Insurance",
+        "paid": "Paid so far",
+        "continue": "Continue",
+        "watch": "Watch the video",
+        "calendar": "Add to calendar"
+      },
+      "rulesTitle": "The rules",
+      "rules": {
+        "flipTitle": "What flips",
+        "flipBody": "Layout, chevrons and arrows, the route line, sheets, toasts, carousels and the chart's x-axis.",
+        "stayTitle": "What stays",
+        "stayBody": "The logo, stamps, play and media icons, and the shapes of pictures.",
+        "islandsTitle": "What reads left to right",
+        "islandsBody": "Booking references, card numbers, phone numbers and coupons, kept whole inside any sentence by a dir=\"ltr\" island."
+      }
+    }
+  }
+}

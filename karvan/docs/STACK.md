@@ -238,6 +238,8 @@ peerDependencyRules:
     eslint-plugin-react>eslint: "10"
 ```
 
+Added in P1: `input-otp@1.5.0`, which shadcn's `input-otp` needs (DECISIONS P1.15). `pnpm-workspace.yaml` also lists `@parcel/watcher`, `@swc/core` and `esbuild` as `false` (lesson P1.2).
+
 Not installed on purpose: `next-themes` (L-ZG08: its script is reported by React 19; use a boot script in `<head>`),
 `date-fns-jalali` (row 5), `react-map-gl` (row 6), `@dicebear/collection` (row 8), `@dnd-kit/react` (row 9),
 `@tanstack/react-query-devtools` and `react-table-devtools` (not asked for).

@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+/**
+ * Keeps the two dictionaries in step (brief §13): every key in both files, the same ICU arguments in both, no empty
+ * string, and Persian text actually in Persian. Also reports how far the `routes` namespace has come (P3 fills it).
+ *
+ *   node scripts/check-messages.mjs        (pnpm check:messages)
+ */
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
+
+const read = (name) =>
+  JSON.parse(readFileSync(fileURLToPath(new URL(`../messages/${name}.json`, import.meta.url)), "utf8"))
+const flatten = (value, prefix = "", out = {}) => {
+  for (const [key, child] of Object.entries(value)) {
+    const path = prefix ? `${prefix}.${key}` : key
+    if (child && typeof child === "object") flatten(child, path, out)
+    else out[path] = child
+  }
+  return out
+}
+
+const en = flatten(read("en"))
+const fa = flatten(read("fa"))
+const argsOf = (text) =>
+  [...String(text).matchAll(/\{(\w+)/g)]
+    .map((m) => m[1])
+    .sort()
+    .join(",")
+const problems = []
+
+for (const key of Object.keys(en)) {
+  if (!(key in fa)) problems.push(`fa is missing ${key}`)
+  else if (argsOf(en[key]) !== argsOf(fa[key]))
+    problems.push(`${key}: arguments differ (${argsOf(en[key])} vs ${argsOf(fa[key])})`)
+  if (en[key] === "") problems.push(`en ${key} is empty`)
+}
+for (const key of Object.keys(fa)) {
+  if (!(key in en)) problems.push(`en is missing ${key}`)
+  if (fa[key] === "") problems.push(`fa ${key} is empty`)
+}
+
+// A Persian string with no Persian letter was left untranslated. Names and codes opt out through this list.
+const latinAllowed = /^(designSystem\.(type\.fonts\.|tokens\.names\.)|common\.brandNames\.)/
+for (const [key, value] of Object.entries(fa)) {
+  if (latinAllowed.test(key) || String(value).includes("@")) continue
+  if (/[a-zA-Z]/.test(String(value)) && !/[؀-ۿ]/.test(String(value)) && String(value) === String(en[key])) {
+    problems.push(`fa ${key} looks untranslated: ${value}`)
+  }
+}
+
+if (problems.length) {
+  console.error(problems.join("\n"))
+  console.error(`\n${problems.length} message problem(s).`)
+  process.exit(1)
+}
+const routes = Object.keys(en).filter((key) => key.startsWith("routes.")).length
+console.log(
+  `Messages: ${Object.keys(en).length} keys in en and fa, same keys and arguments. routes namespace: ${routes} of 129 (P3 fills it).`,
+)

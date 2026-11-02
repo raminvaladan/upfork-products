@@ -1,0 +1,55 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/app/**/*.{ts,tsx}",
+    "scripts/**/*.mjs",
+    "tests/**/*.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.mjs",
+    "tests/**/*.ts"
+  ],
+  "ignore": [
+    "src/components/ui/**",
+    "src/config/routes.ts"
+  ],
+  "ignoreDependencies": [
+    "@dicebear/core",
+    "@dicebear/styles",
+    "@dnd-kit/core",
+    "@dnd-kit/modifiers",
+    "@dnd-kit/sortable",
+    "@dnd-kit/utilities",
+    "@faker-js/faker",
+    "@hookform/resolvers",
+    "@react-pdf/renderer",
+    "@tanstack/react-query",
+    "@tanstack/react-table",
+    "@tanstack/react-virtual",
+    "@tiptap/pm",
+    "@tiptap/react",
+    "@tiptap/starter-kit",
+    "@vis.gl/react-maplibre",
+    "cobe",
+    "embla-carousel",
+    "embla-carousel-autoplay",
+    "embla-carousel-class-names",
+    "embla-carousel-wheel-gestures",
+    "maplibre-gl",
+    "nuqs",
+    "qrcode.react",
+    "react-dropzone",
+    "react-hook-form",
+    "react-phone-number-input",
+    "vaul",
+    "yet-another-react-lightbox",
+    "zod",
+    "clsx",
+    "tailwind-merge",
+    "lighthouse",
+    "tsx",
+    "shadcn",
+    "tailwindcss"
+  ]
+}

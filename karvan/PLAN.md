@@ -54,61 +54,61 @@ in a row with the same "badge → centred title → grid" shape, §5.4); text ov
 ## P1 — Foundation (§3, §4, §5, §13, §2)
 
 Routes
-- [ ] `/design-system` · `system.design-system`
+- [x] `/design-system` · `system.design-system`
 
 Scaffold and tooling (§3, §4, §16 P1)
-- [ ] Next.js 16 App Router scaffold from `docs/STACK.md` (exact pins); TypeScript `strict` (~6.0); Turbopack; React Compiler on; typed routes; Cache Components only where it helps (decision in DECISIONS)
-- [ ] `pnpm-workspace.yaml` (`allowBuilds`, ESLint 10 `peerDependencyRules`); `pnpm peers check` clean
-- [ ] Scripts: `dev` (6601), `build`, `start`, `start:lan` (6600), `start:test` (6602), `typecheck`, `lint`, `test`, plus the `images:*` and `qa:*` names reserved for P2b and P8
-- [ ] ESLint (flat config), Prettier + tailwind plugin, knip, Playwright config on the installed Chrome (`channel: "chrome"`)
-- [ ] `src/config/site.ts`: the only place the product name is written; `links.get` from `NEXT_PUBLIC_LANDING_URL` (BUILD-RULES); the fictional demo company "Karvan Journeys Ltd." (address, phone, licence numbers; §2) and its social links
-- [ ] `.env.example` (image API keys, map style URL, `NEXT_PUBLIC_DEMO_MODE`, `NEXT_PUBLIC_LANDING_URL`, …)
-- [ ] Folder skeleton of §4: `app/[locale]/(site|checkout|auth|account/account|admin/admin|system)`, `not-found.tsx`, `error.tsx`, `global-error.tsx`, `loading.tsx` (never inside `@modal`), `api/`, `components/{ui,brand,icons,motion,site,booking,account,admin,charts,maps,data-table,forms,media,feedback}`, `features/`, `lib/{api,mock,schemas,i18n,currency,format,seo,pdf,ai}`, `stores/`, `styles/`, `messages/`, `public/images/`, `scripts/{images,qa,seed}`
-- [ ] Server Components by default; Suspense skeletons that match the final layout (§4)
-- [ ] shadcn on Base UI: every component used installed with the CLI, restyled to the Karvan tokens (§3); themed select/date/popover — never a native `<select>`, `<datalist>`, `type=date`
+- [x] Next.js 16 App Router scaffold from `docs/STACK.md` (exact pins); TypeScript `strict` (~6.0); Turbopack; React Compiler on; typed routes; Cache Components only where it helps (decision in DECISIONS)
+- [x] `pnpm-workspace.yaml` (`allowBuilds`, ESLint 10 `peerDependencyRules`); `pnpm peers check` clean
+- [x] Scripts: `dev` (6601), `build`, `start`, `start:lan` (6600), `start:test` (6602), `typecheck`, `lint`, `test`, plus the `images:*` and `qa:*` names reserved for P2b and P8
+- [x] ESLint (flat config), Prettier + tailwind plugin, knip, Playwright config on the installed Chrome (`channel: "chrome"`)
+- [x] `src/config/site.ts`: the only place the product name is written; `links.get` from `NEXT_PUBLIC_LANDING_URL` (BUILD-RULES); the fictional demo company "Karvan Journeys Ltd." (address, phone, licence numbers; §2) and its social links
+- [x] `.env.example` (image API keys, map style URL, `NEXT_PUBLIC_DEMO_MODE`, `NEXT_PUBLIC_LANDING_URL`, …)
+- [x] Folder skeleton of §4: `app/[locale]/(site|checkout|auth|account/account|admin/admin|system)`, `not-found.tsx`, `error.tsx`, `global-error.tsx`, `loading.tsx` (never inside `@modal`), `api/`, `components/{ui,brand,icons,motion,site,booking,account,admin,charts,maps,data-table,forms,media,feedback}`, `features/`, `lib/{api,mock,schemas,i18n,currency,format,seo,pdf,ai}`, `stores/`, `styles/`, `messages/`, `public/images/`, `scripts/{images,qa,seed}`
+- [ ] Server Components by default; Suspense skeletons that match the final layout (§4): a rule for the page phases, nothing streams yet
+- [x] shadcn on Base UI: every component used installed with the CLI, restyled to the Karvan tokens (§3); themed select/date/popover — never a native `<select>`, `<datalist>`, `type=date`
 
 Brand (§2)
-- [ ] Wordmark in the display serif + custom monogram (a "K" formed by a route line with a waypoint dot), original SVG: `components/brand/logo.tsx` with variants full, mark, mono, inverted
-- [ ] Favicon set, `apple-touch-icon`, maskable PWA icons (the dynamic OG image route is P5b)
-- [ ] Signature motifs as reusable pieces: route line (dashed arc with a travelling dot, `stroke-dashoffset`), passport stamp badge (rotated −6° … +8°, ink texture), ticket shape with perforation notches, topographic + film-grain textures, girih pattern (used only in the footer band and the 404)
-- [ ] Custom duotone travel icons drawn for Karvan: `components/icons/travel/*` (§3 Icons)
-- [ ] Brand voice rules written into `docs/CUSTOMIZATION.md` stub (warm, specific, short sentences, no exclamation marks except celebrations)
+- [x] Wordmark in the display serif + custom monogram (a "K" formed by a route line with a waypoint dot), original SVG: `components/brand/logo.tsx` with variants full, mark, mono, inverted
+- [x] Favicon set, `apple-touch-icon`, maskable PWA icons (the dynamic OG image route is P5b)
+- [x] Signature motifs as reusable pieces: route line (dashed arc with a travelling dot, `stroke-dashoffset`), passport stamp badge (rotated −6° … +8°, ink texture), ticket shape with perforation notches, topographic + film-grain textures, girih pattern (used only in the footer band and the 404)
+- [x] Custom duotone travel icons drawn for Karvan: `components/icons/travel/*` (§3 Icons)
+- [x] Brand voice rules written into `docs/CUSTOMIZATION.md` stub (warm, specific, short sentences, no exclamation marks except celebrations)
 
 Tokens and presets (§5.1)
-- [ ] Light "Firouzeh" tokens in OKLCH under Tailwind v4 `@theme` (hex anchors kept in comments): background, card, popover, muted, foreground, muted-foreground, border/input, primary (+ foreground, soft), accent (Saffron), highlight (Pomegranate), lapis, success/warning/destructive/info, night, ring
-- [ ] Dark "Desert Night" tokens; photos get a 6 % darkening overlay in dark; never pure black
-- [ ] Chart palette (turquoise, saffron, lapis, pomegranate, sage, clay), colour-blind checked, both modes
-- [ ] Six presets, each light + dark: Firouzeh, Lapis & Gold, Sahara, Fjord, Jungle, Noir Luxe; switching restyles charts, map markers and illustrations too
-- [ ] Contrast checked for every preset in light and dark (§14)
-- [ ] Dark mode via a small boot script in `<head>` (not next-themes: L-ZG08); theme store with light / dark / system
+- [x] Light "Firouzeh" tokens in OKLCH under Tailwind v4 `@theme` (hex anchors kept in comments): background, card, popover, muted, foreground, muted-foreground, border/input, primary (+ foreground, soft), accent (Saffron), highlight (Pomegranate), lapis, success/warning/destructive/info, night, ring
+- [x] Dark "Desert Night" tokens; photos get a 6 % darkening overlay in dark; never pure black
+- [x] Chart palette (turquoise, saffron, lapis, pomegranate, sage, clay), colour-blind checked, both modes
+- [x] Six presets, each light + dark: Firouzeh, Lapis & Gold, Sahara, Fjord, Jungle, Noir Luxe; switching restyles charts, map markers and illustrations too
+- [x] Contrast checked for every preset in light and dark (§14)
+- [x] Dark mode via a small boot script in `<head>` (not next-themes: L-ZG08); theme store with light / dark / system
 
 Typography (§5.2)
-- [ ] Instrument Serif (regular + italic) display; Geist UI/body; Geist Mono; Vazirmatn for `fa` (headlines 800–900 with tighter tracking, body 400–500, line-height +10 %); fonts switch with the locale; no layout shift (size-adjust)
-- [ ] Fluid scale with `clamp()`: display-2xl `clamp(3.25rem, 6.5vw, 7rem)`, display-xl, h1…h6, body-lg/md/sm, caption, overline (uppercase, +0.12em); `tabular-nums` utility; `text-wrap: balance` on headings, `pretty` on paragraphs
-- [ ] Persian digits in `fa`
+- [x] Instrument Serif (regular + italic) display; Geist UI/body; Geist Mono; Vazirmatn for `fa` (headlines 800–900 with tighter tracking, body 400–500, line-height +10 %); fonts switch with the locale; no layout shift (size-adjust)
+- [x] Fluid scale with `clamp()`: display-2xl `clamp(3.25rem, 6.5vw, 7rem)`, display-xl, h1…h6, body-lg/md/sm, caption, overline (uppercase, +0.12em); `tabular-nums` utility; `text-wrap: balance` on headings, `pretty` on paragraphs
+- [x] Persian digits in `fa`
 
 Shape, depth, texture, layout (§5.3, §5.4)
-- [ ] Radius scale (base 14, cards 20, media 24, inputs/buttons 12, pills full; nested radius rule); elevation tokens `shadow-xs … xl`, hover lift 2–4 px
-- [ ] Liquid-glass surface utility (blur-xl + saturate 160 % + inner highlight + hairline + noise) with a solid fallback
-- [ ] `.grain` and `.topo` utilities (2–4 %); ticket-shape mask utility
-- [ ] Marketing container **1520 px** (BUILD-RULES overrides §5.4's 1320), 12-column grid, gutters 24/32, section rhythm 112–144 desktop / 64–80 mobile; console layouts fluid, 8 px base, density toggle tokens
-- [ ] Breakpoints 360, 390, 640, 768, 1024, 1280, 1536; touch targets ≥ 44 px
+- [x] Radius scale (base 14, cards 20, media 24, inputs/buttons 12, pills full; nested radius rule); elevation tokens `shadow-xs … xl`, hover lift 2–4 px
+- [x] Liquid-glass surface utility (blur-xl + saturate 160 % + inner highlight + hairline + noise) with a solid fallback
+- [x] `.grain` and `.topo` utilities (2–4 %); ticket-shape mask utility
+- [x] Marketing container **1520 px** (BUILD-RULES overrides §5.4's 1320), 12-column grid, gutters 24/32, section rhythm 112–144 desktop / 64–80 mobile; console layouts fluid, 8 px base, density toggle tokens
+- [x] Breakpoints 360, 390, 640, 768, 1024, 1280, 1536; touch targets ≥ 44 px
 
 Motion (§5.5)
-- [ ] Duration (150/250/400/700 ms), easing `cubic-bezier(0.2, 0.8, 0.2, 1)`, spring (stiffness 400, damping 30) tokens
-- [ ] Primitives: scroll reveal (fade + 12 px rise, stagger 50 ms, once), word-by-word headline reveal, route-line draw-on, count-up in view, price-ticker roll, heart pop with particles, coupon tear-off, confetti helper, parallax ≤ 8 %, Lenis (marketing only), View Transitions helper for card → detail (progressive enhancement)
-- [ ] `prefers-reduced-motion`: movement becomes opacity; Lenis, parallax and marquee autoplay off; max one ambient loop per viewport
+- [x] Duration (150/250/400/700 ms), easing `cubic-bezier(0.2, 0.8, 0.2, 1)`, spring (stiffness 400, damping 30) tokens
+- [x] Primitives: scroll reveal (fade + 12 px rise, stagger 50 ms, once), word-by-word headline reveal, route-line draw-on, count-up in view, price-ticker roll, heart pop with particles, coupon tear-off, confetti helper, parallax ≤ 8 %, Lenis (marketing only), View Transitions helper for card → detail (progressive enhancement)
+- [x] `prefers-reduced-motion`: movement becomes opacity; Lenis, parallax and marquee autoplay off; max one ambient loop per viewport
 
 i18n and RTL (§13)
-- [ ] next-intl with the `[locale]` segment: `en` (default), `fa` (RTL), Arabic-ready by adding a messages file; `<html lang dir>` per locale; locale prefix strategy (DECISIONS)
-- [ ] `messages/en.json`, `messages/fa.json` namespaced; zero hard-coded UI text (lint rule or test)
-- [ ] Logical-property discipline (`ms-*`, `me-*`, `ps-*`, `start-*`, `text-start`); mirrored-icon helper (chevrons, arrows, "next" mirror; media, play, brand icons do not); Embla `direction: 'rtl'`; charts mirror their x-axis; drawers/sheets open from the logical side; toasts mirror; codes and numbers (`TRV-…`, card numbers, phone) stay LTR in RTL via `dir="ltr"` spans
-- [ ] `Intl` helpers for numbers, currency, plurals, relative time (formatting utilities proper are P2a)
+- [x] next-intl with the `[locale]` segment: `en` (default), `fa` (RTL), Arabic-ready by adding a messages file; `<html lang dir>` per locale; locale prefix strategy (DECISIONS)
+- [x] `messages/en.json`, `messages/fa.json` namespaced; zero hard-coded UI text (lint rule or test)
+- [x] Logical-property discipline (`ms-*`, `me-*`, `ps-*`, `start-*`, `text-start`); mirrored-icon helper (chevrons, arrows, "next" mirror; media, play, brand icons do not); Embla `direction: 'rtl'`; charts mirror their x-axis; drawers/sheets open from the logical side; toasts mirror; codes and numbers (`TRV-…`, card numbers, phone) stay LTR in RTL via `dir="ltr"` spans
+- [x] `Intl` helpers for numbers, currency, plurals, relative time (formatting utilities proper are P2a)
 
 `/design-system` (§5.6) — also a selling point, make it beautiful
-- [ ] Tokens (colour, radius, shadow), type scale, buttons, inputs, cards, badges, tables, charts, motion samples, RTL preview
-- [ ] Every component state shown: default, hover, focus-visible, active, selected, disabled, loading, error, empty, success
-- [ ] Preset switcher and light/dark/locale controls on the page
+- [x] Tokens (colour, radius, shadow), type scale, buttons, inputs, cards, badges, tables, charts, motion samples, RTL preview
+- [x] Every component state shown: default, hover, focus-visible, active, selected, disabled, loading, error, empty, success
+- [x] Preset switcher and light/dark/locale controls on the page
 
 ---
 
