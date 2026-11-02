@@ -161,8 +161,9 @@ where your first attempt looked wrong or failed once you saw it, and what made i
 Persian typography, RTL, spacing, dark mode, motion, responsive layout, photography, interaction. Your own first attempt
 counts here if the cause would catch another builder, so the "bugs of your own making" limit above doesn't apply. Use
 `kind: design`; `applies_to` may be `other: <what>`; `check` says how you saw it was right (which screenshot or
-measurement, before and after). Not taste, not generic advice: "use consistent spacing" is no lesson; "tracking tighter
-than X breaks the joins of Persian display type" is. Write each one as it happens: it's gone when the session ends.
+measurement, before and after). Not taste, not generic advice: "use consistent spacing" is no lesson; "in Chrome,
+letter-spacing doesn't move Persian letters, only the word gaps" (P1.10) is. Measure before you state it: that one
+corrected a sentence P1 had written without testing. Write each one as it happens: it's gone when the session ends.
 
 ```
 ## <phase>.<n> — <title>

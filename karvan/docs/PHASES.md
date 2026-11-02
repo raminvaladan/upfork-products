@@ -48,3 +48,8 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
 - **Visual check is required:** look at every contact sheet; replace wrong places, watermarks, collages, HDR, close-up
   faces, and anything that doesn't fit a warm, natural grade. Accuracy of place matters: Iranian destinations will be read
   by Iranians.
+
+## Carried to P8 (the orchestrator adds to this as phases report)
+
+- `PriceTicker`: a large Persian number looks letterspaced, because `tabular-nums` pads each digit to the width of ۳.
+  Measured and fix proposed in `docs/LESSONS.md` P1.12; the fix itself is untested.

@@ -109,6 +109,23 @@ orchestrator reviews them before anything is published. Numbers are `P<phase>.<n
   + import { Map, Marker } from "@vis.gl/react-maplibre"
   ```
 
+## P0.7 — @tanstack/react-table 9 exports no `useReactTable`: the hook is `useTable`, and v8 names live under `/legacy`
+- kind: newer
+- rule: If `useReactTable` is not exported after `npm i @tanstack/react-table` (now 9.x), use `useTable` with `tableFeatures(...)` and `create…RowModel`; the v8 names sit only in `@tanstack/react-table/legacy`.
+- applies_to: @tanstack/react-table@>=9 <10
+- packages: @tanstack/react-table@9.3.1, @tanstack/table-core@9.3.1
+- assumed: `latest` is still v8, the line the brief and Meridian use, so `useReactTable` plus `getSortedRowModel()` and `getPaginationRowModel()` work as written in the lessons that cite them (L-PF6D, L-E2S0).
+- happened: `npm view @tanstack/react-table dist-tags` → `latest 9.3.1` (9.0.0 was published 2026-08-04; 8.21.3 is the last 8.x, 2025-04-14). In the 9.3.1 tarball `useReactTable` occurs 0 times in `dist/index.d.ts` and `dist/index.js`; the root exports `useTable`, `createTableHook` and `export * from "@tanstack/table-core"`. `getSortedRowModel`, `getPaginationRowModel`, `getFilteredRowModel` and `useLegacyTable` are exported only from `./legacy`.
+- why: v9 made features and row models opt-in and renamed the hook. The package ships its own note (`skills/migrate-v8-to-v9/SKILL.md`): "Replace `useReactTable` with `useTable`; remove any temporary `useLegacyTable`", and "Renaming `useReactTable` alone does not complete the migration."
+- fix: STACK.md pins 9.3.1; the Shared DataTable (P7a) is written against `useTable`. If that proves unworkable, the fallback is `8.21.3`, where the known v8 lessons apply as written.
+- check: `npm pack @tanstack/react-table@9.3.1 @tanstack/table-core@9.3.1`, unpack, `grep -c useReactTable dist/index.d.ts dist/index.js` → 0 and 0; print the `./legacy` export line. Read from the tarballs; I did not build a table in P0, so the v9 behaviour itself is not tested.
+- evidence: dist-tags and `time` output, the two zero counts and the `legacy.d.ts` export line, 2026-11-02.
+- snippet:
+  ```tsx
+  - import { useReactTable, getSortedRowModel } from "@tanstack/react-table"
+  + import { useTable, tableFeatures, rowSortingFeature, createSortedRowModel } from "@tanstack/react-table"
+  ```
+
 ## P1.1 — `shadcn add chart` moved a pinned recharts from 3.10.1 down to 3.8.0, and `add sonner` added next-themes, with no prompt
 - kind: tools
 - rule: If you pin exact versions and run `shadcn add`, diff package.json afterwards: the CLI wrote `recharts 3.8.0` over a pinned 3.10.1 and added `next-themes ^0.4.6`. Restore pins and reinstall.
@@ -286,4 +303,396 @@ orchestrator reviews them before anything is published. Numbers are `P<phase>.<n
     aria-label={thumbLabels?.[index] ?? label}
     getAriaValueText={(formatted) => formatted}
   />
+  ```
+
+## P1.10 — In Chrome, letter-spacing doesn't move Persian letters at all: it only widens or narrows the word gaps
+- kind: design
+- rule: If negative letter-spacing makes Persian headings no tighter, that's Chrome: letters stay put, only spaces move. Tighten with weight and word-spacing. Check Firefox and Safari apart.
+- applies_to: other: Chrome 156, Arabic-script text, CSS letter-spacing
+- packages: Chrome 156.0.8078.74, @fontsource-variable/vazirmatn@5.3.0
+- assumed: tracking tighter than about −0.006em would break the joins of Persian display type, as P1.13 in DECISIONS says. I never tested that when I wrote it.
+- happened: at 100 px, weight 850, measured extra width ÷ (spacing × size) = spacing slots applied. `Karvan` 6 at +0.12em and at −0.04em. `بیسیم`, `سفرهای` and `دور` 0 at both. `سیمین` −0.3 and 0.9, which is noise, not six slots. The phrase `سفرهای دور و پایان` 3 at both: its 3 spaces. Screenshots from +0.12em to −0.08em show every join intact.
+- why: likely Chrome following the CSS Text rule that letter-spacing shouldn't apply between letters of cursive scripts; here it skipped unjoined letters (`دور`) too. Not traced in Chromium's source.
+- fix: nothing to change in the build: `--display-tracking: -0.006em` is harmless but only trims spaces. The brief's "tighter tracking" for Persian can't be reached this way. Tightness comes from the weight (850 here) and `word-spacing`.
+- check: the script above in installed Chrome: Latin 6 slots, Persian words 0, a three-space phrase 3. Firefox and Safari were not tested.
+- evidence: scratch measurement on 2026-11-02, run after P1 was committed; DECISIONS P1.13's "more would break the joins" is wrong for Chrome.
+- snippet:
+  ```js
+  // extra width ÷ (spacing × font size) = how many gaps the browser really spaced
+  const slots = (measure(text, 0.12) - measure(text, 0)) / (0.12 * 100)
+  // Karvan → 6, دور → 0, "سفرهای دور و پایان" → 3
+  ```
+
+## P1.11 — `<em>` silently disappears in Persian: font-synthesis:none leaves it upright, and without it the browser fakes a slant
+- kind: design
+- rule: If an emphasised Persian word looks like the words beside it, the font has no italic. Give emphasis a weight and a colour by language; don't rely on font-style.
+- applies_to: other: Vazirmatn and other Persian faces with no italic
+- packages: @fontsource-variable/vazirmatn@5.3.0, @fontsource/instrument-serif@5.3.0
+- assumed: the brief's "italic for one emphasised word per headline" carries over to Persian in some form on its own.
+- happened: `font-style: italic` on Vazirmatn at 72 px: with `font-synthesis: style` a fake slant, leaning as Latin italic does; with `font-synthesis: none` (set on `body` here) the word looks exactly like its neighbours.
+- fix: `type-em` reads `--display-em-style` and `--display-em-weight` per language: italic 400 in Latin, normal 900 plus the brand colour in Persian.
+- check: side-by-side specimen rows in Chrome; in the guide the word `دور` reads as emphasised in 390-dark-fa and 1600-light-fa, and `long` is a true italic in English.
+- evidence: scratch specimen rows "italic, synth" and "italic, none", 2026-11-02; DECISIONS P1.13.
+- snippet:
+  ```css
+  [lang^="en"] { --display-em-style: italic; --display-em-weight: 400; }
+  [lang^="fa"] { --display-em-style: normal; --display-em-weight: 900; }
+  ```
+
+## P1.12 — tabular-nums pads Persian digits to the width of ۳: a large number looks letterspaced
+- kind: design
+- rule: If a big Persian price looks spaced out, tabular-nums is padding every digit to the widest. Keep tabular figures for columns; use proportional at display sizes, or a ticker sized per digit.
+- applies_to: other: Vazirmatn digits with font-variant-numeric: tabular-nums
+- packages: @fontsource-variable/vazirmatn@5.3.0
+- assumed: tabular figures cost nothing, so a price can use them everywhere.
+- happened: at 100 px the proportional widths of ۰ to ۹ are 42.2, 28.9, 52.3, 65.9, 57.1, 59.0, 48.7, 58.9, 58.9, 48.2. With tabular-nums all ten are 65.9, so ۱ sits in 2.3× its own width. `PriceTicker` showed `۱۹۲,۸۰۰,۰۰۰` with visible gaps at type-h1 on the 390 sheet.
+- fix: **not applied in P1**: the ticker needs equal columns to roll. For P8: drop `tabular-nums` in the ticker and size each column from the digit it lands on, or accept the gaps for the roll and settle to proportional. Tables keep tabular.
+- check: the ten widths measured in Chrome, both ways. The fix itself is untested.
+- evidence: scratch measurement 2026-11-02; 390-dark-fa sheet 5.
+- snippet:
+  ```js
+  // 100px Vazirmatn, weight 400
+  proportional: [42.2, 28.9, 52.3, 65.9, 57.1, 59, 48.7, 58.9, 58.9, 48.2]
+  tabular:      [65.9, 65.9, 65.9, 65.9, 65.9, 65.9, 65.9, 65.9, 65.9, 65.9]
+  ```
+
+## P1.13 — The system fonts behind a Persian fallback differ by 28% in width, and my size-adjust guess went the wrong way
+- kind: design
+- rule: If you set size-adjust for a Persian fallback, measure a paragraph per local font: Arial is 19% narrower than Vazirmatn, Tahoma 9% wider. One @font-face has one value, so a src list is approximate.
+- applies_to: other: @font-face size-adjust with local() Persian fallbacks
+- packages: @fontsource-variable/vazirmatn@5.3.0, next@16.4.3, Windows 11 fonts
+- assumed: about 104% for Segoe UI, by eye, and that any local font with Arabic letters would behave about the same.
+- happened: one Persian sentence at 100 px, weight 400: Vazirmatn 5060.6 px, Segoe UI 5244.1, Tahoma 5555.5, Arial 4241.6. So size-adjust is 96.5%, 91.1% or 119.3%. My 104% enlarged a stand-in that was already too wide.
+- why: next/font's own `adjustFontFallback` wasn't used: Vazirmatn here is the Arabic-only file, so Latin falls through to Geist, and a next/font fallback in the stack would catch Latin first.
+- fix: `size-adjust: 96.5%` on `Vazirmatn Fallback`, Segoe UI first in its `src`, limited by `unicode-range` to Arabic script.
+- check: the measured widths. **CLS doesn't prove it:** a cold context at 390 gave CLS 0 on `/fa/design-system` with both 104% and 96.5%, likely because on localhost the font arrives before first paint. Not tested on a slow network, or on macOS, where Segoe UI is absent.
+- evidence: measure-font run, 2026-11-02.
+- snippet:
+  ```css
+  @font-face {
+    font-family: "Vazirmatn Fallback";
+    src: local("Segoe UI"), local("Tahoma"), local("Arial");
+    size-adjust: 96.5%;
+    unicode-range: U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+  }
+  ```
+
+## P1.14 — A brief's status colours rarely carry white text: measure before designing, because my estimates were off too
+- kind: design
+- rule: If a palette gives hex anchors, measure white on each before picking a text colour: reds, greens and ambers in the mid range miss 4.5:1. Give each fill its own `*-foreground`.
+- applies_to: other: WCAG contrast of brand and status palettes
+- packages: none (brief §5.1 anchors, contrast measured by src/lib/contrast.ts)
+- assumed: white text on all status fills, as most UI kits do. Then, estimating by eye, that `#E0473C` gave about 3.9:1 and `#D83A34` fell just below 4.5:1.
+- happened: measured afterwards: white on `#E0473C` 4.09, `#D83A34` **4.59**, `#1E9E6A` 3.41, `#D97706` 3.19, `#2F6FDE` 4.72. So the destructive anchor already passed: moving it to `#D2352F` (4.89) wasn't needed, and DECISIONS P1.6 is wrong on that row. Saffron `#F2A33A` is 2.08 on white, so it can't be text or a mark that must be seen alone.
+- fix: `highlight` to `#D63F34` (4.55); dark ink as `success-foreground` and `warning-foreground`; `accent-text`, `highlight-text` and one `*-text` per status for text on a surface.
+- check: `pnpm check:contrast`: 960 pairs in 12 themes, 0 below their minimum, lowest text pair 4.55:1.
+- evidence: scratch run of the brief's anchors through `contrastRatio`, 2026-11-02; the check's output in docs/PROGRESS.md.
+- snippet:
+  ```text
+  white on #E0473C 4.09   #D83A34 4.59   #1E9E6A 3.41   #D97706 3.19   #2F6FDE 4.72
+  ```
+
+## P1.15 — The brand colour passed as a link on the page and failed on the page's own tint
+- kind: design
+- rule: If links use the brand token, measure them on every surface, not only the page: it passed on sand and fell to 4.38–4.49 on muted. Keep a separate `primary-text`, a little darker.
+- applies_to: other: brand colour used for text on tinted surfaces
+- packages: none (scripts/check-contrast.mjs)
+- assumed: a colour that passes on the background passes on a slightly darker neutral beside it, given how close they look.
+- happened: first run of the check, 960 pairs, 8 failures. Two were this: `primary-text` on `muted` 4.49:1 in Firouzeh light and 4.38:1 in Sahara light, both passing on `background`.
+- fix: `primary-text` is the primary with OKLCH L − 0.04 in light mode. Firouzeh: `#006E69` on muted measures 5.29. Buttons keep the anchor.
+- check: same check: 0 failures, across all 12 themes.
+- evidence: first and final output of `pnpm check:contrast`.
+- snippet:
+  ```js
+  "primary-text": light ? { ...oklch(primary), l: oklch(primary).l - 0.04 } : tone(primary, 0.82, 0.13)
+  ```
+
+## P1.16 — A hairline border can't show a control, and a brand colour fades on a band that stays dark in both modes
+- kind: design
+- rule: If a control's state depends on its outline, don't use the hairline token: `#E6DED1` is 1.33:1 on white. Add a stronger one (3:1+). A night band needs its own brand token too.
+- applies_to: other: WCAG 1.4.11 non-text contrast on light and dark surfaces
+- packages: none (src/lib/contrast.ts)
+- assumed: the brief's `border / input` token would do for inputs and checkboxes.
+- happened: measured: `#E6DED1` 1.33:1 on card and 1.26 on background; dark `#1F2F3B` 1.27 on its card. Firouzeh's primary `#0B7A75` is 3.53:1 on the night band `#0B1620`, too low for text there.
+- fix: `input-strong`: 4.26 on card and 4.02 on background in light, 4.43 and 4.83 in dark, at full strength on checkboxes, radios and an off switch, 50–60% at rest on text fields (with a solid focus ring). `night-primary` `#75D0CA`: 10.12:1 on the night band.
+- check: `pnpm check:contrast` requires 3:1 for `input-strong` and 4.5:1 for `night-primary`, in all 12 themes: 0 failures. The fields at 50–60% don't meet 3:1 at rest: a deliberate trade, written in DECISIONS P1.8.
+- evidence: scratch measurement, 2026-11-02.
+- snippet:
+  ```text
+  border 1.33   input-strong 4.26   primary on night 3.53   night-primary on night 10.12
+  ```
+
+## P1.17 — Dark glass that looked fine over the page failed over a white photo in all six presets
+- kind: design
+- rule: If text sits on glass, measure it over white and over black, not over the page: a photo can put either behind it. Dark glass at 62% gave 4.31–4.49:1 over white; 68% gave 5.30–5.55:1.
+- applies_to: other: translucent surfaces with text, measured over the worst backdrop
+- packages: none (scripts/check-contrast.mjs)
+- assumed: a translucent dark fill with near-white text is safe by nature. Light text on dark, so what could go wrong.
+- happened: `foreground on glass-fill over white` at alpha 0.62: Firouzeh 4.36, Lapis 4.42, Sahara 4.31, Fjord 4.35, Jungle 4.38, Noir 4.49, the other six of the first run's 8 failures. Over the page and over black they passed.
+- why: white behind the glass lifts the mixed background toward the light text. Blur and saturation aren't counted, so a real photo is usually kinder than this worst case.
+- fix: dark `glass-fill` alpha 0.68. Light stays 0.72. Fallback to the solid card for `prefers-reduced-transparency`, `prefers-contrast: more` and no `backdrop-filter`.
+- check: same pairs now 5.35, 5.44, 5.30, 5.33, 5.36, 5.55.
+- evidence: first and final output of `pnpm check:contrast`.
+- snippet:
+  ```js
+  ...onSurfaces("foreground", ["glass-fill over background", "glass-fill over black", "glass-fill over white", "glass-solid"])
+  ```
+
+## P1.18 — Pomegranate and clay collapse into one series under deuteranopia; moving only lightness separated all 12 palettes
+- kind: design
+- rule: If two chart colours differ only in hue, simulate deuteranopia, protanopia and tritanopia on the palette. If series collapse, shift lightness and keep the hue, so the brand colours stay recognisable.
+- applies_to: other: categorical chart palettes
+- packages: recharts@3.10.1 (Viénot 1999 matrices in scripts/check-contrast.mjs)
+- assumed: the brief says its palette is "color-blind-checked", so it would pass.
+- happened: lowest OKLab distance between series: Firouzeh light 0.041 and dark 0.025, both pomegranate against clay under deuteranopia. 10 of the 12 palettes fell below 0.06, a floor I picked, not a standard. A search over lightness shifts of ±0.15 on three series reached 0.08 for only 4 palettes.
+- fix: a search on series 3–6 for the smallest total lightness shift reaching 0.062. Firouzeh light: pomegranate `#D63F34` to `#CB342B`. Firouzeh dark: `#FF6B5E` to `#F46155`, sage `#9CC296` to `#AFD5A9`, clay `#CF9A6E` to `#D9A377`.
+- check: `pnpm check:contrast`: 0 palettes under the floor, lowest 0.062. No person with colour blindness has looked at it: this is simulation only.
+- evidence: first output (10 under the floor), search output, final output.
+- snippet:
+  ```js
+  const steps = [0, -.03, .03, -.06, .06, -.09, .09, -.12, .12, -.15, .15]
+  // for series 3–6: the combination with the lowest total shift whose minimum distance reaches the target
+  ```
+
+## P1.19 — A soft badge vanished on the selected table row, because both used the same tint
+- kind: design
+- rule: If a soft status badge loses its pill on a selected row, the row's fill and the badge share a token. Tint selection with one colour family and use another for status.
+- applies_to: other: tables with selected rows and soft status badges
+- packages: none
+- assumed: a soft badge reads on any row, since its text passes contrast.
+- happened: on the first contact sheet at 1440, the "Confirmed" badge on the selected row showed as bare text: `soft` is `bg-primary-soft` and a selected row is `bg-primary-soft`. Contrast still passed, so no check could find it.
+- fix: "Confirmed" uses the lapis soft tone. Selection stays the primary tint.
+- check: the row in 1440-light-en and 768-light-fa sheets shows the pill on the selected row.
+- evidence: 1440-light-en sheet 4 at the time (later runs overwrote that image); 768-light-fa sheet 5 after.
+- snippet:
+  ```ts
+  - confirmed: "soft"
+  + confirmed: "lapis"
+  ```
+
+## P1.20 — `h-full` on a card under a heading runs over the next block by the heading's height
+- kind: design
+- rule: If a card in a titled block overlaps what's below it, `h-full` is 100% of the block including the title. Make the block a flex column and give the card flex-1.
+- applies_to: other: equal-height cards with a title above them, CSS grid rows
+- packages: tailwindcss@4.3.3
+- assumed: `h-full` means "fill what's left under the title".
+- happened: three places, seen only on the contact sheets: the toast card over the "Whole-panel states" heading at 1440, the reduced-motion card over the next row of demos, and at 390 the "Elevation" heading on top of the nesting card. No overflow check catches it: nothing goes sideways.
+- fix: `Block` is `flex min-w-0 flex-col`, and the three cards use `flex-1`.
+- check: the same sheets show a clear gap under each card at 390 and 1440.
+- evidence: 1440-light-en sheet 3 and 390-dark-fa sheet 4 at the time (later runs overwrote those images); the final sheets after.
+- snippet:
+  ```tsx
+  <div className="flex min-w-0 flex-col"> {/* was: min-w-0 */}
+    <Title />
+    <div className="flex-1 rounded-xl border bg-card p-5" /> {/* was: h-full */}
+  </div>
+  ```
+
+## P1.21 — `[dir=rtl] .x` and `[lang=fa] .x` reach into LTR islands; an inherited custom property follows the nearest one
+- kind: design
+- rule: If an English panel on a Persian page takes Persian styling, the ancestor selector matched through it. Use a custom property set on [dir] or [lang]: inheritance finds the nearest.
+- applies_to: tailwindcss@>=4.3 <5, next@>=16.4 <17, other: nested dir and lang in CSS
+- packages: tailwindcss@4.3.3, next@16.4.3
+- assumed: L-8ETC's attribute selectors solve nested direction, so the same form would do for language.
+- happened: on `/fa/design-system`, in the English panel: `[lang^="fa"] .type-em` turned "Kyoto" teal, and `[dir="rtl"] .ltr-field` pushed the phone number to the right. CSS has no "nearest ancestor" selector.
+- why: a variable holding a value would freeze at the `[lang]` element, with that element's `--primary-text`, and miss the night band's override. A switch resolves at the element that reads it.
+- fix: `--dir` (1 or −1) and `--is-rtl` (0 or 1) on `[dir]` for the mirror, switch thumb and marquee. `--em-tint: ;` in Latin and `--em-tint: initial;` in Persian, read as `color: var(--em-tint, var(--primary-text))`. For `.ltr-field`, `:not([dir="rtl"] [dir="ltr"] .ltr-field)`.
+- check: the English panel on the Persian page shows a plain-coloured serif italic and a left-aligned phone, while Persian panels keep theirs (1440-dark-fa-lapis sheet 4). The built CSS keeps both `--em-tint` declarations, so Lightning CSS doesn't drop the empty one.
+- evidence: 390-dark-fa sheet 9 at the time (overwritten since); grep of the built CSS: `-em-tint: ;` and `-em-tint:initial;`.
+- snippet:
+  ```css
+  [lang^="en"] { --em-tint: ; }        /* empty: `color` is invalid, so it inherits */
+  [lang^="fa"] { --em-tint: initial; } /* unset: the fallback applies */
+  .type-em { color: var(--em-tint, var(--primary-text)); }
+  ```
+
+## P1.22 — Mask and gradient positions have no logical form: a ticket's notches must be computed for RTL
+- kind: design
+- rule: If a mask or radial-gradient position must follow the reading direction, compute it from a number: calc(x * (1 - var(--is-rtl)) + (100% - x) * var(--is-rtl)). `at 68% 0` stays on the left side in RTL.
+- applies_to: other: CSS mask-image and gradient positions in RTL layouts
+- packages: tailwindcss@4.3.3
+- assumed: the grid moves the stub in RTL, so the rest of the ticket follows.
+- happened: the grid column did flip and the tear line followed with `border-s`, but radial-gradient positions are physical. Also, my first narrow-screen version cut its notches at a fixed `62%` of the height, while the tear line depended on the content. I caught both by reading the code, before any screenshot.
+- fix: `--ticket-x` as in the rule. Below 640 px the stub row has a fixed height (`--ticket-stub`) and the notches sit at `calc(100% - var(--ticket-stub))`.
+- check: notches land on the tear line with the stub on the left in 1600-light-fa sheet 1 and on the right in 1440-light-en sheet 1, and on the horizontal line in 390-dark-fa sheet 1.
+- evidence: those sheets.
+- snippet:
+  ```css
+  --ticket-x: calc(var(--ticket-cut) * (1 - var(--is-rtl)) + (100% - var(--ticket-cut)) * var(--is-rtl));
+  mask-image:
+    radial-gradient(circle var(--ticket-notch) at var(--ticket-x) 0, transparent 97%, black 100%),
+    radial-gradient(circle var(--ticket-notch) at var(--ticket-x) 100%, transparent 97%, black 100%);
+  mask-composite: intersect;
+  ```
+
+## P1.23 — `"rtl": true` in components.json leaves shadcn's Sheet physical: side="left" stays on the left in Persian
+- kind: not-in-docs
+- rule: If a shadcn Sheet opens from the wrong side in RTL despite rtl:true, its data-[side=left]:left-0 classes weren't converted. Add logical start and end sides using a direction variable.
+- applies_to: shadcn@>=4.23 <5
+- packages: shadcn@4.23.0, @base-ui/react@1.9.0
+- assumed: the CLI's RTL conversion covers every class; it did turn `pl-2` into `ps-2` across the other files.
+- happened: `sheet.tsx` from `add` kept `data-[side=left]:left-0`, `data-[side=right]:right-0` and `translate-x` values with `rtl:` mirrors for the slide only. A sheet from the "start" would need a different prop per language.
+- fix: replaced `left` and `right` with `start` and `end`: `data-[side=start]:start-0` and `translate-x-[calc(var(--dir)*-2.5rem)]`. Default side is `end`.
+- check: e2e "a start sheet opens on the right in RTL and on the left in LTR, and closes on Escape" passes; overlays sheet shows both.
+- evidence: tests/e2e/design-system.spec.ts; `pnpm test` 22 of 22.
+- snippet:
+  ```text
+  - data-[side=left]:left-0 data-[side=left]:data-starting-style:translate-x-[-2.5rem]
+  + data-[side=start]:start-0 data-[side=start]:data-starting-style:translate-x-[calc(var(--dir)*-2.5rem)]
+  ```
+
+## P1.24 — shadcn's Base UI Drawer isn't vaul any more: a stack list naming vaul installs a package nothing imports
+- kind: newer
+- rule: If your stack lists vaul and shadcn's style is base-nova, check drawer.tsx: it imports @base-ui/react/drawer. Swipe and snap points come from Base UI, and vaul stays unused unless you write your own.
+- applies_to: shadcn@>=4.23 <5, @base-ui/react@>=1.9 <2, vaul@>=1.1 <2
+- packages: shadcn@4.23.0, @base-ui/react@1.9.0, vaul@1.1.2
+- assumed: `shadcn add drawer` brings vaul, as in earlier shadcn styles and as the brief's stack says.
+- happened: `src/components/ui/drawer.tsx` has `import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"` and no mention of vaul.
+- fix: use the Base UI one; vaul stays installed from STACK.md until P8 decides.
+- check: `grep -c vaul src/components/ui/drawer.tsx` → 0; the drawer opens and closes on the overlays page. Swipe was not tested on a real phone.
+- evidence: the import above.
+- snippet:
+  ```tsx
+  import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
+  ```
+
+## P1.25 — A brief that makes `accent` a brand colour collides with shadcn: every menu highlight would turn saffron, with no error
+- kind: design
+- rule: If your design gives `accent` a brand meaning, grep components/ui first: shadcn uses accent as the neutral hover fill. Move those to `muted`. The classes stay valid, so nothing fails.
+- applies_to: shadcn@>=4.23 <5, other: design tokens named accent
+- packages: shadcn@4.23.0
+- assumed: naming the saffron `accent`, as the brief does, was only a naming matter.
+- happened: 23 uses in the fresh components: 6 `text-accent-foreground`, 5 `focus:bg-accent`, 5 `focus:text-accent-foreground`, and the `data-highlighted`, `data-open` and `data-popup-open` pairs. Found by grep before they reached a screen, so I can't show the orange menus.
+- fix: `scripts/restyle-shadcn.mjs` rewrites them to `bg-muted` and `text-foreground`, and it's rerun after every `shadcn add`.
+- check: `grep accent src/components/ui/*` then shows only Karvan's own `accent` Button and Badge variants; menus highlight in neutral in the overlays sheet.
+- evidence: the grep count in the P1 session; `pnpm shadcn:restyle`.
+- snippet:
+  ```js
+  [/\bbg-accent\b(?![-/])/g, "bg-muted"],
+  [/\btext-accent-foreground\b/g, "text-foreground"],
+  ```
+
+## P1.26 — Keeping a loading button's width with `invisible` removes its name: axe reports critical button-name
+- kind: design
+- rule: If a loading button fails axe's button-name, the label was hidden with visibility:hidden, which also hides it from assistive tech. Use opacity-0: same width, name kept, with aria-busy.
+- applies_to: other: buttons with an inline spinner, @axe-core/playwright@>=4.14 <5
+- packages: @axe-core/playwright@4.14.0
+- assumed: `invisible` is the plain way to keep a button's width while a spinner sits on top.
+- happened: axe: `button-name (critical)` on `<button aria-busy="true" aria-disabled="true">`: "Element does not have inner text that is visible to screen readers". The spinner is decorative, so the button had no name at all.
+- fix: the label's wrapper uses `opacity-0`.
+- check: axe with the WCAG 2.2 A and AA tags on both routes in light and dark: 0 serious or critical.
+- evidence: axe output before; e2e log after.
+- snippet:
+  ```tsx
+  - <span className="invisible inline-flex">{children}</span>
+  + <span className="inline-flex opacity-0">{children}</span>
+  ```
+
+## P1.27 — A disabled look made with opacity-50 fails axe unless the element says it is disabled
+- kind: design
+- rule: If axe reports color-contrast on a card dimmed with opacity-50, it isn't exempt as disabled. Add aria-disabled="true": real or ARIA-disabled controls are skipped.
+- applies_to: @axe-core/playwright@>=4.14 <5
+- packages: @axe-core/playwright@4.14.0
+- assumed: axe ignores whatever looks disabled.
+- happened: `color-contrast (serious)`: "insufficient color contrast of 3.44 (foreground color: #85898a, background color: #fdfcf9 …)" on the disabled card tile, on the English page in light. The Persian runs in light and dark didn't report it.
+- fix: `aria-disabled={disabled || undefined}` on the card. A disabled-looking element with no such attribute also misleads a screen reader, so the attribute is right on its own.
+- check: axe: 0 serious or critical on both routes in both modes.
+- evidence: axe output before; e2e log after.
+- snippet:
+  ```tsx
+  <div aria-disabled={disabled || undefined} className={cn(disabled && "opacity-50")} />
+  ```
+
+## P1.28 — An aria-label on a date button hides the picked date: axe's label-content-name-mismatch, serious
+- kind: design
+- rule: If a labelled trigger shows a value, include it in the aria-label: "Departure date: Nov 18, 2026". The name must contain the visible text. The same goes for a logo link labelled "Back to the start".
+- applies_to: other: WCAG 2.5.3 Label in Name, @axe-core/playwright@>=4.14 <5
+- packages: @axe-core/playwright@4.14.0
+- assumed: a fixed `aria-label` naming the field is the right name for its trigger.
+- happened: `label-content-name-mismatch (serious)` on the selected date tile (`aria-label="Departure date"`, showing the date) and, on the English page, on the top bar's `a[aria-label="Back to the start"]`, showing the logo's "Karvan". Empty date tiles passed, because their placeholder equals the label.
+- fix: `aria-label={label && value ? `${label}: ${shown}` : label}`; the link's label removed, so its name comes from its content.
+- check: axe: 0 serious or critical on both routes in both modes.
+- evidence: axe output before; e2e log after.
+- snippet:
+  ```tsx
+  aria-label={label && value ? `${label}: ${shown}` : label}
+  ```
+
+## P1.29 — shadcn carries 16 English strings a Persian screen reader will read, and its Combobox trigger has no name at all
+- kind: not-in-docs
+- rule: If you translate a shadcn app, grep components/ui for sr-only, aria-label and text= defaults: Close, Previous, More pages are hard-coded. A jsx-no-literals rule on your own code won't see them.
+- applies_to: shadcn@>=4.23 <5
+- packages: shadcn@4.23.0, next-intl@4.14.9, @base-ui/react@1.9.0
+- assumed: components this low-level don't carry copy, apart from what you pass in.
+- happened: 16 strings in 7 files: breadcrumb (2), carousel (2), dialog (2), sheet (1), pagination (6), spinner (1, "Loading"), command (2, title and description). `ComboboxInput`'s trigger had none: axe `button-name (critical)` on `data-slot="input-group-button"`.
+- fix: `common.ui` in the messages, read with `useTranslations` inside those components; `CommandDialog` now requires its title and description; the trigger and clear button got `aria-label`.
+- check: grep for those strings in components/ui finds none; axe: 0 serious or critical. Restyle doesn't redo this, so a later `shadcn add --overwrite` of these files would bring the English back.
+- evidence: the grep in the P1 session; `pnpm check:messages` 634 keys.
+- snippet:
+  ```tsx
+  - <span className="sr-only">Close</span>
+  + <span className="sr-only">{t("close")}</span>
+  ```
+
+## P1.30 — react/jsx-no-literals from eslint-config-next's bundled plugin works as a no-hard-coded-text guard under ESLint 10
+- kind: tools
+- rule: If you want no hard-coded UI text, turn on react/jsx-no-literals with noStrings:false for your own TSX and allow punctuation. No new package needed, but it can't see strings in expressions.
+- applies_to: eslint@>=10 <11, eslint-config-next@>=16.4 <17
+- packages: eslint@10.14.0, eslint-config-next@16.4.3
+- assumed: a custom script would be needed for this, given the plugin's peer range stops at ESLint 9.
+- happened: the first lint of the guide gave 22 errors, one of them the carousel and the others this rule, such as "Missing JSX expression container around literal string: \"Aa\"", including Persian text and sample codes. Writing `{"TRV-7K2QXM"}` satisfies it, so it catches slips, not intent.
+- fix: the rule for `src/**/*.tsx`, except `components/ui` and `global-error.tsx`. Sample codes became expressions, on purpose: they're data, not copy.
+- check: `pnpm lint` → 0 problems, and it fails again if a literal is typed in JSX.
+- evidence: the lint output in the P1 session; `eslint.config.mjs`.
+- snippet:
+  ```js
+  "react/jsx-no-literals": ["error", { noStrings: false, ignoreProps: true, allowedStrings: ["·", "—", "/", "×", "%", "•"] }]
+  ```
+
+## P1.31 — Base UI's Progress renders a hidden "x", so a text assertion sees a stray letter in a Persian sentence
+- kind: not-in-docs
+- rule: If a text check on a panel with a Progress shows a stray "x" (`۶۲٪xادامه`), it's Base UI's visually hidden span in ProgressRoot, not your copy. Match with a substring, not the whole text.
+- applies_to: @base-ui/react@>=1.9 <2
+- packages: @base-ui/react@1.9.0
+- assumed: an unexpected Latin letter in a Persian panel's text meant a leaked string of mine.
+- happened: Playwright's `toContainText` printed `…پرداخت‌شده تا حالا۶۲٪xادامه`. Walking the text nodes found `x` in a `span` directly in the Progress root. It never shows on screen.
+- fix: none needed; the assertion looks for the words it wants.
+- check: `node_modules/@base-ui/react/progress/root/ProgressRoot.js`, line 76: `children: "x"`.
+- evidence: the failed assertion's output; that line.
+- snippet:
+  ```js
+  // @base-ui/react 1.9.0, progress/root/ProgressRoot.js
+  children: "x"
+  ```
+
+## P1.32 — A scrollspy keeps the last section marked when you return above the first one
+- kind: design
+- rule: If a side index still marks the last section at the top of the page, nothing is in the observer's band there, so no update fires. Observe the hero too and map it to the first section.
+- applies_to: other: IntersectionObserver scrollspy with a rootMargin band
+- packages: none
+- assumed: scrolling back to the top would clear or reset the mark by itself.
+- happened: on the first sheet the index showed "Both directions" as current while the page sat at the hero: QA had scrolled to the end and back.
+- fix: the hero has `id="top"`, is observed with the sections, and counts as the first section.
+- check: later sheets show "Brand" marked with the hero in view.
+- evidence: 1440-light-en sheet 1 at the time (overwritten since), and the final sheet 1.
+- snippet:
+  ```tsx
+  if (visible) setActive(visible.target.id === "top" ? SECTION_IDS[0] : visible.target.id)
+  ```
+
+## P1.33 — Contour lines marched from a periodic height field tile without a seam, in 40 KB, with no image editor
+- kind: design
+- rule: If you need a topographic texture that tiles, sum sines with integer frequencies over the tile, march the contours, and use the SVG as a mask, so the current text colour and every theme restyle it.
+- applies_to: other: generated SVG mask textures
+- packages: none (scripts/build-textures.mjs, plain Node)
+- assumed: a seamless contour texture would need hand drawing, or a large image.
+- happened: a 900 px tile, a 110-cell grid and 9 levels gave 37 lines in 39.9 KB. Tiled 2×2 at 2× zoom, every line continues across both seams, with a tiny kink where smoothing ends on a straight segment at the tile's edge.
+- why: integer frequencies repeat exactly over the tile, so each contour leaves one edge where it enters the opposite one.
+- fix: `pnpm textures:build`; `.topo` shows it at 7–9% through a mask, with a radial fade so no box edge shows.
+- check: the 2×2 render by eye, and the hero at 1440 and 390 shows no visible seam. The kink isn't visible at the opacity used, by eye only.
+- evidence: scratch 2×2 render, 2026-11-02; the `topo.svg` size in the build log.
+- snippet:
+  ```js
+  const waves = [[1, 1, 0.3, 1.0], [2, 1, 1.7, 0.72], [1, 2, 4.1, 0.66], [3, 2, 2.2, 0.38]]
+  const height = (x, y) => waves.reduce((sum, [fx, fy, p, a]) => sum + a * Math.sin((TAU * (fx * x + fy * y)) / SIZE + p), 0)
   ```

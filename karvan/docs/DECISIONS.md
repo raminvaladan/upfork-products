@@ -146,10 +146,10 @@ named `build`, `dist` or `out`. `packageManager` is pinned to the installed pnpm
 
 | Token | Brief | Karvan | Why |
 |---|---|---|---|
-| `highlight` (light) | `#E0473C` | `#D63F34` | white text on it would be about 3.9:1 (estimated before the first run); `#D63F34` measures 4.55:1, Firouzeh's lowest text pair |
-| `destructive` (light) | `#D83A34` | `#D2352F` | white text would sit just below 4.5:1 (estimated) |
+| `highlight` (light) | `#E0473C` | `#D63F34` | white text on it measures 4.09:1; `#D63F34` measures 4.55:1, Firouzeh's lowest text pair |
+| `destructive` (light) | `#D83A34` | `#D2352F` | not needed: white on the brief's colour measures 4.59:1, and the estimate that moved it was wrong (`docs/LESSONS.md` P1.14). Kept, as a small move that measures 4.89:1 |
 | `ring` | primary @ 40% | primary, solid | at 40% it can't reach 3:1 (WCAG 2.2 focus); §5.1 and §14 disagree and §14 wins |
-| `success`, `warning` (light) | white text implied | dark ink (`*-foreground`) | white would be about 3.2:1 (estimated) |
+| `success`, `warning` (light) | white text implied | dark ink (`*-foreground`) | white measures 3.41:1 on `success`, 3.19:1 on `warning` |
 | `accent`, `highlight` as text | not specified | `accent-text`, `highlight-text`, `primary-text` and the same for each status | saffron on sand can't carry text |
 | chart series 3–6 | as listed | lightness adjusted per preset and mode | measured: pomegranate and clay collapsed under deuteranopia (ΔE 0.024–0.041); the floor is now 0.06 |
 
@@ -165,7 +165,7 @@ named `build`, `dist` or `out`. `packageManager` is pinned to the installed pnpm
 
 **P1.12 Fonts.** `next/font/local` from npm files. Instrument Serif and Geist get next/font's size-adjusted fallback. Vazirmatn uses only the Arabic-script file, so Latin letters in Persian fall through to Geist; it isn't preloaded, because next/font preloads per layout and English pages would pay for it. Its fallback `@font-face` (`Vazirmatn Fallback`) is measured against Segoe UI; figures in `docs/PROGRESS.md`.
 
-**P1.13 Persian type.** Display at weight 850 and tracking −0.006em (more would break the joins), body line height +10%, overline tracking 0. There is no Persian italic: the emphasised word (`*word*` in a message, `type-em`) goes to the heaviest weight in the brand colour instead.
+**P1.13 Persian type.** Display at weight 850 and tracking −0.006em, which in Chrome only trims the word gaps, because letter-spacing doesn't move Persian letters there (`docs/LESSONS.md` P1.10; the first version of this note said tighter tracking would break the joins, untested and wrong for Chrome). Tightness comes from the weight. Body line height +10%, overline tracking 0. There is no Persian italic: the emphasised word (`*word*` in a message, `type-em`) goes to the heaviest weight in the brand colour instead.
 
 **P1.14 Messages.** Typed against `messages/en.json` (`src/types/next-intl.d.ts`), so a wrong key fails `tsc`. The root layout's client provider carries only `common`; each route group wraps its client tree with its own namespaces through `pickMessages`. Only `/design-system` carries both dictionaries, to show both languages at once. `react/jsx-no-literals` fails on JSX text outside `src/components/ui`; `pnpm check:messages` compares keys and ICU arguments and looks for untranslated Persian. shadcn's own English strings (Close, Previous, More) moved to `common.ui`.
 
