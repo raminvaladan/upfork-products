@@ -1,0 +1,23 @@
+# The repo root already ignores node_modules, .next, out, dist, build, *.tsbuildinfo, next-env.d.ts and .env*.
+# These are Karvan's own, repeated where a product-level rule matters.
+
+# image pipeline: raw downloads, contact sheets and QA screenshots (brief §6.2, §16)
+.cache/
+
+# env files; only the example is committed
+.env*
+!.env.example
+
+# Playwright output
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# `next dev` writes this into the project root (docs/BUILD-RULES.md, known traps)
+/AGENTS.md
+
+# misc
+.DS_Store
+*.pem
+*.log

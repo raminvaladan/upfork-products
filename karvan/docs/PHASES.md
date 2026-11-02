@@ -1,0 +1,50 @@
+# Karvan — phase map
+
+The brief's §16 has nine phases. They are kept in the same order, but the big ones are split so each session stays
+focused, because Karvan is about 125 routes against Meridian's 22. One session per row, strictly one after another: they
+share one working tree, and Windows locks `.next` during a build. The orchestrator verifies each from git before the next.
+
+| Id | Name | Brief sections | Scope |
+|---|---|---|---|
+| **P0** | Plan | all of it, §4, §16 | Folder scaffold only as far as `package.json` + `.gitignore`; `PLAN.md` (every route, component, widget, §12 matrix row, §10.2 admin route); `docs/STACK.md` from `npm view` of each §3 package (latest stable; TypeScript per BUILD-RULES); `src/config/routes.ts`; `docs/DECISIONS.md`, `docs/PROGRESS.md`, `docs/LESSONS.md`. No UI |
+| **P1** | Foundation | §3, §4, §5, §13, §2 | Next.js scaffold, tokens + 6 presets, fonts (Latin + Persian), dark mode, next-intl + RTL, motion primitives, shadcn (Base UI) restyled, brand logo + icon set + favicons, custom travel icons, `.grain` / `.topo` / ticket utilities, `/design-system` |
+| **P2a** | Data | §4, §11 | Zod schemas, seeded mock db (all §11 entities and volumes, relative dates, computed KPIs), service layer + React Query hooks, localStorage persistence + reset, currency and format utils, hand-written flagship content (12 tours, 30 destinations) in EN + FA. The photo slots reference ids from P2b's manifest, resolved through a stub until then |
+| **P2b** | Media | §6 | Image pipeline end to end, **see "P2b rules" below**. `<KarvanImage>`, `image-meta.json`, `CREDITS.md`, placeholders + restore, DiceBear avatars, empty-state SVG illustrations. Every contact sheet looked at |
+| **P3** | Global shell | §7, §4 (Demo Navigator), §12 rows 1–3, 16–20 | Site header + mega menus + mobile sheet + bottom tabs, Trip Search Console, command palette, AI Concierge, footer, Demo Navigator, theme customizer, currency + locale switcher, wishlist + compare + recently viewed stores and UI, cookie consent, toasts, back-to-top, route progress, offline banner, skip link |
+| **P4a** | Home | §8.1, §12 rows 4–15, Tour Card v2 and Destination Card v2 | The 15 home sections, Tour Card v2 (grid + list + compact), Destination Card v2, ticket coupon, review wall |
+| **P4b** | Tours | §8.2, §8.3, §12 rows 21–31 | `/tours` (filters, histogram, grid/list/map, infinite scroll, quick view, saved search), `/tours/[slug]` (the money page, everything in §8.3 including the booking widget and the itinerary PDF) |
+| **P4c** | Discover | §8.4–8.9 | Destinations index + detail, travel styles, deals, plan-a-trip wizard, compare, track-booking |
+| **P4d** | Editorial | §8.10–8.14 | Journal + article, about, contact, help + article, gift cards, partners, careers, legal ×4, credits, human sitemap |
+| **P5a** | Checkout | §8.15, §12 row 28 | `/checkout` 4 steps, success, failed, voucher and invoice PDFs, .ics; the booking lands in the shared mock db |
+| **P5b** | Auth + system | §8.16, §8.17, §12 rows 32–33 | All auth pages, onboarding, demo autofill, role handling, 404, 500, maintenance, coming soon, offline, OG image route, PWA manifest |
+| **P6a** | My Karvan I | §9 (shell), §9.1–9.3, §12 rows 34–37 | Account shell + mobile tabs, overview, trips, trip detail with all 7 tabs |
+| **P6b** | My Karvan II | §9.4–9.11, §12 rows 38–41 | Wishlist + collections, payments, rewards, reviews, travelers, messages, notifications, settings ×4 |
+| **P7a** | Ops: shell + kit | §10.1, §10.3, §12 rows 42–49 and the Shared DataTable | Console shell, DataTable, chart kit, form kit, dashboard. Everything P7b–P7g reuse |
+| **P7b** | Ops: bookings, departures | §10.4, §10.5, §12 rows 50–52 | Bookings list, calendar, board, new, detail, edit; departures list, calendar, manifest |
+| **P7c** | Ops: catalog | §10.7, §10.8, §12 rows 54–56 | Tours list, builder wizard, overview, edit; destinations, extras, stays |
+| **P7d** | Ops: customers | §10.9–10.11, §12 rows 53, 64 | CRM list + profile, segments, reviews moderation, support inbox + ticket |
+| **P7e** | Ops: money | §10.13, §10.14, §12 rows 57–59 | Promotions + builder, gift cards, referrals, banners; ledger, refunds, invoices + builder, payouts, finance reports |
+| **P7f** | Ops: pipeline, partners, content | §10.6, §10.12, §10.15 | Leads + proposal builder, suppliers, guides, agents, journal editor, pages, FAQs, media library |
+| **P7g** | Ops: reports, settings | §10.16, §10.17, §12 rows 60–63, 65 | Reports hub, all settings pages |
+| **P8** | Polish + QA | §14, §15, §16 QA, §17 | Motion, states, RTL, dark, a11y, performance passes across everything; `qa:screens`, `qa:a11y`, `qa:links`, Lighthouse; the demo journey of §17 end to end; README, docs, CHANGELOG, marketplace screenshots; review server `pnpm start:lan` on :6600 in its own window, so Ramin gets a local link |
+
+## P2b rules (the orchestrator measured this network on 2026-11-02)
+
+- **Reachable from this network:** Wikimedia Commons (API and `thumb.wikimedia.org`, ~53 KB/s, a 1920px picture is
+  ~750 KB). **Not reachable right now:** `images.unsplash.com`, `api.unsplash.com` ("could not connect"), and Pexels.
+  **Flaky:** Openverse (its root answered 200 in 1.2 s, searches timed out at 25–30 s). The fetch script keeps all four
+  providers in the brief's order, skips the ones that don't answer, and works without keys. Wikimedia is enough to start:
+  this is not the "stop and ask for keys" case of §6.2 unless it stops working. If a category is thin on Commons (hotel
+  rooms, activities), try Openverse with retries and note what's left weak under "Open questions for Ramin": a VPN or an
+  Unsplash/Pexels key could raise it later.
+- **Be polite and cheap:** Wikimedia requires a descriptive `User-Agent`. Choose candidates from small thumbnails (e.g.
+  `iiurlwidth=480`) on the contact sheets, and download full size only for the chosen one. Never download full-size
+  candidates. Keep the raw cache resumable, since at this speed the run takes hours and may be cut. Run it in the background.
+- **Licences:** accept only CC0, PD, CC BY, CC BY-SA and record author + licence + link for each; never NC or ND.
+- **Storage (replaces §6.4's `{avif,webp}`):** one stored format, WebP, because `next/image` serves AVIF at runtime
+  anyway. Budget **≤ 60 MB in git**, pushes from this network are slow and get reset. Heroes max 2400w, others max 1600w,
+  tune quality to the budget. Commit and push **in batches by category** so a reset loses little.
+- **No hero video:** crossfade + Ken Burns (§8.1 allows it).
+- **Visual check is required:** look at every contact sheet; replace wrong places, watermarks, collages, HDR, close-up
+  faces, and anything that doesn't fit a warm, natural grade. Accuracy of place matters: Iranian destinations will be read
+  by Iranians.

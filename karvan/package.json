@@ -1,0 +1,12 @@
+{
+  "name": "karvan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Karvan: a complete Next.js template for travel agencies and tour operators, with a public booking site, a traveler account area and an operations console, in English and Persian (RTL).",
+  "license": "MIT",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {}
+}
