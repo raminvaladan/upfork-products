@@ -104,6 +104,8 @@ built here, and **it overrides the brief where they differ**. `docs/PHASES.md` s
 - **The repo root's `.gitignore` ignores `build/`, `dist/`, `out/` and `.env*` at any depth:** don't name a source folder
   that. It hid a whole folder for three phases of Meridian. Karvan's own `.gitignore` adds `.cache/`. Prove files are in
   with `git ls-files`, not the working tree.
+- `powershell` is not on Git Bash's PATH here (use `powershell.exe` or the PowerShell tool), and `2>/dev/null` hides that
+  failure: a check that prints nothing proves nothing (P2a.15). pnpm 12 has no `-s` flag.
 - A raw NUL in a source file makes git treat it as binary: write `\u0000`.
 - In screenshot scripts scroll with `mouse.wheel`: an instant `scrollTo` can leave a stale frame.
 - Lightning CSS keeps only `-webkit-backdrop-filter` if you hand-write it after `backdrop-filter`, and Chrome ignores it:

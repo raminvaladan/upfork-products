@@ -53,3 +53,7 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
 
 - `PriceTicker`: a large Persian number looks letterspaced, because `tabular-nums` pads each digit to the width of ۳.
   Measured and fix proposed in `docs/LESSONS.md` P1.12; the fix itself is untested.
+- A blank page is 246 KB gzipped before the shell, of which React DOM and Next are about 163 KB and the rest P1's root
+  providers (`docs/PROGRESS.md`, P2a). See what the providers can defer once all routes exist.
+- The Persian copy, the visa lines and the promises in the help articles (`docs/DECISIONS.md` §D and P2a.11) go in front
+  of Ramin at the review.
