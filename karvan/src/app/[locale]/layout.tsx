@@ -6,6 +6,7 @@ import { notFound } from "next/navigation"
 import { Providers } from "@/components/providers"
 import { siteConfig } from "@/config/site"
 import { DEFAULT_PRESET, THEME_COLOR, themeBootScript } from "@/config/theme"
+import { demoToday } from "@/lib/clock"
 import { fontVariables } from "@/lib/fonts"
 import { directionOf, localeInfo, type Locale } from "@/lib/i18n/locales"
 import { pickMessages } from "@/lib/i18n/messages"
@@ -63,7 +64,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body>
         {/* Only the shared namespace here; each route group adds its own provider with its own strings. */}
         <NextIntlClientProvider messages={await pickMessages(["common"])}>
-          <Providers dir={dir}>{children}</Providers>
+          <Providers dir={dir} seedDay={demoToday()}>
+            {children}
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

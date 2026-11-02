@@ -3,7 +3,12 @@ import createNextIntlPlugin from "next-intl/plugin"
 
 const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts")
 
+// `pnpm test:fixtures` alone builds the pages named *.fixture.tsx, into its own folder. Without this variable they aren't pages at all,
+// so the production build has no such routes (DECISIONS P2a.8).
+const fixtures = process.env.KARVAN_FIXTURES === "1"
+
 const nextConfig: NextConfig = {
+  ...(fixtures ? { pageExtensions: ["fixture.tsx", "tsx", "ts"], distDir: ".next-fixtures" } : {}),
   reactCompiler: true,
   typedRoutes: true,
   devIndicators: false,

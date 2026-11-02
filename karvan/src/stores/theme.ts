@@ -1,9 +1,10 @@
 "use client"
 
 import { create } from "zustand"
-import { persist } from "zustand/middleware"
+import { createJSONStorage, persist } from "zustand/middleware"
 
 import { DEFAULT_PRESET, THEME_STORAGE_KEY, type PresetId, type ResolvedMode, type ThemeMode } from "@/config/theme"
+import { safeStorage } from "@/lib/safe-storage"
 
 type ThemeState = {
   mode: ThemeMode
@@ -27,6 +28,7 @@ export const useThemeStore = create<ThemeState>()(
     }),
     {
       name: THEME_STORAGE_KEY,
+      storage: createJSONStorage(() => safeStorage),
       // ThemeSync rehydrates after mount: the server has no localStorage, and the first client render must match it.
       skipHydration: true,
       partialize: ({ mode, preset }) => ({ mode, preset }),

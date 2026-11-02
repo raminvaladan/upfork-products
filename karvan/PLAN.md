@@ -114,18 +114,18 @@ i18n and RTL (§13)
 
 ## P2a — Data (§4, §11)
 
-- [ ] Fill the `example` of every dynamic route in `src/config/routes.ts` that the seed makes known (tour slug, journal slug, help category + article, booking ref, wishlist collection, thread, ticket, ids)
-- [ ] Zod schemas in `lib/schemas/` as the single source of types (`z.infer`) for every entity below
-- [ ] Seeded mock database in `lib/mock/` (fixed faker seed + hand-written hero content), relative dates, KPIs computed (no typed totals)
-- [ ] Hand-written flagship content in EN **and** FA: 12 flagship tours (real landmarks per day) and every destination (§11, §6.1; DECISIONS says 31 named places)
-- [ ] Entities and volumes (§11): Destination 30 (§6.1 names 31 places: DECISIONS) · Tour 48 (12 flagship + 36 generated, 3–16 days) · Departure ~600 (next 12 months, capacity 8–24) · Stay 40 · Extra 25 · Customer 150 · Traveler 320 · Booking 320 (past 18 months + upcoming, every status) · Payment 520 · Refund 30 · Invoice 320 · Review 900 (mostly 4–5★, photos, operator replies) · Coupon 30 · Gift card 40 · Lead 60 · Supplier 25 · Guide 18 · Agent 12 · Staff 14 · Ticket + messages 80 · Notification 200 · Journal post 18 · Help article 30 · FAQ 40 · Audit event 1,000
-- [ ] Data rules (§11): all dates relative to today; prices coherent with duration and destination; totals equal the sum of their lines; review counts and averages computed; no lorem ipsum; Persian content natural, not word-for-word; demo users Traveler "Sara Ahmadi" (6 past trips, 1 upcoming in ~23 days, wishlist, rewards) and Admin "Daniel Rezaei" (Owner)
-- [ ] Journal, help articles and FAQs written in EN and FA (real, useful travel writing)
-- [ ] Typed service layer `lib/api/*` (tours, bookings, …), each with a `mockAdapter` and an `httpAdapter` stub (§0.1); simulated latency 150–600 ms, seeded random errors with a toggle for demoing error states
-- [ ] React Query hooks over the services; mutations update the in-memory db and persist to `localStorage`; "Reset demo data" action (surfaced in the Demo Navigator, P3)
-- [ ] Currency: prices in USD minor units; display in USD, EUR, GBP, AED, TRY, IRT via a mock rates table; `fa` defaults to IRT with Persian digits (§4)
-- [ ] Format utils (`Intl`: number, currency, date, relative time, plurals; Persian digits; Jalali dates)
-- [ ] Photo slots reference ids from P2b's manifest through a stub until P2b lands
+- [x] Fill the `example` of every dynamic route in `src/config/routes.ts` that the seed makes known (tour slug, journal slug, help category + article, booking ref, wishlist collection, thread, ticket, ids)
+- [x] Zod schemas in `lib/schemas/` as the single source of types (`z.infer`) for every entity below
+- [x] Seeded mock database in `lib/mock/` (named PRNG streams + hand-written hero content; no faker, DECISIONS P2a.5), relative dates, KPIs computed (no typed totals)
+- [x] Hand-written flagship content in EN **and** FA: 12 flagship tours (real landmarks per day) and every destination (§11, §6.1; DECISIONS says 31 named places)
+- [x] Entities and volumes (§11): Destination 30 (§6.1 names 31 places: DECISIONS) · Tour 48 (12 flagship + 36 generated, 3–16 days) · Departure ~600 (next 12 months, capacity 8–24) · Stay 40 · Extra 25 · Customer 150 · Traveler 320 · Booking 320 (past 18 months + upcoming, every status) · Payment 520 · Refund 30 · Invoice 320 · Review 900 (mostly 4–5★, photos, operator replies) · Coupon 30 · Gift card 40 · Lead 60 · Supplier 25 · Guide 18 · Agent 12 · Staff 14 · Ticket + messages 80 · Notification 200 · Journal post 18 · Help article 30 · FAQ 40 · Audit event 1,000
+- [x] Data rules (§11): all dates relative to today; prices coherent with duration and destination; totals equal the sum of their lines; review counts and averages computed; no lorem ipsum; Persian content natural, not word-for-word; demo users Traveler "Sara Ahmadi" (6 past trips, 1 upcoming in ~23 days, wishlist, rewards) and Admin "Daniel Rezaei" (Owner)
+- [x] Journal, help articles and FAQs written in EN and FA (real, useful travel writing)
+- [x] Typed service layer `lib/api/*` (tours, bookings, …), each a mock adapter with an HTTP stub behind `service()` (§0.1); simulated latency 150–600 ms, seeded random errors with a toggle for demoing error states
+- [x] React Query hooks over the services; mutations update the in-memory db and persist to `localStorage`; "Reset demo data" action (surfaced in the Demo Navigator, P3)
+- [x] Currency: prices in USD minor units; display in USD, EUR, GBP, AED, TRY, IRT via a mock rates table; `fa` defaults to IRT with Persian digits (§4)
+- [x] Format utils (`Intl`: number, currency, date, relative time, plurals; Persian digits; Jalali dates)
+- [x] Photo slots reference ids from P2b's manifest through a stub until P2b lands
 
 ---
 

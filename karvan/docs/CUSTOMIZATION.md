@@ -45,3 +45,16 @@ CLI can change pinned versions (`docs/LESSONS.md`, P1.1).
 Warm, confident, specific, never salesy. Short sentences. Concrete details over adjectives: "sunrise at Kinkaku-ji before the
 crowds", not "amazing destinations". No exclamation marks in the interface, except a real celebration. Persian reads as
 natural, fluent Persian, never word for word.
+
+## The demo data
+
+Everything the demo shows comes from one seeded book in `src/lib/mock/`: a pure function of the day. `pnpm seed:check` prints every
+volume and checks every number against every other; `pnpm seed:sweep` does that across two years of days.
+
+- **Your own tours and destinations:** the hand-written files are under `src/lib/mock/content/`. A tour is a small core file plus a body
+  file; `pnpm test:unit` checks that the days, meals, stays and photos agree.
+- **Going live:** pages use services (`src/lib/api/*`) and never touch the book. Set `NEXT_PUBLIC_API_MODE=http` and
+  `NEXT_PUBLIC_API_URL`, and answer `POST <url>/<service>/<method>` with the same shapes, or replace the stub in `src/lib/api/client.ts`.
+- **"Today":** use `demoToday()` on the server and `useToday()` in a component. ESLint fails on `new Date()` and `Date.now()` elsewhere.
+- **A visitor's changes** live in `localStorage` under `karvan:demo-data`. If you change a stored record's shape, bump `OVERLAY_VERSION` in
+  `src/lib/api/overlay-store.ts`, and add a migration if the old data is worth keeping. "Reset demo data" just drops the key.

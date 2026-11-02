@@ -696,3 +696,211 @@ orchestrator reviews them before anything is published. Numbers are `P<phase>.<n
   const waves = [[1, 1, 0.3, 1.0], [2, 1, 1.7, 0.72], [1, 2, 4.1, 0.66], [3, 2, 2.2, 0.38]]
   const height = (x, y) => waves.reduce((sum, [fx, fy, p, a]) => sum + a * Math.sin((TAU * (fx * x + fy * y)) / SIZE + p), 0)
   ```
+
+## P2a.1 — A seeded book's ids changed from day to day: a draw after a today-dependent branch shifted everything behind it
+- kind: my-mistake
+- rule: If a seeded generator's ids change with the date, a stream is shared across a branch that depends on today. Give each decision that creates a row its own named stream.
+- applies_to: other: any seeded mock data with dates relative to today
+- packages: none (a 60-line mulberry32)
+- assumed: one stream per booking, seeded by its number and not by the date, would give the same rows on every day.
+- happened: each booking drew its coupon from the coupons open that day, then its payment method and "bank transfer on its way" from the same stream. Which coupons are open depends on today, so the draws behind it moved. Reproduced by putting that stream back: `Error: payments, 37 days later`, `- "pay-085a"`, `+ "pay-151a"`, `- "pay-259a"`, `+ "pay-311f0"`.
+- why: a conditional draw (`open.length > 0 ? rng.pick(open) : null`) consumes a number on some days and not on others.
+- fix: `createRng("booking-money", slot.index)` for everything that decides whether a row exists. Same family as L-E1RZ, by a different road: the seed there was anchored to now; here it wasn't, and it still moved.
+- check: `tests/unit/determinism.spec.ts` builds the book for today and 1, 7, 37, 180 and 400 days later and compares the ids of 26 collections: same set.
+- evidence: the reproduction above, then 0 differences after the fix.
+- snippet:
+  ```ts
+  const rng = createRng("booking", index)
+  const coupon = open.length > 0 ? rng.pick(open) : null  // how many draws depends on today
+  - const method = rng.weighted(METHODS)                  // so this one moves with the date
+  + const money = createRng("booking-money", index)       // nothing above can reach it
+  + const method = money.weighted(METHODS)
+  ```
+
+## P2a.2 — A dashboard over 320 bookings froze the main thread for 3.9 s: an Intl.DateTimeFormat built per call, 92 µs each
+- kind: my-mistake
+- rule: If selectors over a few hundred records take seconds, look for `new Intl.DateTimeFormat` in a date helper. For a zone without daylight saving use arithmetic; otherwise cache the formatter.
+- applies_to: other: Intl.DateTimeFormat in a hot path, Node 22 and Chrome
+- packages: Node 22.23.1
+- assumed: a small helper for "which day is this moment on" costs nothing, so the dashboard could ask per booking, per bucket. L-F8TB says otherwise, and I'd read it. It only showed when a two-year sweep took 50 minutes.
+- happened: `dayOfInstant` built a formatter each call. 10,000 calls: 916 ms. `dashboard()` for 30 days: 3,903 ms on one thread, which in the browser is a frozen console. A P2a test "does it return the right numbers" passed happily.
+- why: constructing an Intl formatter loads locale data, about 92 µs here.
+- fix: Türkiye has kept UTC+3 all year since 2016, so the operator's day is `new Date(ms + 3h).toISOString().slice(0, 10)`, with a test that it agrees with the real zone in January, July and at the 21:00 UTC edge. `lib/format` and `lib/currency` cache their formatters by options.
+- check: the same script before and after: 10k calls 916 → 17 ms; dashboard 3,903 → 84 ms; all invariants 13,938 → 237 ms; the 105-day sweep 3,030 s → 33 s.
+- evidence: `time-dash.ts` output before and after, same machine, same session.
+
+## P2a.3 — Blocked localStorage took the whole page down: zustand's persist leaves `store.persist` undefined, so `.rehydrate()` throws
+- kind: not-in-docs
+- rule: If a page dies only with site data blocked, zustand persist is the suspect: with no storage it never sets `api.persist`. Give it a storage that can't throw.
+- applies_to: zustand@>=5 <6
+- packages: zustand@5.0.16
+- assumed: zustand's `createJSONStorage` catches the failure, so the store just wouldn't persist. Half true: it catches, returns undefined, and the middleware then returns early.
+- happened: in Chrome, with `window.localStorage` throwing on access, the page rendered, then showed the error screen ("Something went wrong"). `ThemeSync` calls `useThemeStore.persist.rehydrate()` after mount, and `persist` wasn't there: `middleware.js` logs "Unable to update item", calls the config, and returns before `api.persist = {`. A fresh store with no `skipHydration` would never show it.
+- why: `createJSONStorage` returns undefined when `getStorage()` throws, and persist treats that as "no persistence at all", including no API.
+- fix: `storage: createJSONStorage(() => safeStorage)`, where `safeStorage` (`lib/safe-storage.ts`) never throws and falls back to memory. `persist` exists, the store works for the session, and only a reload forgets.
+- check: `tests/fixtures/data.spec.ts`, "blocked storage": an init script makes the `localStorage` getter throw; before, the page snapshot is the error screen; after, a booking goes through and 0 console errors.
+- evidence: `error-context.md` before: `heading "Something went wrong"`. After: the test passes.
+- snippet:
+  ```ts
+  persist(config, {
+    name: KEY,
+  + storage: createJSONStorage(() => safeStorage),
+    skipHydration: true,
+  })
+  ```
+
+## P2a.4 — A bare function call in JSX never updates under React Compiler: `{String(isPersistent())}` stayed "true" forever
+- kind: not-in-docs
+- rule: If a value from a plain function goes stale though the component re-renders, React Compiler cached the call: read it with useSyncExternalStore. It treats a call with no reactive inputs as constant.
+- applies_to: babel-plugin-react-compiler@>=1 <2, react@>=19 <20
+- packages: babel-plugin-react-compiler@1.0.0, react@19.3.1
+- assumed: a re-render calls every function in the body again.
+- happened: the fixture showed `{String(demoDataIsPersistent())}`. After a failed save the module's flag was false and the component had re-rendered (a neighbouring value updated), but the page said `true`. Playwright: `63 × locator resolved to <p data-testid="persistent">true</p>`. Running the compiler on a copy prints it: `if ($[2] === Symbol.for("react.memo_cache_sentinel")) { t3 = isPersistent(); $[2] = t3 }`.
+- why: the compiler assumes render is pure, and a call whose arguments never change can be cached for the component's life.
+- fix: `useSyncExternalStore(subscribeOverlay, isPersistent, () => true)`.
+- check: the same blocked-storage test: `persistent` turns `false`. Babel output printed by a small script over `babel-plugin-react-compiler`.
+- evidence: the sentinel lines above, and the test going from red to green.
+- snippet:
+  ```tsx
+  - <p>{String(isPersistent())}</p>
+  + const persistent = useSyncExternalStore(subscribe, isPersistent, () => true)
+  + <p>{String(persistent)}</p>
+  ```
+
+## P2a.5 — Importing one array from a zod schema file put all of zod in the client's data chunk
+- kind: my-mistake
+- rule: If a data chunk holds ZodError but nothing validates in it, a value import from a schema file is why. Keep closed lists in a file with no zod, and import types with `import type`.
+- applies_to: zod@>=4 <5
+- packages: zod@4.6.7, next@16.4.3 (Turbopack)
+- assumed: I took care with `import type` everywhere, so zod was out. But `import { CHANNELS } from "@/lib/schemas/common"` is a value import of a file that starts `import { z } from "zod"`, and four generators did that for a list of strings.
+- happened: the fixture's measurement: the book's chunks came to 528.5 KB raw, 163.0 KB gz, and the biggest held `ZodError`. A public page importing `BOOKING_STATUSES` for a filter would have paid the same.
+- fix: `lib/schemas/vocabulary.ts` holds every closed list, with no imports; the schema files take them from there. ESLint (`@typescript-eslint/no-restricted-imports`, `allowTypeImports`) fails a value import from a schema file in `lib/mock` and `lib/api`. A fixture test fails if a seeded page or the book downloads `ZodError`.
+- check: the same measurement after: 400.2 KB raw, 124.8 KB gz, no chunk with `ZodError`. That also includes moving 12 KB of generic words to their own chunk.
+- evidence: the `WEIGHT` line of `pnpm test:fixtures` in both runs.
+
+## P2a.6 — `\b` never matches Persian, and a plain substring finds «بهشت» inside «اردیبهشت»: use Unicode lookarounds
+- kind: tools
+- rule: If a word lint over Persian text finds nothing or too much: `\b` is ASCII-only even with /u. Bound the word with `(?<![\p{L}\p{M}‌])…(?![\p{L}\p{M}‌])`, and count ZWNJ as part of a word.
+- applies_to: other: JavaScript RegExp over Persian or Arabic text
+- packages: Node 22.23.1
+- assumed: a ban on salesy words needs only `\bword\b`.
+- happened: writers' lints flagged «بهشت» in «اردیبهشت», «نگین» in «سنگین», «ویزا» in «آویزان». Run here: `/\bبهشت\b/.test("بهشت")` is false, with or without `u`; `"اردیبهشت".includes("بهشت")` is true; the lookaround above gives true on the word and false inside «اردیبهشت».
+- why: `\b` is defined over `\w`, which is ASCII `[A-Za-z0-9_]`, also under /u.
+- check: `node` on the three expressions above, printed by `probe.cjs`.
+- evidence: `\b alone: false | with u: false`, `substring finds it inside اردیبهشت: true`, `Unicode lookaround: the word itself true | inside اردیبهشت false`.
+
+## P2a.7 — Copy that names a season fights a demo whose dates roll with today: "NOWRUZ18" would have been on offer in August
+- kind: design
+- rule: If demo dates are relative to today, anything naming a season or holiday needs real calendar dates, or it reads false for most of the year. Featured items must be evergreen.
+- applies_to: other: seeded demo data with relative dates
+- packages: none
+- assumed: relative dates keep a demo fresh, so all marketing windows should be relative too: always some running, some ended, some coming.
+- happened: a writer delivered 30 coupons with windows counted from today, as asked, and pointed out that AUTUMN20, NOWRUZ14, YALDA15 and the "Autumn in Kyoto" banner fit only the month it was written in. Checked: on 2027-08-01 AUTUMN20 would be live and featured on the home page, and the announcement bar would say autumn. Nothing fails: no test knows what a word means.
+- fix: 13 seasonal coupons and 3 banners take `season: { from: [9, 1], to: [11, 30] }` and read as active, ended or coming by the calendar. The rest stay relative. Featured coupons are evergreen.
+- check: the invariants fail if a coupon is live outside its months or the bar has nothing to say; run on 105 days across two years. Autumn in Kyoto shows in Nov, the plan-a-trip banner in July.
+- evidence: `pnpm seed:sweep` 105 days clean, `tests/unit/format.spec.ts` "seasons".
+
+## P2a.8 — A brief's volumes can't all be true at once: 317 seats can't fill 633 departures, and 150 trips can't write 900 reviews
+- kind: design
+- rule: Before seeding, multiply the brief's volumes across each relation. If children can't fill parents, cluster them where screens look, and say which records have no parent and why.
+- applies_to: other: seeded demo data with computed KPIs
+- packages: none
+- assumed: 320 bookings and ~600 departures were both reasonable numbers, so seats computed from bookings would look alive.
+- happened: only 130 bookings are ahead of today: 317 seats over 7,930 of capacity, 0.5 seats a departure. Scattered evenly, every departure in the demo would read "16 seats left", no sold-out, no "few seats", no urgency, and every departure this week would be at risk. Reviews: 900 asked, 150 completed trips.
+- fix: seats go where they're seen: each tour's nearest departures first, the most paid nearest, agents' groups of 5 to 8, and a flagship's next departure closes when it's full. Far-off departures read as open, true of a real calendar. About 105 reviews come from trips in the book; the rest are dated older than its 18 months, with no booking to point at, and a test enforces exactly that.
+- check: `numbers.ts`: 49 of 633 departures hold seats; 8 waitlisted, 9 few seats, 19 guaranteed, 43 at risk; next 8 weeks average 20% full; this week reads 9/9, 11/12, 8/8, 3/21, 0/8.
+- evidence: the printed status counts on 2026-11-02; the invariants recount every seat from bookings on all 105 days.
+
+## P2a.9 — A funnel that can't go up: store who left at each step, and add the bookings live
+- kind: design
+- rule: For a funnel computed from records plus generated traffic, store each step's leavers and sum upward from the bookings. Steps then decrease on any range, and a new booking moves every step.
+- applies_to: other: conversion funnels over mock traffic
+- packages: none
+- assumed: the brief's "correct math" meant a daily series of sessions, views and checkouts tuned to come out decreasing.
+- happened: I didn't build the tuned version: writing it out showed the flaw first. Stored counts agree only with the bookings that existed when they were generated, so a booking made in the demo would raise "Confirmed" and leave "Checkout started" behind, and a short range could read upside down.
+- fix: a metric day holds `visits`, `views`, `abandoned`: the sessions that went no further. `checkouts = abandoned + bookings`, `views = viewers + checkouts`, `sessions = visits + views`.
+- check: invariants over 7, 30, 90, 365 and 540 days on every swept date; `tests/unit/overlay.spec.ts`: one new booking raises all five steps by exactly 1.
+- evidence: `funnel 30d 7155 > 2583 > 236 > 43 > 42`, conversion 0.61%.
+
+## P2a.10 — Persian travel copy needs different facts, not only different words, and a parallel team spells one place four ways
+- kind: design
+- rule: Write `fa` for what an Iranian asks, not as a translation. Keep a glossary of place spellings and test it: lints can't see «زنگبار» against «زنجبار».
+- applies_to: other: bilingual English and Persian content
+- packages: none
+- assumed: English and Persian say the same thing in two languages, and a good writer's Persian needs only a digit and half-space lint.
+- happened: the facts differ. The English visa note explains authorisation codes; the Persian one starts "ایرانی‌ها با گذرنامهٔ ایرانی ویزا نمی‌خواهند". Foreign cards fail in Iran, Iranian cards fail abroad: the money notes run opposite ways. An Iranian knows the Zayandeh Rud is dry most years, so a line about the river at dusk had to say so. «مراکش» is both Marrakech and Morocco, so a card reads «مراکش، مراکش» unless the country says «کشور مراکش». And nine writers working in parallel produced «زنگبار»/«زنجبار», «اقصر»/«لوکسور», «ذهبیه»/«دهبیه», «دبی»/«دوبی», «ال‌چالتن»/«ال چالتن», «هیگاشیاما»/«هیگاشی‌یاما». Every lint passed; a writer's closing report and a scan of competing spellings found them.
+- fix: `{ en, fa }` are independent texts, never compared. A test bans the losing spellings across all content.
+- check: `tests/unit/content.spec.ts`, "one place, one Persian spelling". Whether the Persian reads as Persian is still a person's judgement: Ramin hasn't read it yet.
+- evidence: the scan's output before; 0 variants after.
+
+## P2a.11 — A date bug that shows on 20 days of 105: test seeded data on many days, not on today
+- kind: tools
+- rule: If data is relative to today, run its invariants across two years of days, not one or three. Collisions depend on where season and weekday fall. And make the sweep fast enough to keep.
+- applies_to: other: seeded demo data with relative dates
+- packages: none
+- assumed: three far-apart days in the test (autumn, winter, summer) covered what a date could do. They all passed, and five more by hand.
+- happened: a sweep of 105 weekly days found: Sara's two trips overlapping on 20 days, a trip booked on or after its own start on 18, a deposit due after the start on 4. None of the three days showed any. Cause: seasonal tours pile onto the same dates, a clamp at the book's far edge pushed a booking date past a departure, and a stamp at 21:00 UTC is already the next date in Istanbul.
+- fix: her trips are placed so they can't overlap; the clamp stops at the day before the start; `instantOn` takes the operator's local hour; `pnpm seed:sweep` keeps it, and a unit test samples a year.
+- check: `pnpm seed:sweep`: `105 days checked in 33 s. Every number agrees on all of them.`
+- evidence: `18 × 2026-11-09: TRV-G7UM3Q: booked on or after its own start`, `20 × 2026-11-09: Sara's trips TRV-B3XN8P and TRV-K7M4QZ overlap`, `4 × 2026-11-16: TRV-PSTYPQ: deposit due after the start`, then none.
+
+## P2a.12 — "Today" on a static page: hydrate on the server's day, roll to the real one right after, and never let the machine's zone near a date
+- kind: not-in-docs
+- rule: For dates on static pages: one function for today, as a string, in a fixed zone. useSyncExternalStore with the server's day as the server snapshot. Format with an explicit timeZone. Lint away `new Date()`.
+- applies_to: next@>=16 <17, react@>=19 <20
+- packages: next@16.4.3, react@19.3.1, Chrome 156
+- assumed: `revalidate` alone would do. It keeps a page within a day of the server's clock, but a visitor at 01:00 in Tehran, or one who hits a page last rendered months ago, is still on another day.
+- happened: with the rule in place: `/fixtures/seeded` in Tehran, Kiritimati (UTC+14), Los Angeles and UTC, in both languages: server's text equals the client's, 0 console errors. With Chrome's clock set to 2027-06-15 on a page rendered 2026-11-02: no hydration error, `today` turns to 2027-06-15, and every listed departure is later than that.
+- why: during hydration React uses `getServerSnapshot`, fed by a prop the server rendered, so HTML and first client render agree; then it re-renders with the real day.
+- fix: `demoToday()`, `ClockProvider seedDay`, `useToday()`, `useSeededQuery`, ESLint `no-restricted-syntax` on `new Date()` and `Date.now()`.
+- check: `tests/fixtures/data.spec.ts`, "hydration", 10 tests in installed Chrome, failing on any console error.
+- evidence: all 10 pass.
+- snippet:
+  ```tsx
+  export function useToday() {
+    const seedDay = useContext(SeedDayContext)
+    return useSyncExternalStore(subscribeToMinute, demoToday, () => seedDay ?? demoToday())
+  }
+  ```
+
+## P2a.13 — A fixture page out of the production build: `pageExtensions` by env var, and `next build` rewrites tsconfig for a custom distDir
+- kind: tools
+- rule: To test client hooks in a real Next build with no public route: name pages `page.fixture.tsx`, add "fixture.tsx" to pageExtensions only under an env var, set distDir, and restore tsconfig afterwards.
+- applies_to: next@>=16.4 <17
+- packages: next@16.4.3
+- assumed: a custom `distDir` leaves the source tree alone.
+- happened: the first fixture build printed `include was updated to add '.next-fixtures/types/**/*.ts'` and `'.next-fixtures/dev/types/**/*.ts'`: Next edits `tsconfig.json` in the working tree. Committed, it would point every buyer's type check at a folder they don't have.
+- fix: `scripts/run-fixtures.mjs` saves `tsconfig.json` and writes it back in `finally`.
+- check: `git diff karvan/tsconfig.json` after a run shows only the one `exclude` entry added by hand; the normal build's manifests contain no `fixtures` route.
+- evidence: the build log line above; the route list of `pnpm build` in the final round.
+
+## P2a.14 — Axe fails a Base UI ScrollArea right after load: its viewport is tabindex -1 until it has measured itself
+- kind: not-in-docs
+- rule: If axe reports scrollable-region-focusable on a Base UI ScrollArea only sometimes, it ran before the viewport measured itself. Wait until no overflowing viewport has tabindex -1.
+- applies_to: @base-ui/react@>=1.9 <2, @axe-core/playwright@>=4.14 <5
+- packages: @base-ui/react@1.9.0, @axe-core/playwright@4.14.0
+- assumed: `waitUntil: "networkidle"` plus `document.fonts.ready` was enough for axe. P1's run passed 22 of 22 on a loaded machine.
+- happened: `/design-system` failed one axe test per full run, a different one each time, with `scrollable-region-focusable: .rounded-\[inherit\] Element should have focusable content`. With `-g "axe violation" --repeat-each=4`: 16 of 16 failed. Not caused by the new provider: `ScrollAreaViewport.js:284` has `tabIndex: hiddenState.x && hiddenState.y ? -1 : 0`, and `hiddenState` starts true. A probe on the live page: `tab: "-1"` at load, `tab: "0"` by 500 ms, with `scroll: 173, client: 112` throughout.
+- why: the viewport can't know it overflows until it has measured, so for that moment it's a scrollable region that keyboard users can't reach. No real user can tab there that fast; an automated check can.
+- fix: in the test's `visit()`: `waitForFunction` until every `[data-slot="scroll-area-viewport"]` either isn't `-1` or doesn't overflow. P8's `qa:a11y` needs the same wait.
+- check: `pnpm exec playwright test -g "axe violation" --repeat-each=4`: 16 failed before, 16 passed after; `pnpm test`: 22 of 22.
+- evidence: the two runs and the probe's output, 2026-11-02.
+- snippet:
+  ```ts
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('[data-slot="scroll-area-viewport"]')].every(
+      (el) => el.getAttribute("tabindex") !== "-1" || el.scrollHeight <= el.clientHeight,
+    ),
+  )
+  ```
+
+## P2a.15 — "No server left" was false: `powershell` isn't on Git Bash's PATH here, and `2>/dev/null` hid the failure
+- kind: tools
+- rule: If a process check under `2>/dev/null` prints nothing, that may be the check failing. Call PowerShell by full path or print a count. Stopping a background task can also leave its children running.
+- applies_to: other: Git Bash on Windows, background shells in a coding agent
+- packages: Git Bash, Windows 11
+- assumed: `powershell -NoProfile -Command "Get-CimInstance …" 2>/dev/null | head` printing nothing meant nothing was running. I reported that to myself three times.
+- happened: without the redirect: `/usr/bin/bash: line 1: powershell: command not found`. The real PowerShell found `next start -p 6602` alive for seven minutes, which `Get-NetTCPConnection` and `netstat` didn't show as listening (P1.5), and the next run stopped with `EADDRINUSE`. Before that, stopping a long background script left its children running: two copies of the whole round ran at once, one's e2e wiped `test-results` under the other (`ENOENT … .playwright-artifacts-0`), and `tsconfig.json` came back with `.next-fixtures/types/**` in it.
+- fix: `scripts/run-fixtures.mjs` calls `%SystemRoot%/System32/WindowsPowerShell/v1.0/powershell.exe` by full path, and stops a server by command line and by port. Checks print a count, so 0 is an answer and nothing means broken.
+- check: started `next start -p 6602` by hand, then `pnpm test:fixtures --no-build -g "byte for byte"`: passed, where the same step had failed with `EADDRINUSE` twice.
+- evidence: the error text above; the leftover process's line: `14468 … next start -p 6602`, started 19:48:53, listed at 19:55:11.

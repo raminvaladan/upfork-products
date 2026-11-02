@@ -3,7 +3,9 @@
   "entry": [
     "src/app/**/*.{ts,tsx}",
     "scripts/**/*.mjs",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    "scripts/seed/*.ts",
+    "src/app/**/*.fixture.tsx"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
@@ -21,10 +23,8 @@
     "@dnd-kit/modifiers",
     "@dnd-kit/sortable",
     "@dnd-kit/utilities",
-    "@faker-js/faker",
     "@hookform/resolvers",
     "@react-pdf/renderer",
-    "@tanstack/react-query",
     "@tanstack/react-table",
     "@tanstack/react-virtual",
     "@tiptap/pm",
@@ -44,7 +44,6 @@
     "react-phone-number-input",
     "vaul",
     "yet-another-react-lightbox",
-    "zod",
     "clsx",
     "tailwind-merge",
     "lighthouse",

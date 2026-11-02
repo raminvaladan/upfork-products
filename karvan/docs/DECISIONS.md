@@ -179,6 +179,54 @@ named `build`, `dist` or `out`. `packageManager` is pinned to the installed pnpm
 
 **P1.19 React Compiler (C2).** Measured on the final P1 build: 40.8 s with it (compile 22.3 s), 25.2 s without (compile 7.5 s), one heavy route. It stays on. P8 measures again with all routes and turns it off only if builds become unusable.
 
+## P2a. Data (written in P2a, 2026-11-02)
+
+**P2a.1 One "today", and how every later phase uses it.** Static pages render at build time and the visitor's day is later, maybe in another zone, so a date from `new Date()` differs between the HTML and the browser: a hydration error, or a departure in the past on a long-lived build. The rule:
+
+1. **`demoToday()` in `src/lib/clock.ts` is the only source.** It returns a calendar day as a string (`"2026-11-02"`), never a `Date`, and it's the **operator's** day (`Europe/Istanbul`, within half an hour of Iran's clock), not the machine's and not UTC: the same answer on any server and in any browser at the same moment. `NEXT_PUBLIC_DEMO_TODAY` freezes it. ESLint fails on `new Date()` and `Date.now()` anywhere else in `src/`.
+2. **In a component, `useToday()`** (`src/lib/clock-react.tsx`). During hydration it returns the day the server rendered (`ClockProvider seedDay`, set in the root layout), so HTML and first render agree. Straight after, it returns the real day, and whatever depends on it re-renders. `useNow()` is null until then, for countdowns and "5 minutes ago".
+3. **A public page that renders book data** sets `export const revalidate = 86_400`, computes on the server, and passes `seed={{ data, day: demoToday() }}` to its hook (`useSeededQuery`, `useTourDepartures`). If the visitor's day differs from the seed's, the hook re-reads through the service, keeping the seed on screen meanwhile: on a page rendered months ago, the past departures are gone right after hydration and the list runs its full 12 months. Tested with Chrome's clock at 2027-06-15 on a page rendered 2026-11-02.
+4. **Formatting book dates goes through `src/lib/format`**, which pins the zone: a calendar day in UTC, an instant in the operator's zone. `formatDate` in `src/lib/i18n/format.ts` reads the machine's zone: don't use it for the book. Tested in Tehran, Kiritimati (UTC+14), Los Angeles and UTC, in both languages.
+
+**P2a.2 The book is a pure function of the day.** `buildDb(day)` in `src/lib/mock/db.ts`, built once per day, 150–230 ms under Node here. Same day, same bytes, on any machine and in any zone (the test compares hashes across four zones and with Chrome). B4's "stable ids across days" is met like this:
+
+- A **booking is a slot**: its reference, customer, tour, party, channel and status are fixed by its number and never change. Only its dates move as it's placed around today, so the past window stays full and the upcoming one never runs dry.
+- **Draws come from named streams** (`createRng("booking-money", 42)`), never one shared stream: a shared one changed ids across days (lesson P2a.1). A decision that decides whether a row exists may not share a stream with one that depends on today.
+- **Departures keep a real calendar.** A tour leaves on its weekday, in its season, and the date is in the id (`dep_07_20270305`): it never moves, so a booking a visitor saved stays valid forever, and a Kyoto autumn departure never falls in July. Yesterday's departure is just past today. Past departures exist only if a booking used them. An id can be rebuilt from itself (`restoreDeparture`), for a saved booking whose departure has left the seed's window.
+- **One floating record:** `dep_03_sara` is always exactly 23 days out, because §11 promises Sara's next trip "in ~23 days" on every day, on a year-round tour. It's also the registry's stable departure example.
+
+**P2a.3 The B3 split, its weight, and the rule.** Measured in installed Chrome through the fixture build, every script a page downloads, gzipped (`pnpm test:fixtures`, the `WEIGHT` line; the figures are in `docs/PROGRESS.md`). The rule:
+
+1. **The server reads the seed; the client overlays changes.** Pages never touch `@/lib/mock/*` (ESLint fails it, outside the fixtures). The only door is `@/lib/api`.
+2. **Importing a service or a hook costs about 10 KB gz, once. Calling one costs the book, about 125 KB gz, once, cached by its hash.** It loads through a dynamic `import()` at the moment a hook first fetches.
+3. **A public page calls no hook on its first paint without a `seed`.** It renders on the server and passes data down. `/tours` sends its cards as props and filters in the browser with `src/lib/tour-cards.ts` (no book). Anything else on a public page that needs the book (the command palette, the wishlist popover, quick view) fetches **on intent**: `enabled: false` until opened or hovered.
+4. **Send one language.** Call `localize(record, locale)` before handing anything from a server component to a client one: measured, the 48 tour cards are 22.2 KB gz in both languages and 12.9 (en) or 14.1 (fa) in one; a flagship's body is 6.6 KB gz and 3.3 or 3.7.
+5. **Account and console pages are client pages:** hooks without seeds, skeletons on first paint. They pay for the book once. Fine.
+6. **The heavy words aren't in the book.** Tour and destination bodies are one chunk per file, journal and help one each, loaded by their services.
+7. **No zod on a public page or in the book.** Take lists from `src/lib/schemas/vocabulary.ts` and types with `import type`; only a form imports a schema for real. ESLint guards `lib/mock`, `lib/api` and `lib/*`; a fixture test checks the downloaded chunks.
+
+Speed, because the book runs on the browser's main thread: `buildDb` about 180 ms in Chrome, once a day; the whole §10.3 dashboard 84 ms under Node. `pnpm seed:sweep` checks the invariants on any stretch of days.
+
+**P2a.4 Volumes, as amended.** The table in §11 stands, with these. *Destinations* 31 (B1). *Departures:* about 600 upcoming as §11 says (633 today), **plus the past ones bookings used** (77 today), which §11 doesn't count: a past booking needs a departure. *Also seeded because the screens need them:* waitlist entries, wishlist collections, reward events, saved payment methods, payouts, banners, roles, e-mail templates, daily traffic (B5). *Reviews:* 150 completed trips can't write 900 reviews, so about 105 come from trips in the book and the rest are older than its 18 months, with no booking to point at. *Seats:* 317 seats on upcoming bookings can't fill 633 departures (7,930 seats of capacity), so they're placed where they show: the nearest departures of each tour first, the most paid nearest, agents' groups of 5 to 8, and a flagship's next departure closes when it's full. Far-off departures read as open, which is true of a real calendar. Today: 8 waitlisted, 9 few seats, 19 guaranteed, 43 at risk.
+
+**P2a.5 No faker.** §11 and STACK.md name it. Dropped, and removed from `package.json`: every name comes from a hand-written pool in both scripts, because Persian names need an English and a Persian form that match, and the whole book has to run in a browser (faker's `dist` is 3.3 MB on disk). The PRNG is 60 lines (`lib/mock/rng.ts`, mulberry32, as Meridian).
+
+**P2a.6 Seasons use real dates.** A coupon or banner that names a season runs on the calendar (`season` in `content/marketing.ts`), so "NOWRUZ18" is never on offer in August, and "Autumn in Kyoto" shows from September to November. Everything else keeps a window relative to today, so the demo always has something running, ended and coming. The four featured coupons are evergreen, since the home page shows them. (Lesson P2a.7.)
+
+**P2a.7 Test runner.** STACK.md has none but Playwright, which runs plain Node tests too, as Meridian's did: `pnpm test:unit` (`playwright.unit.config.ts`). Nothing added.
+
+**P2a.8 The fixture isn't in the production build.** Pages named `*.fixture.tsx` become pages only with `KARVAN_FIXTURES=1`, through `pageExtensions`, and build into `.next-fixtures`. `pnpm test:fixtures` builds them, runs `tests/fixtures/` in installed Chrome, and restores `tsconfig.json`, which Next rewrites for a custom `distDir`. A normal `next build` has no such route: its route list was checked.
+
+**P2a.9 Generated text.** No template touches Persian grammar. A generated tour's day takes a stop's name and a whole hand-written sentence. Reviews and threads join whole sentences, each true of any trip, and live in one language: a review is written in Persian or in English, by that person, and shown as written (§8.3 filters by language). The only slots: `{ref}` (a code) in two notification titles, and «رسیدن به X», «خداحافظی با X», where a name can't change the grammar. Persian reviewers go by their full name; "Emma L." has no Persian equivalent.
+
+**P2a.10 Who wrote the content.** Three Iranian destinations and the Persian Heartland tour by this session, as the standard. The other 28 destinations and 11 flagship tours by subagents on the same model. Journal, help, FAQs, stays, extras, people, the generated tours and the phrase banks by subagents on a cheaper model (BUILD-RULES). A sample of each was read here, and a lint runs over all of it (`tests/unit/content.spec.ts`): digits, Arabic letters, half-spaces, salesy words. Nobody has read all the Persian.
+
+**P2a.11 Policies the content now promises, which nobody had decided.** The help articles needed specifics and their writer chose them, so later phases should honour these or change the text: seats held 15 minutes at checkout; a bank transfer holds seats 3 working days; the desk replies within 1 working day; refunds reviewed in 2 working days, banks show them in 5 to 10; a reset link lasts 1 hour; the trip pack arrives about 2 weeks before departure. Pricing's own rules are in `src/lib/pricing.ts`: 25% deposit, balance 60 days before, 8% taxes and fees, children to 11 at 75%, infants under 2 at 10%, and the cancellation tiers.
+
+**P2a.12 Service layer.** Each service is an object of async functions passed to `service("tours", mock)` (`src/lib/api/client.ts`). `NEXT_PUBLIC_API_MODE=http` swaps it for a stub that posts `POST <url>/<service>/<method>` with the arguments as JSON. An RPC shape rather than REST, because it needs no route table to keep in step; a backend that prefers REST replaces that one function. Latency is 150–600 ms in the browser and none on the server or in tests; `configureNetwork({ errorRate })` is the Demo Navigator's switch for error states, seeded so a demo behaves the same way twice.
+
+**P2a.13 The overlay.** `localStorage["karvan:demo-data"]`: `{ v, collections: { name: { created, patched, removed } } }`, read by a tiny module (`lib/api/overlay-store.ts`) that imports nothing heavy. Blocked or full storage: it carries on in memory and `useDemoDataIsPersistent()` turns false, which the Demo Navigator should show. Older or newer version, garbage, or the wrong shape: starts clean, never crashes. Another tab's change arrives through the `storage` event. Every other `persist` store should use `safeStorage` (`lib/safe-storage.ts`), because zustand's default takes the page down when storage is blocked (lesson P2a.3).
+
 ## D. Open questions for Ramin
 
 Nothing blocks the build. Two things are only his:
@@ -186,5 +234,9 @@ Nothing blocks the build. Two things are only his:
 1. **The name.** "Karvan" comes from the brief. I did not search trademarks or existing travel brands with that name, so
    check that before the template is listed publicly.
 2. **Reading the Persian.** Whether the `fa` copy is natural, fluent Persian is something only he can judge. The
-   hand-written flagship tours and destinations arrive in P2a; he can spot-check them then, or wait for the P8 review
+   hand-written flagship tours and destinations arrived in P2a; he can spot-check them now
+   (`src/lib/mock/content/destinations/body/iran.ts`, `tours/body/persian-heartland.ts`), or wait for the P8 review
    link. Default if he says nothing: P8.
+3. **Visa lines for Iranian passports.** The Persian visa notes were written from memory and general sources, and kept
+   deliberately loose (`visaNote` in each destination, some tour FAQs). A reader who knows these rules may want to check them
+   before listing. They're demo copy for an invented company, but an Iranian will read them.

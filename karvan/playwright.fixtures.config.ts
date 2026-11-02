@@ -1,0 +1,23 @@
+import { defineConfig, devices } from "@playwright/test"
+
+// The hooks and the overlay in the installed Chrome, against the fixture build (scripts/run-fixtures.mjs, DECISIONS P2a.8).
+const PORT = 6602
+
+export default defineConfig({
+  testDir: "./tests/fixtures",
+  outputDir: "./test-results/fixtures",
+  fullyParallel: false,
+  workers: 1,
+  timeout: 120_000,
+  expect: { timeout: 30_000 },
+  reporter: [["list"]],
+  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
+  projects: [{ name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } }],
+  webServer: {
+    command: `pnpm exec next start -p ${PORT}`,
+    url: `http://localhost:${PORT}/fixtures/blank`,
+    reuseExistingServer: false,
+    timeout: 120_000,
+    env: { KARVAN_FIXTURES: "1" },
+  },
+})

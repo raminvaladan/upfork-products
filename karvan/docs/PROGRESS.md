@@ -230,3 +230,131 @@ Nine, `P1.1`–`P1.9` in `docs/LESSONS.md`: the shadcn CLI rewriting pins; pnpm'
 - **Credits:** record Simple Icons (CC0) in `docs/CREDITS.md` in P2b.
 - **Not installed yet in practice:** `react-hook-form`, `zod`, TanStack and others are in `package.json` but unused until their phase; `knip.json` lists them.
 - **Registry:** `/` is still `planned`, though a holding page answers there. Flip it in P4a.
+
+---
+
+## P2a — Data (2026-11-02)
+
+### What was built
+
+- **One seeded book** (`src/lib/mock/db.ts`, `gen/`): a pure function of the day, every §11 entity at its volume, plus what the screens need (daily traffic, waitlist, wishlist boards, reward events, saved cards, payouts, banners, roles). 150–230 ms to build under Node.
+- **Everything computed** (`selectors/core.ts`, `selectors/dashboard.ts`, `selectors/catalog.ts`): seats from bookings, ratings from reviews, all money from one ledger, funnel, KPIs with deltas and sparklines, top tours and destinations, occupancy heatmap, action center, channels, LTV, tiers, coupon uses, gift-card balances, commissions.
+- **Service layer** (`src/lib/api/`): `tours`, `destinations`, `styles`, `extras`, `departures`, `bookings`, `finance`, `reviews`, `customers`, `partners`, `account`, `reports`, `marketing`, `leads`, `support`, `content`. Async, typed, each a mock adapter with an HTTP stub behind one `service()` call, with configurable latency and simulated errors.
+- **React Query** (`lib/api/hooks.ts`, 57 hooks; `query-provider.tsx`, added to `Providers`). `useSeededQuery` is the public-page rule in code.
+- **The overlay** (`lib/api/overlay-store.ts`, `lib/mock/overlay.ts`, `mutations.ts`): bookings, payments, cancellations with the policy's refund, reviews, messages, generic create/update/remove, all into `localStorage`, with "Reset demo data", cross-tab sync, and survival of blocked or full storage and of old, new or garbled payloads.
+- **"Today"** (`lib/clock.ts`, `lib/clock-react.tsx`): DECISIONS P2a.1. ESLint fails on `new Date()` and `Date.now()` elsewhere.
+- **`lib/format`, `lib/currency`, `lib/pricing.ts`, `lib/tour-cards.ts`, `lib/i18n/localize.ts`, `lib/safe-storage.ts`, `lib/schemas/`**: all without the book or zod, so a public client component can take them directly (schemas with `import type`, lists from `vocabulary.ts`).
+- **Hand-written content in EN + FA** (`lib/mock/content/`): 31 destinations with 173 real stops, 12 flagship tours (100 days), 36 generated tours, 40 stays, 25 extras, 18 journal posts, 30 help articles, 40 FAQs, 8 e-mail templates, 40 support conversations, 198 review sentences in each language, all the small phrases. Who wrote what: DECISIONS P2a.10.
+- **Registry:** `example` on every dynamic route. `validateRegistry()` returns `[]`, `qaTargets()` resolves 125 and skips none, and a test proves each example is a real record.
+- **Photos:** ids only, resolved by the stub `resolvePhoto` in `lib/mock/photos.ts`.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | 0 problems |
+| `pnpm build` | exit 0; `/design-system` static; no `fixtures` route in `routes-manifest.json` or `app-path-routes-manifest.json` (0 matches) |
+| `pnpm check:tokens` / `check:messages` / `check:contrast` | clean / 634 keys, same in `en` and `fa` / 960 pairs, 0 below minimum |
+| `pnpm seed:check` | every §11 volume matches; "Every number agrees" |
+| `pnpm seed:sweep` | 105 days, one a week for two years: every number agrees on all of them, in 33 s |
+| `pnpm test:unit` (Playwright in Node, DECISIONS P2a.7) | 95 passed: invariants on 3 days and across a year, every record against its zod schema, determinism across days and four time zones, the overlay, formats, pricing, the Persian lint, the spelling glossary |
+| `pnpm test:fixtures` (installed Chrome) | 21 passed: hydration in 4 zones × 2 languages, a page rendered months ago, hooks of every kind, the book in Chrome hashing the same as in Node, simulated errors, overlay persist / reload / other tab / reset, blocked storage, old / new / garbage payloads, and the weight below |
+| `pnpm test` (`/design-system`) | 22 of 22, with the new provider. Axe alone, `--repeat-each=4`: 16 of 16 |
+| Drift test | a typed total, a moved booking, a fake payment, a review on the wrong tour, an overfilled departure, an oversized refund and a stranger on a booking each fail the invariants |
+
+**The client's bill.** Every script a page downloads, in installed Chrome through the fixture build:
+
+| | raw | gzip |
+|---|---|---|
+| A blank client page (React, Next, the root providers) | 863.0 KB | **245.9 KB** |
+| Of that, React Query, added by this phase | 19.1 KB | 6.1 KB |
+| **Importing a hook and every service, not calling them** | +32.7 KB | **+10.3 KB** |
+| **The first hook that fetches: the book, three chunks** (one 313 KB, of mostly text) | +400.6 KB | **+125.0 KB** |
+| A seeded public page (the fixture), JS | 900.3 KB | 258.2 KB; book not downloaded, no zod |
+| Its HTML, with 14 departures | 24.8 KB | 5.6 KB |
+| 48 tour cards as JSON, both languages / en / fa | 87.9 / 59.9 / 68.6 KB | 22.2 / 12.9 / 14.1 KB |
+| One flagship's body, both / en / fa | 17.7 / 8.6 / 11.4 KB | 6.6 / 3.3 / 3.7 KB |
+
+`buildDb` in Chrome: 56 ms on a quiet machine, 182 ms on a loaded one. First read through a hook: about 900 ms, including the chunk and the simulated latency. The whole §10.3 dashboard: 84 ms under Node.
+
+**The rule for later phases** is DECISIONS P2a.3. In short: importing costs 10 KB and is fine anywhere; a hook that fetches costs 125 KB once, so a public page passes server data as a `seed` and fetches anything else on intent; account and console pages just use the hooks; call `localize()` before crossing to a client component; no zod on a public page.
+
+**Numbers for the eye** on 2026-11-02: 633 upcoming departures (8 waitlisted, 9 few seats, 19 guaranteed, 43 at risk) and 77 past. 320 bookings: 150 completed, 52 fully paid, 52 deposit paid, 14 confirmed, 12 pending, 40 cancelled. Ratings per tour 3.8 to 5.0, 7 to 47 reviews. Last 30 days: gross $320,498, 40 bookings, 87 travelers, conversion 0.61%, funnel 7,155 > 2,583 > 236 > 43 > 42. Action center: 5 refunds, 30 balances, 11 reviews, 7 silent leads, 12 passports.
+
+### Bugs the checks caught (fixed)
+
+An agent's group too big for a private tour's departure. A refund of $0. Sara's trips overlapping on 20 of 105 days; a trip booked after it left on 18; a deposit due after the start on 4 (P2a.11). Ids changing across days (P2a.1). The dashboard taking 3.9 s (P2a.2). Blocked storage taking the page down, through P1's theme store (P2a.3). A stale `isPersistent()` (P2a.4). Zod in the book (P2a.5). Seasonal copy that would lie for most of the year (P2a.7). Six competing Persian spellings (P2a.10). A flaky axe test on `/design-system` (P2a.14).
+
+### Departures from the brief and why
+
+All in `docs/DECISIONS.md` section P2a. The ones that change something: no faker (§11, STACK.md), dropped from `package.json`; past departures and extra entities beyond §11's table; most reviews have no booking, because 150 trips can't write 900; services are RPC-shaped, not REST.
+
+### Known gaps
+
+- **Nobody has read all the Persian.** I wrote the Iranian pages and read samples of the rest, and a lint runs over it. Writers flagged what they were unsure of: visa lines for Iranian passports (kept loose), some approximate coordinates (Mara River, Musiara, Talek, Grey Glacier, French Valley), Machu Picchu's circuit details, Petra's ticket price, several Persian spellings with no standard form.
+- **Far-off departures read as empty:** 597 of 633 are simply "available". True of a real calendar, and the only way 317 seats make sense (DECISIONS P2a.4). A few departures this week show 0 sold and read as at risk.
+- **Two itinerary shortcuts,** forced by the 40 stays: Iceland day 4's night in Höfn has `stayId: null` (the text names the guesthouse), and all five W Trek nights point at one refuge (the text says which).
+- **The HTTP adapter is untested:** there's no server to test it against. It fails with `not_configured` when `NEXT_PUBLIC_API_URL` is unset.
+- **No display labels** for audit actions, statuses or amenities: those are UI strings for the phases that show them.
+- **A blank page is already 246 KB gz** before P3 adds anything, mostly React DOM (72), Next (46 + 45) and P1's root providers. This phase added 6. Not mine to fix here; P8 should look.
+- The book could shed about 25 KB gz by loading the 40 support conversations separately. Left, since only account and console pages pay it.
+- Safari, Firefox and real phones: not tested. Installed Chrome only.
+
+### Open questions for Ramin
+
+Nothing blocks. In `docs/DECISIONS.md` §D: read the Persian (now possible: start with `destinations/body/iran.ts` and `tours/body/persian-heartland.ts`); check the visa lines before listing. Also worth a glance: the policies the help articles now promise (P2a.11), and the mock rate of 115,000 tomans to the dollar.
+
+### UpFork lessons (preflight)
+
+`preflight` was called at the start with the phase's packages, and `search_lessons` on seeds, hydration and dates.
+
+| Lesson | Used | Held? |
+|---|---|---|
+| L-E1RZ seed anchored to now changes ids | stable slots, date in the departure's id | held; a different road to the same trap still happened (P2a.1) |
+| L-F8TB Intl in a hot loop | read it, then did it anyway | held exactly: 92 µs a call, 3.9 s (P2a.2) |
+| L-SYR7 seeding at boot took seconds | measured instead: 56–182 ms in Chrome | no worker needed here |
+| L-EDC0 useSyncExternalStore with a server snapshot | `useToday`, `useNow`, overlay flags | held: 0 hydration errors in 4 zones |
+| L-WJHH plain data module beside `"use client"` | services and schemas have no directive | held: the server reads them |
+| L-VPZW big seeds time tests out | 60 s per test | held; slowest under 22 s on a loaded machine |
+| P1.5 netstat misses a live server | runner matches the command line | held, and caught one live: a server no port listing showed |
+| Meridian 6.1 `build/` is gitignored | folder is `gen/`, checked with `git ls-files` | held |
+| BUILD-RULES: heredocs mangle `\n` and `\` | hit it twice before believing it: `\\n` became a newline, `\v` a vertical tab | held |
+
+### Lessons recorded
+
+Fifteen, `P2a.1`–`P2a.15` in `docs/LESSONS.md`. Four `kind: design`: seasonal copy against rolling dates, volumes that can't all be true, a funnel that can't go up, and Persian needing different facts. The rest: testing on many days, streams, Intl, zustand's blocked storage, React Compiler caching a bare call, zod through a constant, `\b` in Persian, "today" on a static page, a fixture out of the production build, Base UI's scroll viewport against axe, and a check that printed nothing because it had failed.
+
+### Handover for P2b (Media)
+
+**Fetch exactly these 252 ids** (also `scripts/seed/photo-slots.json`, rewritten by `pnpm seed:check`, so it can't go stale unnoticed), plus the non-seed slots of §6.1.
+
+*Convention:* `dest-<slug>-<cover|landmark|street|food|nature|aerial>`, `style-<travel style>`, `stay-<type>-<n>`, `activity-<name>`, `journal-<post slug>`. Not referenced by the seed yet, so name them this way for later phases: `hero-1`…`hero-6`, `auth-<login|register|forgot-password|reset-password|verify-email|two-factor>`, `about-1`…`about-6`, `deal-1`…`deal-8`, `system-<404|maintenance|offline|…>`.
+
+- **Destinations, 186** (31 × the 6 slots): amalfi-coast bali banff cairo-giza cape-town cappadocia dubai ha-long-bay iceland isfahan istanbul kerala kyoto maasai-mara machu-picchu maldives marrakech new-york norwegian-fjords paris patagonia petra queenstown rajasthan santorini shiraz swiss-alps sydney tokyo yazd zanzibar. Each destination's stops, in `content/destinations/body/*.ts`, name real places to search for.
+- **Stays, 24:** stay-boutique-1…4, stay-camp-1…2, stay-cruise-1…3, stay-guesthouse-1…2, stay-hotel-1…3, stay-lodge-1…3, stay-resort-1…3, stay-riad-1…2, stay-ryokan-1…2. Generic by type: 40 invented hotels share them, so no real hotel's name should show.
+- **Activities, 16** (§6.1's 20 is a minimum you may fill with these reused): activity-balloon-cappadocia, -balloon-mara, -cooking-isfahan, -desert-night-yazd, -diving-zanzibar, -felucca-aswan, -glacier-hike-iceland, -huayna-picchu, -insurance, -paragliding-interlaken, -perito-moreno-patagonia, -spa-bali, -sunset-cruise-santorini, -tea-ceremony-kyoto, -transfer, -upgrade.
+- **Styles, 8:** style-adventure, -beach, -cultural, -family, -honeymoon, -luxury, -wellness, -wildlife.
+- **Journal, 18:** journal-a-day-in-petra, -applying-for-a-schengen-visa, -cappadocia-balloons-honestly, -eating-in-istanbul-by-neighbourhood, -great-migration-month-by-month, -how-to-read-a-cancellation-policy, -iceland-winter-or-summer, -inca-trail-and-altitude-packing, -kyoto-autumn-colours-and-when-to-see-them, -maldives-on-a-sensible-budget, -small-group-or-private, -street-food-in-marrakech, -swiss-alps-with-children, -the-first-hour-after-landing, -the-persian-table-in-shiraz, -three-days-in-isfahan, -what-a-tour-designer-does, -yazd-qanats-and-the-desert-city.
+
+*Where it plugs in:* replace the body of `resolvePhoto` in `src/lib/mock/photos.ts` with a lookup in `image-meta.json`; it returns `{ id, src, width, height, blurDataURL, dominant, alt, ready }`, and nothing else has to change. `photos.ts` imports nothing heavy, and is the one file under `lib/mock` that client components may import (ESLint allows it). If `image-meta.json` gets large, keep it out of client bundles: it should reach a page through the server, per photo.
+
+### Handover for P3 (Global shell) and P4a (Home)
+
+- **In a server component:** `import { toursApi } from "@/lib/api/catalog"`, `await` it, then `localize(data, locale)` before passing it to a client component. No latency on the server. Set `export const revalidate = 86_400` on anything that shows book data. A dynamic route's `[slug]` page checks `await toursApi.bySlug(slug)` in its `layout.tsx`, not behind a `loading.tsx` (DECISIONS P1.3).
+- **In a client component:** hooks from `@/lib/api/hooks`, `useToday()` and `useNow()` from `@/lib/clock-react`. For dates and money: `formatDay`, `formatDayRange`, `formatRelativeDay`, `formatDays`, `formatNights`, `monthName` from `@/lib/format`; `formatMoney`, `moneyParts` (symbol apart, for `PriceTicker`), `defaultCurrency`, `CURRENCIES`, `currencySymbol` from `@/lib/currency`. Never `new Date()`: lint fails it.
+- **P3:**
+  - Mega menus and footer: `destinationsApi.cards(region)`, `destinationsApi.regions()`, `stylesApi.list()`, `toursApi.cards()`, `toursApi.lastMinute()`, on the server, passed down localized.
+  - Announcement bar: `marketingApi.activeBanner()`.
+  - Command palette, wishlist popover, compare tray: `useTourCards({ enabled: open })`, on intent. Don't fetch on mount: that's the 125 KB.
+  - Stores (wishlist, compare, recently viewed, currency): **`storage: createJSONStorage(() => safeStorage)` on every `persist`**, or blocked storage takes the page down. Keep ids; cards come from the hook.
+  - Demo Navigator: `resetDemoData()` from `@/lib/api/operations`, `useDemoDataIsPersistent()` to warn when changes won't last, `configureNetwork({ errorRate, latency })` from `@/lib/api/client` for the error-state switch, `exampleHref` from the registry, which now resolves every route.
+  - The signed-in traveler is `DEMO_TRAVELER_ID` in `@/lib/api/people` until P5b; the admin is `DANIEL_ID` in `@/lib/mock/ids`.
+- **P4a:**
+  - Tour cards: `toursApi.cards()` gives every field Tour Card v2 needs, computed: `rating`, `reviewCount`, `fromPriceCents`, `wasPriceCents`, `nextDeparture`, `nextSeatsLeft`, `bestSeller`, `signature`, `photoIds`. Filter and sort with `filterTours`, `tourFacets` from `@/lib/tour-cards`, in the browser, with no book.
+  - Destination Card v2: `destinationsApi.cards()`. Deals: `toursApi.deals()`. Offers: `marketingApi.featuredCoupons()`, always four running. Review wall: `reviewsApi.list({ filter: { status: "published", rating: 5 }, pageSize: 24 })`; show a review in its own language, marked by `language`, never translated.
+  - Numbers on the page (travelers, tours, countries) come from the same services: nothing typed.
+  - Stories: `contentApi.journal()`. Photo ids from the records, through `resolvePhoto`, until P2b's `<KarvanImage>` takes them.
+- **P4b, P5a:** `quote()` from `@/lib/pricing` is the live price breakdown, without the book; `useCreateBooking()` lands the booking in the shared book, with its payment, invoice, audit line and notification; its error's `code` is `sold_out`, `invalid` or `not_found`, so show the right state. `useTourDepartures(tourId, seed)` is the dates table.
+- **New shapes:** add a collection to `Db` in `lib/mock/db.ts` and it works with `updateRecord`, `createRecord` and `removeRecord`. Add a rule to `scripts/seed/invariants.ts` for anything that can drift.
+- **After changing the generators:** `pnpm seed:check`, `pnpm seed:sweep` (33 s), `pnpm test:unit`. `pnpm test:fixtures` needs port 6602 free, and leaves it free.

@@ -1,0 +1,111 @@
+import type { ISODate } from "@/lib/clock"
+import type { DepartureView } from "@/lib/mock/selectors/core"
+import { filterTours, tourFacets, type TourQuery } from "@/lib/tour-cards"
+import type { Extra } from "@/lib/schemas/catalog"
+import type { RegionId } from "@/lib/schemas/common"
+
+import { paginate, service, withBook, type ListQuery } from "./client"
+
+/** Tours, destinations, styles, stays and extras (§8.2 to §8.6, §10.7, §10.8). */
+
+export const toursApi = service("tours", {
+  cards: () => withBook("tours.cards", (book) => book.catalog.tourCards(book.live())),
+  search: (query: TourQuery = {}) => withBook("tours.search", (book) => filterTours(book.catalog.tourCards(book.live()), query)),
+  facets: (query: TourQuery = {}) => withBook("tours.facets", (book) => tourFacets(filterTours(book.catalog.tourCards(book.live()), query))),
+  bySlug: (slug: string) => withBook("tours.bySlug", (book) => book.live().tours.find((tour) => tour.slug === slug) ?? null),
+  byId: (id: string) => withBook("tours.byId", (book) => book.byId(book.live().tours, id) ?? null),
+  /** Everything /tours/[slug] renders, computed. Null for an unknown slug: the page calls notFound(). */
+  detail: (slug: string) =>
+    withBook("tours.detail", async (book) => {
+      const db = book.live()
+      const tour = db.tours.find((item) => item.slug === slug)
+      if (!tour) return null
+      const body = await book.bodies.tourBody(db, tour.id)
+      if (!body) return null
+      const stayIds = [...new Set(body.itinerary.flatMap((day) => (day.stayId ? [day.stayId] : [])))]
+      return {
+        tour,
+        body,
+        card: book.catalog.tourCard(db, tour),
+        stats: book.core.tourStats(db, tour.id),
+        departures: book.core.departuresForTour(db, tour.id),
+        destinations: tour.destinationIds.map((id) => book.byId(db.destinations, id)).filter((item) => item !== undefined),
+        stays: stayIds.map((id) => book.byId(db.stays, id)).filter((item) => item !== undefined),
+        extras: tour.extraIds.map((id) => book.byId(db.extras, id)).filter((item) => item !== undefined),
+        designer: book.byId(db.staff, tour.designerId) ?? null,
+        similar: book.catalog.similarTours(db, tour.id),
+      }
+    }),
+  /** An itinerary alone, for the traveler's trip page and the admin's tour page. */
+  body: (tourId: string) => withBook("tours.body", (book) => book.bodies.tourBody(book.live(), tourId)),
+  deals: () => withBook("tours.deals", (book) => book.catalog.dealTours(book.live())),
+  lastMinute: (limit = 6) => withBook("tours.lastMinute", (book) => book.catalog.lastMinute(book.live(), limit)),
+  /** Every published slug, for generateStaticParams and the sitemap. */
+  slugs: () => withBook("tours.slugs", (book) => book.live().tours.map((tour) => tour.slug)),
+})
+
+export const destinationsApi = service("destinations", {
+  cards: (region?: RegionId) =>
+    withBook("destinations.cards", (book) => book.catalog.destinationCards(book.live()).filter((card) => !region || card.region === region)),
+  bySlug: (slug: string) => withBook("destinations.bySlug", (book) => book.live().destinations.find((item) => item.slug === slug) ?? null),
+  detail: (slug: string) =>
+    withBook("destinations.detail", async (book) => {
+      const db = book.live()
+      const destination = db.destinations.find((item) => item.slug === slug)
+      if (!destination) return null
+      const body = await book.bodies.destinationBody(db, destination.id)
+      if (!body) return null
+      return {
+        destination,
+        body,
+        card: book.catalog.destinationCard(db, destination),
+        tours: db.tours.filter((tour) => tour.destinationIds.includes(destination.id)).map((tour) => book.catalog.tourCard(db, tour)),
+        stays: db.stays.filter((stay) => stay.destinationId === destination.id),
+      }
+    }),
+  regions: () => withBook("destinations.regions", (book) => book.live().regions),
+  slugs: () => withBook("destinations.slugs", (book) => book.live().destinations.map((item) => item.slug)),
+})
+
+export const stylesApi = service("styles", {
+  list: () => withBook("styles.list", (book) => book.live().travelStyles),
+  detail: (slug: string) =>
+    withBook("styles.detail", (book) => {
+      const db = book.live()
+      const style = db.travelStyles.find((item) => item.slug === slug)
+      if (!style) return null
+      return { style, tours: db.tours.filter((tour) => (tour.styles as string[]).includes(slug)).map((tour) => book.catalog.tourCard(db, tour)) }
+    }),
+})
+
+export const extrasApi = service("extras", {
+  list: (query?: ListQuery<Extra>) => withBook("extras.list", (book) => paginate(book.live().extras, { pageSize: 0, ...query })),
+  stays: () => withBook("extras.stays", (book) => book.live().stays),
+})
+
+/** Departures with their computed seats. */
+export const departuresApi = service("departures", {
+  forTour: (tourId: string) => withBook("departures.forTour", (book) => book.core.departuresForTour(book.live(), tourId)),
+  byId: (id: string) => withBook("departures.byId", (book) => book.core.departureById(book.live(), id) ?? null),
+  list: (query?: ListQuery<DepartureView>) =>
+    withBook("departures.list", (book) => paginate(book.core.allDepartures(book.live()), { pageSize: 50, ...query })),
+  between: (from: ISODate, to: ISODate) =>
+    withBook("departures.between", (book) => book.core.allDepartures(book.live()).filter((view) => view.startDate >= from && view.startDate <= to)),
+  /** The manifest of §10.5: everyone on it, with what operations must know. */
+  manifest: (id: string) =>
+    withBook("departures.manifest", (book) => {
+      const db = book.live()
+      const departure = book.core.departureById(db, id)
+      if (!departure) return null
+      const bookings = db.bookings.filter((booking) => booking.departureId === id && booking.status !== "cancelled")
+      const travelers = bookings.flatMap((booking) =>
+        booking.travelerIds.flatMap((travelerId) => {
+          const traveler = book.byId(db.travelers, travelerId)
+          return traveler ? [{ traveler, bookingId: booking.id, customerId: booking.customerId }] : []
+        }),
+      )
+      const named = travelers.length
+      const seats = bookings.reduce((sum, booking) => sum + book.core.seatsOf(booking), 0)
+      return { departure, tour: book.byId(db.tours, departure.tourId) ?? null, guide: book.byId(db.guides, departure.guideId) ?? null, bookings, travelers, seats, namesPending: seats - named }
+    }),
+})

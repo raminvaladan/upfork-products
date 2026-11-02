@@ -16,6 +16,13 @@ async function setTheme(page: Page, mode: "light" | "dark", preset = "firouzeh")
 async function visit(page: Page, path: string) {
   await page.goto(path, { waitUntil: "networkidle" })
   await page.evaluate(() => document.fonts.ready)
+  // Base UI's scroll viewport starts at tabindex -1 and turns 0 once it has measured itself, up to 500 ms after load. Axe run
+  // inside that window reports scrollable-region-focusable on a region that's fine (docs/LESSONS.md, P2a.14). P8's qa:a11y needs this too.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('[data-slot="scroll-area-viewport"]')].every(
+      (element) => element.getAttribute("tabindex") !== "-1" || element.scrollHeight <= element.clientHeight,
+    ),
+  )
 }
 
 for (const { path, lang, dir } of ROUTES) {

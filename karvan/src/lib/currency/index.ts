@@ -1,0 +1,92 @@
+import { intlTag, type Locale } from "@/lib/i18n/locales"
+import type { DisplayCurrency } from "@/lib/schemas/common"
+
+/**
+ * Display currencies (brief §4). The book holds every amount in USD minor units; this file only shows them. The rates are a
+ * **mock table**, fixed so that prices don't jump between server and browser, never live and never a quote.
+ *
+ * IRT is the toman, which ISO 4217 doesn't list and Intl can't name, so it gets its word from here.
+ */
+export const CURRENCIES = ["USD", "EUR", "GBP", "AED", "TRY", "IRT"] as const satisfies readonly DisplayCurrency[]
+
+/** Units of each currency to one US dollar. */
+export const RATES: Record<DisplayCurrency, number> = { USD: 1, EUR: 0.92, GBP: 0.78, AED: 3.6725, TRY: 41, IRT: 115_000 }
+
+const TOMAN = { en: "Toman", fa: "تومان" } as const
+
+/** `fa` opens in tomans with Persian digits, everyone else in dollars (brief §4). */
+export const defaultCurrency = (locale: Locale): DisplayCurrency => (locale === "fa" ? "IRT" : "USD")
+
+/** The amount in that currency's whole units, unrounded. */
+export const convertCents = (cents: number, currency: DisplayCurrency) => (cents / 100) * RATES[currency]
+
+/** The whole units a charge comes to: what a payment records. */
+export const chargedAmount = (cents: number, currency: DisplayCurrency) => Math.round(convertCents(cents, currency))
+
+export type MoneyOptions = {
+  currency: DisplayCurrency
+  /** Shows cents on an invoice; tomans go to the unit instead of the nearest thousand. */
+  precise?: boolean
+  /** "$2.4K", "۲۸۵ میلیون تومان": for charts and KPI tiles. */
+  compact?: boolean
+}
+
+/** The money, in parts, so a price ticker can roll the digits and hold the symbol still. */
+export type MoneyParts = {
+  /** The number shown, rounded the way the text is. */
+  value: number
+  /** Whatever comes before the digits, spaces and direction marks included. */
+  prefix: string
+  /** Whatever comes after them. */
+  suffix: string
+  text: string
+}
+
+/** Building a formatter costs about 90 µs, and a table of a thousand rows asks a thousand times. */
+const formatters = new Map<string, Intl.NumberFormat>()
+
+function numberFormat(tag: string, options: Intl.NumberFormatOptions) {
+  const key = tag + JSON.stringify(options)
+  let formatter = formatters.get(key)
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(tag, options)
+    formatters.set(key, formatter)
+  }
+  return formatter
+}
+
+export function moneyParts(locale: Locale, cents: number, { currency, precise = false, compact = false }: MoneyOptions): MoneyParts {
+  const raw = convertCents(cents, currency)
+  if (currency === "IRT") {
+    const value = precise || compact ? Math.round(raw) : Math.round(raw / 1000) * 1000
+    const number = numberFormat(intlTag(locale), compact ? { notation: "compact", maximumFractionDigits: 1 } : {}).format(value)
+    const suffix = ` ${TOMAN[locale]}`
+    return { value, prefix: "", suffix, text: number + suffix }
+  }
+  const fractionDigits = precise ? 2 : 0
+  const formatter = numberFormat(intlTag(locale), {
+    style: "currency",
+    currency,
+    currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: compact ? 0 : fractionDigits,
+    maximumFractionDigits: compact ? 1 : fractionDigits,
+    ...(compact ? { notation: "compact" as const } : {}),
+  })
+  const parts = formatter.formatToParts(raw)
+  const isDigits = (type: string) => type === "integer" || type === "group" || type === "decimal" || type === "fraction"
+  const firstDigit = parts.findIndex((part) => isDigits(part.type))
+  const lastDigit = parts.findLastIndex((part) => isDigits(part.type))
+  const prefix = parts.slice(0, firstDigit).map((part) => part.value).join("")
+  const suffix = parts.slice(lastDigit + 1).map((part) => part.value).join("")
+  const scale = 10 ** fractionDigits
+  return { value: Math.round(raw * scale) / scale, prefix, suffix, text: parts.map((part) => part.value).join("") }
+}
+
+export const formatMoney = (locale: Locale, cents: number, options: MoneyOptions) => moneyParts(locale, cents, options).text
+
+/** A currency's own symbol or word, for the switcher. */
+export function currencySymbol(locale: Locale, currency: DisplayCurrency) {
+  if (currency === "IRT") return TOMAN[locale]
+  const parts = new Intl.NumberFormat(intlTag(locale), { style: "currency", currency, currencyDisplay: "narrowSymbol" }).formatToParts(0)
+  return parts.find((part) => part.type === "currency")?.value ?? currency
+}

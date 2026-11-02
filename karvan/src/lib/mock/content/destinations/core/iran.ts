@@ -1,0 +1,58 @@
+import type { DestinationCore } from "@/lib/schemas/catalog"
+
+export const iranCore: DestinationCore[] = [
+  {
+    id: "dst-isfahan",
+    slug: "isfahan",
+    region: "mena",
+    name: { en: "Isfahan", fa: "اصفهان" },
+    country: { en: "Iran", fa: "ایران" },
+    countryCode: "ir",
+    coords: { lat: 32.6546, lng: 51.668 },
+    currency: "IRR",
+    language: { en: "Persian", fa: "فارسی" },
+    timezone: "Asia/Tehran",
+    bestMonths: [3, 4, 5, 9, 10, 11],
+    tagline: {
+      en: "Half the world, in blue tile and evening bridges.",
+      fa: "نصف جهان، با کاشی آبی و غروب‌های زیر طاق پل‌ها.",
+    },
+    costPerDayUsd: 130,
+  },
+  {
+    id: "dst-shiraz",
+    slug: "shiraz",
+    region: "mena",
+    name: { en: "Shiraz", fa: "شیراز" },
+    country: { en: "Iran", fa: "ایران" },
+    countryCode: "ir",
+    coords: { lat: 29.5918, lng: 52.5837 },
+    currency: "IRR",
+    language: { en: "Persian", fa: "فارسی" },
+    timezone: "Asia/Tehran",
+    bestMonths: [3, 4, 5, 10, 11],
+    tagline: {
+      en: "Poets' tombs, orange blossom, and the road to Persepolis.",
+      fa: "شهر حافظ و سعدی، بوی بهارنارنج و راهی که به تخت جمشید می‌رسد.",
+    },
+    costPerDayUsd: 120,
+  },
+  {
+    id: "dst-yazd",
+    slug: "yazd",
+    region: "mena",
+    name: { en: "Yazd", fa: "یزد" },
+    country: { en: "Iran", fa: "ایران" },
+    countryCode: "ir",
+    coords: { lat: 31.8974, lng: 54.3569 },
+    currency: "IRR",
+    language: { en: "Persian", fa: "فارسی" },
+    timezone: "Asia/Tehran",
+    bestMonths: [3, 4, 5, 10, 11],
+    tagline: {
+      en: "A mud-brick city that learned to live with the desert.",
+      fa: "شهری خشتی که بلد است با کویر زندگی کند.",
+    },
+    costPerDayUsd: 110,
+  },
+]

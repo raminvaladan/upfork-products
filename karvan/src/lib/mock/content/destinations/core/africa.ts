@@ -1,0 +1,58 @@
+import type { DestinationCore } from "@/lib/schemas/catalog"
+
+export const africaCore: DestinationCore[] = [
+  {
+    id: "dst-maasai-mara",
+    slug: "maasai-mara",
+    region: "africa",
+    name: { en: "Maasai Mara", fa: "ماسای مارا" },
+    country: { en: "Kenya", fa: "کنیا" },
+    countryCode: "ke",
+    coords: { lat: -1.49, lng: 35.1439 },
+    currency: "KES",
+    language: { en: "Swahili and English", fa: "سواحیلی و انگلیسی" },
+    timezone: "Africa/Nairobi",
+    bestMonths: [1, 2, 7, 8, 9, 10],
+    tagline: {
+      en: "Open grass, big cats and a river the wildebeest have to cross.",
+      fa: "علفزار تا چشم کار می‌کند، گربه‌سانان بزرگ و رودی که گله‌ها باید از آن بگذرند.",
+    },
+    costPerDayUsd: 520,
+  },
+  {
+    id: "dst-cape-town",
+    slug: "cape-town",
+    region: "africa",
+    name: { en: "Cape Town", fa: "کیپ‌تاون" },
+    country: { en: "South Africa", fa: "آفریقای جنوبی" },
+    countryCode: "za",
+    coords: { lat: -33.9249, lng: 18.4241 },
+    currency: "ZAR",
+    language: { en: "English, Afrikaans and Xhosa", fa: "انگلیسی، آفریکانس و خوسا" },
+    timezone: "Africa/Johannesburg",
+    bestMonths: [1, 2, 3, 4, 10, 11, 12],
+    tagline: {
+      en: "A flat-topped mountain over the city, and penguins on the way to the Cape.",
+      fa: "کوهی با قلهٔ صاف بالای شهر، و پنگوئن‌ها سر راه دماغهٔ امید نیک.",
+    },
+    costPerDayUsd: 230,
+  },
+  {
+    id: "dst-zanzibar",
+    slug: "zanzibar",
+    region: "africa",
+    name: { en: "Zanzibar", fa: "زنگبار" },
+    country: { en: "Tanzania", fa: "تانزانیا" },
+    countryCode: "tz",
+    coords: { lat: -6.165, lng: 39.199 },
+    currency: "TZS",
+    language: { en: "Swahili and English", fa: "سواحیلی و انگلیسی" },
+    timezone: "Africa/Dar_es_Salaam",
+    bestMonths: [1, 2, 6, 7, 8, 9, 10],
+    tagline: {
+      en: "Carved doors, clove farms and a white beach at the end of the road.",
+      fa: "درهای کنده‌کاری‌شده، باغ‌های میخک و نامی که خودش فارسی است.",
+    },
+    costPerDayUsd: 210,
+  },
+]

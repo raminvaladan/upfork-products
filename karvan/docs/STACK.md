@@ -103,7 +103,7 @@ built (no app exists yet).
 | `@react-pdf/renderer` | PDF | 4.9.0 | **4.9.0** | peers `react ^16.8 … ^19`. Client only; Persian shaping and a Vazirmatn `Font.register` are **unverified**: P4b tests the itinerary PDF in `fa` first |
 | `@dicebear/core`, `@dicebear/styles` | avatars | 10.7.0, 10.6.0 | **same** | row 8. `@dicebear/styles` ships every style's licence in `LICENSE.md`. CC0 (no credit needed): Lorelei, Lorelei Neutral, Notionists, Notionists Neutral, Open Peeps, Thumbs, Shapes, Initials, Identicon, Rings, … **CC BY 4.0** (credit needed): Adventurer, Micah, Big Ears, Big Smile, Personas, Toon Head, Dylan, Fun Emoji, Croodles, Miniavs, Glyphs. Avataaars and Bottts are "free for personal and commercial use". P2b picks one CC0 style and records it in `CREDITS.md` |
 | `sharp` | images | 0.35.5 | **0.35.5** | devDependency; `allowBuilds: sharp: true` in `pnpm-workspace.yaml` |
-| `@faker-js/faker` | mock data | 10.6.0 | **10.6.0** | fixed seed |
+| ~~`@faker-js/faker`~~ | mock data | 10.6.0 | **removed in P2a** | named PRNG streams and hand-written name pools instead (DECISIONS P2a.5) |
 
 ### Fonts (self-hosted from npm, no build-time call to Google)
 
@@ -196,7 +196,6 @@ in the background.**
     "@dicebear/styles": "10.6.0",
     "flag-icons": "7.6.0",
     "canvas-confetti": "1.9.4",
-    "@faker-js/faker": "10.6.0",
     "geist": "1.9.0",
     "@fontsource/instrument-serif": "5.3.0",
     "@fontsource-variable/vazirmatn": "5.3.0"

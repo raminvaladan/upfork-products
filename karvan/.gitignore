@@ -8,6 +8,9 @@
 .env*
 !.env.example
 
+# The data fixture's own build (DECISIONS P2a.8)
+/.next-fixtures/
+
 # Playwright output
 /test-results/
 /playwright-report/

@@ -103,7 +103,7 @@ export interface Route {
   readonly expect: number
   /** Names of the dynamic segments, in order. */
   readonly params: readonly string[]
-  /** One real value per dynamic segment, only where it is known before the seed exists. */
+  /** One real value per dynamic segment. The seed keeps these ids stable, and a test checks each is a real record (tests/unit/invariants.spec.ts). */
   readonly example?: Params
   /** Every value when the set is closed (the eight travel styles). */
   readonly allParams?: readonly Params[]
@@ -194,7 +194,7 @@ export const ROUTES: readonly Route[] = Object.freeze([
   // ---- Site (brief §4.1) ------------------------------------------------------------------------------------
   site({ id: "site.home", path: "/", phase: "P4a", key: true }),
   site({ id: "site.tours", path: "/tours", phase: "P4b", key: true }),
-  site({ id: "site.tours.detail", path: "/tours/[slug]", phase: "P4b", key: true }),
+  site({ id: "site.tours.detail", path: "/tours/[slug]", phase: "P4b", key: true, example: { slug: "kyoto-autumn-colours" } }),
   site({ id: "site.destinations", path: "/destinations", phase: "P4c" }),
   site({ id: "site.destinations.detail", path: "/destinations/[slug]", phase: "P4c", example: { slug: "kyoto" } }),
   site({
@@ -209,11 +209,11 @@ export const ROUTES: readonly Route[] = Object.freeze([
   site({ id: "site.compare", path: "/compare", phase: "P4c" }),
   site({ id: "site.track-booking", path: "/track-booking", phase: "P4c" }),
   site({ id: "site.journal", path: "/journal", phase: "P4d" }),
-  site({ id: "site.journal.detail", path: "/journal/[slug]", phase: "P4d" }),
+  site({ id: "site.journal.detail", path: "/journal/[slug]", phase: "P4d", example: { slug: "the-first-hour-after-landing" } }),
   site({ id: "site.about", path: "/about", phase: "P4d" }),
   site({ id: "site.contact", path: "/contact", phase: "P4d" }),
   site({ id: "site.help", path: "/help", phase: "P4d" }),
-  site({ id: "site.help.article", path: "/help/[category]/[article]", phase: "P4d" }),
+  site({ id: "site.help.article", path: "/help/[category]/[article]", phase: "P4d", example: { category: "booking", article: "how-to-book-a-tour" } }),
   site({ id: "site.gift-cards", path: "/gift-cards", phase: "P4d" }),
   site({ id: "site.partners", path: "/partners", phase: "P4d" }),
   site({ id: "site.careers", path: "/careers", phase: "P4d" }),
@@ -233,7 +233,7 @@ export const ROUTES: readonly Route[] = Object.freeze([
     query: { step: "travelers" },
     queryVariants: [{ step: "travelers" }, { step: "extras" }, { step: "payment" }, { step: "review" }],
   }),
-  booking({ id: "booking.success", path: "/checkout/success/[ref]", phase: "P5a" }),
+  booking({ id: "booking.success", path: "/checkout/success/[ref]", phase: "P5a", example: { ref: "TRV-W4CA9N" } }),
   booking({ id: "booking.failed", path: "/checkout/failed", phase: "P5a" }),
 
   // ---- Auth: the (auth) split-screen layout (brief §8.16) ----------------------------------------------------
@@ -249,15 +249,15 @@ export const ROUTES: readonly Route[] = Object.freeze([
   // ---- Account: "My Karvan" (brief §9) ---------------------------------------------------------------------
   account({ id: "account.overview", path: "/account", phase: "P6a", key: true }),
   account({ id: "account.trips", path: "/account/trips", phase: "P6a" }),
-  account({ id: "account.trips.detail", path: "/account/trips/[ref]", phase: "P6a", key: true }),
+  account({ id: "account.trips.detail", path: "/account/trips/[ref]", phase: "P6a", key: true, example: { ref: "TRV-W4CA9N" } }),
   account({ id: "account.wishlist", path: "/account/wishlist", phase: "P6b" }),
-  account({ id: "account.wishlist.collection", path: "/account/wishlist/[collection]", phase: "P6b" }),
+  account({ id: "account.wishlist.collection", path: "/account/wishlist/[collection]", phase: "P6b", example: { collection: "col-sara-japan" } }),
   account({ id: "account.payments", path: "/account/payments", phase: "P6b" }),
   account({ id: "account.rewards", path: "/account/rewards", phase: "P6b" }),
   account({ id: "account.reviews", path: "/account/reviews", phase: "P6b" }),
   account({ id: "account.travelers", path: "/account/travelers", phase: "P6b" }),
   account({ id: "account.messages", path: "/account/messages", phase: "P6b" }),
-  account({ id: "account.messages.thread", path: "/account/messages/[thread]", phase: "P6b" }),
+  account({ id: "account.messages.thread", path: "/account/messages/[thread]", phase: "P6b", example: { thread: "TCK-1001" } }),
   account({ id: "account.notifications", path: "/account/notifications", phase: "P6b" }),
   account({
     id: "account.settings",
@@ -281,32 +281,32 @@ export const ROUTES: readonly Route[] = Object.freeze([
   admin({ id: "admin.bookings.calendar", path: "/admin/bookings/calendar", phase: "P7b" }),
   admin({ id: "admin.bookings.board", path: "/admin/bookings/board", phase: "P7b" }),
   admin({ id: "admin.bookings.new", path: "/admin/bookings/new", phase: "P7b" }),
-  admin({ id: "admin.bookings.detail", path: "/admin/bookings/[ref]", phase: "P7b" }),
-  admin({ id: "admin.bookings.edit", path: "/admin/bookings/[ref]/edit", phase: "P7b" }),
+  admin({ id: "admin.bookings.detail", path: "/admin/bookings/[ref]", phase: "P7b", example: { ref: "TRV-W4CA9N" } }),
+  admin({ id: "admin.bookings.edit", path: "/admin/bookings/[ref]/edit", phase: "P7b", example: { ref: "TRV-W4CA9N" } }),
   admin({ id: "admin.departures", path: "/admin/departures", phase: "P7b" }),
   admin({ id: "admin.departures.calendar", path: "/admin/departures/calendar", phase: "P7b" }),
-  admin({ id: "admin.departures.detail", path: "/admin/departures/[id]", phase: "P7b" }),
+  admin({ id: "admin.departures.detail", path: "/admin/departures/[id]", phase: "P7b", example: { id: "dep_03_sara" } }),
   admin({ id: "admin.leads", path: "/admin/leads", phase: "P7f" }),
-  admin({ id: "admin.leads.detail", path: "/admin/leads/[id]", phase: "P7f" }),
+  admin({ id: "admin.leads.detail", path: "/admin/leads/[id]", phase: "P7f", example: { id: "led-001" } }),
   // Catalog
   admin({ id: "admin.tours", path: "/admin/tours", phase: "P7c" }),
   admin({ id: "admin.tours.new", path: "/admin/tours/new", phase: "P7c", key: true }),
-  admin({ id: "admin.tours.detail", path: "/admin/tours/[id]", phase: "P7c" }),
-  admin({ id: "admin.tours.edit", path: "/admin/tours/[id]/edit", phase: "P7c" }),
+  admin({ id: "admin.tours.detail", path: "/admin/tours/[id]", phase: "P7c", example: { id: "tr-kyoto-autumn-colours" } }),
+  admin({ id: "admin.tours.edit", path: "/admin/tours/[id]/edit", phase: "P7c", example: { id: "tr-kyoto-autumn-colours" } }),
   admin({ id: "admin.destinations", path: "/admin/destinations", phase: "P7c" }),
-  admin({ id: "admin.destinations.detail", path: "/admin/destinations/[id]", phase: "P7c" }),
+  admin({ id: "admin.destinations.detail", path: "/admin/destinations/[id]", phase: "P7c", example: { id: "dst-kyoto" } }),
   admin({ id: "admin.extras", path: "/admin/extras", phase: "P7c" }),
   admin({ id: "admin.stays", path: "/admin/stays", phase: "P7c" }),
   // Customers
   admin({ id: "admin.customers", path: "/admin/customers", phase: "P7d" }),
-  admin({ id: "admin.customers.detail", path: "/admin/customers/[id]", phase: "P7d" }),
+  admin({ id: "admin.customers.detail", path: "/admin/customers/[id]", phase: "P7d", example: { id: "cus-sara-ahmadi" } }),
   admin({ id: "admin.customers.segments", path: "/admin/customers/segments", phase: "P7d" }),
   admin({ id: "admin.reviews", path: "/admin/reviews", phase: "P7d" }),
   admin({ id: "admin.support", path: "/admin/support", phase: "P7d" }),
-  admin({ id: "admin.support.ticket", path: "/admin/support/[ticket]", phase: "P7d" }),
+  admin({ id: "admin.support.ticket", path: "/admin/support/[ticket]", phase: "P7d", example: { ticket: "TCK-1001" } }),
   // Partners
   admin({ id: "admin.suppliers", path: "/admin/suppliers", phase: "P7f" }),
-  admin({ id: "admin.suppliers.detail", path: "/admin/suppliers/[id]", phase: "P7f" }),
+  admin({ id: "admin.suppliers.detail", path: "/admin/suppliers/[id]", phase: "P7f", example: { id: "sup-kamogawa-stays" } }),
   admin({ id: "admin.guides", path: "/admin/guides", phase: "P7f" }),
   admin({ id: "admin.agents", path: "/admin/agents", phase: "P7f" }),
   // Marketing
@@ -320,12 +320,12 @@ export const ROUTES: readonly Route[] = Object.freeze([
   admin({ id: "admin.refunds", path: "/admin/refunds", phase: "P7e" }),
   admin({ id: "admin.invoices", path: "/admin/invoices", phase: "P7e" }),
   admin({ id: "admin.invoices.new", path: "/admin/invoices/new", phase: "P7e" }),
-  admin({ id: "admin.invoices.detail", path: "/admin/invoices/[id]", phase: "P7e" }),
+  admin({ id: "admin.invoices.detail", path: "/admin/invoices/[id]", phase: "P7e", example: { id: "INV-104045" } }),
   admin({ id: "admin.payouts", path: "/admin/payouts", phase: "P7e" }),
   admin({ id: "admin.finance.reports", path: "/admin/finance/reports", phase: "P7e" }),
   // Content
   admin({ id: "admin.content.journal", path: "/admin/content/journal", phase: "P7f" }),
-  admin({ id: "admin.content.journal.edit", path: "/admin/content/journal/[id]", phase: "P7f" }),
+  admin({ id: "admin.content.journal.edit", path: "/admin/content/journal/[id]", phase: "P7f", example: { id: "jrn-the-first-hour-after-landing" } }),
   admin({ id: "admin.content.pages", path: "/admin/content/pages", phase: "P7f" }),
   admin({ id: "admin.content.faqs", path: "/admin/content/faqs", phase: "P7f" }),
   admin({ id: "admin.content.media", path: "/admin/content/media", phase: "P7f" }),
@@ -346,7 +346,7 @@ export const ROUTES: readonly Route[] = Object.freeze([
   admin({ id: "admin.settings.taxes", path: "/admin/settings/taxes", phase: "P7g" }),
   admin({ id: "admin.settings.notifications", path: "/admin/settings/notifications", phase: "P7g" }),
   admin({ id: "admin.settings.email-templates", path: "/admin/settings/email-templates", phase: "P7g" }),
-  admin({ id: "admin.settings.email-templates.edit", path: "/admin/settings/email-templates/[id]", phase: "P7g" }),
+  admin({ id: "admin.settings.email-templates.edit", path: "/admin/settings/email-templates/[id]", phase: "P7g", example: { id: "booking-confirmation" } }),
   admin({ id: "admin.settings.team", path: "/admin/settings/team", phase: "P7g" }),
   admin({ id: "admin.settings.roles", path: "/admin/settings/roles", phase: "P7g" }),
   admin({ id: "admin.settings.integrations", path: "/admin/settings/integrations", phase: "P7g" }),
@@ -503,7 +503,7 @@ export function hrefFor(route: Route, options: HrefOptions = {}): string {
   return located + toQueryString(options.query ?? route.query)
 }
 
-/** The route's link with its known example values, or undefined while a param has none (P2a fills them from the seed). */
+/** The route's link with its example values. */
 export function exampleHref(route: Route, locale: Locale = DEFAULT_LOCALE, query?: Params): string | undefined {
   if (isDynamic(route) && !route.example) return undefined
   return hrefFor(route, { params: route.example, locale, query })

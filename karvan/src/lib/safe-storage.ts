@@ -1,0 +1,45 @@
+/**
+ * localStorage that can't throw. Blocked site data throws just for touching `window.localStorage`, and a full disk throws on
+ * `setItem`. It falls back to memory for the session, so a feature keeps working and only the reload forgets.
+ *
+ * Use it for every zustand `persist` store: `storage: createJSONStorage(() => safeStorage)`. With zustand's default, blocked
+ * storage leaves `store.persist` undefined and `store.persist.rehydrate()` takes the whole page down (docs/LESSONS.md, P2a).
+ */
+
+const memory = new Map<string, string>()
+
+function real(): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage
+  } catch {
+    return null
+  }
+}
+
+export const safeStorage = {
+  getItem(key: string): string | null {
+    try {
+      const value = real()?.getItem(key)
+      if (value !== undefined && value !== null) return value
+    } catch {
+      // Falls through to what this session has.
+    }
+    return memory.get(key) ?? null
+  },
+  setItem(key: string, value: string) {
+    memory.set(key, value)
+    try {
+      real()?.setItem(key, value)
+    } catch {
+      // Kept in memory.
+    }
+  },
+  removeItem(key: string) {
+    memory.delete(key)
+    try {
+      real()?.removeItem(key)
+    } catch {
+      // Gone from memory, which is all this session reads.
+    }
+  },
+}
