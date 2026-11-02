@@ -1003,3 +1003,56 @@ orchestrator reviews them before anything is published. Numbers are `P<phase>.<n
 - fix: build at 62 and step down by 4 until the folder fits the budget; do not trade quality for the last 10%.
 - check: see docs/PROGRESS.md P2b for the folder size per quality.
 - evidence: the table above, from `.cache/q.ts`; the crops are `.cache/q-dest-bali-cover.jpg` and `.cache/q-dest-amalfi-coast-cover.jpg`.
+
+## P2b.8 — A constant exported from a "use client" file reaches a server component as a reference: `Object.values()` of it is `[]`, with no error
+- kind: my-mistake
+- rule: If a server page needs ids or a list that a client section also uses, put them in a plain `.ts` module both import. An `export const` from a `"use client"` file is a client reference on the server (L-WJHH said so; I read it and did it anyway).
+- applies_to: next@16 app router, any `"use client"` module that exports data
+- packages: next@16.4.3
+- assumed: a `const` exported beside a client component is importable from the server like any other module.
+- happened: the Photography section's three picture ids were exported from the client file; the server page did `Object.values(DS_PHOTOS)` to fetch their alt texts. It got `[]`: every `<img alt="">` on the page, no error, no warning, a clean `next build`. Found by the e2e test "alt text says what the picture shows" (`Received: 0`), not by the build.
+- why: the server sees a `"use client"` module only as references to its exports.
+- fix: `components/design-system/photography-ids.ts`, plain data, imported by both.
+- check: the test above passes in en and fa after the move.
+- evidence: before, `curl /design-system | grep -o '<img[^>]*>'` showed `alt=""` on the first image, which should have said what the Isfahan mosque shows.
+
+## P2b.9 — sharp's `stats().dominant` is a coarse histogram bin: it called a blue-tiled mosque #080808, and 38 of 284 pictures the same
+- kind: not-in-docs
+- rule: If you need a picture's "dominant colour" for a loading background, use the mean (`resize(1, 1)`), not `stats().dominant`: that one returns the centre of a 32-wide bin, so dark and light pictures collapse to #080808 and #f8f8f8.
+- applies_to: sharp@0.35
+- packages: sharp@0.35.5
+- assumed: `stats().dominant` is the most common colour, usable as the box colour while the photo loads.
+- happened: across the 284 pictures it produced 150 distinct values, led by `080808` (38 pictures), `f8f8f8` (20), `180808` (11), `e8e8e8` (11). The Isfahan cover, a field of blue and turquoise tile, got `080808`. A black box then a coloured picture is the jump the placeholder exists to prevent.
+- why: the dominant colour comes from a 3-bits-a-channel histogram and is the bin's centre; a picture with lots of mid-tone detail spreads across bins and the darkest or lightest bin can win.
+- fix: `describe()` in `scripts/images/build.ts` resizes to 1 × 1 with the cubic kernel and writes that, so every picture has its own: 284 distinct of 284; the Isfahan cover is now `#505c66`.
+- check: `node -e` over `image-lite.json`: distinct dominant values 150 before, 284 after.
+- evidence: the counts above; `pnpm images:build --meta-only` regenerates the JSON from the files on disk in under a minute.
+- snippet:
+  ```ts
+  const mean = await sharp(data).resize(1, 1, { fit: "fill", kernel: "cubic" }).removeAlpha().raw().toBuffer()
+  const dominant = [...mean].map((n) => n.toString(16).padStart(2, "0")).join("")
+  ```
+
+## P2b.10 — White text over Karvan's bottom scrim passes on every photograph only when it sits in the lowest 15% of the box
+- kind: design
+- rule: If a heading goes over a photograph with `.scrim-bottom`, keep it centred within about 15% of the bottom edge: at 20% up, 35 of 284 photographs fall under 4.5:1, at 30% up 168, at 40% up 244. Higher than that, strengthen the scrim or use a plain card.
+- applies_to: other: text over photographs with the eased bottom scrim, light and dark presets (night-foreground on night)
+- packages: sharp@0.35.5 (measurement only)
+- assumed: a scrim that darkens the bottom 60% of the box makes text anywhere in the lower half readable.
+- happened: composited each of the 284 stored photographs with the real mask (`.scrim-bottom`, 0.72 night under the 16-stop mask) and measured night-foreground against the brightest 5% of pixels in a heading-high band. Worst contrast per band: centred 10% up 5.41:1 (0 of 284 under 4.5); 20% up 3.27:1 (35 under 4.5, 0 under 3, so fine for 24 px text); 30% up 1.89:1 (168 under 4.5, 62 under 3); 40% up 1.27:1 (244 under 4.5, 173 under 3). The worst at 20% were `dest-cape-town-nature` (sand), `style-beach`, `dest-new-york-food` (white plates), `journal-applying-for-a-schengen-visa`.
+- why: the mask is 0.9 only at 22% of the box and 0.5 at 47% of the 60% it covers, so by the middle of the box the picture shows through and snow, sand and white plates reach the text.
+- fix: nothing in the component: the rule goes to the pages. P4a's hero, card and destination tiles put the title in the bottom 15% (or in the type-h3 size, which needs only 3:1), and a photograph with a bright lower half gets `scrim="full"` or its title in a card. `pnpm images:scrim` reruns the measurement.
+- check: `pnpm images:scrim` prints the four lines above.
+- evidence: output of the script, run on the 284 files at quality 58.
+
+## P2b.11 — A photo credit in the bottom corner collides with the title that sits in the same corner: put it top-end, on a night pill
+- kind: design
+- rule: If a hero or card carries both a title over the scrim and a credit line, don't give the credit the bottom corner: the title's last word ends where the credit starts at every width. Top end, `bg-night/60`, `text-night-foreground`, `dir="ltr"`.
+- applies_to: other: any photograph with an overlaid caption and an overlaid heading, both directions
+- packages: none
+- assumed: the lower corner is where a credit belongs, small and out of the way, over the scrim's darkest part.
+- happened: the first Photography section, at 1440 (light, dark, en, fa) and 390: "Where the day starts above the valleys" ended exactly where "Endersenkaya · CC BY-SA 4.0" began, one line apart, on all five captures; in Persian the heading is right-aligned and the credit, at the end edge, sat on the left under the first words' line. At 390 the credit overlapped the second line of the Persian heading.
+- why: the scrim exists to make the bottom corner the readable place, so both want it.
+- fix: `<span dir="ltr" class="absolute end-3 top-3 rounded-full bg-night/60 px-2.5 py-0.5 text-night-foreground">`: the top is bright sky on most heroes, so the pill carries its own darkness (a text shadow did not: first attempt). The credit is a Latin name in both languages, hence `dir="ltr"`.
+- check: `.cache/qa/p2b-run3/1440-light-en-2.png` and `390-light-en-*.png`: the title is clear of the credit, in light and dark, en and fa.
+- evidence: before, `.cache/qa/p2b-run2/sheet-1440-light-en.jpg`; after, `p2b-run3`.

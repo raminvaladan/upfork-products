@@ -87,7 +87,7 @@ export function KarvanImage({ id, alt, sizes, ratio = "auto", priority, focal, s
       {scrim === "bottom" || scrim === "full" ? <span aria-hidden="true" className="scrim-bottom pointer-events-none absolute inset-x-0 bottom-0 h-3/5" /> : null}
       {scrim === "top" ? <span aria-hidden="true" className="scrim-bottom pointer-events-none absolute inset-x-0 top-0 h-2/5 -scale-y-100" /> : null}
       {caption ? (
-        <span className="type-caption pointer-events-none absolute end-3 bottom-2 z-10 max-w-[80%] truncate text-night-muted [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]">{caption}</span>
+        <span dir="ltr" className="type-caption pointer-events-none absolute end-3 top-3 z-10 max-w-[75%] truncate rounded-full bg-night/60 px-2.5 py-0.5 text-night-foreground">{caption}</span>
       ) : null}
       {children ? <div className={cn("absolute inset-0 z-10", overlayClassName ?? "flex flex-col justify-end p-5")}>{children}</div> : null}
     </div>

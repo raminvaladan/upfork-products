@@ -33,6 +33,7 @@
     "images:sheets": "tsx scripts/images/sheets.ts",
     "images:pick": "tsx scripts/images/pick.ts",
     "images:check": "tsx scripts/images/check.ts",
+    "images:scrim": "tsx scripts/images/scrim.ts",
     "images:placeholders": "tsx scripts/images/placeholders.ts placeholders",
     "images:restore": "tsx scripts/images/placeholders.ts restore",
     "qa:screens": "node scripts/reserved.mjs qa:screens P8",

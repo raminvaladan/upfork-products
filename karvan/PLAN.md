@@ -131,20 +131,20 @@ i18n and RTL (§13)
 
 ## P2b — Media (§6)
 
-- [ ] `scripts/images/manifest.ts`: every slot with id, category, specific query, fallbacks, orientation, min width, focal point, alt in EN + FA
-- [ ] Coverage (§6.1): home hero 6 · destinations 30 × 6 (cover + landmark, street/culture, food, nature, aerial) · travel styles 8 · hotels/stays 24 · activities/add-ons 20 · journal 18 · auth screens 6 · about/company 6 · deals/promo 8 · empty states and system pages 6 (404 dunes, maintenance compass, offline lighthouse …)
-- [ ] Hero video (§6.1 optional): **not made** — crossfade + Ken Burns instead (P2b rules)
-- [ ] `pnpm images:fetch` (`scripts/images/fetch.ts`): Unsplash → Pexels → Openverse → Wikimedia in the brief's order, skipping providers that don't answer; keys in `.env.local`; stop and say exactly which free keys to add only if nothing works; Unsplash `download_location` called; raw cache in `.cache/images-raw/`; choices in `scripts/images/images.lock.json`
-- [ ] Licences: only CC0, PD, CC BY, CC BY-SA; author + licence + link recorded; never NC or ND
-- [ ] Selection (§6.3): reject watermarks, text, collages, heavy HDR, wrong place, visible brand logos, identifiable close-up faces, low resolution; one warm natural grade; variety of framing
-- [ ] `pnpm images:sheets`: labelled 6×5 contact sheets in `.cache/contact-sheets/`; **every sheet opened and checked**, mismatches replaced
-- [ ] `pnpm images:build`: sharp → `public/images/<category>/<id>.webp` (heroes ≤ 2400w, others ≤ 1600w; EXIF stripped; ≤ 60 MB in git; pushed in batches by category), `blurDataURL` + dominant colour + size → `src/lib/mock/image-meta.json`
-- [ ] `<KarvanImage>` over `next/image`: blur placeholder, correct `sizes`, focal-point `object-position`, dominant-colour background, optional caption/credit overlay, the 6 % dark-mode darkening overlay (§5.1)
-- [ ] `docs/CREDITS.md` generated; credits data for `/credits`; README states the demo photos are for preview only
-- [ ] `pnpm images:placeholders` (branded gradient + route-line placeholders) and `pnpm images:restore`
-- [ ] People avatars: DiceBear generated locally, one CC0 style (STACK.md row 8), never real faces on fake names (§6.6)
-- [ ] Original SVG empty-state / feature illustrations in brand colours: suitcase, compass, passport, map pin, boarding pass, tent, camel caravan
-- [ ] Flags via `flag-icons` (local SVG) wired up as a component
+- [x] `scripts/images/manifest.ts`: every slot with id, category, specific query, fallbacks, orientation, min width, focal point, alt in EN + FA
+- [x] Coverage (§6.1): home hero 6 · destinations 30 × 6 (cover + landmark, street/culture, food, nature, aerial) · travel styles 8 · hotels/stays 24 · activities/add-ons 20 · journal 18 · auth screens 6 · about/company 6 · deals/promo 8 · empty states and system pages 6 (404 dunes, maintenance compass, offline lighthouse …)
+- [x] Hero video (§6.1 optional): **not made** — crossfade + Ken Burns instead (P2b rules)
+- [x] `pnpm images:fetch` (`scripts/images/fetch.ts`): Unsplash → Pexels → Openverse → Wikimedia in the brief's order, skipping providers that don't answer; keys in `.env.local`; stop and say exactly which free keys to add only if nothing works; Unsplash `download_location` called; cache in `.cache/images/`; choices in `scripts/images/images.lock.json`
+- [x] Licences: only CC0, PD, CC BY, CC BY-SA; author + licence + link recorded; never NC or ND
+- [x] Selection (§6.3): reject watermarks, text, collages, heavy HDR, wrong place, visible brand logos, identifiable close-up faces, low resolution; one warm natural grade; variety of framing
+- [x] `pnpm images:sheets`: labelled 6×5 contact sheets in `.cache/contact-sheets/`; **every sheet opened and checked**, mismatches replaced
+- [x] `pnpm images:build`: sharp → `public/images/<category>/<id>.webp` (heroes ≤ 2400w, others ≤ 1600w; EXIF stripped; ≤ 60 MB in git; pushed in batches by category), `blurDataURL` + dominant colour + size → `src/lib/mock/image-meta.json`
+- [x] `<KarvanImage>` over `next/image`: blur placeholder, correct `sizes`, focal-point `object-position`, dominant-colour background, optional caption/credit overlay, the 6 % dark-mode darkening overlay (§5.1)
+- [x] `docs/CREDITS.md` generated; credits data for `/credits` (`creditsPage()`); CREDITS.md and the Photography section say the demo photos keep their own licences. The README itself is P8's
+- [x] `pnpm images:placeholders` (branded gradient + route-line placeholders) and `pnpm images:restore`
+- [x] People avatars: DiceBear generated locally, one CC0 style (STACK.md row 8), never real faces on fake names (§6.6)
+- [x] Original SVG empty-state / feature illustrations in brand colours: suitcase, compass, passport, map pin, boarding pass, tent, camel caravan
+- [x] Flags via `flag-icons` (local SVG) wired up as a component
 
 ---
 

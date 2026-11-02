@@ -10,14 +10,8 @@ import type { Locale } from "@/lib/i18n/locales"
 import { resolvePhoto } from "@/lib/mock/photos"
 import type { LocalizedText } from "@/lib/schemas/common"
 
+import { DS_PHOTOS } from "./photography-ids"
 import { Block, LocaleScope, Section, ThemeScope } from "./primitives"
-
-/** The pictures this section shows, and the strings only the server may read (alt text, credits): the page passes them in. */
-export const DS_PHOTOS = {
-  crops: "dest-isfahan-cover",
-  hero: "hero-1",
-  card: "dest-santorini-cover",
-} as const
 
 export type PhotographyProps = {
   alts: Record<string, LocalizedText | null>

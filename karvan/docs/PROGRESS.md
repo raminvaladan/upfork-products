@@ -358,3 +358,120 @@ Fifteen, `P2a.1`–`P2a.15` in `docs/LESSONS.md`. Four `kind: design`: seasonal 
 - **P4b, P5a:** `quote()` from `@/lib/pricing` is the live price breakdown, without the book; `useCreateBooking()` lands the booking in the shared book, with its payment, invoice, audit line and notification; its error's `code` is `sold_out`, `invalid` or `not_found`, so show the right state. `useTourDepartures(tourId, seed)` is the dates table.
 - **New shapes:** add a collection to `Db` in `lib/mock/db.ts` and it works with `updateRecord`, `createRecord` and `removeRecord`. Add a rule to `scripts/seed/invariants.ts` for anything that can drift.
 - **After changing the generators:** `pnpm seed:check`, `pnpm seed:sweep` (33 s), `pnpm test:unit`. `pnpm test:fixtures` needs port 6602 free, and leaves it free.
+
+---
+
+## P2b — Media (2026-11-02)
+
+### What was built
+
+- **The pipeline, end to end** (`scripts/images/`): `manifest.ts` (284 slots, 3 to 5 queries each), `fetch.ts` (`search`, `thumbs`, `full`; Wikimedia, Openverse, Unsplash and Pexels in the brief's order, a provider that fails 3 times is skipped for the run), `sheets.ts`, `pick.ts`, `build.ts`, `check.ts`, `placeholders.ts`, `scrim.ts`. All of it caches on disk (`.cache/images/`: 1,707 API answers 32 MB, 3,066 thumbnails 89 MB, 307 full sizes 214 MB) and writes through `.part` files, so a cut-off run resumes. **`scripts/images/images.lock.json` is the one source of truth for a credit**: per slot the file, author, licence, links, focal point, crop and both alt texts.
+- **284 of 284 slots filled** with 281 distinct photographs from Wikimedia Commons: the 252 the seed points at plus `hero-1…6`, `auth-*` (6), `about-1…6`, `deal-1…8`, `system-*` (6). 58.4 MB of WebP in git (budget 60), heroes 2400 px wide, the rest 1600.
+- **`<KarvanImage>`** (`src/components/media/karvan-image.tsx`): `next/image` in a box that has its size from the first paint, the photo's mean colour, a blurred 4 × 3 grid, a fade in, the focal point as `object-position`, `.photo-dim` (6 % darker in dark), `scrim` ("bottom", "top", "full") from P1's eased mask, an optional credit pill, a route-line fallback for a slot with no picture. `sizes` is required.
+- **`resolvePhoto`** (`lib/mock/photos.ts`) reads `image-lite.json` (24.4 KB, 8.2 KB gzip: size, mean colour, blur grid, focal). Alt text and credits are server-only: `lib/api/photos.server.ts` (`server-only`): `photoAlt`, `resolvePhotoServer`, `photoCredit`, `creditsPage`.
+- **`docs/CREDITS.md`** and **`src/lib/mock/credits.json`** (types in `lib/photo-credits.ts`): P4d's `/credits` reads `creditsPage()`. Simple Icons 15.22.0 (CC0), DiceBear's Lorelei (CC0, read from the style's own `meta`) and our own drawings are listed under "Everything else".
+- **Placeholders and restore:** `pnpm images:placeholders` / `pnpm images:restore` (gradient of each picture's own colour, topographic rings, route-line motif; originals to `.cache/images-originals/`). See "Checks" for what was tested.
+- **People:** `/api/avatar/<seed>.svg` draws Lorelei on the server (immutable cache), `<PersonAvatar seed name>` with initials as the fallback. **Illustrations:** seven (`suitcase`, `compass`, `passport`, `map-pin`, `boarding-pass`, `tent`, `camel-caravan`), `<Illustration name title>`, drawn with tokens only. **`<Flag code>`** over `flag-icons`.
+- **`/design-system` → Photography** (section 11, "Both directions" is now 12): four crops of one photo, what the box shows before the picture arrives, a hero with its scrim and a card, in light, dark, English and Persian, the illustrations in both themes, avatars, the licence counts.
+
+### Network, as measured (Windows laptop, home Wi-Fi, 2026-11-02)
+
+One `curl` of one Commons thumbnail: **67 KB/s at 500 px, 134 KB/s at 960 px, 204 KB/s at 1920 px** (a request costs about a second whatever its size, so big files go faster per byte). Under the real run with 3 to 4 downloads at a time: **52 to 109 KB/s for thumbnails, 118 to 149 KB/s for full sizes**; the 281 full sizes first chosen (192.5 MB) took **24 minutes**, the 3,066 thumbnails (89 MB) about 20. A slot's search is 6 to 8 API calls at about 1.2 s; all 284 took about 55 minutes with 2 in parallel. Commons never rate-limited us (no 429). Unsplash and Pexels didn't connect (no key was set); Openverse answered one search with 0 results after 38 s.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` / `pnpm lint` | exit 0 / 0 problems |
+| `pnpm build` | exit 0; `/api/avatar/[seed]` dynamic; `/design-system` static |
+| `pnpm check:tokens` / `check:messages` | clean, 225 files / 672 keys, same in `en` and `fa` |
+| `pnpm seed:check` | all volumes match; "Every number agrees"; 252 photo slots referenced |
+| `pnpm test:unit` | 95 passed |
+| `pnpm test` (installed Chrome, production build, port 6602) | **34 passed** (the 22 `/design-system` tests and the 12 in `photography.spec.ts`, 2.8 min) |
+| `pnpm test:fixtures` (installed Chrome) | 21 passed (54 s). Its `WEIGHT` line: a blank client page 883.8 KB raw / 252.0 KB gzip, a seeded public page 922.0 / 264.6, the book 435.4 / 137.4. P2a recorded 863.0 / 245.9 and 900.3 / 258.2 for the first two: the difference (+20.8 KB raw, +6.1 KB gzip) is the size of the React Query chunk (19.5 KB raw, 6.2 gzip), which is in the blank page's chunk list now, so it looks like P2a's figure left it out; I did not rebuild the P2a commit to prove it. Nothing in this phase touches the root layout or the providers |
+| **`pnpm images:check`** | **slots filled 284 / 284; 58.4 MB of 60; 281 photographs; CC BY-SA 195, CC BY 56, CC0 21, public domain 9 (no NC, no ND)**; fails on a missing slot, a missing author, licence or link, an NC/ND licence, a file under its width, over budget, or a stale `credits.json` / `CREDITS.md` |
+| **`pnpm images:check --bundle`** | **24 client scripts scanned, 0 carry an alt text or an author**; the positive control finds `image-lite.json` in a client chunk; `image-meta.json` is 129 KB and stays on the server |
+| Photography section, installed Chrome, 1440 light/dark en, 1440 light fa, 390 dark fa, 390 light en | no console error, no failed request, no sideways overflow; the section's pictures all load |
+| `pnpm images:placeholders` then `images:restore` | swapped 284 pictures in 44 s (gradients of each picture's own colour with the route line, 20 KB each, `credits.json` `mode: "placeholders"`, a marker file), then restored 284: `dest-kyoto-cover.webp` has the same SHA-1 as before, `git status` shows no `public/images` change, `mode` is `photos` again |
+
+The e2e tests in `tests/e2e/photography.spec.ts`, both languages: every photograph loads (no 4xx, no console error, none left blank); the boxes have their final size with every image request held back and don't move when they arrive; the layout-shift observer blames no photograph (under 0.005); the alt text is in the language of its part of the page; text over a photograph is the light night colour with a mask under it, in both themes; the dark theme dims by 0.06 and the light by 0; and the avatar route is stable, immutable-cached and refuses `<script>`.
+
+**Sizes.** Per category: destinations 186 files 39.8 MB, stays 24 5.1 MB, journal 18 3.8 MB, activities 16 2.7 MB, deals 8 2.1 MB, styles 8 1.3 MB, heroes 6 1.0 MB, about 6 1.0 MB, system 6 0.9 MB, auth 6 0.8 MB. The build tries quality 62 (60.6 MB), then 58 (57.9 MB at the time, 58.4 MB with the last replacements). Source widths: 223 pictures from a 3840 px thumbnail, 52 from 2400 to 3839, 9 from the original at 1800 to 2400.
+
+### The contact sheets, all opened
+
+**Candidates** (`.cache/contact-sheets/pick-*.jpg`, six candidates a slot, Wikimedia's quality and featured marks shown as Q/F): 31 destination sets (one per destination, six slots each), heroes with the first stays, the other stays (3), activities and styles (4), and the re-searches and replacements (about 25). In all about 60 sheets. **What a first look replaced:** 18 slots needed a new search with other words because nothing on the first six was usable: `activity-cooking-isfahan` (0 results for "Persian cooking" with adjectives; now a crop of the Isfahan beryani), `activity-desert-night-yazd`, `activity-diving-zanzibar`, `activity-spa-bali`, `activity-tea-ceremony-kyoto`, `activity-upgrade`, `style-luxury`, `style-wellness`, four `journal-*` (cappadocia, maldives, the persian table, the designer), `auth-login`, `about-1/2/6`, `dest-patagonia-food`, `deal-1`. The search had returned a Las Vegas "Paris" first, a crocodile, a cheetah, a heron, a pastry in a car park and a TED talk (P2b.3, P2b.4).
+
+**Final** (`.cache/contact-sheets/built-*.jpg`, the finished WebP at 4 × 3, every picture seen at its final crop): 16 sheets for the 186 destinations, 9 for the other 98, and one for the last replacements. **What the final look replaced, and why:**
+
+| Slot | Was | Became | Why |
+|---|---|---|---|
+| `dest-cairo-giza-nature` | sunset with a power line across the sun | Step Pyramid of Djoser | a wire through the focal point |
+| `dest-cape-town-cover` | empty white beach, Table Mountain a speck | Table Mountain over the surf | no subject |
+| `dest-ha-long-bay-street` | over-saturated floating village | fishing boats in a calm bay | HDR-looking |
+| `dest-istanbul-food` | people eating, faces | breakfast spread on a board | faces |
+| `dest-kerala-landmark` | near-black silhouette | Chinese nets by day | too dark to read |
+| `dest-maldives-street` | a mast and a path | Malé's waterfront | said nothing |
+| `dest-marrakech-aerial` | a rooftop with a satellite dish | brick tower at dusk | clutter |
+| `dest-shiraz-aerial` | tilt-shift look of Persepolis | the city at night from Quran Gate | processed |
+| `dest-sydney-cover`, `-landmark` | overcast grey; a distorted wide-angle | sunset bridge; the shells from the side | flat; distorted |
+| `dest-zanzibar-food`, `-aerial` | seaweed harvesters (two women in frame); a runway | a split nutmeg; an island from the air | people at close range; wrong subject |
+| `hero-1` | the big EFES balloon in the corner | cropped to the valley | a brand |
+| `hero-2`, `hero-5` | grey dusk; a dull jetty | a real sunset over the caldera; a low sun on a lagoon | a hero needs warm light |
+| `about-6` | a 1504 chart on black corners | cropped to the parchment | black corners |
+| `stay-lodge-2`, `-3`, `stay-ryokan-2` | a farm shed; a bland atrium; a cluttered room | a chalet deck; a suite open to the bush; a thatched inn | not a lodge; not a ryokan |
+| `activity-tea-ceremony-kyoto` | black lacquer tables, clutter | a host in a pink kimono, hands only | untidy |
+| `deal-8` | the market gate with its name in lights | half-timbered houses at dusk | readable text |
+
+**Sheets to open** (all in `.cache/contact-sheets/`, git-ignored; copies of the five best and the Photography screenshot are in the shared notes folder, `karvan-p2b/`): `best-1-persia` (Isfahan, Shiraz, Yazd), `best-2-asia`, `best-3-landscapes`, `best-4-heroes`, `best-5-details` (street and food), then `final-dest-001…016` (all 186 destinations) and `final-other-001…009` (the other 98).
+
+The Persian places were each read against their title: Isfahan (Shah Mosque iwan, Si-o-se-pol at night, the copper bazaar, a beryani, Chehel Sotoun garden, Isfahan at golden hour), Shiraz (Nasir al-Mulk, Persepolis, the Vakil Bazaar, salad Shirazi, Eram Garden, the city at night), Yazd (Jameh Mosque, Amir Chakhmaq, an adobe lane with windcatchers, sweets, Kharanaq, a castle from a drone). `food` and `street` slots were checked the same way: a pizza slice is New York's, a poutine Banff's, a koshari Cairo's. **Not proven:** that every file's title is true. I read titles, descriptions and the picture, not each file's page history.
+
+### Departures from the brief and why
+
+All in `docs/DECISIONS.md`, section P2b. The ones that change something: **one stored format** (WebP) and a 60 MB budget, not the brief's `{avif,webp}` and 80 MB; **no hero video**; **no separate mobile-portrait crops** of the heroes (the focal point does it); **two JSON files per picture**, so a client bundle carries 60 characters a picture and never the alt text; **the blur is a 36-character colour grid**, not a base64 picture; **avatars come from a route**, not a pool; the app mockup in a device frame (§6.6) is not here, it needs the account pages.
+
+### Known gaps, weakest first
+
+- **Food** is the weakest category: Commons has few good meal photographs. Fine: koshari, nasi campur, kaiseki, macarons, ceviche, the New York slices, the Persian salad. Phone-quality: `dest-banff-food` (poutine), `dest-iceland-food`, `dest-istanbul-food`, `dest-maasai-mara-food`, `dest-sydney-food`.
+- **Stays** are generic by design, and several are ordinary hotel pictures: `stay-hotel-1` and `-3`, `stay-guesthouse-1` (a Chinese courtyard with a sign too small to read), `stay-camp-2`, `stay-ryokan-1` (a village, not a room).
+- **Activities:** `activity-insurance` (a passport and forms on a tray, a German passport), `activity-upgrade` (a hotel lounge, not a cabin), `activity-cooking-isfahan` (a crop of the beryani), `activity-tea-ceremony-kyoto` (a tea set at an event in Japan, not at Kyoto).
+- **Heroes:** `hero-4` shows scaffolding on the Isfahan dome (that dome really has it); `hero-5` is a low sun on a lagoon, softer than the brief's "cinematic".
+- **Three reused pictures** (a different crop of a stronger one): `about-1`, `about-2`, `activity-cooking-isfahan`.
+- **Alt texts:** written by me in English and Persian for every picture and **not read by anyone who writes Persian**; `images:check` only checks that both exist and aren't short.
+- **Unsplash, Pexels and Openverse are written but were never run** against the live services (no key; and Openverse timed out). Treat that code as untested.
+- **The `/credits` page itself** is P4d's; the data and `CREDITS.md` are here. The README is P8's: it must say the demo photographs keep their own licences (`CREDITS.md` and the Photography section already say it).
+- **Avatars:** one style, black line art on warm backgrounds; all eight in the demo have dark hair. DiceBear's definition has per-part colours; not varied here.
+
+### Open questions for Ramin
+
+1. **Keys or a VPN raise the weak categories** (food, stays, activities, the heroes): a free Unsplash key (`UNSPLASH_ACCESS_KEY`) and a Pexels key (`PEXELS_API_KEY`) in `.env.local`, then `pnpm images:fetch search --only stay-,activity- --providers unsplash,pexels` and the sheets. **But** their licences ("Unsplash License", "Pexels License") are not CC: P2b's rules say CC0, PD, CC BY, CC BY-SA, and the brief §6.2 names both providers. `images:check` accepts them only because of the brief; say if they should be refused.
+2. **Reading the Persian alt texts** (the 284 in `scripts/images/images.lock.json`) can wait for P8's review with the rest of the Persian.
+3. Whether to **ship the photographs at all.** MIT covers the template, not them: 195 are CC BY-SA, which asks that a modified copy keep that licence. `pnpm images:placeholders` makes a build with none.
+
+### UpFork lessons (preflight)
+
+`preflight` was called with the phase's packages (next, react, dicebear, sharp, tsx, playwright…), and `search_lessons` on Commons, thumbnails, `next/image` and sharp: the library has nothing about Commons or sharp.
+
+| Lesson | Used | Held? |
+|---|---|---|
+| L-WJHH plain data module beside `"use client"` | I read it in P2a and still exported the Photography ids from the client file | **Broke it, by my own hand**: `Object.values()` of a client reference is `[]`, no error. The e2e test found it (P2b.8) |
+| L-AJE7 oklch becomes lab() | the text-colour test reads lightness from `lab()` | held |
+| P1.5 netstat misses a live server | stopped servers by command line with PowerShell before each build | held: no stale build served |
+| P2a.15 a check that prints nothing proves nothing | `images:check --bundle` has a positive control | held: it found `image-lite.json` in a chunk |
+| BUILD-RULES: heredocs mangle `\n` and backticks | wrote the e2e test through a heredoc once; the backticks and `\d` were eaten | held: fixed with the Edit tool |
+
+### Lessons recorded
+
+Eleven, `P2b.1` to `P2b.11` in `docs/LESSONS.md`. Five `kind: design`: a quality badge says the photograph is well made, not that it shows your place (P2b.3); WebP quality moves a travel photo's size by 50% over its whole range, so it is not what meets a budget (P2b.7); `stats().dominant` was `#080808` for 38 of 284 pictures (P2b.9); white text over the bottom scrim passes on all 284 only in the lowest 15% (P2b.10, `pnpm images:scrim`); a credit in the corner collides with the title in the same corner (P2b.11). The rest: Commons thumbnails exist only at standard widths (P2b.1), Commons search syntax (P2b.2), short queries (P2b.4), tsx and CommonJS (P2b.5), DiceBear 10's `Style` (P2b.6), the client-reference trap (P2b.8).
+
+### Handover for P3 (Global shell) and P4a (Home), and for P4d
+
+- **A picture:** `import { KarvanImage } from "@/components/media/karvan-image"`, `<KarvanImage id={photoId} alt={…} sizes="…" ratio="4 / 3" />`. The alt comes from a server component: `photoAlt(id, locale)` from `@/lib/api/photos.server`, passed down as a string. A card whose title is beside the picture passes `alt=""`. **Always give `sizes`**: a destination card is about `(min-width: 1280px) 25vw, (min-width: 640px) 33vw, 50vw`, a hero `100vw`; the first hero image gets `priority`.
+- **Text over a picture:** `scrim="bottom"` and `text-night-foreground`, and **keep the title in the lowest 15 % of the box** (P2b.10), or the lower half needs `scrim="full"`. The credit pill (`caption`) sits top-end; don't add a second caption in the corner.
+- **The ids:** photo ids come with each record (`tour.photoIds`; `dest-<slug>-cover|landmark|street|food|nature|aerial`, `stay-…`, `activity-…`, `style-…`, `journal-…`). The new ones: `hero-1…6` (home hero slides, each with its focal point for a phone), `auth-login|register|forgot-password|reset-password|verify-email|two-factor`, `about-1…6`, `deal-1…8`, `system-404|500|maintenance|coming-soon|offline|empty`. They are not in the seed: reference them from the page.
+- **Client components** may call `resolvePhoto(id)` and `<KarvanImage id>`; they get no alt and no credit. `@/lib/mock/photos` is still the one file ESLint lets them import from `lib/mock`.
+- **People:** `<PersonAvatar seed={customer.avatarSeed} name={…} />` (sizes `sm`, `default`, `lg`; a `size-*` class overrides). **Empty states and errors:** `<Illustration name="suitcase" title={…} />` (omit `title` when the text beside it says it). **Flags:** `<Flag code="ir" label={…} />`.
+- **P4d's `/credits`:** `creditsPage()` from `@/lib/api/photos.server` returns `{ mode, photos: [{ title, author, authorUrl, pageUrl, licence, licenceUrl, family, changes, slots }], counts, others }`. When `mode` is `"placeholders"`, say the demo photographs were removed. Group photos by `family`.
+- **Changing a picture:** `pnpm images:sheets --only <slot>`, write a line in `.cache/picks/*.txt`, `images:pick`, `images:fetch full --only <slot>`, `images:build --only <slot> --quality 58`; `pnpm images:build --meta-only` rewrites the JSON and `CREDITS.md` without encoding. `pnpm images:check` before committing.
+- **Not shipped:** `.cache/`. A fresh clone has the 58 MB of WebP, the lock and all the metadata; it needs the cache only to change a picture.

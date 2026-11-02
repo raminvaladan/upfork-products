@@ -19,9 +19,10 @@ import { SLOTS } from "./manifest"
  *   src/lib/mock/image-lite.json         what a client component may carry: size, dominant colour, blur grid, focal point
  *   src/lib/mock/credits.json, docs/CREDITS.md
  *
- * The quality drops by 4 until the folder fits the budget (MB).
+ * The quality drops by 4 until the folder fits the budget (MB). `--meta-only` rewrites the three JSON files and CREDITS.md from the
+ * pictures already in public/images, without encoding anything again.
  */
-const { values } = parseArgs({ options: { quality: { type: "string" }, budget: { type: "string" }, only: { type: "string" } } })
+const { values } = parseArgs({ options: { quality: { type: "string" }, budget: { type: "string" }, only: { type: "string" }, "meta-only": { type: "boolean" } } })
 const budgetMb = Number(values.budget ?? 58)
 
 const GRID = [4, 3] as const
@@ -32,7 +33,9 @@ const hex2 = (n: number) => n.toString(16).padStart(2, "0")
 /** The blur grid keeps four bits a channel: three hex digits a cell, 36 characters a picture. */
 const hex1 = (n: number) => Math.min(15, Math.round(n / 17)).toString(16)
 
+/** The mean colour is the box's colour before the picture arrives: sharp's `stats().dominant` is a coarse histogram bin and answered #080808 for 38 of 284 (docs/LESSONS.md P2b.9). */
 async function buildOne(slot: (typeof SLOTS)[number], entry: LockEntry, quality: number): Promise<Built> {
+  if (values["meta-only"]) return describe(slot, entry, await readFile(path.join(ROOT, "public/images", slot.category, `${slot.id}.webp`)))
   const source = fullFile({ provider: entry.provider, id: entry.source }, fullWidthFor(slot, entry.crop))
   if (!(await exists(source))) throw new Error(`${slot.id}: ${path.relative(ROOT, source)} is not downloaded yet (pnpm images:fetch full)`)
   const meta = await sharp(source).metadata()
@@ -50,12 +53,16 @@ async function buildOne(slot: (typeof SLOTS)[number], entry: LockEntry, quality:
     .toBuffer({ resolveWithObject: true })
   const file = path.join(ROOT, "public/images", slot.category, `${slot.id}.webp`)
   await write(file, out.data)
-  const stats = await sharp(out.data).stats()
-  const grid = await sharp(out.data).resize(GRID[0], GRID[1], { fit: "fill", kernel: "lanczos3" }).removeAlpha().raw().toBuffer()
+  return describe(slot, entry, out.data)
+}
+
+async function describe(slot: (typeof SLOTS)[number], entry: LockEntry, data: Buffer): Promise<Built> {
+  const info = await sharp(data).metadata()
+  const grid = await sharp(data).resize(GRID[0], GRID[1], { fit: "fill", kernel: "lanczos3" }).removeAlpha().raw().toBuffer()
   let blur = ""
   for (const value of grid) blur += hex1(value)
-  const { r, g, b } = stats.dominant
-  return { slot, entry, bytes: out.data.length, width: out.info.width, height: out.info.height, dominant: `${hex2(r)}${hex2(g)}${hex2(b)}`, blur }
+  const mean = await sharp(data).resize(1, 1, { fit: "fill", kernel: "cubic" }).removeAlpha().raw().toBuffer()
+  return { slot, entry, bytes: data.length, width: info.width!, height: info.height!, dominant: `${hex2(mean[0])}${hex2(mean[1])}${hex2(mean[2])}`, blur }
 }
 
 async function main() {
@@ -69,7 +76,7 @@ async function main() {
     for (const slot of slots) built.push(await buildOne(slot, lock[slot.id], quality))
     const total = built.reduce((sum, item) => sum + item.bytes, 0) / 1024 / 1024
     console.log(`quality ${quality}: ${built.length} files, ${total.toFixed(1)} MB`)
-    if (total <= budgetMb || quality <= 44 || only) break
+    if (total <= budgetMb || quality <= 44 || only || values["meta-only"]) break
     quality -= 4
   }
 

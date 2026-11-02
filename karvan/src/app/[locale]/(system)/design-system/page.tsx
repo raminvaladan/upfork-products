@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
 import { DesignSystemPage } from "@/components/design-system/design-system-page"
-import { DS_PHOTOS } from "@/components/design-system/section-photography"
+import { DS_PHOTOS } from "@/components/design-system/photography-ids"
 import { creditsPage, photoCredit, resolvePhotoServer } from "@/lib/api/photos.server"
 import { LOCALES, type Locale } from "@/lib/i18n/locales"
 import { pickMessages } from "@/lib/i18n/messages"

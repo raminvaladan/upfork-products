@@ -77,15 +77,18 @@ for (const { path, lang } of ROUTES) {
       expect(await page.evaluate(() => (window as unknown as { __shifts: number }).__shifts)).toBeLessThan(0.005)
     })
 
-    test("alt text says what the picture shows, in the page's language", async ({ page }) => {
+    test("alt text says what the picture shows, in the language of the part of the page it is in", async ({ page }) => {
       await open(page, path)
-      const alts = await page.locator("#photography img[alt]:not([alt=''])").evaluateAll((images) => images.map((img) => img.getAttribute("alt") ?? ""))
-      expect(alts.length).toBeGreaterThanOrEqual(2)
-      for (const alt of alts) {
-        expect(alt.length).toBeGreaterThan(30)
-        if (lang === "fa") expect(alt).toMatch(/\p{Script=Arabic}/u)
-        else expect(alt).not.toMatch(/\p{Script=Arabic}/u)
-      }
+      // The "both directions" panels are islands in the other language on every page: their pictures speak that language, the rest speak the page's.
+      const other = lang === "fa" ? "en" : "fa"
+      const own = await page.locator(`#photography img[alt]:not([alt='']):not([lang="${other}"] *)`).evaluateAll((images) => images.map((img) => img.getAttribute("alt") ?? ""))
+      const islands = await page.locator(`#photography [lang="${other}"] img[alt]:not([alt=''])`).evaluateAll((images) => images.map((img) => img.getAttribute("alt") ?? ""))
+      expect(own.length).toBeGreaterThanOrEqual(2)
+      expect(islands.length).toBeGreaterThanOrEqual(1)
+      const persian = /\p{Script=Arabic}/u
+      for (const alt of [...own, ...islands]) expect(alt.length).toBeGreaterThan(30)
+      for (const alt of own) expect(persian.test(alt), alt).toBe(lang === "fa")
+      for (const alt of islands) expect(persian.test(alt), alt).toBe(other === "fa")
     })
 
     test("text over a photograph is the light night colour in both themes, on top of the scrim", async ({ page }) => {

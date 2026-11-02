@@ -3,7 +3,7 @@
   "category": "about",
   "width": 1600,
   "height": 1783,
-  "dominant": "c8c8c8",
+  "dominant": "757371",
   "focal": [
    0.3,
    0.5
@@ -18,7 +18,7 @@
   "category": "about",
   "width": 1600,
   "height": 1035,
-  "dominant": "180808",
+  "dominant": "49463d",
   "focal": [
    0.35,
    0.6
@@ -33,7 +33,7 @@
   "category": "about",
   "width": 1600,
   "height": 1067,
-  "dominant": "f89838",
+  "dominant": "b0824d",
   "focal": [
    0.5,
    0.5
@@ -48,7 +48,7 @@
   "category": "about",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "352c1f",
   "focal": [
    0.5,
    0.5
@@ -63,7 +63,7 @@
   "category": "about",
   "width": 1600,
   "height": 1067,
-  "dominant": "b8b8c8",
+  "dominant": "9f9493",
   "focal": [
    0.5,
    0.5
@@ -78,7 +78,7 @@
   "category": "about",
   "width": 1600,
   "height": 1056,
-  "dominant": "d8c8a8",
+  "dominant": "c5ad8b",
   "focal": [
    0.5,
    0.5
@@ -93,7 +93,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1067,
-  "dominant": "f8f8f8",
+  "dominant": "a3a1a4",
   "focal": [
    0.5,
    0.5
@@ -108,7 +108,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1088,
-  "dominant": "583808",
+  "dominant": "84785f",
   "focal": [
    0.7,
    0.5
@@ -123,7 +123,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1007,
-  "dominant": "080808",
+  "dominant": "79654a",
   "focal": [
    0.5,
    0.5
@@ -138,7 +138,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "605343",
   "focal": [
    0.5,
    0.5
@@ -153,7 +153,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1200,
-  "dominant": "0878a8",
+  "dominant": "1d7ead",
   "focal": [
    0.5,
    0.5
@@ -168,7 +168,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1188,
-  "dominant": "9898a8",
+  "dominant": "756e6e",
   "focal": [
    0.5,
    0.5
@@ -183,7 +183,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "0f415e",
   "focal": [
    0.5,
    0.5
@@ -198,7 +198,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1060,
-  "dominant": "080808",
+  "dominant": "515a4a",
   "focal": [
    0.5,
    0.5
@@ -213,7 +213,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1200,
-  "dominant": "080808",
+  "dominant": "84807f",
   "focal": [
    0.5,
    0.5
@@ -228,7 +228,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1200,
-  "dominant": "6888a8",
+  "dominant": "788ba4",
   "focal": [
    0.5,
    0.5
@@ -243,7 +243,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1067,
-  "dominant": "98a898",
+  "dominant": "86979d",
   "focal": [
    0.5,
    0.5
@@ -258,7 +258,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1067,
-  "dominant": "d8d8d8",
+  "dominant": "736c51",
   "focal": [
    0.5,
    0.5
@@ -273,7 +273,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1202,
-  "dominant": "98b8d8",
+  "dominant": "819cb8",
   "focal": [
    0.5,
    0.5
@@ -288,7 +288,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1067,
-  "dominant": "f88868",
+  "dominant": "c8865d",
   "focal": [
    0.5,
    0.5
@@ -303,7 +303,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1200,
-  "dominant": "180808",
+  "dominant": "7e6351",
   "focal": [
    0.5,
    0.5
@@ -318,7 +318,7 @@
   "category": "activities",
   "width": 1600,
   "height": 1067,
-  "dominant": "d8a888",
+  "dominant": "a38369",
   "focal": [
    0.5,
    0.5
@@ -333,7 +333,7 @@
   "category": "auth",
   "width": 1600,
   "height": 1067,
-  "dominant": "180808",
+  "dominant": "52341e",
   "focal": [
    0.5,
    0.5
@@ -348,7 +348,7 @@
   "category": "auth",
   "width": 1600,
   "height": 1068,
-  "dominant": "b87858",
+  "dominant": "67544a",
   "focal": [
    0.5,
    0.5
@@ -363,7 +363,7 @@
   "category": "auth",
   "width": 1600,
   "height": 1200,
-  "dominant": "681808",
+  "dominant": "933b24",
   "focal": [
    0.5,
    0.5
@@ -378,7 +378,7 @@
   "category": "auth",
   "width": 1600,
   "height": 1157,
-  "dominant": "180808",
+  "dominant": "76644a",
   "focal": [
    0.5,
    0.5
@@ -393,7 +393,7 @@
   "category": "auth",
   "width": 1600,
   "height": 1063,
-  "dominant": "481808",
+  "dominant": "43231f",
   "focal": [
    0.5,
    0.5
@@ -408,7 +408,7 @@
   "category": "auth",
   "width": 1600,
   "height": 1067,
-  "dominant": "b8d8f8",
+  "dominant": "9ea1a9",
   "focal": [
    0.5,
    0.5
@@ -423,7 +423,7 @@
   "category": "deals",
   "width": 1600,
   "height": 1067,
-  "dominant": "b8c8c8",
+  "dominant": "8ba5ba",
   "focal": [
    0.5,
    0.5
@@ -438,7 +438,7 @@
   "category": "deals",
   "width": 1600,
   "height": 681,
-  "dominant": "082828",
+  "dominant": "414740",
   "focal": [
    0.5,
    0.5
@@ -453,7 +453,7 @@
   "category": "deals",
   "width": 1600,
   "height": 1057,
-  "dominant": "080808",
+  "dominant": "888c90",
   "focal": [
    0.5,
    0.5
@@ -468,7 +468,7 @@
   "category": "deals",
   "width": 1600,
   "height": 1200,
-  "dominant": "f8f8f8",
+  "dominant": "9f778e",
   "focal": [
    0.5,
    0.5
@@ -483,7 +483,7 @@
   "category": "deals",
   "width": 1600,
   "height": 1200,
-  "dominant": "080808",
+  "dominant": "858288",
   "focal": [
    0.5,
    0.5
@@ -498,7 +498,7 @@
   "category": "deals",
   "width": 1600,
   "height": 1067,
-  "dominant": "181828",
+  "dominant": "1f272d",
   "focal": [
    0.5,
    0.5
@@ -513,7 +513,7 @@
   "category": "deals",
   "width": 1600,
   "height": 899,
-  "dominant": "c8c8e8",
+  "dominant": "a29269",
   "focal": [
    0.5,
    0.5
@@ -528,7 +528,7 @@
   "category": "deals",
   "width": 1600,
   "height": 900,
-  "dominant": "88a8f8",
+  "dominant": "58535a",
   "focal": [
    0.5,
    0.5
@@ -543,7 +543,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "084868",
+  "dominant": "4e7583",
   "focal": [
    0.5,
    0.5
@@ -558,7 +558,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1199,
-  "dominant": "a8b8c8",
+  "dominant": "6e7c87",
   "focal": [
    0.5,
    0.5
@@ -573,7 +573,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "d8b878",
+  "dominant": "90724a",
   "focal": [
    0.5,
    0.5
@@ -588,7 +588,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1071,
-  "dominant": "c8e8f8",
+  "dominant": "919992",
   "focal": [
    0.5,
    0.55
@@ -603,7 +603,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1121,
-  "dominant": "b8c8e8",
+  "dominant": "658294",
   "focal": [
    0.5,
    0.5
@@ -618,7 +618,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1063,
-  "dominant": "98a8c8",
+  "dominant": "7a8286",
   "focal": [
    0.45,
    0.5
@@ -633,7 +633,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1198,
-  "dominant": "d8e8e8",
+  "dominant": "839748",
   "focal": [
    0.5,
    0.5
@@ -648,7 +648,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 936,
-  "dominant": "f8f8f8",
+  "dominant": "918981",
   "focal": [
    0.5,
    0.55
@@ -663,7 +663,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1060,
-  "dominant": "785838",
+  "dominant": "665c41",
   "focal": [
    0.5,
    0.5
@@ -678,7 +678,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "c8c8c8",
+  "dominant": "716751",
   "focal": [
    0.5,
    0.5
@@ -693,7 +693,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 862,
-  "dominant": "080808",
+  "dominant": "707066",
   "focal": [
    0.5,
    0.55
@@ -708,7 +708,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1063,
-  "dominant": "f8f8f8",
+  "dominant": "928e8e",
   "focal": [
    0.5,
    0.5
@@ -723,7 +723,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1143,
-  "dominant": "f8f8f8",
+  "dominant": "79808b",
   "focal": [
    0.5,
    0.5
@@ -738,7 +738,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1000,
-  "dominant": "68a8b8",
+  "dominant": "5c7772",
   "focal": [
    0.5,
    0.55
@@ -753,7 +753,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1028,
-  "dominant": "383838",
+  "dominant": "7b6c5e",
   "focal": [
    0.5,
    0.5
@@ -768,7 +768,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "68b8c8",
+  "dominant": "69808c",
   "focal": [
    0.5,
    0.5
@@ -783,7 +783,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "282818",
+  "dominant": "767472",
   "focal": [
    0.5,
    0.5
@@ -798,7 +798,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "3888d8",
+  "dominant": "557591",
   "focal": [
    0.5,
    0.5
@@ -813,7 +813,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "8898b8",
+  "dominant": "7b7c90",
   "focal": [
    0.5,
    0.5
@@ -828,7 +828,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1063,
-  "dominant": "a8c8e8",
+  "dominant": "b0b4b4",
   "focal": [
    0.5,
    0.6
@@ -843,7 +843,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1109,
-  "dominant": "382818",
+  "dominant": "6c5433",
   "focal": [
    0.5,
    0.5
@@ -858,7 +858,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1034,
-  "dominant": "b8c8d8",
+  "dominant": "939698",
   "focal": [
    0.5,
    0.5
@@ -873,7 +873,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "587898",
+  "dominant": "767578",
   "focal": [
    0.5,
    0.55
@@ -888,7 +888,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "485858",
+  "dominant": "71726d",
   "focal": [
    0.5,
    0.5
@@ -903,7 +903,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "a8c8e8",
+  "dominant": "8c9695",
   "focal": [
    0.5,
    0.45
@@ -918,7 +918,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "c8a898",
+  "dominant": "6e8797",
   "focal": [
    0.5,
    0.35
@@ -933,7 +933,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "e8e8e8",
+  "dominant": "a98161",
   "focal": [
    0.5,
    0.5
@@ -948,7 +948,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "2868b8",
+  "dominant": "4e6166",
   "focal": [
    0.5,
    0.5
@@ -963,7 +963,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "f8f8f8",
+  "dominant": "b6c3d3",
   "focal": [
    0.5,
    0.55
@@ -978,7 +978,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 983,
-  "dominant": "4888c8",
+  "dominant": "76757b",
   "focal": [
    0.5,
    0.5
@@ -993,7 +993,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "484848",
+  "dominant": "877c6e",
   "focal": [
    0.5,
    0.5
@@ -1008,7 +1008,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "c8d8e8",
+  "dominant": "8898a7",
   "focal": [
    0.5,
    0.5
@@ -1023,7 +1023,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "d8c8c8",
+  "dominant": "c89a71",
   "focal": [
    0.5,
    0.5
@@ -1038,7 +1038,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "6898d8",
+  "dominant": "93948d",
   "focal": [
    0.5,
    0.5
@@ -1053,7 +1053,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "98c8f8",
+  "dominant": "97948a",
   "focal": [
    0.5,
    0.5
@@ -1068,7 +1068,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "583818",
+  "dominant": "6f4f33",
   "focal": [
    0.5,
    0.5
@@ -1083,7 +1083,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 866,
-  "dominant": "c8e8f8",
+  "dominant": "628a90",
   "focal": [
    0.5,
    0.5
@@ -1098,7 +1098,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "e8e8e8",
+  "dominant": "7e8c98",
   "focal": [
    0.5,
    0.5
@@ -1113,7 +1113,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "183838",
+  "dominant": "606b60",
   "focal": [
    0.5,
    0.5
@@ -1128,7 +1128,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "6888b8",
+  "dominant": "7d90a9",
   "focal": [
    0.5,
    0.4
@@ -1143,7 +1143,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "a88878",
+  "dominant": "a07657",
   "focal": [
    0.5,
    0.55
@@ -1158,7 +1158,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "e8d8c8",
+  "dominant": "ae917d",
   "focal": [
    0.5,
    0.5
@@ -1173,7 +1173,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 989,
-  "dominant": "081808",
+  "dominant": "525b50",
   "focal": [
    0.5,
    0.5
@@ -1188,7 +1188,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "181818",
+  "dominant": "5a524e",
   "focal": [
    0.5,
    0.5
@@ -1203,7 +1203,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "584818",
+  "dominant": "635636",
   "focal": [
    0.5,
    0.5
@@ -1218,7 +1218,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "f8f8f8",
+  "dominant": "85918d",
   "focal": [
    0.5,
    0.5
@@ -1233,7 +1233,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "c8c8c8",
+  "dominant": "879285",
   "focal": [
    0.5,
    0.5
@@ -1248,7 +1248,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "b8c8e8",
+  "dominant": "697978",
   "focal": [
    0.5,
    0.5
@@ -1263,7 +1263,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 988,
-  "dominant": "a8b8c8",
+  "dominant": "66747f",
   "focal": [
    0.5,
    0.5
@@ -1278,7 +1278,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1065,
-  "dominant": "e8e8e8",
+  "dominant": "a2a395",
   "focal": [
    0.5,
    0.5
@@ -1293,7 +1293,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "885818",
+  "dominant": "8b672d",
   "focal": [
    0.5,
    0.5
@@ -1308,7 +1308,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 988,
-  "dominant": "584838",
+  "dominant": "7d7868",
   "focal": [
    0.5,
    0.5
@@ -1323,7 +1323,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 873,
-  "dominant": "d8e8f8",
+  "dominant": "9299a8",
   "focal": [
    0.5,
    0.5
@@ -1338,7 +1338,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "d8d8d8",
+  "dominant": "979797",
   "focal": [
    0.5,
    0.5
@@ -1353,7 +1353,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "c8b8a8",
+  "dominant": "988978",
   "focal": [
    0.5,
    0.5
@@ -1368,7 +1368,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1078,
-  "dominant": "080808",
+  "dominant": "505c66",
   "focal": [
    0.5,
    0.5
@@ -1383,7 +1383,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "746148",
   "focal": [
    0.5,
    0.5
@@ -1398,7 +1398,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1165,
-  "dominant": "180808",
+  "dominant": "694123",
   "focal": [
    0.5,
    0.5
@@ -1413,7 +1413,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1038,
-  "dominant": "080808",
+  "dominant": "5d673d",
   "focal": [
    0.5,
    0.5
@@ -1428,7 +1428,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "280808",
+  "dominant": "7f4532",
   "focal": [
    0.5,
    0.5
@@ -1443,7 +1443,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "a8b8b8",
+  "dominant": "827b6f",
   "focal": [
    0.5,
    0.5
@@ -1458,7 +1458,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 899,
-  "dominant": "d8e8f8",
+  "dominant": "8d8b84",
   "focal": [
    0.5,
    0.5
@@ -1473,7 +1473,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "98a8c8",
+  "dominant": "6c6865",
   "focal": [
    0.5,
    0.5
@@ -1488,7 +1488,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 931,
-  "dominant": "586898",
+  "dominant": "838080",
   "focal": [
    0.5,
    0.5
@@ -1503,7 +1503,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "e8e8e8",
+  "dominant": "a5b7c3",
   "focal": [
    0.5,
    0.5
@@ -1518,7 +1518,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1060,
-  "dominant": "080808",
+  "dominant": "5d4b4d",
   "focal": [
    0.5,
    0.5
@@ -1533,7 +1533,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1268,
-  "dominant": "f8f8d8",
+  "dominant": "619991",
   "focal": [
    0.5,
    0.5
@@ -1548,7 +1548,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "282818",
+  "dominant": "676246",
   "focal": [
    0.5,
    0.5
@@ -1563,7 +1563,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "387808",
+  "dominant": "7d9151",
   "focal": [
    0.5,
    0.5
@@ -1578,7 +1578,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 900,
-  "dominant": "a8b8d8",
+  "dominant": "909caa",
   "focal": [
    0.5,
    0.5
@@ -1593,7 +1593,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 901,
-  "dominant": "180808",
+  "dominant": "6a4b3f",
   "focal": [
    0.5,
    0.5
@@ -1608,7 +1608,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "b8d8f8",
+  "dominant": "888075",
   "focal": [
    0.5,
    0.5
@@ -1623,7 +1623,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "b8c8f8",
+  "dominant": "8897ad",
   "focal": [
    0.5,
    0.5
@@ -1638,7 +1638,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "985137",
   "focal": [
    0.5,
    0.5
@@ -1653,7 +1653,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "e8b888",
+  "dominant": "b78c56",
   "focal": [
    0.5,
    0.5
@@ -1668,7 +1668,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 900,
-  "dominant": "68a8d8",
+  "dominant": "6f7660",
   "focal": [
    0.5,
    0.5
@@ -1683,7 +1683,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "f8f8f8",
+  "dominant": "666453",
   "focal": [
    0.5,
    0.5
@@ -1698,7 +1698,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "c8c8c8",
+  "dominant": "7b6e67",
   "focal": [
    0.5,
    0.5
@@ -1713,7 +1713,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "c8d8d8",
+  "dominant": "857d4e",
   "focal": [
    0.5,
    0.5
@@ -1728,7 +1728,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "7888a8",
+  "dominant": "948f83",
   "focal": [
    0.5,
    0.5
@@ -1743,7 +1743,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "283848",
+  "dominant": "6e626b",
   "focal": [
    0.5,
    0.5
@@ -1758,7 +1758,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "e8e8e8",
+  "dominant": "989183",
   "focal": [
    0.5,
    0.5
@@ -1773,7 +1773,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "886848",
+  "dominant": "715948",
   "focal": [
    0.5,
    0.5
@@ -1788,7 +1788,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "f8f8f8",
+  "dominant": "866956",
   "focal": [
    0.5,
    0.5
@@ -1803,7 +1803,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 846,
-  "dominant": "a8a8a8",
+  "dominant": "a59289",
   "focal": [
    0.5,
    0.5
@@ -1818,7 +1818,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1063,
-  "dominant": "c8c8d8",
+  "dominant": "848370",
   "focal": [
    0.5,
    0.5
@@ -1833,7 +1833,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "b8e8e8",
+  "dominant": "b5aea3",
   "focal": [
    0.5,
    0.5
@@ -1848,7 +1848,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "381808",
+  "dominant": "705034",
   "focal": [
    0.5,
    0.5
@@ -1863,7 +1863,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1204,
-  "dominant": "e8e8e8",
+  "dominant": "989a9e",
   "focal": [
    0.5,
    0.5
@@ -1878,7 +1878,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1063,
-  "dominant": "080808",
+  "dominant": "664d3e",
   "focal": [
    0.5,
    0.5
@@ -1893,7 +1893,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 999,
-  "dominant": "485878",
+  "dominant": "768290",
   "focal": [
    0.5,
    0.5
@@ -1908,7 +1908,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 913,
-  "dominant": "083868",
+  "dominant": "2c6b7f",
   "focal": [
    0.5,
    0.5
@@ -1923,7 +1923,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1024,
-  "dominant": "a8a8a8",
+  "dominant": "7a7064",
   "focal": [
    0.5,
    0.5
@@ -1938,7 +1938,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1190,
-  "dominant": "080808",
+  "dominant": "727468",
   "focal": [
    0.5,
    0.5
@@ -1953,7 +1953,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1071,
-  "dominant": "88b8e8",
+  "dominant": "577fa1",
   "focal": [
    0.5,
    0.5
@@ -1968,7 +1968,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 782,
-  "dominant": "7888a8",
+  "dominant": "6a747c",
   "focal": [
    0.5,
    0.5
@@ -1983,7 +1983,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "281818",
+  "dominant": "726762",
   "focal": [
    0.5,
    0.5
@@ -1998,7 +1998,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "080808",
+  "dominant": "5f5c5f",
   "focal": [
    0.5,
    0.5
@@ -2013,7 +2013,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1205,
-  "dominant": "f8f8f8",
+  "dominant": "70665e",
   "focal": [
    0.5,
    0.5
@@ -2028,7 +2028,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "0868a8",
+  "dominant": "6d8c9d",
   "focal": [
    0.5,
    0.5
@@ -2043,7 +2043,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "b89888",
+  "dominant": "998b7e",
   "focal": [
    0.5,
    0.5
@@ -2058,7 +2058,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1170,
-  "dominant": "080808",
+  "dominant": "523c28",
   "focal": [
    0.5,
    0.5
@@ -2073,7 +2073,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1203,
-  "dominant": "181818",
+  "dominant": "62686d",
   "focal": [
    0.5,
    0.5
@@ -2088,7 +2088,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 900,
-  "dominant": "b898b8",
+  "dominant": "866f7c",
   "focal": [
    0.5,
    0.5
@@ -2103,7 +2103,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1271,
-  "dominant": "c8d8e8",
+  "dominant": "c69783",
   "focal": [
    0.5,
    0.5
@@ -2118,7 +2118,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "e8e8e8",
+  "dominant": "c0c2c1",
   "focal": [
    0.5,
    0.5
@@ -2133,7 +2133,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "a8c8e8",
+  "dominant": "7c766f",
   "focal": [
    0.5,
    0.5
@@ -2148,7 +2148,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1092,
-  "dominant": "382818",
+  "dominant": "614425",
   "focal": [
    0.5,
    0.5
@@ -2163,7 +2163,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1066,
-  "dominant": "484848",
+  "dominant": "6e6d67",
   "focal": [
    0.5,
    0.5
@@ -2178,7 +2178,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1069,
-  "dominant": "080808",
+  "dominant": "686960",
   "focal": [
    0.5,
    0.5
@@ -2193,7 +2193,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "c8c8c8",
+  "dominant": "b7b0a5",
   "focal": [
    0.5,
    0.5
@@ -2208,7 +2208,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1064,
-  "dominant": "786858",
+  "dominant": "7a7b76",
   "focal": [
    0.5,
    0.5
@@ -2223,7 +2223,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "f8f8f8",
+  "dominant": "879caa",
   "focal": [
    0.5,
    0.5
@@ -2238,7 +2238,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "586888",
+  "dominant": "74645a",
   "focal": [
    0.5,
    0.5
@@ -2253,7 +2253,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "7898a8",
+  "dominant": "6f8083",
   "focal": [
    0.5,
    0.5
@@ -2268,7 +2268,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1102,
-  "dominant": "a8b8d8",
+  "dominant": "7c8892",
   "focal": [
    0.5,
    0.5
@@ -2283,7 +2283,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 918,
-  "dominant": "381808",
+  "dominant": "9a7f4c",
   "focal": [
    0.5,
    0.5
@@ -2298,7 +2298,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1143,
-  "dominant": "5888c8",
+  "dominant": "6a7c8a",
   "focal": [
    0.5,
    0.5
@@ -2313,7 +2313,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "a8d8f8",
+  "dominant": "798072",
   "focal": [
    0.5,
    0.5
@@ -2328,7 +2328,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "716149",
   "focal": [
    0.5,
    0.5
@@ -2343,7 +2343,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1199,
-  "dominant": "085878",
+  "dominant": "68828e",
   "focal": [
    0.5,
    0.5
@@ -2358,7 +2358,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "f89878",
+  "dominant": "8e6961",
   "focal": [
    0.5,
    0.5
@@ -2373,7 +2373,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1168,
-  "dominant": "080808",
+  "dominant": "787956",
   "focal": [
    0.5,
    0.5
@@ -2388,7 +2388,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "c8d8d8",
+  "dominant": "99aaaf",
   "focal": [
    0.5,
    0.5
@@ -2403,7 +2403,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "2888b8",
+  "dominant": "4679ac",
   "focal": [
    0.5,
    0.5
@@ -2418,7 +2418,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "c8e8f8",
+  "dominant": "738a99",
   "focal": [
    0.5,
    0.5
@@ -2433,7 +2433,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "684838",
+  "dominant": "766765",
   "focal": [
    0.5,
    0.5
@@ -2448,7 +2448,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "a88888",
+  "dominant": "917470",
   "focal": [
    0.5,
    0.5
@@ -2463,7 +2463,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "856f5b",
   "focal": [
    0.5,
    0.5
@@ -2478,7 +2478,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1057,
-  "dominant": "88b8f8",
+  "dominant": "968e91",
   "focal": [
    0.5,
    0.5
@@ -2493,7 +2493,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "f8a868",
+  "dominant": "9e8884",
   "focal": [
    0.5,
    0.5
@@ -2508,7 +2508,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "280808",
+  "dominant": "693b14",
   "focal": [
    0.5,
    0.5
@@ -2523,7 +2523,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "88b8e8",
+  "dominant": "697e8b",
   "focal": [
    0.5,
    0.5
@@ -2538,7 +2538,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "f8f8f8",
+  "dominant": "67788e",
   "focal": [
    0.5,
    0.5
@@ -2553,7 +2553,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 936,
-  "dominant": "d8d8c8",
+  "dominant": "c4b6a8",
   "focal": [
    0.5,
    0.5
@@ -2568,7 +2568,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1003,
-  "dominant": "98b8d8",
+  "dominant": "687584",
   "focal": [
    0.5,
    0.5
@@ -2583,7 +2583,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "68b8f8",
+  "dominant": "58718d",
   "focal": [
    0.5,
    0.5
@@ -2598,7 +2598,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 933,
-  "dominant": "080808",
+  "dominant": "7f7b64",
   "focal": [
    0.5,
    0.5
@@ -2613,7 +2613,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "887868",
+  "dominant": "947b6d",
   "focal": [
    0.5,
    0.5
@@ -2628,7 +2628,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "6888a8",
+  "dominant": "8c7e7e",
   "focal": [
    0.5,
    0.5
@@ -2643,7 +2643,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "381818",
+  "dominant": "675544",
   "focal": [
    0.5,
    0.5
@@ -2658,7 +2658,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "583818",
+  "dominant": "745c46",
   "focal": [
    0.5,
    0.5
@@ -2673,7 +2673,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1032,
-  "dominant": "78a8d8",
+  "dominant": "8c826f",
   "focal": [
    0.5,
    0.5
@@ -2688,7 +2688,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "181818",
+  "dominant": "716056",
   "focal": [
    0.5,
    0.5
@@ -2703,7 +2703,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 993,
-  "dominant": "988898",
+  "dominant": "998581",
   "focal": [
    0.5,
    0.5
@@ -2718,7 +2718,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "e8e8e8",
+  "dominant": "788ba2",
   "focal": [
    0.5,
    0.5
@@ -2733,7 +2733,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1123,
-  "dominant": "687888",
+  "dominant": "80888c",
   "focal": [
    0.5,
    0.5
@@ -2748,7 +2748,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 996,
-  "dominant": "6888b8",
+  "dominant": "6c777f",
   "focal": [
    0.5,
    0.5
@@ -2763,7 +2763,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "5898e8",
+  "dominant": "7b8898",
   "focal": [
    0.5,
    0.5
@@ -2778,7 +2778,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "b8c8d8",
+  "dominant": "7e93a0",
   "focal": [
    0.5,
    0.5
@@ -2793,7 +2793,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "4c4036",
   "focal": [
    0.5,
    0.5
@@ -2808,7 +2808,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1063,
-  "dominant": "080808",
+  "dominant": "3a211b",
   "focal": [
    0.5,
    0.5
@@ -2823,7 +2823,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "f8b878",
+  "dominant": "c97a31",
   "focal": [
    0.5,
    0.5
@@ -2838,7 +2838,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 708,
-  "dominant": "b8c8d8",
+  "dominant": "a79e96",
   "focal": [
    0.5,
    0.5
@@ -2853,7 +2853,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "34535b",
   "focal": [
    0.5,
    0.5
@@ -2868,7 +2868,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "565149",
   "focal": [
    0.5,
    0.5
@@ -2883,7 +2883,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1048,
-  "dominant": "e8e8e8",
+  "dominant": "899bb4",
   "focal": [
    0.5,
    0.5
@@ -2898,7 +2898,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "2878b8",
+  "dominant": "5c7278",
   "focal": [
    0.5,
    0.5
@@ -2913,7 +2913,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "180808",
+  "dominant": "69482f",
   "focal": [
    0.5,
    0.5
@@ -2928,7 +2928,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "5888b8",
+  "dominant": "6582a1",
   "focal": [
    0.5,
    0.5
@@ -2943,7 +2943,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1068,
-  "dominant": "c8b8b8",
+  "dominant": "5d6154",
   "focal": [
    0.5,
    0.5
@@ -2958,7 +2958,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "3888f8",
+  "dominant": "5e789f",
   "focal": [
    0.5,
    0.5
@@ -2973,7 +2973,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 899,
-  "dominant": "f8f8f8",
+  "dominant": "a8b1b0",
   "focal": [
    0.5,
    0.5
@@ -2988,7 +2988,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "685858",
+  "dominant": "9a603b",
   "focal": [
    0.5,
    0.5
@@ -3003,7 +3003,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "786858",
+  "dominant": "7e7565",
   "focal": [
    0.5,
    0.5
@@ -3018,7 +3018,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "4868a8",
+  "dominant": "616e82",
   "focal": [
    0.5,
    0.5
@@ -3033,7 +3033,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "c8d8e8",
+  "dominant": "756a59",
   "focal": [
    0.5,
    0.5
@@ -3048,7 +3048,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 729,
-  "dominant": "383848",
+  "dominant": "4a3e4f",
   "focal": [
    0.5,
    0.5
@@ -3063,7 +3063,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "080818",
+  "dominant": "60544a",
   "focal": [
    0.5,
    0.5
@@ -3078,7 +3078,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 900,
-  "dominant": "c8d8c8",
+  "dominant": "8b9788",
   "focal": [
    0.5,
    0.5
@@ -3093,7 +3093,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "988868",
+  "dominant": "78634c",
   "focal": [
    0.5,
    0.5
@@ -3108,7 +3108,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1063,
-  "dominant": "181818",
+  "dominant": "575550",
   "focal": [
    0.5,
    0.5
@@ -3123,7 +3123,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "5898d8",
+  "dominant": "5e716d",
   "focal": [
    0.5,
    0.5
@@ -3138,7 +3138,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "080808",
+  "dominant": "7f807b",
   "focal": [
    0.5,
    0.5
@@ -3153,7 +3153,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 900,
-  "dominant": "d8c8b8",
+  "dominant": "92866f",
   "focal": [
    0.5,
    0.5
@@ -3168,7 +3168,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 988,
-  "dominant": "6888a8",
+  "dominant": "8f827b",
   "focal": [
    0.5,
    0.5
@@ -3183,7 +3183,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "d8d8d8",
+  "dominant": "af9c85",
   "focal": [
    0.5,
    0.5
@@ -3198,7 +3198,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "a8b8c8",
+  "dominant": "9b9590",
   "focal": [
    0.5,
    0.5
@@ -3213,7 +3213,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1065,
-  "dominant": "186898",
+  "dominant": "5b6061",
   "focal": [
    0.5,
    0.5
@@ -3228,7 +3228,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "a8c8d8",
+  "dominant": "a1968e",
   "focal": [
    0.5,
    0.5
@@ -3243,7 +3243,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1071,
-  "dominant": "38a8d8",
+  "dominant": "478da1",
   "focal": [
    0.5,
    0.5
@@ -3258,7 +3258,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "b84818",
+  "dominant": "b96d1b",
   "focal": [
    0.5,
    0.55
@@ -3273,7 +3273,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1064,
-  "dominant": "282818",
+  "dominant": "5e5136",
   "focal": [
    0.5,
    0.5
@@ -3288,7 +3288,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "180808",
+  "dominant": "7d5f54",
   "focal": [
    0.5,
    0.5
@@ -3303,7 +3303,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1200,
-  "dominant": "b8b8a8",
+  "dominant": "8e8f6a",
   "focal": [
    0.5,
    0.5
@@ -3318,7 +3318,7 @@
   "category": "destinations",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "7a7c7b",
   "focal": [
    0.5,
    0.5
@@ -3333,7 +3333,7 @@
   "category": "heroes",
   "width": 2400,
   "height": 1713,
-  "dominant": "382808",
+  "dominant": "a27432",
   "focal": [
    0.62,
    0.55
@@ -3348,7 +3348,7 @@
   "category": "heroes",
   "width": 2400,
   "height": 1600,
-  "dominant": "080808",
+  "dominant": "685d52",
   "focal": [
    0.5,
    0.45
@@ -3363,7 +3363,7 @@
   "category": "heroes",
   "width": 2400,
   "height": 1416,
-  "dominant": "6898c8",
+  "dominant": "506c7c",
   "focal": [
    0.6,
    0.45
@@ -3378,7 +3378,7 @@
   "category": "heroes",
   "width": 2400,
   "height": 1783,
-  "dominant": "183868",
+  "dominant": "4d454a",
   "focal": [
    0.5,
    0.5
@@ -3393,7 +3393,7 @@
   "category": "heroes",
   "width": 2400,
   "height": 1601,
-  "dominant": "282828",
+  "dominant": "897c6a",
   "focal": [
    0.5,
    0.4
@@ -3408,7 +3408,7 @@
   "category": "heroes",
   "width": 2400,
   "height": 1583,
-  "dominant": "080808",
+  "dominant": "79423e",
   "focal": [
    0.5,
    0.5
@@ -3423,7 +3423,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1200,
-  "dominant": "f8f8f8",
+  "dominant": "855548",
   "focal": [
    0.5,
    0.5
@@ -3438,7 +3438,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1094,
-  "dominant": "d8c8c8",
+  "dominant": "cfcac3",
   "focal": [
    0.5,
    0.5
@@ -3453,7 +3453,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1055,
-  "dominant": "f8f8f8",
+  "dominant": "afa28b",
   "focal": [
    0.5,
    0.5
@@ -3468,7 +3468,7 @@
   "category": "journal",
   "width": 1600,
   "height": 971,
-  "dominant": "f8d808",
+  "dominant": "bc8537",
   "focal": [
    0.5,
    0.5
@@ -3483,7 +3483,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1067,
-  "dominant": "282828",
+  "dominant": "75726c",
   "focal": [
    0.5,
    0.5
@@ -3498,7 +3498,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1200,
-  "dominant": "485858",
+  "dominant": "5f6760",
   "focal": [
    0.5,
    0.5
@@ -3513,7 +3513,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1067,
-  "dominant": "c8b8a8",
+  "dominant": "8f826f",
   "focal": [
    0.5,
    0.5
@@ -3528,7 +3528,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1036,
-  "dominant": "180808",
+  "dominant": "5c6066",
   "focal": [
    0.5,
    0.5
@@ -3543,7 +3543,7 @@
   "category": "journal",
   "width": 1600,
   "height": 983,
-  "dominant": "e8e8e8",
+  "dominant": "9a5337",
   "focal": [
    0.5,
    0.5
@@ -3558,7 +3558,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1067,
-  "dominant": "888878",
+  "dominant": "617b8e",
   "focal": [
    0.5,
    0.5
@@ -3573,7 +3573,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "6e736d",
   "focal": [
    0.5,
    0.5
@@ -3588,7 +3588,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "281c10",
   "focal": [
    0.5,
    0.5
@@ -3603,7 +3603,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1101,
-  "dominant": "588838",
+  "dominant": "5f773a",
   "focal": [
    0.5,
    0.5
@@ -3618,7 +3618,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1068,
-  "dominant": "080818",
+  "dominant": "182839",
   "focal": [
    0.5,
    0.5
@@ -3633,7 +3633,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1218,
-  "dominant": "e8d8c8",
+  "dominant": "9e6f4f",
   "focal": [
    0.5,
    0.5
@@ -3648,7 +3648,7 @@
   "category": "journal",
   "width": 1600,
   "height": 988,
-  "dominant": "080808",
+  "dominant": "523c23",
   "focal": [
    0.5,
    0.5
@@ -3663,7 +3663,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1070,
-  "dominant": "c8c8c8",
+  "dominant": "696864",
   "focal": [
    0.5,
    0.5
@@ -3678,7 +3678,7 @@
   "category": "journal",
   "width": 1600,
   "height": 1100,
-  "dominant": "c8d8e8",
+  "dominant": "8d867d",
   "focal": [
    0.5,
    0.5
@@ -3693,7 +3693,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1200,
-  "dominant": "b89888",
+  "dominant": "a08875",
   "focal": [
    0.5,
    0.5
@@ -3708,7 +3708,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1000,
-  "dominant": "989888",
+  "dominant": "858579",
   "focal": [
    0.5,
    0.5
@@ -3723,7 +3723,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1200,
-  "dominant": "b8d8e8",
+  "dominant": "818a80",
   "focal": [
    0.5,
    0.5
@@ -3738,7 +3738,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1067,
-  "dominant": "c8c8c8",
+  "dominant": "aea8a1",
   "focal": [
    0.5,
    0.5
@@ -3753,7 +3753,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1190,
-  "dominant": "4878d8",
+  "dominant": "66849c",
   "focal": [
    0.5,
    0.5
@@ -3768,7 +3768,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1031,
-  "dominant": "080818",
+  "dominant": "45361c",
   "focal": [
    0.5,
    0.5
@@ -3783,7 +3783,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1113,
-  "dominant": "b8c8d8",
+  "dominant": "8e939f",
   "focal": [
    0.5,
    0.5
@@ -3798,7 +3798,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1067,
-  "dominant": "d8f8f8",
+  "dominant": "6a9091",
   "focal": [
    0.5,
    0.5
@@ -3813,7 +3813,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "6c7d73",
   "focal": [
    0.5,
    0.5
@@ -3828,7 +3828,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1200,
-  "dominant": "f8f8f8",
+  "dominant": "7f7b73",
   "focal": [
    0.5,
    0.5
@@ -3843,7 +3843,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1067,
-  "dominant": "0878d8",
+  "dominant": "275464",
   "focal": [
    0.5,
    0.5
@@ -3858,7 +3858,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1200,
-  "dominant": "283828",
+  "dominant": "6a6e63",
   "focal": [
    0.5,
    0.5
@@ -3873,7 +3873,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1098,
-  "dominant": "a85808",
+  "dominant": "a45f1c",
   "focal": [
    0.5,
    0.5
@@ -3888,7 +3888,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1067,
-  "dominant": "b8a8a8",
+  "dominant": "b2b9c4",
   "focal": [
    0.5,
    0.5
@@ -3903,7 +3903,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1071,
-  "dominant": "f8f8f8",
+  "dominant": "8b8a76",
   "focal": [
    0.5,
    0.5
@@ -3918,7 +3918,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1200,
-  "dominant": "080808",
+  "dominant": "787e83",
   "focal": [
    0.5,
    0.5
@@ -3933,7 +3933,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1065,
-  "dominant": "180808",
+  "dominant": "5c5460",
   "focal": [
    0.5,
    0.5
@@ -3948,7 +3948,7 @@
   "category": "stays",
   "width": 1600,
   "height": 857,
-  "dominant": "b8b8c8",
+  "dominant": "7f909d",
   "focal": [
    0.5,
    0.5
@@ -3963,7 +3963,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1071,
-  "dominant": "181818",
+  "dominant": "50614c",
   "focal": [
    0.5,
    0.5
@@ -3978,7 +3978,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1200,
-  "dominant": "182808",
+  "dominant": "687463",
   "focal": [
    0.5,
    0.5
@@ -3993,7 +3993,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1129,
-  "dominant": "f8f8f8",
+  "dominant": "716e63",
   "focal": [
    0.5,
    0.5
@@ -4008,7 +4008,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1068,
-  "dominant": "3888b8",
+  "dominant": "657f79",
   "focal": [
    0.5,
    0.5
@@ -4023,7 +4023,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1067,
-  "dominant": "080808",
+  "dominant": "536672",
   "focal": [
    0.5,
    0.5
@@ -4038,7 +4038,7 @@
   "category": "stays",
   "width": 1600,
   "height": 1200,
-  "dominant": "f8f8f8",
+  "dominant": "9b988b",
   "focal": [
    0.5,
    0.5
@@ -4053,7 +4053,7 @@
   "category": "styles",
   "width": 1600,
   "height": 1067,
-  "dominant": "384858",
+  "dominant": "5e6d81",
   "focal": [
    0.5,
    0.5
@@ -4068,7 +4068,7 @@
   "category": "styles",
   "width": 1600,
   "height": 1200,
-  "dominant": "f8e8e8",
+  "dominant": "9cb6cb",
   "focal": [
    0.5,
    0.5
@@ -4083,7 +4083,7 @@
   "category": "styles",
   "width": 1600,
   "height": 1143,
-  "dominant": "e8e8e8",
+  "dominant": "a99d91",
   "focal": [
    0.5,
    0.5
@@ -4098,7 +4098,7 @@
   "category": "styles",
   "width": 1600,
   "height": 994,
-  "dominant": "080808",
+  "dominant": "a98067",
   "focal": [
    0.5,
    0.5
@@ -4113,7 +4113,7 @@
   "category": "styles",
   "width": 1600,
   "height": 1200,
-  "dominant": "180808",
+  "dominant": "9f6438",
   "focal": [
    0.5,
    0.5
@@ -4128,7 +4128,7 @@
   "category": "styles",
   "width": 1600,
   "height": 1067,
-  "dominant": "d8c8c8",
+  "dominant": "8ba6aa",
   "focal": [
    0.5,
    0.5
@@ -4143,7 +4143,7 @@
   "category": "styles",
   "width": 1600,
   "height": 1067,
-  "dominant": "282818",
+  "dominant": "8d8473",
   "focal": [
    0.5,
    0.5
@@ -4158,7 +4158,7 @@
   "category": "styles",
   "width": 1600,
   "height": 1060,
-  "dominant": "484818",
+  "dominant": "817350",
   "focal": [
    0.5,
    0.5
@@ -4173,7 +4173,7 @@
   "category": "system",
   "width": 1600,
   "height": 1067,
-  "dominant": "a8c8e8",
+  "dominant": "9b857e",
   "focal": [
    0.5,
    0.5
@@ -4188,7 +4188,7 @@
   "category": "system",
   "width": 1600,
   "height": 1064,
-  "dominant": "f8f8f8",
+  "dominant": "bba395",
   "focal": [
    0.5,
    0.5
@@ -4203,7 +4203,7 @@
   "category": "system",
   "width": 1600,
   "height": 1200,
-  "dominant": "f8b848",
+  "dominant": "b17833",
   "focal": [
    0.5,
    0.5
@@ -4218,7 +4218,7 @@
   "category": "system",
   "width": 1600,
   "height": 1068,
-  "dominant": "a8a8a8",
+  "dominant": "96938b",
   "focal": [
    0.5,
    0.5
@@ -4233,7 +4233,7 @@
   "category": "system",
   "width": 1600,
   "height": 1056,
-  "dominant": "381838",
+  "dominant": "8c7d79",
   "focal": [
    0.5,
    0.5
@@ -4248,7 +4248,7 @@
   "category": "system",
   "width": 1600,
   "height": 1067,
-  "dominant": "786878",
+  "dominant": "b19ead",
   "focal": [
    0.5,
    0.5

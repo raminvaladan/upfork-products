@@ -13,11 +13,12 @@ import type { Candidate } from "./providers/types"
 /**
  * `pnpm images:sheets [--only prefix] [--from 1] [--rows 5]` : candidate sheets, one row per slot, six pictures per row,
  * numbered, so a choice is "slot 3". Files: .cache/contact-sheets/pick-NNN.jpg
- * `pnpm images:sheets --built [--only prefix]` : the finished files from public/images, 4 × 3 per sheet, for the last look.
+ * `pnpm images:sheets --built [--only prefix | --ids a,b,c] [--name prefix]` : the finished files from public/images, 4 × 3 per sheet, for the last look.
  */
-const { values } = parseArgs({ options: { only: { type: "string" }, from: { type: "string" }, rows: { type: "string" }, built: { type: "boolean" }, name: { type: "string" } } })
+const { values } = parseArgs({ options: { only: { type: "string" }, from: { type: "string" }, rows: { type: "string" }, built: { type: "boolean" }, name: { type: "string" }, ids: { type: "string" } } })
 const only = values.only?.split(",")
-const slots = SLOTS.filter((slot) => !only || only.some((prefix) => slot.id.startsWith(prefix)))
+const exact = values.ids?.split(",")
+const slots = SLOTS.filter((slot) => (exact ? exact.includes(slot.id) : !only || only.some((prefix) => slot.id.startsWith(prefix))))
 const OUT = path.join(CACHE, "..", "contact-sheets")
 
 const esc = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -69,7 +70,7 @@ async function pickSheets() {
     }
     svg += "</svg>"
     const overlay = Buffer.from(svg)
-    const name = `pick-${String(Math.floor(start / rows) + 1).padStart(3, "0")}-${group[0].id}.jpg`
+    const name = `${values.name ?? "pick"}-${String(Math.floor(start / rows) + 1).padStart(3, "0")}-${group[0].id}.jpg`
     await write(path.join(OUT, name), await sharp({ create: { width: COLS * W, height: group.length * ROW, channels: 3, background: "#1b1b1b" } }).composite([...composites, { input: overlay }]).jpeg({ quality: 88 }).toBuffer())
     names.push(name)
   }
@@ -101,7 +102,7 @@ async function builtSheets() {
     }
     svg += "</svg>"
     const overlay = Buffer.from(svg)
-    const name = `built-${String(Math.floor(start / per) + 1).padStart(3, "0")}-${group[0]}.jpg`
+    const name = `${values.name ?? "built"}-${String(Math.floor(start / per) + 1).padStart(3, "0")}-${group[0]}.jpg`
     await write(path.join(OUT, name), await sharp({ create: { width: COLS * W, height: rows * ROW, channels: 3, background: "#1b1b1b" } }).composite([...composites, { input: overlay }]).jpeg({ quality: 88 }).toBuffer())
     names.push(name)
   }
