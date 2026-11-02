@@ -10,6 +10,9 @@ const fixtures = process.env.KARVAN_FIXTURES === "1"
 const nextConfig: NextConfig = {
   ...(fixtures ? { pageExtensions: ["fixture.tsx", "tsx", "ts"], distDir: ".next-fixtures" } : {}),
   reactCompiler: true,
+  // The photographs are stored once, as WebP (docs/PHASES.md, P2b rules); next/image serves AVIF to browsers that take it, and the
+  // result is cached for a month because the files never change under the same name.
+  images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 60 * 60 * 24 * 30 },
   typedRoutes: true,
   devIndicators: false,
   // `next dev` 16.4 otherwise writes an AGENTS.md into the project root on every start.
