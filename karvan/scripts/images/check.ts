@@ -120,6 +120,11 @@ function bundle(lock: Awaited<ReturnType<typeof readLock>>) {
       fail(`${path.relative(ROOT, file)} carries ${found} alt/credit string(s): image-meta.json or credits.json reached a client bundle`)
     }
   }
+  // A positive control, so "0 carry alt text" can't mean the scan looks in the wrong place: the lite table IS in a client chunk.
+  const liteRow = (JSON.parse(readFileSync(path.join(ROOT, "src/lib/mock/image-lite.json"), "utf8")) as Record<string, unknown[]>)["dest-isfahan-cover"][3] as string
+  const withLite = files.filter((file) => readFileSync(file, "utf8").includes(liteRow))
+  if (withLite.length === 0) fail("the positive control failed: image-lite.json is in no client script, so the scan proves nothing")
+  for (const file of withLite) console.log(`  image-lite.json travels in ${path.relative(ROOT, file)}: ${(statSync(file).size / 1024).toFixed(0)} KB, ${(gzipSync(readFileSync(file)).length / 1024).toFixed(0)} KB gzip (the chunk's own size, not the table's)`)
   const liteJson = readFileSync(path.join(ROOT, "src/lib/mock/image-lite.json"))
   const metaJson = readFileSync(path.join(ROOT, "src/lib/mock/image-meta.json"))
   console.log(`bundle scan: ${scripts} client scripts, ${hits} carry alt text or credits (image-meta.json is ${(metaJson.length / 1024).toFixed(0)} KB, kept on the server)`)
