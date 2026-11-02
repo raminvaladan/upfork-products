@@ -106,6 +106,23 @@ export const readOverlay = (): Overlay => load()
 export const overlayVersion = () => version
 export const isPersistent = () => persistent
 
+/** Asks the browser now, rather than waiting for the first write to fail: the Demo Navigator's warning has to be true when it opens. */
+export function checkPersistence() {
+  const before = persistent
+  try {
+    const store = storage()
+    if (!store) persistent = false
+    else {
+      store.setItem(`${OVERLAY_KEY}:probe`, "1")
+      store.removeItem(`${OVERLAY_KEY}:probe`)
+      persistent = true
+    }
+  } catch {
+    persistent = false
+  }
+  if (persistent !== before) notify()
+}
+
 /** Whether this visitor has changed anything. */
 export const hasOverlayChanges = () => {
   const overlay = load()

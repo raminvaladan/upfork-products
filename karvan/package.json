@@ -41,7 +41,8 @@
     "qa:links": "node scripts/reserved.mjs qa:links P8",
     "themes:build": "node scripts/themes/build.mjs",
     "shadcn:restyle": "node scripts/restyle-shadcn.mjs",
-    "textures:build": "node scripts/build-textures.mjs"
+    "textures:build": "node scripts/build-textures.mjs",
+    "images:header": "tsx scripts/images/header.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

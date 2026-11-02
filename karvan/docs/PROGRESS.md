@@ -475,3 +475,178 @@ Eleven, `P2b.1` to `P2b.11` in `docs/LESSONS.md`. Five `kind: design`: a quality
 - **P4d's `/credits`:** `creditsPage()` from `@/lib/api/photos.server` returns `{ mode, photos: [{ title, author, authorUrl, pageUrl, licence, licenceUrl, family, changes, slots }], counts, others }`. When `mode` is `"placeholders"`, say the demo photographs were removed. Group photos by `family`.
 - **Changing a picture:** `pnpm images:sheets --only <slot>`, write a line in `.cache/picks/*.txt`, `images:pick`, `images:fetch full --only <slot>`, `images:build --only <slot> --quality 58`; `pnpm images:build --meta-only` rewrites the JSON and `CREDITS.md` without encoding. `pnpm images:check` before committing.
 - **Not shipped:** `.cache/`. A fresh clone has the 58 MB of WebP, the lock and all the metadata; it needs the cache only to change a picture.
+
+---
+
+## P3 — Global shell (2026-11-02, finished just after midnight on 11-03)
+
+### What was built
+
+- **Header** (`components/site/header/`): one row, liquid glass, 72 px reading as 64 once scrolled with no change of box height. Morph at 40 px, hide on the way down, reveal on the way up, all by transform and opacity from two attributes. `<HeaderOverPhoto />` and `<HeaderPinned />` set a page's tone in its own HTML. Announcement bar: messages from the book, rotating, countdown, dismissal persisted and applied before first paint.
+- **Mega menus:** Destinations (region tabs, up to 8 photo tiles with "from" price and tour count, a filler tile so no holes, Trending now, a real-coordinate mini map), Tours (by length, budget, group; a featured card; last-minute departures), Travel Styles (8 photo cards). One shared animated viewport. Hover intent 120 ms, click, keyboard, outside click, Escape, focus return, RTL. On intent: the bar is in the first load, the panels aren't.
+- **Mobile:** full-height sheet with large type, accordions with photos, quick links, language and currency, contact, and the main actions at the bottom edge. Bottom tab bar for signed-in visitors, decided before first paint.
+- **Utilities:** language + currency popover (searchable, suggested and recent, flags, calendar note), wishlist popover, compare tray, Get the app (QR + store badges), notifications (tabs, mark all read, preferences), account menu with the rewards tier from the book.
+- **Trip Search Console** (`components/site/search/`): one component, `<TripSearchConsole />`. Tabs; a real combobox with recents, popular, regions, Anywhere, Surprise me, highlighted matches and a mini map; a date range with Jalali in Persian, ±1/2/3, month and length chips, dots from a one-digit-a-day digest; steppers with children's ages, rooms, two toggles; style chips and a budget slider with histogram. Popover on a wide screen, tall sheet on a phone. No native input types. Folds into a pill in the header when it scrolls away.
+- **Command palette:** Ctrl/⌘K toggles, `/` opens, thumbnails and prices, recents, Destinations, Tours, Styles, Help and journal, Pages, Actions (currency, theme, language, recently viewed, customize), and "Ask Karvan AI" last. Keys typed while it loads land in its input.
+- **AI Concierge** (`lib/ai/`, `components/site/concierge/`): `AiProvider` and `MockAIProvider`. Reads English and Persian (digits, Jalali months, tomans), answers from the book with tour cards, a real day-by-day plan and a comparison table, says which wish it had to drop, labels itself a demo. Reduced motion: no typewriter.
+- **Footer** (`components/site/footer/`): six parts, server-rendered, with a photo that fades on all sides, the route-line motif, girih, newsletter with double opt-in state, 5 columns (accordions on a phone), computed rating, QR on approach.
+- **Dock:** tabs, tray, consent, Demo pill, back-to-top with progress ring, concierge button, in one layout. Toasts sit above it.
+- **Demo Navigator, row 66:** 129 routes grouped and searchable, role switcher, preset, language, reset with the storage warning, error switch, the one "Get Karvan" link. Only with `NEXT_PUBLIC_DEMO_MODE=true`.
+- **Theme customizer** (row 20): 6 presets, mode, radius, density, Latin and Persian font, both directions side by side, reset. On `<html>` before the first paint.
+- **Others:** cookie consent (granular, nothing optional on), route progress, offline banner, skip link, recently viewed rail and `useTrackRecentlyViewed`, `SaveTourButton`, `CompareTourButton`, `IntentLink`, `useMoney`.
+- **Tools:** `pnpm images:header`, `scripts/qa/shell.mjs` (base, overlays, photos, morph), `scripts/qa/shell-measure.mjs`. `pnpm check:messages` now parses ICU properly. `pnpm check:contrast` has the header's pairs.
+- **Outside the shell, because they were wrong:** `nowInstant()` honours the frozen day (P3.22). `checkPersistence()` in `overlay-store.ts`. `LocaleCalendar` names its days (P3.18).
+
+### Weight, as asked
+
+Every script a page downloads, in installed Chrome, from the fixture build (demo mode on), same build, same method as P2a. `SHELL_WEIGHT` in `pnpm test:fixtures`.
+
+| | raw | gzip |
+|---|---|---|
+| A blank client page, no shell (before) | 886.8 KB | **255.4 KB** |
+| The same, wearing the whole shell (after) | 983.9 KB | **288.2 KB** |
+| **The shell's first load. Target: at most 40 KB** | +97.1 KB | **+32.8 KB. Met** |
+
+On intent only: mega menu panels 9.9 KB gz; palette 59.4 KB gz on first open; tour index 6.6 KB gz, against the book's 137.5 KB gz. The test fails if the first load passes 40 KB.
+
+**The document grew more than the scripts:** 28.7 KB gzip (140.7 KB raw) against 4.9 KB for the blank page. Of that, the RSC payload is 16.4 KB and the markup 11.8 KB, of which the footer's markup is 8.4 KB. Writing the footer's links once instead of twice and dropping the destination taglines took it only from 30.4 to 28.7. It isn't in the target, which is about scripts, so I left it and carry it to P8.
+
+**RSC requests per page view: 0** on load, 0 with the footer in view, 0 with a mega menu open. It was 4, all from the logo's one `Link` (P3.4).
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` / `pnpm lint` | exit 0 / 0 problems |
+| `pnpm build` | exit 0. `/en`, `/fa` static, the 18 `/api/shell/*` files static |
+| `pnpm check:tokens` / `check:contrast` / `check:messages` | 279 files clean / 1,020 pairs in 12 themes, 0 below minimum / 1,237 keys, same keys and arguments, **routes 129 of 129** |
+| `pnpm test:unit` | **107 passed** (12 new: the concierge's reading in both languages, the console's URL) |
+| `pnpm test:fixtures` (installed Chrome) | **61 passed** (21 from P2a, 40 new) |
+| `pnpm test` (production build, demo mode off) | **38 passed** (34 earlier, 4 new) |
+| `pnpm images:check --bundle` | 90 client scripts, 0 carry alt text or credits |
+| `pnpm images:header` | 284 photos x 2 crops x 12 themes: 6,816 cases, 0 under 4.5:1 at the 62% scrim, lowest 4.57:1 |
+| Header on the real page, text hidden, real glass (`shell.mjs photos`) | 10 photos (5 heroes, 5 brightest) x 6 presets x 2 modes: 120 pairs, 0 under 4.5:1, **lowest 4.56:1**. Control, pure white behind it: 4.52:1 |
+| The scrim's edge, largest step between two pixel rows | 2.62, 3.06, 2.76 of 255 with the eased mask, against 128.08, 130.78, 106.79 with a hard box |
+| Blur while scrolling, 5.3 s, from a trace | 316 and 317 frames, draw 0.72 ms, against 319 frames, 0.32 ms without. Headless on this laptop, not a phone |
+| Axe, WCAG 2.2 A and AA: holding page, long page, footer, every menu, popover, palette, concierge, Demo Navigator, all four console panels, en 1440 light and fa 390 dark | 0 serious or critical |
+| CLS at 390, `/`, `/fa`, long page in both languages, cold context, consent arriving | under 0.0005 each (the test's limit). Was 0.087 (P3.3) |
+| Sideways overflow and console errors, all sheets | 0 and 0 (404s of routes later phases build aside) |
+
+**Keyboard, Escape, outside click, focus return:** every menu, each popover, palette, concierge, console panels. **Also tested:** wishlist and compare across reload, blocked storage (works in memory, Demo Navigator warns), a chunk that can't load (toast, page stays, next click works), reduced motion, RTL, no book until intent at both widths, 44 px targets at 390, seven floating things never overlapping and every footer link reachable with all of them showing, dates in Tehran, Kiritimati and Los Angeles (L-VHAN cannot happen: the console holds strings), a Jalali day clicked in Tehran.
+
+**Contact sheets** (`.cache/qa/p3/`, git-ignored; the sheets were taken before the last small fixes: budget column, tray buttons, route progress, the clock). Opened with real glass: `overlays-1440-en-light`, `overlays-1440-fa-dark`, `overlays-390-fa-dark`, `base-390`, `base-1600`, `photos-header`, `morph-en-light`, `morph-fa-dark`, `menu-tours-fa-dark.png`. Opened only on the fallback, before I found P3.16: `base-768`, `base-1440`, `overlays-390-en-light`, `overlays-1366-fa-dark`. **Never opened:** `overlays-1366-en-light`. For those five with glass there are only the automated numbers (0 overflow, 0 console errors).
+
+### Fixed after looking
+
+The hamburger on at 1440 (P3.5). Bars across the calendar's days on touch (P3.6). The footer showing a chevron over every open column. The desk photo ending in a hard line at the band's bottom. White preset chips in dark (P3.14). Tomans cut mid-number (P3.13). Latin digits in Persian (P3.21). «مارس» for «فروردین» and "one tour that leave" (P3.12). The Demo Navigator at 75% of a phone's width. The console stacked one field a row at 768. Muted labels on the console's glass.
+
+### Bugs the tests caught (fixed)
+
+CLS from the dock (P3.3). 4 RSC requests from the logo (P3.4). A click closing the menu it had just opened (P3.7). The route progress never running (P3.17). Keys lost while the palette loaded (P3.11). The Demo Navigator's storage warning never showing, because nothing had tried to write yet. "Compare these" offered with one tour. Two axe failures (P3.10, P3.18). A QR with no name. The date time bomb from P2a (P3.22).
+
+### Departures from the brief and why
+
+All in `docs/DECISIONS.md`, section P3.
+
+- **Palette, wishlist and tray read a small static index, not the book** (P3.2): 6.6 KB against 137.5 KB on Ctrl+K. This departs from P2a's handover and from "read cards through the hook" only in which hook.
+- **Mega menus are hand-written, not Base UI's NavigationMenu** (P3.4), which also keeps it out of the first load.
+- **The footer's rating is computed: 4.5 from 880 reviews**, not the brief's "4.9/5 from 12,480": a typed number would contradict the book (§15).
+- **Customizer fonts:** only the ones already in the template (P3.9).
+- **The concierge stays open on an outside click** (P3.8). Every other popover closes.
+- **The header's currency button shows a globe and the code,** with flags inside the popover, since `flag-icons`' CSS isn't worth a first load.
+- **Licence numbers** read from `site.ts`, not the brief's "TO-2041".
+
+### Known gaps
+
+- **Not tested on a real phone, in Safari or in Firefox.** The blur's cost is from headless Chrome on this laptop. If a phone drops frames, `.site-header__bar` is the line to change.
+- A trackpad's own jitter wasn't tested: only the wheel (P3.8).
+- **Wishlist collections aren't here:** one list of ids for a guest. The collections are in the book for P6b.
+- Notifications are grouped by kind in tabs, not by date.
+- The rail, the heart and compare buttons exist and are tested on a fixture. P4a, P4b and P6 place them.
+- The hover prefetch of a link to a route not built yet answers 404 in the console until P8. Tests allow exactly that.
+- Nobody but me has read the Persian (about 600 new strings, 129 route names, the concierge's sentences).
+- The announcement rotates with a pause on hover and focus, and has no pause button.
+- `knip` lists `HeaderPinned`, `useTrackRecentlyViewed` and a few types as unused: they're for P4 and P6.
+
+### Carried to P8
+
+- The document's 28.7 KB gzip (above).
+- Palette's first open is 59.4 KB gz: `cmdk`, the dialog and `image-lite.json`.
+- Measure the blur on a real phone.
+
+### Open questions for Ramin
+
+1. **Your own Chrome shows the fallback, not the glass.** Windows' "Transparency effects" is off on this laptop (`EnableTransparency` = 0). Chrome reports that as `prefers-reduced-transparency: reduce`, so glass turns solid, as it should for anyone who asked for that. Turn it on (Settings, Personalization, Colors, Transparency effects) before the review, or you'll judge the fallback. Every glass picture before P3 was the fallback too (P3.16).
+2. The Persian copy, as before.
+
+### UpFork lessons (preflight)
+
+`preflight` was called at the start with the phase's packages, and `search_lessons` on glass headers, prefetch, menus and floating buttons.
+
+| Lesson | Used | Held? |
+|---|---|---|
+| L-ZD37 Links prefetch their routes | `IntentLink` everywhere | held, and worse than it says: one link was 4 requests (P3.4) |
+| L-7Z8Y cmdk takes Ctrl+K | handled before `defaultPrevented`, `vimBindings={false}` | held: Ctrl+K closes it |
+| L-JEXH forceMount item vanishes with its group | `forceMount` on both | held: "Ask Karvan AI" is always last |
+| L-VHAN nuqs dates a day early | no `Date` or nuqs in the console: strings from local parts | held by not having the problem; tested in 3 zones |
+| L-4GAK blur on the scroll path drops frames | measured instead | **not reproduced here**: draw time doubled, at most 3 frames lost of 319. Not a phone (P3.9) |
+| L-30Y2 a mouse click leaves focus on a button | only `:focus-visible` pins the header | held |
+| L-H59E a floating button on a footer link | solved by padding the footer with `--dock-h` | held, a different fix |
+| L-7BZ4, L-SM8N, L-KXJ1 | `nativeButton` not needed here; no combobox in a dialog; no open-dialog guard | not exercised |
+| P1.3 inline cmdk scrolls the window | the palette is always in a dialog | held |
+| P1.17 glass over white | every text on glass uses `foreground`, header's pairs added | held |
+| P2a.3 blocked storage | `safeStorage` on all 8 stores | held, test passes |
+| P2b.10 text on a scrim | the header's text sits in the scrim's opaque 30% | held |
+
+### Lessons recorded
+
+Twenty-two, `P3.1` to `P3.22` in `docs/LESSONS.md`. Thirteen `kind: design`: what glass needs over photographs (P3.1, P3.2, P3.16), how a hiding header should feel (P3.8), what RTL does to a mega menu (P3.19), what a thumb needs (P3.20), a dock's layout shift (P3.3), click after hover (P3.7), a dot on a touch target (P3.6), keys lost to a lazy palette (P3.11), a Jalali month and plural clauses (P3.12), tomans in a narrow column (P3.13), a preset swatch in dark (P3.14). The rest: segment prefetch (P3.4), unlayered CSS (P3.5), `rAF` and blur (P3.9), cmdk's separator (P3.10), an ICU check (P3.15), capture-phase clicks (P3.17), the day picker's label (P3.18), plain `{count}` in Persian (P3.21), the frozen clock (P3.22). P3.8 corrects a reason I'd written into a code comment without measuring it.
+
+### Handover for P4a (Home), P4b, and the phases after
+
+**A page over a photograph:**
+
+```tsx
+import { HeaderOverPhoto } from "@/components/site/header/header-tone"
+
+<section className="relative h-[86svh]">
+  <HeaderOverPhoto />
+  <KarvanImage id="hero-1" alt={…} sizes="100vw" ratio="fill" priority className="absolute inset-0" />
+  …
+</section>
+```
+
+Put it inside the page, first. The page slides under the header. The light text and the scrim are the header's job and are measured over all 284 photos, so **don't add your own top scrim** to the hero. Keep your own text below about 2.4 headers from the top (172 px): the scrim fades out there. `(site)/layout.tsx` provides `<main id="main-content">`, so a page renders no `<main>`. Delete the holding page's `<HeaderOverPhoto />` with the rest of it, and flip `/` to `built`.
+
+**The hero's console:**
+
+```tsx
+import { TripSearchConsole } from "@/components/site/search/trip-search"
+
+<TripSearchConsole />
+```
+
+A server component, with its own strings. It brings its glass and needs no props: destinations, styles, histogram and availability come from the layout's `ShellProvider`. Width comes from its parent. One per page. It folds into the header's pill by itself when it scrolls away. It's a column on a phone, two columns at 768, one row from 1024. **P4b:** `TripSearchClient initial={parseTripQuery(searchParams, labels)}` starts it from the URL; the query words are in `lib/site/trip-search.ts` and `lib/site/tour-links.ts`. The mega menus already link with `minDays`, `maxDays`, `minPrice`, `maxPrice`, `group`, `region`, `dest`.
+
+**Tour cards (P4a):** `<SaveTourButton tourId name />` and `<CompareTourButton tourId name />` from `components/site/save-tour`. `SaveTourButton` brings `motion`: import it on a page that already has it, or dynamically. `useMoney()` for a price in the visitor's currency. `useTrackRecentlyViewed(tour.id)` on a tour page, `<RecentlyViewedRail exclude={tour.id} />` wherever it belongs: it renders nothing and fetches nothing when empty.
+
+**Any list of links:** `IntentLink`, never a bare `Link`: one bare `Link` is 4 requests.
+
+**Other data:** in a client component under (site), `useShellData()` has regions, destinations, styles, totals and the demo people, with no fetch. On intent, `useTourIndex({ enabled })` has every tour's name, price and photo, far lighter than `useTourCards`. New strings needed at first paint go in `shell`, which is in every document, so keep it small; a panel's strings go in `lib/site/lazy-strings.ts`. Next-intl: `{count, number}` or `#`, never a plain `{count}` for a number shown in Persian (P3.21).
+
+**A new panel on intent:** add it to `panelLoaders` in `panels/open.ts`, open it with `openPanel(name, locale)`.
+
+**Weight:** the first `KarvanImage` at first paint brings `image-lite.json` (8.7 KB gz), which the shell keeps out. That's P4a's to pay, and it should.
+
+**Screenshots: this laptop has Windows' Transparency effects off, so Chrome shows the solid fallback.** To see glass:
+
+```js
+const cdp = await context.newCDPSession(page)
+await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "no-preference" }] })
+```
+
+`open()` in `scripts/qa/shell.mjs` does it, and `fresh()` in `tests/fixtures/shell.spec.ts`. A long page fixture is at `/fixtures/long?photo=<id>`, with `&console=off` and `?tone=page`.
+
+**Tests against a server that's already up:** `KARVAN_REUSE_SERVER=1 KARVAN_FIXTURES=1 pnpm exec playwright test --config playwright.fixtures.config.ts <file>`. The fixture build has demo mode on, the plain build doesn't. In a test, wait for `[data-dock][data-ready]` before clicking (a click before hydration does nothing) and let a Lenis glide finish before scrolling the other way.
+
+**Files:** heredocs mangled three of my edit scripts this phase (BUILD-RULES warns of it): write through the Write tool.

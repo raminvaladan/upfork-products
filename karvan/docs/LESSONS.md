@@ -1056,3 +1056,277 @@ orchestrator reviews them before anything is published. Numbers are `P<phase>.<n
 - fix: `<span dir="ltr" class="absolute end-3 top-3 rounded-full bg-night/60 px-2.5 py-0.5 text-night-foreground">`: the top is bright sky on most heroes, so the pill carries its own darkness (a text shadow did not: first attempt). The credit is a Latin name in both languages, hence `dir="ltr"`.
 - check: `.cache/qa/p2b-run3/1440-light-en-2.png` and `390-light-en-*.png`: the title is clear of the credit, in light and dark, en and fa.
 - evidence: before, `.cache/qa/p2b-run2/sheet-1440-light-en.jpg`; after, `p2b-run3`.
+
+## P3.1 — Light text on a photograph needs a 62% tint at the top of the page, and the worst real photograph is as bad as pure white
+- kind: design
+- rule: If a header's light text sits over a page's top photograph, measure the brightest 5% behind the text on every photo in every theme: here 62% night is the lowest tint with none under 4.5:1. A blur doesn't help the number.
+- applies_to: other: light text over photographs at the top of a page, with a tinted or blurred layer under it
+- packages: sharp@0.35.5 (measurement only)
+- assumed: "transparent liquid glass with white text" (the brief) meant a blur and a light tint, about 40%, and that a blur would pull bright spots down enough.
+- happened: `pnpm images:header`: 284 photos, each cropped as a hero at 1440 x 800 and 390 x 720, the header's row put through the real blur and saturate, in all 12 themes (6,816 cases). Under 4.5:1: at 40%, 3,800 (lowest 2.31:1); 50%, 2,359 (3.10); 55%, 1,241 (3.62); 58%, 559 (3.99); 60%, 229 (4.27); 62%, 0 (4.57); 65%, 0 (5.06).
+- why: a 14 px blur averages over a window that is still all sky when the sky fills the row. The lowest case (`activity-balloon-cappadocia`, Fjord light) gives the same 4.57 that `check:contrast` computes for 62% over pure white: a white sky is the worst case. Darkening with `brightness()` is the same arithmetic as a tint, so it buys nothing either.
+- fix: `--header-scrim: 62%` in shell.css, with the `night/62 over white` pair added to `pnpm check:contrast`, so a new preset can't break it. On a dark photograph it reads as the top of the picture getting darker, which looks right.
+- check: `pnpm images:header` prints the table. `pnpm check:contrast`: 1020 pairs, 0 below their minimum. `node scripts/qa/shell.mjs photos` on the real page, text hidden, 10 photographs (the 5 heroes and the brightest) x 12 themes: 120 pairs, 0 under 4.5:1, lowest 4.56:1 (`activity-balloon-cappadocia`, Fjord light). Its control, pure white behind the bar: 4.52:1, as the arithmetic says.
+- evidence: the table above, 2026-11-02. The first on-page run said 9.29:1, which was too good: see P3.16.
+
+## P3.2 — A blurred, tinted layer over a photo shows its bottom edge as a step of 171 of 255; one eased mask over both brings it to 4
+- kind: design
+- rule: If a blurred or tinted header sits over a photograph, put the tint and the backdrop-filter on one element and fade that element with an eased mask: a two-stop gradient on the tint alone still leaves the blur's hard edge.
+- applies_to: other: backdrop-filter over photographs, Chrome
+- packages: none (Playwright screenshots, row averages)
+- assumed: over a busy photo nobody sees where a 72 px bar ends.
+- happened: average brightness of each pixel row under the header, largest step between two neighbouring rows, in the real glass. As a 72 px box: 128.08 of 255 (`dest-iceland-nature`), 130.78 (`dest-new-york-landmark`), 106.79 (`hero-1`), all at y=111, the box's edge. With the layer 2.4 headers tall, opaque for the first 30%, then a 12-stop eased mask to zero: 2.62, 3.06, 2.76.
+- why: `backdrop-filter` obeys `mask-image`, so the blur fades with the tint. There is nothing left to have an edge.
+- fix: `.site-header__scrim`: `background-color` and `backdrop-filter` on one element, one `mask-image`. The text band sits inside the opaque 30%, so the contrast measured in P3.1 holds.
+- check: `node scripts/qa/shell-measure.mjs edge`, and the 1440 contact sheets opened.
+- evidence: the figures above; with the mask the largest step falls between y=128 and y=197, in the fade or the photograph's own detail, and no row shows an edge on the sheets.
+
+## P3.3 — A fixed layer that grows counts as layout shift: the cookie card arriving cost 0.087 CLS through a `position: fixed` dock
+- kind: design
+- rule: If a floating dock's corner buttons move when a card appears above the bottom edge, move them with a transform from a measured variable, and add new things above old ones: a layout move inside a fixed layer still counts as CLS.
+- applies_to: other: floating bottom UI, Chrome's layout-shift metric
+- packages: next@16.4.3
+- assumed: `position: fixed` is out of flow, so nothing in it can shift the page. One grid for everything floating seemed the neat way to stop collisions.
+- happened: CLS 0.08727 at 390 on a page with nothing else moving. `PerformanceObserver` named the source: `DIV.dock`, from `[0,728,390,116]` to `[0,530,390,314]` at 1,671 ms, when the consent card mounted and the grid grew upward with the corner buttons in its top row.
+- why: layout-shift compares the visual position of laid-out boxes in the viewport, fixed or not. A transform isn't a layout shift.
+- fix: the dock is a zero-height fixed box. A bottom column holds consent, tray and tabs, the new thing above the old, so tabs and tray don't move. The corner buttons are a separate layer on `transform: translateY(calc(var(--dock-lift) * -1))`, set from a `ResizeObserver`. They now glide up instead of jumping, which also looks better.
+- check: the test "CLS 0 at 390" on `/`, `/fa` and the long page in both languages: under 0.0005 with the consent card arriving, was 0.087.
+- evidence: the observer's output above; `tests/fixtures/shell.spec.ts`.
+
+## P3.4 — One visible `Link` made 4 RSC requests: Next 16.4's segment prefetch fetches a route in pieces, so the logo alone was 4 per view
+- kind: newer
+- rule: If a page with few links shows several `_rsc` requests on load, count per link, not per route: each visible Link on Next 16.4 can make one request per segment. Prefetch on intent (UpFork L-ZD37).
+- applies_to: next@>=16.4 <17
+- packages: next@16.4.3
+- assumed: L-ZD37's "27 requests" meant about 27 links, one each, so a page whose only prefetching link is the logo would make one.
+- happened: on the shell's blank fixture the test counted 4, all for the same URL with four different `_rsc` values and `next-router-prefetch: 1`: `/?_rsc=xQ7SJOVXv_IQ9fBE`, `NWvuL70xOJVu7EKB`, `ymYxIVOglQvjWfVa`, `Kb86uEq96jz19wt2`. Every other link in the header and footer already had `prefetch={false}` or `IntentLink`.
+- why: not read in Next's source. Four requests for one route is what was measured.
+- fix: `IntentLink` for the logo too.
+- check: test "the shell's cost, RSC requests per view": on load 4 → 0; with the footer in view 0; with a mega menu open, 40-odd links on screen, 0.
+- evidence: the request log above and `SHELL_WEIGHT` in the fixture run.
+- snippet:
+  ```tsx
+  // before: <Link href="/">. One Link, four requests.
+  <IntentLink href="/" aria-label={t("home")}>
+  ```
+
+## P3.5 — A plain `@import`ed CSS file beats every Tailwind 4 utility: the hamburger stayed on at 1440 despite `xl:hidden`
+- kind: my-mistake
+- rule: If `xl:hidden` does nothing on an element with your own class, your class is unlayered and wins over every layer: wrap your stylesheet in `@layer components`.
+- applies_to: tailwindcss@>=4 <5
+- packages: tailwindcss@4.3.3
+- assumed: a utility class on the element beats a component class, because that's how Tailwind 3 reads.
+- happened: the first screenshot at 1440 showed the mobile menu button beside the desktop nav. `.header-control { display: inline-flex }` in `shell.css`, imported with a plain `@import`, overrode `xl:hidden`. `max-md:hidden` on the wishlist button failed the same way, with no warning.
+- why: unlayered CSS outranks all cascade layers, and Tailwind 4 puts utilities in `@layer utilities`.
+- fix: `@layer components { … }` around the whole file.
+- check: the same screenshot: no menu button at 1440, and the test on the 390 and 1440 sheets.
+- evidence: `.cache/qa/s1.png` before; `overlays-1440-en-light.jpg` after.
+
+## P3.6 — On a touch screen a Button's 44 px hit area is `::after`, so a dot drawn with `::after` on a calendar day became a tall white bar
+- kind: design
+- rule: If a decoration on a shadcn Button looks right with a mouse and turns into a bar on a phone, it's using `::after`, which the Button keeps for its touch target (`pointer-coarse:after:h-11`): use `::before`.
+- applies_to: other: shadcn Button restyled with a coarse-pointer hit area, react-day-picker day buttons
+- packages: react-day-picker@10.0.2
+- assumed: `::after` was free on a day button, since nothing showed on desktop.
+- happened: the 390 sheet of the date picker showed a thick vertical bar beside most days. Only with `hasTouch`, so the 1440 sheet was clean. The rule `.day-dot > button::after` gave background and opacity to the 44 px pseudo-element Button draws under `pointer-coarse`.
+- why: P1's Button adds `pointer-coarse:after:absolute … after:h-11`. My rule coloured that box.
+- fix: the dot moved to `::before`.
+- check: the 390 sheets, en and fa, before and after.
+- evidence: `overlays-390-en-light.jpg` first run; a test can't see this one, only the eye can.
+
+## P3.7 — A click right after hover opened a menu closed it, and the same when hover switched from another menu
+- kind: design
+- rule: If a menu opens on hover and toggles on click, a click within about 500 ms of hover opening it means yes, not close. Count switching from another open menu as opening.
+- applies_to: other: hover-intent menus with a click toggle
+- packages: none
+- assumed: the 120 ms delay made the two inputs separate enough, and I only guarded the path where hover opens a closed menu.
+- happened: test "real content": `destinations` open, then a click on `tours`. Moving the pointer over it switched the menu straight away (no delay once one is open), then the click arrived, saw that menu already open, and closed it. Received: an empty viewport instead of "All 48 tours". A person moving to a button and clicking it does exactly that.
+- why: the pointer always arrives before the click, so with hover-to-open the click nearly always finds the menu open.
+- fix: `hoverOpenedAt` is set on both paths, and a click within `CLICK_GRACE` (500 ms) leaves the menu open.
+- check: tests "closes on an outside click and on Escape, and keeps its hover grace" and "real content", both pass.
+- evidence: the failing test's output before the fix.
+
+## P3.8 — Lenis has no reversal at the end of a glide, so a hiding header's thresholds aren't there to filter noise, and I had written that they were
+- kind: design
+- rule: If you add a threshold "against jitter" to a hide-on-scroll header under Lenis, measure first: on a wheel its glide runs one way only, so the numbers are about feel (a nudge shouldn't hide the nav). Wait for a glide to end in tests: a wheel-up during one doesn't move the page up.
+- applies_to: lenis@1.3
+- packages: lenis@1.3.27
+- assumed: the common advice that momentum ends in tiny bounces, so hiding needs hysteresis. I wrote it into a comment as if measured.
+- happened: `scrollY` every frame through 12 rounds of four wheel ticks down and one up, 1,285 frames. 23 runs in one direction, the shortest 117 px, all forced by my own wheel-up. No reversal of its own. And a test failed for a second reason: `mouse.wheel(0, -120)` during a glide only shortens the target, so the page never moved up and the header stayed hidden, correctly.
+- why: Lenis lerps toward a target, which approaches it from one side. A trackpad's own jitter wasn't tested: this machine has no way to send one.
+- fix: the comment now says what's true. `HIDE_TRAVEL` 28 and `REVEAL_TRAVEL` 10 stay, chosen by feel: revealing takes less, since someone scrolling up is already looking for it. Test helper `glide()` waits out the glide. Also: a keyboard user's focus inside the header pins it, and a mouse click doesn't (`:focus-visible`, UpFork L-30Y2).
+- check: `node scripts/qa/shell-measure.mjs reversals`.
+- evidence: the run above, 2026-11-02.
+
+## P3.9 — A 20 px backdrop blur on the scrolling bar doubled the draw cost and lost no frames here, and rAF can't show either
+- kind: tools
+- rule: If you measure the cost of a backdrop-filter, don't count requestAnimationFrame: it holds 60 while the compositor works. Read `Display::DrawAndSwap` from a trace.
+- applies_to: other: Chrome headless, backdrop-filter while scrolling
+- packages: @playwright/test@1.64.1
+- assumed: UpFork L-4GAK would hold, so the brief's blurred bar would need to be turned solid once scrolled.
+- happened: wheel-scrolling a page of photographs for 5.3 s. rAF: 60 fps with the blur and without, p95 17.0 ms both, which proves nothing. Trace, with the blur really on (P3.16): `Display::DrawAndSwap` 316 and 317 frames in two runs, mean 0.72 ms, p95 1.13 and 1.10 ms; without, 319 frames, 0.32 ms, 0.47 ms. So the blur costs more than twice the draw time and at most 3 frames in 319, here. L-4GAK's 46 to 56 fps didn't reproduce on this machine.
+- why: rAF runs on the main thread, and a blur's cost is on the compositor. Headless Chrome on this laptop isn't a mid-range phone.
+- fix: the blur stays, as the brief asks. Not tested on a real phone: P8 should, and `.site-header__bar` is the one line to change if it drops frames.
+- check: `browser.startTracing(page, { categories: ["viz", "cc", "benchmark", "gpu"] })`, count `Display::DrawAndSwap`.
+- evidence: the figures above.
+
+## P3.10 — cmdk's `Separator` is `role="separator"`, which a `listbox` may not contain: axe aria-required-children, serious
+- kind: not-in-docs
+- rule: If axe reports aria-required-children on a cmdk list, look for `Command.Separator`: remove it and put a border on the next group.
+- applies_to: cmdk@>=1.1 <2, @axe-core/playwright@>=4.14
+- packages: cmdk@1.1.1, @axe-core/playwright@4.14.0
+- assumed: a separator from the library's own API is valid inside the library's own list.
+- happened: `palette: aria-required-children #radix-_r_4_`, in both languages. The list has `role="listbox"`; allowed children are `option` and `group`.
+- why: cmdk renders `Separator` with `role="separator"` as a direct child of the listbox.
+- fix: removed it, `border-t` on the Actions group.
+- check: axe, palette step, en 1440 light and fa 390 dark: no serious or critical.
+- evidence: the failing run's output.
+
+## P3.11 — Keys typed while an on-intent palette loads go nowhere: "kyoto" became "oto" and the first result was Marrakech
+- kind: design
+- rule: If a palette loads on intent, buffer the printable keys from the shortcut until it opens, and put them in its input. On a slow line that's a whole word.
+- applies_to: other: dynamically imported command palettes
+- packages: cmdk@1.1.1
+- assumed: Ctrl+K then typing is safe, because a palette that's in the bundle opens within a frame.
+- happened: test "finds in both languages": `Control+k`, then `kyoto`, and the first row read "MarrakechMoroccofrom $890". The first letters fell on the page while the chunk and its strings loaded. On this network (about 8 KB/s to the server at times) the palette's 59 KB takes seconds.
+- why: moving the palette out of the first load moved the wait to the moment someone starts typing.
+- fix: `PanelsHost` keeps the keys in `paletteSeed` while a request is on its way, and the palette appends them.
+- check: test "what's typed while the palette is still loading lands in its input": the strings file held back, `kyoto` typed, released, input has `kyoto`.
+- evidence: the failing assertion above.
+
+## P3.12 — Answering a Jalali month with `monthName` turned فروردین into مارس, and "one tour that leave" showed a wish phrase needs the count
+- kind: design
+- rule: If a Persian visitor names a Jalali month, echo the word they used: it spans two Gregorian months, so a lookup answers with a month they didn't say. Pass the count into every clause of a sentence built from parts.
+- applies_to: other: generated sentences in Persian and English
+- packages: none
+- assumed: the month number was enough to say it back, and only the main clause needed a plural.
+- happened: asked «۱۰ روز ژاپن در فروردین زیر ۳ هزار دلار», the reply said «در مارس». Read in the 390 sheet, not found by any test. The same sheet in English: "I found one tour that leave in April and start under $3,000."
+- why: فروردین is March 21 to April 20, so it maps to `[3, 4]`, and `monthName(3)` gives مارس. ICU plural lived only in the head of the sentence.
+- fix: `interpret` keeps `monthWord`, the Persian word as written. `inMonth` and `underBudget` take `raw` and pluralize in both languages: «۱ تور پیدا کردم که در فروردین حرکت دارد و قیمتش زیر … است».
+- check: the 390 sheets; `tests/unit/shell.spec.ts` for the mapping.
+- evidence: `overlays-390-fa-dark.jpg`, first run.
+
+## P3.13 — Nine-digit tomans don't fit a mega menu column: "۱۷۲,۵۰۰,۰۰۰ تومان تا ۳۴۵,۰…" was cut in the middle of a number
+- kind: design
+- rule: If a price range sits in a narrow column, check it in tomans: use the compact form («۳۴۵ میلیون تومان»), which is also how anyone says it. A column that's fine in dollars has twice the characters to hold.
+- applies_to: other: multi-currency price labels, IRT
+- packages: none
+- assumed: `truncate` on a menu row was a safe fallback for a long label.
+- happened: the 1366 fa-dark sheet: the budget column read «۱۷۲,۵۰۰,۰۰۰ تومان تا ۳۴۵,۰…», which cuts a number, so it reads as a different price.
+- why: USD 1,500 is 6 characters and IRT 172,500,000 is 11, plus the word.
+- fix: `compact` when the currency is IRT, in the budget rows only. Elsewhere there is room and the full figure is honest.
+- check: the 1366 fa-dark sheet after the fix.
+- evidence: `overlays-1366-fa-dark.jpg`, first run.
+
+## P3.14 — `[data-preset]` on a swatch in dark mode turned it into a white chip: the preset's plain selector is its light block
+- kind: design
+- rule: If a theme swatch sits inside a dark page and comes out light, its `data-preset` matched the light block: add the `.dark` class on the same element while the page is dark.
+- applies_to: other: scoped theme previews with `[data-preset]` and `.dark[data-preset]` token blocks
+- packages: none
+- assumed: `data-preset` changes the palette and leaves the mode alone.
+- happened: in the Demo Navigator and the customizer, fa-dark sheet: six white chips on a dark sheet, dark text on them, each otherwise fine.
+- why: the tokens are `[data-preset="x"]` for light and `.dark[data-preset="x"]` for dark. On an element with only the attribute, the light block applies, and it re-declares every token there. P1.5 had noted the reverse case.
+- fix: `cn(resolved === "dark" && "dark", …)` on each swatch.
+- check: the fa-dark sheets after the fix.
+- evidence: `overlays-1366-fa-dark.jpg`, first run.
+
+## P3.15 — A check that compared ICU arguments by regex read every plural branch as an argument
+- kind: tools
+- rule: If a message check reports "arguments differ" on `{count, plural, =0 {Ends today} other {…}}`, its regex is taking the branch's first word for an argument. Walk the braces instead.
+- applies_to: other: ICU message linting
+- packages: next-intl@4.14.9
+- assumed: P1's `/\{(\w+)/` was enough, since every message so far had simple arguments.
+- happened: `shell.announcement.endsIn: arguments differ (Ends,Ends,Ends,count,days,days vs count,days)`. A tighter regex then took `{leave}`, a one-word branch, for an argument.
+- why: a one-word branch and an argument look the same to a regex. Only the position inside `plural` tells them apart.
+- fix: `collectArgs` in `scripts/check-messages.mjs` parses plural and select branches and compares sets, since a language may use an argument in fewer branches.
+- check: `pnpm check:messages`: 1,237 keys, same arguments, with the plural messages in.
+- evidence: the output above.
+
+## P3.16 — Windows' "Transparency effects" off reaches Chrome as prefers-reduced-transparency: reduce: every glass screenshot since P1 showed the fallback
+- kind: design
+- rule: If glass looks suspiciously solid in your screenshots, check `matchMedia("(prefers-reduced-transparency: reduce)")`: on Windows it follows a personal setting. Emulate `no-preference` for shots, and test both.
+- applies_to: other: Chrome on Windows, backdrop-filter with a prefers-reduced-transparency fallback, Playwright screenshots
+- packages: @playwright/test@1.64.1
+- assumed: installed Chrome with default settings shows what most visitors see, so a screenshot of `.glass` was a picture of glass. I'd looked at the fallback for hours and thought the console was simply very white.
+- happened: on-page contrast over the header came out 9.29:1 where the arithmetic said 4.57:1, far too good. A positive control, pure white behind the bar, gave pixels `54,66,76`, not the expected `104,111,117`. `getComputedStyle` read `background-color: oklab(… / 0.82)`: my own fallback rule. In installed Chrome, headless and headed, `matchMedia("(prefers-reduced-transparency: reduce)").matches` is `true`. `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize\EnableTransparency` is `0` on this laptop.
+- why: Chrome maps the Windows setting to the media feature. Playwright has an option for reducedMotion and for contrast, and none for this.
+- fix: `Emulation.setEmulatedMedia` with `prefers-reduced-transparency: no-preference` in the QA scripts and the shell tests, plus one test that switches to `reduce` and checks the fallback (no blur, a solid bar, an 82% scrim). Measurements that had run on the fallback were run again: P3.1's on-page numbers, P3.2 and P3.9.
+- check: with the emulation, the same control gives `103,112,119` and 4.52:1, and the sheets show real glass. `node scripts/qa/shell.mjs photos`.
+- evidence: the values above, 2026-11-02. **Consequence for review:** Ramin's own Chrome on this laptop shows the fallback until that Windows setting is on (Settings, Personalization, Colors, Transparency effects).
+- snippet:
+  ```js
+  const cdp = await context.newCDPSession(page)
+  await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "no-preference" }] })
+  ```
+
+## P3.17 — A route progress line listening on `document` never ran: next/link has already called `preventDefault` by the time the click bubbles there
+- kind: not-in-docs
+- rule: If a global click listener ignores `defaultPrevented` clicks to skip handled links, it skips every next/link too. Listen in the capture phase and drop that check.
+- applies_to: next@>=16 <17, react@>=19 <20
+- packages: next@16.4.3, react@19.3.1
+- assumed: `event.defaultPrevented` is how you tell a link someone else handled from a plain navigation.
+- happened: the test waited for `data-state="running"` after a click on the logo, and the attribute stayed empty for 30 s. The line had never run on any link. No console error, and on a fast page nothing looks wrong: a progress line that doesn't appear just looks like a quick page.
+- why: React's listener sits on the root container, so next/link's `onClick` runs and calls `preventDefault` before the event reaches `document`.
+- fix: `document.addEventListener("click", onClick, true)`, without the check.
+- check: test "skip link, back to top, offline banner, route progress": with `_rsc` requests held 700 ms, `running` after the click, `done` after the URL changes.
+- evidence: the failing assertion above, `tests/fixtures/shell.spec.ts`.
+
+## P3.18 — react-day-picker's English day label says "2nd" over a button that shows "2": axe label-content-name-mismatch, serious
+- kind: not-in-docs
+- rule: If axe reports label-content-name-mismatch on calendar days in English, give `labels.labelDayButton` a date format with the plain number. Persian passes: its label has no ordinal.
+- applies_to: react-day-picker@>=10 <11, @axe-core/playwright@>=4.14
+- packages: react-day-picker@10.0.2, @axe-core/playwright@4.14.0
+- assumed: the library's default labels had been checked against this rule.
+- happened: `when: label-content-name-mismatch button[data-disabled=""]`, only on the English run. The fa-dark run passed the same panel, so it would have stayed hidden with Persian alone.
+- why: the default label formats the date with an ordinal ("Monday, November 2nd, 2026"), and axe wants the visible text "2" in the name as a whole word.
+- fix: `LocaleCalendar` passes `labelDayButton: (date) => formatDay(locale, dayOf(date), "long")`, so every calendar in the template gets it.
+- check: axe on the When panel, en 1440 light and fa 390 dark: no serious or critical.
+- evidence: the failing run's output. P1.28 is a different trap on the same buttons.
+
+## P3.19 — What RTL does to a mega menu: arrow keys along the bar follow reading order, inside a panel they go by geometry, and the map must not mirror
+- kind: design
+- rule: In a mega menu, make the bar's arrow keys logical (Right goes back in RTL), but inside the panel move to the nearest item on screen that way: it needs no RTL branch and handles grids. Keep a map LTR on a Persian page.
+- applies_to: other: mega menus and panels with mixed columns in RTL
+- packages: none
+- assumed: mirror the key handling everywhere with one `dir` check, and let everything in the panel follow the page's direction.
+- happened: the panels aren't lists: rail, tile grid, side column, and a row of unequal columns. DOM order gave a wrong "next" for the eye, and mirroring it didn't help. Nearest-by-rectangle scored as distance along the direction plus 2.5 times the distance across worked in both directions with no branch. A map mirrored with the page would put Tokyo west of Kyoto, so it carries `dir="ltr"`.
+- why: on screen, left is left in either language. Only the bar has an order that means "next".
+- fix: `nearestIn` in `mega-nav.tsx`; `onTriggerKey` swaps the keys for `rtl`. The panels' slide direction is the menu's order times the direction's sign, so a panel enters from the side it's on.
+- check: tests "the keyboard walks every menu" (a Right from a tile lands further right) and "RTL mirrors it" (in Persian, Left moves forward along the bar, and the rail sits to the right of the tiles).
+- evidence: `tests/fixtures/shell.spec.ts`; `overlays-1440-fa-dark.jpg`.
+
+## P3.20 — What a thumb needs: at 390, everything floating at once took 626 of 844 px, and three of the tray's buttons were under 44
+- kind: design
+- rule: If several things float on a phone, measure them all showing together: pad the page's end by their total height, keep each target at 44 px, and put the main actions at the sheet's bottom edge.
+- applies_to: other: floating UI on phones
+- packages: none
+- assumed: consent, tray, tabs and corner buttons are each small, and a tray's secondary buttons could be 36 px since they're rarely used.
+- happened: signed-in member with two tours in compare and no consent decision yet: `--dock-h` 626 px of 844, leaving 218 px of page, and the footer's links reachable only because its padding reads that number. The target test failed the tray: Clear 50 x 36, Hide 36 x 36, Remove 40 x 40 (24 px plus its hit area). The mobile menu's sign-in and Plan my trip sit in a fixed bar at the bottom, not at the end of a long scroll.
+- why: each thing was sized alone. The extreme case only exists once everything is in one place.
+- fix: `--dock-h` measured live, footer padding and toast offset read it. New items stack above old. The tray's buttons are 44. Consent, the tallest, goes away with one click either way.
+- check: tests "everything a thumb reaches for is at least 44 px" (header, dock, mobile menu, travelers panel) and "never collide": no two of seven floating things overlap, and every footer link and accordion is what `elementFromPoint` hits.
+- evidence: `Back to top … dock 626` in the test's own debug output; the test run.
+
+## P3.21 — ICU's plain `{count}` prints Latin digits in Persian: «همهٔ 48 تور» beside «۶ تور» from a `#` in the same panel
+- kind: not-in-docs
+- rule: If a Persian string shows Latin digits, its number went through a plain `{count}`, which just stringifies: write `{count, number}` or `#`. Test with `not.toMatch(/[0-9]/)` on a Persian panel.
+- applies_to: next-intl@>=4 <5, other: ICU MessageFormat with number arguments
+- packages: next-intl@4.14.9
+- assumed: next-intl formats any number with the message's locale. P1's Persian digits test had passed, on strings that went through `formatNumber` or `#`.
+- happened: in the Tours mega menu in Persian, the button read «همهٔ 48 تور» and the Destinations one «همهٔ 31 مقصد», while the rows beside them read «۶ تور» and «۳۳ تور». Seen at full size, not on a sheet.
+- why: a simple ICU argument is inserted as text. Only the `number` type and `#` go through `Intl.NumberFormat`.
+- fix: `{count, number}` in `menus.allDestinations`, `menus.allTours`, `demo.description` and three more, in both languages. The test checks all three Persian menus for Latin digits.
+- check: test "RTL mirrors it": `#mega-viewport` in `/fa` matches no `[0-9]`, for each menu.
+- evidence: `.cache/qa/p3/menu-tours-fa-dark.png` before the fix.
+
+## P3.22 — A test that froze "today" but stamped bookings with the real clock passed only on the day it was written, then failed at midnight
+- kind: my-mistake
+- rule: If a test pins "today" through an env var, everything that stamps a moment must read the same clock. Run the tests with the machine's date a day ahead before believing them.
+- applies_to: other: seeded demos with a frozen date, any date-pinned test
+- packages: @playwright/test@1.64.1
+- assumed: `NEXT_PUBLIC_DEMO_TODAY=2026-11-02` froze time for the whole test. P2a's suite was green all that day, and through all of P2b and most of P3.
+- happened: at midnight in Istanbul, partway through P3's last full run, `overlay.spec.ts` "a booking persists" failed with no code changed near it: `Expected: 22884423, Received: 22795323`, 89,100 cents short, which is the new booking's deposit. Reproduced on both days with the date pinned. From 2026-11-03 it would have failed for every phase after this one, and on the buyer's machine.
+- why: `demoToday()` honours the variable and `nowInstant()` didn't. The payment was stamped with the real date, which is outside the pinned 30-day range. It's also a product bug: with today frozen for screenshots, a booking made in the demo vanished from its own dashboard.
+- fix: `nowInstant()` returns the frozen day at the current time on the operator's wall clock when the variable is set. My first fix kept the UTC time, and it failed the same way: the books count in the operator's day (UTC+3), so a UTC time after 21:00 still landed on the next day.
+- check: `pnpm test:unit`: 107 passed on 2026-11-03, with the same test pinned to 2026-11-02.
+- evidence: the failure above, in `.cache/qa/final.log`. The fix is in `src/lib/clock.ts`.

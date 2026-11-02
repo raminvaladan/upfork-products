@@ -21,11 +21,49 @@ const flatten = (value, prefix = "", out = {}) => {
 
 const en = flatten(read("en"))
 const fa = flatten(read("fa"))
-const argsOf = (text) =>
-  [...String(text).matchAll(/\{(\w+)/g)]
-    .map((m) => m[1])
-    .sort()
-    .join(",")
+// The ICU arguments in a message: "{name}", "{name, number}", and those inside plural and select branches. A branch's own text ("{Ends today}")
+// isn't an argument, and a language may use an argument in fewer branches, so it's the set that must match.
+function collectArgs(text, found) {
+  let i = 0
+  const readUntil = (stops) => {
+    const start = i
+    while (i < text.length && !stops.includes(text[i])) i++
+    return text.slice(start, i).trim()
+  }
+  const skipBraced = () => {
+    let depth = 1
+    const start = i
+    while (i < text.length && depth > 0) {
+      if (text[i] === "{") depth++
+      if (text[i] === "}") depth--
+      i++
+    }
+    return text.slice(start, i - 1)
+  }
+  while (i < text.length) {
+    if (text[i++] !== "{") continue
+    const name = readUntil(",}")
+    if (name) found.add(name)
+    if (text[i++] === "}") continue
+    const type = readUntil(",}")
+    if (text[i++] === "}") continue
+    if (type !== "plural" && type !== "select" && type !== "selectordinal") {
+      skipBraced()
+      continue
+    }
+    while (i < text.length) {
+      readUntil("{}")
+      if (text[i] === "}") {
+        i++
+        break
+      }
+      i++
+      collectArgs(skipBraced(), found)
+    }
+  }
+  return found
+}
+const argsOf = (text) => [...collectArgs(String(text), new Set())].sort().join(",")
 const problems = []
 
 for (const key of Object.keys(en)) {
@@ -40,7 +78,7 @@ for (const key of Object.keys(fa)) {
 }
 
 // A Persian string with no Persian letter was left untranslated. Names and codes opt out through this list.
-const latinAllowed = /^(designSystem\.(type\.fonts\.|tokens\.names\.)|common\.brandNames\.)/
+const latinAllowed = /^(designSystem\.(type\.fonts\.|tokens\.names\.)|common\.brandNames\.|customizer\.latinFonts\.|routes\.(adminSettingsApi|systemSitemapXml|systemRobots)$|footer\.copyright$|search\.when\.flexRange$)/
 for (const [key, value] of Object.entries(fa)) {
   if (latinAllowed.test(key) || String(value).includes("@")) continue
   if (/[a-zA-Z]/.test(String(value)) && !/[؀-ۿ]/.test(String(value)) && String(value) === String(en[key])) {

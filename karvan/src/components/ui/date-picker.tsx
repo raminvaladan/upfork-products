@@ -10,8 +10,10 @@ import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { formatDay } from "@/lib/format"
 import { formatDate } from "@/lib/i18n/format"
 import type { Locale } from "@/lib/i18n/locales"
+import { dayOf } from "@/lib/site/trip-search"
 import { cn } from "@/lib/utils"
 
 const PersianCalendar = dynamic(() => import("./calendar-persian").then((module) => module.PersianCalendar), {
@@ -21,8 +23,11 @@ const PersianCalendar = dynamic(() => import("./calendar-persian").then((module)
 
 /** Gregorian for `en`, Jalali for `fa`. Dates cross the boundary as plain Date objects. */
 export function LocaleCalendar(props: React.ComponentProps<typeof Calendar>) {
-  const locale = useLocale()
-  return locale === "fa" ? <PersianCalendar {...props} /> : <Calendar {...props} />
+  const locale = useLocale() as Locale
+  // A day's name for a screen reader, with the number shown in it as a whole word: the default says "2nd" over a button that shows "2", which
+  // axe reports as label-content-name-mismatch, serious (docs/LESSONS.md, P3).
+  const labels = { labelDayButton: (date: Date) => formatDay(locale, dayOf(date), "long"), ...props.labels }
+  return locale === "fa" ? <PersianCalendar {...props} labels={labels} /> : <Calendar {...props} labels={labels} />
 }
 
 type DatePickerProps = {

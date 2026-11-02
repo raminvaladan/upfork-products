@@ -25,7 +25,134 @@
   },
   "routes": {
     "siteHome": "Home",
-    "systemDesignSystem": "Design system"
+    "siteTours": "All tours",
+    "siteToursDetail": "A tour",
+    "siteDestinations": "All destinations",
+    "siteDestinationsDetail": "A destination",
+    "siteTravelStylesDetail": "A travel style",
+    "siteDeals": "Deals",
+    "sitePlanATrip": "Plan a trip",
+    "siteCompare": "Compare tours",
+    "siteTrackBooking": "Track a booking",
+    "siteJournal": "Journal",
+    "siteJournalDetail": "A journal story",
+    "siteAbout": "About us",
+    "siteContact": "Contact",
+    "siteHelp": "Help center",
+    "siteHelpArticle": "A help article",
+    "siteGiftCards": "Gift cards",
+    "sitePartners": "Partners",
+    "siteCareers": "Careers",
+    "siteLegalTerms": "Terms",
+    "siteLegalPrivacy": "Privacy",
+    "siteLegalCookies": "Cookies",
+    "siteLegalBookingConditions": "Booking conditions",
+    "siteCredits": "Image credits",
+    "siteSitemap": "Sitemap",
+    "bookingCheckout": "Checkout",
+    "bookingSuccess": "Booking confirmed",
+    "bookingFailed": "Payment failed",
+    "authLogin": "Sign in",
+    "authRegister": "Create an account",
+    "authForgotPassword": "Forgot password",
+    "authResetPassword": "Reset password",
+    "authVerifyEmail": "Verify email",
+    "authTwoFactor": "Two-step sign-in",
+    "authMagicLink": "Sign in with a link",
+    "authOnboarding": "Travel preferences",
+    "accountOverview": "My Karvan",
+    "accountTrips": "My trips",
+    "accountTripsDetail": "A trip",
+    "accountWishlist": "Wishlist",
+    "accountWishlistCollection": "A wishlist collection",
+    "accountPayments": "Payments",
+    "accountRewards": "Rewards",
+    "accountReviews": "My reviews",
+    "accountTravelers": "Travelers",
+    "accountMessages": "Messages",
+    "accountMessagesThread": "A conversation",
+    "accountNotifications": "Notifications",
+    "accountSettings": "Settings",
+    "accountSettingsProfile": "Profile",
+    "accountSettingsSecurity": "Security",
+    "accountSettingsPreferences": "Preferences",
+    "accountSettingsPrivacy": "Privacy",
+    "adminDashboard": "Dashboard",
+    "adminReports": "Reports",
+    "adminBookings": "Bookings",
+    "adminBookingsCalendar": "Bookings calendar",
+    "adminBookingsBoard": "Bookings board",
+    "adminBookingsNew": "New booking",
+    "adminBookingsDetail": "A booking",
+    "adminBookingsEdit": "Edit a booking",
+    "adminDepartures": "Departures",
+    "adminDeparturesCalendar": "Departures calendar",
+    "adminDeparturesDetail": "A departure",
+    "adminLeads": "Leads",
+    "adminLeadsDetail": "A lead",
+    "adminTours": "Tours",
+    "adminToursNew": "New tour",
+    "adminToursDetail": "A tour",
+    "adminToursEdit": "Edit a tour",
+    "adminDestinations": "Destinations",
+    "adminDestinationsDetail": "A destination",
+    "adminExtras": "Extras",
+    "adminStays": "Stays",
+    "adminCustomers": "Customers",
+    "adminCustomersDetail": "A customer",
+    "adminCustomersSegments": "Segments",
+    "adminReviews": "Reviews",
+    "adminSupport": "Support",
+    "adminSupportTicket": "A support ticket",
+    "adminSuppliers": "Suppliers",
+    "adminSuppliersDetail": "A supplier",
+    "adminGuides": "Guides",
+    "adminAgents": "Agents",
+    "adminPromotions": "Promotions",
+    "adminPromotionsNew": "New promotion",
+    "adminGiftCards": "Gift cards",
+    "adminReferrals": "Referrals",
+    "adminBanners": "Banners",
+    "adminPayments": "Payments",
+    "adminRefunds": "Refunds",
+    "adminInvoices": "Invoices",
+    "adminInvoicesNew": "New invoice",
+    "adminInvoicesDetail": "An invoice",
+    "adminPayouts": "Payouts",
+    "adminFinanceReports": "Finance reports",
+    "adminContentJournal": "Journal posts",
+    "adminContentJournalEdit": "Edit a post",
+    "adminContentPages": "Pages",
+    "adminContentFaqs": "FAQs",
+    "adminContentMedia": "Media library",
+    "adminSettings": "Settings",
+    "adminSettingsGeneral": "General",
+    "adminSettingsBranding": "Branding",
+    "adminSettingsLocalization": "Language and region",
+    "adminSettingsBookingRules": "Booking rules",
+    "adminSettingsPayments": "Payment settings",
+    "adminSettingsTaxes": "Taxes",
+    "adminSettingsNotifications": "Notification settings",
+    "adminSettingsEmailTemplates": "Email templates",
+    "adminSettingsEmailTemplatesEdit": "Edit a template",
+    "adminSettingsTeam": "Team",
+    "adminSettingsRoles": "Roles",
+    "adminSettingsIntegrations": "Integrations",
+    "adminSettingsApi": "API",
+    "adminSettingsAuditLog": "Audit log",
+    "adminSettingsBilling": "Billing",
+    "adminSettingsProfile": "My profile",
+    "adminSettingsSecurity": "Security",
+    "systemNotFound": "Page not found",
+    "systemError": "Something went wrong",
+    "systemMaintenance": "Maintenance",
+    "systemComingSoon": "Coming soon",
+    "systemOffline": "Offline",
+    "systemDesignSystem": "Design system",
+    "systemSitemapXml": "sitemap.xml",
+    "systemRobots": "robots.txt",
+    "systemManifest": "Web app manifest",
+    "systemOg": "Social preview image"
   },
   "designSystem": {
     "meta": {
@@ -857,6 +984,586 @@
       "avatarsNote": "Avatars are drawn on the server from a seed, in one tasteful style: no real person's photograph is ever attached to an invented name. Initials show while one loads.",
       "creditsTitle": "The photographs keep their licences",
       "creditsNote": "{count} photographs from Wikimedia Commons: {bySa} CC BY-SA, {by} CC BY, {zero} CC0 and {pd} public domain. Each is credited, with its author, licence and a link, in docs/CREDITS.md and on the credits page, and pnpm images:placeholders swaps them all for branded placeholders before you ship."
+    }
+  },
+  "shell": {
+    "skip": "Skip to content",
+    "home": "Karvan, home",
+    "loadFailed": "That didn't load. Check your connection and try again.",
+    "offline": "You're offline. What's already here keeps working.",
+    "nav": {
+      "label": "Main",
+      "destinations": "Destinations",
+      "tours": "Tours",
+      "styles": "Travel styles",
+      "deals": "Deals",
+      "plan": "Plan a trip",
+      "journal": "Journal"
+    },
+    "utilities": {
+      "search": "Search",
+      "locale": "Language and currency, now {currency}",
+      "wishlist": "Wishlist",
+      "savedCount": "{count, plural, one {# tour saved} other {# tours saved}}",
+      "compare": "Compare tours",
+      "compareCount": "{count, plural, one {# tour to compare} other {# tours to compare}}",
+      "app": "Get the app",
+      "notifications": "Notifications",
+      "account": "Your account",
+      "signIn": "Sign in",
+      "planMyTrip": "Plan my trip",
+      "menu": "Menu"
+    },
+    "announcement": {
+      "label": "Announcements",
+      "endsIn": "{count, plural, =0 {Ends today} one {Ends in {days} day} other {Ends in {days} days}}",
+      "dismiss": "Dismiss this message"
+    },
+    "compactSearch": {
+      "where": "Where to?",
+      "when": "Any dates",
+      "who": "Travelers"
+    },
+    "dock": {
+      "backToTop": "Back to top",
+      "concierge": "Ask Karvan AI",
+      "demo": "Demo"
+    },
+    "tabs": {
+      "label": "Your Karvan",
+      "explore": "Explore",
+      "trips": "Trips",
+      "wishlist": "Wishlist",
+      "messages": "Messages",
+      "account": "Account"
+    },
+    "newsletter": {
+      "interests": "What you'd like to hear about",
+      "interest": {
+        "deals": "Deals",
+        "inspiration": "Inspiration",
+        "tours": "New tours"
+      },
+      "email": "Your email address",
+      "placeholder": "you@example.com",
+      "submit": "Sign me up",
+      "invalid": "That doesn't look like an email address. Check it and try again.",
+      "privacy": "One or two emails a month, and you can leave with one click. We never share your address.",
+      "sent": "Almost done: we've sent a confirmation link to {email}. Nothing arrives until you click it."
+    },
+    "footerControls": {
+      "language": "English",
+      "appearance": "Appearance",
+      "cookies": "Cookie settings"
+    },
+    "recent": {
+      "title": "Recently viewed",
+      "clear": "Clear"
+    },
+    "tour": {
+      "save": "Save {name}",
+      "unsave": "Remove {name} from your wishlist",
+      "compare": "Compare",
+      "addCompare": "Add {name} to compare",
+      "removeCompare": "Remove {name} from compare",
+      "compareFull": "You can compare up to {limit, number} tours. Remove one first."
+    }
+  },
+  "footer": {
+    "cta": {
+      "title": "Not sure where to go? Talk to a travel designer",
+      "body": "Tell us what you like and what you can't stand. A real person sketches a route and comes back with options, and it costs nothing to ask.",
+      "plan": "Plan a trip",
+      "call": "Book a call",
+      "response": "We usually reply within a working day"
+    },
+    "whatsapp": "WhatsApp",
+    "newsletter": {
+      "title": "Stories and departures, once or twice a month",
+      "body": "New routes, honest guides and the departures that still have room."
+    },
+    "linksLabel": "Site",
+    "columns": {
+      "destinations": "Destinations",
+      "styles": "Travel styles",
+      "company": "Company",
+      "support": "Support",
+      "account": "Your Karvan"
+    },
+    "links": {
+      "allDestinations": "All destinations",
+      "about": "About us",
+      "careers": "Careers",
+      "press": "Press",
+      "partners": "Partners",
+      "gift": "Gift cards",
+      "journal": "Journal",
+      "help": "Help center",
+      "track": "Track a booking",
+      "contact": "Contact",
+      "bookingConditions": "Booking conditions",
+      "insurance": "Travel insurance",
+      "signIn": "Sign in",
+      "trips": "My trips",
+      "wishlist": "Wishlist",
+      "rewards": "Rewards"
+    },
+    "hours": "Monday to Saturday, 9:00 to 18:00 (Istanbul)",
+    "trust": {
+      "licence": "Licensed tour operator No. {number}",
+      "member": "Member, Global Association of Travel Designers",
+      "payment": "Secure payments, and your deposit is protected",
+      "rating": "{rating} out of 5, from {count} reviews"
+    },
+    "app": {
+      "qr": "QR code to get the Karvan app",
+      "title": "Your trips in your pocket",
+      "appStore": "App Store",
+      "play": "Google Play"
+    },
+    "copyright": "© {year} {company}",
+    "legal": {
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "cookies": "Cookies",
+      "booking": "Booking conditions",
+      "sitemap": "Sitemap",
+      "credits": "Image credits"
+    },
+    "backToTop": "Back to top"
+  },
+  "menus": {
+    "regions": "Regions",
+    "fromPrice": "from {price}",
+    "tourCount": "{count, plural, =0 {No tours} one {# tour} other {# tours}}",
+    "destinationCount": "{count, plural, one {# place} other {# places}}",
+    "allIn": "All of {region}",
+    "trending": "Trending now",
+    "allDestinations": "All {count, number} destinations",
+    "byLength": "By length",
+    "length": {
+      "weekend": "A weekend",
+      "week": "Up to a week or so",
+      "long": "Two weeks or more"
+    },
+    "byBudget": "By budget",
+    "budget": {
+      "under": "Under {price}",
+      "between": "{from} to {to}",
+      "over": "Over {price}"
+    },
+    "byGroup": "By group",
+    "group": {
+      "small_group": "Small group",
+      "private": "Private",
+      "family": "Family"
+    },
+    "featured": "Featured",
+    "lastMinute": "Last-minute departures",
+    "seatsLeft": "{count, plural, =0 {Sold out} one {# seat left} other {# seats left}}",
+    "allTours": "All {count, number} tours",
+    "mobileTitle": "Menu",
+    "home": "Karvan, home",
+    "close": "Close the menu",
+    "destinations": "Destinations",
+    "tours": "Tours",
+    "styles": "Travel styles",
+    "deals": "Deals",
+    "plan": "Plan a trip",
+    "journal": "Journal",
+    "quick": {
+      "track": "Track a booking",
+      "help": "Help center",
+      "gift": "Gift cards",
+      "contact": "Contact"
+    },
+    "whatsapp": "Message us on WhatsApp",
+    "signIn": "Sign in",
+    "account": "My Karvan",
+    "planMyTrip": "Plan my trip"
+  },
+  "localeSwitch": {
+    "language": "Language",
+    "calendarJalali": "Dates show in the Jalali calendar, with Persian digits.",
+    "calendarGregorian": "Dates show in the Gregorian calendar.",
+    "currencyTitle": "Currency",
+    "searchCurrency": "Find a currency",
+    "recent": "Recent",
+    "all": "All",
+    "noCurrency": "No currency by that name",
+    "mockRates": "Prices are converted at a fixed demo rate, and aren't a quote.",
+    "currency": {
+      "USD": "US dollar",
+      "EUR": "Euro",
+      "GBP": "British pound",
+      "AED": "UAE dirham",
+      "TRY": "Turkish lira",
+      "IRT": "Iranian toman"
+    },
+    "suggested": "Suggested"
+  },
+  "popovers": {
+    "titles": {
+      "locale": "Language and currency",
+      "wishlist": "Wishlist",
+      "app": "Get the app",
+      "notifications": "Notifications",
+      "account": "Your account"
+    },
+    "wishlist": {
+      "title": "{count, plural, one {# saved tour} other {# saved tours}}",
+      "emptyTitle": "Nothing saved yet",
+      "emptyBody": "Tap the heart on any tour and it waits here for you.",
+      "browse": "Browse tours",
+      "loadFailed": "Your saved tours didn't load.",
+      "retry": "Try again",
+      "remove": "Remove {name} from your wishlist",
+      "viewAll": "See your whole wishlist"
+    },
+    "app": {
+      "title": "Karvan on your phone",
+      "body": "Your tickets, your day-by-day plan and your guide's number, even without a signal.",
+      "qrLabel": "QR code to get the Karvan app",
+      "appStoreOver": "Download on the",
+      "appStore": "App Store",
+      "playOver": "Get it on",
+      "play": "Google Play"
+    },
+    "account": {
+      "label": "Your account",
+      "trips": "My trips",
+      "wishlist": "Wishlist",
+      "rewards": "Rewards",
+      "settings": "Settings",
+      "admin": "Operations console",
+      "signOut": "Sign out"
+    },
+    "notifications": {
+      "title": "{count, plural, =0 {No unread notifications} one {# unread} other {# unread}}",
+      "markAll": "Mark all read",
+      "tabs": {
+        "all": "All",
+        "booking": "Trips",
+        "payment": "Payments",
+        "deal": "Offers"
+      },
+      "loadFailed": "Your notifications didn't load.",
+      "retry": "Try again",
+      "empty": "Nothing here yet.",
+      "unread": "Unread",
+      "viewAll": "See them all",
+      "preferences": "Preferences"
+    }
+  },
+  "palette": {
+    "title": "Search Karvan",
+    "description": "Search destinations, tours, styles, help and pages, or run an action.",
+    "placeholder": "Where to? Try Kyoto, a safari, a refund…",
+    "currencyPlaceholder": "Find a currency",
+    "empty": "Nothing for “{query}”. Ask Karvan AI below, it may still help.",
+    "back": "Back",
+    "nothingRecent": "You haven't opened any tours yet.",
+    "from": "from {price}",
+    "sections": {
+      "currency": "Currency",
+      "recentlyViewed": "Recently viewed",
+      "recent": "Recent searches",
+      "destinations": "Destinations",
+      "tours": "Tours",
+      "styles": "Travel styles",
+      "help": "Help and journal",
+      "pages": "Pages",
+      "actions": "Actions"
+    },
+    "currencies": {
+      "USD": "US dollar",
+      "EUR": "Euro",
+      "GBP": "British pound",
+      "AED": "UAE dirham",
+      "TRY": "Turkish lira",
+      "IRT": "Iranian toman"
+    },
+    "pages": {
+      "tours": "All tours",
+      "destinations": "All destinations",
+      "deals": "Deals",
+      "plan": "Plan a trip",
+      "compare": "Compare tours",
+      "track": "Track a booking",
+      "journal": "Journal",
+      "help": "Help center",
+      "gift": "Gift cards",
+      "about": "About us",
+      "contact": "Contact",
+      "trips": "My trips"
+    },
+    "actions": {
+      "currency": "Switch currency",
+      "theme": "Toggle the theme, light or dark",
+      "themeLight": "Switch to the light theme",
+      "themeDark": "Switch to the dark theme",
+      "language": "Change language",
+      "recent": "Open recently viewed",
+      "customize": "Customize the look"
+    },
+    "ask": "Ask Karvan AI",
+    "askWith": "Ask Karvan AI: {query}",
+    "hints": {
+      "move": "move",
+      "open": "open",
+      "close": "close"
+    }
+  },
+  "concierge": {
+    "title": "Karvan AI",
+    "demoBadge": "Demo",
+    "honest": "A scripted demo with no AI model connected. It answers only from this site's tours, and it can't book anything.",
+    "close": "Close Karvan AI",
+    "logLabel": "Conversation",
+    "greeting": "Hello. Tell me a place, a month, a budget or the kind of trip you have in mind, and I'll look through the tours we run.",
+    "thinking": "Looking through the tours",
+    "inputLabel": "Ask about a trip",
+    "placeholder": "Ten days in Japan under $3,000…",
+    "stop": "Stop",
+    "send": "Send",
+    "toursLabel": "Suggested tours",
+    "save": "Save {name}",
+    "unsave": "Remove {name} from your wishlist",
+    "day": "Day {day}",
+    "compareRow": "Detail",
+    "suggestions": {
+      "japan": "10 days in Japan in April under $3k",
+      "honeymoon": "Honeymoon with beaches and culture",
+      "weekend": "A weekend away",
+      "deals": "Which tours have a discount right now?"
+    },
+    "chips": {
+      "plan": "Draft a day-by-day plan",
+      "compare": "Compare these",
+      "custom": "Turn this into a custom trip request"
+    },
+    "brain": {
+      "noIdea": "I can only answer from the tours on this site, and I couldn't find a place, a style, a month or a budget in that. Try one of these.",
+      "nothing": "Nothing in our tours fits that, even after loosening it. Try one of these instead.",
+      "found": "{raw, plural, one {I found one tour} other {I found {count} tours}}{wishes}.",
+      "withWishes": " that {wishes}",
+      "inMonth": "{raw, plural, one {leaves} other {leave}} in {month}",
+      "underBudget": "{raw, plural, one {starts} other {start}} under {price}",
+      "wishJoin": " and ",
+      "overBudget": "Nothing starts under {price}, so here are {count} above it, the closest first.",
+      "otherMonth": "Nothing leaves in {month}, but {count} fit the rest of what you asked. Their dates are on each tour's page.",
+      "otherLength": "No tour runs that long, but {count} fit everything else.",
+      "closing": "Prices start at {price} per person. Want a day-by-day plan, or a side-by-side?",
+      "planIntro": "This is the real itinerary of {title}, {days}, day by day.",
+      "compareIntro": "Here {count, plural, =2 {are the two} other {are the three}} side by side.",
+      "listJoin": ", ",
+      "failed": "I couldn't read the tours just now. Try again in a moment."
+    },
+    "compare": {
+      "price": "From",
+      "length": "Length",
+      "rating": "Rating",
+      "group": "Group",
+      "months": "Leaves in",
+      "groups": {
+        "small_group": "Small group",
+        "private": "Private",
+        "family": "Family"
+      }
+    }
+  },
+  "demo": {
+    "title": "Demo Navigator",
+    "description": "Every page in this template, and the switches that show it in every state. {count, number} routes.",
+    "role": "View as",
+    "roles": {
+      "guest": "Guest",
+      "traveler": "Traveler",
+      "admin": "Admin"
+    },
+    "language": "Language",
+    "preset": "Brand preset",
+    "presets": {
+      "firouzeh": "Firouzeh",
+      "lapis": "Lapis",
+      "sahara": "Sahara",
+      "fjord": "Fjord",
+      "jungle": "Jungle",
+      "noir": "Noir"
+    },
+    "customize": "Open the theme customizer",
+    "errors": "Simulate errors",
+    "errorsDetail": "Every data read fails, so you can see each page's error state.",
+    "notPersistent": "This browser is blocking site storage, so your changes last only until you reload.",
+    "reset": "Reset demo data",
+    "resetTitle": "Reset the demo data?",
+    "resetBody": "Bookings, reviews and messages you made in this browser are removed, and the book goes back to how it shipped.",
+    "cancel": "Keep my changes",
+    "resetConfirm": "Reset",
+    "resetDone": "The demo data is back to how it shipped.",
+    "get": "Get Karvan",
+    "search": "Find a page",
+    "groups": {
+      "site": "Site",
+      "booking": "Booking",
+      "auth": "Sign-in",
+      "account": "Traveler account",
+      "admin": "Operations console",
+      "system": "System"
+    },
+    "needsRole": "Needs another role",
+    "noRoutes": "No page by that name."
+  },
+  "customizer": {
+    "title": "Customize",
+    "description": "Applies at once and stays for your next visit.",
+    "preset": "Brand preset",
+    "presets": {
+      "firouzeh": "Firouzeh",
+      "lapis": "Lapis",
+      "sahara": "Sahara",
+      "fjord": "Fjord",
+      "jungle": "Jungle",
+      "noir": "Noir"
+    },
+    "mode": "Mode",
+    "modes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "radius": "Corners",
+    "radii": {
+      "sharp": "Sharp",
+      "default": "Soft",
+      "round": "Round"
+    },
+    "density": "Density",
+    "densities": {
+      "comfortable": "Comfortable",
+      "compact": "Compact"
+    },
+    "latin": "Latin headings",
+    "latinFonts": {
+      "serif": "Instrument Serif",
+      "geist": "Geist"
+    },
+    "persian": "Persian text",
+    "persianFonts": {
+      "vazirmatn": "Vazirmatn",
+      "system": "System font"
+    },
+    "preview": "In both directions",
+    "reset": "Back to the original look"
+  },
+  "dock": {
+    "compare": {
+      "label": "Tours to compare",
+      "title": "Compare {count} of {total}",
+      "collapsed": "Compare {count} of {total}",
+      "clear": "Clear",
+      "collapse": "Hide the tray",
+      "addAnother": "Add another tour",
+      "remove": "Remove {name}",
+      "compare": "Compare"
+    },
+    "consent": {
+      "label": "Cookies",
+      "title": "Your choice on cookies",
+      "body": "We use what the site needs to work. Everything else stays off unless you turn it on.",
+      "policy": "Cookie policy",
+      "necessary": "Necessary",
+      "alwaysOn": "Always on",
+      "preferences": {
+        "name": "Preferences",
+        "detail": "Remembers your currency and language."
+      },
+      "analytics": {
+        "name": "Analytics",
+        "detail": "Counts visits, without knowing who you are."
+      },
+      "marketing": {
+        "name": "Marketing",
+        "detail": "Shows you our trips on other sites."
+      },
+      "necessaryOnly": "Necessary only",
+      "acceptAll": "Accept all",
+      "saveChoices": "Save my choices",
+      "choose": "Choose for myself"
+    }
+  },
+  "search": {
+    "close": "Close",
+    "done": "Done",
+    "tabsLabel": "What you're looking for",
+    "tabs": {
+      "tours": "Tours",
+      "experiences": "Experiences",
+      "custom": "Custom trip"
+    },
+    "submit": "Search",
+    "sheetTitle": "Find your trip",
+    "sheetDescription": "Choose a place, dates and travelers, then search.",
+    "where": {
+      "label": "Where to",
+      "placeholder": "Anywhere",
+      "searchPlaceholder": "A place, a country or a region",
+      "anywhere": "Anywhere",
+      "anywhereDetail": "See everything we run",
+      "surprise": "Surprise me",
+      "surpriseDetail": "We'll pick one of our destinations",
+      "recent": "Recent",
+      "matches": "Places",
+      "popular": "Popular",
+      "regions": "Regions",
+      "from": "from {price}",
+      "noMatches": "Nothing called “{query}”. Try a country or a region.",
+      "previewHint": "Pick a place to see it here."
+    },
+    "when": {
+      "label": "When",
+      "placeholder": "Any dates",
+      "flexRange": "{range} (±{days})",
+      "length": {
+        "weekend": "A weekend",
+        "week": "One week",
+        "two-weeks": "Two weeks"
+      },
+      "modeLabel": "How you'd like to choose",
+      "modes": {
+        "exact": "Exact dates",
+        "month": "A month"
+      },
+      "dotsNote": "A dot means at least one departure leaves that day.",
+      "flexLabel": "How flexible are you?",
+      "exactDates": "Exact dates",
+      "flex": "± {days} days",
+      "monthLabel": "Month",
+      "lengthLabel": "Length"
+    },
+    "who": {
+      "label": "Travelers",
+      "placeholder": "Who's going",
+      "summary": "{people, plural, one {{count} traveler} other {{count} travelers}}, {rooms, plural, one {{roomCount} room} other {{roomCount} rooms}}",
+      "decrease": "One fewer: {label}",
+      "increase": "One more: {label}",
+      "adults": "Adults",
+      "adultsDetail": "12 and over",
+      "children": "Children",
+      "childrenDetail": "2 to 11",
+      "childAge": "Child {number}'s age",
+      "infants": "Infants",
+      "infantsDetail": "Under 2",
+      "rooms": "Rooms",
+      "pets": "Traveling with a pet",
+      "access": "Accessibility needs"
+    },
+    "style": {
+      "label": "Style & budget",
+      "styles": "Travel style",
+      "budget": "Budget per person",
+      "budgetMin": "Lowest price",
+      "budgetMax": "Highest price"
     }
   }
 }

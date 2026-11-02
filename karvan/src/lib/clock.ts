@@ -29,9 +29,17 @@ const OPERATOR_OFFSET_MS = 3 * 3_600_000
 const DAY_MS = 86_400_000
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
-/** The real moment, for stamping records a visitor creates. Not for anything rendered during hydration. */
+/**
+ * The moment, for stamping records a visitor creates. Not for anything rendered during hydration. With today frozen it's that day at
+ * this time: a booking made on a frozen day must land on that day, or the demo's own numbers lose it (docs/LESSONS.md, P3.22).
+ */
 export function nowInstant(): ISOInstant {
-  return new Date().toISOString()
+  const now = new Date()
+  const fixed = process.env.NEXT_PUBLIC_DEMO_TODAY
+  if (!fixed || !DATE_PATTERN.test(fixed)) return now.toISOString()
+  // On the operator's wall clock, since that's whose day the books count in: a plain UTC time after 21:00 would land on the next day.
+  const wallClock = new Date(now.getTime() + OPERATOR_OFFSET_MS).toISOString().slice(10)
+  return new Date(Date.parse(`${fixed}${wallClock}`) - OPERATOR_OFFSET_MS).toISOString()
 }
 
 /** The calendar day of a moment in the operator's zone. */

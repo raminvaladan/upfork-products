@@ -1,4 +1,4 @@
-import { SARA_ID } from "@/lib/mock/ids"
+import { DANIEL_ID, SARA_ID } from "@/lib/mock/ids"
 import type { Customer, WishlistCollection } from "@/lib/schemas/people"
 
 import { ApiError, paginate, service, withBook, type ListQuery } from "./client"
@@ -7,6 +7,8 @@ import { ApiError, paginate, service, withBook, type ListQuery } from "./client"
 
 /** The signed-in demo traveler until P5b's role handling. */
 export const DEMO_TRAVELER_ID = SARA_ID
+/** The signed-in demo admin until then. */
+export const DEMO_ADMIN_ID = DANIEL_ID
 
 export const customersApi = service("customers", {
   list: (query?: ListQuery<Customer>) =>

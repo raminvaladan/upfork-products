@@ -151,59 +151,59 @@ i18n and RTL (§13)
 ## P3 — Global shell (§7, §4 Demo Navigator, rows 1–3, 16–20, 66)
 
 Header (§7.1, row 1)
-- [ ] One row, 72 px (64 px scrolled); transparent liquid glass with white text over the home hero; after 40 px scroll morphs (animated) into a solid `background/80` blurred bar with hairline and shadow; hides on scroll-down, reveals on scroll-up (not on pages with a sticky subnav)
-- [ ] Optional announcement bar: dismissible, persisted, countdown, rotating messages (fed by `/admin/banners`, P7e)
-- [ ] Logo left; centre nav Destinations ▾ · Tours ▾ · Travel Styles ▾ · Deals · Plan a Trip · Journal
-- [ ] Mega menus with hover-intent (120 ms), click and arrow-key support, animated height/opacity, one shared animated viewport
-- [ ] Mega menu *Destinations*: region tabs (Asia, Europe, Middle East & North Africa, Africa, Americas, Oceania) → 6–8 tiles (photo, name, "from" price, tour count); right column "Trending now" + mini map or globe card + "View all destinations"
-- [ ] Mega menu *Tours*: columns by duration (Weekend, 1 week, 2+ weeks), budget, group type (Small group, Private, Family); featured tour card (photo, rating, price); "Last-minute departures" list
-- [ ] Mega menu *Travel Styles*: 8 photo cards with icon + one-line description
-- [ ] Right utilities: search trigger (opens the palette), currency & language switcher, wishlist heart with count badge + popover preview, compare count (opens tray), Get the app popover (QR + store badges), notifications (signed in only), account avatar menu (My trips, Wishlist, Rewards tier chip, Settings, Admin console if role, Sign out) **or** Sign in + primary "Plan my trip"
-- [ ] Mobile: logo + search icon + menu button; full-height sheet with large type nav, accordion submenus with photos, quick links, currency/language, sign in, contact/WhatsApp
-- [ ] Mobile bottom tab bar for signed-in users: Explore, Trips, Wishlist, Messages, Account
+- [x] One row, 72 px (64 px scrolled); transparent liquid glass with white text over the home hero; after 40 px scroll morphs (animated) into a solid `background/80` blurred bar with hairline and shadow; hides on scroll-down, reveals on scroll-up (not on pages with a sticky subnav)
+- [x] Optional announcement bar: dismissible, persisted, countdown, rotating messages (fed by `/admin/banners`, P7e)
+- [x] Logo left; centre nav Destinations ▾ · Tours ▾ · Travel Styles ▾ · Deals · Plan a Trip · Journal
+- [x] Mega menus with hover-intent (120 ms), click and arrow-key support, animated height/opacity, one shared animated viewport
+- [x] Mega menu *Destinations*: region tabs (Asia, Europe, Middle East & North Africa, Africa, Americas, Oceania) → 6–8 tiles (photo, name, "from" price, tour count); right column "Trending now" + mini map or globe card + "View all destinations"
+- [x] Mega menu *Tours*: columns by duration (Weekend, 1 week, 2+ weeks), budget, group type (Small group, Private, Family); featured tour card (photo, rating, price); "Last-minute departures" list
+- [x] Mega menu *Travel Styles*: 8 photo cards with icon + one-line description
+- [x] Right utilities: search trigger (opens the palette), currency & language switcher, wishlist heart with count badge + popover preview, compare count (opens tray), Get the app popover (QR + store badges), notifications (signed in only), account avatar menu (My trips, Wishlist, Rewards tier chip, Settings, Admin console if role, Sign out) **or** Sign in + primary "Plan my trip"
+- [x] Mobile: logo + search icon + menu button; full-height sheet with large type nav, accordion submenus with photos, quick links, currency/language, sign in, contact/WhatsApp
+- [x] Mobile bottom tab bar for signed-in users: Explore, Trips, Wishlist, Messages, Account
 
 Trip Search Console (§7.2, row 3)
-- [ ] Glass console with tabs Tours · Experiences · Custom trip
-- [ ] *Where to*: combobox with recent searches, popular destinations (photo thumbnails), regions, "Anywhere", "Surprise me", keyboard navigation, highlighted matches, mini map preview of the selection
-- [ ] *When*: date-range picker (2 months side by side on desktop, full-screen sheet on mobile); exact dates, ±1/2/3 days, or a month chip picker (Jan … Dec); weekend / 1 week / 2 weeks length; prices or availability dots under dates; Jalali calendar in `fa`
-- [ ] *Travelers*: steppers for adults, children (with ages), infants; rooms; "traveling with pets" and "accessibility needs" toggles
-- [ ] *Style & budget* (expandable): travel-style chips, budget range slider with histogram
-- [ ] Primary search button that morphs into a compact pill in the sticky header; search writes the URL and navigates to `/tours`
+- [x] Glass console with tabs Tours · Experiences · Custom trip
+- [x] *Where to*: combobox with recent searches, popular destinations (photo thumbnails), regions, "Anywhere", "Surprise me", keyboard navigation, highlighted matches, mini map preview of the selection
+- [x] *When*: date-range picker (2 months side by side on desktop, full-screen sheet on mobile); exact dates, ±1/2/3 days, or a month chip picker (Jan … Dec); weekend / 1 week / 2 weeks length; prices or availability dots under dates; Jalali calendar in `fa`
+- [x] *Travelers*: steppers for adults, children (with ages), infants; rooms; "traveling with pets" and "accessibility needs" toggles
+- [x] *Style & budget* (expandable): travel-style chips, budget range slider with histogram
+- [x] Primary search button that morphs into a compact pill in the sticky header; search writes the URL and navigates to `/tours`
 
 Command palette (§7.3, row 2)
-- [ ] ⌘K / Ctrl K opens it (and closes it: Meridian 2.5), `/` focuses it; sections Destinations, Tours, Travel styles, Help articles, Pages, Actions (switch currency, toggle theme, change language, open recently viewed)
-- [ ] Thumbnails and prices, recent searches, keyboard hints, "Ask Karvan AI" as the last row (opens the concierge with the query)
+- [x] ⌘K / Ctrl K opens it (and closes it: Meridian 2.5), `/` focuses it; sections Destinations, Tours, Travel styles, Help articles, Pages, Actions (switch currency, toggle theme, change language, open recently viewed)
+- [x] Thumbnails and prices, recent searches, keyboard hints, "Ask Karvan AI" as the last row (opens the concierge with the query)
 
 Karvan AI Concierge (§7.4)
-- [ ] Floating button (bottom-end) → side panel chat; suggested prompts ("10 days in Japan in April under $3k", "Honeymoon with beaches and culture")
-- [ ] Mock streaming (typewriter) with rich blocks: tour-card carousel, draft day-by-day plan, comparison table, quick-reply chips, "Turn into custom trip request" CTA
-- [ ] `src/lib/ai/` with a `MockAIProvider` interface so a real LLM can be plugged in; clearly labelled as AI; never blocks the UI
+- [x] Floating button (bottom-end) → side panel chat; suggested prompts ("10 days in Japan in April under $3k", "Honeymoon with beaches and culture")
+- [x] Mock streaming (typewriter) with rich blocks: tour-card carousel, draft day-by-day plan, comparison table, quick-reply chips, "Turn into custom trip request" CTA
+- [x] `src/lib/ai/` with a `MockAIProvider` interface so a real LLM can be plugged in; clearly labelled as AI; never blocks the UI
 
 Footer (§7.5, row 16)
-- [ ] Night-coloured, girih texture, route-line motif
-- [ ] Pre-footer CTA band: "Not sure where to go? Talk to a travel designer", planner's-desk photo, Plan a trip / Book a call, WhatsApp + phone, average response time
-- [ ] Newsletter: inline email form, interest chips (Deals, Inspiration, New tours), double-opt-in success state, privacy note
-- [ ] Link grid, 5 columns: Destinations (top 8 + all) · Travel styles · Company (About, Careers, Press, Partners, Gift cards) · Support (Help center, Track booking, Contact, Booking conditions, Travel insurance) · Account (Sign in, My trips, Wishlist, Rewards)
-- [ ] Contact & trust: address with mini-map link, phone, email, hours; fictional licence/membership badges ("Licensed Tour Operator No. TO-2041", "Member — Global Association of Travel Designers"); secure-payment note; rating summary ("4.9/5 from 12,480 reviews", computed from data)
-- [ ] App row: App Store / Google Play badges + QR code
-- [ ] Bottom bar: © year Karvan Journeys Ltd., legal links (Terms, Privacy, Cookies, Booking conditions, Sitemap), currency + language switchers, social icons (Instagram, YouTube, TikTok, X, Pinterest, WhatsApp) with tooltips, back-to-top
-- [ ] Accordions on mobile; every link real (no `#`)
+- [x] Night-coloured, girih texture, route-line motif
+- [x] Pre-footer CTA band: "Not sure where to go? Talk to a travel designer", planner's-desk photo, Plan a trip / Book a call, WhatsApp + phone, average response time
+- [x] Newsletter: inline email form, interest chips (Deals, Inspiration, New tours), double-opt-in success state, privacy note
+- [x] Link grid, 5 columns: Destinations (top 8 + all) · Travel styles · Company (About, Careers, Press, Partners, Gift cards) · Support (Help center, Track booking, Contact, Booking conditions, Travel insurance) · Account (Sign in, My trips, Wishlist, Rewards)
+- [x] Contact & trust: address with mini-map link, phone, email, hours; fictional licence/membership badges ("Licensed Tour Operator No. TO-2041", "Member — Global Association of Travel Designers"); secure-payment note; rating summary ("4.9/5 from 12,480 reviews", computed from data)
+- [x] App row: App Store / Google Play badges + QR code
+- [x] Bottom bar: © year Karvan Journeys Ltd., legal links (Terms, Privacy, Cookies, Booking conditions, Sitemap), currency + language switchers, social icons (Instagram, YouTube, TikTok, X, Pinterest, WhatsApp) with tooltips, back-to-top
+- [x] Accordions on mobile; every link real (no `#`)
 
 Other global pieces (§7.6, rows 17–20)
-- [ ] Locale & currency popover (row 17): compact, searchable, suggested + recent, flags, Jalali/Gregorian note for `fa`; locale switcher preserves route and query (§13)
-- [ ] Recently-viewed store + rail (persisted; shown on home, listing, detail and in the palette) (row 18)
-- [ ] Notifications popover (row 19): grouped, tabbed, actionable, mark-all-read, link to preferences
-- [ ] Theme customizer (row 20): 6 presets, Latin + Persian font choice, radius, density, light / dark / system, LTR/RTL preview, reset
-- [ ] Currency store and UI-prefs store (zustand `persist`, with the wishlist, compare and recently-viewed stores; §3)
-- [ ] Compare tray (up to 3 tours, slides up from the bottom) + compare store
-- [ ] Wishlist store with collections + heart pop with particles + header popover (collection pages are P6b)
-- [ ] Cookie consent: granular, privacy-first defaults
-- [ ] Toasts (sonner), branded
-- [ ] Back-to-top: appears after 2 screens, scroll-progress ring
-- [ ] Route progress bar; offline banner; skip-to-content link
-- [ ] Demo Navigator (§4): discreet pill bottom-start, only when `NEXT_PUBLIC_DEMO_MODE=true`; sheet listing every registry route by group (Site, Booking, Auth, Account, Admin, System); role switcher Guest / Traveler / Admin; theme preset; locale; "Reset demo data"; **"Get Karvan" link** to `links.get` (row 66, BUILD-RULES)
-- [ ] Row 66: no floating "Buy Now" button anywhere
-- [ ] Demo session store (guest / traveler / admin) so the header can show the right menu; P5b completes role handling
+- [x] Locale & currency popover (row 17): compact, searchable, suggested + recent, flags, Jalali/Gregorian note for `fa`; locale switcher preserves route and query (§13)
+- [x] Recently-viewed store + rail (persisted; shown on home, listing, detail and in the palette) (row 18)
+- [x] Notifications popover (row 19): grouped, tabbed, actionable, mark-all-read, link to preferences
+- [x] Theme customizer (row 20): 6 presets, Latin + Persian font choice, radius, density, light / dark / system, LTR/RTL preview, reset
+- [x] Currency store and UI-prefs store (zustand `persist`, with the wishlist, compare and recently-viewed stores; §3)
+- [x] Compare tray (up to 3 tours, slides up from the bottom) + compare store
+- [x] Wishlist store + heart pop with particles (`SaveTourButton`) + header popover. **Not collections:** a guest's wishlist is one list of ids; the collections are in the book (`useMyCollections`) and belong with their pages in P6b
+- [x] Cookie consent: granular, privacy-first defaults
+- [x] Toasts (sonner), branded
+- [x] Back-to-top: appears after 2 screens, scroll-progress ring
+- [x] Route progress bar; offline banner; skip-to-content link
+- [x] Demo Navigator (§4): discreet pill bottom-start, only when `NEXT_PUBLIC_DEMO_MODE=true`; sheet listing every registry route by group (Site, Booking, Auth, Account, Admin, System); role switcher Guest / Traveler / Admin; theme preset; locale; "Reset demo data"; **"Get Karvan" link** to `links.get` (row 66, BUILD-RULES)
+- [x] Row 66: no floating "Buy Now" button anywhere
+- [x] Demo session store (guest / traveler / admin) so the header can show the right menu; P5b completes role handling
 
 ---
 
@@ -679,9 +679,9 @@ the Demo Navigator (P3), `/design-system` (P1) and `docs/`.
 
 | Done | Row | Reference component → Karvan upgrade | Phase |
 |---|---|---|---|
-| [ ] | 1 | Two-row header exposing "Pages / User Pages / Admin" → single-row liquid-glass header, mega menus, scroll morph, hide-on-scroll, mobile sheet + bottom tabs | P3 |
-| [ ] | 2 | Small header search box → ⌘K palette with thumbnails, prices, actions, recents, "Ask Karvan AI" | P3 |
-| [ ] | 3 | Hero single search input → Trip Search Console (where / when / who / style & budget) | P3 |
+| [x] | 1 | Two-row header exposing "Pages / User Pages / Admin" → single-row liquid-glass header, mega menus, scroll morph, hide-on-scroll, mobile sheet + bottom tabs | P3 |
+| [x] | 2 | Small header search box → ⌘K palette with thumbnails, prices, actions, recents, "Ask Karvan AI" | P3 |
+| [x] | 3 | Hero single search input → Trip Search Console (where / when / who / style & budget) | P3 |
 | [ ] | 4 | Two promo tiles → deals bento with countdowns, discount stamps, from-prices | P4a |
 | [ ] | 5 | Three country chips → quick-discovery chip rail | P4a |
 | [ ] | 6 | Hero world map + 3-image collage → cinematic hero with route line; 3D globe in the explorer | P4a |
@@ -694,11 +694,11 @@ the Demo Navigator (P3), `/design-system` (P1) and `docs/`.
 | [ ] | 13 | Testimonial marquee → review wall | P4a |
 | [ ] | 14 | 2-column FAQ accordion → searchable, categorized FAQ + "still need help" card | P4a |
 | [ ] | 15 | App download banner → night band with device frame, QR, store badges | P4a |
-| [ ] | 16 | Thin footer with dead links → six-part rich footer, every link real | P3 |
-| [ ] | 17 | Giant language list modal → compact locale & currency popover | P3 |
-| [ ] | 18 | "Recently viewed" button → recently-viewed rail + palette section | P3 |
-| [ ] | 19 | Notifications popover → grouped, tabbed, actionable | P3 |
-| [ ] | 20 | Theme customizer → 6 presets, fonts, radius, density, mode, RTL preview, reset | P3 |
+| [x] | 16 | Thin footer with dead links → six-part rich footer, every link real | P3 |
+| [x] | 17 | Giant language list modal → compact locale & currency popover | P3 |
+| [x] | 18 | "Recently viewed" button → recently-viewed rail + palette section | P3 |
+| [x] | 19 | Notifications popover → grouped, tabbed, actionable | P3 |
+| [x] | 20 | Theme customizer → 6 presets, fonts, radius, density, mode, RTL preview, reset | P3 |
 | [ ] | 21 | Filters sidebar → faceted filters with counts, histogram, map split, mobile sheet, saved searches | P4b |
 | [ ] | 22 | Sort + grid/list toggle → sort + Grid / List / Map segmented control, URL-synced | P4b |
 | [ ] | 23 | Numbered pagination → infinite scroll + "Load more" + position restore | P4b |
@@ -744,7 +744,7 @@ the Demo Navigator (P3), `/design-system` (P1) and `docs/`.
 | [ ] | 63 | Email templates preview → visual block editor with variables, EN / FA, device preview, send test | P7g |
 | [ ] | 64 | Reviews & ratings table → moderation queue with sentiment, replies, feature toggle | P7d |
 | [ ] | 65 | "Menu level" demo + docs link → removed; Demo Navigator + `/design-system` + `docs/` | P7g |
-| [ ] | 66 | Floating heartbeat "Buy Now" → removed; the "Get Karvan" link lives only in the Demo Navigator | P3 |
+| [x] | 66 | Floating heartbeat "Buy Now" → removed; the "Get Karvan" link lives only in the Demo Navigator | P3 |
 | [ ] | DT | **Shared DataTable** (multi-sort, faceted filters, global search, column visibility / pinning / resizing, selection + floating bulk bar, saved views, density, CSV export, sticky header, virtualization > 200 rows, row actions, side peek, keyboard navigation, URL state, skeleton / empty / error, card mode < 768 px) | P7a |
 
 Row 66 is the one row `docs/PHASES.md` does not list; it is placed in P3 with the Demo Navigator (DECISIONS).

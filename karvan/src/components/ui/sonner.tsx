@@ -18,6 +18,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       dir={dir}
       position={dir === "rtl" ? "bottom-left" : "bottom-right"}
       className="toaster group"
+      // Above whatever floats at the bottom edge: `--dock-h` is measured by the (site) layout's Dock, and is 0 elsewhere.
+      offset={{ bottom: "calc(var(--dock-h, 0px) + 1rem)" }}
+      mobileOffset={{ bottom: "calc(var(--dock-h, 0px) + 0.75rem)" }}
       icons={{
         success: <CircleCheckIcon className="size-4 text-success-text" />,
         info: <InfoIcon className="size-4 text-info-text" />,

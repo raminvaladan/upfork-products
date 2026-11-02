@@ -4,7 +4,8 @@
 import { execSync, spawnSync } from "node:child_process"
 import { readFileSync, writeFileSync } from "node:fs"
 
-const env = { ...process.env, KARVAN_FIXTURES: "1" }
+// The fixture build shows the Demo Navigator; the plain build doesn't, and tests/e2e proves that.
+const env = { ...process.env, KARVAN_FIXTURES: "1", NEXT_PUBLIC_DEMO_MODE: "true" }
 
 /** Next rewrites tsconfig.json to include a custom distDir's types; that belongs to this build only. */
 const tsconfig = readFileSync("tsconfig.json", "utf8")

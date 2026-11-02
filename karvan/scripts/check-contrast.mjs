@@ -99,6 +99,12 @@ const textPairs = [
     "glass-fill over white",
     "glass-solid",
   ]),
+  // The header's bar once scrolled (src/styles/shell.css, --header-fill) over the worst there can be, and its light text over
+  // the top scrim (--header-scrim) on pure white. `pnpm images:header` measures the same scrim on the real photographs.
+  ...onSurfaces("foreground", ["background/80 over white", "background/80 over black"]),
+  ["night-foreground", "night/82 over white"],
+  ["night-foreground", "night/62 over white"],
+  ["night-foreground", "night/62 over black"],
 ]
 const nonTextPairs = [
   ...onSurfaces("ring", ["background", "card", "muted"]),

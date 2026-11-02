@@ -16,7 +16,8 @@ export default defineConfig({
   webServer: {
     command: `pnpm exec next start -p ${PORT}`,
     url: `http://localhost:${PORT}/fixtures/blank`,
-    reuseExistingServer: false,
+    // While working on a phase: `KARVAN_REUSE_SERVER=1` runs against a fixture server that's already up.
+    reuseExistingServer: Boolean(process.env.KARVAN_REUSE_SERVER),
     timeout: 120_000,
     env: { KARVAN_FIXTURES: "1" },
   },

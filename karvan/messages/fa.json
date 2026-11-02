@@ -24,8 +24,135 @@
     }
   },
   "routes": {
-    "siteHome": "خانه",
-    "systemDesignSystem": "سیستم طراحی"
+    "siteHome": "صفحهٔ اصلی",
+    "siteTours": "همهٔ تورها",
+    "siteToursDetail": "صفحهٔ تور",
+    "siteDestinations": "همهٔ مقصدها",
+    "siteDestinationsDetail": "صفحهٔ مقصد",
+    "siteTravelStylesDetail": "صفحهٔ سبک سفر",
+    "siteDeals": "تخفیف‌ها",
+    "sitePlanATrip": "برنامه‌ریزی سفر",
+    "siteCompare": "مقایسهٔ تورها",
+    "siteTrackBooking": "پیگیری رزرو",
+    "siteJournal": "مجله",
+    "siteJournalDetail": "یک مطلب مجله",
+    "siteAbout": "دربارهٔ ما",
+    "siteContact": "تماس با ما",
+    "siteHelp": "مرکز راهنما",
+    "siteHelpArticle": "یک مقالهٔ راهنما",
+    "siteGiftCards": "کارت هدیه",
+    "sitePartners": "همکاری با ما",
+    "siteCareers": "فرصت‌های شغلی",
+    "siteLegalTerms": "شرایط استفاده",
+    "siteLegalPrivacy": "حریم خصوصی",
+    "siteLegalCookies": "کوکی‌ها",
+    "siteLegalBookingConditions": "شرایط رزرو",
+    "siteCredits": "منبع عکس‌ها",
+    "siteSitemap": "نقشهٔ سایت",
+    "bookingCheckout": "تکمیل رزرو",
+    "bookingSuccess": "رزرو تأیید شد",
+    "bookingFailed": "پرداخت ناموفق",
+    "authLogin": "ورود",
+    "authRegister": "ساخت حساب",
+    "authForgotPassword": "فراموشی رمز",
+    "authResetPassword": "تغییر رمز",
+    "authVerifyEmail": "تأیید ایمیل",
+    "authTwoFactor": "ورود دومرحله‌ای",
+    "authMagicLink": "ورود با لینک",
+    "authOnboarding": "سلیقهٔ سفر",
+    "accountOverview": "کاروان من",
+    "accountTrips": "سفرهای من",
+    "accountTripsDetail": "جزئیات سفر",
+    "accountWishlist": "علاقه‌مندی‌ها",
+    "accountWishlistCollection": "یک مجموعهٔ علاقه‌مندی",
+    "accountPayments": "پرداخت‌ها",
+    "accountRewards": "جایزه‌ها",
+    "accountReviews": "نظرهای من",
+    "accountTravelers": "مسافران",
+    "accountMessages": "پیام‌ها",
+    "accountMessagesThread": "یک گفتگو",
+    "accountNotifications": "اعلان‌ها",
+    "accountSettings": "تنظیمات",
+    "accountSettingsProfile": "مشخصات",
+    "accountSettingsSecurity": "امنیت",
+    "accountSettingsPreferences": "ترجیحات",
+    "accountSettingsPrivacy": "حریم خصوصی",
+    "adminDashboard": "داشبورد",
+    "adminReports": "گزارش‌ها",
+    "adminBookings": "رزروها",
+    "adminBookingsCalendar": "تقویم رزروها",
+    "adminBookingsBoard": "تابلوی رزروها",
+    "adminBookingsNew": "رزرو تازه",
+    "adminBookingsDetail": "جزئیات رزرو",
+    "adminBookingsEdit": "ویرایش رزرو",
+    "adminDepartures": "حرکت‌ها",
+    "adminDeparturesCalendar": "تقویم حرکت‌ها",
+    "adminDeparturesDetail": "جزئیات حرکت",
+    "adminLeads": "سرنخ‌ها",
+    "adminLeadsDetail": "جزئیات سرنخ",
+    "adminTours": "تورها",
+    "adminToursNew": "تور تازه",
+    "adminToursDetail": "جزئیات تور",
+    "adminToursEdit": "ویرایش تور",
+    "adminDestinations": "مقصدها",
+    "adminDestinationsDetail": "جزئیات مقصد",
+    "adminExtras": "خدمات اضافه",
+    "adminStays": "اقامتگاه‌ها",
+    "adminCustomers": "مشتریان",
+    "adminCustomersDetail": "جزئیات مشتری",
+    "adminCustomersSegments": "بخش‌بندی مشتریان",
+    "adminReviews": "نظرها",
+    "adminSupport": "پشتیبانی",
+    "adminSupportTicket": "یک تیکت پشتیبانی",
+    "adminSuppliers": "تأمین‌کنندگان",
+    "adminSuppliersDetail": "جزئیات تأمین‌کننده",
+    "adminGuides": "راهنماها",
+    "adminAgents": "نمایندگان",
+    "adminPromotions": "کدهای تخفیف",
+    "adminPromotionsNew": "کد تخفیف تازه",
+    "adminGiftCards": "کارت‌های هدیه",
+    "adminReferrals": "معرفی‌ها",
+    "adminBanners": "بنرها",
+    "adminPayments": "پرداخت‌ها",
+    "adminRefunds": "استردادها",
+    "adminInvoices": "فاکتورها",
+    "adminInvoicesNew": "فاکتور تازه",
+    "adminInvoicesDetail": "جزئیات فاکتور",
+    "adminPayouts": "تسویه‌ها",
+    "adminFinanceReports": "گزارش‌های مالی",
+    "adminContentJournal": "مطالب مجله",
+    "adminContentJournalEdit": "ویرایش مطلب",
+    "adminContentPages": "صفحه‌ها",
+    "adminContentFaqs": "پرسش‌های پرتکرار",
+    "adminContentMedia": "کتابخانهٔ رسانه",
+    "adminSettings": "تنظیمات",
+    "adminSettingsGeneral": "عمومی",
+    "adminSettingsBranding": "برند",
+    "adminSettingsLocalization": "زبان و منطقه",
+    "adminSettingsBookingRules": "قوانین رزرو",
+    "adminSettingsPayments": "تنظیمات پرداخت",
+    "adminSettingsTaxes": "مالیات",
+    "adminSettingsNotifications": "تنظیمات اعلان",
+    "adminSettingsEmailTemplates": "قالب‌های ایمیل",
+    "adminSettingsEmailTemplatesEdit": "ویرایش قالب",
+    "adminSettingsTeam": "تیم",
+    "adminSettingsRoles": "نقش‌ها",
+    "adminSettingsIntegrations": "اتصال‌ها",
+    "adminSettingsApi": "API",
+    "adminSettingsAuditLog": "گزارش رویدادها",
+    "adminSettingsBilling": "صورت‌حساب",
+    "adminSettingsProfile": "مشخصات من",
+    "adminSettingsSecurity": "امنیت",
+    "systemNotFound": "صفحه پیدا نشد",
+    "systemError": "مشکلی پیش آمد",
+    "systemMaintenance": "در حال به‌روزرسانی",
+    "systemComingSoon": "به‌زودی",
+    "systemOffline": "بدون اینترنت",
+    "systemDesignSystem": "سیستم طراحی",
+    "systemSitemapXml": "sitemap.xml",
+    "systemRobots": "robots.txt",
+    "systemManifest": "مانیفست اپلیکیشن",
+    "systemOg": "تصویر پیش‌نمایش اشتراک"
   },
   "designSystem": {
     "meta": {
@@ -857,6 +984,586 @@
       "avatarsNote": "آواتارها روی سرور و از روی یک بذر با یک سبک خوش‌سلیقه کشیده می‌شوند: عکس هیچ آدم واقعی‌ای کنار نام ساختگی نمی‌نشیند. تا آواتار بالا بیاید، حرف‌های اول نام دیده می‌شود.",
       "creditsTitle": "عکس‌ها مجوز خودشان را نگه می‌دارند",
       "creditsNote": "{count} عکس از ویکی‌مدیا کامنز: {bySa} با CC BY-SA، {by} با CC BY، {zero} با CC0 و {pd} در مالکیت عمومی. نام عکاس، مجوز و پیوند هر کدام در docs/CREDITS.md و در صفحهٔ اعتبارها آمده است، و با pnpm images:placeholders پیش از انتشار همه با جای‌نگهدارِ برندشده عوض می‌شوند."
+    }
+  },
+  "shell": {
+    "skip": "رفتن به محتوای اصلی",
+    "home": "کاروان، صفحهٔ اصلی",
+    "loadFailed": "بارگیری نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.",
+    "offline": "اینترنت قطع است. چیزهایی که تا الان باز شده‌اند کار می‌کنند.",
+    "nav": {
+      "label": "منوی اصلی",
+      "destinations": "مقصدها",
+      "tours": "تورها",
+      "styles": "سبک سفر",
+      "deals": "تخفیف‌ها",
+      "plan": "برنامه‌ریزی سفر",
+      "journal": "مجله"
+    },
+    "utilities": {
+      "search": "جستجو",
+      "locale": "زبان و واحد پول، الان {currency}",
+      "wishlist": "علاقه‌مندی‌ها",
+      "savedCount": "{count, number} تور ذخیره شده",
+      "compare": "مقایسهٔ تورها",
+      "compareCount": "{count, number} تور برای مقایسه",
+      "app": "دریافت اپلیکیشن",
+      "notifications": "اعلان‌ها",
+      "account": "حساب شما",
+      "signIn": "ورود",
+      "planMyTrip": "برنامه‌ریزی سفر من",
+      "menu": "منو"
+    },
+    "announcement": {
+      "label": "اطلاعیه‌ها",
+      "endsIn": "{count, plural, =0 {امروز تمام می‌شود} other {{days} روز مانده}}",
+      "dismiss": "بستن این پیام"
+    },
+    "compactSearch": {
+      "where": "کجا می‌روید؟",
+      "when": "هر تاریخی",
+      "who": "مسافران"
+    },
+    "dock": {
+      "backToTop": "برگشت به بالا",
+      "concierge": "از هوش مصنوعی کاروان بپرسید",
+      "demo": "دمو"
+    },
+    "tabs": {
+      "label": "کاروان من",
+      "explore": "کاوش",
+      "trips": "سفرها",
+      "wishlist": "علاقه‌مندی",
+      "messages": "پیام‌ها",
+      "account": "حساب"
+    },
+    "newsletter": {
+      "interests": "دربارهٔ چه چیزهایی خبر بگیرید",
+      "interest": {
+        "deals": "تخفیف‌ها",
+        "inspiration": "ایده برای سفر",
+        "tours": "تورهای تازه"
+      },
+      "email": "نشانی ایمیل شما",
+      "placeholder": "you@example.com",
+      "submit": "عضو می‌شوم",
+      "invalid": "این به نشانی ایمیل نمی‌ماند. آن را بررسی کنید و دوباره امتحان کنید.",
+      "privacy": "ماهی یکی دو ایمیل، و هر وقت خواستید با یک کلیک لغو می‌شود. نشانی شما را به کسی نمی‌دهیم.",
+      "sent": "تقریباً تمام است: لینک تأیید را به {email} فرستادیم. تا روی آن نزنید چیزی برایتان نمی‌آید."
+    },
+    "footerControls": {
+      "language": "فارسی",
+      "appearance": "ظاهر",
+      "cookies": "تنظیمات کوکی"
+    },
+    "recent": {
+      "title": "اخیراً دیده‌اید",
+      "clear": "پاک کردن"
+    },
+    "tour": {
+      "save": "ذخیرهٔ {name}",
+      "unsave": "حذف {name} از علاقه‌مندی‌ها",
+      "compare": "مقایسه",
+      "addCompare": "افزودن {name} به مقایسه",
+      "removeCompare": "حذف {name} از مقایسه",
+      "compareFull": "حداکثر {limit, number} تور را می‌توانید مقایسه کنید. اول یکی را حذف کنید."
+    }
+  },
+  "footer": {
+    "cta": {
+      "title": "نمی‌دانید کجا بروید؟ با یک طراح سفر حرف بزنید",
+      "body": "بگویید چه چیزی را دوست دارید و از چه چیزی بدتان می‌آید. یک آدم واقعی مسیری طراحی می‌کند و با چند پیشنهاد برمی‌گردد. پرسیدنش هزینه‌ای ندارد.",
+      "plan": "برنامه‌ریزی سفر",
+      "call": "وقت مشاوره بگیرید",
+      "response": "معمولاً تا یک روز کاری جواب می‌دهیم"
+    },
+    "whatsapp": "واتساپ",
+    "newsletter": {
+      "title": "ماهی یکی دو بار، از داستان‌های سفر و تورهای پیش رو",
+      "body": "مسیرهای تازه، راهنماهای صادقانه و تورهایی که هنوز جای خالی دارند."
+    },
+    "linksLabel": "صفحه‌های سایت",
+    "columns": {
+      "destinations": "مقصدها",
+      "styles": "سبک سفر",
+      "company": "شرکت",
+      "support": "پشتیبانی",
+      "account": "کاروان من"
+    },
+    "links": {
+      "allDestinations": "همهٔ مقصدها",
+      "about": "دربارهٔ ما",
+      "careers": "فرصت‌های شغلی",
+      "press": "رسانه‌ها",
+      "partners": "همکاری با ما",
+      "gift": "کارت هدیه",
+      "journal": "مجله",
+      "help": "مرکز راهنما",
+      "track": "پیگیری رزرو",
+      "contact": "تماس با ما",
+      "bookingConditions": "شرایط رزرو",
+      "insurance": "بیمهٔ مسافرتی",
+      "signIn": "ورود",
+      "trips": "سفرهای من",
+      "wishlist": "علاقه‌مندی‌ها",
+      "rewards": "جایزه‌ها"
+    },
+    "hours": "دوشنبه تا شنبه، ساعت ۹ تا ۱۸ به وقت استانبول",
+    "trust": {
+      "licence": "دارای مجوز تور به شمارهٔ {number}",
+      "member": "عضو انجمن جهانی طراحان سفر",
+      "payment": "پرداخت امن، و پیش‌پرداخت شما محفوظ است",
+      "rating": "امتیاز {rating} از ۵، از {count} نظر"
+    },
+    "app": {
+      "qr": "کد QR برای دریافت اپلیکیشن کاروان",
+      "title": "سفرهایتان در جیبتان",
+      "appStore": "اپ استور",
+      "play": "گوگل پلی"
+    },
+    "copyright": "© {year} {company}",
+    "legal": {
+      "terms": "شرایط استفاده",
+      "privacy": "حریم خصوصی",
+      "cookies": "کوکی‌ها",
+      "booking": "شرایط رزرو",
+      "sitemap": "نقشهٔ سایت",
+      "credits": "منبع عکس‌ها"
+    },
+    "backToTop": "برگشت به بالا"
+  },
+  "menus": {
+    "regions": "منطقه‌ها",
+    "fromPrice": "از {price}",
+    "tourCount": "{count, plural, =0 {بدون تور} other {# تور}}",
+    "destinationCount": "{count, plural, other {# مقصد}}",
+    "allIn": "همهٔ {region}",
+    "trending": "پرطرفدارترین‌ها",
+    "allDestinations": "همهٔ {count, number} مقصد",
+    "byLength": "بر اساس مدت",
+    "length": {
+      "weekend": "یک آخر هفته",
+      "week": "تا حدود یک هفته",
+      "long": "دو هفته یا بیشتر"
+    },
+    "byBudget": "بر اساس بودجه",
+    "budget": {
+      "under": "کمتر از {price}",
+      "between": "{from} تا {to}",
+      "over": "بیشتر از {price}"
+    },
+    "byGroup": "بر اساس گروه",
+    "group": {
+      "small_group": "گروه کوچک",
+      "private": "خصوصی",
+      "family": "خانوادگی"
+    },
+    "featured": "پیشنهاد ما",
+    "lastMinute": "حرکت‌های لحظهٔ آخری",
+    "seatsLeft": "{count, plural, =0 {تکمیل شد} other {# جا مانده}}",
+    "allTours": "همهٔ {count, number} تور",
+    "mobileTitle": "منو",
+    "home": "کاروان، صفحهٔ اصلی",
+    "close": "بستن منو",
+    "destinations": "مقصدها",
+    "tours": "تورها",
+    "styles": "سبک سفر",
+    "deals": "تخفیف‌ها",
+    "plan": "برنامه‌ریزی سفر",
+    "journal": "مجله",
+    "quick": {
+      "track": "پیگیری رزرو",
+      "help": "مرکز راهنما",
+      "gift": "کارت هدیه",
+      "contact": "تماس با ما"
+    },
+    "whatsapp": "پیام در واتساپ",
+    "signIn": "ورود",
+    "account": "کاروان من",
+    "planMyTrip": "برنامه‌ریزی سفر من"
+  },
+  "localeSwitch": {
+    "language": "زبان",
+    "calendarJalali": "تاریخ‌ها به تقویم شمسی و با رقم‌های فارسی نمایش داده می‌شوند.",
+    "calendarGregorian": "تاریخ‌ها به تقویم میلادی نمایش داده می‌شوند.",
+    "currencyTitle": "واحد پول",
+    "searchCurrency": "پیدا کردن واحد پول",
+    "recent": "اخیر",
+    "all": "همه",
+    "noCurrency": "واحد پولی با این نام نیست",
+    "mockRates": "قیمت‌ها با یک نرخ ثابت نمایشی تبدیل شده‌اند و قیمت قطعی نیستند.",
+    "currency": {
+      "USD": "دلار آمریکا",
+      "EUR": "یورو",
+      "GBP": "پوند بریتانیا",
+      "AED": "درهم امارات",
+      "TRY": "لیر ترکیه",
+      "IRT": "تومان ایران"
+    },
+    "suggested": "پیشنهادی"
+  },
+  "popovers": {
+    "titles": {
+      "locale": "زبان و واحد پول",
+      "wishlist": "علاقه‌مندی‌ها",
+      "app": "دریافت اپلیکیشن",
+      "notifications": "اعلان‌ها",
+      "account": "حساب شما"
+    },
+    "wishlist": {
+      "title": "{count, plural, other {# تور ذخیره‌شده}}",
+      "emptyTitle": "هنوز چیزی ذخیره نکرده‌اید",
+      "emptyBody": "روی قلب هر توری بزنید تا اینجا منتظرتان بماند.",
+      "browse": "دیدن تورها",
+      "loadFailed": "تورهای ذخیره‌شده بارگیری نشدند.",
+      "retry": "دوباره امتحان کنید",
+      "remove": "حذف {name} از علاقه‌مندی‌ها",
+      "viewAll": "دیدن همهٔ علاقه‌مندی‌ها"
+    },
+    "app": {
+      "title": "کاروان روی گوشی شما",
+      "body": "بلیت‌ها، برنامهٔ روزبه‌روز و شمارهٔ راهنما، حتی وقتی آنتن ندارید.",
+      "qrLabel": "کد QR برای دریافت اپلیکیشن کاروان",
+      "appStoreOver": "دانلود از",
+      "appStore": "اپ استور",
+      "playOver": "دریافت از",
+      "play": "گوگل پلی"
+    },
+    "account": {
+      "label": "حساب شما",
+      "trips": "سفرهای من",
+      "wishlist": "علاقه‌مندی‌ها",
+      "rewards": "جایزه‌ها",
+      "settings": "تنظیمات",
+      "admin": "پنل عملیات",
+      "signOut": "خروج"
+    },
+    "notifications": {
+      "title": "{count, plural, =0 {اعلان خوانده‌نشده‌ای ندارید} other {# خوانده‌نشده}}",
+      "markAll": "همه خوانده شد",
+      "tabs": {
+        "all": "همه",
+        "booking": "سفرها",
+        "payment": "پرداخت‌ها",
+        "deal": "تخفیف‌ها"
+      },
+      "loadFailed": "اعلان‌ها بارگیری نشدند.",
+      "retry": "دوباره امتحان کنید",
+      "empty": "فعلاً چیزی اینجا نیست.",
+      "unread": "خوانده‌نشده",
+      "viewAll": "دیدن همه",
+      "preferences": "تنظیمات اعلان"
+    }
+  },
+  "palette": {
+    "title": "جستجو در کاروان",
+    "description": "مقصد، تور، سبک سفر، راهنما و صفحه‌ها را جستجو کنید، یا کاری را انجام دهید.",
+    "placeholder": "کجا می‌روید؟ مثلاً کیوتو، سافاری یا استرداد وجه…",
+    "currencyPlaceholder": "پیدا کردن واحد پول",
+    "empty": "برای «{query}» چیزی پیدا نشد. از هوش مصنوعی کاروان بپرسید، شاید کمک کند.",
+    "back": "برگشت",
+    "nothingRecent": "هنوز توری را باز نکرده‌اید.",
+    "from": "از {price}",
+    "sections": {
+      "currency": "واحد پول",
+      "recentlyViewed": "اخیراً دیده‌اید",
+      "recent": "جستجوهای اخیر",
+      "destinations": "مقصدها",
+      "tours": "تورها",
+      "styles": "سبک سفر",
+      "help": "راهنما و مجله",
+      "pages": "صفحه‌ها",
+      "actions": "کارها"
+    },
+    "currencies": {
+      "USD": "دلار آمریکا",
+      "EUR": "یورو",
+      "GBP": "پوند بریتانیا",
+      "AED": "درهم امارات",
+      "TRY": "لیر ترکیه",
+      "IRT": "تومان ایران"
+    },
+    "pages": {
+      "tours": "همهٔ تورها",
+      "destinations": "همهٔ مقصدها",
+      "deals": "تخفیف‌ها",
+      "plan": "برنامه‌ریزی سفر",
+      "compare": "مقایسهٔ تورها",
+      "track": "پیگیری رزرو",
+      "journal": "مجله",
+      "help": "مرکز راهنما",
+      "gift": "کارت هدیه",
+      "about": "دربارهٔ ما",
+      "contact": "تماس با ما",
+      "trips": "سفرهای من"
+    },
+    "actions": {
+      "currency": "تغییر واحد پول",
+      "theme": "تغییر تم، روشن یا تیره",
+      "themeLight": "رفتن به تم روشن",
+      "themeDark": "رفتن به تم تیره",
+      "language": "تغییر زبان",
+      "recent": "دیدن تورهای اخیر",
+      "customize": "شخصی‌سازی ظاهر"
+    },
+    "ask": "از هوش مصنوعی کاروان بپرسید",
+    "askWith": "از هوش مصنوعی کاروان بپرسید: {query}",
+    "hints": {
+      "move": "جابه‌جایی",
+      "open": "باز کردن",
+      "close": "بستن"
+    }
+  },
+  "concierge": {
+    "title": "هوش مصنوعی کاروان",
+    "demoBadge": "دمو",
+    "honest": "این یک دموی از پیش نوشته‌شده است و هیچ مدل هوش مصنوعی‌ای به آن وصل نیست. فقط از روی تورهای همین سایت جواب می‌دهد و نمی‌تواند چیزی را رزرو کند.",
+    "close": "بستن هوش مصنوعی کاروان",
+    "logLabel": "گفتگو",
+    "greeting": "سلام. یک جا، یک ماه، یک بودجه یا حال‌وهوای سفری که در ذهن دارید را بگویید تا تورهایمان را برایتان بگردم.",
+    "thinking": "دارم تورها را می‌گردم",
+    "inputLabel": "دربارهٔ یک سفر بپرسید",
+    "placeholder": "ده روز ژاپن با کمتر از ۳ هزار دلار…",
+    "stop": "توقف",
+    "send": "فرستادن",
+    "toursLabel": "تورهای پیشنهادی",
+    "save": "ذخیرهٔ {name}",
+    "unsave": "حذف {name} از علاقه‌مندی‌ها",
+    "day": "روز {day}",
+    "compareRow": "مشخصه",
+    "suggestions": {
+      "japan": "۱۰ روز ژاپن در فروردین زیر ۳ هزار دلار",
+      "honeymoon": "ماه عسل با ساحل و فرهنگ",
+      "weekend": "یک سفر آخر هفته",
+      "deals": "الان کدام تورها تخفیف دارند؟"
+    },
+    "chips": {
+      "plan": "برنامهٔ روزبه‌روز بنویس",
+      "compare": "این‌ها را مقایسه کن",
+      "custom": "این را درخواست سفر اختصاصی کن"
+    },
+    "brain": {
+      "noIdea": "من فقط از روی تورهای همین سایت می‌توانم جواب بدهم و در حرفتان جا، سبک سفر، ماه یا بودجه‌ای پیدا نکردم. یکی از این‌ها را امتحان کنید.",
+      "nothing": "حتی با کمی راحت‌تر گرفتن هم توری با این خواسته‌ها نداریم. یکی از این‌ها را امتحان کنید.",
+      "found": "{raw, plural, other {{count} تور پیدا کردم}}{wishes}.",
+      "withWishes": " که {wishes}",
+      "inMonth": "{raw, plural, one {در {month} حرکت دارد} other {در {month} حرکت دارند}}",
+      "underBudget": "{raw, plural, one {قیمتش زیر {price} است} other {قیمتشان زیر {price} است}}",
+      "wishJoin": " و ",
+      "overBudget": "توری زیر {price} نداریم، برای همین {count} تور بالاتر از این قیمت را آوردم، نزدیک‌ترین‌ها اول.",
+      "otherMonth": "در {month} توری حرکت نمی‌کند، ولی {count} تور با بقیهٔ خواسته‌هایتان جور است. تاریخ‌هایشان را در صفحهٔ هر تور می‌بینید.",
+      "otherLength": "توری با این مدت نداریم، ولی {count} تور با بقیهٔ خواسته‌هایتان جور است.",
+      "closing": "قیمت‌ها از {price} برای هر نفر شروع می‌شود. برنامهٔ روزبه‌روز می‌خواهید یا مقایسه؟",
+      "planIntro": "این برنامهٔ واقعی {title} است، {days}، روزبه‌روز.",
+      "compareIntro": "این {count, plural, =2 {دو} other {سه}} تور کنار هم:",
+      "listJoin": "، ",
+      "failed": "الان نتوانستم تورها را بخوانم. چند لحظهٔ دیگر دوباره امتحان کنید."
+    },
+    "compare": {
+      "price": "شروع قیمت",
+      "length": "مدت",
+      "rating": "امتیاز",
+      "group": "گروه",
+      "months": "ماه‌های حرکت",
+      "groups": {
+        "small_group": "گروه کوچک",
+        "private": "خصوصی",
+        "family": "خانوادگی"
+      }
+    }
+  },
+  "demo": {
+    "title": "راهنمای دمو",
+    "description": "همهٔ صفحه‌های این قالب، و کلیدهایی که هر حالتش را نشان می‌دهند. {count, number} مسیر.",
+    "role": "دیدن به‌عنوان",
+    "roles": {
+      "guest": "مهمان",
+      "traveler": "مسافر",
+      "admin": "مدیر"
+    },
+    "language": "زبان",
+    "preset": "پالت برند",
+    "presets": {
+      "firouzeh": "فیروزه",
+      "lapis": "لاجورد",
+      "sahara": "صحرا",
+      "fjord": "فیورد",
+      "jungle": "جنگل",
+      "noir": "نوآر"
+    },
+    "customize": "باز کردن شخصی‌سازی ظاهر",
+    "errors": "شبیه‌سازی خطا",
+    "errorsDetail": "همهٔ خواندن‌های داده خطا می‌دهند تا حالت خطای هر صفحه را ببینید.",
+    "notPersistent": "این مرورگر حافظهٔ سایت را بسته است، پس تغییرات شما فقط تا بارگیری دوبارهٔ صفحه می‌ماند.",
+    "reset": "بازنشانی داده‌های دمو",
+    "resetTitle": "داده‌های دمو بازنشانی شود؟",
+    "resetBody": "رزروها، نظرها و پیام‌هایی که در این مرورگر ساخته‌اید پاک می‌شوند و داده‌ها به حالت اولیه برمی‌گردند.",
+    "cancel": "نگه داشتن تغییرات",
+    "resetConfirm": "بازنشانی",
+    "resetDone": "داده‌های دمو به حالت اولیه برگشت.",
+    "get": "دریافت کاروان",
+    "search": "پیدا کردن صفحه",
+    "groups": {
+      "site": "سایت",
+      "booking": "رزرو",
+      "auth": "ورود",
+      "account": "حساب مسافر",
+      "admin": "پنل عملیات",
+      "system": "سیستم"
+    },
+    "needsRole": "نقش دیگری می‌خواهد",
+    "noRoutes": "صفحه‌ای با این نام نیست."
+  },
+  "customizer": {
+    "title": "شخصی‌سازی",
+    "description": "همان لحظه اعمال می‌شود و برای بازدید بعدی هم می‌ماند.",
+    "preset": "پالت برند",
+    "presets": {
+      "firouzeh": "فیروزه",
+      "lapis": "لاجورد",
+      "sahara": "صحرا",
+      "fjord": "فیورد",
+      "jungle": "جنگل",
+      "noir": "نوآر"
+    },
+    "mode": "حالت",
+    "modes": {
+      "light": "روشن",
+      "dark": "تیره",
+      "system": "مثل سیستم"
+    },
+    "radius": "گوشه‌ها",
+    "radii": {
+      "sharp": "تیز",
+      "default": "نرم",
+      "round": "گرد"
+    },
+    "density": "تراکم",
+    "densities": {
+      "comfortable": "راحت",
+      "compact": "فشرده"
+    },
+    "latin": "تیترهای لاتین",
+    "latinFonts": {
+      "serif": "Instrument Serif",
+      "geist": "Geist"
+    },
+    "persian": "متن فارسی",
+    "persianFonts": {
+      "vazirmatn": "وزیرمتن",
+      "system": "فونت سیستم"
+    },
+    "preview": "در هر دو جهت",
+    "reset": "برگشت به ظاهر اصلی"
+  },
+  "dock": {
+    "compare": {
+      "label": "تورهای مقایسه",
+      "title": "مقایسهٔ {count} از {total}",
+      "collapsed": "مقایسهٔ {count} از {total}",
+      "clear": "پاک کردن",
+      "collapse": "پنهان کردن",
+      "addAnother": "یک تور دیگر اضافه کنید",
+      "remove": "حذف {name}",
+      "compare": "مقایسه"
+    },
+    "consent": {
+      "label": "کوکی‌ها",
+      "title": "انتخاب کوکی‌ها با شماست",
+      "body": "فقط آنچه سایت برای کار کردن لازم دارد روشن است. بقیه خاموش می‌ماند مگر خودتان روشنش کنید.",
+      "policy": "سیاست کوکی‌ها",
+      "necessary": "ضروری",
+      "alwaysOn": "همیشه روشن",
+      "preferences": {
+        "name": "ترجیحات",
+        "detail": "واحد پول و زبانتان را به خاطر می‌سپارد."
+      },
+      "analytics": {
+        "name": "آمار",
+        "detail": "بازدیدها را می‌شمارد، بدون اینکه بداند شما که هستید."
+      },
+      "marketing": {
+        "name": "تبلیغات",
+        "detail": "سفرهای ما را در سایت‌های دیگر نشانتان می‌دهد."
+      },
+      "necessaryOnly": "فقط ضروری‌ها",
+      "acceptAll": "قبول همه",
+      "saveChoices": "ذخیرهٔ انتخاب‌ها",
+      "choose": "خودم انتخاب می‌کنم"
+    }
+  },
+  "search": {
+    "close": "بستن",
+    "done": "تمام",
+    "tabsLabel": "دنبال چه چیزی هستید",
+    "tabs": {
+      "tours": "تورها",
+      "experiences": "تجربه‌ها",
+      "custom": "سفر اختصاصی"
+    },
+    "submit": "جستجو",
+    "sheetTitle": "سفرتان را پیدا کنید",
+    "sheetDescription": "مقصد، تاریخ و مسافران را انتخاب کنید و جستجو را بزنید.",
+    "where": {
+      "label": "مقصد",
+      "placeholder": "هر جا",
+      "searchPlaceholder": "شهر، کشور یا منطقه",
+      "anywhere": "هر جا",
+      "anywhereDetail": "همهٔ تورهایمان را ببینید",
+      "surprise": "غافلگیرم کن",
+      "surpriseDetail": "یکی از مقصدهایمان را برایتان انتخاب می‌کنیم",
+      "recent": "اخیر",
+      "matches": "مقصدها",
+      "popular": "پرطرفدار",
+      "regions": "منطقه‌ها",
+      "from": "از {price}",
+      "noMatches": "جایی به اسم «{query}» پیدا نشد. یک کشور یا منطقه را امتحان کنید.",
+      "previewHint": "یک مقصد انتخاب کنید تا اینجا ببینید."
+    },
+    "when": {
+      "label": "زمان",
+      "placeholder": "هر تاریخی",
+      "flexRange": "{range} (±{days})",
+      "length": {
+        "weekend": "یک آخر هفته",
+        "week": "یک هفته",
+        "two-weeks": "دو هفته"
+      },
+      "modeLabel": "چطور می‌خواهید انتخاب کنید",
+      "modes": {
+        "exact": "تاریخ دقیق",
+        "month": "یک ماه"
+      },
+      "dotsNote": "نقطه یعنی آن روز دست‌کم یک تور حرکت می‌کند.",
+      "flexLabel": "چقدر انعطاف دارید؟",
+      "exactDates": "تاریخ دقیق",
+      "flex": "± {days} روز",
+      "monthLabel": "ماه",
+      "lengthLabel": "مدت"
+    },
+    "who": {
+      "label": "مسافران",
+      "placeholder": "چه کسانی می‌آیند",
+      "summary": "{people, plural, other {{count} مسافر}}، {rooms, plural, other {{roomCount} اتاق}}",
+      "decrease": "یکی کمتر: {label}",
+      "increase": "یکی بیشتر: {label}",
+      "adults": "بزرگسال",
+      "adultsDetail": "۱۲ سال به بالا",
+      "children": "کودک",
+      "childrenDetail": "۲ تا ۱۱ سال",
+      "childAge": "سن کودک {number}",
+      "infants": "نوزاد",
+      "infantsDetail": "زیر ۲ سال",
+      "rooms": "اتاق",
+      "pets": "همراه با حیوان خانگی",
+      "access": "نیازهای دسترس‌پذیری"
+    },
+    "style": {
+      "label": "سبک و بودجه",
+      "styles": "سبک سفر",
+      "budget": "بودجه برای هر نفر",
+      "budgetMin": "کمترین قیمت",
+      "budgetMax": "بیشترین قیمت"
     }
   }
 }

@@ -1,0 +1,600 @@
+/*
+ * The global shell (brief §7): header, announcement, mega menu viewport, dock. No colours of their own, only tokens.
+ *
+ * The header never changes a layout property as it morphs. Its box stays one height for the whole page's life; what moves is
+ * a background layer and a row, by `transform` and `opacity`, so scrolling can't shift anything and the compositor does the work.
+ */
+
+/* In the components layer, so a Tailwind utility on the same element (`xl:hidden`) can still win. */
+@layer components {
+:root {
+  --header-h: 4rem;
+  --header-shrink: 0px;
+  /* How far the floating dock reaches up from the bottom edge, measured by `Dock`. The footer and the toasts stay above it. */
+  --dock-h: 0px;
+  /* The lowest strength at which light text clears 4.5:1 over all 284 photographs in all 12 themes: 4.57:1 (`pnpm images:header`). */
+  --header-scrim: 62%;
+}
+@media (min-width: 80rem) {
+  :root {
+    --header-h: 4.5rem;
+    --header-shrink: 0.5rem;
+  }
+}
+
+/* What a page says about itself, in its own HTML, so the very first paint is right and no script has to run (DECISIONS P3.1). */
+body:has([data-header-tone="photo"]) .site-header {
+  margin-block-end: calc(var(--header-h) * -1);
+}
+
+.site-header {
+  --logo-line: var(--primary-text);
+  --header-hover: color-mix(in oklab, currentColor 9%, transparent);
+  --header-fill: color-mix(in oklab, var(--background) 80%, transparent);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+  height: var(--header-h);
+  color: var(--foreground);
+  /* The box is taller than the bar once it shrinks: what's left over must not catch clicks meant for the page. */
+  pointer-events: none;
+  transition:
+    translate 340ms var(--ease-karvan),
+    color 280ms var(--ease-karvan);
+}
+.site-header[data-hidden] {
+  translate: 0 -100%;
+}
+
+/* Over a photograph, at the top of the page: light text on the photo, whichever mode the site is in. */
+body:has([data-header-tone="photo"]) .site-header:not([data-scrolled], [data-menu-open]) {
+  color: var(--night-foreground);
+  --logo-line: var(--night-foreground);
+  --ring: var(--night-foreground);
+}
+
+/*
+ * The scrim: a night tint and a blur that both fade to nothing through one eased mask, so there's no box edge anywhere over a
+ * photograph. Measured against every photograph in the book: `pnpm images:header`. Its strength is `--header-scrim`.
+ */
+.site-header__scrim {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  height: calc(var(--header-h) * 2.4);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms var(--ease-karvan);
+  mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 30%,
+    rgb(0 0 0 / 0.97) 36%,
+    rgb(0 0 0 / 0.9) 42%,
+    rgb(0 0 0 / 0.78) 48%,
+    rgb(0 0 0 / 0.62) 54%,
+    rgb(0 0 0 / 0.46) 60%,
+    rgb(0 0 0 / 0.31) 66%,
+    rgb(0 0 0 / 0.19) 72%,
+    rgb(0 0 0 / 0.1) 78%,
+    rgb(0 0 0 / 0.04) 86%,
+    rgb(0 0 0 / 0.01) 93%,
+    transparent 100%
+  );
+  background-color: color-mix(in oklab, var(--night) var(--header-scrim), transparent);
+  backdrop-filter: blur(14px) saturate(135%);
+}
+body:has([data-header-tone="photo"]) .site-header:not([data-scrolled], [data-menu-open]) .site-header__scrim {
+  opacity: 1;
+}
+
+/* The bar: fades in over the scrim and slides up by `--header-shrink`, so 72 px reads as 64 with no change of height. */
+.site-header__bar {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-color: var(--header-fill);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, var(--foreground) 9%, transparent),
+    var(--shadow-sm);
+  transition:
+    opacity 280ms var(--ease-karvan),
+    transform 280ms var(--ease-karvan);
+}
+.site-header[data-scrolled] .site-header__bar,
+.site-header[data-menu-open] .site-header__bar {
+  opacity: 1;
+}
+.site-header[data-scrolled] .site-header__bar {
+  transform: translateY(calc(var(--header-shrink) * -1));
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .site-header {
+    --header-fill: var(--background);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .site-header {
+    --header-fill: var(--background);
+  }
+  .site-header__bar {
+    backdrop-filter: none;
+  }
+  .site-header__scrim {
+    backdrop-filter: none;
+    background-color: color-mix(in oklab, var(--night) 82%, transparent);
+  }
+}
+
+.site-header__row {
+  position: relative;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  transition: transform 280ms var(--ease-karvan);
+}
+.site-header__row > * {
+  pointer-events: auto;
+}
+.site-header[data-scrolled] .site-header__row {
+  transform: translateY(calc(var(--header-shrink) * -0.5));
+}
+
+/* The K follows the header's text as it crosses from photo to page, stroke by stroke, instead of swapping pictures. */
+.site-header__logo svg path {
+  stroke: var(--logo-line);
+  transition: stroke 280ms var(--ease-karvan);
+}
+
+/* A control in the header: inherits the header's colour, so it crosses over with everything else. */
+.header-control {
+  position: relative;
+  display: inline-flex;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-control);
+  padding-inline: 0.5rem;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 150ms var(--ease-karvan),
+    scale 150ms var(--ease-karvan);
+}
+.header-control svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+@media (hover: hover) {
+  .header-control:hover {
+    background-color: var(--header-hover);
+  }
+}
+.header-control[aria-expanded="true"] {
+  background-color: var(--header-hover);
+}
+.header-control:active {
+  scale: 0.97;
+}
+@media (pointer: coarse) {
+  .header-control {
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+.header-badge {
+  position: absolute;
+  inset-block-start: 0.125rem;
+  inset-inline-end: 0.125rem;
+  display: grid;
+  min-width: 1rem;
+  height: 1rem;
+  place-items: center;
+  border-radius: 999px;
+  background-color: var(--primary);
+  padding-inline: 0.25rem;
+  color: var(--primary-foreground);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The nav's caret turns as its menu opens. */
+.header-control[aria-expanded="true"] .header-caret {
+  rotate: 180deg;
+}
+.header-caret {
+  width: 0.875rem !important;
+  height: 0.875rem !important;
+  opacity: 0.7;
+  transition: rotate 220ms var(--ease-karvan);
+}
+
+/* Which of the two is shown is decided by the boot script before the first paint (`data-role`), so the header never jumps. */
+html[data-role="traveler"] .when-guest,
+html[data-role="admin"] .when-guest {
+  display: none !important;
+}
+html:not([data-role="traveler"], [data-role="admin"]) .when-member {
+  display: none !important;
+}
+html:not([data-role="admin"]) .when-admin {
+  display: none !important;
+}
+
+/* ---- One shared viewport for every mega menu (§7.1): height and opacity animate, the panels inside cross over. ---- */
+.mega-viewport {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.5rem);
+  transition:
+    opacity 180ms var(--ease-karvan),
+    transform 260ms var(--ease-karvan),
+    visibility 0s linear 180ms;
+}
+.mega-viewport[data-open] {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition:
+    opacity 180ms var(--ease-karvan),
+    transform 260ms var(--ease-karvan),
+    visibility 0s;
+}
+.site-header[data-scrolled] .mega-viewport[data-open] {
+  transform: translateY(calc(var(--header-shrink) * -1));
+}
+.mega-surface {
+  margin-block-start: 0.5rem;
+  height: var(--mega-h, auto);
+  max-height: calc(100dvh - var(--header-h) - 1.5rem);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-card);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent),
+    var(--shadow-xl);
+  transition: height 280ms var(--ease-karvan);
+}
+.mega-panel {
+  animation: mega-in 260ms var(--ease-karvan) both;
+}
+@keyframes mega-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--mega-from, 0) * 1.25rem) 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.mega-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: auto;
+  background-color: var(--night);
+  opacity: 0;
+  animation: mega-dim 220ms var(--ease-karvan) forwards;
+}
+@keyframes mega-dim {
+  to {
+    opacity: 0.28;
+  }
+}
+
+/* ---- Announcement bar. One height for every message, so rotating them can't move the page. ---- */
+.announcement {
+  position: relative;
+  z-index: 41;
+  height: 3.25rem;
+}
+@media (min-width: 40rem) {
+  .announcement {
+    height: 2.5rem;
+  }
+}
+.announcement-message {
+  transition:
+    opacity 320ms var(--ease-karvan),
+    translate 320ms var(--ease-karvan);
+}
+.announcement-message[data-state="before"] {
+  opacity: 0;
+  translate: 0 0.5rem;
+}
+.announcement-message[data-state="after"] {
+  opacity: 0;
+  translate: 0 -0.5rem;
+}
+
+/*
+ * ---- The dock: everything that floats, so nothing can land on anything else at any width. ----
+ * On a phone the column at the bottom grows upward: tabs, then the tray, then the consent card, each new thing above the last, so nothing
+ * already there moves. The corner buttons ride above that column on a transform (`--dock-lift`, measured by Dock): a moved layout box
+ * counts as a layout shift even in a fixed layer, 0.087 here when consent arrived, and a transform doesn't (docs/LESSONS.md, P3).
+ */
+.dock {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 30;
+  height: 0;
+  pointer-events: none;
+}
+.dock-column {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dock-column > * > *,
+.dock-corners > * {
+  pointer-events: auto;
+}
+.dock-corners {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 0.75rem 0.75rem;
+  transform: translateY(calc(var(--dock-lift, 0px) * -1));
+  transition: transform 320ms var(--ease-karvan);
+}
+.dock-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+@media (min-width: 48rem) {
+  .dock-corners {
+    padding: 0 1.25rem 1.25rem;
+    transform: none;
+  }
+  .dock-consent {
+    position: absolute;
+    inset-inline-start: 1.25rem;
+    inset-block-end: 4.5rem;
+    width: 26rem;
+  }
+  .dock-tray {
+    align-self: center;
+    width: min(calc(100% - 22rem), 44rem);
+    margin-block-end: 1.25rem;
+  }
+}
+
+/* A round floating button: the same size and the same air everywhere, 48 px for a thumb. */
+.dock-button {
+  position: relative;
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 999px;
+  box-shadow: var(--shadow-lg);
+  transition:
+    translate 220ms var(--ease-karvan),
+    opacity 220ms var(--ease-karvan),
+    scale 150ms var(--ease-karvan);
+}
+.dock-button:active {
+  scale: 0.95;
+}
+
+.back-to-top {
+  opacity: 0;
+  translate: 0 0.75rem;
+  visibility: hidden;
+  transition:
+    translate 220ms var(--ease-karvan),
+    opacity 220ms var(--ease-karvan),
+    visibility 0s linear 220ms;
+}
+.back-to-top[data-visible] {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    translate 220ms var(--ease-karvan),
+    opacity 220ms var(--ease-karvan),
+    visibility 0s;
+}
+/* Tray and consent rise from the bottom edge and leave the same way. */
+.dock-slide {
+  animation: dock-rise 320ms var(--ease-karvan) both;
+}
+@keyframes dock-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---- Route progress: a line that fills from the reading start, drawn with transform. ---- */
+.route-progress {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: 60;
+  height: 2px;
+  pointer-events: none;
+  background-color: var(--accent);
+  opacity: 0;
+  transform-origin: calc(50% - var(--dir) * 50%) 50%;
+  transform: scaleX(0);
+}
+.route-progress[data-state="running"] {
+  opacity: 1;
+  animation: route-trickle 2.4s var(--ease-karvan) forwards;
+}
+.route-progress[data-state="done"] {
+  animation: route-done 360ms var(--ease-karvan) forwards;
+}
+@keyframes route-trickle {
+  to {
+    transform: scaleX(0.82);
+  }
+}
+@keyframes route-done {
+  0% {
+    opacity: 1;
+    transform: scaleX(var(--route-from, 0.82));
+  }
+  60% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* ---- Skip link: off screen until it has keyboard focus. ---- */
+.skip-link {
+  position: fixed;
+  inset-inline-start: 0.75rem;
+  inset-block-start: 0.5rem;
+  z-index: 70;
+  border-radius: var(--radius-control);
+  background-color: var(--primary);
+  padding: 0.625rem 1rem;
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  translate: 0 -200%;
+  transition: translate 150ms var(--ease-karvan);
+}
+.skip-link:focus {
+  translate: 0 0;
+}
+
+/* ---- Footer: room for the dock at the end of the page, so its links can always be reached. ---- */
+.site-footer {
+  padding-block-end: calc(var(--dock-h) + 1.5rem);
+}
+
+/* ---- The customizer's radius and font choices. They apply before the first paint, from the boot script. ---- */
+html[data-radius="sharp"] {
+  --radius-sm: 0.25rem;
+  --radius-md: 0.3125rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.4375rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+  --radius-control: 0.375rem;
+  --radius-base: 0.4375rem;
+  --radius-card: 0.625rem;
+  --radius-media: 0.75rem;
+}
+html[data-radius="round"] {
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.625rem;
+  --radius-3xl: 2rem;
+  --radius-control: 1rem;
+  --radius-base: 1.125rem;
+  --radius-card: 1.625rem;
+  --radius-media: 2rem;
+}
+html[data-font-latin="geist"] [lang^="en"],
+html[data-font-latin="geist"][lang^="en"] {
+  --app-display: var(--font-geist-sans), var(--font-vazirmatn), "Vazirmatn Fallback", system-ui, sans-serif;
+  --display-weight: 600;
+  --display-tracking: -0.022em;
+  --display-em-style: normal;
+  --display-em-weight: 700;
+  --em-tint: initial;
+}
+html[data-font-persian="system"] [lang^="fa"],
+html[data-font-persian="system"][lang^="fa"] {
+  --app-sans: "Segoe UI", Tahoma, "Geeza Pro", var(--font-geist-sans), sans-serif;
+  --app-display: "Segoe UI", Tahoma, "Geeza Pro", var(--font-geist-sans), sans-serif;
+  --display-weight: 700;
+  --display-em-weight: 800;
+}
+
+.footer-route {
+  opacity: 0.55;
+  mask-image: linear-gradient(to right, transparent, black 18%, black 82%, transparent);
+}
+
+/* A footer column: an accordion on a phone, a plain open list from 768 up. Where ::details-content isn't known, it just stays an accordion. */
+@media (min-width: 48rem) {
+  @supports selector(::details-content) {
+    /* Important, because `flex` and `hidden` on these elements are utilities, a later layer. */
+    .footer-column > summary {
+      display: none !important;
+    }
+    .footer-column-title {
+      display: block !important;
+    }
+    .footer-column::details-content {
+      display: block;
+      content-visibility: visible;
+    }
+  }
+}
+
+/* The desk in the footer fades into the night on every side it touches. A mask has no logical direction, so RTL gets its own (P1.22). */
+.footer-photo {
+  --footer-fade: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.08) 12%, rgb(0 0 0 / 0.3) 28%, rgb(0 0 0 / 0.62) 46%, rgb(0 0 0 / 0.88) 66%, black 84%);
+  mask-image:
+    var(--footer-fade),
+    linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.35) 8%, black 24%, black 62%, rgb(0 0 0 / 0.62) 76%, rgb(0 0 0 / 0.2) 90%, transparent 100%);
+  mask-composite: intersect;
+}
+[dir="rtl"] .footer-photo {
+  --footer-fade: linear-gradient(to left, transparent 0%, rgb(0 0 0 / 0.08) 12%, rgb(0 0 0 / 0.3) 28%, rgb(0 0 0 / 0.62) 46%, rgb(0 0 0 / 0.88) 66%, black 84%);
+}
+
+/* Dots under the days with departures, from the server's digest. They never push a number off centre. */
+/* ::before, because a Button keeps ::after for its 44 px touch target (P3 lesson). */
+.day-dot > button::before {
+  content: "";
+  position: absolute;
+  inset-block-end: 0.3125rem;
+  inset-inline-start: 50%;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background-color: currentColor;
+  opacity: 0.45;
+  translate: calc(var(--dir) * -50%) 0;
+}
+.day-dot-many > button::before {
+  opacity: 1;
+  background-color: var(--primary-text);
+}
+}
