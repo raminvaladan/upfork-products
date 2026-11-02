@@ -156,9 +156,17 @@ and checked. Only real, reproducible surprises: library behaviour, version traps
 No bugs of your own making unless the trap is general, no typos, no generic advice. **Never invent numbers:** every
 figure must be something you ran or measured. Zero is fine if you say so. Don't publish: the orchestrator reviews them.
 
+**Design experience counts too (Ramin's request, 2026-11-02).** Record anything about design you did not know by default:
+where your first attempt looked wrong or failed once you saw it, and what made it right. Colour and contrast, type,
+Persian typography, RTL, spacing, dark mode, motion, responsive layout, photography, interaction. Your own first attempt
+counts here if the cause would catch another builder, so the "bugs of your own making" limit above doesn't apply. Use
+`kind: design`; `applies_to` may be `other: <what>`; `check` says how you saw it was right (which screenshot or
+measurement, before and after). Not taste, not generic advice: "use consistent spacing" is no lesson; "tracking tighter
+than X breaks the joins of Persian display type" is. Write each one as it happens: it's gone when the session ends.
+
 ```
 ## <phase>.<n> — <title>
-- kind: newer | not-in-docs | my-mistake | tools
+- kind: newer | not-in-docs | my-mistake | tools | design
 - rule: If you see <symptom as it shows>, do <what>. (≤200 chars)
 - applies_to: <npm name@range, …; or "other: <what>">
 - packages: <exact name@version used>
