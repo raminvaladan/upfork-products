@@ -91,8 +91,9 @@ built here, and **it overrides the brief where they differ**. `docs/PHASES.md` s
 
 ## Known traps on this machine
 
-- Stop any `next start` before `pnpm build`; **kill servers by port**: stopping a background task leaves `node` alive,
-  serving the old build.
+- Stop any `next start` before `pnpm build`: stopping a background task leaves `node` alive, serving the old build, and
+  an old build answers 500 for new chunks. **Find the server by its command line** (`next start -p 6602`), not only by
+  port: `netstat` sometimes misses a live one (P1.5 in `docs/LESSONS.md`).
 - `next dev` is very slow on this laptop (minutes per chunk) and writes an `AGENTS.md` into the project root (delete it).
   Look at pages with `pnpm build` + `next start -p 6602`. If the type check fails right after `next dev`, delete
   `.next/dev` and rebuild.
