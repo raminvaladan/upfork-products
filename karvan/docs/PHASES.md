@@ -64,11 +64,9 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
 - From P3: the document is 28.7 KB gzipped against a blank page's 4.9 KB; the palette's first open is 59.4 KB gzipped; the
   blur's cost was measured only in headless Chrome here, so measure it on a real phone. Safari and Firefox are untested too.
 - About 600 new Persian strings from P3 (route names, the concierge's sentences) join the Persian Ramin reads at the review.
-- `hero-1` (Cappadocia) shows other people's writing on its balloons, large and sharp: "100% Premium Colombian Coffee",
-  a Chinese logo, a ballooning company's name. His rule is no third-party trademarks. His call at the review; replacing it
-  is cheap.
 
 ## Notes for later phases (from the orchestrator)
 
-- **P4a:** the hero uses `hero-1`, `2`, `3`, `4` and `6`. `hero-5` is the spare (B12): it's soft and has a mast in frame.
-  Don't open the crossfade on `hero-1` until Ramin has seen its balloons (see "Carried to P8"): start on `hero-2`.
+- **P4a:** the hero runs `hero-1`, `2`, `3`, `4`, `6`, opening on `hero-1`. `hero-5` is the spare (B12): it's soft and has
+  a mast in frame. `hero-1` shows other people's writing on its balloons ("100% Premium Colombian Coffee", a Chinese logo);
+  Ramin saw that on 2026-11-03 and said to keep it and open on it. Don't reopen it.
