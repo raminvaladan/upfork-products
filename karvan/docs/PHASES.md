@@ -81,6 +81,23 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
   say «هیچ تاریخی باز نیست» or similar. «قیمت‌ها به IRT» shows a code where a Persian reader expects «تومان». P4b's own questions
   in `docs/PROGRESS.md`: its list of promises, OpenStreetMap's Persian map labels (not fixable from here), the header hiding on
   the tour page (one line to pin it, P4b.1), and three phrases.
+- From P4c: CLS up to 0.00322 on Persian pages from the font swap, on nearly every fresh load and at 390 too, so it isn't only a
+  wide-screen matter. On `/tours` on slow 3G after a first visit, 0.0005 to 0.0024, the header's nav moving sideways once. Two
+  earlier contrast runs read about 1.0 on a few destination pages, cause not established: the script keeps the picture if it comes
+  back. Search on `/destinations` matches only the page's language and the slug. `/compare` paints a skeleton first, even for a
+  shared link. Two `.filter-chip`s, rounded on the home and square on `/tours` (P4c.17). The phone keyboard was tested only with a
+  stubbed `visualViewport`, so try it on a real phone.
+- Seen by the orchestrator on P4c: on `/compare` at 390 in Persian, the "next departures" chips cut the date («۳۰ آ…», «۲۱ فر…»)
+  while the price has room. A date you can't read is the point of the row lost: let the chip wrap or stack.
+- Found by the orchestrator re-running P4c's suite across the demo's midnight (21:00 UTC, 00:30 in Iran): a page rendered on an
+  earlier day fetches the book on mount, because `useLiveDepartures` in `booking-store.tsx` refreshes the dates when `day` isn't
+  today. The data is right, but with `revalidate = 86_400` every tour page can be a day old for hours after each midnight, and
+  "nothing fetches the book on mount" doesn't hold in those hours. Measure what it costs and choose: a shorter `revalidate`, a
+  revalidation at the operator's midnight, or a lighter source for one tour's dates. Ramin's review server hits this too.
+- At the review, from P4c: 625 new Persian strings and the eight styles' editorial (33.5 KB). `/track-booking?samples=1` shows one
+  booking per status (`NEXT_PUBLIC_TRACK_SAMPLES=off` removes it). P4c's six questions in `docs/PROGRESS.md`: two new promises, the
+  styles' claims, the tab's name "Plan with AI" (no model behind it), crowd level as "our own reading", five phrases, the two chips.
+  Flash and Seasonal deals are rules, not campaigns, because the book has no flash campaign.
 
 ## Notes for later phases (from the orchestrator)
 
