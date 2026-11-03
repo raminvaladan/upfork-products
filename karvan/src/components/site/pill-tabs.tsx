@@ -13,6 +13,7 @@ export type PillTab<Id extends string> = { id: Id; label: ReactNode }
 export function PillTabs<Id extends string>({ tabs, value, onChange, label, idPrefix, className }: { tabs: readonly PillTab<Id>[]; value: Id; onChange: (id: Id) => void; label: string; idPrefix: string; className?: string }) {
   const list = useRef<HTMLDivElement>(null)
   const [pill, setPill] = useState<{ x: number; width: number } | null>(null)
+  const [settled, setSettled] = useState(false)
 
   useEffect(() => {
     const element = list.current
@@ -27,6 +28,18 @@ export function PillTabs<Id extends string>({ tabs, value, onChange, label, idPr
     for (const tab of element.querySelectorAll("[role=tab]")) observer.observe(tab)
     return () => observer.disconnect()
   }, [value])
+
+  // Two frames, so the first placement has painted before anything can animate.
+  useEffect(() => {
+    let inner = 0
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setSettled(true))
+    })
+    return () => {
+      cancelAnimationFrame(outer)
+      cancelAnimationFrame(inner)
+    }
+  }, [])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
@@ -43,7 +56,7 @@ export function PillTabs<Id extends string>({ tabs, value, onChange, label, idPr
   }
 
   return (
-    <div ref={list} role="tablist" aria-label={label} onKeyDown={onKeyDown} data-ready={pill ? "" : undefined} className={cn("pill-tabs", className)}>
+    <div ref={list} role="tablist" aria-label={label} onKeyDown={onKeyDown} data-ready={pill ? "" : undefined} data-settled={settled ? "" : undefined} className={cn("pill-tabs", className)}>
       <span aria-hidden="true" className="pill-tabs-pill" style={pill ? { width: pill.width, transform: `translateX(${pill.x}px)` } : undefined} />
       {tabs.map((tab) => (
         <button key={tab.id} id={`${idPrefix}-${tab.id}`} type="button" role="tab" aria-selected={tab.id === value} aria-controls={`${idPrefix}-panel`} tabIndex={tab.id === value ? 0 : -1} onClick={() => onChange(tab.id)} className="pill-tabs-tab">

@@ -1830,3 +1830,293 @@ const check = () => (ready() || late() ? resolve() : setTimeout(check, 16))
 - fix: The loop asks for the height each screen, with a limit of 40 frames.
 - check: Sheets regenerated after the fix end in the footer.
 - evidence: `scripts/qa/tours.mjs`, `scroll()`.
+
+## P4c.1 — A "last minute" tile counted tours leaving soon, and 11 of its 21 were at full price: the sale was on another date
+- kind: design
+- rule: If a deal page or tile filters tours by a tour-level "next date" and "has a deal", check they're the same departure. Choose the sale's departure first, then show its date, price and countdown together.
+- applies_to: other: any catalogue where a sale price belongs to one departure
+- packages: none
+- assumed: P4a's tile: a tour with a deal whose next date is within 21 days is a last-minute deal, and it ends when that date leaves.
+- happened: of 38 tours with a deal on 2026-11-03, the next open departure was on sale for 12 and at full price for 26. The tile's rule said 21 tours were last minute; only 10 had a departure on sale in those 21 days. The other 11 would have promised a discount and shown its date beside a price that date doesn't have.
+- why: `wasPriceCents` comes from the cheapest departure with seats and `nextDeparture` from the soonest, and on a card they sit side by side as if they were one.
+- fix: `lib/site/deals.ts`: each kind picks one of the tour's sale departures (`saleFor`), and `dealCard` takes price, old price, date and seats from that one. The home's tiles read the same function, so a tile's count is what the page shows.
+- check: `tests/unit/discover.spec.ts` holds each kind's rule against the book. `tests/fixtures/discover.spec.ts` checks each link's tab count against the grid.
+- evidence: `.cache/qa/p4c/book3.ts`: `{ deals: 38, nextIsOnSale: 12, nextIsFullPrice: 26, oldLastMinute: 21, trueLastMinute: 10, oldLastNotOnSale: 11 }`.
+
+## P4c.2 — `aspect-ratio` with `min-height` widened a map past its column: 18 px of sideways scroll on a Persian phone only
+- kind: my-mistake
+- rule: If a box with `aspect-ratio` and `min-height` makes a phone page scroll sideways, the ratio is computing the width from the minimum height. Drop the `min-height`, or set `aspect-ratio: auto` below the width where it applies.
+- applies_to: other: CSS `aspect-ratio` with `min-height` on a block in a narrow column
+- packages: none
+- assumed: `min-height` only ever makes a box taller, and a block's width comes from its container.
+- happened: `.dest-map { aspect-ratio: 4 / 3; min-height: 18rem }` at 390: 18rem x 4/3 = 384 px wide in a 358 px column. `node scripts/qa/overflow.mjs` reported `DIV.route-map dest-map [-18..366] of 390`. The English sheet showed nothing wrong to the eye.
+- why: with `aspect-ratio`, a `min-height` that wins is transferred to the inline axis as a minimum width.
+- fix: removed the `min-height`. Below that width the ratio alone gives 268 px of map, which is enough.
+- check: the same script reports nothing on the page, and the sweep reports no sideways scroll on any destination.
+- evidence: `scripts/qa/overflow.mjs /fa/destinations/norwegian-fjords 390`, before and after.
+
+## P4c.3 — A list query filtered on a computed field returned nothing, silently, and the page showed a heading over a blank wallet
+- kind: my-mistake
+- rule: If a list service filters raw rows and adds computed fields afterwards, a filter on a computed field matches nothing and throws nothing. Filter after the view is built, and hide a section when its list is empty.
+- applies_to: other: `paginate` in this template's services, and any service that decorates rows after querying
+- packages: none
+- assumed: `marketingApi.coupons({ filter: { status: "active" } })` would filter on the status the result carries.
+- happened: 0 coupons. `status` is added by `couponView` after `paginate`, so no raw row had it. The type system had told me, and I had silenced it with `as never`. The sheet showed "Keep a code in your pocket" with nothing under it, found by looking at the 1440 montage, with no test or console error to point at it.
+- fix: filter on the view, and render the section only when the list has something, because a heading over nothing is what this page must never show.
+- check: `tests/fixtures/discover.spec.ts`: the wallet shows coupons, copies, and shows the rest on request.
+- evidence: `.cache/qa/p4c/a-deals-1440.jpg`, frame 4, before the fix.
+
+## P4c.4 — P1.12's fix, tested on a countdown: dropping tabular-nums cures the gaps and makes the digits jump 3 px every second. Each digit hugging a fixed centre line does neither
+- kind: design
+- rule: If Persian digits tick in a box, don't choose between tabular-nums (gaps) and centred proportional (jitter). Put each digit in half the box: the first aligned to the middle's left, the second to its right. Measure the tens digit between ticks.
+- applies_to: other: any two-digit Persian counter ticking in a fixed box, in Vazirmatn
+- packages: @fontsource-variable/vazirmatn@5.3.0
+- assumed: what I had written in the component's comment and the CSS: proportional digits in a box of fixed width "move nothing but the digits", so P1.12's proposal was the whole fix.
+- happened: 60 ticks at 26 px, 600 weight, in Chrome. A tabular: pair 35.1 px always, nothing moves, «۱۱» reads as two separate strokes. B proportional centred, my first version: the look is right, pair 15.8 to 35.1 px, and the tens digit moves up to 3.06 px on a plain second tick, because the pair re-centres as the units digit changes width. That's a twitch, and no layout-shift metric sees it. C proportional in narrow per-digit cells of 0.6em: no shift, but the gaps are still there. D pair anchored to its left: no shift, natural spacing, and «۱۱» sits visibly off-centre. E each digit in half the box, hugging the centre line: tens shift 0, each digit's inner edge never moves, natural spacing, worst off-centre 4.81 px.
+- why: Vazirmatn's digits run from 0.289em (۱) to 0.659em (۳), so any layout that centres the pair moves both digits whenever one changes.
+- fix: E, in `.countdown-pair`. Only two-digit Persian values use it; Latin stays tabular, and a three-digit day count stays centred, since it changes once a day. P1.12's ticker, which rolls and then rests, is a different case and is still P8's.
+- check: `.cache/qa/p4c/digits-test.mjs` printed the numbers; `digits-variants.png` and `digits-variant-e.png` opened at full size. `tests/fixtures/discover.spec.ts` asserts the tens digit's x doesn't change across a Persian tick on the real page.
+- evidence: tabular `{tens 0, width 35.1}`; centred `{tens 3.06, width 15.8–35.1}`; narrow cells `{tens 0, width 31.2–33.1}`; anchored `{tens 0, edge 6.11}`; centre line `{tens 0, inner edges 0, off-centre 4.81}`.
+- snippet:
+  ```css
+  .countdown-pair { display: grid; grid-template-columns: 1fr 1fr; width: 100%; direction: ltr; }
+  .countdown-pair > :first-child { text-align: right; }
+  .countdown-pair > :last-child { text-align: left; }
+  ```
+
+## P4c.5 — What a form must do with Persian digits: `Number("۲")` is NaN, and `\d` doesn't match them even with the `u` flag
+- kind: design
+- rule: If a form takes numbers from Persian keyboards, keep the text exactly as typed and read it through one normaliser when you validate or send. `\d` and `Number` both fail on ۰-۹. `\p{Nd}` matches them. Fold ي and ك in names too.
+- applies_to: other: JavaScript number parsing and regular expressions on Persian input
+- packages: none
+- assumed: a form with `inputMode="numeric"` would give me digits I could read.
+- happened: in Node 22 and Chrome: `Number("۲")` NaN, `parseInt("۲", 10)` NaN, `/^\d+$/.test("۰۹۱۲")` false, `/^\d+$/u.test("۰۹۱۲")` false, `/^\p{Nd}+$/u.test("۰۹۱۲")` true, `Number("۰۹۱۲ 345")` NaN. So a good number is reported as an error, in the visitor's own digits. And `"احمدي" === "احمدی"` is false: a name typed with an Arabic keyboard layout doesn't match the same name in Persian letters, so a last-name lookup would miss it.
+- fix: `lib/digits.ts`: `toLatinDigits`, `parseWhole` (any digits, any thousands separator: `۱۵۰٬۰۰۰٬۰۰۰`), `normalizePhone`, `normalizeName`. Fields keep what was typed and don't rewrite it under the thumb, and the value is read at validation and at submit.
+- check: `tests/unit/discover.spec.ts` for each form. `tests/fixtures/discover.spec.ts` types ۰۹۱۲ alone (refused, focus stays on the field), then `۰۹۱۲ ۳۴۵ 67۸۹`, `۱۵۰٬۰۰۰٬۰۰۰`, ۲, ۱ and ۱۰ through the wizard and reads the lead row: `09123456789`, 150000000, 2, 1, 10.
+- evidence: `.cache/qa/p4c/digits-test.mjs`, last block.
+
+## P4c.6 — `flex-wrap` never wraps a `flex-1` child: my call-to-action's words got 87 px and eight lines on a phone, one word a line
+- kind: design
+- rule: If text beside a button is one word wide at phone width in a wrapping flex row, its `flex: 1` has a basis of 0, so the row thinks everything fits. Give the text a real basis, `flex: 1 1 16rem`, and the button wraps under it.
+- applies_to: other: CSS `flex-wrap: wrap` with `flex: 1` children
+- packages: none
+- assumed: `flex-wrap` means the button drops to its own line when there isn't room.
+- happened: `.dest-plan` at 390: icon, text with `flex-1 min-w-0`, and a `white-space: nowrap` button, in a 358 px row. Seen in the Persian phone sheet: the sentence stacked word by word in a column beside the button. Measured in a reduction: `flex: 1 1 0%` gives the text 87 px and 8 lines; `flex: 1 1 16rem` gives it 266 px and 3 lines, with the button on the next line.
+- why: a line breaks on each item's hypothetical size, and with a basis of 0 the text's is 0.
+- fix: `flex-[1_1_16rem]` on the words, and no media query, so it's right at any width.
+- check: `.cache/qa/p4c/flex-test.mjs`, and the phone sheets of a destination and a style page after the fix.
+- evidence: `.cache/qa/p4c/dest-fjords-390-fa.jpg`, frame 9, before.
+
+## P4c.7 — Axe at the top of a page with scroll reveals passes what isn't visible yet: 0 findings on the home, 4 serious ones after scrolling through it
+- kind: tools
+- rule: If a page reveals sections on scroll, an axe run at the top is testing an empty page: text at `opacity: 0` is skipped by the rules that read visible text. Scroll through first, then run it.
+- applies_to: @axe-core/playwright@4.14
+- packages: @axe-core/playwright@4.14.0, axe-core
+- assumed: P4a's check, "no serious or critical at 5 widths", meant the coupon's button was fine.
+- happened: same build, same page, 1440: at the top, `TicketCoupon`'s stub has a computed opacity of 0 (its section's `.rise` hasn't started) and axe reports nothing serious. After scrolling through and back, opacity 1 and `label-content-name-mismatch` x4, serious: `aria-label="Copy the code WELCOME10"` over visible text "Copy code". /deals, where the coupons aren't behind a reveal, reported the same 4 straight away, which is how it was found. My first fix, "Copy code {code}", still failed on /deals: the stub's visible text is the code and then "Copy code", so the name has to read in that order.
+- why: the rule compares the name with the element's visible text, and text at opacity 0 isn't visible, so there's nothing to mismatch. Colour contrast skips it for the same reason.
+- fix: no `aria-label` at all: the button's own words are its name, in both languages. And the suite's axe test and `scripts/qa/discover-axe.mjs` scroll through each page first.
+- check: `opacity` and findings printed per run: `home top {opacity: 0} serious: none`, `home scrolled {opacity: 1} serious: label-content-name-mismatch x4`, `deals top {opacity: 1} serious: label-content-name-mismatch x4`.
+- evidence: scratch run against the fixture build, 2026-11-03.
+- snippet:
+  ```ts
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 500) {
+      window.scrollTo({ top: y, behavior: "instant" })
+      await new Promise((done) => setTimeout(done, 40))
+    }
+  })
+  await new AxeBuilder({ page }).analyze()
+  ```
+
+## P4c.8 — A comparison table on a phone: a sticky `th` can't stick to the page from inside its scroller, so the heads are a second strip that follows `scrollLeft`
+- kind: design
+- rule: If a table scrolls sideways in its own box and its heads must stay in view on a page scroll, a sticky `th` won't do it. Keep the real heads for assistive tech and add an `aria-hidden` strip outside the scroller, moved by `translateX(-scrollLeft)`.
+- applies_to: other: CSS `position: sticky` inside `overflow-x: auto`
+- packages: none
+- assumed: I'd have to test which of two ways worked. I wrote it the strip way first and measured the sticky way afterwards, to be able to say so.
+- happened: in a reduction at 390, a `th` with `position: sticky; top: 0` inside `overflow-x: auto`: top 300 px before, -600 px after scrolling the page 900. It scrolled away: the scroller is its sticky container, and the scroller doesn't scroll vertically. The labels' `inset-inline-start: 0` does work, because that is the axis the scroller scrolls. Horizontal, in both directions, the head moved by exactly `-scrollLeft`: LTR scrollLeft 150, moved -150; RTL scrollLeft -150, moved +150. So one line serves both, with no RTL branch.
+- fix: `.compare-strip`, sticky under the header and zero height, holds a grid with the table's own column widths. Two bugs of mine on the way, both found by tests: the attribute went on the inner window while the CSS read it on the strip, so it never showed; and with `pointer-events: none` only on the window, its invisible wrapper took the clicks on the table's Remove buttons, which Playwright reported as `<div class="container-marketing"> from <div data-compare-strip> subtree intercepts pointer events`.
+- check: `tests/fixtures/discover.spec.ts`, at 390 in `/compare` and `/fa/compare`: no page-level sideways scroll, the label's x doesn't move when the scroller does, the strip turns on past the heads, its transform equals `-scrollLeft`, and the table has 3 `th[scope=col]` and more than 10 `th[scope=row]`.
+- evidence: scratch reduction, 2026-11-03; the two test runs before and after.
+- snippet:
+  ```ts
+  const follow = () => { strip.style.transform = `translateX(${-scroller.scrollLeft}px)` }
+  scroller.addEventListener("scroll", follow, { passive: true })
+  ```
+
+## P4c.9 — A climate table stored by Gregorian month, and a Jalali month straddling two: choose one mapping, and put the chart's year in the reader's order
+- kind: design
+- rule: If data is per Gregorian month and the reader's calendar is Jalali, name each column for the Jalali month that covers most of it, use one list for every picker, say so on the page, and use real days for any date filter.
+- applies_to: other: monthly data shown in the Persian calendar
+- packages: none
+- assumed: P4b's chart was the thing to match, as it stood. It labels each Gregorian month with a Jalali name correctly, and laid out January first it started the Persian year at «دی».
+- happened: the mapping by most days is one to one: 12 Gregorian months give 12 different Jalali names, so a picker can't have two chips for one column. «مهر» is October (1 to 22 Oct is Mehr) and «اسفند» is March. But it is a statement about the figures, not the dates: Mehr really runs 23 Sep to 22 Oct, so a link to tours "in Mehr" built from October would miss a week of Mehr and include a week of Aban.
+- fix: `monthOrder(locale)` starts at April in Persian, فروردین, and the chart, the destination's chips and the index's picker all read it. A sentence under the figures in Persian says they're October's, the month Mehr mostly falls in. The tours link scans real days for the month's name in the visitor's calendar, so its range is the true Mehr.
+- check: `tests/unit/discover.spec.ts`: 12 distinct names, first is فروردین. `tests/fixtures/discover.spec.ts` on the Persian page: chips «مهر» and «اسفند» show the book's October and March figures, the chart has one column of each and runs from فروردین to اسفند, and the link is `from=YYYY-09-2x&to=YYYY-10-2x`.
+- evidence: the test above, against `isfahan`'s climate in the book.
+
+## P4c.10 — `react-hooks/set-state-in-effect` follows a `useEffectEvent`: calling one that sets state from an effect is still an error
+- kind: not-in-docs
+- rule: If lint says "Calling setState synchronously within an effect" on `useEffect(() => event(), [])` where `event` is a `useEffectEvent`, the rule traces through it. For a one-time read after hydration, `useEffect(() => queueMicrotask(event), [])` passes.
+- applies_to: eslint-config-next@16.4
+- packages: eslint-config-next@16.4.3, eslint@10.14.0
+- assumed: moving the state change into a `useEffectEvent` is exactly what that hook is for, so the rule wouldn't apply.
+- happened: `Error: Calling setState synchronously within an effect can trigger cascading renders`, pointing at `useEffect(() => restore(), [])`, where `restore` read the session and called `setRef` and a lookup that sets state.
+- fix: `queueMicrotask(restore)`. It's a real if small change, the state update leaves the effect's own tick, and I saw no flash from it. A `useSyncExternalStore` is still right for anything that keeps changing; this reads once.
+- check: `pnpm lint`, 0 problems after.
+- evidence: the lint run before and after, on `src/components/site/track/track-page.tsx`.
+
+## P4c.11 — A "nothing heavy on load" test passed while the page was loading the book: it looked 300 ms after the page was ready, and the response hadn't finished
+- kind: tools
+- rule: If a test asserts a large file did not load, wait for network idle before reading the list. A response handler that reads the body runs late, so a fixed short wait passes whatever the page does. Prove the test can fail.
+- applies_to: @playwright/test@1.64
+- packages: @playwright/test@1.64.1
+- assumed: `page.on("response")`, a body-size check and a 300 ms wait was the pattern from the earlier phases, and it had passed on every one of my routes.
+- happened: in the fixture build, demo mode is on, and the sample list on /track-booking called `bookingsApi.trackSamples()` on mount, which fetches the book. The test passed anyway. I found it only because another test counted 11 heavy responses over 11 visits to the same page with `?samples=1`.
+- fix: the product: the list now waits to be asked in demo mode, and `?samples=1` itself counts as asking. The test: `waitForLoadState("networkidle")` and then 400 ms.
+- check: a new test asserts no heavy script before the click on "Show the sample bookings" and the list after it.
+- evidence: the first run's `every state in the book` failure, `Received: 11`, beside a pass on `nothing fetches the book on mount`.
+
+## P4c.12 — What makes a destination hero hold across 31 photographs: the block highest up needs its own chip, because a scrim strong enough for it turns the photograph to mud
+- kind: design
+- rule: If a stack of words sits on a photograph, measure each block against the brightest 5% behind it on every photo. The top block gets the least scrim: give it a small chip of its own, not a stronger scrim over the whole picture.
+- applies_to: other: words over a set of photographs of unknown brightness
+- packages: none
+- assumed: one eased scrim, strong enough for the name, would carry the whole block of words.
+- happened: 1432 blocks measured on the real page: 39 photographs (31 covers, 8 styles) x 2 widths x 2 languages x 2 modes, each block against the brightest 5% of what's behind it with the words hidden. With the first scrim the name and the tagline held nearly everywhere, and the breadcrumb at the top of the stack fell to 2.63:1 on Cape Town, 2.82 on Amalfi and 2.85 on Santorini: 63 failures at 1440 and 390. One tagline was 4.01 on Wildlife at 390.
+- why: an eased scrim is weakest at its top, and the breadcrumb is the highest and the smallest thing in the stack.
+- fix: the crumbs get the chip the destination cards' months already have, night at 45%, and the scrim's lower stops went from 0.86/0.80/0.62 to 0.90/0.85/0.66. The top of each photograph stays clear. P4a.8's warning is why the chip won over a stronger scrim.
+- check: `node scripts/qa/discover.mjs hero`, after: 1432 blocks, none under 3:1 for the name or 4.5:1 for text. Lowest: name 3.80 (the Beach style at 1440), crumbs 6.39 (Santorini), other text 7.95.
+- evidence: `.cache/qa/p4c/hero.log`, before and after.
+
+## P4c.13 — A name that fits one line at any width: its size comes from how many letters it has, and Persian needs a different constant
+- kind: design
+- rule: If a huge name must never wrap or clip across a set of lengths, cap its font size by `room / (letters x a width per letter)` measured on your own font. Don't reach for `fit-text` code. Keep the check: read the widest line across all of them.
+- applies_to: other: a display heading over names of varying length, in two scripts
+- packages: @fontsource/instrument-serif@5.3.0, @fontsource-variable/vazirmatn@5.3.0
+- assumed: a `clamp()` on viewport width would do it, as it does for a headline.
+- happened: "Norwegian Fjords" has 16 letters and "Bali" 4, and they share one rule. With the letter count passed as a custom property the name is as large as its row allows and stops growing at the clamp's top. The constants are 0.46em per letter in Instrument Serif and 0.56em in Vazirmatn. Over all 39 names, both languages, 390 and 1440: one line every time, the fullest line 84% of its row in English and 89% in Persian. No sideways scroll, and letter spacing is 0 in Persian.
+- fix: `.dest-name { font-size: min(clamp(...), calc(var(--room) / (var(--name-len) * var(--per-letter)))) }`, in container units on the hero. `overflow-wrap: anywhere` is there for a name nobody has written yet.
+- check: `node scripts/qa/discover.mjs sweep` counts the line boxes of every name and compares its width with the row: 156 page loads, none over. `tests/fixtures/discover.spec.ts` at 390 on the longest names.
+- evidence: `page loads 156 fullest name line: { en: 0.841, fa: 0.894 }`.
+- snippet:
+  ```css
+  .dest-name {
+    --room: calc(100cqw - 2 * var(--gutter));
+    font-size: min(clamp(2.75rem, 16cqw, 11.5rem), calc(var(--room) / (var(--name-len) * 0.46)));
+  }
+  ```
+
+## P4c.14 — A width that transitions from 0 on load counts as layout shift: the tab pill grew on every page, 0.0013 on a Persian phone, and nobody had asked it to move
+- kind: design
+- rule: If a measured indicator (a tab pill, a slider) has a CSS transition, keep the transition off until it has been placed once. Otherwise it animates in from nothing on every load, and Chrome reports a shift per frame on a width change.
+- applies_to: other: JavaScript-measured indicators with `transition: width`
+- packages: none
+- assumed: P4a's pill only moved when a tab changed. Its comment says "the first paint is already correct and nothing jumps". That's true of the tab behind it: the pill itself still grew.
+- happened: `/fa/destinations` at 390: seven `layout-shift` entries from `SPAN.pill-tabs-pill`, its width going 18, 39, 76, 89, 99, 106, 112, 115 px over about 100 ms, totalling 0.00135 CLS. Found by listing each entry's sources, not by the total. English reported 0 at the same width in the same run, and I did not find out why.
+- fix: a `data-settled` attribute set two frames after mount, and the transition moved under it. The pill now lands where it belongs, and still slides between tabs. This touches P4a's component, so the home and /tours benefit too.
+- check: `node scripts/qa/discover.mjs weight`: `/fa/destinations` at 390 went from 0.00135 to 0.00000, `/fa/deals` at 390 from 0.00133 to 0.00000.
+- evidence: `.cache/qa/p4c/weight.log`, before and after, and the sources printed by the scratch script.
+
+## P4c.15 — A hidden child still un-hides its `:empty` parent: a phone-only bar moved the desktop's corner buttons 20 px on load
+- kind: my-mistake
+- rule: If a `:empty` wrapper reserves no space until it's filled, a child hidden with `lg:hidden` still fills it. Hide the wrapper too at that width, and read the layout-shift sources: the total won't tell you it's the dock.
+- applies_to: other: CSS `:empty` with a portal into it
+- packages: none
+- assumed: `lg:hidden` on the summary bar meant nothing happened at 1440.
+- happened: `/plan-a-trip` at 1440: `DIV.dock-column 880->860`, 0.00062 CLS, in English where there's no font swap to blame. The bar portals into `#dock-page-bar`, whose `empty:hidden` stopped applying as soon as the bar was there, display none or not, and the grid gap came with it.
+- fix: `.dock-bar { display: none }` from 64rem, as P4b's `tours.css` already does for its own bar. I'd read that rule and not seen why it was there.
+- check: `/plan-a-trip` at 1440: 0.00062 to 0.00000 in English, 0.00190 to 0.00000 in Persian.
+- evidence: `.cache/qa/p4c/weight.log`.
+
+## P4c.16 — A page whose content is known only after hydration needs a body a screen tall: a skeleton swapping for a shorter empty state moved the footer, 0.0196 CLS
+- kind: design
+- rule: If a skeleton gives way to something of another height, a shift is counted only for what's in view. Make the body at least a screen tall, so the footer stays out of sight while it decides, and put the empty state inside that height.
+- applies_to: other: client-only pages with several end states of different heights
+- packages: none
+- assumed: replaced elements don't count as a shift, so swapping a skeleton for anything was free.
+- happened: they don't count, but what follows them does. `/compare` at 390 with an empty store: 0.0196, five times what anything else on these pages costs, because the footer moved up when the skeleton became the short "nothing to compare" state. A table is a different height again, so no skeleton could match both.
+- fix: `.compare-route { min-height: 100svh }`. The states change inside it. A table taller than that pushes the footer down off-screen, where a shift isn't counted.
+- check: `tests/fixtures/discover.spec.ts`, reduced-motion test at 390 and 1440; `node scripts/qa/discover.mjs weight`: `/compare` 0.00000 in both languages at both widths.
+- evidence: the first run's failure: `/compare at 390, Expected: < 0.01, Received: 0.01961708`.
+
+## P4c.17 — Two stylesheets each defined `.filter-chip`: on the one page that loads both, the selected chip's words vanished at 1.07:1
+- kind: my-mistake
+- rule: If two page stylesheets define one class and each sets half of a colour pair, a page loading both gets one's text on the other's fill. Grep a class before reusing it, and set text and fill together in every rule.
+- applies_to: other: per-route CSS with shared class names
+- packages: none
+- assumed: `.filter-chip` was one component. Home and destination pages both use it, and moving it into `sections.css` looked like removing a duplicate.
+- happened: `home.css`, now `sections.css`, has `[aria-pressed="true"] { background: var(--foreground); color: var(--background) }`. `tours.css`, written a phase later, has its own `.filter-chip` with `[aria-pressed="true"] { background: var(--primary-soft) }` and no colour. The destination page imports both for the map's styles. Result: #fbf8f3 on #e3f4f2 in light, 1.07:1, on the "All 2" chip of any place whose tours can be filtered. A montage shows a chip with a pale label and doesn't look wrong enough to stop at; axe found it. No page before this loaded both.
+- fix: the tours rule now sets the text too. The two chips still differ in shape, and a page that loads both takes the later one's: that's reported for P8 rather than merged here, since `/tours` and the home were approved as they are.
+- check: `node scripts/qa/discover-axe.mjs dialogs` on `/destinations/kyoto`, light and dark: `color-contrast` gone.
+- evidence: axe: `.filter-chip[type="button"]:nth-child(1) insufficient color contrast of 1.07 (foreground #fbf8f3, background #e3f4f2)`.
+
+## P4c.18 — A flex gap isn't a space: "3" and "125 million" were one number to a screen reader, and axe caught it in Persian and not in English
+- kind: not-in-docs
+- rule: If two spans sit side by side with a flex gap and hold numbers, add a real space between them. The gap is only visual, so text extraction joins them: ۳ and ۱۲۵ read as ۳۱۲۵. Axe's name check may catch it only in some scripts.
+- applies_to: @axe-core/playwright@4.14
+- packages: @axe-core/playwright@4.14.0, axe-core
+- assumed: P4b's map pills had passed axe, so their names were fine.
+- happened: `<span class="map-pill-count">۳</span><span>۱۲۵ میلیون تومان</span>` under `aria-label="۳ ۱۲۵ میلیون تومان: ..."`. `label-content-name-mismatch`, serious, 6 pills at 1440 and 2 at 390, on `/fa/tours?view=map`. English passes the same markup, I think because `$` already separates the two: I didn't test that further. P4b's axe list has the map view once, and I can't say from its report which language that ran in.
+- fix: one space, in the JSX and in the string the live map writes. No visible change, since a flex container ignores it.
+- check: `node scripts/qa/discover-axe.mjs tours`.
+- evidence: the axe log before and after.
+- snippet:
+  ```tsx
+  <span className="map-pill-count">{formatNumber(locale, count)}</span>{" "}
+  {money(from, { compact: true })}
+  ```
+
+## P4c.19 — A parent's `loading.tsx` also wraps its child routes: a destination's document opened with the index's skeleton, and the page jumped 64 px when the real one's marker arrived. I had called it a cold server
+- kind: react
+- rule: A `loading.tsx` covers every route below it, in the document as well as on navigation. A list with its own skeleton and a detail route under it need a route group, `list/(index)/{page,loading}.tsx` beside `list/[slug]/`. And a number that comes back identical isn't noise: it has one cause, so find it before writing the test around it.
+- applies_to: next@16.4
+- packages: next@16.4.3
+- assumed: my first explanation, written down here as a finding and reported as a known gap: the shift was a cold server pausing on its first request, because it showed up only then, and slow 3G and fast 3G didn't show it. So I made the test request each page first, and it passed.
+- happened: the whole suite failed on that test, on a page it had just warmed, with the same 0.0712 to four places. Three separate measurements agreeing that closely can't be a server's mood. I wrote a proxy that holds the document at a chosen byte while everything else comes through. Held just inside `<main>`: nothing, because there's nothing yet to move. Held just before the marker: 0.0712 at 390 and 0.0478 at 1440, every time, on `/destinations/[slug]` only. The document said why: inside `<main>` came `/destinations/loading.tsx`'s skeleton, with no marker, and only after it, inside a `hidden` div, the destination's own skeleton with `<span data-header-tone="photo">`. The bug was mine, the moment I gave both a skeleton. Two more things it was doing: a click from the home went through the wrong page's skeleton, and `body:has()` matches a marker inside `hidden`, so a boundary that hasn't been revealed yet already moved the header. Throttling hid it because a slow line holds the blocking CSS back as well, so nothing paints until the parser is past the marker. A returning visitor with the CSS cached on slow 3G: also nothing, since the marker fits in the first bytes that arrive. It takes a pause in the document on a fast line, which is what a busy or just-woken server does.
+- fix: `destinations/(list)/page.tsx` and `loading.tsx`. The marker is now 156 bytes after `<main>` opens instead of 46,553, and the document is 3.2 KB lighter. Of those 46 KB only about 3 were the skeleton: the rest was inline data the server had already written by then.
+- check: `node scripts/qa/paused-document.mjs` on 14 pages at both widths, and two tests: the marker within 1,000 bytes of `<main>` on every page that has one, and no index skeleton between the home and a destination.
+- evidence: before `MAIN.outline-hidden y116->52`, 0.0712 at 390 on kyoto, ha-long-bay and the Persian kyoto, `y112->40`, 0.0478 at 1440. After, all three 0.0000, and no test warming anything. `/travel-styles/[slug]` and `/tours/[slug]` were never affected: the first has no parent skeleton, and the second's document holds none.
+
+## P4c.20 — Forty-five browser tests passed while a pending booking told its traveler "your seats are confirmed": read each state's words, because no check does
+- kind: design
+- rule: If copy is chosen by a state, read it once for every state with the page's own text dumped from the browser, and add one assertion per state on what it says. A test that a panel is visible passes whatever the panel claims.
+- applies_to: other: status pages, wizards, anything choosing a sentence from a state
+- packages: none
+- assumed: 11 sample states each reaching a designed page, in two languages, with axe, sheets and a test per state, meant they said the right thing.
+- happened: I dumped `innerText` for the first time after everything was green. Pending said "Your seats are confirmed", and it is the one state where they aren't: the words were keyed by the step being waited on, and I'd written that key's copy about the step just finished. Completed said "Have a good trip": a stray `?? "completed"` fallback where I meant "done". A deposit-paid booking listed "Expected Oct 22" on a day already past, with its balance still owed. On a destination page the empty select read "From Choose your city" («از شهرتان را انتخاب کنید»). A Persian countdown read digit by digit: `۰ ۳ days`. "A honeymoon with a beach" drafted a trip to Cappadocia. Each is obvious to a reader, and none shows on a montage.
+- why: a montage shows that a block is there, and every assertion I had was about structure. The orchestrator's note about P4b's "0 seats left" said exactly this. I'd still left reading to the end.
+- fix: all six, and one regular expression per state in the test, so it fails on the wrong sentence. In the scratch script: `document.querySelector("main").innerText` for each state, on both languages, read top to bottom.
+- check: `tests/fixtures/discover.spec.ts`, "every state in the book has a page", asserts each state's words. `tests/unit/discover.spec.ts` asserts a past date isn't called expected.
+- evidence: the dumps before the fix: `=== pending pending | WHAT HAPPENS NEXT | Your seats are confirmed`, `=== completed completed | WHAT HAPPENS NEXT | Have a good trip`.
+
+## P4c.21 — A dot that appears on a toggle went beside the label's words, and every toggle pushed them 14 px sideways, on a label a phone had no room to spare
+- kind: design
+- rule: A mark that comes and goes with a state belongs in space that's already there, such as padding or an absolutely placed slot. Beside the words it takes their room and moves them whenever the state changes.
+- applies_to: other: comparison tables, tabs, lists, anything that marks a row on a toggle
+- assumed: `display: flex` with a gap, an 8 px dot and the row's name, is how you put a dot beside a word.
+- happened: The compare tests and 226 axe runs passed, because neither looks at where words sit. I only found it while working out why my motion sample of the toggle showed four identical frames. That was the sample's fault, since the rows change at once and it had no frame before the click, but reading the markup to find out showed the dot's `display: none` taking 14 px when it came on. So rows with a difference sat 14 px in from rows without one, in the same column, and reserving the space wasn't free either: a label is 108 px on a phone, and "Instant confirmation" already wraps there.
+- fix: the dot is `position: absolute` in the label's 12 px padding, 6 px wide, against `inset-block-start: calc(0.625rem + 0.5lh - 0.1875rem)` so it lines up with the first line of a label that wraps.
+- check: a test reads the label's text node with a `Range` before and after the toggle and wants the same `left`. The motion sample now has a frame before the click.
+- evidence: `.cache/qa/p4c/motion-compare.jpg`, frames 1 and 2.
+
+## P4c.22 — A test's title is a claim: two of mine promised a keyboard, an error state and blocked storage, and their bodies checked none of them
+- kind: tools
+- rule: Before calling a phase's tests finished, read each title against its body. What a title says and the body doesn't check is worse than no test, because the next reader, and the report, will believe the title.
+- applies_to: other: any test suite
+- assumed: I had written those cases, since the titles said so.
+- happened: "On a phone... a keyboard hides the bar and leaves the field and Next in sight" never opened a keyboard or stubbed one, and DECISIONS said "the test stubs `visualViewport`". "Wrong input in the form, an error state, and blocked storage" only tested wrong input. Both had been green for hours. The real keyboard test's first version failed too, on my own numbers: a 720 px keyboard on an 844 px phone leaves 124 px, which no field under a sticky header fits. The honest case is a phone on its side, 390 tall with a 200 px keyboard. That's also the only case where the field and Next can't both fit.
+- fix: `stubKeyboard` is a fake `visualViewport` under `hasTouch` and `isMobile`, with three tests: the last field and Next stay in sight and uncovered, a phone on its side keeps the field, and a short desktop window with no coarse pointer isn't taken for a keyboard. Track got a chunk failure that keeps what was typed and works on retry, and blocked storage. The titles now say what the bodies do. It proves the page's answer to the event, and not that a real keyboard sends it.
+- check: `elementFromPoint` on the field and the button, so "in sight" also means nothing sits on them.
+- evidence: `tests/fixtures/discover.spec.ts`, "with a phone's keyboard".
+
+## P4c.23 — A format example that could be a real value trips the test against real values: choose one the format can't produce
+- kind: design
+- rule: When an input's placeholder shows a format, make the example impossible in that format, so it can't be anyone's real value and a "no real data on this page" test can stay strict.
+- applies_to: other: reference numbers, codes, any generated identifier with a restricted alphabet
+- assumed: `TRV-ABC234` is obviously an example.
+- happened: the plain-build test that no booking reference appears on `/track-booking` failed on the placeholder, the first time e2e ran on this page. It isn't a seeded booking, but it matches the reference pattern exactly, so the test couldn't tell it from one. Loosening the pattern would have blinded the test. The generator's alphabet is `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`: no 0, 1, I or O, the characters people misread.
+- fix: `TRV-ABC123`. The `1` can never appear in a reference, the example reads naturally, and the test now also asserts it's there, so the pattern's strictness is checked against something.
+- check: `tests/e2e/track-samples.spec.ts`.
+- evidence: `src/lib/mock/rng.ts:73`.

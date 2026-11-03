@@ -12,6 +12,7 @@ import { formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
 import type { TourDay, TourExtra } from "@/lib/site/tour-page"
 import { cn } from "@/lib/utils"
+import { useMapWanted } from "@/components/maps/use-map-wanted"
 
 import { useBookingDraft } from "./booking-store"
 import { RouteStill } from "./route-still"
@@ -19,27 +20,6 @@ import { RouteStill } from "./route-still"
 const RouteLive = dynamic(() => import("./route-live"), { ssr: false })
 
 const MEAL_ICON = { breakfast: Coffee, lunch: Soup, dinner: Utensils } as const
-
-/** Comes near the section on a wide screen: the map starts loading. On a phone it waits to be asked: 452 KB and a tile server is a lot to spend unasked on a phone's data, in Iran above all. */
-function useMapWanted(box: React.RefObject<HTMLElement | null>) {
-  const [wanted, setWanted] = useState(false)
-  useEffect(() => {
-    const element = box.current
-    if (!element || !matchMedia("(min-width: 64rem)").matches) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setWanted(true)
-          observer.disconnect()
-        }
-      },
-      { rootMargin: "600px 0px" },
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [box])
-  return [wanted, setWanted] as const
-}
 
 function RouteMap({
   days,
@@ -53,6 +33,8 @@ function RouteMap({
   label: string
 }) {
   const t = useTranslations("tour.itinerary")
+  const m = useTranslations("tours.map")
+  const locale = useLocale() as Locale
   const box = useRef<HTMLDivElement>(null)
   const [wanted, setWanted] = useMapWanted(box)
   const [status, setStatus] = useState<MapStatus>("loading")
@@ -87,6 +69,7 @@ function RouteMap({
             activeDay={activeDay}
             onSelect={onSelect}
             onStatus={setStatus}
+            labels={{ zoomIn: m("zoomIn"), zoomOut: m("zoomOut"), marker: (day, place) => t("markerLabel", { day: formatNumber(locale, day), place }) }}
           />
         </div>
       ) : null}

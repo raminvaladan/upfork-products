@@ -1,5 +1,6 @@
 import "server-only"
 
+import { getTranslations } from "next-intl/server"
 import { cache } from "react"
 
 import { reviewsApi } from "@/lib/api/bookings"
@@ -7,7 +8,10 @@ import { toursApi } from "@/lib/api/catalog"
 import { photoAlt, photoCredit, resolvePhotoServer } from "@/lib/api/photos.server"
 import { partnersApi } from "@/lib/api/people"
 import { dayOfInstant, demoToday } from "@/lib/clock"
+import { formatDays, formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
+import type { ItineraryPdfStrings } from "@/lib/pdf/itinerary"
+import type { CompareTour } from "@/lib/site/compare"
 import type { Review } from "@/lib/schemas/commerce"
 import { newestCodes, toTourCardData } from "@/lib/site/tour-card-data"
 import type { PhotoExtra, ReviewCard, ReviewChip, StayCard, TourDay, TourPageData } from "@/lib/site/tour-page"
@@ -85,6 +89,96 @@ export const photosResource = async (slug: string, locale: Locale): Promise<Phot
     const credit = photoCredit(id)
     return { id, alt: photoAlt(id, locale), credit: credit ? `${credit.author}, ${credit.licence}` : null }
   })
+}
+
+/** What `downloadItinerary` needs, as a file: /track-booking has neither the tour's page nor its strings. The three strings that take a number stay templates, for the browser to fill with its own digits. */
+export type ItineraryResource = {
+  data: Pick<TourPageData, "slug" | "title" | "summary"> & { coverPhotoId: string; facts: { label: string; value: string }[]; days: TourPageData["itinerary"]; inclusions: string[]; exclusions: string[]; freeCancellation: boolean }
+  strings: Omit<ItineraryPdfStrings, "dayLabel" | "refundFrom" | "refundNone"> & { dayLabel: string; refundFrom: string; refundNone: string }
+}
+
+export const pdfResource = async (slug: string, locale: Locale): Promise<ItineraryResource | null> => {
+  const page = await getTourPage(slug, locale)
+  if (!page) return null
+  const t = await getTranslations({ locale, namespace: "tour" })
+  const f = await getTranslations({ locale, namespace: "tours.filters" })
+  return {
+    data: {
+      slug: page.slug,
+      title: page.title,
+      summary: page.summary,
+      coverPhotoId: page.photos[0] as string,
+      facts: [
+        { label: t("facts.duration"), value: formatDays(locale, page.days) },
+        { label: t("facts.group"), value: t("facts.groupValue", { min: formatNumber(locale, page.minGroup), max: formatNumber(locale, page.maxGroup) }) },
+        { label: t("facts.route"), value: `${page.startCity} – ${page.endCity}` },
+        { label: t("facts.activity"), value: f(`levels.${page.level as 1}`) },
+      ],
+      days: page.itinerary,
+      inclusions: page.inclusions,
+      exclusions: page.exclusions,
+      freeCancellation: page.booking.freeCancellation,
+    },
+    strings: {
+      brandLine: t("itinerary.doc.brandLine"),
+      subtitle: t("itinerary.doc.subtitle"),
+      route: t("itinerary.doc.route"),
+      dayByDay: t("itinerary.doc.dayByDay"),
+      dayLabel: t.raw("itinerary.doc.day") as string,
+      overnight: t("itinerary.doc.overnight"),
+      noStay: t("itinerary.noStay"),
+      meals: t("itinerary.doc.mealsLabel"),
+      noMeals: t("itinerary.doc.noMeals"),
+      mealNames: { breakfast: t("itinerary.meals.breakfast"), lunch: t("itinerary.meals.lunch"), dinner: t("itinerary.meals.dinner") },
+      included: t("itinerary.doc.included"),
+      excluded: t("itinerary.doc.excluded"),
+      terms: t("itinerary.doc.terms"),
+      deposit: t("itinerary.doc.deposit", { pct: "{pct}" }),
+      balance: t("itinerary.doc.balance", { days: "{days}" }),
+      refundFrom: t.raw("itinerary.doc.refundFrom") as string,
+      refundNone: t.raw("itinerary.doc.refundNone") as string,
+      contact: t("itinerary.doc.contact"),
+      footer: t("itinerary.doc.footer"),
+    },
+  }
+}
+
+/** One row of /compare. */
+export const compareResource = async (slug: string, locale: Locale): Promise<CompareTour | null> => {
+  const detail = await toursApi.detail(slug)
+  if (!detail) return null
+  const { tour, card, body, departures } = detail
+  return {
+    id: tour.id,
+    slug: tour.slug,
+    title: tour.title[locale],
+    place: (card.destinationNames[0] as { en: string; fa: string })[locale],
+    countryCode: card.countryCode,
+    photoId: tour.photoIds[0] as string,
+    alt: photoAlt(tour.photoIds[0] as string, locale),
+    days: tour.durationDays,
+    from: card.fromPriceCents,
+    was: card.wasPriceCents,
+    rating: card.rating,
+    reviews: card.reviewCount,
+    groupType: tour.groupType,
+    minGroup: tour.minGroup,
+    maxGroup: tour.maxGroup,
+    ageMin: tour.ageMin,
+    level: tour.activityLevel,
+    stay: tour.accommodation,
+    languages: tour.guideLanguages,
+    flights: tour.includesFlights,
+    guide: tour.includesGuide,
+    meals: tour.mealsIncluded,
+    instant: tour.instantConfirmation,
+    freeCancellation: tour.freeCancellation,
+    highlights: body.highlights.slice(0, 3).map((item) => item.text[locale]),
+    departures: departures
+      .filter((view) => view.seatsLeft > 0)
+      .slice(0, 4)
+      .map((view) => ({ id: view.id, start: view.startDate, price: view.priceCents, sale: view.salePriceCents, seats: view.seatsLeft })),
+  }
 }
 
 /** One render asks twice, the metadata and the page: `cache` keeps it one computation. */

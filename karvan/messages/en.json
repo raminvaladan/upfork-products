@@ -1629,7 +1629,6 @@
       "appliesTo": "Applies to",
       "termsLabel": "Terms for {code}",
       "terms": "Enter the code at checkout, one code per booking. Valid until {date}.",
-      "copyLabel": "Copy the code {code}",
       "copy": "Copy code",
       "copied": "{code} copied. Paste it at checkout.",
       "copyFailed": "Couldn't copy. {code} is selected: press Ctrl+C."
@@ -1637,11 +1636,18 @@
     "deal": {
       "endsToday": "Ends today",
       "endsIn": "Ends in {count, plural, one {# day} other {# days}}",
-      "countdown": "Ends in {days, plural, =0 {} one {# day,} other {# days,}} {hours}:{minutes}"
+      "countdown": "Ends in {days, plural, =0 {} one {# day,} other {# days,}} {hours}:{minutes}",
+      "ended": "Closed"
     },
     "faq": {
       "none": "No questions match.",
       "results": "{count, plural, one {# question} other {# questions}} found"
+    },
+    "failure": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "See all tours"
     }
   },
   "home": {
@@ -2400,6 +2406,859 @@
         "minSpend": "This code needs {amount} before tax: {short} more to go.",
         "firstOnly": "For a first booking: we check that at payment."
       }
+    }
+  },
+  "destinations": {
+    "meta": {
+      "indexTitle": "Destinations: where to go, and when",
+      "indexDescription": "Thirty-one places with real best months, prices from our own tours, and a month-by-month guide to where to go.",
+      "detailTitle": "{name}, {country}: when to go, tours and what to know"
+    },
+    "breadcrumb": {
+      "label": "You are here",
+      "home": "Home",
+      "destinations": "Destinations"
+    },
+    "error": {
+      "title": "This place wouldn't load",
+      "body": "That's on our side. Try again in a moment, or look at the other places.",
+      "retry": "Try again",
+      "link": "See all destinations",
+      "home": "Back to the home page"
+    },
+    "index": {
+      "overline": "Destinations",
+      "title": "Where would you like to wake up?",
+      "lead": "Every place we go, with the months we'd choose and what a trip there costs. Pick a region, search, or start from the month you can get away."
+    },
+    "faq": {
+      "overline": "Questions",
+      "title": "Before you go to {name}",
+      "bestQ": "When is the best time to visit {name}?",
+      "bestA": "We'd go in {months}. Those are the months our trips there run most, and the chart on this page has the temperature, rain and crowds for every month.",
+      "visaQ": "Do I need a visa for {name}?",
+      "moneyQ": "What should I know about money in {name}?",
+      "daysQ": "How many days do I need in {name}?",
+      "daysA": "{count, plural, one {Our trip here runs {min, number} {min, plural, one {day} other {days}}.} other {Our trips here run from {min, number} to {max, number} days.}} If that doesn't fit, a designer can build it around the time you have."
+    },
+    "hero": {
+      "rating": "Rated {rating} from {count, plural, one {# review} other {# reviews}}",
+      "tours": "{count, plural, one {# tour} other {# tours}}",
+      "from": "from"
+    },
+    "intro": {
+      "overline": "About {name}",
+      "title": "What {name} is like"
+    },
+    "gallery": {
+      "overline": "Highlights",
+      "title": "What you come to {name} for"
+    },
+    "tours": {
+      "overline": "Tours here",
+      "title": "Go to {name} with us",
+      "noneTitle": "No set tour to {name} right now",
+      "noneBody": "We don't have a departure here this season, but a designer can build one around you.",
+      "noneLink": "Ask for a trip to {name}"
+    },
+    "when": {
+      "overline": "Best time to visit",
+      "title": "{name}, month by month"
+    },
+    "where": {
+      "overline": "Local experiences",
+      "title": "Where to spend your days in {name}",
+      "addOn": "Add to a trip from",
+      "perPerson": "per person",
+      "perBooking": "per booking"
+    },
+    "guides": {
+      "overline": "From the journal",
+      "title": "Read before you go to {name}",
+      "minutes": "{count, plural, one {# minute} other {# minutes}} to read"
+    },
+    "related": {
+      "overline": "Nearby",
+      "title": "Places that go well with this one"
+    },
+    "plan": {
+      "title": "Want {name} your own way?",
+      "body": "Tell us the dates, who's coming and how you like to travel. A designer builds it around you.",
+      "button": "Plan this trip"
+    },
+    "ui": {
+      "facts": {
+        "flight": "Flight time",
+        "cityLabel": "Flying from",
+        "cityPlaceholder": "Choose your city",
+        "cityPrefix": "From",
+        "flightHours": "About {hours, plural, one {# hour} other {# hours}} non-stop",
+        "flightHoursHalf": "About {hours, number} and a half hours non-stop",
+        "flightNote": "An estimate from the distance from {city}, not a timetable. Connections add time.",
+        "flightNear": "{city} is close enough that you'd rarely fly to {name}.",
+        "flightAsk": "Tell us your city for a rough flight time. We won't ask your browser where you are.",
+        "time": "Local time",
+        "gapSame": "The same time as {city}",
+        "gapAhead": "{gap} h ahead of {city}",
+        "gapBehind": "{gap} h behind {city}",
+        "language": "Language",
+        "currency": "Currency",
+        "visa": "Visa and entry",
+        "flightHere": "You're already in {city}."
+      },
+      "when": {
+        "pick": "Choose a month",
+        "chartTitle": "Weather in {name}, month by month",
+        "high": "Day's high",
+        "low": "Night's low",
+        "rain": "Rain",
+        "best": "Best months",
+        "degrees": "{value}°C",
+        "rainValue": "{value} mm",
+        "crowd": "Crowds",
+        "crowdQuiet": "Quiet",
+        "crowdMiddle": "In between",
+        "crowdBusy": "Busy",
+        "isBest": "One of the months we'd choose.",
+        "toursIn": "Tours leaving in {month}",
+        "jalaliNote": "These figures are {gregorian}'s, the month {month} mostly falls in.",
+        "crowdNote": "Crowd level is our own reading, not a visitor count: a place's best months are its busy season, the months beside them are in between, and the rest are quiet. Our prices follow the same line."
+      },
+      "map": {
+        "label": "Map of {name} with {count, plural, one {# place} other {# places}} marked",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "marker": "Place {number}: {place}",
+        "open": "Open the live map",
+        "failed": "The live map isn't reachable, so here's a still one.",
+        "retry": "Try again"
+      },
+      "tours": {
+        "filter": "Filter these tours",
+        "all": "All {count, number}",
+        "short": "A week or less",
+        "long": "More than a week",
+        "none": "None of these tours fit that filter.",
+        "clear": "Clear the filter",
+        "allLink": "See these on the tours page"
+      },
+      "gallery": {
+        "label": "Photographs of {name}",
+        "open": "Open photograph {number} of {total}: {caption}"
+      },
+      "index": {
+        "regionsTitle": "Places by region",
+        "regions": "Regions",
+        "allRegions": "All regions",
+        "search": "Search destinations",
+        "searchPlaceholder": "A place or a country",
+        "clearSearch": "Clear the search",
+        "count": "{count, plural, one {# place} other {# places}}",
+        "emptyTitle": "Nothing called “{query}” here",
+        "emptyElsewhere": "{count, plural, one {# place} other {# places}} in other regions {count, plural, one {matches} other {match}}.",
+        "emptyBody": "Try a country's name, or tell a designer where you'd like to go.",
+        "monthOverline": "Where to go by month",
+        "monthTitle": "The month is fixed. Now where?",
+        "monthLead": "Places where this is one of the best months, from the same book the tours are priced by. The chip on each is the day's high that month.",
+        "monthPick": "Choose a month",
+        "monthCount": "{count, plural, =0 {Nowhere on our list is at its best in {month}.} one {# place is at its best in {month}.} other {# places are at their best in {month}.}}",
+        "monthNone": "Try the month next to {month}.",
+        "high": "{value}°C"
+      }
+    }
+  },
+  "styles": {
+    "metaTitle": "{name} trips: what to expect and where to go",
+    "breadcrumbLabel": "You are here",
+    "breadcrumbHome": "Home",
+    "breadcrumbTours": "Tours",
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment, or look at all the tours.",
+      "retry": "Try again",
+      "link": "See all tours"
+    },
+    "expect": "What to expect",
+    "dayOverline": "One day of it",
+    "dayTitle": "A day in the life: {name}",
+    "toursOverline": "Curated tours",
+    "toursTitle": "{name}: where we'd start",
+    "toursFew": "{count, plural, one {We run one trip like this, and here it is.} other {We run # trips like this, and here they all are.}}",
+    "toursMany": "{shown, number} of our {count, number}: the best reviewed first.",
+    "toursAll": "All {count, number} {name} tours",
+    "moduleOverline": "Worth knowing",
+    "fitTitle": "It's for you if",
+    "notFitTitle": "Maybe not if",
+    "placesOverline": "Destinations that fit",
+    "placesTitle": "Where {name} works best",
+    "reviewsOverline": "From travelers",
+    "reviewsTitle": "What {name} travelers say",
+    "reviewsLead": "Only reviews of these trips, in the language each was written in. {count, plural, one {# like this in the book.} other {# like this in the book.}}",
+    "ratingLabel": "{rating} out of 5",
+    "verified": "Verified booking",
+    "writtenFa": "Written in Persian",
+    "writtenEn": "Written in English",
+    "faqOverline": "Questions",
+    "faqTitle": "What people ask us",
+    "planTitle": "None of these quite right?",
+    "planBody": "Tell us what you have in mind and a designer builds it around you, in this style or a mix of them.",
+    "planButton": "Plan a trip",
+    "otherStyles": "Other ways to travel",
+    "modules": {
+      "guideYears": "{count, plural, one {# year} other {# years}} guiding",
+      "seasonsLabel": "Best months by destination",
+      "runsLabel": "Months each trip runs",
+      "anyAgeShort": "0+",
+      "anyAge": "Any age",
+      "fromAge": "From age {age, number}",
+      "stars": "{count, number} stars"
+    }
+  },
+  "deals": {
+    "meta": {
+      "title": "Deals: last minute, early bird and seasonal tours",
+      "description": "Real savings on real departures, with the date each one closes, and a wallet of codes that are running today."
+    },
+    "breadcrumbHome": "Home",
+    "overline": "Deals",
+    "heading": "Same trips, better prices",
+    "lead": "A deal here is a price on one departure, so every card says which date it's for and when that date stops taking bookings.",
+    "error": {
+      "title": "The deals wouldn't load",
+      "body": "That's on our side. Try again in a moment, or look at all the tours.",
+      "retry": "Try again",
+      "link": "See all tours"
+    },
+    "ui": {
+      "kindsLabel": "Kinds of deal",
+      "overline": "Today's deals",
+      "upTo": "Up to {value}% off",
+      "closesFirst": "Closing first: {title}",
+      "countdownLabel": "Time left to book {title}, leaving {date}",
+      "endedTitle": "This one has closed.",
+      "endedLink": "See the next dates",
+      "emptyKind": "Nothing in {kind} today, so here's everything on sale instead.",
+      "gridTitle": "{count, plural, one {# trip} other {# trips}}, closest to closing or biggest saving first",
+      "gridAll": "{count, plural, one {# trip on sale} other {# trips on sale}}",
+      "allOnTours": "All deals in the tours list",
+      "noneAtAll": "There's nothing on sale today. Prices change: look again soon, or set an alert below.",
+      "more": "Show {count, number} more",
+      "countdown": {
+        "days": "days",
+        "hours": "hours",
+        "minutes": "min",
+        "seconds": "sec"
+      },
+      "kinds": {
+        "all": {
+          "name": "All deals",
+          "title": "Everything on sale",
+          "rule": "Every departure with a sale price and seats left."
+        },
+        "last-minute": {
+          "name": "Last minute",
+          "title": "Leaving within three weeks",
+          "rule": "Departures on sale that leave in the next 21 days. The bags are the hard part."
+        },
+        "early-bird": {
+          "name": "Early bird",
+          "title": "Plan ahead, pay less",
+          "rule": "Departures on sale that are four months away or more."
+        },
+        "seasonal": {
+          "name": "Seasonal",
+          "title": "Only in season",
+          "rule": "Trips that run six months of the year or fewer, on sale on one of their dates."
+        },
+        "flash": {
+          "name": "Flash",
+          "title": "This week only",
+          "rule": "Departures on sale that leave within seven days. When they're gone, they're gone."
+        },
+        "honeymoon": {
+          "name": "For two",
+          "title": "Trips for two, for less",
+          "rule": "Our honeymoon style, on sale. You don't have to be on honeymoon."
+        },
+        "weekend": {
+          "name": "Short breaks",
+          "title": "Five days or fewer",
+          "rule": "Short trips on sale, for when you can only get away for a few days."
+        }
+      },
+      "wallet": {
+        "overline": "Coupon wallet",
+        "title": "Keep a code in your pocket",
+        "body": "Tear one off and paste it at checkout. They're all running today, and each says when it ends.",
+        "more": "Show {count, number} more codes"
+      },
+      "alerts": {
+        "title": "Deal alerts",
+        "body": "Leave an address and choose what you care about. We'd write when something fits.",
+        "email": "Your e-mail",
+        "placeholder": "you@example.com",
+        "submit": "Turn on alerts",
+        "invalid": "That doesn't look like an e-mail address.",
+        "kinds": "Which deals",
+        "on": "Alerts are on for",
+        "forKinds": "For {kinds}.",
+        "kindJoin": ", ",
+        "forAll": "For every kind of deal.",
+        "demo": "This is a demo, so it's kept on this device and nothing is sent.",
+        "off": "Turn off"
+      }
+    }
+  },
+  "plan": {
+    "meta": {
+      "title": "Plan a trip: tell us what you have in mind",
+      "description": "Eight short questions, or a sentence, and a travel designer builds a trip around you."
+    },
+    "overline": "Plan a trip",
+    "heading": "Tell us the trip you have in mind",
+    "lead": "Eight short questions, one at a time. Nothing's lost if you leave and come back, and a person reads the answers.",
+    "error": {
+      "title": "The planner wouldn't load",
+      "body": "That's on our side, and your answers are safe on this device. Try again in a moment.",
+      "retry": "Try again",
+      "link": "See all tours"
+    },
+    "ui": {
+      "tabSteps": "Step by step",
+      "tabAi": "Plan with AI",
+      "tabsLabel": "Two ways to plan",
+      "routeLabel": "Your progress through the steps",
+      "stepOf": "Step {number} of {total}",
+      "back": "Back",
+      "next": "Next",
+      "send": "Send my request",
+      "sending": "Sending",
+      "sendFailed": "That didn't go through, and your answers are still here. Try again in a moment.",
+      "autosaved": "Saved on this device as you go",
+      "barStep": "Step {number} of {total}: {name}",
+      "barHint": "Saved as you go",
+      "steps": {
+        "places": {
+          "short": "Where",
+          "title": "Where would you like to go?",
+          "lead": "Choose as many as you like, or say you're not sure yet."
+        },
+        "when": {
+          "short": "When",
+          "title": "When can you travel?",
+          "lead": "Exact dates, a month, or whenever suits."
+        },
+        "party": {
+          "short": "Who",
+          "title": "Who's coming?",
+          "lead": "Type a number or use the buttons."
+        },
+        "style": {
+          "short": "Style",
+          "title": "How do you like to travel?",
+          "lead": "Optional, and it all helps."
+        },
+        "budget": {
+          "short": "Budget",
+          "title": "What would you like to spend?",
+          "lead": "A rough number is fine. It tells us which hotels to look at, nothing more."
+        },
+        "stay": {
+          "short": "Stay",
+          "title": "Where would you like to sleep?",
+          "lead": "You can mix them, and you'll see each stay before you pay."
+        },
+        "interests": {
+          "short": "Interests",
+          "title": "What do you want to come home with?",
+          "lead": "Pick a few, and add anything we should know."
+        },
+        "contact": {
+          "short": "Contact",
+          "title": "Where should we send the plan?",
+          "lead": "A person reads this and writes back."
+        }
+      },
+      "placesSearch": "Search places",
+      "placesPlaceholder": "A place or a country",
+      "placesRegions": "Regions",
+      "placesNone": "Nothing by that name. Try a country, or say you're not sure.",
+      "placesUnsure": "I'm not sure yet. Suggest somewhere.",
+      "whenExact": "Exact dates",
+      "whenExactDetail": "You know the days.",
+      "whenMonth": "A month",
+      "whenMonthDetail": "Sometime that month.",
+      "whenFlexible": "I'm flexible",
+      "whenFlexibleDetail": "Whenever is best for the place.",
+      "daysLabel": "How many days?",
+      "daysHint": "Optional.",
+      "daysPlaceholder": "10",
+      "adults": "Adults",
+      "adultsDetail": "12 and over",
+      "children": "Children",
+      "childrenDetail": "2 to 11",
+      "infants": "Infants",
+      "infantsDetail": "Under 2",
+      "count": {
+        "less": "One fewer: {what}",
+        "more": "One more: {what}"
+      },
+      "styleLabel": "Styles",
+      "paceLabel": "Pace",
+      "paces": {
+        "slow": {
+          "name": "Slow",
+          "detail": "Fewer places, longer in each."
+        },
+        "balanced": {
+          "name": "Balanced",
+          "detail": "Full mornings, open afternoons."
+        },
+        "full": {
+          "name": "Full days",
+          "detail": "See as much as there's time for."
+        }
+      },
+      "budgetLabel": "Budget in {currency}",
+      "budgetHint": "Our trips to the places you chose start from {price} a person.",
+      "budgetHintAny": "Numbers are read in any digits.",
+      "budgetPlaceholder": "3,000",
+      "budgetBasis": "Is that per person or in total?",
+      "budgetPerson": "Per person",
+      "budgetTotal": "In total",
+      "budgetUnsure": "I'm not sure yet. Show me what's possible.",
+      "currencies": {
+        "USD": "US dollars",
+        "EUR": "euros",
+        "GBP": "pounds",
+        "AED": "dirhams",
+        "TRY": "lira",
+        "IRT": "tomans"
+      },
+      "stays": {
+        "comfort": {
+          "name": "Comfort",
+          "detail": "Clean, friendly and well placed."
+        },
+        "superior": {
+          "name": "Superior",
+          "detail": "Hotels with some character."
+        },
+        "luxury": {
+          "name": "Luxury",
+          "detail": "The best room in town."
+        },
+        "mix": {
+          "name": "A mix",
+          "detail": "Simple some nights, special on others."
+        }
+      },
+      "interests": {
+        "food": "Food",
+        "history": "History",
+        "nature": "Nature",
+        "photography": "Photography",
+        "walking": "Walking",
+        "architecture": "Architecture",
+        "markets": "Markets",
+        "wildlife": "Wildlife",
+        "beach": "Beaches",
+        "nightlife": "Nightlife",
+        "crafts": "Crafts",
+        "spiritual": "Sacred places"
+      },
+      "notesLabel": "Anything else?",
+      "notesHint": "{left} characters left.",
+      "notesPlaceholder": "An anniversary, a knee that hates stairs, a place you've always wanted to see",
+      "nameLabel": "Your name",
+      "namePlaceholder": "Jane Doe",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "you@example.com",
+      "phoneLabel": "Phone",
+      "phoneHint": "Needed only if you'd like a call or WhatsApp.",
+      "phonePlaceholder": "+1 555 0100",
+      "cityLabel": "Flying from",
+      "cityPlaceholder": "Choose your city",
+      "contactBy": "How should we reach you?",
+      "contactWays": {
+        "email": "E-mail",
+        "phone": "A call",
+        "whatsapp": "WhatsApp"
+      },
+      "privacy": "We use these only to answer this request. In this demo, they stay in your browser.",
+      "errors": {
+        "places": "Choose at least one place, or tick that you're not sure yet.",
+        "when": "Choose one of these three.",
+        "exact": "Pick your first and last day on the calendar.",
+        "month": "Choose a month.",
+        "days": "Enter a number of days from 1 to 60.",
+        "adults": "A trip needs at least one adult. Enter a whole number.",
+        "count": "Enter a whole number.",
+        "tooMany": "That's a group of more than 30: write to us and we'll plan it differently.",
+        "budget": "Enter a number, or tick that you're not sure yet.",
+        "stay": "Choose one of these.",
+        "notes": "That's too long. Keep it under 600 characters.",
+        "name": "Tell us your name.",
+        "email": "That doesn't look like an e-mail address.",
+        "phone": "Enter a phone number with 7 to 15 digits."
+      },
+      "summary": {
+        "title": "Your trip so far",
+        "lead": "Tap any line to change it.",
+        "open": "Your trip",
+        "empty": "Not answered yet",
+        "unsure": "Not sure yet",
+        "flexible": "Flexible",
+        "days": "{count, plural, one {# day} other {# days}}",
+        "party": "{adults, plural, one {# adult} other {# adults}}{children, plural, =0 {} one {, # child} other {, # children}}{infants, plural, =0 {} one {, # infant} other {, # infants}}",
+        "partyShort": "{adults, plural, one {# adult} other {# adults}}{children, plural, =0 {} one {, # child} other {, # children}}{infants, plural, =0 {} one {, # infant} other {, # infants}}",
+        "budgetUnsure": "Not sure yet",
+        "perPerson": "a person",
+        "hasNotes": "A note for the designer",
+        "note": "{count} steps. Nothing's sent until the last one.",
+        "anywhere": "Anywhere",
+        "anytime": "Any time"
+      },
+      "success": {
+        "title": "Thank you, {name}. It's with us.",
+        "body": "We'll write to {email} with a first plan, and a person will have read everything you told us.",
+        "number": "Your request number",
+        "responseLabel": "When you'll hear",
+        "response": "Within one working day",
+        "designer": "Your travel designer",
+        "demoNote": "This is a demo: the request is real in this browser, in the same list the console reads, and no e-mail goes out.",
+        "browse": "Look at tours meanwhile",
+        "again": "Plan another trip",
+        "yourAnswers": "What you told us"
+      },
+      "ai": {
+        "title": "Say it in a sentence",
+        "lead": "Write what you have in mind and we'll match it against our own tours.",
+        "promptLabel": "Your trip, in your words",
+        "promptPlaceholder": "Ten days in Japan in autumn for two, under $5,000",
+        "short": "Write a few words first.",
+        "examples": {
+          "japan": "Ten days in Japan in autumn for two",
+          "honeymoon": "A honeymoon with a beach, under $6,000",
+          "family": "A week with the children in the Alps"
+        },
+        "make": "Make a draft",
+        "making": "Matching",
+        "nothing": "We couldn't find a place, a kind of trip or a month in that. Try naming one of them.",
+        "failed": "That didn't work. Try again in a moment.",
+        "under": "under {price}",
+        "tag": "Draft",
+        "honest": "No AI model is writing this: this demo matches your words against our real tours and shows the closest one's real days. A designer takes it from here.",
+        "understood": "We read:",
+        "missed": "We couldn't match: {wishes}.",
+        "wishes": {
+          "place": "the place",
+          "style": "the style",
+          "month": "the month",
+          "length": "the length",
+          "budget": "the budget"
+        },
+        "also": "Also close:",
+        "sendTitle": "Send this as a request",
+        "sendBody": "A designer starts from this draft and your sentence.",
+        "name": "Your name",
+        "nameError": "Tell us your name.",
+        "email": "E-mail",
+        "emailError": "That doesn't look like an e-mail address.",
+        "phone": "Phone (optional)",
+        "phoneError": "Enter a phone number with 7 to 15 digits.",
+        "send": "Send my request",
+        "sending": "Sending",
+        "sendFailed": "That didn't go through. Try again in a moment.",
+        "request": "{prompt} (draft from {title})"
+      }
+    }
+  },
+  "compare": {
+    "meta": {
+      "title": "Compare tours side by side",
+      "description": "Up to three tours, with price, length, what's included and the next departures in one table."
+    },
+    "overline": "Compare",
+    "heading": "Side by side",
+    "error": {
+      "title": "The comparison wouldn't load",
+      "body": "That's on our side. Try again in a moment, or look at all the tours.",
+      "retry": "Try again",
+      "link": "See all tours"
+    },
+    "ui": {
+      "emptyTitle": "Nothing to compare yet",
+      "emptyBody": "Add up to three tours and see what really differs. You can also press Compare on any tour card.",
+      "browse": "Look at tours",
+      "add": "Add a tour",
+      "addSearch": "Search tours to add",
+      "addPlaceholder": "A tour or a place",
+      "addNone": "Nothing by that name.",
+      "failedTitle": "We couldn't bring these tours.",
+      "retry": "Try again",
+      "differences": "Highlight differences",
+      "needTwo": "Add another tour to see what differs.",
+      "differCount": "{count, plural, one {# row of {total} differs} other {# rows of {total} differ}}",
+      "columns": "{count, plural, one {# tour} other {# tours}} compared",
+      "clear": "Clear all",
+      "limit": "Compare holds {limit} tours, so we kept the first {limit}. Remove one to add another.",
+      "gone": "{count, plural, one {One tour in this link isn't on sale any more.} other {# tours in this link aren't on sale any more.}}",
+      "sharedNote": "This is someone's shared comparison.",
+      "useMine": "Back to your own {count, plural, one {# tour} other {# tours}}",
+      "tableLabel": "Comparison table. Scroll sideways to see every tour.",
+      "caption": "{count, plural, one {# tour} other {# tours}} compared",
+      "cornerHint": "Scroll for more",
+      "remove": "Remove {title}",
+      "ratingValue": "★ {rating} ({count, number})",
+      "noReviews": "No reviews yet",
+      "groupValue": "{min} to {max} people",
+      "groupTypes": {
+        "small_group": "Small group",
+        "private": "Private",
+        "family": "Family"
+      },
+      "ageValue": "From age {age, number}",
+      "ageAny": "Any age",
+      "levels": {
+        "1": "Easy",
+        "2": "Gentle",
+        "3": "Moderate",
+        "4": "Active",
+        "5": "Demanding"
+      },
+      "stays": {
+        "comfort": "Comfort",
+        "superior": "Superior",
+        "luxury": "Luxury"
+      },
+      "included": "Included",
+      "notIncluded": "Not included",
+      "mealsValue": "{count, plural, one {# meal} other {# meals}}",
+      "yes": "Yes",
+      "no": "No",
+      "pickDate": "Choose a date for {title}",
+      "noDates": "No open dates",
+      "differsSr": "These differ.",
+      "rows": {
+        "price": "From",
+        "duration": "Length",
+        "rating": "Rating",
+        "group": "Group size",
+        "type": "Kind of group",
+        "age": "Minimum age",
+        "level": "Activity",
+        "stay": "Stays",
+        "languages": "Guide speaks",
+        "flights": "Flights",
+        "guide": "Guide",
+        "meals": "Meals",
+        "instant": "Instant confirmation",
+        "cancellation": "Free cancellation",
+        "highlights": "Highlights",
+        "departures": "Next departures",
+        "book": "Book"
+      },
+      "book": "Book this date",
+      "view": "View tour",
+      "bookLabel": "Book this date: {title}",
+      "viewLabel": "View tour: {title}"
+    }
+  },
+  "track": {
+    "meta": {
+      "title": "Track your booking",
+      "description": "Your booking reference and last name, and you can see where everything stands."
+    },
+    "overline": "Track a booking",
+    "heading": "Where's my trip?",
+    "lead": "Your reference and your last name or e-mail. No account needed.",
+    "error": {
+      "title": "Tracking wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Back to the home page"
+    },
+    "ui": {
+      "refLabel": "Booking reference",
+      "refPlaceholder": "TRV-ABC123",
+      "refError": "That reference looks too short. It's on your booking e-mail.",
+      "refHint": "On your booking e-mail. Capitals, spaces and Persian digits are all fine.",
+      "whoLabel": "Last name or e-mail",
+      "whoPlaceholder": "Doe, or you@example.com",
+      "whoError": "Enter your last name or e-mail.",
+      "submit": "Find my booking",
+      "searching": "Looking",
+      "missTitle": "We couldn't find a booking with those details.",
+      "missBody": "Check the reference and the name or e-mail on the booking, or write to the desk and they'll look it up.",
+      "failedTitle": "We couldn't check just now.",
+      "failedBody": "That's on our side. Nothing has changed on your booking.",
+      "retry": "Try again",
+      "noAccount": "Your details stay out of this page's address, so you can share your screen without sharing your name.",
+      "samplesTitle": "Sample bookings",
+      "samplesBody": "This is demo data: one booking for each state. Choose one to see its page.",
+      "samples": {
+        "pending": "Requested, waiting for us",
+        "confirmed": "Confirmed, deposit not paid",
+        "deposit_paid": "Deposit paid, balance to come",
+        "fully_paid": "Fully paid, months away",
+        "briefing": "Fully paid, trip pack on its way",
+        "ready": "Fully paid, leaving tomorrow",
+        "completed": "Completed",
+        "cancelled_pending": "Cancelled, refund under review",
+        "cancelled_completed": "Cancelled, refund sent",
+        "cancelled_rejected": "Cancelled, refund declined",
+        "cancelled_none": "Cancelled, no refund"
+      },
+      "hello": "Hello, {name}",
+      "another": "Track another booking",
+      "status": {
+        "pending": "Requested",
+        "confirmed": "Confirmed",
+        "deposit_paid": "Deposit paid",
+        "fully_paid": "Fully paid",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "party": {
+        "adults": "{count, plural, one {# adult} other {# adults}}",
+        "children": "{count, plural, one {# child} other {# children}}",
+        "infants": "{count, plural, one {# infant} other {# infants}}",
+        "join": ", "
+      },
+      "pass": {
+        "dates": "Dates",
+        "travelers": "Travelers",
+        "route": "Route",
+        "total": "Total",
+        "ref": "Reference",
+        "paid": "Paid so far",
+        "due": "{amount} to pay"
+      },
+      "next": {
+        "overline": "What happens next",
+        "confirmed": {
+          "title": "We've got your request",
+          "body": "Nothing to do yet. The desk replies within one working day to confirm your seats."
+        },
+        "deposit": {
+          "title": "Your seats are confirmed",
+          "body": "The next step is the deposit, which holds them. {amount} is left to pay on this booking in all."
+        },
+        "documents": {
+          "title": "Your documents are on the way",
+          "body": "Your coordinator sends them once the deposit is in."
+        },
+        "balance": {
+          "title": "The balance is next",
+          "body": "{amount} falls due on {date}."
+        },
+        "briefing": {
+          "title": "Nothing to do for now",
+          "body": "You're paid up. Your trip pack arrives about two weeks before departure."
+        },
+        "ready": {
+          "title": "Your trip pack is with you",
+          "body": "Have a read, and write to your coordinator with any question before {start}."
+        },
+        "completed": {
+          "title": "Have a good trip",
+          "body": "Your coordinator is a message away if you need anything."
+        },
+        "done": {
+          "title": "Welcome home",
+          "body": "We hope it was a good one. Thank you for traveling with us."
+        }
+      },
+      "cancelled": {
+        "again": "See this trip's other dates",
+        "pending": {
+          "title": "Cancelled, and your refund is being reviewed",
+          "body": "This booking was cancelled on {cancelledOn}. A refund of {amount} is under review: that takes two working days, and banks show it within five to ten."
+        },
+        "completed": {
+          "title": "Cancelled, and your refund has gone out",
+          "body": "{amount} went back on {date}. Banks show it within five to ten working days."
+        },
+        "rejected": {
+          "title": "Cancelled, and the refund was declined",
+          "body": "The refund request of {amount} was declined on {date}. Your coordinator can tell you why and what's possible."
+        },
+        "none": {
+          "title": "This booking was cancelled",
+          "body": "It was cancelled on {cancelledOn}, and there's no refund on record for it. Write to your coordinator if that doesn't look right."
+        }
+      },
+      "stepsTitle": "Your booking, step by step",
+      "stepsNote": "The dates shown as “expected” come from your departure date and the balance due date.",
+      "steps": {
+        "expected": "Expected {date}",
+        "state": {
+          "done": "done",
+          "now": "next",
+          "later": "still to come"
+        },
+        "requested": {
+          "title": "Requested",
+          "done": "We have your booking.",
+          "wait": "We have your booking."
+        },
+        "confirmed": {
+          "title": "Confirmed",
+          "done": "Your seats are held.",
+          "wait": "The desk confirms within one working day."
+        },
+        "deposit": {
+          "title": "Deposit paid",
+          "done": "Payment received.",
+          "wait": "This holds your seats."
+        },
+        "documents": {
+          "title": "Documents ready",
+          "done": "Voucher and invoice are ready.",
+          "wait": "Ready once the deposit is in."
+        },
+        "balance": {
+          "title": "Balance paid",
+          "done": "Paid in full.",
+          "wait": "Due before departure."
+        },
+        "briefing": {
+          "title": "Pre-trip briefing",
+          "done": "Your trip pack has gone out.",
+          "wait": "Your trip pack, about two weeks before."
+        },
+        "ready": {
+          "title": "Trip ready",
+          "done": "Everything's in hand.",
+          "wait": "The day before you leave."
+        },
+        "completed": {
+          "title": "Completed",
+          "done": "Home again.",
+          "wait": "After your last day."
+        }
+      },
+      "documents": {
+        "title": "Documents",
+        "itinerary": "Itinerary",
+        "itineraryNote": "Day by day, as a PDF.",
+        "download": "Download",
+        "making": "Making it",
+        "failed": "That didn't work. Try again.",
+        "voucher": "Voucher",
+        "invoice": "Invoice",
+        "byEmail": "Your coordinator sends this by e-mail.",
+        "ask": "Ask for it"
+      },
+      "contact": {
+        "title": "Your coordinator",
+        "body": "Write with anything about this booking, and include your reference.",
+        "write": "Write to your coordinator"
+      },
+      "reload": "A reload keeps this page until you close the tab.",
+      "travelersNote": "{count} on this booking.",
+      "samplesShow": "Show the sample bookings"
     }
   }
 }

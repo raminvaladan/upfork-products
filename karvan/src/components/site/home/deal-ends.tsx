@@ -16,7 +16,10 @@ export function DealEnds({ on, today, countdown, className }: { on: string; toda
   const now = useNow()
   const days = Math.max(0, diffDays(day ?? today, on))
   let label = days === 0 ? t("endsToday") : t("endsIn", { count: days })
-  if (countdown && now !== null) {
+  // The book's day and the clock can disagree for a moment at midnight. Past the end, it says so: no "0 days" and no negative clock.
+  const over = now !== null && toUtcMs(on) - 3 * 3_600_000 - now <= 0
+  if (over) label = t("ended")
+  else if (countdown && now !== null) {
     // Istanbul is UTC+3 all year.
     const left = Math.max(0, toUtcMs(on) - 3 * 3_600_000 - now)
     const hours = Math.floor(left / 3_600_000) % 24

@@ -1023,3 +1023,190 @@ Rules: every Persian `Text` needs `direction: "rtl"` **and** a `textAlign` (with
 **Tests:** `tests/fixtures/tours.spec.ts` for the patterns, about 8 minutes. `/fixtures/tour-sold-out` is the real page with every seat taken. `node scripts/qa/overflow.mjs <path> <width>` names what sticks out, measured against the page's box, which is the only way to see it in RTL.
 
 **Files:** Git Bash's path rewriting hit me as BUILD-RULES warned: `MSYS_NO_PATHCONV=1`. Older files here have CRLF line endings, so a scripted `\n` match silently doesn't apply: check for `\r\n` first.
+
+## P4c — Discover (2026-11-03)
+
+### What was built
+
+**`/destinations`, `components/site/destinations/destinations-index.tsx`.** Reads `?region=` and `?month=` on the server, so a link from a mega menu paints that region first. Region tabs, a search that takes a page-language name or a slug, P4a's globe (the same `GlobeIsland`, extended with `region: "all"`), every place as Destination Card v2, and "Where to go by month", which is the book's `bestMonths` and nothing else, with the day's high on each card. The month picker is the same list as the climate chart (`monthOrder`), so a Persian «مهر» means October's figures in both.
+
+**`/destinations/[slug]`, 62 pages built ahead.** The name in huge serif over the cover, sized by its letter count so it fills one line and never clips, on a scrim measured over every cover. Quick facts with a small city list and an honest flight time, the crumbs on their own chip, a gallery with the book's highlight sentences on the photographs, tours with filters that appear only when they can split the list (one tour: one wide card, no filter), best time with a month picker, chart and crowd row, local experiences beside a numbered map (the still underneath, live on intent), journal guides where they exist, four FAQs answered from the place's own record, nearby places, and a way to a custom trip. A section with nothing to say isn't there. `TouristDestination` and `BreadcrumbList` JSON-LD from the book.
+
+**`/travel-styles/[slug]`, 8 styles x 2 languages.** One shape, its own photograph and writing (`lib/mock/content/styles-editorial.ts`, by hand), and each its own evidence from the book: how hard each adventure is, the guides who lead on history and food, when each beach is at its best, what two people pay through `priceBooking`, which months each wildlife trip runs, the youngest age per family trip, stays with a spa, stays of four stars and up. Reviews are only of tours in that style.
+
+**`/deals`.** Six kinds over one list (DECISIONS P4c.2), a banner per kind with its rule in words and a countdown to the first to close, Tour Card v2 with the sale's own numbers and its end time on the photo (`mediaFoot`, new), the coupon wallet on `TicketCoupon`, and deal alerts through `safeStorage`.
+
+**`/plan-a-trip`.** All eight steps, one at a time, with a live summary (a column from 1024, a bar in P3's dock and a sheet below it), a progress route with a stop per step, Back as real history, a reload that keeps every answer as typed, per-step validation with focus on the field, Persian digits everywhere, P3's Jalali picker on intent, and a "Plan with AI" tab on intent that says it's a matcher and goes in as the same request. A request is a real `leads` row (`leadsApi.create`) and the success screen shows its number and its designer.
+
+**`/compare`.** The store or `?tours=`, empty, one, two and three tours all designed, a fourth refused with a sentence. A real table with `th` on both axes. At 390 the labels stay and the columns move inside the table's own scroller; the heads stay in view as a second strip that follows `scrollLeft` (LESSONS P4c.8). Highlight differences reads raw values. Book goes to `bookingHref` with a date chosen and to the tour without one.
+
+**`/track-booking`.** Reference plus last name or e-mail, forgiving of case, spaces and Persian digits; one answer for a wrong anything. A found booking replaces the form in place, so nothing personal reaches the URL. A boarding-pass summary, the next step, eight derived steps, documents, a coordinator. Cancelled bookings get their own panel in four versions by refund, off the line.
+
+**Shared pieces, new or extended:** `FailureGate` (`TourFailureGate` is now its words), `PageHead`, `lib/digits.ts`, `lib/site/visitor-cities.ts` and `useVisitorCity`, `lib/site/deals.ts` (the home's tiles read it too), `monthOrder`, `useSecondNow`, `styles/sections.css` (moved out of home.css), `ClimateChart` (`crowd`, `selected`, a Persian year), `RouteStill` and `RouteLive` (`line={false}`, words as props), `MiniSelect` (`placeholder`), `DestinationCard` (`note`), `TourCard` (`mediaFoot`), `TourLightbox` (`extras`, no map tab with no route), `PillTabs` (`data-settled`), `useMapWanted`, and `/api/tours/<locale>/<slug>/compare` and `/pdf`.
+
+### Weight, on `next start`, in installed Chrome
+
+`node scripts/qa/discover.mjs weight`, the second visit with the cache off, over P4a's shell baseline of 289.2 KB. Every target met.
+
+| Page | JS over the shell | Target | Document, en / fa | Target | LCP 1440, en / fa | LCP 390, en / fa |
+|---|---|---|---|---|---|---|
+| `/destinations` | +44.0 at 1440, +33.8 at 390 (no globe) | 70 | 47.9 / 51.3 | 100 | 1424 / 604 ms | 340 / 340 ms |
+| `/destinations/isfahan` | +51.8 | 80 | 53.0 / 57.8 | 120 | 260 / 288 ms | 228 / 228 ms |
+| `/travel-styles/wildlife` | +37.3 | 60 | 48.6 / 52.4 | 100 | 524 / 236 ms | 224 / 208 ms |
+| `/deals` | +45.1 | 60 | 50.7 / 54.6 | 100 | 600 / 268 ms | 272 / 556 ms |
+| `/plan-a-trip` | +46.7 | 70 | 38.8 / 41.8 | 100 | 172 / 224 ms | 180 / 192 ms |
+| `/compare` | +38.9 | 50 | 32.8 / 35.1 | 100 | 272 / 344 ms | 276 / 140 ms |
+| `/track-booking` | +10.6 | 50 | 34.0 / 36.6 | 100 | 192 / 188 ms | 172 / 232 ms |
+
+The 1424 ms is the first page after a restart, with the optimizer's first resize of that photo. A style page's script count read +43.0 once, in an earlier run. Localhost: this says what a page costs, not what a slow line waits.
+
+**CLS:** 0 in English at 390 and 1440 on all seven routes. In Persian, the font swap, on eight fresh loads each: `/fa/deals` at 1440 read 0.00322 on six and 0.00018 on two, `/fa/plan-a-trip` at 390 read 0.00184 to 0.00193 on all eight, and `/deals` in English read 0 on all eight. Sources: `#text` and buttons moving up to 7 px. So it's under 0.01 every time and not zero, **at 390 as well**, where earlier phases saw it only at wide widths, and on nearly every fresh load rather than now and then. That's the known exception, still unsolved.
+
+**A document that stops halfway, `scripts/qa/paused-document.mjs`:** a proxy holds the HTML just before the page's marker for 1.5 s while the CSS comes straight through. 14 pages x 2 widths: **0.0000 on all 28** in the final run. Before the fix (LESSONS P4c.19): 0.0712 at 390 and 0.0478 at 1440 on every destination page. One earlier run of the same script read 0.0054 on `/destinations/ha-long-bay` at 1440, `.dock-corners` moving up 56 px, and it hasn't come back. A returning visitor with the CSS cached on fast and slow 3G: no shift on these pages.
+
+**On intent, checked by behaviour:** no book on any of these pages until a search, a draft or a request; no map on load; the calendar with "Exact dates"; react-pdf with Download; the AI tab with its own click. In demo mode the samples wait to be asked, and `?samples=1` counts as asking.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint` | clean, on the final files |
+| `pnpm build` | ok, plain build; 31 x 2 destinations and 8 x 2 styles prerendered |
+| `pnpm check:tokens` | 421 files, no raw colours, no physical direction classes |
+| `pnpm check:contrast` | 1020 pairs in 12 themes, 0 below their minimum |
+| `pnpm check:messages` | 2546 keys in en and fa, same keys and arguments |
+| `pnpm seed:check` | all volumes match, every number agrees |
+| `pnpm images:check --bundle` | ok |
+| `pnpm test:unit` | 182 passed |
+| `pnpm test` (e2e, plain build) | 40 passed |
+| `pnpm test:fixtures`, **the whole suite once on final code** | 214 passed in 37.4 min, 58 of them this phase's, and every earlier phase's with them |
+| Axe | 226 runs on the final build, no serious or critical |
+| Paused document | 28 readings, all 0.0000 |
+| Contrast over photographs | 1432 blocks, none under the bar |
+| Sweep | 156 page loads clean |
+
+**Sweep, plain build, all 31 destinations and 8 styles, en and fa, 1440 and 390, 156 page loads:** no console error, failed request, sideways scroll, section with a heading over nothing, leftover word or image box with no picture. Every name on one line; the fullest is 84% of its row in English and 89% in Persian; 0 tracking in Persian.
+
+**Words over photographs, `node scripts/qa/discover.mjs hero`:** 1432 blocks, 39 photographs x 2 widths x 2 languages x 2 modes, each against the brightest 5% behind it with the words hidden. None under the bar: lowest name 3.80:1 (Beach, 1440, en, light; the bar is 3), crumbs 6.39 (Santorini), text 7.95 (Maldives). **Not everything about this is clean:** two earlier runs on earlier builds read about 1.0 on every block of one page and of three pages (Kyoto, then Petra, Isfahan and Tokyo), all destination pages. Too low to be a photo, so a frame with no hero painted. I changed the script to save the picture and read again, and in the final run nothing came back low, so I have no picture of it. It may have been the skeleton bug above, and I can't prove that. The script still catches it and keeps the picture.
+
+**Axe, `scripts/qa/discover-axe.mjs`, 226 runs on the final build:** all seven routes plus a thin destination, at 390/768/1366/1440/1600, both directions, light and dark, scrolled through; each dialog open (lightbox, city list, plan summary sheet, calendar, compare's add panel, the draft, each kind of track page, the errors); and `/tours`, the map view and a tour page in dark at 1440, 1366 and 390, with quick view, the filter sheet, the lightbox and the booking sheet open. No serious or critical. It found six things on the way: see below.
+
+**Sheets, in `.cache/qa/p4c/`:** whole pages by `mouse.wheel`, 9 pages x 5 widths x 2 modes x 2 languages: 180 sheets, plus every wizard step and every booking state at 390 and 1440. All from the final code: track was retaken after the placeholder's last change, the only edit after the others were taken, and it doesn't show on them. **What "opened" means:** about twenty at readable size (flagship, thin, compare, index, style at 390 and 768, plan and deals at wide widths) and one montage per page, not all 180. **A sheet doesn't show a wrong word, so I also dumped each state's text and read it,** which found the worst bugs in this phase (LESSONS P4c.20).
+
+**Motion, sampled and opened:** the wizard's step change with the route line (8 frames), a countdown crossing zero (8), a coupon tearing (8), the compare toggle and a column being removed (12), the hero loading on a cold cache (8).
+
+### Fixed after looking, or after a test
+
+- Reading the words: pending said "your seats are confirmed", completed said "have a good trip", a past date called "expected", "from choose your city", a countdown read digit by digit, "a honeymoon with a beach" drafting Cappadocia (P4c.20).
+- Axe, scrolled through: `aria-label` over the coupon's words, P4a's and hidden from its top-of-page run (P4c.7). The route's stops had no name below 768, because `display: none` took it. Compare's links named something other than what they show. The selected chip at 1.07:1 (P4c.17). The long city list not focusable. Persian map pills with two numbers run together (P4c.18).
+- The sweep: Tailwind's `sr-only` escaping the year tables' scroller, 344 px of sideways scroll on Wildlife and Beach at 390. UpFork's L-R71P says exactly this, and I hadn't applied it.
+- Contrast: the crumbs at 2.63:1 (P4c.12).
+- CLS: **the index's skeleton opening every destination's document, a 64 px jump that I first reported as a cold server (P4c.19)**, the pill growing from nothing on every load (P4c.14), the dock's empty wrapper (P4c.15), the skeleton's height on compare (P4c.16).
+- Tests: the strip's attribute on the wrong element and its wrapper taking the clicks (P4c.8), a 300 ms wait hiding a fetch of the book (P4c.11).
+- Looking: coupons missing (P4c.3), an 87 px sentence on a phone (P4c.6), the map 18 px too wide (P4c.2), the compare tray over the compare page, the wizard scrolling past its own progress line, and a dot pushing compare's labels 14 px on every toggle (P4c.21).
+- Reading my own tests: a keyboard, an error state and blocked storage that the titles promised and the bodies didn't check (P4c.22). A placeholder in the real reference format (P4c.23).
+
+### Departures from the brief and why
+
+1. **Flash is a date rule and Seasonal a tour rule, not a campaign's.** The book has no flash campaign, and "this winter" means different weeks in the two calendars (DECISIONS P4c.2).
+2. **Local experiences and the region map are one section** (P4c.6).
+3. **The FAQs are built from each place's record**, since the book's FAQs are about bookings (P4c.7).
+4. **No geolocation, even on request** (P4c.5).
+5. **Four of the eight steps on the status line are derived**, and the page says so in its small print (P4c.16).
+6. **Crowd level is derived and the page says how** (P4c.3).
+7. **The Persian chart now starts at فروردین**, on tour pages too (P4c.4).
+8. **The home's deal tiles changed:** "last minute" counts the 10 tours with a sale in 21 days, not the 21 leaving soon (P4c.1).
+
+### Known gaps
+
+- **Not tested on a real phone, in Safari or in Firefox.** The keyboard handling is checked with a stubbed `visualViewport`, which proves the page's answer to the event and not that a real keyboard sends it. `100svh`, `lh` and `::details-content` have fallbacks I haven't seen running, or none: an old browser without `lh` puts compare's dot at the top of its cell, which is harmless.
+- **Persian read by nobody but me:** 625 new strings (`destinations` 115, `styles` 41, `deals` 65, `plan` 201, `compare` 75, `track` 128) and the eight styles' editorial (33.5 KB, `lib/mock/content/styles-editorial.ts`).
+- **Search on `/destinations`** matches the page's language and the slug, so a Persian name on the English page finds nothing.
+- **Two `.filter-chip`s**, rounded on the home and square on `/tours`. A page that loads both takes the later one's shape (P4c.17). P8's call.
+- **Voucher and invoice** are `mailto:` until P5a. `/journal/…` links answer 404 until P4d, `/checkout` until P5a, and the tests allow exactly that.
+- **`/compare`'s first paint is a skeleton** even for a shared link, since what's on the table is read after hydration. It's `noindex`.
+- **The live map's GPU cost** isn't measured on real hardware.
+- **On `/tours`, P4b's page, on slow 3G after a first visit:** 0.0005 at 390 and 0.0024 at 1440, the header's `NAV` and `.ms-auto` moving sideways once. Not chased, and not on any of this phase's pages. P8's.
+- **The cause of the two earlier low contrast readings** isn't established (above).
+
+### Open questions for Ramin
+
+1. **New promises and phrases, all from P2a.11 unless marked:** one working day to reply (wizard, track); refund review two working days, banks five to ten (track); trip pack about two weeks before; **new:** "you'll see each stay before you pay" on the wizard's stay step, and "a person reads this and writes back".
+2. **Style pages' claims, written by hand, worth a look:** "the desk day and night" (already in P4b's list), "we can't promise an animal", "if you have a condition, ask your doctor first", "a coordinator knows your trip by name". And the FAQ on connecting rooms says a designer confirms it.
+3. **"Plan with AI" is the brief's name for a tab that uses no AI**, and the draft says so in its first line. Is the tab's name all right, or would you rather "Say it in a sentence"?
+4. **Crowd level** as "our own reading" (P4c.3): fine as is, or would you rather not show it?
+5. **Phrases I doubt:** «ماهش معلوم است. حالا کجا؟», «این‌ها که رفتند، دیگر نیستند», «سختی‌اش فقط بستن چمدان است», «سفرم کجاست؟», and «ووچر» beside «صورت‌حساب».
+6. **The two chips** above: one shape, or leave them?
+
+### UpFork lessons (preflight)
+
+`preflight` was called with this phase's packages. Returned for them:
+
+| Lesson | Used | Held? |
+|---|---|---|
+| L-B0WD, L-F3CX, L-0PWP, L-W26C, L-4V1G, L-9RP5 (MapLibre) | through P4b's `karvan-map`, with no new map code | held |
+| L-8ETC `:dir(rtl)` | `[dir="rtl"]` in discover.css | held |
+| L-4VZ6 `onClick` in a server component | interaction in client files | not hit |
+| L-MM4W, L-JWFC skeletons and motion on a dev server | all on `next start` | held |
+| L-ZPDX `replaceState` and `useSearchParams` | these pages hold their own state; the server's props give the first value | held: read before writing them |
+| L-R71P `sr-only` escapes a scroller | **not applied, and hit**: 344 px | held, the hard way |
+| L-9KXF sticky with a z-index over overlays | read for the strip | not hit |
+| L-PTR0 `loading.tsx` and `notFound()` | `layout.tsx` checks the slug on both dynamic routes | held: unknown slugs 404, tested |
+| L-ZD37 prefetch on intent | `IntentLink` everywhere | held |
+| L-VHAN dates a day early | `dayOf` from the picker | held |
+| P1.10, P1.12, P3.1, P3.3, P3.13, P3.16, P3.21, P4a.4 to P4a.8, P4a.16, P4a.17, P4a.22, P4b.3, P4b.4, P4b.8, P4b.10 | all applied | P4b.10 caught me again in `answersFromUrl`; a unit test found it |
+
+`search_lessons` before debugging: pushState and wizard Back, sticky heads in a scroller, countdowns with Persian digits. They gave L-ZPDX and L-R71P and nothing on countdowns. I read L-R71P's result and still wrote the scroller without `relative`.
+
+### Lessons recorded
+
+23 in `docs/LESSONS.md`, 13 of them `kind: design`. **P4c.19 was wrong as first written:** it said a cold server, a test was bent to fit, and the whole suite proved otherwise. It's been rewritten with the real cause.
+
+- **P4c.1** (design): A "last minute" tile counted tours leaving soon, and 11 of its 21 were at full price: the sale was on another date
+- **P4c.2** (my-mistake): `aspect-ratio` with `min-height` widened a map past its column: 18 px of sideways scroll on a Persian phone only
+- **P4c.3** (my-mistake): A list query filtered on a computed field returned nothing, silently, and the page showed a heading over a blank wallet
+- **P4c.4** (design): P1.12's fix, tested on a countdown: dropping tabular-nums cures the gaps and makes the digits jump 3 px every second. Each digit hugging a fixed centre line does neither
+- **P4c.5** (design): What a form must do with Persian digits: `Number("۲")` is NaN, and `\d` doesn't match them even with the `u` flag
+- **P4c.6** (design): `flex-wrap` never wraps a `flex-1` child: my call-to-action's words got 87 px and eight lines on a phone, one word a line
+- **P4c.7** (tools): Axe at the top of a page with scroll reveals passes what isn't visible yet: 0 findings on the home, 4 serious ones after scrolling through it
+- **P4c.8** (design): A comparison table on a phone: a sticky `th` can't stick to the page from inside its scroller, so the heads are a second strip that follows `scrollLeft`
+- **P4c.9** (design): A climate table stored by Gregorian month, and a Jalali month straddling two: choose one mapping, and put the chart's year in the reader's order
+- **P4c.10** (not-in-docs): `react-hooks/set-state-in-effect` follows a `useEffectEvent`: calling one that sets state from an effect is still an error
+- **P4c.11** (tools): A "nothing heavy on load" test passed while the page was loading the book: it looked 300 ms after the page was ready, and the response hadn't finished
+- **P4c.12** (design): What makes a destination hero hold across 31 photographs: the block highest up needs its own chip, because a scrim strong enough for it turns the photograph to mud
+- **P4c.13** (design): A name that fits one line at any width: its size comes from how many letters it has, and Persian needs a different constant
+- **P4c.14** (design): A width that transitions from 0 on load counts as layout shift: the tab pill grew on every page, 0.0013 on a Persian phone, and nobody had asked it to move
+- **P4c.15** (my-mistake): A hidden child still un-hides its `:empty` parent: a phone-only bar moved the desktop's corner buttons 20 px on load
+- **P4c.16** (design): A page whose content is known only after hydration needs a body a screen tall: a skeleton swapping for a shorter empty state moved the footer, 0.0196 CLS
+- **P4c.17** (my-mistake): Two stylesheets each defined `.filter-chip`: on the one page that loads both, the selected chip's words vanished at 1.07:1
+- **P4c.18** (not-in-docs): A flex gap isn't a space: "3" and "125 million" were one number to a screen reader, and axe caught it in Persian and not in English
+- **P4c.19** (react): A parent's `loading.tsx` also wraps its child routes: a destination's document opened with the index's skeleton, and the page jumped 64 px when the real one's marker arrived. I had called it a cold server
+- **P4c.20** (design): Forty-five browser tests passed while a pending booking told its traveler "your seats are confirmed": read each state's words, because no check does
+- **P4c.21** (design): A dot that appears on a toggle went beside the label's words, and every toggle pushed them 14 px sideways, on a label a phone had no room to spare
+- **P4c.22** (tools): A test's title is a claim: two of mine promised a keyboard, an error state and blocked storage, and their bodies checked none of them
+- **P4c.23** (design): A format example that could be a real value trips the test against real values: choose one the format can't produce
+
+### Handover for P4d, P5a, P6 and P7f
+
+**P4d (Editorial).** `<PageHead title lead size />` is the top of any page with no photograph. `FailureGate` takes `href` and `labels`. FAQ markup: `<details className="faq-item">` with `.faq-question` and `.faq-plus`, in `styles/sections.css`, which also has `.link-arrow`, `.filter-chip` and `.review-card`: import it on your page. `/journal/[slug]` is linked from destination pages through the post's `destinationIds`. Help links aren't new here. The `dest-plan` block is a ready "talk to a designer" band.
+
+**P5a (Checkout).**
+- **The document slot:** `components/site/track/track-status.tsx`, `DocumentRow`. Voucher and invoice are `mailto:` with the reference; there's a comment where they go. Replace each `action` with a download through the PDF kit, and drop `documents.byEmail`.
+- **Bookings made at checkout are found by tracking with no change:** `bookingsApi.track` reads `book.live()`, and the page calls it from the browser.
+- **The itinerary without the tour page:** `/api/tours/<locale>/<slug>/pdf` gives `{ data, strings }`; `ItineraryButton` shows how to fill the three templates with the visitor's digits.
+- **`?tour=&departure=` from `/compare`** is `bookingHref` with 2 adults and 1 room.
+- **A deal's date:** `closesAt(start)` is when a departure stops taking bookings.
+
+**P6 (My Karvan).**
+- **The visitor's city:** `useVisitorCity()` from `lib/site/use-visitor-city.ts`, key `karvan-visitor-city`. Settings could write it.
+- **Deal alerts:** `karvan-deal-alerts` in `safeStorage`, `{ email, kinds }`. A notifications page can read it.
+- **The status line:** `bookingTimeline()` in `lib/site/track.ts` is pure. Trip detail should use it, so the two can't disagree. Its rules are DECISIONS P4c.16.
+- **Countdowns:** `<Countdown to label ended />` from `components/site/deals/countdown.tsx`, or `useSecondNow()`. A Persian pair must use `.countdown-pair` (LESSONS P4c.4).
+
+**P7f (Leads).** `leadsApi.list()` includes the overlay's rows. `lead.brief` holds the answers: `destinations, when, from, to, days, adults, children, infants, styles, pace, budget, budgetCurrency, stay, interests, notes, contactBy, city, locale, via ("wizard" | "draft"), draftTourSlug`. `lead.request` is one sentence, in the visitor's language, in both `en` and `fa`. **`destinationId` is `""` when they're not sure**, and `valueCents` is 0 when they gave no budget, so handle both. `lead.ownerId` is the sales designer with the fewest open leads, as `createLead` chose. `leadsApi.create` returns the owner for a success screen.
+
+**Reaching each booking status (Ramin, and anyone reviewing):** open `/track-booking?samples=1`, on any build with the seeded book, and choose one: eleven rows, one for each state, four of them the cancelled ones by refund. On a plain build the address is the switch, and nothing about it shows otherwise. With `NEXT_PUBLIC_DEMO_MODE=true` a button offers them. `NEXT_PUBLIC_API_MODE=http` or `NEXT_PUBLIC_TRACK_SAMPLES=off` removes them. "Track another booking" returns to the list, since a reload stays on the status page until the tab closes.
+
+**Everyone who adds a list with a skeleton and a detail route under it:** use a route group, as `destinations/(list)/` does, and render `<HeaderOverPhoto />` first in the skeleton (DECISIONS P4c.21, LESSONS P4c.19). `node scripts/qa/paused-document.mjs <path...>` shows it in under a minute, on a server on :6602.
+
+**Tests:** `tests/fixtures/discover.spec.ts`, 8 minutes. `/fixtures/destination-empty` is the real page with nothing to say. `node scripts/qa/discover.mjs sweep|hero|weight|motion|wizard|track`, `scripts/qa/discover-axe.mjs` and `scripts/qa/paused-document.mjs`. Git Bash needs `MSYS_NO_PATHCONV=1` for a path argument.

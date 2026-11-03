@@ -35,6 +35,8 @@ export type TourCardProps = {
   priority?: boolean
   /** Extra round buttons on the photo, beside the heart: P4b's quick view goes here. */
   mediaActions?: ReactNode
+  /** At the foot of the photo, beside nothing: a deal's end time on /deals. Not a link: it takes no pointer, so the card's stretched link still does. */
+  mediaFoot?: ReactNode
   className?: string
 }
 
@@ -43,7 +45,7 @@ export type TourCardProps = {
  * row in a panel. Save and compare are real and persist; the title is the link and stretches over the card, so a click anywhere opens the tour and
  * a keyboard gets one stop. Cards in a row are the same height because the price and the button sit at the bottom (`mt-auto`), whatever the title does.
  */
-export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions, className }: TourCardProps) {
+export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions, mediaFoot, className }: TourCardProps) {
   const locale = useLocale() as Locale
   const t = useTranslations("cards.tour")
   const href = `/tours/${tour.slug}`
@@ -86,6 +88,7 @@ export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions
           <SaveTourButton tourId={tour.id} name={tour.title} />
           {mediaActions}
         </div>
+        {mediaFoot ? <div className="pointer-events-none absolute start-2.5 bottom-2.5 z-2 max-w-[calc(100%-1.25rem)]">{mediaFoot}</div> : null}
       </TourMedia>
       <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-4">
         <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">

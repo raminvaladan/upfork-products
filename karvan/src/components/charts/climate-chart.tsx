@@ -1,4 +1,4 @@
-import { bestMonthName, formatNumber } from "@/lib/format"
+import { bestMonthName, formatNumber, monthOrder } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
 import type { Climate } from "@/lib/site/tour-page"
 
@@ -7,6 +7,8 @@ const HEIGHT = 260
 const PAD = { top: 30, bottom: 26, side: 8 }
 /** The lower band of the chart is rain's, so a bar never sits under the temperature's numbers. */
 const RAIN_H = 56
+/** The crowd row sits under the month names, when a page has one. */
+const CROWD_H = 22
 
 const smooth = (points: readonly (readonly [number, number])[]) => {
   let path = `M${(points[0] as readonly [number, number])[0].toFixed(1)} ${(points[0] as readonly [number, number])[1].toFixed(1)}`
@@ -20,14 +22,16 @@ const smooth = (points: readonly (readonly [number, number])[]) => {
 }
 
 /**
- * Weather by month (§8.3), in plain SVG, no chart library and no client code: rain as bars and the day's temperature as a band from low to high. Time follows the page's direction. P4c's destination
- * page uses it too. It carries its own numbers for a screen reader. Colours are CSS variables, so every preset and mode follow.
+ * Weather by month (§8.3), in plain SVG, no chart library and no client code: rain as bars and the day's temperature as a band from low to high. Time follows the page's direction, and a Persian year starts at فروردین. The destination
+ * page adds a crowd row and a chosen month. It carries its own numbers for a screen reader. Colours are CSS variables, so every preset and mode follow.
  */
 export function ClimateChart({
   climate,
   locale,
   labels,
   bestMonths = [],
+  crowd,
+  selected,
 }: {
   climate: Climate
   locale: Locale
@@ -39,14 +43,21 @@ export function ClimateChart({
     degrees: (value: string) => string
     rainValue: (value: string) => string
     best: string
+    /** The crowd row's words, when it has one: quiet, in between, busy. */
+    crowd?: { title: string; levels: readonly [string, string, string] }
   }
   bestMonths?: readonly number[]
+  /** One level per month, January first: 0 quiet, 1 in between, 2 busy. */
+  crowd?: readonly number[]
+  /** 1 to 12, the month a picker beside the chart has chosen. */
+  selected?: number
 }) {
   const rtl = locale === "fa"
-  const months = climate.high.map((_, index) => index)
+  const months = monthOrder(locale).map((month) => month - 1)
+  const height = HEIGHT + (crowd ? CROWD_H : 0)
   const step = (WIDTH - PAD.side * 2) / 12
   const x = (index: number) => {
-    const position = PAD.side + step * index + step / 2
+    const position = PAD.side + step * months.indexOf(index) + step / 2
     return rtl ? WIDTH - position : position
   }
   const maxTemp = Math.max(...climate.high) + 2
@@ -77,10 +88,16 @@ export function ClimateChart({
               {labels.best}
             </span>
           ) : null}
+          {crowd && labels.crowd ? (
+            <span className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="climate-key climate-key-crowd" />
+              {labels.crowd.title}
+            </span>
+          ) : null}
         </span>
       </figcaption>
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        viewBox={`0 0 ${WIDTH} ${height}`}
         className="mt-2 w-full"
         aria-hidden="true"
         preserveAspectRatio="xMidYMid meet"
@@ -98,15 +115,16 @@ export function ClimateChart({
             />
           ) : null,
         )}
+        {selected ? <rect x={x(selected - 1) - step / 2 + 1} y={PAD.top - 16} width={step - 2} height={height - PAD.top + 14} rx="7" className="climate-selected" /> : null}
         {months.map((index) => {
-          const height = ((climate.rainMm[index] as number) / maxRain) * RAIN_H
+          const bar = ((climate.rainMm[index] as number) / maxRain) * RAIN_H
           return (
             <rect
               key={`rain-${index}`}
               x={x(index) - step * 0.2}
-              y={HEIGHT - PAD.bottom - height}
+              y={HEIGHT - PAD.bottom - bar}
               width={step * 0.4}
-              height={height}
+              height={bar}
               rx="3"
               className="climate-rain"
             />
@@ -131,6 +149,11 @@ export function ClimateChart({
             {bestMonthName(locale, index + 1).slice(0, rtl ? 8 : 3)}
           </text>
         ))}
+        {crowd
+          ? months.map((index) => (
+              <rect key={`crowd-${index}`} x={x(index) - step * 0.34} y={HEIGHT + 3} width={step * 0.68} height={8} rx="4" className="climate-crowd" data-level={crowd[index]} />
+            ))
+          : null}
       </svg>
       {/* `sr-only` on the table itself doesn't work: a table ignores `width: 1px` and stays as wide as its text, and on a Persian phone that scrolled the whole page sideways (docs/LESSONS.md, P4b.4). */}
       <div className="sr-only">
@@ -143,6 +166,7 @@ export function ClimateChart({
                 <td>{`${labels.high}: ${labels.degrees(format(climate.high[index] as number))}`}</td>
                 <td>{`${labels.low}: ${labels.degrees(format(climate.low[index] as number))}`}</td>
                 <td>{`${labels.rain}: ${labels.rainValue(format(climate.rainMm[index] as number))}`}</td>
+                {crowd && labels.crowd ? <td>{`${labels.crowd.title}: ${labels.crowd.levels[crowd[index] as 0 | 1 | 2]}`}</td> : null}
               </tr>
             ))}
           </tbody>

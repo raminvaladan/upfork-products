@@ -270,6 +270,7 @@
   .filter-chip[aria-pressed="true"] {
     border-color: var(--primary);
     background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
     font-weight: 500;
   }
   .filter-chip:disabled {

@@ -39,5 +39,26 @@ export const useSeedDay = () => React.useContext(SeedDayContext)
 
 const minuteNow = () => Math.floor(Date.now() / MINUTE) * MINUTE
 
+const SECOND = 1000
+const secondNow = () => Math.floor(Date.now() / SECOND) * SECOND
+const secondListeners = new Set<() => void>()
+let secondTimer: ReturnType<typeof setInterval> | undefined
+function subscribeToSecond(listener: () => void) {
+  secondListeners.add(listener)
+  secondTimer ??= setInterval(() => {
+    if (!document.hidden) for (const each of secondListeners) each()
+  }, SECOND)
+  return () => {
+    secondListeners.delete(listener)
+    if (secondListeners.size === 0) {
+      clearInterval(secondTimer)
+      secondTimer = undefined
+    }
+  }
+}
+
+/** The moment, to the second, on one shared timer that stops when nothing is reading it and skips hidden tabs. Null until hydration is over: render a placeholder of the same size. */
+export const useSecondNow = (): number | null => React.useSyncExternalStore(subscribeToSecond, secondNow, () => null)
+
 /** The moment, to the minute, for countdowns and "5 minutes ago". Null until hydration is over: render a placeholder for it. */
 export const useNow = (): number | null => React.useSyncExternalStore(subscribeToMinute, minuteNow, () => null)

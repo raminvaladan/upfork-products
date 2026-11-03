@@ -272,21 +272,21 @@ Detail (§8.3, rows 24–31)
 ## P4c — Discover (§8.4–8.9)
 
 Routes
-- [ ] `/destinations` · `site.destinations`
-- [ ] `/destinations/[slug]` · `site.destinations.detail` — dynamic
-- [ ] `/travel-styles/[slug]` · `site.travel-styles.detail` — dynamic
-- [ ] `/deals` · `site.deals`
-- [ ] `/plan-a-trip` · `site.plan-a-trip`
-- [ ] `/compare` · `site.compare`
-- [ ] `/track-booking` · `site.track-booking`
+- [x] `/destinations` · `site.destinations`
+- [x] `/destinations/[slug]` · `site.destinations.detail` — dynamic
+- [x] `/travel-styles/[slug]` · `site.travel-styles.detail` — dynamic
+- [x] `/deals` · `site.deals`
+- [x] `/plan-a-trip` · `site.plan-a-trip`
+- [x] `/compare` · `site.compare`
+- [x] `/track-booking` · `site.track-booking`
 
-- [ ] Destinations index (§8.4): region filter, search, map / globe, cards with best months and from-price, "Where to go by month" picker
-- [ ] Destination detail (§8.4): cinematic hero with the name in huge serif; quick facts (currency, language, timezone, visa note, flight time from the visitor's city); best-time-to-visit monthly climate chart (temperature + rainfall) with crowd level; highlights gallery; tours here (inline filters); local experiences; neighbourhood / region map; guides from the Journal; FAQs; related destinations; JSON-LD TouristDestination
-- [ ] Travel styles ×8 (§8.5): hero, what to expect, curated tours, destinations that fit, testimonials filtered to the style, FAQ — Adventure, Cultural, Beach, Honeymoon, Wildlife, Family, Wellness, Luxury
-- [ ] Deals (§8.6): categories Last minute / Early bird / Seasonal / Flash; countdown timers; coupon wallet (ticket cards); deal tour grid with discount stamps; "Deal alerts" newsletter
-- [ ] Plan a trip (§8.7): multi-step wizard — destinations → dates/flexibility → travelers → style & pace → budget → accommodation level → interests → contact — with a live summary card and a progress route line; "Plan with AI" tab turns a prompt into a mock draft itinerary that can be submitted; success screen (expected response time, travel-designer card); the request lands in the shared db as a lead (visible in `/admin/leads`, P7f)
-- [ ] Compare (§8.8): up to 3 tours side by side — photos, price, duration, rating, group size, inclusions ✓/✗, itinerary highlights, next departures; "highlight differences" toggle; "Book" per column
-- [ ] Track booking (§8.9): ref + last name/email → status page with a boarding-pass summary, status timeline (Requested → Confirmed → Deposit paid → Documents ready → Balance paid → Pre-trip briefing → Trip ready → Completed), next action, documents to download, contact coordinator
+- [x] Destinations index (§8.4): region filter, search, map / globe, cards with best months and from-price, "Where to go by month" picker
+- [x] Destination detail (§8.4): cinematic hero with the name in huge serif; quick facts (currency, language, timezone, visa note, flight time from the visitor's city); best-time-to-visit monthly climate chart (temperature + rainfall) with crowd level; highlights gallery; tours here (inline filters); local experiences; neighbourhood / region map; guides from the Journal; FAQs; related destinations; JSON-LD TouristDestination
+- [x] Travel styles ×8 (§8.5): hero, what to expect, curated tours, destinations that fit, testimonials filtered to the style, FAQ — Adventure, Cultural, Beach, Honeymoon, Wildlife, Family, Wellness, Luxury
+- [x] Deals (§8.6): categories Last minute / Early bird / Seasonal / Flash; countdown timers; coupon wallet (ticket cards); deal tour grid with discount stamps; "Deal alerts" newsletter
+- [x] Plan a trip (§8.7): multi-step wizard — destinations → dates/flexibility → travelers → style & pace → budget → accommodation level → interests → contact — with a live summary card and a progress route line; "Plan with AI" tab turns a prompt into a mock draft itinerary that can be submitted; success screen (expected response time, travel-designer card); the request lands in the shared db as a lead (visible in `/admin/leads`, P7f)
+- [x] Compare (§8.8): up to 3 tours side by side — photos, price, duration, rating, group size, inclusions ✓/✗, itinerary highlights, next departures; "highlight differences" toggle; "Book" per column
+- [x] Track booking (§8.9): ref + last name/email → status page with a boarding-pass summary, status timeline (Requested → Confirmed → Deposit paid → Documents ready → Balance paid → Pre-trip briefing → Trip ready → Completed), next action, documents to download, contact coordinator
 
 ---
 

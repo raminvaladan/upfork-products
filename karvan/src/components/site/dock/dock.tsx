@@ -39,9 +39,11 @@ function useLazyPart<C>(loader: ReturnType<typeof createLoader<C>>, wanted: bool
 }
 
 function CompareTraySlot() {
-  const hasTours = useCompareStore((state) => state.ids.length > 0)
+  // The tray says "compare these", which is what /compare is: there it would only sit over the table it opened.
+  const onComparePage = usePathname() === "/compare"
+  const hasTours = useCompareStore((state) => state.ids.length > 0) && !onComparePage
   const part = useLazyPart(trayLoader, hasTours)
-  if (!part) return null
+  if (!part || onComparePage) return null
   return (
     <LazyIntl messages={part.messages}>
       <part.Component />

@@ -18,6 +18,7 @@ import { JsonLd } from "@/lib/seo/json-ld"
 import { getHomeData } from "@/lib/site/home-data.server"
 import { getShellData } from "@/lib/site/shell-data.server"
 
+import "@/styles/sections.css"
 import "@/styles/home.css"
 
 /** A public page with book data (DECISIONS P2a.1). The first thing a visitor's browser does with it is nothing: no book is fetched (P2a.3). */

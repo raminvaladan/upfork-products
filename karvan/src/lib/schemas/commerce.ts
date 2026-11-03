@@ -211,6 +211,31 @@ export const lead = z.object({
   bookingId: z.string().nullable(),
   createdAt: isoInstant,
   lastContactAt: isoInstant.nullable(),
+  /** What a visitor answered in /plan-a-trip, word for word. Seeded leads have none; `request` is the same thing as one sentence. P7f's lead page reads both. */
+  brief: z
+    .object({
+      destinations: z.array(z.string()),
+      when: z.string(),
+      from: z.string().nullable(),
+      to: z.string().nullable(),
+      days: z.number().nullable(),
+      adults: z.number(),
+      children: z.number(),
+      infants: z.number(),
+      styles: z.array(z.string()),
+      pace: z.string().nullable(),
+      budget: z.number().nullable(),
+      budgetCurrency: z.string(),
+      stay: z.string().nullable(),
+      interests: z.array(z.string()),
+      notes: z.string(),
+      contactBy: z.string(),
+      city: z.string().nullable(),
+      locale: z.string(),
+      via: z.enum(["wizard", "draft"]),
+      draftTourSlug: z.string().nullable(),
+    })
+    .optional(),
 })
 export type Lead = z.infer<typeof lead>
 

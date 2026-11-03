@@ -83,7 +83,7 @@ function MapStill({
             >
               {cluster.items.length > 1 ? (
                 <span className="map-pill-count">{formatNumber(locale, cluster.items.length)}</span>
-              ) : null}
+              ) : null}{" "}
               {money(from, { compact: true })}
             </button>
           )

@@ -83,16 +83,21 @@ export function GlobeIsland({ root, region, places, onRegion, labels }: GlobeIsl
   const rotation = useRef({ phi: 0, theta: TILT, targetPhi: null as number | null, targetTheta: TILT, dragging: false, idle: true })
   const selected = useRef(region)
   const globe = useRef<Globe | null>(null)
-  const inRegion = useMemo(() => places.filter((place) => place.region === region), [places, region])
+  const inRegion = useMemo(() => (region === "all" ? places : places.filter((place) => place.region === region)), [places, region])
 
   const markers = useCallback(
-    (active: string) => places.map((place) => ({ location: [place.lat, place.lng] as [number, number], size: place.region === active ? 0.042 : 0.018, color: undefined })),
+    (active: string) => places.map((place) => ({ location: [place.lat, place.lng] as [number, number], size: active === "all" || place.region === active ? 0.042 : 0.018, color: undefined })),
     [places],
   )
 
   // Fly to the region the tab chose. A short route the long way round would look wrong, so take the shortest turn.
   useEffect(() => {
     selected.current = region
+    if (region === "all") {
+      rotation.current.idle = true
+      globe.current?.update({ markers: markers(region) })
+      return
+    }
     const spot = regionCentre(inRegion)
     const face = faceOf(spot.lat, spot.lng)
     const state = rotation.current
@@ -272,7 +277,7 @@ export function GlobeIsland({ root, region, places, onRegion, labels }: GlobeIsl
       ) : null}
       <div ref={pinsBox} data-pins={mode} data-count={places.length} dir="ltr" className={cn("explorer-pins", stillPins && "explorer-pins-still")}>
         {places.map((place) => {
-          const on = place.region === region
+          const on = region === "all" || place.region === region
           return (
             <button
               key={place.slug}

@@ -52,6 +52,7 @@ export function TourLightbox({
   onClose,
   route,
   routeLabel,
+  extras: given,
 }: {
   slug: string
   photos: string[]
@@ -60,13 +61,18 @@ export function TourLightbox({
   onClose: () => void
   route: DayStop[]
   routeLabel: string
+  /** The words, when the page already has them: nothing to fetch. */
+  extras?: PhotoExtra[]
 }) {
   const t = useTranslations("tour.gallery")
   const locale = useLocale() as Locale
   useMessages()
-  const [extras, setExtras] = useState<PhotoExtra[]>([])
+  const [fetched, setExtras] = useState<PhotoExtra[]>([])
+  const extras = given ?? fetched
+  const hasMap = route.length > 0
   const [tab, setTab] = useState<"photos" | "map">("photos")
   useEffect(() => {
+    if (given) return
     let cancelled = false
     void fetch(`/api/tours/${locale}/${slug}/photos`)
       .then((response) => (response.ok ? (response.json() as Promise<PhotoExtra[]>) : []))
@@ -77,7 +83,7 @@ export function TourLightbox({
     return () => {
       cancelled = true
     }
-  }, [locale, slug])
+  }, [locale, slug, given])
   const slides = useMemo(
     () =>
       photos.map((id) =>
@@ -121,7 +127,7 @@ export function TourLightbox({
       animation={{ fade: 240, swipe: 300 }}
       carousel={{ finite: false, preload: 1 }}
       styles={THEME}
-      toolbar={{ buttons: [tabs, "zoom", "close"] }}
+      toolbar={{ buttons: hasMap ? [tabs, "zoom", "close"] : ["zoom", "close"] }}
       labels={{
         Previous: t("previous"),
         Next: t("next"),

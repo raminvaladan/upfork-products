@@ -1,6 +1,7 @@
 import { addDays, type ISODate } from "@/lib/clock"
 import type { Coupon, GiftCard, Lead } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
+import type { NewLead } from "@/lib/mock/mutations"
 
 import { ApiError, paginate, service, withBook, type ListQuery } from "./client"
 
@@ -76,6 +77,14 @@ export const leadsApi = service("leads", {
       const lead = book.byId(db.leads, id)
       if (!lead) return null
       return { lead, destination: book.byId(db.destinations, lead.destinationId) ?? null, owner: book.byId(db.staff, lead.ownerId) ?? null, booking: lead.bookingId ? (book.byId(db.bookings, lead.bookingId) ?? null) : null }
+    }),
+  /** /plan-a-trip's request. The designer who'll answer comes back with it, for the success screen. */
+  create: (input: NewLead) =>
+    withBook("leads.create", (book) => {
+      const db = book.live()
+      const lead = book.mutations.createLead(db, input)
+      const owner = book.byId(db.staff, lead.ownerId)
+      return { lead, owner: owner ? { name: owner.name, title: owner.title, seed: owner.avatarSeed, languages: owner.languages } : null }
     }),
   setStage: (id: string, stage: Lead["stage"]) => withBook("leads.setStage", (book) => book.mutations.updateRecord(book.live(), "leads", id, { stage })),
 })

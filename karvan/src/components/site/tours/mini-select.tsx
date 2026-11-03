@@ -19,14 +19,17 @@ export function MiniSelect<Id extends string>({
   prefix,
   className,
   align = "end",
+  placeholder,
 }: {
-  value: Id
+  value: Id | null
   options: readonly MiniOption<Id>[]
   onChange: (id: Id) => void
   label: string
   prefix?: string
   className?: string
   align?: "start" | "end"
+  /** What the button says before anything is chosen. */
+  placeholder?: string
 }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -90,13 +93,13 @@ export function MiniSelect<Id extends string>({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`${prefix ?? `${label}:`} ${current?.label ?? ""}`}
+        aria-label={`${prefix ?? `${label}:`} ${current?.label ?? placeholder ?? ""}`}
         onClick={() => (open ? setOpen(false) : openList())}
         className="flex min-h-11 w-full items-center justify-between gap-2 rounded-control border border-input-strong/60 bg-card ps-3.5 pe-3 text-sm transition-colors duration-150 hover:bg-muted"
       >
         <span className="truncate">
-          {prefix ? <span className="text-muted-foreground max-sm:hidden">{prefix} </span> : null}
-          <span className="font-medium">{current?.label}</span>
+          {prefix && current ? <span className="text-muted-foreground max-sm:hidden">{prefix} </span> : null}
+          <span className="font-medium">{current?.label ?? placeholder}</span>
         </span>
         <ChevronDown
           aria-hidden="true"
@@ -110,7 +113,7 @@ export function MiniSelect<Id extends string>({
         <ul
           ref={list}
           role="listbox"
-          tabIndex={-1}
+          tabIndex={0}
           aria-label={label}
           aria-activedescendant={`${id}-${active}`}
           onKeyDown={onListKey}

@@ -41,6 +41,7 @@ export function RouteStill({
   inView,
   label,
   onSelect,
+  line = true,
 }: {
   stops: readonly DayStop[]
   days?: readonly { day: number; stop: DayStop | undefined }[]
@@ -49,6 +50,8 @@ export function RouteStill({
   inView?: boolean
   label: string
   onSelect?: (day: number) => void
+  /** False for a set of places with no order to them: the destination page's map. */
+  line?: boolean
 }) {
   const locale = useLocale() as Locale
   const geometry = useMemo(() => {
@@ -96,7 +99,7 @@ export function RouteStill({
             <line key={`h${index}`} y1={(HEIGHT / 4) * index} y2={(HEIGHT / 4) * index} x1="0" x2={WIDTH} />
           ))}
         </g>
-        {geometry.path ? (
+        {geometry.path && line ? (
           <>
             <path d={geometry.path} className="route-still-track" fill="none" />
             <path d={geometry.path} className="route-still-line" fill="none" pathLength={1} />

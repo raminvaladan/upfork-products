@@ -1,6 +1,6 @@
 "use client"
 
-import { useLocale, useTranslations } from "next-intl"
+import { useLocale } from "next-intl"
 import { useEffect, useMemo, useRef } from "react"
 
 import KarvanMap, { tokenColor, type LiveMap, type MapBounds, type MapStatus } from "@/components/maps/karvan-map"
@@ -27,16 +27,19 @@ export default function RouteLive({
   activeDay,
   onSelect,
   onStatus,
+  labels,
+  line = true,
 }: {
   stops: readonly DayStop[]
   days: readonly { day: number; stop: DayStop | undefined }[]
   activeDay: number
   onSelect: (day: number) => void
   onStatus: (status: MapStatus) => void
+  labels: { zoomIn: string; zoomOut: string; marker: (day: number, place: string) => string }
+  /** False for a set of places with no order to them: the destination page's map. */
+  line?: boolean
 }) {
   const locale = useLocale() as Locale
-  const t = useTranslations("tour.itinerary")
-  const m = useTranslations("tours.map")
   const route = useMemo(() => dedupeRoute(stops), [stops])
   const bounds = useMemo<MapBounds>(() => {
     const lngs = route.map((stop) => stop.lng)
@@ -67,7 +70,7 @@ export default function RouteLive({
   }, [activeDay, days])
 
   const addRoute = (instance: LiveMap) => {
-    if (route.length < 2) return
+    if (route.length < 2 || !line) return
     const color = tokenColor("--primary", 1)
     if (!instance.getSource("route"))
       instance.addSource("route", {
@@ -113,7 +116,7 @@ export default function RouteLive({
       bounds={bounds}
       padding={56}
       scrollZoom={false}
-      labels={{ zoomIn: m("zoomIn"), zoomOut: m("zoomOut") }}
+      labels={labels}
       onStatus={onStatus}
       onStyle={addRoute}
       onReady={(instance, api) => {
@@ -130,7 +133,7 @@ export default function RouteLive({
           element.className = "route-marker"
           element.dataset.routeMarker = String(day)
           element.textContent = formatNumber(locale, day)
-          element.setAttribute("aria-label", t("markerLabel", { day: formatNumber(locale, day), place: stop.name }))
+          element.setAttribute("aria-label", labels.marker(day, stop.name))
           element.toggleAttribute("data-active", day === activeDay)
           element.addEventListener("click", () => select.current(day))
           const marker = new api.Marker({ element, anchor: "center" }).setLngLat([stop.lng, stop.lat]).addTo(instance)

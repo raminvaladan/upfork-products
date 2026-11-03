@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 
 import { LOCALES, type Locale } from "@/lib/i18n/locales"
-import { photosResource, reviewsResource } from "@/lib/site/tour-page.server"
+import { compareResource, pdfResource, photosResource, reviewsResource } from "@/lib/site/tour-page.server"
 
 /**
  * What a tour page needs only when someone reaches for it: all its reviews and every photo's words. Static files, one per tour and language, made on first request and read after that, so a
@@ -13,7 +13,7 @@ export const revalidate = 86_400
 export async function GET(_request: Request, { params }: RouteContext<"/api/tours/[locale]/[slug]/[resource]">) {
   const { locale, slug, resource } = await params
   if (!LOCALES.includes(locale as Locale)) notFound()
-  const data = resource === "reviews" ? await reviewsResource(slug, locale as Locale) : resource === "photos" ? await photosResource(slug, locale as Locale) : null
+  const data = resource === "reviews" ? await reviewsResource(slug, locale as Locale) : resource === "photos" ? await photosResource(slug, locale as Locale) : resource === "compare" ? await compareResource(slug, locale as Locale) : resource === "pdf" ? await pdfResource(slug, locale as Locale) : null
   if (!data) notFound()
   return Response.json(data)
 }

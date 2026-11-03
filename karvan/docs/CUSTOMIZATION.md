@@ -54,6 +54,7 @@ The header, footer and everything that floats live in `src/components/site/`, an
 - **Menus and footer:** `src/lib/site/shell-data.server.ts` computes what they show from the same services as the pages. Nothing in them is typed.
 - **A new panel that loads on intent:** add it to `panelLoaders` in `src/components/site/panels/open.ts`, with its strings in a namespace listed in `src/lib/site/lazy-strings.ts`.
 - **The Demo Navigator** appears only with `NEXT_PUBLIC_DEMO_MODE=true`. Its code isn't loaded unless someone opens it.
+- **Sample bookings on `/track-booking`** show only with `?samples=1` in the address or in demo mode, and never with `NEXT_PUBLIC_API_MODE=http` or `NEXT_PUBLIC_TRACK_SAMPLES=off`. On a plain page no reference from the seeded book is in the HTML.
 - **The Concierge** is `MockAIProvider` in `src/lib/ai/`. To connect a real model, implement `AiProvider` from `src/lib/ai/types.ts`, yield the same events, and construct yours in `concierge-panel.tsx`. Keep the words "demo" out of the panel's strings once it's real.
 - **A header over your own photographs:** `pnpm images:header` measures light text against every picture in `public/images`, in every theme, and prints the scrim strength each needs. `--header-scrim` in `src/styles/shell.css` is that number.
 

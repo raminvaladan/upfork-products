@@ -288,12 +288,15 @@
     background-color: var(--card);
     box-shadow: var(--shadow-sm);
     opacity: 0;
-    transition:
-      transform 360ms var(--ease-karvan),
-      width 360ms var(--ease-karvan);
   }
   .pill-tabs[data-ready] .pill-tabs-pill {
     opacity: 1;
+  }
+  /* Only after it has been placed once: a width that transitions from 0 on load grows on every page, and Chrome counts it as layout shift (0.0013 on a Persian phone). */
+  .pill-tabs[data-settled] .pill-tabs-pill {
+    transition:
+      transform 360ms var(--ease-karvan),
+      width 360ms var(--ease-karvan);
   }
   .pill-tabs-tab {
     position: relative;

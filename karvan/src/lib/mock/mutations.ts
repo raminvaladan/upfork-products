@@ -7,7 +7,7 @@ import { SARA_ID } from "@/lib/mock/ids"
 import { codeOf } from "@/lib/mock/rng"
 import { BALANCE_DUE_DAYS, DEPOSIT_PCT, quote, refundPct, type QuoteExtra } from "@/lib/pricing"
 import type { Extra, TourCore } from "@/lib/schemas/catalog"
-import type { Booking, Payment, PaymentMethod, Refund, Review, ScheduleItem } from "@/lib/schemas/commerce"
+import type { Booking, Lead, Payment, PaymentMethod, Refund, Review, ScheduleItem } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
 
 import { bookingMoney, departureById } from "./selectors/core"
@@ -71,6 +71,37 @@ const notify = (recipientId: string, kind: Notification["kind"], title: Notifica
   read: false,
   createdAt: nowInstant(),
 })
+
+// ---- Leads --------------------------------------------------------------------------------------------------------
+
+export type NewLead = Pick<Lead, "email" | "phone" | "countryCode" | "destinationId" | "valueCents" | "travelers" | "preferredMonth" | "brief"> & { name: string; request: string }
+
+/** A request from /plan-a-trip, in the shape of a seeded lead, so `/admin/leads` (P7f) can't tell them apart. It goes to whichever sales designer holds the fewest open leads. */
+export function createLead(db: Db, input: NewLead): Lead {
+  const sales = db.staff.filter((person) => person.role === "sales")
+  const open = (id: string) => db.leads.filter((lead) => lead.ownerId === id && lead.stage !== "won" && lead.stage !== "lost").length
+  const owner = [...sales].sort((a, b) => open(a.id) - open(b.id) || a.id.localeCompare(b.id))[0]
+  const lead: Lead = {
+    id: `led-${freshId("v")}`,
+    name: { en: input.name, fa: input.name },
+    email: input.email,
+    phone: input.phone,
+    countryCode: input.countryCode,
+    destinationId: input.destinationId,
+    stage: "new",
+    valueCents: input.valueCents,
+    travelers: input.travelers,
+    preferredMonth: input.preferredMonth,
+    request: { en: input.request, fa: input.request },
+    ownerId: owner?.id ?? SYSTEM_ACTOR,
+    source: "direct",
+    bookingId: null,
+    createdAt: nowInstant(),
+    lastContactAt: null,
+    brief: input.brief,
+  }
+  return createRecord("leads", lead)
+}
 
 // ---- Bookings -----------------------------------------------------------------------------------------------------
 

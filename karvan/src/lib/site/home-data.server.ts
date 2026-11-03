@@ -10,6 +10,8 @@ import type { Locale } from "@/lib/i18n/locales"
 import type { TicketCouponData } from "@/components/site/cards/ticket-coupon"
 import type { TourCard } from "@/lib/tour-cards"
 
+import { dealsFor, firstToClose, savingPct, type DealKind } from "./deals"
+import { dealSources, type DealSourceRow } from "./deals.server"
 import { newestCodes, toTourCardData, type TourCardData } from "./tour-card-data"
 
 /**
@@ -32,8 +34,6 @@ const HERO_SLIDES = [
 const SIGNATURE = { slug: "persian-heartland", photoId: "dest-shiraz-cover" }
 const RAIL_LENGTH = 8
 const LAST_MINUTE_DAYS = 21
-const EARLY_BIRD_DAYS = 120
-const WEEKEND_DAYS = 5
 const WALL_SIZE = 12
 const WALL_OWN_LANGUAGE = 10
 const FAQ_TOPICS_ON_HOME = ["booking", "payments", "visas", "changes", "travel"] as const
@@ -41,29 +41,19 @@ const FAQ_PER_TOPIC = 4
 
 export type DealTile = { id: "lastMinute" | "earlyBird" | "weekend" | "honeymoon"; photoId: string; alt: string; count: number; discount: number; from: number; endsOn: string; href: string }
 
-function tile(id: DealTile["id"], photoId: string, cards: readonly TourCard[], href: string, locale: Locale): DealTile | null {
-  const inside = cards.filter((card) => card.wasPriceCents !== null && card.nextDeparture !== null)
-  const cheapest = [...inside].sort((a, b) => a.fromPriceCents - b.fromPriceCents)[0]
+/** A tile's numbers are the kind's on /deals: the same trips, so the count holds when you get there. The seal is the saving on the cheapest of them, the one whose price the tile quotes, and it ends when the first of them stops taking bookings. */
+function tile(id: DealTile["id"], photoId: string, sources: readonly DealSourceRow[], kind: DealKind, href: string, today: string, locale: Locale): DealTile | null {
+  const views = dealsFor(sources, kind, today)
+  const cheapest = [...views].sort((a, b) => a.sale.sale - b.sale.sale)[0]
   if (!cheapest) return null
-  return {
-    id,
-    photoId,
-    alt: photoAlt(photoId, locale),
-    count: inside.length,
-    // The seal belongs with the price beside it: the same tour's saving. The best of each set is 20% in all four, which reads as made up.
-    discount: Math.round((1 - cheapest.fromPriceCents / (cheapest.wasPriceCents as number)) * 100),
-    from: cheapest.fromPriceCents,
-    // A sale price belongs to a departure, so the offer ends when that departure leaves. The soonest is what the chip counts down to.
-    endsOn: inside.map((card) => card.nextDeparture as string).sort()[0] as string,
-    href,
-  }
+  return { id, photoId, alt: photoAlt(photoId, locale), count: views.length, discount: savingPct(cheapest.sale), from: cheapest.sale.sale, endsOn: (firstToClose(views) as NonNullable<ReturnType<typeof firstToClose>>).sale.start, href }
 }
 
 export async function getHomeData(locale: Locale) {
   const today = demoToday()
-  const [cards, deals, trending, lastMinute, destinations, coupons, summary, journal, faqs, staff, wall, sara] = await Promise.all([
+  const [cards, sources, trending, lastMinute, destinations, coupons, summary, journal, faqs, staff, wall, sara] = await Promise.all([
     toursApi.cards(),
-    toursApi.deals(),
+    dealSources(),
     toursApi.trending(RAIL_LENGTH),
     toursApi.lastMinute(RAIL_LENGTH),
     destinationsApi.cards(),
@@ -91,12 +81,11 @@ export async function getHomeData(locale: Locale) {
 
   // ---- Deals.
   const soon = addDays(today, LAST_MINUTE_DAYS)
-  const far = addDays(today, EARLY_BIRD_DAYS)
   const dealTiles = [
-    tile("earlyBird", "deal-5", deals.filter((tour) => (tour.nextDeparture ?? "") >= far), "/deals?kind=early-bird", locale),
-    tile("lastMinute", "deal-1", deals.filter((tour) => (tour.nextDeparture ?? "9") <= soon), "/deals?kind=last-minute", locale),
-    tile("honeymoon", "deal-2", deals.filter((tour) => tour.styles.includes("honeymoon")), "/deals?kind=honeymoon", locale),
-    tile("weekend", "deal-4", deals.filter((tour) => tour.durationDays <= WEEKEND_DAYS), "/deals?kind=weekend", locale),
+    tile("earlyBird", "deal-5", sources, "early-bird", "/deals?kind=early-bird", today, locale),
+    tile("lastMinute", "deal-1", sources, "last-minute", "/deals?kind=last-minute", today, locale),
+    tile("honeymoon", "deal-2", sources, "honeymoon", "/deals?kind=honeymoon", today, locale),
+    tile("weekend", "deal-4", sources, "weekend", "/deals?kind=weekend", today, locale),
   ].filter((item) => item !== null)
   const lastMinuteCount = cards.filter((tour) => tour.nextDeparture !== null && tour.nextDeparture <= soon).length
 

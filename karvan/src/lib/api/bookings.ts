@@ -3,6 +3,8 @@ import type { BookingMoney } from "@/lib/mock/selectors/core"
 import type { Booking, Payment, PaymentMethod, Refund, Review } from "@/lib/schemas/commerce"
 import type { LocalizedText } from "@/lib/schemas/common"
 import type { Invoice } from "@/lib/schemas/commerce"
+import { READY_DAYS, BRIEFING_DAYS, whoMatches, type TrackSample, type TrackView } from "@/lib/site/track"
+import { addDays } from "@/lib/clock"
 
 import { paginate, service, withBook, type ListQuery, type Page } from "./client"
 
@@ -39,15 +41,64 @@ export const bookingsApi = service("bookings", {
         assignee: book.byId(db.staff, booking.assigneeId) ?? null,
       }
     }),
-  /** §8.9: a reference and an e-mail must both match. */
-  track: (ref: string, email: string) =>
+  /** §8.9: a reference, and a last name or e-mail, must both match. One answer for anything else, whichever half was wrong, so this can't be used to find out which references exist. */
+  track: (ref: string, who: string): Promise<TrackView | null> =>
     withBook("bookings.track", (book) => {
       const db = book.live()
-      const booking = book.byId(db.bookings, ref.trim().toUpperCase())
-      if (!booking) return null
-      const customer = book.byId(db.customers, booking.customerId)
-      if (customer?.email.toLowerCase() !== email.trim().toLowerCase()) return null
-      return { booking, money: book.core.bookingMoney(db, booking), tour: book.byId(db.tours, booking.tourId) ?? null }
+      const booking = book.byId(db.bookings, ref)
+      const customer = booking ? book.byId(db.customers, booking.customerId) : undefined
+      if (!booking || !customer || !whoMatches(who, customer)) return null
+      const tour = book.byId(db.tours, booking.tourId)
+      const place = tour ? book.byId(db.destinations, tour.destinationIds[0] as string) : undefined
+      const money = book.core.bookingMoney(db, booking)
+      const refund = db.refunds.find((item) => item.bookingId === booking.id) ?? null
+      const coordinator = book.byId(db.staff, booking.assigneeId)
+      const paid = db.payments.filter((payment) => payment.bookingId === booking.id && payment.status === "succeeded").sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      const first = (name: string) => name.split(" ")[0] ?? name
+      return {
+        ref: booking.id,
+        status: booking.status,
+        firstName: { en: first(customer.name.en), fa: first(customer.name.fa) },
+        tour: tour ? { slug: tour.slug, title: tour.title, photoId: tour.photoIds[0] as string, startCity: tour.startCity, endCity: tour.endCity, days: tour.durationDays } : null,
+        place: place?.name ?? null,
+        startDate: booking.startDate,
+        endDate: booking.endDate,
+        adults: booking.adults,
+        children: booking.children,
+        infants: booking.infants,
+        totalCents: booking.totalCents,
+        paidCents: money.paidCents,
+        dueCents: money.dueCents,
+        balanceDue: booking.schedule.find((item) => item.kind === "balance")?.dueDate ?? null,
+        createdOn: booking.createdAt.slice(0, 10),
+        paidOn: paid.map((payment) => payment.createdAt.slice(0, 10)),
+        cancelledOn: booking.cancelledAt?.slice(0, 10) ?? null,
+        refund: refund ? { status: refund.status, amountCents: refund.amountCents, on: (refund.processedAt ?? refund.requestedAt).slice(0, 10) } : null,
+        coordinator: coordinator ? { name: coordinator.name, title: coordinator.title, email: coordinator.email, seed: coordinator.avatarSeed, languages: coordinator.languages } : null,
+      }
+    }),
+  /** One seeded booking per state a traveler can see, for the page's sample list. Behind `sampleSwitch`. A list of nothing where the book has no such booking today. */
+  trackSamples: (): Promise<TrackSample[]> =>
+    withBook("bookings.trackSamples", (book) => {
+      const db = book.live()
+      const lastName = (customerId: string) => book.byId(db.customers, customerId)?.name.en.split(" ").at(-1) ?? ""
+      const refundOf = (id: string) => db.refunds.find((item) => item.bookingId === id)?.status ?? null
+      const upcoming = db.bookings.filter((booking) => booking.startDate > db.today).sort((a, b) => a.startDate.localeCompare(b.startDate))
+      const paid = upcoming.filter((booking) => booking.status === "fully_paid")
+      const picks: [string, (typeof db.bookings)[number] | undefined, TrackSample["phase"]][] = [
+        ["pending", upcoming.find((booking) => booking.status === "pending"), null],
+        ["confirmed", upcoming.find((booking) => booking.status === "confirmed"), null],
+        ["deposit_paid", upcoming.find((booking) => booking.status === "deposit_paid"), null],
+        ["fully_paid", paid.find((booking) => addDays(booking.startDate, -BRIEFING_DAYS) > db.today), "far"],
+        ["briefing", paid.find((booking) => addDays(booking.startDate, -BRIEFING_DAYS) <= db.today && addDays(booking.startDate, -READY_DAYS) > db.today), "briefing"],
+        ["ready", paid.find((booking) => addDays(booking.startDate, -READY_DAYS) <= db.today), "ready"],
+        ["completed", db.bookings.find((booking) => booking.status === "completed"), null],
+        ["cancelled_pending", db.bookings.find((booking) => booking.status === "cancelled" && refundOf(booking.id) === "pending"), null],
+        ["cancelled_completed", db.bookings.find((booking) => booking.status === "cancelled" && refundOf(booking.id) === "completed"), null],
+        ["cancelled_rejected", db.bookings.find((booking) => booking.status === "cancelled" && refundOf(booking.id) === "rejected"), null],
+        ["cancelled_none", db.bookings.find((booking) => booking.status === "cancelled" && refundOf(booking.id) === null), null],
+      ]
+      return picks.flatMap(([id, booking, phase]) => (booking ? [{ id, ref: booking.id, lastName: lastName(booking.customerId), status: booking.status, refund: booking.status === "cancelled" ? (refundOf(booking.id) ?? "none") : null, phase }] : []))
     }),
   create: (input: NewBooking) => withBook("bookings.create", (book) => book.mutations.createBooking(book.live(), input)),
   setStatus: (ref: string, status: Booking["status"]) => withBook("bookings.setStatus", (book) => book.mutations.setBookingStatus(book.live(), ref, status)),

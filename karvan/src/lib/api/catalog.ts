@@ -1,5 +1,6 @@
 import type { ISODate } from "@/lib/clock"
 import type { DepartureView } from "@/lib/mock/selectors/core"
+import { TRAVEL_STYLES } from "@/lib/schemas/vocabulary"
 import { filterTours, tourFacets, type TourQuery } from "@/lib/tour-cards"
 import type { Extra } from "@/lib/schemas/catalog"
 import type { RegionId } from "@/lib/schemas/common"
@@ -69,12 +70,20 @@ export const destinationsApi = service("destinations", {
         stays: db.stays.filter((stay) => stay.destinationId === destination.id),
       }
     }),
+  /** What a destination's own tours can add on, the things to do there: only extras tied to this place. */
+  activities: (destinationId: string) => withBook("destinations.activities", (book) => book.live().extras.filter((extra) => extra.type === "activity" && extra.destinationIds.includes(destinationId))),
   regions: () => withBook("destinations.regions", (book) => book.live().regions),
   slugs: () => withBook("destinations.slugs", (book) => book.live().destinations.map((item) => item.slug)),
 })
 
 export const stylesApi = service("styles", {
   list: () => withBook("styles.list", (book) => book.live().travelStyles),
+  /** A style page's own words. A chunk of their own, read only by these pages, not part of the book. */
+  editorial: async (slug: string) => {
+    if (!TRAVEL_STYLES.includes(slug as never)) return null
+    const { STYLE_EDITORIAL } = await import("@/lib/mock/content/styles-editorial")
+    return STYLE_EDITORIAL[slug as keyof typeof STYLE_EDITORIAL]
+  },
   detail: (slug: string) =>
     withBook("styles.detail", (book) => {
       const db = book.live()

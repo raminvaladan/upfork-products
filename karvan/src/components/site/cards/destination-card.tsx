@@ -50,6 +50,8 @@ export type DestinationCardProps = {
   /** About `(min-width: 1280px) 16vw, (min-width: 640px) 33vw, 72vw` in a dense grid. Required: the wrong guess costs a hero's weight on a card. */
   sizes: string
   ratio?: "fill" | `${number} / ${number}`
+  /** One more chip beside the months: "Mehr: 24°", from a list that's about one month. */
+  note?: string
   className?: string
 }
 
@@ -57,7 +59,7 @@ export type DestinationCardProps = {
  * Destination Card v2 (§12 row 7): photo, flag, tours, from-price, best months, save. The whole card is one link; the heart sits above it. The picture leans a
  * few pixels toward the pointer, set by a CSS variable on `pointermove`, so no state changes and nothing re-renders.
  */
-export function DestinationCard({ destination, sizes, ratio = "4 / 5", className }: DestinationCardProps) {
+export function DestinationCard({ destination, sizes, ratio = "4 / 5", note, className }: DestinationCardProps) {
   const locale = useLocale() as Locale
   const t = useTranslations("cards.destination")
   const money = useMoney()
@@ -91,6 +93,7 @@ export function DestinationCard({ destination, sizes, ratio = "4 / 5", className
       </button>
       <div className="flex min-w-0 flex-col gap-1.5 p-3.5">
         <ul aria-label={t("bestMonths")} className="flex flex-wrap gap-1">
+          {note ? <li className="rounded-full bg-night-foreground px-2 py-0.5 text-[0.6875rem] leading-4 font-medium whitespace-nowrap text-night">{note}</li> : null}
           {monthChips(locale, destination.bestMonths).map((chip) => (
             <li key={chip} className="rounded-full bg-night/45 px-2 py-0.5 text-[0.6875rem] leading-4 whitespace-nowrap">
               {chip}

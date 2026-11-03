@@ -81,6 +81,12 @@ export const monthName = (locale: Locale, month: number, width: "long" | "short"
 export const bestMonthName = (locale: Locale, month: number) =>
   locale === "fa" ? dateFormat("fa-IR-u-nu-arabext-ca-persian", { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, month - 1, 15)) : monthName(locale, month, "short")
 
+/**
+ * The year's Gregorian months in reading order: January first in English, and in Persian from April, the month called فروردین there, because that's where a Persian year starts. The chart and every month picker read this one list,
+ * so a column and a chip called «مهر» always mean the same month's numbers (October, which Mehr covers most of).
+ */
+export const monthOrder = (locale: Locale) => (locale === "fa" ? [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+
 /** "7 days", "۷ روز". */
 export const formatDays = (locale: Locale, days: number) =>
   new Intl.NumberFormat(intlTag(locale), { style: "unit", unit: "day", unitDisplay: "long" }).format(days)

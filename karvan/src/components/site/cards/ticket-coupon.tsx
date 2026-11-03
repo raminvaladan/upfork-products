@@ -118,7 +118,7 @@ export function TicketCoupon({ coupon, tone = "primary", className }: { coupon: 
           ))}
         </ul>
       </div>
-      <button ref={stub} type="button" onClick={() => void copy()} aria-label={t("copyLabel", { code: coupon.code })} className="ticket-coupon-stub">
+      <button ref={stub} type="button" onClick={() => void copy()} className="ticket-coupon-stub">
         <code ref={code} dir="ltr" className="font-mono text-[0.9375rem] font-semibold tracking-wider select-all sm:text-base">
           {coupon.code}
         </code>

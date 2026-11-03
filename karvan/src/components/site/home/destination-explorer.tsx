@@ -20,7 +20,8 @@ import { WorldDots } from "./world-dots"
 const GlobeIsland = lazyInView<GlobeIslandProps>(() => import("./globe-island").then((module) => module.GlobeIsland), { when: () => matchMedia("(min-width: 64rem)").matches })
 
 export type GlobeIslandProps = {
-  region: RegionId
+  /** "all" lights every place and leaves the globe turning: the destinations index opens that way. */
+  region: RegionId | "all"
   places: ShellDestination[]
   onRegion: (region: RegionId) => void
   labels: { hint: string; tours: (count: number) => string; open: string }

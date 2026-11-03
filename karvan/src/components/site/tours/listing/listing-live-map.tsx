@@ -118,7 +118,7 @@ export default function ListingLiveMap({
         cluster.items.length > 1
           ? `<span class="map-pill-count">${formatNumber(language, cluster.items.length)}</span>`
           : ""
-      entry.element.innerHTML = `${count}<span>${format(from, { compact: true })}</span>`
+      entry.element.innerHTML = `${count} <span>${format(from, { compact: true })}</span>`
       entry.element.setAttribute(
         "aria-label",
         cluster.items.length > 1
