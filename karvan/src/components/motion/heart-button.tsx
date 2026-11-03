@@ -1,8 +1,7 @@
 "use client"
 
 import { Heart } from "lucide-react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -20,16 +19,11 @@ type HeartButtonProps = Omit<React.ComponentProps<typeof Button>, "onChange"> & 
   label: string
 }
 
-/** Save to wishlist (brief §5.5): the heart pops with a burst of particles. Reduced motion: only the fill changes. */
-export function HeartButton({
-  saved,
-  defaultSaved = false,
-  onSavedChange,
-  label,
-  className,
-  ...props
-}: HeartButtonProps) {
-  const reduced = useReducedMotion()
+/**
+ * Save to wishlist (brief §5.5): the heart pops with a burst of particles. Every tour card has one, so it costs no `motion`: it's CSS
+ * keyframes in cards.css, restarted by a key (DECISIONS P4a.3). Reduced motion: only the fill changes.
+ */
+export function HeartButton({ saved, defaultSaved = false, onSavedChange, label, className, ...props }: HeartButtonProps) {
   const [internal, setInternal] = useState(defaultSaved)
   const [burst, setBurst] = useState(0)
   const on = saved ?? internal
@@ -50,32 +44,19 @@ export function HeartButton({
       {...props}
     >
       <span className="relative grid place-items-center">
-        <motion.span
-          key={on ? `on-${burst}` : "off"}
-          initial={false}
-          animate={on && !reduced ? { scale: [1, 1.38, 0.92, 1] } : { scale: 1 }}
-          transition={{ type: "tween", duration: 0.45 }}
-          className="grid"
-        >
+        <span key={on ? `on-${burst}` : "off"} className={cn("grid", on && burst > 0 && "heart-pop")}>
           <Heart className={cn("size-5 transition-colors", on ? "fill-highlight text-highlight" : "text-foreground")} />
-        </motion.span>
-        <AnimatePresence>
-          {on && burst > 0 && !reduced
-            ? PARTICLES.map((particle, index) => (
-                <motion.span
-                  key={`${burst}-${index}`}
-                  aria-hidden="true"
-                  className={cn(
-                    "pointer-events-none absolute size-1.5 rounded-full",
-                    particle.accent ? "bg-accent" : "bg-highlight",
-                  )}
-                  initial={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-                  animate={{ opacity: 0, scale: 0.3, x: particle.x, y: particle.y }}
-                  transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-                />
-              ))
-            : null}
-        </AnimatePresence>
+        </span>
+        {on && burst > 0
+          ? PARTICLES.map((particle, index) => (
+              <span
+                key={`${burst}-${index}`}
+                aria-hidden="true"
+                style={{ "--burst-x": `${particle.x}px`, "--burst-y": `${particle.y}px` } as CSSProperties}
+                className={cn("heart-particle pointer-events-none absolute size-1.5 rounded-full", particle.accent ? "bg-accent" : "bg-highlight")}
+              />
+            ))
+          : null}
       </span>
     </Button>
   )

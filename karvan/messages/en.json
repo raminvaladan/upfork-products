@@ -1004,7 +1004,7 @@
       "search": "Search",
       "locale": "Language and currency, now {currency}",
       "wishlist": "Wishlist",
-      "savedCount": "{count, plural, one {# tour saved} other {# tours saved}}",
+      "savedCount": "{count, plural, one {# saved} other {# saved}}",
       "compare": "Compare tours",
       "compareCount": "{count, plural, one {# tour to compare} other {# tours to compare}}",
       "app": "Get the app",
@@ -1564,6 +1564,262 @@
       "budget": "Budget per person",
       "budgetMin": "Lowest price",
       "budgetMax": "Highest price"
+    }
+  },
+  "cards": {
+    "tour": {
+      "ratingLabel": "Rated {rating} out of 5, {count, plural, one {# review} other {# reviews}}",
+      "noReviews": "No reviews yet",
+      "view": "View tour",
+      "from": "From",
+      "wasPrice": "Was",
+      "private": "Private trip",
+      "group": "Up to {count, number}",
+      "next": "Next: {date}",
+      "noDates": "Dates on request",
+      "seats": "{count, plural, one {Only # seat left} other {Only # seats left}}",
+      "freeCancellation": "Free cancellation",
+      "signature": "Signature",
+      "bestSeller": "Best seller",
+      "isNew": "New",
+      "discount": "{amount}% off"
+    },
+    "destination": {
+      "save": "Save {name}",
+      "unsave": "Remove {name} from saved",
+      "bestMonths": "Best months",
+      "tours": "{count, plural, =0 {No tours yet} one {# tour} other {# tours}}",
+      "from": "from {price}"
+    },
+    "rail": {
+      "back": "Scroll back",
+      "forward": "Scroll forward",
+      "tabs": "Show tours by",
+      "trending": "Trending",
+      "bestSellers": "Best sellers",
+      "newest": "New",
+      "lastMinute": "Last minute"
+    },
+    "explorer": {
+      "regions": "Regions",
+      "all": "All of {region}",
+      "places": "{count, plural, one {# place} other {# places}}",
+      "hint": "Drag to turn. Point at a pin to see the place.",
+      "tours": "{count, plural, =0 {No tours yet} one {# tour} other {# tours}}",
+      "open": "Open this destination"
+    },
+    "hero": {
+      "carousel": "slideshow",
+      "label": "Places we go",
+      "choose": "Choose a place",
+      "show": "Show {place}, {index, number} of {total, number}",
+      "showing": "{place}, {index, number} of {total, number}",
+      "pause": "Pause the slideshow",
+      "play": "Play the slideshow"
+    },
+    "coupon": {
+      "percentOff": "{value}% off",
+      "amountOff": "{amount} off",
+      "endsToday": "Ends today",
+      "endsIn": "Ends in {count, plural, one {# day} other {# days}}",
+      "firstBooking": "First booking",
+      "anyBooking": "Any booking",
+      "minSpend": "Over {amount}",
+      "noMinimum": "No minimum",
+      "appliesTo": "Applies to",
+      "termsLabel": "Terms for {code}",
+      "terms": "Enter the code at checkout, one code per booking. Valid until {date}.",
+      "copyLabel": "Copy the code {code}",
+      "copy": "Copy code",
+      "copied": "{code} copied. Paste it at checkout.",
+      "copyFailed": "Couldn't copy. {code} is selected: press Ctrl+C."
+    },
+    "deal": {
+      "endsToday": "Ends today",
+      "endsIn": "Ends in {count, plural, one {# day} other {# days}}",
+      "countdown": "Ends in {days, plural, =0 {} one {# day,} other {# days,}} {hours}:{minutes}"
+    },
+    "faq": {
+      "none": "No questions match.",
+      "results": "{count, plural, one {# question} other {# questions}} found"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "Journeys, *beautifully* orchestrated",
+      "subtitle": "Small-group and private trips, planned by people who have walked every route and stay with you the whole way.",
+      "rating": "{rating} from {count} reviews",
+      "licensed": "Licensed operator",
+      "flexible": "Flexible booking",
+      "scroll": "Scroll"
+    },
+    "discovery": {
+      "label": "Quick ways in",
+      "under": "Under <price></price>",
+      "lastMinute": "Last minute",
+      "smallGroups": "Small groups",
+      "visa": "Visa-free for you?"
+    },
+    "deals": {
+      "overline": "Offers running now",
+      "title": "Four good reasons to book *early*, or late",
+      "all": "All deals",
+      "tours": "{count, plural, one {# tour} other {# tours}}",
+      "from": "From <price></price>",
+      "cta": "See the tours",
+      "earlyBird": "Early bird {year}",
+      "earlyBirdBody": "Next year's departures at this year's price, with the most rooms still free.",
+      "lastMinute": "Last minute",
+      "lastMinuteBody": "Leaving within three weeks, with seats still open.",
+      "honeymoon": "Honeymoon offers",
+      "honeymoonBody": "Trips for two, with the quiet rooms already chosen.",
+      "weekend": "Weekend getaways",
+      "weekendBody": "Five days or fewer, door to door.",
+      "save": "save"
+    },
+    "destinations": {
+      "overline": "Where we go",
+      "title": "Pick a corner of the *world*",
+      "subtitle": "{places, number} places in {countries, number} countries, each with trips we run ourselves.",
+      "all": "All destinations"
+    },
+    "tours": {
+      "overline": "Tours",
+      "title": "What people are *booking* now",
+      "all": "All {count, number} tours"
+    },
+    "why": {
+      "overline": "Why Karvan",
+      "title": "A small company that picks up the *phone*",
+      "subtitle": "We design every route ourselves and run it with people we know by name.",
+      "statTravelers": "travelers on our trips",
+      "statRating": "average from {count} reviews",
+      "statGuides": "guides of our own",
+      "statSupport": "a person on call, on every trip",
+      "prop1Title": "Routes we have walked",
+      "prop1Body": "A designer has done each trip before you do, and rewrites it when something stops being good.",
+      "prop2Title": "Guides from the place",
+      "prop2Body": "They grew up where you are going, and they know which door to knock on when plans change.",
+      "prop3Title": "Paperwork handled",
+      "prop3Body": "Before you pay, we tell you what your passport needs, and we send the letters for it.",
+      "prop4Title": "Prices with nothing hidden",
+      "prop4Body": "The price on the page is the price you pay, and a deposit holds your place."
+    },
+    "how": {
+      "overline": "How it works",
+      "title": "Four steps, then you just *go*",
+      "chooseTitle": "Choose",
+      "chooseBody": "Search by place, month or budget, and compare up to three trips side by side.",
+      "customizeTitle": "Customize",
+      "customizeBody": "Add a private room, an extra night or an airport pickup, and see the price change as you go.",
+      "bookTitle": "Book securely",
+      "bookBody": "A quarter down holds your place. The balance is due 60 days before you leave.",
+      "travelTitle": "Travel with support",
+      "travelBody": "Your itinerary and tickets work offline, and a real person answers day and night.",
+      "optionRoom": "Private room",
+      "optionDay": "Extra night",
+      "optionAirport": "Airport pickup",
+      "deposit": "Deposit today",
+      "confirmed": "Confirmed",
+      "chatAsk": "Our flight is three hours late.",
+      "chatAnswer": "Seen it. Your driver knows."
+    },
+    "styles": {
+      "overline": "Travel styles",
+      "title": "However *you* like to travel",
+      "all": "All styles",
+      "tours": "{count, plural, one {# tour} other {# tours}}",
+      "count": "{count} travel styles"
+    },
+    "signature": {
+      "stamp": "Signature journey",
+      "rating": "{rating} from {count} reviews",
+      "next": "Next: {date}",
+      "seats": "{count, plural, one {# seat left} other {# seats left}}",
+      "day": "Day {day}",
+      "cta": "See the whole journey",
+      "from": "From"
+    },
+    "offers": {
+      "overline": "Offers",
+      "title": "Keep a code in your *pocket*",
+      "subtitle": "Tear one off and paste it at checkout. They are all running today."
+    },
+    "reviews": {
+      "overline": "Reviews",
+      "title": "What travelers *told* us",
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "stars": "{count, plural, one {# star} other {# stars}}",
+      "verifiedNote": "Verified means we matched the review to a real booking in our records.",
+      "browse": "Browse tours",
+      "filter": "Filter reviews by destination",
+      "all": "All",
+      "storyPlay": "Play the photo story from {place}",
+      "storyPause": "Pause the photo story",
+      "storyTag": "Photo story · {count, number} photos",
+      "ratingLabel": "Rated {rating} out of 5",
+      "verified": "Verified traveler",
+      "writtenFa": "Written in Persian",
+      "writtenEn": "Written in English",
+      "wall": "Reviews"
+    },
+    "journal": {
+      "overline": "From the Journal",
+      "title": "Read this *before* you go",
+      "all": "All stories",
+      "minutes": "{count, plural, one {# min read} other {# min read}}",
+      "category": {
+        "guides": "Guides",
+        "food": "Food",
+        "culture": "Culture",
+        "planning": "Planning",
+        "stories": "Stories"
+      }
+    },
+    "faq": {
+      "overline": "Questions",
+      "title": "Asked before every *trip*",
+      "search": "Search the questions",
+      "placeholder": "Search, for example: deposit",
+      "categories": "Question topics",
+      "allTopics": "All",
+      "topic": {
+        "booking": "Booking",
+        "payments": "Payments",
+        "visas": "Visas",
+        "changes": "Changes and cancellation",
+        "travel": "On the trip"
+      },
+      "emptyTitle": "Nothing here matches that",
+      "emptyBody": "Try a shorter word, or ask us: a person will answer.",
+      "clear": "Clear the search",
+      "helpTitle": "Still need help?",
+      "helpBody": "Write to us, or call. A person answers, in English or Persian.",
+      "helpContact": "Contact us"
+    },
+    "app": {
+      "overline": "The Karvan app",
+      "title": "Your whole trip, in your pocket",
+      "subtitle": "Everything you need on the road, and it keeps working when the signal doesn't.",
+      "offline": "Your itinerary, offline",
+      "live": "Live updates from your guide",
+      "tickets": "E-tickets and vouchers in one place",
+      "qr": "Scan to get the app",
+      "appStoreSmall": "Download on the",
+      "appStore": "App Store",
+      "playSmall": "Get it on",
+      "play": "Google Play",
+      "screenTicket": "Your e-ticket",
+      "screenHello": "Hello {name}",
+      "screenCountdown": "{place} in {count, plural, one {# day} other {# days}}",
+      "screenUpdate": "Pickup moved to 09:30"
+    },
+    "press": {
+      "title": "As seen in",
+      "pause": "Pause the moving names"
+    },
+    "meta": {
+      "description": "Small-group and private trips in 26 countries, planned by people who have walked every route. Search by place, month or budget, compare, and book with a quarter down."
     }
   }
 }

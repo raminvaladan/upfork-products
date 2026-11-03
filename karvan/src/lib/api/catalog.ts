@@ -40,6 +40,7 @@ export const toursApi = service("tours", {
   body: (tourId: string) => withBook("tours.body", (book) => book.bodies.tourBody(book.live(), tourId)),
   deals: () => withBook("tours.deals", (book) => book.catalog.dealTours(book.live())),
   lastMinute: (limit = 6) => withBook("tours.lastMinute", (book) => book.catalog.lastMinute(book.live(), limit)),
+  trending: (limit = 8) => withBook("tours.trending", (book) => book.catalog.trendingTours(book.live(), limit)),
   /** Every published slug, for generateStaticParams and the sitemap. */
   slugs: () => withBook("tours.slugs", (book) => book.live().tours.map((tour) => tour.slug)),
 })

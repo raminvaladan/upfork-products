@@ -24,19 +24,23 @@ export const useRoleStore = create<RoleState>()(
   persist((set) => ({ role: "guest", setRole: (role) => set({ role }) }), { name: STORE_KEYS.role, storage, skipHydration: true }),
 )
 
-type WishlistState = { ids: string[]; toggle: (id: string) => boolean; remove: (id: string) => void }
+/** Tours by id, destinations by slug (§12 row 7's save on a Destination Card). */
+type WishlistState = { ids: string[]; places: string[]; toggle: (id: string) => boolean; remove: (id: string) => void; togglePlace: (slug: string) => void; removePlace: (slug: string) => void }
 export const useWishlistStore = create<WishlistState>()(
   persist(
     (set, get) => ({
       ids: [],
+      places: [],
       toggle: (id) => {
         const saved = get().ids.includes(id)
         set({ ids: saved ? get().ids.filter((item) => item !== id) : [id, ...get().ids] })
         return !saved
       },
       remove: (id) => set({ ids: get().ids.filter((item) => item !== id) }),
+      togglePlace: (slug) => set({ places: get().places.includes(slug) ? get().places.filter((item) => item !== slug) : [slug, ...get().places] }),
+      removePlace: (slug) => set({ places: get().places.filter((item) => item !== slug) }),
     }),
-    { name: STORE_KEYS.wishlist, storage, skipHydration: true, partialize: ({ ids }) => ({ ids }) },
+    { name: STORE_KEYS.wishlist, storage, skipHydration: true, partialize: ({ ids, places }) => ({ ids, places }) },
   ),
 )
 

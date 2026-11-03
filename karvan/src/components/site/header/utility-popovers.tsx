@@ -42,10 +42,13 @@ function WishlistPanel({ onClose }: { onClose: () => void }) {
   const locale = useLocale() as Locale
   const ids = useWishlistStore((state) => state.ids)
   const remove = useWishlistStore((state) => state.remove)
+  const places = useWishlistStore((state) => state.places)
+  const removePlace = useWishlistStore((state) => state.removePlace)
+  const { destinations } = useShellData()
   const money = useMoney()
   const { data, isPending, isError, refetch } = useTourIndex({ enabled: ids.length > 0 })
 
-  if (ids.length === 0) {
+  if (ids.length === 0 && places.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 px-2 py-4 text-center">
         <Illustration name="suitcase" className="size-20" />
@@ -58,10 +61,27 @@ function WishlistPanel({ onClose }: { onClose: () => void }) {
     )
   }
   const tours = ids.flatMap((id) => data?.tours.find((tour) => tour.id === id) ?? [])
+  const savedPlaces = places.flatMap((slug) => destinations.find((place) => place.slug === slug) ?? [])
   return (
     <div className="flex flex-col gap-2" data-wishlist-panel="">
-      <h3 className="text-sm font-semibold">{t("title", { count: ids.length })}</h3>
-      {isPending ? (
+      <h3 className="text-sm font-semibold">{t("title", { count: ids.length + savedPlaces.length })}</h3>
+      {savedPlaces.length > 0 ? (
+        <ul className="-mx-1 flex flex-col gap-0.5" data-saved-places="">
+          {savedPlaces.slice(0, 4).map((place) => (
+            <li key={place.slug} className="group relative flex items-center gap-3 rounded-control p-1 transition-colors duration-150 hover:bg-muted">
+              <KarvanImage id={`dest-${place.slug}-cover`} alt="" sizes="64px" ratio="1 / 1" className="size-11 shrink-0 rounded-control" />
+              <IntentLink href={`/destinations/${place.slug}`} onClick={onClose} className="min-w-0 flex-1 after:absolute after:inset-0 after:rounded-control">
+                <span className="block truncate text-sm font-medium">{place.name}</span>
+                <span className="block truncate text-xs text-muted-foreground">{place.country}</span>
+              </IntentLink>
+              <button type="button" aria-label={t("remove", { name: place.name })} onClick={() => removePlace(place.slug)} className="relative grid size-9 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-150 hover:bg-background hover:text-foreground">
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {ids.length === 0 ? null : isPending ? (
         <div className="flex flex-col gap-2">
           {ids.slice(0, 3).map((id) => (
             <Skeleton key={id} className="h-16" />

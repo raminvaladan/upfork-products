@@ -1,3 +1,4 @@
+import { addDays } from "@/lib/clock"
 import { byId, type Db } from "@/lib/mock/db"
 import type { TourCard } from "@/lib/tour-cards"
 import type { DestinationCore, TourCore } from "@/lib/schemas/catalog"
@@ -10,6 +11,8 @@ export function tourCard(db: Db, tour: TourCore): TourCard {
   const stats = tourStats(db, tour.id)
   const destinations = tour.destinationIds.map((id) => byId(db.destinations, id) as DestinationCore)
   const home = destinations[0] as DestinationCore
+  // A card promises a departure someone can still book: a full one three weeks away says nothing useful.
+  const nextOpen = departuresForTour(db, tour.id).find((view) => view.seatsLeft > 0) ?? null
   return {
     id: tour.id,
     slug: tour.slug,
@@ -45,8 +48,8 @@ export function tourCard(db: Db, tour: TourCore): TourCard {
     reviewCount: stats.rating.count,
     fromPriceCents: stats.fromPriceCents,
     wasPriceCents: stats.wasPriceCents,
-    nextDeparture: stats.nextDeparture?.startDate ?? null,
-    nextSeatsLeft: stats.nextDeparture?.seatsLeft ?? null,
+    nextDeparture: nextOpen?.startDate ?? null,
+    nextSeatsLeft: nextOpen?.seatsLeft ?? null,
     upcomingCount: stats.upcomingCount,
     seasonMonths: tour.seasonMonths,
     bookingCount: stats.bookingCount,
@@ -100,6 +103,18 @@ export function similarTours(db: Db, tourId: string, limit = 6) {
 
 /** §8.6: tours with a deal on a departure that still has seats. */
 export const dealTours = (db: Db) => tourCards(db).filter((card) => card.wasPriceCents !== null)
+
+/** What people booked lately (§8.1's Trending tab): bookings made in the last `days` days, ties broken by reviews. */
+export function trendingTours(db: Db, limit = 8, days = 120) {
+  const since = addDays(db.today, -days)
+  const counts = new Map<string, number>()
+  for (const booking of db.bookings) {
+    if (booking.status !== "cancelled" && booking.createdAt.slice(0, 10) >= since) counts.set(booking.tourId, (counts.get(booking.tourId) ?? 0) + 1)
+  }
+  return tourCards(db)
+    .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) || b.reviewCount - a.reviewCount)
+    .slice(0, limit)
+}
 
 /** §7.1's "Last-minute departures": the next few weeks, with room left. */
 export function lastMinute(db: Db, limit = 6) {

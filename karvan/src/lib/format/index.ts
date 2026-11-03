@@ -16,7 +16,7 @@ export { formatNumber, formatRelative, pluralCategory }
 
 export const t = (text: LocalizedText, locale: Locale) => text[locale]
 
-type DayStyle = "short" | "medium" | "long" | "weekday" | "dayMonth" | "monthYear"
+type DayStyle = "short" | "medium" | "long" | "weekday" | "dayMonth" | "monthYear" | "year"
 
 const DAY_FORMATS: Record<DayStyle, Intl.DateTimeFormatOptions> = {
   short: { dateStyle: "short" },
@@ -25,6 +25,7 @@ const DAY_FORMATS: Record<DayStyle, Intl.DateTimeFormatOptions> = {
   weekday: { weekday: "long", day: "numeric", month: "long" },
   dayMonth: { day: "numeric", month: "short" },
   monthYear: { month: "long", year: "numeric" },
+  year: { year: "numeric" },
 }
 
 /** Building a formatter costs about 90 µs, and a table of a thousand rows asks a thousand times. */
@@ -71,6 +72,13 @@ export function formatTimeAgo(locale: Locale, instant: ISOInstant, now: number) 
 /** A month of the Gregorian year by number, in the locale's script: the book's best months are Gregorian (1 is January). */
 export const monthName = (locale: Locale, month: number, width: "long" | "short" = "long") =>
   dateFormat(locale === "fa" ? "fa-IR-u-nu-arabext-ca-gregory" : intlTag(locale), { month: width, timeZone: "UTC" }).format(Date.UTC(2026, month - 1, 15))
+
+/**
+ * A best-month chip: short in English, and in Persian the Jalali month that covers most of this Gregorian one, because «مارس» on a Persian page reads as a foreign calendar and the
+ * Jalali months have no short form. March is mostly اسفند, and a run still reads right: «اسفند–اردیبهشت».
+ */
+export const bestMonthName = (locale: Locale, month: number) =>
+  locale === "fa" ? dateFormat("fa-IR-u-nu-arabext-ca-persian", { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, month - 1, 15)) : monthName(locale, month, "short")
 
 /** "7 days", "۷ روز". */
 export const formatDays = (locale: Locale, days: number) =>

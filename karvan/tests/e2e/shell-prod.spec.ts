@@ -11,7 +11,7 @@ test("no Demo Navigator without NEXT_PUBLIC_DEMO_MODE, and no route labels in th
   expect(html).not.toContain("Get Karvan")
 })
 
-test("the holding page wears the shell, in both languages", async ({ page }) => {
+test("the home page wears the shell, in both languages", async ({ page }) => {
   for (const [path, dir, word] of [
     ["/", "ltr", "Destinations"],
     ["/fa", "rtl", "مقصدها"],

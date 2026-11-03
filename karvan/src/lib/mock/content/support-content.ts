@@ -1064,6 +1064,88 @@ export const helpArticles: HelpArticle[] = [
 ]
 
 export const faqs: Faq[] = [
+  // ---- Visas ---------------------------------------------------------------------------------------------------------
+  {
+    id: "faq-visa-do-i-need",
+    topic: "visas",
+    order: 1,
+    question: { en: "Do I need a visa for this trip?", fa: "برای این سفر ویزا لازم دارم؟" },
+    answer: {
+      en: "It depends on the passport you hold and the country you enter, and the rules change. Each destination page has a short note, but tell us your nationality before you pay and we will say exactly what applies and how long it takes.",
+      fa: "به گذرنامه‌تان و کشور مقصد بستگی دارد و قوانینش هم عوض می‌شود. در صفحهٔ هر مقصد توضیح کوتاهی هست، ولی پیش از پرداخت ملیت‌تان را بگویید تا دقیق بگوییم چه چیزی لازم است و چقدر طول می‌کشد.",
+    },
+  },
+  {
+    id: "faq-visa-who-applies",
+    topic: "visas",
+    order: 2,
+    question: { en: "Will you get the visa for me?", fa: "ویزا را شما می‌گیرید؟" },
+    answer: {
+      en: "For some countries we arrange the visa or an authorisation code ourselves. For others you apply at an embassy or online, and we send the letters and bookings you need for the application.",
+      fa: "برای بعضی کشورها خودمان ویزا یا کد ورود را می‌گیریم. برای بقیه باید در سفارت یا اینترنتی درخواست بدهید و ما نامه و رزروهایی را که برای پرونده لازم دارید می‌فرستیم.",
+    },
+  },
+  {
+    id: "faq-visa-how-early",
+    topic: "visas",
+    order: 3,
+    question: { en: "How early should I start on the visa?", fa: "از چه زمانی برای ویزا اقدام کنم؟" },
+    answer: {
+      en: "As soon as your dates are firm. Embassy appointments can take weeks, and that is before the application is even looked at. The visa fee goes to the government, not to us.",
+      fa: "همین که تاریخ سفرتان قطعی شد. گرفتن نوبت سفارت گاهی هفته‌ها طول می‌کشد و بررسی پرونده تازه بعد از آن شروع می‌شود. هزینهٔ ویزا هم به دولت پرداخت می‌شود، نه به ما.",
+    },
+  },
+  {
+    id: "faq-visa-refused",
+    topic: "visas",
+    order: 4,
+    question: { en: "What if my visa is refused?", fa: "اگر ویزایم رد شود چه می‌شود؟" },
+    answer: {
+      en: "Tell us straight away. A refusal is treated as a cancellation on the day you tell us, under the usual terms, so an early application protects your money. Some travel insurance covers it: read your policy before you rely on that.",
+      fa: "همان موقع به ما خبر بدهید. رد شدن ویزا مثل لغو رزرو در همان روز حساب می‌شود و همان شرایط همیشگی را دارد؛ برای همین درخواست زودهنگام از پولتان محافظت می‌کند. بعضی بیمه‌های مسافرتی این مورد را پوشش می‌دهند، ولی پیش از تکیه به آن شرایط بیمه‌نامه را بخوانید.",
+    },
+  },
+  // ---- Changes and cancellations -------------------------------------------------------------------------------------
+  {
+    id: "faq-cancel-refund",
+    topic: "changes",
+    order: 1,
+    question: { en: "What do I get back if I cancel?", fa: "اگر لغو کنم چقدر برمی‌گردد؟" },
+    answer: {
+      en: "It counts back from the day the tour starts. More than 60 days before, 90% of what you have paid comes back. From 30 to 60 days, 50%. Fewer than 30 days, nothing. The date of your request is the one that counts.",
+      fa: "از روز شروع تور به عقب حساب می‌شود. بیش از ۶۰ روز مانده، ۹۰ درصد مبلغی که پرداخته‌اید برمی‌گردد. ۳۰ تا ۶۰ روز مانده، ۵۰ درصد. کمتر از ۳۰ روز مانده، مبلغی برنمی‌گردد. ملاک هم تاریخ درخواست شماست.",
+    },
+  },
+  {
+    id: "faq-free-cancellation",
+    topic: "changes",
+    order: 2,
+    question: { en: "What does Free cancellation mean?", fa: "لغو رایگان یعنی چه؟" },
+    answer: {
+      en: "A tour with that badge can be cancelled at no cost up to seven days before departure. Inside those seven days there is no refund, even if you have already paid the balance. The badge is on the tour card and again in the policies on its page.",
+      fa: "توری که این نشان را دارد تا هفت روز پیش از حرکت بدون هزینه لغو می‌شود. در آن هفت روز آخر مبلغی برنمی‌گردد، حتی اگر باقی‌مانده را پرداخته باشید. این نشان روی کارت تور و در بخش قوانین صفحهٔ آن هست.",
+    },
+  },
+  {
+    id: "faq-change-dates",
+    topic: "changes",
+    order: 3,
+    question: { en: "Can I move my trip to other dates?", fa: "می‌توانم تاریخ سفرم را عوض کنم؟" },
+    answer: {
+      en: "Yes, while there is room on the new departure. Write to us from My Trips and we will tell you what changes in the price, since each departure has its own. Your cancellation terms then count from the new date.",
+      fa: "بله، تا وقتی در تاریخ جدید جا باشد. از بخش سفرهای من به ما پیام بدهید تا بگوییم قیمت چه تغییری می‌کند، چون قیمت هر حرکت جداست. از آن پس شرایط لغو هم از روی تاریخ جدید حساب می‌شود.",
+    },
+  },
+  {
+    id: "faq-we-cancel",
+    topic: "changes",
+    order: 4,
+    question: { en: "What if you cancel the trip?", fa: "اگر شما سفر را لغو کنید چه؟" },
+    answer: {
+      en: "You choose: every cent back, or a place on another departure. We only call off a departure when we have to, and we tell you as soon as we know, so you have time to change your plans.",
+      fa: "انتخاب با شماست: کل مبلغ برمی‌گردد، یا جایتان را به تاریخ دیگری منتقل می‌کنیم. فقط وقتی مجبور باشیم حرکتی را لغو می‌کنیم و همین که بدانیم خبر می‌دهیم تا برای تغییر برنامه‌تان وقت داشته باشید.",
+    },
+  },
   // ---- General -------------------------------------------------------------------------------------------------------
   {
     id: "faq-who-is-karvan",

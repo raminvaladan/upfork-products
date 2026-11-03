@@ -50,7 +50,7 @@ const rows: Row[] = [
   { name: "Notification", actual: db.notifications.length, expect: 200 },
   { name: "Journal post", actual: journalPosts.length, expect: 18 },
   { name: "Help article", actual: helpArticles.length, expect: 30 },
-  { name: "FAQ", actual: faqs.length, expect: 40 },
+  { name: "FAQ", actual: faqs.length, expect: 48 },
   { name: "Audit event", actual: db.audit.length, expect: 1000 },
   { name: "Metric day (DECISIONS B5)", actual: db.metrics.length, expect: 541 },
 ]

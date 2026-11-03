@@ -66,7 +66,7 @@ export const PERMISSIONS = [
 
 export const JOURNAL_CATEGORIES = ["guides", "food", "culture", "planning", "stories"] as const
 export const HELP_CATEGORIES = ["booking", "payments", "changes", "documents", "on-the-road", "account"] as const
-export const FAQ_TOPICS = ["general", "booking", "payments", "travel", "safety"] as const
+export const FAQ_TOPICS = ["general", "booking", "payments", "visas", "changes", "travel", "safety"] as const
 export const NOTIFICATION_KINDS = ["booking", "payment", "deal", "system"] as const
 export const AUDIT_ACTIONS = [
   "booking.created",

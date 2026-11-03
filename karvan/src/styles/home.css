@@ -1,0 +1,1553 @@
+/* The home page's sections (§8.1). Route CSS: only `/` loads it. Rhythm comes from shape, not from coloured bands: every section sits on the page's own background, and the only things that change it are a photograph faded through a mask and an object with corners. */
+@layer components {
+  /* ---- Reveal on scroll, without a script. The frame comes from the scroll position, so a fast wheel, an anchor jump or the back button can't leave anything blank, and where scroll timelines don't exist it's simply there. ---- */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rise {
+        animation: home-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0 entry 9rem;
+      }
+    }
+  }
+  @keyframes home-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--primary-text);
+    text-underline-offset: 0.25rem;
+  }
+  .link-arrow:hover {
+    text-decoration-line: underline;
+  }
+
+  /* ---- 1. Hero. ---- */
+  .home-hero {
+    --hero-fade: 6.5rem;
+    --hero-dwell: 8.4s;
+    position: relative;
+    isolation: isolate;
+    color: var(--night-foreground);
+  }
+  /* Only what sits on the photograph takes the night's colours. The console is its own surface, with the page's tokens. */
+  .home-hero h1 {
+    --primary-text: var(--night-primary);
+  }
+  .hero-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: max(100svh, 46rem);
+    padding-block-start: calc(var(--header-h) * 2.4);
+  }
+  /* The picture dissolves into the page through a mask, so it works on any background, in both modes. */
+  .hero-photos {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      to top,
+      transparent 0,
+      rgb(0 0 0 / 0.05) calc(var(--hero-fade) * 0.14),
+      rgb(0 0 0 / 0.17) calc(var(--hero-fade) * 0.28),
+      rgb(0 0 0 / 0.36) calc(var(--hero-fade) * 0.42),
+      rgb(0 0 0 / 0.58) calc(var(--hero-fade) * 0.58),
+      rgb(0 0 0 / 0.8) calc(var(--hero-fade) * 0.74),
+      rgb(0 0 0 / 0.95) calc(var(--hero-fade) * 0.9),
+      black var(--hero-fade)
+    );
+  }
+  .hero-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1600ms cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  .hero-layer[data-shown] {
+    opacity: 1;
+  }
+  .hero-drift {
+    --from: 1.015;
+    --to: 1.11;
+    transform: scale(var(--from));
+    will-change: transform;
+  }
+  .hero-layer[data-drift="out"] .hero-drift {
+    --from: 1.11;
+    --to: 1.015;
+  }
+  .hero-layer[data-shown] .hero-drift {
+    animation: hero-drift 24s linear forwards;
+  }
+  @keyframes hero-drift {
+    from {
+      transform: scale(var(--from));
+    }
+    to {
+      transform: scale(var(--to));
+    }
+  }
+  /* Darker only where the words are: at the foot, and from 1024 px along the reading edge, so the far side of the photograph stays clear. Each is one eased mask reaching zero inside the box. Measured on all five photographs: docs/PROGRESS.md, P4a. */
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-scrim::before,
+  .hero-scrim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--night);
+  }
+  .hero-scrim::before {
+    opacity: 0.84;
+    mask-image: linear-gradient(to top, black 0%, rgb(0 0 0 / 0.95) 14%, rgb(0 0 0 / 0.8) 28%, rgb(0 0 0 / 0.56) 42%, rgb(0 0 0 / 0.32) 56%, rgb(0 0 0 / 0.14) 70%, rgb(0 0 0 / 0.04) 84%, transparent 100%);
+  }
+  .hero-scrim::after {
+    opacity: 0.5;
+    mask-image: linear-gradient(to bottom, transparent 8%, rgb(0 0 0 / 0.5) 22%, black 34%);
+  }
+  @media (min-width: 64rem) {
+    .hero-scrim::after {
+      opacity: 0.66;
+      mask-image: linear-gradient(to right, black 0%, rgb(0 0 0 / 0.9) 20%, rgb(0 0 0 / 0.66) 36%, rgb(0 0 0 / 0.38) 50%, rgb(0 0 0 / 0.14) 64%, rgb(0 0 0 / 0.03) 76%, transparent 84%);
+    }
+    [dir="rtl"] .hero-scrim::after {
+      mask-image: linear-gradient(to left, black 0%, rgb(0 0 0 / 0.9) 20%, rgb(0 0 0 / 0.66) 36%, rgb(0 0 0 / 0.38) 50%, rgb(0 0 0 / 0.14) 64%, rgb(0 0 0 / 0.03) 76%, transparent 84%);
+    }
+  }
+  .hero-content {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-block-start: 1rem;
+  }
+  .hero-content h1 {
+    text-shadow: 0 1px 28px color-mix(in oklab, var(--night) 45%, transparent);
+  }
+  /* The headline comes in word by word (§5.5): words, never letters, so Persian stays joined. Opacity alone, because a transform would need `inline-block`, which swallows the space between words. No script. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-rise {
+      animation: hero-rise 800ms var(--ease-karvan) both;
+    }
+    .hero-words > span {
+      animation: hero-word 800ms var(--ease-karvan) both;
+    }
+    .hero-words > span:nth-child(2) {
+      animation-delay: 80ms;
+    }
+    .hero-words > span:nth-child(3) {
+      animation-delay: 160ms;
+    }
+    .hero-words > span:nth-child(4) {
+      animation-delay: 240ms;
+    }
+    .hero-words > span:nth-child(n + 5) {
+      animation-delay: 320ms;
+    }
+  }
+  @keyframes hero-word {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.875rem);
+    }
+  }
+  .hero-controls {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-block-start: 2.5rem;
+    padding-block-end: var(--hero-fade);
+  }
+  .hero-indicators {
+    position: relative;
+    display: flex;
+  }
+  .hero-indicator {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.125rem 0.5rem;
+    /* Five names and a button share 358 px on a phone: "Cappadocia" at 12 px touched its neighbour. */
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    color: color-mix(in oklab, var(--night-foreground) 74%, transparent);
+    transition: color 300ms var(--ease-karvan);
+  }
+  @media (min-width: 40rem) {
+    .hero-indicator {
+      font-size: 0.875rem;
+    }
+  }
+  .hero-indicator:hover,
+  .hero-indicator[aria-current] {
+    color: var(--night-foreground);
+  }
+  .hero-indicator:focus-visible {
+    outline: 2px solid var(--night-foreground);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+  .hero-indicator-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: currentColor;
+    transition: transform 300ms var(--ease-karvan);
+  }
+  .hero-indicator[aria-current] .hero-indicator-dot {
+    transform: scale(1.5);
+    background-color: var(--accent);
+  }
+  /* The clock. Its end is what advances the slide: there is no JavaScript timer. */
+  .hero-timer {
+    position: absolute;
+    inset-inline: 12%;
+    inset-block-end: 0;
+    height: 2px;
+    border-radius: 999px;
+    background-color: var(--night-foreground);
+    transform-origin: calc(100% * var(--is-rtl)) 0;
+    animation: hero-timer var(--hero-dwell) linear forwards;
+  }
+  @keyframes hero-timer {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .hero-route {
+    position: absolute;
+    inset-inline: 0;
+    /* Its baseline, 3 px up from its foot, runs through the middle of the row of dots. Any lower, and the travelling dot crosses the names (2.15:1 at 390). */
+    inset-block-end: calc(100% - 0.4375rem);
+    color: var(--night-foreground);
+    pointer-events: none;
+  }
+  .hero-route-reveal {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: hero-route var(--hero-dwell) cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+  }
+  @keyframes hero-route {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .hero-route-dot {
+    fill: var(--accent);
+    offset-distance: 0%;
+    offset-rotate: 0deg;
+    animation: hero-route-dot var(--hero-dwell) cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+  }
+  @keyframes hero-route-dot {
+    to {
+      offset-distance: 100%;
+    }
+  }
+  /* At the start of the row: at the end it sat right above the dock's floating button, on any width. */
+  .hero-pause {
+    order: -1;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-block-end: 0.25rem;
+    border-radius: 999px;
+    color: var(--night-foreground);
+    --glass-fill: color-mix(in oklab, var(--night) 42%, transparent);
+    --glass-solid: var(--night-card);
+    --glass-border: color-mix(in oklab, var(--night-foreground) 22%, transparent);
+    --glass-highlight: color-mix(in oklab, var(--night-foreground) 14%, transparent);
+  }
+  /* Hover on the words, the console or the controls holds the slide, and so does a keyboard's focus anywhere in the hero. The bare photograph doesn't: a resting mouse would freeze the hero for good (DECISIONS P4a.2). */
+  .hero-stage[data-paused] .hero-drift,
+  .hero-stage[data-paused] .hero-timer,
+  .hero-stage[data-paused] .hero-route-reveal,
+  .hero-stage[data-paused] .hero-route-dot,
+  .hero-stage:has(:focus-visible) .hero-drift,
+  .hero-stage:has(:focus-visible) .hero-timer,
+  .hero-stage:has(:focus-visible) .hero-route-reveal,
+  .hero-stage:has(:focus-visible) .hero-route-dot {
+    animation-play-state: paused;
+  }
+  @media (hover: hover) {
+    .hero-stage:has([data-hero-hold]:hover, [data-hero-controls]:hover) :is(.hero-drift, .hero-timer, .hero-route-reveal, .hero-route-dot) {
+      animation-play-state: paused;
+    }
+  }
+  .hero-scroll-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    font-size: 0.8125rem;
+    color: color-mix(in oklab, var(--night-foreground) 82%, transparent);
+  }
+  .hero-scroll-cue:hover {
+    color: var(--night-foreground);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-scroll-cue svg {
+      animation: hero-bob 2.4s ease-in-out infinite;
+    }
+  }
+  @keyframes hero-bob {
+    50% {
+      transform: translateY(0.1875rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-layer {
+      transition: none;
+    }
+    .hero-drift,
+    .hero-layer[data-drift="out"] .hero-drift,
+    .hero-layer[data-shown] .hero-drift {
+      animation: none;
+      transform: none;
+      will-change: auto;
+    }
+    .hero-timer,
+    .hero-route-dot,
+    .hero-pause {
+      display: none;
+    }
+    .hero-route-reveal {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* ---- 2. Discovery strip. ---- */
+  .rail-chips {
+    gap: 0.5rem;
+    padding-block: 0.5rem 0.75rem;
+  }
+  .discovery-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    color: var(--card-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-sm);
+    transition:
+      translate 200ms var(--ease-karvan),
+      box-shadow 200ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .discovery-chip:hover {
+      translate: 0 -2px;
+      box-shadow: var(--shadow-md);
+    }
+  }
+
+  /* ---- 3. Deals bento. ---- */
+  .deals-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .deals-bento > li {
+    min-width: 0;
+    min-height: 16rem;
+  }
+  .deals-bento-large {
+    min-height: 26rem !important;
+  }
+  @media (min-width: 40rem) {
+    .deals-bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* One large and three small in two columns: the last runs full width, so no hole is left beside it. */
+    .deals-bento-large,
+    .deals-bento > li:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .deals-bento > li:last-child {
+      grid-column: auto;
+    }
+    .deals-bento {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: clamp(15rem, 19vw, 19rem);
+    }
+    .deals-bento > li {
+      min-height: 0;
+    }
+    .deals-bento-large {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+    .deals-bento > li:nth-child(2) {
+      grid-column: span 2;
+    }
+  }
+  .deal-tile {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-media);
+    padding: 1.25rem;
+    color: var(--night-foreground);
+  }
+  .deals-bento-large .deal-tile {
+    padding: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .deals-bento-large .deal-tile {
+      padding: 2rem;
+    }
+  }
+  .deal-tile-photo img {
+    transition: scale 800ms var(--ease-karvan);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .deal-tile:hover .deal-tile-photo img {
+      scale: 1.04;
+    }
+  }
+  .deal-tile-scrim {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 85%;
+    background-color: var(--night);
+    opacity: 0.86;
+    mask-image: linear-gradient(to top, black 0%, black 30%, rgb(0 0 0 / 0.88) 42%, rgb(0 0 0 / 0.64) 56%, rgb(0 0 0 / 0.36) 72%, rgb(0 0 0 / 0.13) 88%, transparent 100%);
+  }
+  .deal-seal {
+    position: absolute;
+    inset-block-start: 0.875rem;
+    inset-inline-end: 0.875rem;
+    display: grid;
+    place-items: center;
+    rotate: -7deg;
+    transition: rotate 400ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .deal-tile:hover .deal-seal {
+      rotate: -2deg;
+    }
+  }
+  .deal-tile-ends {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.3125rem 0.6875rem;
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--night) 62%, transparent);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .deal-tile-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.5rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-control);
+    background-color: var(--night-foreground);
+    color: var(--night);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ---- 4. Destination explorer. ---- */
+  .explorer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .explorer-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(2rem, 4vw, 4.5rem);
+      align-items: center;
+    }
+  }
+  .explorer-globe {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  .explorer-still {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: center;
+  }
+  .world-dots {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2;
+  }
+  .world-dots-land {
+    position: absolute;
+    inset: 0;
+    background-color: var(--foreground);
+    opacity: 0.3;
+    mask: url("/textures/world-dots.svg") center / 100% 100% no-repeat;
+  }
+  .world-dots-pin {
+    position: absolute;
+    width: 0.375rem;
+    height: 0.375rem;
+    margin: -0.1875rem;
+    border-radius: 999px;
+    background-color: var(--muted-foreground);
+    opacity: 0.6;
+  }
+  .world-dots-pin[data-on] {
+    background-color: var(--primary);
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  /* The canvas is transparent and fades in once it has a frame, over the still map, which goes as it arrives. */
+  .explorer-canvas {
+    position: absolute;
+    inset: 0;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .explorer-canvas:active {
+    cursor: grabbing;
+  }
+  .explorer-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 900ms var(--ease-karvan);
+  }
+  .explorer-canvas canvas[data-ready] {
+    opacity: 1;
+  }
+  .explorer-still:has(~ .explorer-canvas canvas[data-ready]) .world-dots {
+    opacity: 0;
+    transition: opacity 500ms var(--ease-karvan);
+  }
+  .explorer-globe:has(canvas[data-ready]) .world-dots {
+    opacity: 0;
+    transition: opacity 500ms var(--ease-karvan);
+  }
+  .explorer-pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .explorer-pins-still {
+    inset: 25% 0;
+  }
+  .explorer-pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    pointer-events: auto;
+    border-radius: 999px;
+    opacity: 0;
+    will-change: transform;
+  }
+  .explorer-pins-still .explorer-pin {
+    opacity: 1;
+    translate: -50% -50%;
+  }
+  .explorer-pin:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -4px;
+  }
+  .explorer-pin-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: transparent;
+    transition: transform 200ms var(--ease-karvan);
+  }
+  .explorer-pins-still .explorer-pin-dot {
+    background-color: var(--muted-foreground);
+  }
+  .explorer-pin[data-on] .explorer-pin-dot {
+    background-color: var(--primary);
+    box-shadow: 0 0 0 0.1875rem color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+  .explorer-pin:hover .explorer-pin-dot,
+  .explorer-pin[data-open] .explorer-pin-dot {
+    transform: scale(1.6);
+    background-color: var(--accent);
+  }
+  .explorer-preview {
+    position: absolute !important;
+    inset-inline: 10%;
+    inset-block-end: 2%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-card);
+  }
+  .explorer-hint {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 3%;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .explorer-panel {
+    view-transition-name: explorer-panel;
+  }
+  .explorer-tiles {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    padding-block-end: 0.25rem;
+  }
+  .explorer-tiles::-webkit-scrollbar {
+    display: none;
+  }
+  .explorer-tile {
+    flex: none;
+    width: min(72vw, 16.5rem);
+    height: 21rem;
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+  @media (min-width: 64rem) {
+    .explorer-tiles {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: repeat(2, clamp(15rem, 19vw, 18.5rem));
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+    }
+    .explorer-tile {
+      width: auto;
+      height: auto;
+      grid-column: span 2;
+    }
+    /* Five, four or three tiles fill the same two rows, so no region leaves a hole and no tab changes the page's height. */
+    .explorer-tiles[data-tiles="5"] .explorer-tile:nth-child(-n + 2),
+    .explorer-tiles[data-tiles="4"] .explorer-tile,
+    .explorer-tiles[data-tiles="3"] .explorer-tile:nth-child(-n + 2) {
+      grid-column: span 3;
+    }
+    .explorer-tiles[data-tiles="3"] .explorer-tile:last-child {
+      grid-column: span 6;
+    }
+  }
+
+  /* ---- 6. Why Karvan: the photograph runs off the page's edge. ---- */
+  .why-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-block: clamp(2rem, 1rem + 4vw, 5rem);
+  }
+  .why-copy {
+    padding-inline: var(--gutter);
+  }
+  .why-photo {
+    position: relative;
+    min-height: 26rem;
+    overflow: hidden;
+    margin-inline-end: var(--gutter);
+    border-start-end-radius: var(--radius-media);
+    border-end-end-radius: var(--radius-media);
+  }
+  @media (min-width: 64rem) {
+    .why-spread {
+      grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+      gap: clamp(3rem, 5vw, 6.5rem);
+      align-items: center;
+    }
+    .why-photo {
+      margin-inline-end: 0;
+      min-height: 44rem;
+      height: 100%;
+    }
+    .why-copy {
+      padding-inline: 0 max(var(--gutter), calc((100vw - 95rem) / 2));
+    }
+  }
+  .why-stats {
+    /* !important: `.glass` is unlayered and sets position: relative, which beats anything in a layer. */
+    position: absolute !important;
+    inset-inline: 0.875rem;
+    inset-block-end: 0.875rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 1rem 1.125rem;
+    border-radius: var(--radius-card);
+  }
+  @media (min-width: 40rem) {
+    .why-stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      inset-inline: 1.25rem;
+      inset-block-end: 1.25rem;
+    }
+  }
+
+  /* ---- 7. How it works: a tall section, a sticky stage, one scroll timeline. No pin, no script: `sticky` lets go by itself, so nothing can jump, and the wheel always scrolls the page. ---- */
+  .how {
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+  .how-track {
+    position: relative;
+  }
+  .how-line-across {
+    display: none;
+  }
+  .how-steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+    padding-inline-start: 3.25rem;
+  }
+  /* On a phone the route runs down beside the steps, drawn by the same scroll. */
+  .how-steps::before {
+    content: "";
+    position: absolute;
+    inset-block: 1.25rem;
+    inset-inline-start: 1.25rem;
+    border-inline-start: 2px dotted var(--primary-text);
+    opacity: 0.6;
+  }
+  .how-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+  .how-step-number {
+    position: absolute;
+    inset-inline-start: -3.25rem;
+    inset-block-start: 0;
+    display: grid;
+    place-items: center;
+    width: 2.625rem;
+    height: 2.625rem;
+    border-radius: 999px;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 0 0 0.375rem var(--background);
+  }
+  .how-art {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 6rem;
+    padding: 0.875rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    box-shadow: var(--shadow-xs);
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .how-steps::before {
+        animation: how-down linear both;
+        animation-timeline: view();
+        animation-range: entry 25% cover 72%;
+      }
+    }
+  }
+  @keyframes how-down {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @media (min-width: 64rem) {
+    .how-art {
+      min-height: 11rem;
+      margin-block-end: 0.5rem;
+    }
+    .how-line-across {
+      display: block;
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 0;
+      width: 100%;
+      height: 3.75rem;
+      color: var(--primary-text);
+    }
+    .how-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(1.5rem, 3vw, 3.5rem);
+      padding-inline-start: 0;
+      padding-block-start: 0;
+    }
+    .how-steps::before {
+      display: none;
+    }
+    .how-step-number {
+      position: relative;
+      inset: auto;
+      margin-block-end: 0.5rem;
+      margin-block-start: 0.5625rem;
+    }
+  }
+  @media (min-width: 64rem) and (min-height: 41rem) {
+    .how {
+      height: 240vh;
+      padding-block: 0;
+      view-timeline: --how block;
+    }
+    .how-stage {
+      position: sticky;
+      inset-block-start: 0;
+      height: 100vh;
+      padding-block: calc(var(--header-h) * 0.5) 1rem;
+    }
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .how-line-reveal {
+          stroke-dasharray: 1;
+          animation: how-draw linear both;
+          animation-timeline: --how;
+          animation-range: contain 4% contain 86%;
+        }
+        .how-step {
+          animation: how-light linear both;
+          animation-timeline: --how;
+          animation-range: contain calc(var(--step) * 25% + 1%) contain calc(var(--step) * 25% + 13%);
+        }
+        .how-art {
+          animation: how-art linear both;
+          animation-timeline: --how;
+          animation-range: contain calc(var(--step) * 25% + 1%) contain calc(var(--step) * 25% + 13%);
+        }
+        .how-step-number {
+          animation: how-stamp linear both;
+          animation-timeline: --how;
+          animation-range: contain calc(var(--step) * 25% + 1%) contain calc(var(--step) * 25% + 11%);
+        }
+      }
+    }
+  }
+  @keyframes how-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  /* A step waits lower and grey, never faded: its words are readable the whole time. At 32% opacity they measured 2.04:1 while the stage held them on screen. */
+  @keyframes how-light {
+    from {
+      transform: translateY(0.75rem);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes how-art {
+    from {
+      filter: grayscale(1);
+      box-shadow: none;
+    }
+    to {
+      filter: none;
+      box-shadow: var(--shadow-md);
+    }
+  }
+  @keyframes how-stamp {
+    from {
+      background-color: var(--muted);
+      color: var(--muted-foreground);
+    }
+    to {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+  }
+
+  /* ---- 8. Travel styles. ---- */
+  .styles-rail {
+    gap: 0.875rem;
+  }
+  .style-card-item {
+    flex: none;
+    width: clamp(15rem, 21vw, 21rem);
+  }
+  .style-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 3 / 4.5;
+    overflow: hidden;
+    padding: 1.25rem;
+    border-radius: var(--radius-media);
+    color: var(--night-foreground);
+  }
+  .style-card-photo img {
+    transition: scale 900ms var(--ease-karvan);
+  }
+  .style-card-scrim {
+    position: absolute;
+    inset: 0;
+    background-color: var(--night);
+    opacity: 0.8;
+    mask-image: linear-gradient(to top, black 0%, rgb(0 0 0 / 0.86) 22%, rgb(0 0 0 / 0.46) 44%, rgb(0 0 0 / 0.16) 66%, rgb(0 0 0 / 0.16) 86%, rgb(0 0 0 / 0.4) 100%);
+    transition: opacity 350ms var(--ease-karvan);
+  }
+  /* The words rise by transform: changing a box's height on hover counts as layout shift in Chrome (0.0014 measured), since a hover isn't input to the metric. */
+  .style-card-text {
+    --more: 5.5rem;
+    transition: transform 420ms var(--ease-karvan);
+  }
+  .style-card-more {
+    display: block;
+    transition: opacity 320ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .style-card-more {
+      height: var(--more);
+      overflow: hidden;
+      opacity: 0;
+    }
+    .style-card-text {
+      transform: translateY(calc(var(--more) + 0.25rem));
+    }
+    .style-card:hover .style-card-text,
+    .style-card:focus-visible .style-card-text {
+      transform: none;
+    }
+    .style-card:hover .style-card-more,
+    .style-card:focus-visible .style-card-more {
+      opacity: 1;
+    }
+    .style-card:hover .style-card-photo img,
+    .style-card:focus-visible .style-card-photo img {
+      scale: 1.05;
+    }
+    .style-card:hover .style-card-scrim,
+    .style-card:focus-visible .style-card-scrim {
+      opacity: 0.94;
+    }
+  }
+  .style-card:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .style-card-text,
+    .style-card-more,
+    .style-card-photo img {
+      transition: none;
+    }
+  }
+
+  /* ---- 9. Signature: comes out of the page and goes back into it through one mask. ---- */
+  .signature {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: max(100svh, 48rem);
+    color: var(--night-foreground);
+    --primary-text: var(--night-primary);
+  }
+  .signature-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.2) 2.5rem, rgb(0 0 0 / 0.56) 5rem, rgb(0 0 0 / 0.88) 7.5rem, black 10rem, black calc(100% - 10rem), rgb(0 0 0 / 0.88) calc(100% - 7.5rem), rgb(0 0 0 / 0.56) calc(100% - 5rem), rgb(0 0 0 / 0.2) calc(100% - 2.5rem), transparent 100%);
+  }
+  .signature-parallax {
+    transform: scale(1.16);
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .signature-parallax {
+        animation: signature-drift linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes signature-drift {
+    from {
+      transform: translateY(-7%) scale(1.16);
+    }
+    to {
+      transform: translateY(7%) scale(1.16);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .signature-parallax {
+      transform: none;
+    }
+  }
+  .signature-scrim {
+    position: absolute;
+    inset: 0;
+  }
+  .signature-scrim::before,
+  .signature-scrim::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--night);
+  }
+  .signature-scrim::before {
+    opacity: 0.86;
+    mask-image: linear-gradient(to top, black 0%, black 18%, rgb(0 0 0 / 0.86) 32%, rgb(0 0 0 / 0.58) 46%, rgb(0 0 0 / 0.3) 60%, rgb(0 0 0 / 0.1) 76%, transparent 92%);
+  }
+  .signature-scrim::after {
+    opacity: 0.5;
+  }
+  @media (min-width: 64rem) {
+    .signature-scrim::after {
+      opacity: 0.74;
+      mask-image: linear-gradient(to right, black 0%, rgb(0 0 0 / 0.88) 24%, rgb(0 0 0 / 0.58) 40%, rgb(0 0 0 / 0.24) 54%, rgb(0 0 0 / 0.05) 68%, transparent 78%);
+    }
+    [dir="rtl"] .signature-scrim::after {
+      mask-image: linear-gradient(to left, black 0%, rgb(0 0 0 / 0.88) 24%, rgb(0 0 0 / 0.58) 40%, rgb(0 0 0 / 0.24) 54%, rgb(0 0 0 / 0.05) 68%, transparent 78%);
+    }
+  }
+  .signature-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding-block: 11rem 8rem;
+  }
+  /* A stamp in the night's own ink: the preset's highlight is chosen for paper, and its red was hard to read on this photograph. */
+  .signature-stamp {
+    align-self: flex-start;
+    padding: 0.375rem 0.75rem;
+    rotate: -2deg;
+    border-radius: 0.375rem;
+    color: var(--night-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: var(--overline-tracking);
+    box-shadow:
+      inset 0 0 0 1px var(--accent),
+      inset 0 0 0 3px transparent,
+      inset 0 0 0 3.5px color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+  .signature-days {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+    padding-block-start: 0.875rem;
+  }
+  @media (min-width: 64rem) {
+    .signature-days {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .signature-days::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 1.125rem;
+      border-block-start: 2px dotted color-mix(in oklab, var(--night-foreground) 45%, transparent);
+    }
+  }
+  .signature-day-dot {
+    position: relative;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+  }
+  .signature-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-control);
+    background-color: var(--night-foreground);
+    color: var(--night);
+    font-weight: 500;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .signature-cta:hover {
+    background-color: var(--night-primary);
+  }
+
+  /* ---- 11. The review wall. ---- */
+  .reviews-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .reviews-layout {
+      grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+      gap: clamp(2.5rem, 4vw, 5rem);
+    }
+    .reviews-side {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + 1.5rem);
+      align-self: start;
+    }
+  }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-inline: 0.875rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition:
+      background-color 150ms var(--ease-karvan),
+      color 150ms var(--ease-karvan),
+      border-color 150ms var(--ease-karvan);
+  }
+  @media (pointer: coarse) {
+    .filter-chip {
+      min-height: 2.75rem;
+    }
+  }
+  .filter-chip:hover {
+    background-color: var(--muted);
+  }
+  .filter-chip[aria-pressed="true"] {
+    background-color: var(--foreground);
+    border-color: var(--foreground);
+    color: var(--background);
+  }
+  .filter-chip:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* A phone gets a rail: fourteen reviews stacked were four screens of thumb travel before the next section. */
+  .review-wall {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain;
+  }
+  .review-wall::-webkit-scrollbar {
+    display: none;
+  }
+  .review-wall > .review-card-item {
+    flex: none;
+    width: min(84vw, 22rem);
+    padding-block-end: 0;
+    scroll-snap-align: start;
+  }
+  /* Equal heights in the rail, with the author at the foot: a short review's spare room falls between its words and its name, not as a blank card end. */
+  .review-wall .review-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  @media (min-width: 40rem) {
+    .review-wall {
+      display: block;
+      overflow: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+      columns: 2;
+      column-gap: 1.125rem;
+    }
+    .review-wall > .review-card-item {
+      width: auto;
+      padding-block-end: 1.125rem;
+      break-inside: avoid;
+    }
+    .review-wall .review-card {
+      display: block;
+      height: auto;
+    }
+  }
+  @media (min-width: 80rem) {
+    .review-wall {
+      columns: 3;
+    }
+  }
+  .review-card-item[hidden] {
+    display: none;
+  }
+  .review-card {
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    color: var(--card-foreground);
+  }
+  .story-player {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+  .story-frame {
+    position: absolute;
+    inset: 0;
+    transition: opacity 800ms var(--ease-karvan);
+  }
+  .story-progress {
+    position: absolute;
+    inset-inline: 0.75rem;
+    inset-block-end: 0.625rem;
+    z-index: 2;
+    display: flex;
+    gap: 0.25rem;
+  }
+  .story-progress > span {
+    flex: 1;
+    height: 2px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--night-foreground) 35%, transparent);
+  }
+  .story-progress > span > span {
+    display: block;
+    height: 100%;
+    background-color: var(--night-foreground);
+    transform: scaleX(0);
+    transform-origin: calc(100% * var(--is-rtl)) 0;
+  }
+  .story-progress > span[data-done] > span {
+    transform: scaleX(1);
+  }
+  .story-progress > span[data-now] > span {
+    animation: hero-timer var(--story-beat) linear forwards;
+  }
+  .story-player:not([data-playing]) .story-progress > span[data-now] > span {
+    animation-play-state: paused;
+  }
+
+  /* ---- 12. Journal. ---- */
+  .journal-photo {
+    transition: scale 800ms var(--ease-karvan);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .group\/story:hover .journal-photo {
+      scale: 1.04;
+    }
+  }
+
+  /* ---- 13. FAQ. ---- */
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .faq-layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+      gap: clamp(3rem, 5vw, 6rem);
+    }
+    .faq-side {
+      position: sticky;
+      inset-block-start: calc(var(--header-h) + 1.5rem);
+      align-self: start;
+    }
+  }
+  [data-faq-group][hidden],
+  [data-faq-item][hidden],
+  [data-faq-groups][hidden],
+  [data-faq-empty][hidden] {
+    display: none;
+  }
+  .faq-item {
+    border-block-end: 1px solid var(--border);
+    interpolate-size: allow-keywords;
+  }
+  .faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding-block: 0.875rem;
+    list-style: none;
+    cursor: pointer;
+    font-weight: 500;
+    border-radius: 0.375rem;
+  }
+  .faq-question::-webkit-details-marker {
+    display: none;
+  }
+  .faq-question:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .faq-plus {
+    position: relative;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .faq-plus::before,
+  .faq-plus::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(50% - 1px);
+    height: 2px;
+    border-radius: 999px;
+    background-color: var(--muted-foreground);
+    transition: rotate 280ms var(--ease-karvan);
+  }
+  .faq-plus::after {
+    rotate: 90deg;
+  }
+  .faq-item[open] .faq-plus::after {
+    rotate: 0deg;
+  }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 300ms var(--ease-karvan),
+      content-visibility 300ms allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    block-size: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item::details-content,
+    .faq-plus::after {
+      transition: none;
+    }
+  }
+  .help-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-card);
+    background-color: var(--muted);
+  }
+  .help-card-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-control);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .help-card-button-quiet {
+    background-color: transparent;
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  /* ---- 14. App: a night object with corners. Its edge is its own, so there's no seam across the page. ---- */
+  .app-band {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 4.5rem);
+    padding-block-end: 0;
+    border-radius: calc(var(--radius-media) * 1.34);
+  }
+  @media (min-width: 64rem) {
+    .app-band {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: 3rem;
+      padding-block-end: clamp(1.5rem, 4vw, 4.5rem);
+      min-height: 36rem;
+      align-items: center;
+    }
+  }
+  .store-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 11rem;
+    min-height: 3rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: var(--radius-control);
+    box-shadow: inset 0 0 0 1px var(--night-border);
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .store-badge:hover {
+    background-color: color-mix(in oklab, var(--night-foreground) 8%, transparent);
+  }
+  .app-devices {
+    position: relative;
+    z-index: 2;
+    height: 25rem;
+    margin-block-end: -5rem;
+  }
+  @media (min-width: 64rem) {
+    .app-devices {
+      position: absolute;
+      inset-block: 2.5rem 0;
+      inset-inline-end: clamp(1rem, 4vw, 5rem);
+      width: min(44%, 32rem);
+      height: auto;
+      margin: 0;
+    }
+  }
+  .app-phone {
+    position: absolute;
+    width: 14.5rem;
+    aspect-ratio: 9 / 18.5;
+    padding: 0.4375rem;
+    border-radius: 2.25rem;
+    background-color: color-mix(in oklab, var(--night) 80%, var(--night-foreground));
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--night-foreground) 16%, transparent),
+      0 24px 60px color-mix(in oklab, var(--night) 70%, transparent);
+  }
+  .app-phone-front {
+    inset-inline-start: 50%;
+    inset-block-start: 0;
+    margin-inline-start: -8.5rem;
+    z-index: 2;
+  }
+  .app-phone-back {
+    inset-inline-start: 50%;
+    inset-block-start: 2.5rem;
+    margin-inline-start: -1rem;
+    rotate: calc(var(--dir) * 7deg);
+    scale: 0.92;
+    opacity: 0.96;
+  }
+  /* A barcode, not a fake QR: bars of two widths from one repeating gradient, so it needs no markup per bar. */
+  .app-barcode {
+    height: 3rem;
+    border-radius: 0.25rem;
+    background-image: repeating-linear-gradient(to right, var(--foreground) 0 2px, transparent 2px 4px, var(--foreground) 4px 5px, transparent 5px 9px, var(--foreground) 9px 12px, transparent 12px 14px);
+  }
+  .app-screen {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 1.8125rem;
+    background-color: var(--night);
+    color: var(--night-foreground);
+  }
+
+  /* ---- 15. Press. ---- */
+  .press-marquee {
+    position: relative;
+  }
+  .press-marquee:has(input:checked) .marquee {
+    animation-play-state: paused;
+  }
+  .press-pause {
+    position: absolute;
+    inset-block-start: -2.75rem;
+    inset-inline-end: var(--gutter);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--muted-foreground);
+  }
+  .press-pause:hover {
+    background-color: var(--muted);
+  }
+  .press-pause:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+  }
+  .press-pause-icon {
+    width: 0.625rem;
+    height: 0.75rem;
+    border-inline: 3px solid currentColor;
+  }
+  .press-pause:has(input:checked) .press-pause-icon {
+    width: 0;
+    height: 0;
+    border-inline: 0;
+    border-block: 0.4375rem solid transparent;
+    border-inline-start: 0.6875rem solid currentColor;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .press-pause {
+      display: none;
+    }
+  }
+}
+
+/* The explorer's cards crossfade between regions, and nothing else on the page takes part. */
+::view-transition-group(explorer-panel) {
+  animation-duration: 320ms;
+}

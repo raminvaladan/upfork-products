@@ -24,7 +24,8 @@ export function FixtureStoreButtons() {
     <div className="container-marketing py-6" data-fixture-store="">
       <div className="flex flex-wrap gap-2">
         {ids.map((id, index) => (
-          <span key={id} className="flex gap-1">
+          // By position: the real ids arrive after a fetch, and a new key would remount the row, which the CLS test then counts.
+          <span key={index} className="flex gap-1">
             <button type="button" className="rounded-control border px-3 py-2 text-sm" data-save={index} onClick={() => toggleSave(id)}>
               Save {index}
             </button>

@@ -1330,3 +1330,281 @@ orchestrator reviews them before anything is published. Numbers are `P<phase>.<n
 - fix: `nowInstant()` returns the frozen day at the current time on the operator's wall clock when the variable is set. My first fix kept the UTC time, and it failed the same way: the books count in the operator's day (UTC+3), so a UTC time after 21:00 still landed on the next day.
 - check: `pnpm test:unit`: 107 passed on 2026-11-03, with the same test pinned to 2026-11-02.
 - evidence: the failure above, in `.cache/qa/final.log`. The fix is in `src/lib/clock.ts`.
+
+## P4a.1 — A crossfade that fades both pictures shows the page through: 157 of 255 where 125.6 belonged, a flash on every slide
+- kind: design
+- rule: If a crossfade looks like it dips or flashes, fade only the incoming layer over a fully opaque outgoing one, and remove the old layer after. Two layers at 50% let 25% of what's behind show.
+- applies_to: other: image crossfades over any background, light or dark page
+- packages: none (Playwright screenshots, mean sRGB of a 1000 x 400 area)
+- assumed: a crossfade is one picture going 1 to 0 while the other goes 0 to 1, as most slideshow snippets do it.
+- happened: `node scripts/qa/home-measure.mjs crossfade`, two real hero layers held by hand. Light page, from 118.8 to 132.4: at the midpoint the straight line says 125.6, fading both gives 157.0 (+31.4, a white flash). Dark page, from 112.4 to 125.3: expected 118.9, both gives 94.9 (-24, a dark dip). Incoming only: 125.6 and 118.9, exactly on the line, at 25%, 50% and 75% too.
+- why: opacity composites. At 50/50 the two layers cover 75% of the pixel, and the page behind supplies the rest. The hero's mask makes that page visible by design.
+- fix: `.hero-layer` fades only the new layer in, the old one stays at opacity 1 under it, and a timer removes it after the fade. Nothing fades until `img.decode()` has resolved, so it never starts over an empty box.
+- check: test "crossfades by fading only the incoming picture" reads the two layers mid-fade: first is 1, second under 1. `.cache/qa/p4a/motion-hero.jpg`, 8 frames through a fade at 170 ms, opened: no dip, no flash.
+- evidence: the figures above, 2026-11-03.
+
+## P4a.2 — cobe 2's README passes width x 2 and devicePixelRatio 2: that's four times the pixels, 2196 backing for a 549 px box
+- kind: not-in-docs
+- rule: If a cobe 2 globe is slow on a high-DPI screen, check `canvas.width`: cobe multiplies `width` by `devicePixelRatio` itself. Pass CSS pixels in `width` and the ratio in `devicePixelRatio`.
+- applies_to: cobe@>=2 <3
+- packages: cobe@2.0.1
+- assumed: from its Quick Start (`devicePixelRatio: 2, width: 1000, height: 1000` on a 500 px canvas) that `width` was the backing size, so I passed `size * ratio`.
+- happened: `node scripts/qa/home-measure.mjs globe`: DPR 1: canvas 549 css, 549 backing. DPR 2: 549 css, 2196 backing. DPR 3, capped at 2: 2196 again. 4.8 million pixels through a fragment shader, where 1.2 million are all a 2x screen can show.
+- why: the backing store is `width * devicePixelRatio`, read from the measurement.
+- fix: `width: size, height: size, devicePixelRatio: Math.min(devicePixelRatio, 2)`, and the same in `update()`.
+- check: the same run after the fix: DPR 2, 549 css, 1098 backing; DPR 3, capped at 2, 1098. DPR 1 unchanged at 549.
+- evidence: before and after: the figures above, 2026-11-03.
+
+## P4a.3 — What a globe costs: cobe 5.8 KB gzip against 452 KB and a tile server for MapLibre, and an off-screen stop you must write yourself
+- kind: design
+- rule: If a page needs a globe with dots, not streets, use cobe: 5.8 KB gzip, no network. cobe 2 has no loop: your own rAF is the only one, so stop it off-screen and with the tab hidden.
+- applies_to: cobe@>=2 <3, maplibre-gl@>=6 <7
+- packages: cobe@2.0.1, maplibre-gl@6.16.0
+- assumed: a WebGL globe would be the heavy part of the page.
+- happened: gzip of what ships: `cobe/dist/index.esm.js` 5.8 KB (with its land texture inside). `maplibre-gl.mjs` 295.0 KB, worker 147.2 KB, CSS 10.2 KB: 452.4 KB, then a style and tiles from a server. Draw calls per second with the globe in view: 121 at any DPR (two programs at 60 fps). Off-screen: 0.
+- why: the land is one 256 x 128 texture and the dots are computed in the fragment shader, so what it costs is fill, which is why the pixel bug in P4a.2 mattered.
+- fix: cobe, loaded as the section comes near, on screens of 1024 px and up. A phone gets tabs and a rail and never asks for it.
+- check: tests "loads in view on a desktop, stops off-screen", "a phone gets tabs and a rail". Main-thread time per second in headless Chrome with software GL was noise, not a finding: in view 376 ms against 343 away in one run, 581 against 653 in another.
+- evidence: `home-measure.mjs globe`, 2026-11-03. Not measured on a real GPU or a phone.
+
+## P4a.4 — A hover that changes a box's height counts as layout shift: the style cards' reveal cost 0.0014 CLS during a plain scroll
+- kind: design
+- rule: If CLS rises during scrolling with nothing loading, look for hover effects: a `grid-template-rows` reveal under a resting pointer is a layout shift, since hover isn't input. Move the words with `transform`.
+- applies_to: other: Chrome's layout-shift metric, hover reveals
+- packages: none
+- assumed: a change inside a card with a fixed aspect ratio can't move the page, so it can't count.
+- happened: `home-weight.mjs` with the pointer resting mid-page: CLS 0.00142 at 1440 en, and the sources named `SPAN.mt-auto flex flex-col gap-1`, the style card's text, at 9 s, as cards slid under the pointer. Nothing outside the card moved.
+- why: layout-shift counts any box whose position changes between frames without recent input, and a mouse hover isn't input to it.
+- fix: the text is translated down by the height of what's hidden, and rises by `transform`. The hidden part keeps its height all the time, so no layout changes. It also runs on the compositor.
+- check: the same run after the fix: CLS 0 at 1440 en, with the pointer resting in the middle of the page.
+- evidence: `.cache/qa/p4a` weight runs, before and after.
+
+## P4a.5 — A resting mouse prefetches every link that scrolls under it: 10 RSC requests per scroll, 4 with a 140 ms dwell
+- kind: not-in-docs
+- rule: If an intent-prefetching link still fetches during a scroll, Chrome is sending hover to what slides under a still pointer. Require the pointer to stay about 140 ms before counting it as intent.
+- applies_to: next@>=16.4 <17, other: hover-intent prefetch
+- packages: next@16.4.3
+- assumed: `mouseenter` means someone reached for the link (P3's IntentLink).
+- happened: scroll through `/` by wheel with the pointer resting mid-page: RSC requests 10 at 1440 en, 6 at 1440 fa. On load: 0. They came from cards passing under the pointer.
+- why: Chrome updates hover after a scroll, so `mouseenter` fires on each link as it arrives.
+- fix: `IntentLink` sets intent 140 ms after `mouseenter` and cancels on `mouseleave`. Focus and touch stay immediate.
+- check: the same run after the fix: 4 at 1440 en, 3 at 1440 fa. With the pointer at the page's edge, 0 at 1440 en and 390 en.
+- evidence: `node scripts/qa/home-weight.mjs`, before and after, 2026-11-03.
+
+## P4a.6 — `.glass` is unlayered, so it beat `absolute` on the same element: hearts sat at the wrong end of the card and the stats at the top of the photo
+- kind: my-mistake
+- rule: If `absolute` or `end-*` seems ignored on a `.glass` element, it is: unlayered CSS beats Tailwind 4's layers, and `.glass` sets `position: relative`. Use `absolute!`, or `!important` in the layered class.
+- applies_to: tailwindcss@>=4 <5
+- packages: tailwindcss@4.3.3 through @tailwindcss/postcss
+- assumed: a utility on the element wins over a class in a stylesheet, as it did in Tailwind 3 by source order. P3.5 had recorded the same trap for a different file and I still walked into it.
+- happened: on the 1440 sheet the heart on every Destination Card sat at the start corner with an `end-2.5` class, and the Why Karvan stats panel sat at the top of the photograph, in the flow, with `inset-block-end`.
+- why: `utilities.css` is imported plain, so `.glass { position: relative }` outranks everything in `@layer`.
+- fix: `absolute!` on the two buttons, `position: absolute !important` in `.why-stats` and `.explorer-preview`.
+- check: the next section frames: hearts at the end corner in both directions, stats at the foot of the photo.
+- evidence: `.cache/qa/p4a/scroll-1440-light-en.jpg` (first run) against `sections-a.jpg`.
+
+## P4a.7 — Setting the night's tokens on the hero section turned the console's labels white on its white glass
+- kind: design
+- rule: If a light-glass component sits inside a photo section and its text fades out, the section set `--foreground` or `--muted-foreground`: scope those to the words on the photo, not to the section.
+- applies_to: other: CSS custom properties as design tokens, components with their own surface inside a themed section
+- packages: none
+- assumed: `.home-hero { --foreground: var(--night-foreground) }` was the tidy way to make everything on the photograph light, as `.band-night` does.
+- happened: in the hero frames at 1440 light, the console read as pale grey on pale glass: "Where to", "Anywhere", "2 travelers". In dark mode it looked fine, so a dark-only check would have missed it.
+- why: custom properties inherit into the console, which draws its text with `text-foreground` over `--glass-fill`, and it has no reason to reset them.
+- fix: the section sets `color` only; `--primary-text` is set on the `h1` alone; the pause button names its colour. That wasn't enough: at full size the labels were still pale, because plain `color` inherits too and the console's fields don't set their own. The console's wrapper now says `text-foreground`.
+- check: `first-1440-light.jpg`, opened at full size, after removing the tokens: still pale. A contact sheet had hidden it. After `text-foreground`: dark on the glass.
+- evidence: the sheets, 2026-11-03.
+
+## P4a.8 — A dark veil over the whole hero turned five good photographs to mud: dark only where the words are
+- kind: design
+- rule: If a hero's text is safe but the photo looks dull, split the scrim: an eased foot plus a reading-edge gradient from 1024 px, leaving the far side clear. Measure the brightest 5% behind each block of words.
+- applies_to: other: text over photographs
+- packages: sharp@0.35.5 (measurement only)
+- assumed: one bottom-weighted mask from 56% to 100% of an 80% night, because that's the simple way to pass contrast on every photograph.
+- happened: on `hero-1440-en.jpg` the balloons, the sunset and the Andes all looked underexposed, though the text was very readable. With the foot fading to zero by the top and a side gradient: `node scripts/qa/home.mjs contrast`, the brightest 5% behind the words, 5 photos x 2 modes x 2 widths: h1 lowest 4.08:1 (3:1 is the bar for this size), sub-copy lowest 6.96:1. At 390, where the words span the width, the side gradient becomes a tint from the top.
+- why: the words only occupy the reading side above the console. The rest of the photograph has nothing to protect.
+- fix: `.hero-scrim::before` (foot) and `::after` (edge), each one eased mask reaching zero inside the box. The mask's direction flips by `[dir="rtl"]`, since a mask has no logical direction.
+- check: the contrast run above and `motion-hero.jpg`, opened. The same recipe on the signature section.
+- evidence: `contrast` output, 2026-11-03. One reading to treat with care: an indicator's label at 390 shows 4.15:1 on one photo, and the active dot and bar fall inside that clip.
+
+## P4a.9 — A photograph's quality on the page depends on what the page leaves showing: hero-4's beauty was under the console
+- kind: design
+- rule: If a hero photo looks wrong on the page though fine on a contact sheet, look at what the console and scrim leave visible. Judge each slot with the page's own overlay, not as a bare picture.
+- applies_to: other: art direction of hero photographs
+- packages: none
+- assumed: the five photos chosen in P2b would work in any hero, since each looked good on its sheet.
+- happened: `hero-4` on its sheet is lit arcades with a dome above. On the page the console covers the arcades, so what's left in the open is the scaffolding on the dome, large and in the middle. `dest-maldives-cover`, picked automatically for the signature section because its tour has the most reviews, went soft and dark at full bleed.
+- fix: Isfahan's slide became the bridge at night (`dest-isfahan-landmark`), and the signature became the Shiraz windows, dark at the edges with the colour in the middle, on the Persian Heartland tour.
+- check: `hero-1440-en.jpg` frames and `sections-a.jpg`, opened.
+- evidence: `.cache/qa/p4a/hero-options.jpg`, `signature-options.jpg`. Ramin decides at the review: one line in `HERO_SLIDES`.
+
+## P4a.10 — Four seals all saying "up to 20%" read as invented, though each was true
+- kind: design
+- rule: If computed badges come out identical across a row, they read as typed. Show a figure tied to something beside it: the saving on the tour whose price the tile quotes, not the set's maximum.
+- applies_to: other: marketing figures computed from data
+- packages: none
+- assumed: "up to X%" per tile, the largest in each set, was the honest figure.
+- happened: every deal tile showed "up to 20%", because each set of tours happens to contain one at the book's top discount. It was true, and on the sheet it looked like a placeholder.
+- fix: the seal is the saving on the cheapest tour, the one whose price the tile shows: 19% and 20% across the tiles today. They agree with each other because they're the same tour.
+- check: `scroll-768-light-en.jpg`, opened.
+- evidence: `lib/site/home-data.server.ts`, `tile()`.
+
+## P4a.11 — A card's "next departure" was one nobody can book: Kyoto said Nov 9 with 0 seats, and the next open one was Nov 16
+- kind: design
+- rule: If a card shows a next date, make it the next one with seats. A date with 0 seats beside a Book button is an ad for a trip you can't take.
+- applies_to: other: booking data on listing cards
+- packages: none
+- assumed: P2a's `nextDeparture`, the first upcoming, was what a card wants, because its comment said urgency comes from data.
+- happened: the facts I printed before designing the card: `kyoto-autumn-colours 2026-11-09 0`.
+- fix: `tourCard()` finds the first upcoming departure with `seatsLeft > 0`. `tourStats().nextDeparture` stays the first upcoming, for the admin.
+- check: after the change: `kyoto-autumn-colours 2026-11-16 4`. `pnpm seed:check`: every number agrees.
+- evidence: the output before and after, 2026-11-03.
+
+## P4a.12 — Three small tiles in two columns left a hole at tablet width; the last one takes the full row
+- kind: design
+- rule: If a bento is 1 large + 3 small, check the width where it falls to two columns: 3 leaves a hole. Let the last run full width there, and reset it where the bento becomes 4 columns.
+- applies_to: other: CSS grid bentos
+- packages: none
+- assumed: a grid that looks right at 1440 and 390 is right between them.
+- happened: on the 768 sheet "Weekend getaways" sat alone with an empty cell beside it. Ramin's rule is no unequal cards leaving holes.
+- fix: `.deals-bento > li:last-child { grid-column: 1 / -1 }` between 640 and 1024.
+- check: the next 768 sheet.
+- evidence: `.cache/qa/p4a/scroll-768-light-en.jpg`, first run.
+
+## P4a.13 — Fourteen reviews in one column were five screens of thumb travel on a phone: a rail takes them out of the way
+- kind: design
+- rule: If a masonry wall collapses to one column on a phone, it becomes the longest thing on the page. Make it a snap rail below 640 px, so the next section is one flick away.
+- applies_to: other: masonry and CSS columns on phones
+- packages: none
+- assumed: CSS columns going to one column was the responsive behaviour a wall needs.
+- happened: on the 390 sheet the wall took about 5 of the 29 frames of the page, each 86% of a screen.
+- fix: `.review-wall` is a flex rail with snap below 40rem and CSS columns above it. The filter keeps working, since it only toggles `hidden`.
+- check: the final 390 sheets: the wall is one screen high, and the page went from 29 frames to 24 at 390 dark fa. A short review in the rail got a blank end: the author's line now sits at the foot, so the spare room falls between the words and the name.
+- evidence: `.cache/qa/p4a/scroll-390-dark-fa.jpg`, first run and last.
+
+## P4a.14 — A coupon's perforation works as two pieces with their own edges, and its outline can only be a drop-shadow
+- kind: design
+- rule: If a ticket must tear, draw two masked pieces meeting at half circles from the same tile origin, not one shape with a line. Outline it with `filter: drop-shadow` on a wrapper: a border can't follow a mask.
+- applies_to: other: CSS masks, RTL, ticket and coupon UI
+- packages: none
+- assumed: P1's `.ticket`, one masked shape and a dashed line, would do. It can't tear: the stub has no edge of its own.
+- happened: with two pieces, each edge is three masks intersected (a notch at each end and a repeating half circle), and tearing the stub leaves scallops on both. A mask has no logical direction, so the side comes from `--is-rtl` (`--edge-main`, `--edge-stub`). The tear's swing comes from `--dir`, so it falls away to the left in Persian. The confirmation first sat over the chips, which showed around its edges: chips now hide while it's up.
+- fix: `.ticket-coupon-main`, `.ticket-coupon-stub` in cards.css. A `drop-shadow(0 0 0.5px ...)` is the hairline, and it follows every hole in both modes.
+- check: `motion-coupon-en.jpg`, `motion-coupon-fa.jpg`: 10 frames through the tear, opened in both directions. Presets on `presets.jpg`.
+- evidence: the sheets, 2026-11-03.
+
+## P4a.15 — A sticky stage and one view timeline make a scrollytelling with no script: no pin to release, no wheel to trap, nothing to load
+- kind: design
+- rule: If a section tells a story on scroll, try `position: sticky` plus `view-timeline`, with `animation-range: contain 0% contain 100%` as the held period. The frame comes from the scroll position, so it can't be blank.
+- applies_to: other: CSS scroll-driven animations, Chrome, Safari 26; Lenis scrolls natively, so it just works
+- packages: lenis@1.3.27
+- assumed: a horizontal scrollytelling means a JS pin (GSAP-style), and everything that goes wrong with one: a jump on release, a trapped wheel, a section left blank after a fast scroll.
+- happened: `.how` is 240vh, `.how-stage` is sticky, and the line and the four steps run on one named timeline. Scripts added: 0 bytes. Where scroll timelines don't exist the line is drawn and all four steps are lit. Steps wait at 32% opacity, never 0. Below 1024 px, or under 41rem tall, it's a vertical line beside the steps with no sticky at all.
+- fix: home.css, section 7. The reveals (`.rise`) and the signature's parallax use `view()` the same way.
+- check: `motion-how.jpg`, 16 frames through it by wheel, opened: the line draws, steps light in order, and the stage leaves with the page. Test "the scrollytelling doesn't trap the wheel".
+- evidence: `home-weight.mjs`: no script loads for it. Not tried in Safari or Firefox on this machine.
+
+## P4a.16 — A server-rendered page pays twice: 462.9 KB of markup and 257.3 KB of RSC, and a client card's HTML dwarfs its props
+- kind: tools
+- rule: If a document's weight surprises you, split it: markup, RSC, per section. Server components are sent as HTML and again as flight, so keep lists as client components with small props.
+- applies_to: next@>=16.4 <17
+- packages: next@16.4.3, react@19.3.1
+- assumed: pure server components cost nothing but their HTML.
+- happened: `node scripts/qa/home-measure.mjs doc`, English: 723.5 KB raw, 90.0 KB gzip. RSC 257.3 raw, 43.2 gzip; markup 462.9 raw, 46.2 gzip. Largest raw: the tour rail's 8 cards 105.4 KB (6.9 gzip), the review wall 95.4 KB (6.3 gzip), styles 40.6 KB (3.8 gzip). Persian: 97.0 KB gzip, because Persian text compresses worse than Latin.
+- why: React needs the tree to hydrate, so a server component's output is in the flight data as well. A client component's flight is only its props.
+- fix: rails, cards and tabs are client components with small props (`TourCardData`, about 350 bytes). The FAQ and wall are HTML, with a late enhancer adding behaviour. Destinations and styles read from `useShellData()`, which is already in the document.
+- check: at the end of the phase, 92.7 KB (en) and 99.3 KB (fa) on the wire against a target of 100. Scripts +51.2 KB against a target of 60.
+- evidence: the figures above, 2026-11-03. Those per-section figures were taken with 14 reviews; the wall ended at 12.
+
+## P4a.17 — A nested NextIntlClientProvider replaces the messages, it doesn't add to them: every card failed with MISSING_MESSAGE: shell.tour
+- kind: not-in-docs
+- rule: If `MISSING_MESSAGE` names a namespace the layout does provide, a nested provider is replacing them: pass the union, or add the namespace at the layout instead of nesting one.
+- applies_to: next-intl@>=4 <5
+- packages: next-intl@4.14.9
+- assumed: the page's `<NextIntlClientProvider messages={cards}>` would add to the layout's `common` and `shell`.
+- happened: `next build` printed `Error: MISSING_MESSAGE: shell.tour (en)` for every card's heart, and exited 0, so a look at the exit code alone would have passed it.
+- fix: `cards` goes in the (site) layout's provider, since every public page shows a card, and the page has no provider of its own.
+- check: `grep rror .cache/p4a-build.log` is empty after the fix.
+- evidence: the build log, 2026-11-03.
+
+## P4a.18 — A Persian font swap moved the header and the chips by 0.00086: 96.5% size-adjust holds for a paragraph, not for a short label
+- kind: design
+- rule: If Persian pages show a tiny CLS at load, check short labels: a size-adjusted fallback tuned on paragraphs doesn't match a one-word chip, and `nowrap` rows move as each word changes width.
+- applies_to: other: Vazirmatn with a Segoe UI fallback, font-display: swap
+- packages: @fontsource-variable/vazirmatn@5.3.0
+- assumed: P1's measured fallback (a paragraph is 96.5% as wide) meant no shift at all, and on a light page the font did arrive before first paint.
+- happened: `/fa` at 1440: CLS 0.00086 at about 700 ms, sources the header nav and three discovery chips. `/fa` at 390: 0. English: 0. On the holding page the same font arrived before first paint, so it never showed.
+- why: the page is heavier now, first paint comes first, and short words differ from the average.
+- fix: none shipped. It's far under anything a person sees, and the honest options cost more: preloading on Persian only needs a build-time URL. Reported as it is.
+- check: `home-weight.mjs`: the only shift left on the page.
+- evidence: its `shifts` line, 2026-11-03.
+
+## P4a.19 — `useEffectEvent` can't be passed as a prop, and a client-only island can read the device in useState's initialiser
+- kind: tools
+- rule: If the compiler lint says a useEffectEvent function "cannot be assigned to a variable or passed down", use `useCallback` and read refs. For a client-only island, use a lazy `useState`, not setState in an effect.
+- applies_to: eslint-plugin-react-hooks through eslint-config-next@16.4, react@19.3
+- packages: eslint-config-next@16.4.3, react@19.3.1
+- assumed: `useEffectEvent` was the tidy way to hand a stable callback to a child's effect.
+- happened: `pnpm lint`: "`onDecoded` is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component." And in the globe: "Calling setState synchronously within an effect can trigger cascading renders" for the WebGL check.
+- fix: `useCallback` over refs in the parent; the child wraps it in its own `useEffectEvent`. The globe's mode is `useState(() => …)`: that file only ever loads in the browser, through `lazyInView`, so no hydration is at stake.
+- check: `pnpm lint`: 0 problems.
+- evidence: the lint output, 2026-11-03.
+
+## P4a.20 — The stretched link that makes a whole card clickable also takes every hover from the photo: the carousel never started
+- kind: my-mistake
+- rule: If a hover effect on part of a card never fires, check for a stretched link (`::after` with `inset-0`): the pointer is over the link, not the part. Listen on the card, whose pointerenter still fires.
+- applies_to: other: stretched-link card pattern
+- packages: @playwright/test@1.64.1 (how it showed)
+- assumed: `onPointerEnter` on the media box would fire when the mouse was over the photo. It looked right on every screenshot, because a still picture can't show a dead carousel.
+- happened: test "hover fetches the next photo only then" timed out at 120 s: `<a href="/tours/kyoto-autumn-colours" …>` intercepts pointer events, 239 retries. The second photo never loaded for anyone.
+- why: the `::after` lies above the photo and isn't its descendant, so to the browser the pointer never enters the media box.
+- fix: a listener on the `[data-tour-card]` ancestor, added in an effect, with the carousel state where it was.
+- check: the same test, after the fix: one `img` before the hover, more than one after.
+- evidence: the test log, 2026-11-03.
+
+## P4a.21 — A scrollytelling's dimmed steps failed axe at 2.04:1, because a sticky stage holds them on screen while they're dim
+- kind: design
+- rule: If steps wait dimmed in a scroll-driven section, they're on screen and meant to be read. Keep the words at full contrast and show the waiting state with position, grey on pictures, and the marker.
+- applies_to: other: scroll-linked opacity, WCAG 1.4.3
+- packages: @axe-core/playwright@4.14.0
+- assumed: a step at 32% opacity is in passing, so contrast doesn't apply, and that it looked right on the frames.
+- happened: axe at 1366, 1440 and 1600, both languages: `color-contrast` serious, 2.04 in light (`#b0b2b3` on `#fcfaf7`) and 1.78 in dark, on the steps' text. It only failed at widths with the sticky stage: phones stack the steps.
+- why: axe measures what's composited, and a sticky stage is exactly a place where dim text sits on screen for many wheel turns.
+- fix: `how-light` animates only `transform`. The art goes from grey and flat to colour with a shadow. The number goes from muted to primary. The words never fade.
+- check: `tests/fixtures/home.spec.ts`, axe at 1366, 1440 and 1600 in both languages: no serious or critical.
+- evidence: the test log, 2026-11-03.
+
+## P4a.22 — Structured data is paid for twice too: an FAQPage of 20 answers put the Persian document over its budget by itself
+- kind: tools
+- rule: If you add JSON-LD in a server component, measure the document: the script's text is in the HTML and again in the RSC payload. Keep it to what earns it: here 5 questions, not 20.
+- applies_to: next@>=16.4 <17
+- packages: next@16.4.3
+- assumed: placed beside the questions it repeats, gzip would find the repeats and it would cost almost nothing. I wrote that in a comment before measuring.
+- happened: `home-weight.mjs`, the document on the wire: 90.8 KB (en) and 97.7 KB (fa) before; 95.1 KB and 103.0 KB after, over the 100 KB target. RSC went from 257.3 KB raw to 266.9 KB.
+- why: gzip's window is 32 KB, the HTML copy and the RSC copy sit far apart, and Persian compresses worse.
+- fix: the first question of each topic in `FAQPage`, and the wall from 14 reviews to 12.
+- check: 92.7 KB (en) and 99.3 KB (fa) after the fix.
+- evidence: the runs above, 2026-11-03.
+
+## P4a.23 — A route line eyeballed onto the row of dots ran through the names: the contrast script read 2.15:1 on a label that looked fine
+- kind: design
+- rule: If an element is meant to sit on a row, compute its offset from the row's own geometry. And if a contrast figure looks wrong, look at what's in the clip before dismissing it: here a moving dot.
+- applies_to: other: SVG over HTML, contrast measured from pixels
+- packages: sharp@0.35.5 (measurement only)
+- assumed: `inset-block-end: calc(100% - 1.5rem)` put the SVG's baseline on the dots. It looked right at a glance on the sheets, and I had already written off a low reading from `contrast` as the dot being in the clip.
+- happened: `node scripts/qa/home.mjs contrast` at 390: the active label 2.15:1 to 4.12:1 on two photographs, 15:1 and up on the others. A full-size frame showed why: the line started 17 px below the dots, at the height of the names, so the accent dot crossed the label.
+- why: the row's dots are 4 px down from its top, the SVG's baseline is 3 px up from its foot, so the foot belongs at 7 px, not 24.
+- fix: `inset-block-end: calc(100% - 0.4375rem)`. The arc now leaves from the middle of the dot.
+- check: the same `contrast` run, and `motion-hero.jpg`, after the fix.
+- evidence: `city.jpg` before, 2026-11-03.
+
+## P4a.24 — `navigator.clipboard` doesn't exist on a LAN link, so a copy button that only catches a rejection throws on the review link
+- kind: not-in-docs
+- rule: If a copy button must work on plain http (a phone on your Wi-Fi, a LAN review), check `navigator.clipboard` exists first and fall back to `execCommand("copy")`. `try` around the await catches it, but the code must go on to a second way.
+- applies_to: other: Clipboard API, secure contexts, Chrome
+- packages: none
+- assumed: P1's `CouponTear`, which wraps `writeText` in a `try` and confirms regardless, was enough: "a denied clipboard only costs the paste". It says "copied" when nothing was.
+- happened: on this machine's LAN address over http, `isSecureContext` is false and `typeof navigator.clipboard` is `undefined`. Ramin's review is a LAN link (`pnpm start:lan`), so that's where this button gets judged.
+- fix: `copyText` tries the Clipboard API if it exists, then a hidden textarea with `execCommand("copy")`. If both fail, the card selects the code, says to press Ctrl+C, doesn't tear and doesn't celebrate.
+- check: on the LAN address: `data-status="copied"`, "WELCOME10 copied. Paste it at checkout." Tests: blocked clipboard, and no `navigator.clipboard`.
+- evidence: `{ secure: false, clipboard: 'undefined' }`, 2026-11-03.

@@ -16,7 +16,8 @@ import { cn } from "@/lib/utils"
  * `.photo-dim` darkens every photograph by 6% in the dark theme (brief §5.1). Put text over a photo in `text-night-foreground`.
  *
  * Before hydration the picture is simply visible (no JavaScript, no problem); once it hydrates, an image that has not
- * loaded yet waits at `data-state="pending"` and fades in on `load`. `alt` is the page's job: use `photoAlt()` from
+ * loaded yet waits at `data-state="pending"` and fades in on `load`. A `priority` image never does: half painted when it hydrates,
+ * it would vanish into the blur and fade back, which is a flash on the first thing the page shows (docs/LESSONS.md, P4a). `alt` is the page's job: use `photoAlt()` from
  * `lib/api/photos.server.ts`, or `""` where the title beside the picture already says it.
  */
 
@@ -69,7 +70,7 @@ export function KarvanImage({ id, alt, sizes, ratio = "auto", priority, focal, s
       ) : null}
       {photo.ready ? (
         <Image
-          ref={markPending}
+          ref={priority ? undefined : markPending}
           src={photo.src}
           alt={alt}
           fill

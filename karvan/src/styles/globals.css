@@ -11,6 +11,7 @@
 @import "./themes/noir.css";
 @import "./utilities.css";
 @import "./shell.css";
+@import "./cards.css";
 
 /* Tailwind would otherwise generate classes it finds quoted in the brief and the guards (UpFork lesson L-5TKJ). */
 @source not "../../docs";

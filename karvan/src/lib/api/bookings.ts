@@ -88,6 +88,8 @@ export const reviewsApi = service("reviews", {
       const published = book.core.reviewsOfTour(db, tourId).filter((review) => review.status === "published")
       return { summary: book.core.summarizeRatings(published), page: paginate(published, { sort: { by: "createdAt", direction: "desc" }, pageSize: 10, ...query }) }
     }),
+  /** The whole book's rating, for the home page (§8.1): the same 4.5 from 880 as the footer. */
+  summary: () => withBook("reviews.summary", (book) => book.core.summarizeRatings(book.live().reviews)),
   /** Every review, whatever its state, for moderation (§10.10). */
   list: (query?: ListQuery<Review>) => withBook("reviews.list", (book) => paginate(book.live().reviews, { sort: { by: "createdAt", direction: "desc" }, ...query })),
   submit: (input: NewReview) => withBook("reviews.submit", (book) => book.mutations.submitReview(input)),

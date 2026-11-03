@@ -22,7 +22,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[lo
   const data = await getShellData(locale as Locale)
   const t = await getTranslations("shell")
   return (
-    <NextIntlClientProvider messages={await pickMessages(["common", "shell"])}>
+    <NextIntlClientProvider messages={await pickMessages(["common", "shell", "cards"])}>
       <ShellProvider data={data}>
         <a href="#main-content" className="skip-link">
           {t("skip")}

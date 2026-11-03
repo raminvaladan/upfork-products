@@ -192,7 +192,7 @@ const system = defineGroup("System", { access: "public", noindex: true })
 
 export const ROUTES: readonly Route[] = Object.freeze([
   // ---- Site (brief §4.1) ------------------------------------------------------------------------------------
-  site({ id: "site.home", path: "/", phase: "P4a", key: true }),
+  site({ id: "site.home", path: "/", phase: "P4a", key: true, status: "built" }),
   site({ id: "site.tours", path: "/tours", phase: "P4b", key: true }),
   site({ id: "site.tours.detail", path: "/tours/[slug]", phase: "P4b", key: true, example: { slug: "kyoto-autumn-colours" } }),
   site({ id: "site.destinations", path: "/destinations", phase: "P4c" }),

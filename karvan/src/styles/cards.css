@@ -1,0 +1,459 @@
+/* Tour Card v2, Destination Card v2, the ticket coupon, rails and pill tabs (P4a). Used across the public site, so they're global. Colours are tokens only. */
+@layer components {
+  /* ---- The heart: CSS, so a card brings no motion library (DECISIONS P4a.3). ---- */
+  .heart-pop {
+    animation: heart-pop 450ms var(--ease-karvan);
+  }
+  .heart-particle {
+    animation: heart-burst 600ms var(--ease-karvan) forwards;
+  }
+  @keyframes heart-pop {
+    30% {
+      transform: scale(1.38);
+    }
+    65% {
+      transform: scale(0.92);
+    }
+  }
+  @keyframes heart-burst {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--burst-x), var(--burst-y)) scale(0.3);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .heart-pop {
+      animation: none;
+    }
+    .heart-particle {
+      display: none;
+    }
+  }
+
+  /* ---- Tour Card v2. ---- */
+  .tour-card {
+    transition:
+      translate 250ms var(--ease-karvan),
+      box-shadow 250ms var(--ease-karvan),
+      border-color 250ms var(--ease-karvan);
+  }
+  .tour-card-photo {
+    transition: scale 700ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .tour-card:hover {
+      translate: 0 -3px;
+      box-shadow: var(--shadow-lg);
+    }
+    .tour-card:hover .tour-card-photo {
+      scale: 1.04;
+    }
+    .tour-card:hover .tour-card-cta {
+      background-color: color-mix(in oklab, var(--primary), var(--foreground) 14%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tour-card,
+    .tour-card-photo {
+      transition: none;
+    }
+    .tour-card:hover {
+      translate: none;
+    }
+    .tour-card:hover .tour-card-photo {
+      scale: none;
+    }
+  }
+  /* Signature tier (§12 row 11): the stamp, a warmer edge, and one slow gold pass over the picture when hovered. An animated light only on hover (BUILD-RULES). The gradient reaches zero inside its own box, so it can't show an edge. */
+  .tour-card[data-signature] {
+    border-color: color-mix(in oklab, var(--highlight) 42%, var(--border));
+  }
+  .tour-card[data-signature] .tour-card-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: linear-gradient(105deg, transparent 32%, color-mix(in oklab, var(--highlight) 52%, transparent) 50%, transparent 68%);
+    mix-blend-mode: soft-light;
+    translate: -110% 0;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tour-card[data-signature]:hover .tour-card-media::after {
+      translate: 110% 0;
+      transition: translate 1100ms var(--ease-karvan);
+    }
+  }
+  /* A rubber stamp on paper: a double rule, slightly crooked (set inline). Its tilt stays in RTL, because a stamp is an object. */
+  .tour-stamp {
+    display: inline-block;
+    padding: 0.25rem 0.5625rem;
+    border-radius: 0.375rem;
+    background-color: var(--card);
+    color: var(--primary-text);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: var(--overline-tracking);
+    box-shadow:
+      inset 0 0 0 1px currentColor,
+      inset 0 0 0 2.5px var(--card),
+      inset 0 0 0 3px color-mix(in oklab, currentColor 45%, transparent),
+      var(--shadow-sm);
+  }
+  .tour-stamp[data-tone="highlight"] {
+    color: var(--highlight-text);
+  }
+  .tour-stamp[data-tone="accent"] {
+    color: var(--accent-text);
+  }
+  .tour-stamp[data-tone="lapis"] {
+    color: var(--lapis-text);
+  }
+
+  /* ---- Destination Card v2. The scrim is a mask, so it reaches zero inside the card in both modes. The photo starts a little larger, so leaning never shows its edge. ---- */
+  .destination-card-photo {
+    translate: calc(var(--lean-x, 0) * -12px) calc(var(--lean-y, 0) * -12px);
+    scale: 1.06;
+    transition:
+      translate 500ms var(--ease-karvan),
+      scale 700ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .destination-card:hover .destination-card-photo {
+      scale: 1.1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .destination-card-photo {
+      translate: none;
+      scale: none;
+      transition: none;
+    }
+    .destination-card:hover .destination-card-photo {
+      scale: none;
+    }
+  }
+  .destination-card-scrim {
+    background-color: var(--night);
+    opacity: 0.84;
+    mask-image: linear-gradient(to top, black 0%, black 34%, rgb(0 0 0 / 0.86) 46%, rgb(0 0 0 / 0.62) 60%, rgb(0 0 0 / 0.34) 76%, rgb(0 0 0 / 0.12) 90%, transparent 100%);
+  }
+
+  /* ---- Rails. Native scroll with snap. They start at the container's edge and run out to the page's, and the fade only appears on a side there's more to see, driven by the scroller's own position. ---- */
+  .rail {
+    --rail-inset: max(var(--gutter), calc((100% - 95rem) / 2));
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--rail-inset);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-inline: var(--rail-inset);
+    padding-block: 0.375rem 1.25rem;
+    outline: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    border-radius: var(--radius-card);
+  }
+  .rail-item {
+    scroll-snap-align: start;
+    flex: none;
+    min-width: 0;
+  }
+  .tour-rail-item {
+    width: clamp(17.5rem, 23vw, 22rem);
+  }
+  @property --rail-fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --rail-fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+  @supports (animation-timeline: scroll()) {
+    .rail {
+      --rail-fade-end: 3rem;
+      mask-image: linear-gradient(to right, transparent, black var(--rail-fade-start), black calc(100% - var(--rail-fade-end)), transparent);
+      animation:
+        rail-fade-start linear both,
+        rail-fade-end linear both;
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range:
+        0 4rem,
+        calc(100% - 4rem) 100%;
+    }
+    [dir="rtl"] .rail {
+      mask-image: linear-gradient(to left, transparent, black var(--rail-fade-start), black calc(100% - var(--rail-fade-end)), transparent);
+    }
+  }
+  @keyframes rail-fade-start {
+    from {
+      --rail-fade-start: 0px;
+    }
+    to {
+      --rail-fade-start: 3rem;
+    }
+  }
+  @keyframes rail-fade-end {
+    from {
+      --rail-fade-end: 3rem;
+    }
+    to {
+      --rail-fade-end: 0px;
+    }
+  }
+  .rail-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--shadow-xs);
+    transition:
+      opacity 150ms var(--ease-karvan),
+      background-color 150ms var(--ease-karvan);
+  }
+  .rail-button:hover:not(:disabled) {
+    background-color: var(--muted);
+  }
+  .rail-button:disabled {
+    opacity: 0.4;
+  }
+  .rail-controls-floating {
+    position: absolute;
+    inset-block-start: -3.625rem;
+    inset-inline-end: max(var(--gutter), calc((100% - 95rem) / 2));
+    z-index: 1;
+  }
+
+  /* ---- Pill tabs. The pill is measured; until it has been, the chosen tab wears its own background, so the first paint is already right. ---- */
+  .pill-tabs {
+    position: relative;
+    display: inline-flex;
+    gap: 0.125rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pill-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .pill-tabs-pill {
+    position: absolute;
+    inset-block: 0.25rem;
+    left: 0;
+    width: 0;
+    border-radius: 999px;
+    background-color: var(--card);
+    box-shadow: var(--shadow-sm);
+    opacity: 0;
+    transition:
+      transform 360ms var(--ease-karvan),
+      width 360ms var(--ease-karvan);
+  }
+  .pill-tabs[data-ready] .pill-tabs-pill {
+    opacity: 1;
+  }
+  .pill-tabs-tab {
+    position: relative;
+    flex: none;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    transition: color 200ms var(--ease-karvan);
+  }
+  .pill-tabs-tab:hover,
+  .pill-tabs-tab[aria-selected="true"] {
+    color: var(--foreground);
+  }
+  .pill-tabs:not([data-ready]) .pill-tabs-tab[aria-selected="true"] {
+    background-color: var(--card);
+    box-shadow: var(--shadow-sm);
+  }
+  .pill-tabs-tab:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pill-tabs-pill {
+      transition: none;
+    }
+  }
+
+  /*
+   * ---- The ticket coupon (§12 row 12). ----
+   * Two pieces, each with its own edge. Every edge is three masks intersected: a large notch at each end of the tear line, and a tile a `--pitch` tall holding one half circle, repeated down the side. Both pieces use the same tile from the
+   * same centre, so their half circles meet as whole holes, and a stub torn away leaves scallops on both. A mask has no logical direction, so the side comes from `--is-rtl`. The outline is a drop-shadow on the wrapper, which follows every hole
+   * in both modes; a border on a masked box leaves a ring that thins on the curves.
+   */
+  .ticket-coupon {
+    --stub: 8.5rem;
+    --notch: 0.6875rem;
+    --hole: 0.25rem;
+    --pitch: 0.875rem;
+    --edge-main: calc(100% * (1 - var(--is-rtl)));
+    --edge-stub: calc(100% * var(--is-rtl));
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--stub);
+    min-height: 11.5rem;
+    filter: drop-shadow(0 0 0.5px color-mix(in oklab, var(--foreground) 22%, transparent)) drop-shadow(0 1px 2px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent)) drop-shadow(0 10px 22px color-mix(in oklab, var(--shadow-ink) var(--shadow-soft), transparent));
+  }
+  @media (min-width: 40rem) {
+    .ticket-coupon {
+      --stub: 10.5rem;
+    }
+  }
+  .ticket-coupon:has([role="tooltip"]) {
+    z-index: 5;
+  }
+  .ticket-coupon-main,
+  .ticket-coupon-stub {
+    mask-image:
+      radial-gradient(circle var(--notch) at var(--edge) 0, transparent calc(var(--notch) - 0.5px), black var(--notch)),
+      radial-gradient(circle var(--notch) at var(--edge) 100%, transparent calc(var(--notch) - 0.5px), black var(--notch)),
+      radial-gradient(circle var(--hole) at var(--edge) 50%, transparent calc(var(--hole) - 0.5px), black var(--hole));
+    mask-size:
+      100% 100%,
+      100% 100%,
+      100% var(--pitch);
+    mask-repeat: no-repeat, no-repeat, repeat-y;
+    mask-position: 0 0, 0 0, 0 50%;
+    mask-composite: intersect;
+  }
+  .ticket-coupon-main {
+    --edge: var(--edge-main);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+    padding: 1.25rem;
+    background-color: var(--card);
+    color: var(--card-foreground);
+    border-start-start-radius: var(--radius-card);
+    border-end-start-radius: var(--radius-card);
+  }
+  @media (min-width: 40rem) {
+    .ticket-coupon-main {
+      padding: 1.5rem;
+    }
+  }
+  .ticket-coupon-stub {
+    --edge: var(--edge-stub);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-width: 0;
+    padding: 1rem 0.625rem;
+    text-align: center;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border-start-end-radius: var(--radius-card);
+    border-end-end-radius: var(--radius-card);
+    /* It swings from its outer top corner, away from the coupon. */
+    transform-origin: var(--edge-main) 0;
+    transition:
+      transform 480ms var(--ease-karvan),
+      opacity 320ms var(--ease-karvan),
+      background-color 150ms var(--ease-karvan);
+  }
+  .ticket-coupon[data-tone="accent"] .ticket-coupon-stub {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .ticket-coupon[data-tone="lapis"] .ticket-coupon-stub {
+    background-color: var(--lapis);
+    color: var(--lapis-foreground);
+  }
+  .ticket-coupon[data-tone="highlight"] .ticket-coupon-stub {
+    background-color: var(--highlight);
+    color: var(--highlight-foreground);
+  }
+  .ticket-coupon-stub:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -4px;
+  }
+  .ticket-coupon[data-status="copied"] .ticket-coupon-stub {
+    transform: translate(calc(var(--dir) * 1.25rem), 1.5rem) rotate(calc(var(--dir) * 11deg));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 620ms cubic-bezier(0.3, 0, 0.3, 1),
+      opacity 620ms cubic-bezier(0.6, 0, 1, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticket-coupon-stub {
+      transition: opacity 1ms;
+    }
+    .ticket-coupon[data-status="copied"] .ticket-coupon-stub {
+      transform: none;
+      opacity: 0.55;
+      pointer-events: auto;
+      transition: opacity 1ms;
+    }
+  }
+  .ticket-coupon-info {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: calc(var(--stub) + 0.75rem);
+  }
+  .ticket-coupon-terms {
+    position: absolute;
+    inset-block-end: calc(100% + 0.375rem);
+    inset-inline-end: -0.5rem;
+    width: min(16rem, 62vw);
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-control);
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    box-shadow: var(--shadow-lg);
+  }
+  .ticket-coupon-status {
+    position: absolute;
+    inset-block-end: 1rem;
+    inset-inline-start: 1.25rem;
+    inset-inline-end: calc(var(--stub) + 0.75rem);
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    background-color: var(--card);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  .ticket-coupon-status:empty {
+    display: none;
+  }
+  /* The confirmation takes the chips' place: over them, the chips showed around its edges. */
+  .ticket-coupon:not([data-status="idle"]) .ticket-coupon-main ul {
+    visibility: hidden;
+  }
+}

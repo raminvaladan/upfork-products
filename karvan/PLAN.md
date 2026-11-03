@@ -210,30 +210,30 @@ Other global pieces (§7.6, rows 17–20)
 ## P4a — Home (§8.1, rows 4–15, Tour Card v2, Destination Card v2)
 
 Routes
-- [ ] `/` · `site.home` — key page
+- [x] `/` · `site.home` — key page
 
 Home sections (§8.1)
-- [ ] 1 Hero: full-bleed cinematic media (5-image crossfade + slow Ken Burns, no video), dark scrim, display-serif headline ("Journeys, *beautifully* orchestrated" / fa equivalent) with word-by-word reveal, sub-copy, Trip Search Console, trust row (stars + review count, "Licensed operator", "Flexible booking"), slide indicators that double as destination labels, animated route line between two hero cities, scroll cue (rows 3, 6)
-- [ ] 2 Quick discovery strip: scrollable chips with icons — travel styles + "Under $1,000", "Last minute", "Small groups", "Visa-free for you" (row 5)
-- [ ] 3 Deals bento: 1 large + 3 small tiles (Weekend Getaways, Early-bird 2027, Honeymoon offers, Last-minute), each with photo, discount stamp, countdown or "ends in" chip, price "from" (row 4)
-- [ ] 4 Destination explorer: split view — 3D globe (cobe) or MapLibre map with markers (hover → card preview, click → fly to) + region tab bar with animated indicator + destination cards (photo, name, flag, tours count, "from" price, best-months chips); mobile: tabs + horizontal rail (rows 6, 7, 8)
-- [ ] 5 Trending tours: smart rail with tabs Trending, Best sellers, New, Last minute; Tour Cards v2 (rows 9, 10)
-- [ ] 6 Why Karvan: editorial split with a large photo + 4 value props with custom icons + count-up stats (12k+ travelers, 4.9 rating, 140 local experts, 24/7 support)
-- [ ] 7 How it works: 4-step horizontal scrollytelling (Choose → Customize → Book securely → Travel with support) with a route line that draws on scroll
-- [ ] 8 Travel styles: 8 tall photo cards in a snap-scrolling horizontal rail; hover reveals description + tour count
-- [ ] 9 Signature experience: immersive full-bleed section for one featured tour (parallax image, day highlights, CTA) (row 11)
-- [ ] 10 Offers & coupons: ticket-shaped coupon cards (perforation, code stub, tear-off animation + confetti on copy, terms tooltip, relative expiry, "applies to" chips) (row 12)
-- [ ] 11 Testimonials: rating summary (overall, breakdown bars, verified-traveler badges), masonry wall of text, photo and short video-review cards (poster + play), filter chips by destination; marquee only as an optional variant (row 13)
-- [ ] 12 From the Journal: 1 feature + 3 articles (cover, category, read time, author avatar)
-- [ ] 13 FAQ: searchable, categorized (Booking, Payments, Visas, Changes & Cancellation, On the trip) accordion + "Still need help?" contact card (row 14)
-- [ ] 14 App CTA: night band, device frame with app screens (hand-built in code until P8 swaps in real captures), QR, store badges, feature bullets (offline itinerary, live updates, e-tickets) (row 15)
-- [ ] 15 Press / partners: marquee of fictional wordmarks designed for Karvan
+- [x] 1 Hero: full-bleed cinematic media (5-image crossfade + slow Ken Burns, no video), dark scrim, display-serif headline ("Journeys, *beautifully* orchestrated" / fa equivalent) with word-by-word reveal, sub-copy, Trip Search Console, trust row (stars + review count, "Licensed operator", "Flexible booking"), slide indicators that double as destination labels, animated route line between two hero cities, scroll cue (rows 3, 6)
+- [x] 2 Quick discovery strip: scrollable chips with icons — travel styles + "Under $1,000", "Last minute", "Small groups", "Visa-free for you" (row 5)
+- [x] 3 Deals bento: 1 large + 3 small tiles (Weekend Getaways, Early-bird 2027, Honeymoon offers, Last-minute), each with photo, discount stamp, countdown or "ends in" chip, price "from" (row 4)
+- [x] 4 Destination explorer: split view — 3D globe (cobe) or MapLibre map with markers (hover → card preview, click → fly to) + region tab bar with animated indicator + destination cards (photo, name, flag, tours count, "from" price, best-months chips); mobile: tabs + horizontal rail (rows 6, 7, 8)
+- [x] 5 Trending tours: smart rail with tabs Trending, Best sellers, New, Last minute; Tour Cards v2 (rows 9, 10)
+- [x] 6 Why Karvan: editorial split with a large photo + 4 value props with custom icons + count-up stats (computed from the book, DECISIONS P4a.12)
+- [x] 7 How it works: 4-step horizontal scrollytelling (Choose → Customize → Book securely → Travel with support) with a route line that draws on scroll
+- [x] 8 Travel styles: 8 tall photo cards in a snap-scrolling horizontal rail; hover reveals description + tour count
+- [x] 9 Signature experience: immersive full-bleed section for one featured tour (parallax image, day highlights, CTA) (row 11)
+- [x] 10 Offers & coupons: ticket-shaped coupon cards (perforation, code stub, tear-off animation + confetti on copy, terms tooltip, relative expiry, "applies to" chips) (row 12)
+- [x] 11 Testimonials: rating summary (overall, breakdown bars, verified-traveler badges), masonry wall of text, photo and short video-review cards (poster + play), filter chips by destination; marquee only as an optional variant (row 13)
+- [x] 12 From the Journal: 1 feature + 3 articles (cover, category, read time, author avatar)
+- [x] 13 FAQ: searchable, categorized (Booking, Payments, Visas, Changes & Cancellation, On the trip) accordion + "Still need help?" contact card (row 14)
+- [x] 14 App CTA: night band, device frame with app screens (hand-built in code until P8 swaps in real captures), QR, store badges, feature bullets (offline itinerary, live updates, e-tickets) (row 15)
+- [x] 15 Press / partners: marquee of fictional wordmarks designed for Karvan
 
 Components
-- [ ] Tour Card v2 (row 10): grid + list + compact variants; hover image carousel, badges as stamps, rating, duration, group size, next departure, seats left (from data), price with deal strikethrough, save (heart pop), compare, quick view; Signature tier (row 11): subtle animated gold sheen + "Signature" stamp
-- [ ] Destination Card v2 (row 7): flag, best-months chips, tours count, from-price, hover parallax, save
-- [ ] Ticket coupon component (row 12) and review wall (row 13) as reusable pieces
-- [ ] JSON-LD Organization + WebSite with SearchAction + FAQPage; metadata, canonical, hreflang
+- [x] Tour Card v2 (row 10): grid + list + compact variants; hover image carousel, badges as stamps, rating, duration, group size, next departure, seats left (from data), price with deal strikethrough, save (heart pop), compare, quick view; Signature tier (row 11): subtle animated gold sheen + "Signature" stamp
+- [x] Destination Card v2 (row 7): flag, best-months chips, tours count, from-price, hover parallax, save
+- [x] Ticket coupon component (row 12) and review wall (row 13) as reusable pieces
+- [x] JSON-LD Organization + WebSite with SearchAction + FAQPage; metadata, canonical, hreflang
 
 ---
 
@@ -682,18 +682,18 @@ the Demo Navigator (P3), `/design-system` (P1) and `docs/`.
 | [x] | 1 | Two-row header exposing "Pages / User Pages / Admin" → single-row liquid-glass header, mega menus, scroll morph, hide-on-scroll, mobile sheet + bottom tabs | P3 |
 | [x] | 2 | Small header search box → ⌘K palette with thumbnails, prices, actions, recents, "Ask Karvan AI" | P3 |
 | [x] | 3 | Hero single search input → Trip Search Console (where / when / who / style & budget) | P3 |
-| [ ] | 4 | Two promo tiles → deals bento with countdowns, discount stamps, from-prices | P4a |
-| [ ] | 5 | Three country chips → quick-discovery chip rail | P4a |
-| [ ] | 6 | Hero world map + 3-image collage → cinematic hero with route line; 3D globe in the explorer | P4a |
-| [ ] | 7 | Destination card → Destination Card v2 | P4a |
-| [ ] | 8 | Continent tabs → region tabs with animated indicator synced to globe / map | P4a |
-| [ ] | 9 | Recommended masonry (no info) → tour rails with tabs | P4a |
-| [ ] | 10 | Listing package card → Tour Card v2 (grid, list, compact) | P4a |
-| [ ] | 11 | "Premium" gradient border → Signature tier (gold sheen + stamp) | P4a |
-| [ ] | 12 | Coupon card → ticket coupon with tear-off copy + confetti | P4a |
-| [ ] | 13 | Testimonial marquee → review wall | P4a |
-| [ ] | 14 | 2-column FAQ accordion → searchable, categorized FAQ + "still need help" card | P4a |
-| [ ] | 15 | App download banner → night band with device frame, QR, store badges | P4a |
+| [x] | 4 | Two promo tiles → deals bento with countdowns, discount stamps, from-prices | P4a |
+| [x] | 5 | Three country chips → quick-discovery chip rail | P4a |
+| [x] | 6 | Hero world map + 3-image collage → cinematic hero with route line; 3D globe in the explorer | P4a |
+| [x] | 7 | Destination card → Destination Card v2 | P4a |
+| [x] | 8 | Continent tabs → region tabs with animated indicator synced to globe / map | P4a |
+| [x] | 9 | Recommended masonry (no info) → tour rails with tabs | P4a |
+| [x] | 10 | Listing package card → Tour Card v2 (grid, list, compact) | P4a |
+| [x] | 11 | "Premium" gradient border → Signature tier (gold sheen + stamp) | P4a |
+| [x] | 12 | Coupon card → ticket coupon with tear-off copy + confetti | P4a |
+| [x] | 13 | Testimonial marquee → review wall | P4a |
+| [x] | 14 | 2-column FAQ accordion → searchable, categorized FAQ + "still need help" card | P4a |
+| [x] | 15 | App download banner → night band with device frame, QR, store badges | P4a |
 | [x] | 16 | Thin footer with dead links → six-part rich footer, every link real | P3 |
 | [x] | 17 | Giant language list modal → compact locale & currency popover | P3 |
 | [x] | 18 | "Recently viewed" button → recently-viewed rail + palette section | P3 |

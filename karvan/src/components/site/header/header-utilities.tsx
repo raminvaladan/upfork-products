@@ -51,7 +51,7 @@ export function HeaderUtilities() {
   const t = useTranslations("shell.utilities")
   const locale = useLocale() as Locale
   const currency = useCurrency()
-  const wishlist = useWishlistStore((state) => state.ids.length)
+  const wishlist = useWishlistStore((state) => state.ids.length + state.places.length)
   const compare = useCompareStore((state) => state.ids.length)
   const setTrayOpen = useCompareStore((state) => state.setTrayOpen)
   const role = useRoleStore((state) => state.role)

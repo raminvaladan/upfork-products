@@ -498,7 +498,7 @@ test.describe("stores", () => {
     await expect(page.locator("[data-compare-tray]")).toBeVisible()
 
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("karvan-wishlist") as string).state)
-    expect(Object.keys(stored)).toEqual(["ids"])
+    expect(Object.keys(stored).sort()).toEqual(["ids", "places"])
     expect(stored.ids.every((id: unknown) => typeof id === "string")).toBe(true)
 
     await page.reload()
@@ -987,7 +987,7 @@ test.describe("other global pieces", () => {
 })
 
 test.describe("layout shift and accessibility", () => {
-  test("CLS 0 at 390 on the holding page and the long page, both languages", async ({ browser }) => {
+  test("CLS 0 at 390 on the home page and the long page, both languages", async ({ browser }) => {
     for (const path of ["/", "/fa", LONG, `/fa${LONG}`]) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
       const page = await context.newPage()

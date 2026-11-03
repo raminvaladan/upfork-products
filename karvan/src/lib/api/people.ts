@@ -31,6 +31,14 @@ export const customersApi = service("customers", {
         threads: db.threads.filter((thread) => thread.customerId === id),
       }
     }),
+  /** Everyone on a booking that wasn't cancelled: the home page's "travelers" (§8.1), counted, not typed. */
+  travelersCarried: () =>
+    withBook("customers.travelersCarried", (book) =>
+      book
+        .live()
+        .bookings.filter((booking) => booking.status !== "cancelled")
+        .reduce((sum, booking) => sum + booking.adults + booking.children + booking.infants, 0),
+    ),
   update: (id: string, patch: Partial<Customer>) => withBook("customers.update", (book) => book.mutations.updateRecord(book.live(), "customers", id, patch)),
 })
 
