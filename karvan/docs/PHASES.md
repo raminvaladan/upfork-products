@@ -70,6 +70,17 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
 - At the review, from P4a: Isfahan's slide is `dest-isfahan-landmark` (the bridge at night, 1600 px), not `hero-4`, one line
   to undo; 200 new Persian strings and 8 new FAQ answers that make promises (refused visas, moved dates); the stats are the
   book's real 640 travelers and 18 guides, not the brief's "12k+".
+- From P4b: Axe on the tours pages ran in light only, at the top of the page, not at 1366 and with no dialog open, so run it
+  in dark and with every dialog open. CLS up to 0.00127 on Persian pages at 1440, P4a's font swap. The dark map is OpenFreeMap's
+  neutral dark, not the page's blue-black. The live map's GPU cost and the fallbacks for `::details-content` and scroll timelines
+  are unmeasured on real hardware, Safari and Firefox. The first `/tours` after `next start` took 2592 ms, the optimizer resizing
+  every card photo for the first time, so warm the review server before Ramin opens it.
+- Seen by the orchestrator on P4b: `activity-upgrade` is a hotel room and also illustrates "Personal photographer", so that extra
+  needs its own photo; the Persian PDF's route has a small spur at the first pin, where two days share a place.
+- At the review, from P4b: about 480 new Persian strings. «تاریخ بازی نیست» on the sold-out bar reads as "the date isn't a game":
+  say «هیچ تاریخی باز نیست» or similar. «قیمت‌ها به IRT» shows a code where a Persian reader expects «تومان». P4b's own questions
+  in `docs/PROGRESS.md`: its list of promises, OpenStreetMap's Persian map labels (not fixable from here), the header hiding on
+  the tour page (one line to pin it, P4b.1), and three phrases.
 
 ## Notes for later phases (from the orchestrator)
 
