@@ -14,12 +14,13 @@ import { LocaleCalendar } from "@/components/ui/date-picker"
 import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
-import { addDays, diffDays, type ISODate } from "@/lib/clock"
+import { addDays, diffDays } from "@/lib/clock"
 import { useToday } from "@/lib/clock-react"
 import { formatDay, formatNumber } from "@/lib/format"
-import { intlTag, type Locale } from "@/lib/i18n/locales"
+import type { Locale } from "@/lib/i18n/locales"
 import type { TravelStyle } from "@/lib/schemas/common"
 import type { ShellDestination } from "@/lib/site/shell-data"
+import { monthsAhead } from "@/lib/site/months-ahead"
 import { dateOf, dayOf, DEFAULT_CHILD_AGE, type TripLength, type Where } from "@/lib/site/trip-search"
 import { cn } from "@/lib/utils"
 import { useSearchesStore } from "@/stores/shell"
@@ -255,20 +256,6 @@ function WherePanel({ trip, onChange, onClose }: Pick<FieldsProps, "trip" | "onC
       </div>
     </div>
   )
-}
-
-/** The months ahead in the visitor's calendar: Jalali in Persian. Works by reading the days, so it needs no calendar of its own. */
-function monthsAhead(locale: Locale, today: ISODate) {
-  const name = new Intl.DateTimeFormat(intlTag(locale), { month: "short", year: "2-digit", timeZone: "UTC" })
-  const months: { label: string; from: ISODate; to: ISODate }[] = []
-  for (let offset = 0; offset < 366; offset++) {
-    const day = addDays(today, offset)
-    const label = name.format(Date.parse(`${day}T00:00:00Z`))
-    const last = months[months.length - 1]
-    if (last?.label === label) last.to = day
-    else months.push({ label, from: day, to: day })
-  }
-  return months.slice(0, 12)
 }
 
 const FLEX = [0, 1, 2, 3] as const

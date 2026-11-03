@@ -101,6 +101,24 @@ export function similarTours(db: Db, tourId: string, limit = 6) {
     .map(({ other }) => tourCard(db, other))
 }
 
+/** Tours booked by the same customers, the most shared first; if the book has too few, the best rated with a style in common fill the row. */
+export function alsoBooked(db: Db, tourId: string, exclude: readonly string[] = [], limit = 6) {
+  const tour = byId(db.tours, tourId)
+  if (!tour) return []
+  const customers = new Set(db.bookings.filter((booking) => booking.tourId === tourId).map((booking) => booking.customerId))
+  const counts = new Map<string, number>()
+  for (const booking of db.bookings) {
+    if (booking.tourId !== tourId && customers.has(booking.customerId)) counts.set(booking.tourId, (counts.get(booking.tourId) ?? 0) + 1)
+  }
+  const skip = new Set([tourId, ...exclude])
+  return db.tours
+    .filter((other) => !skip.has(other.id))
+    .map((other) => ({ card: tourCard(db, other), shared: counts.get(other.id) ?? 0, style: other.styles.some((style) => tour.styles.includes(style)) ? 1 : 0 }))
+    .sort((a, b) => b.shared - a.shared || b.style - a.style || b.card.rating - a.card.rating || a.card.code - b.card.code)
+    .slice(0, limit)
+    .map(({ card }) => card)
+}
+
 /** §8.6: tours with a deal on a departure that still has seats. */
 export const dealTours = (db: Db) => tourCards(db).filter((card) => card.wasPriceCents !== null)
 

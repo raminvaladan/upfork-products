@@ -1608,3 +1608,225 @@ orchestrator reviews them before anything is published. Numbers are `P<phase>.<n
 - fix: `copyText` tries the Clipboard API if it exists, then a hidden textarea with `execCommand("copy")`. If both fail, the card selects the code, says to press Ctrl+C, doesn't tear and doesn't celebrate.
 - check: on the LAN address: `data-status="copied"`, "WELCOME10 copied. Paste it at checkout." Tests: blocked clipboard, and no `navigator.clipboard`.
 - evidence: `{ secure: false, clipboard: 'undefined' }`, 2026-11-03.
+
+## P4b.1 — In a react-pdf Persian paragraph, `textAlign: right` looks right until a line ends in a full stop or holds a Latin word
+- kind: not-in-docs
+- rule: If a Persian line in @react-pdf/renderer shows its full stop on the wrong end or its Latin words out of order, set `direction: "rtl"` on the Text: `textAlign: "right"` only moves an LTR paragraph.
+- applies_to: @react-pdf/renderer@>=4.9 <5
+- packages: @react-pdf/renderer@4.9.0, Vazirmatn 33.0.3 (TTF)
+- assumed: Persian in a PDF would break at the letters: they wouldn't join, or would run left to right. And right alignment would do for the direction.
+- happened: Letters joined and ZWNJ and «هٔ» were correct from the first run, with a plain TTF and no setting at all. What broke was the paragraph: with `textAlign: "right"` the last line read «.این مسیر» with the stop on the right, and a line with a code and a price came out as «.است (USD) ساعت ۱۴:۳۰ … TRV-A2B3C4 کد رزرو», its clauses in reverse order.
+- why: The Text's base direction stays LTR unless `direction` says otherwise, so the bidi run order is computed for an LTR paragraph. Alignment doesn't touch it.
+- fix: `direction: "rtl"` on every Persian Text. Note `direction: "rtl"` on a View does nothing to a flex row (`اول` stayed on the left): write `flexDirection: "row-reverse"` yourself. Both live in the PDF kit's helpers.
+- check: `node scripts/qa/pdf-png.mjs spike.pdf`, then opened the PNG: with `direction: "rtl"` the stop ends the sentence on the left and the paragraph's last line sits at the right; without it, it doesn't. Text extraction would not have shown either.
+- evidence: One spike PDF, 17 KB, rendered in 214 ms, three paragraphs side by side, 2026-11-03.
+- snippet:
+```tsx
+// before: looks right on one line with no punctuation
+<Text style={{ textAlign: "right" }}>{persian}</Text>
+// after
+<Text style={{ direction: "rtl" }}>{persian}</Text>
+// a row: direction on a View doesn't flip it
+<View style={{ flexDirection: locale === "fa" ? "row-reverse" : "row" }}>…</View>
+```
+
+## P4b.2 — `formatRange` puts thin spaces around the dash in Node and plain spaces in Chrome: every date range is a hydration error
+- kind: not-in-docs
+- rule: If React 19 reports error #418 (text) on a page full of date ranges, compare `formatRange` output on both sides: Node's ICU uses U+2009 and Chrome's doesn't. Normalise it to one kind of space.
+- applies_to: other: Intl.DateTimeFormat.prototype.formatRange, server rendering with Node + a browser
+- packages: Node 22.23.1 (ICU 78.2), Chrome 156
+- assumed: `formatDay` had been safe through P2a to P4a, with both sides pinned to UTC and one locale, so `formatDayRange` was too.
+- happened: The first tour page logged "Minified React error #418; args[]=text" in installed Chrome. The two sides' words looked identical on screen. A text diff of the server's HTML against the hydrated DOM listed all 12 departures as different, while everything else matched.
+- why: "Nov 21 – 30, 2026" is spaces `20 2009 2009 20` in Node 22.23.1 and `20 20 20 20` in Chrome 156. `format` isn't affected, only `formatRange`, so nothing had hit it before a page rendered ranges on the server.
+- fix: One line in `formatDayRange`: `.replace(/[  ]/g, " ")`.
+- check: `hydration-diff`: same text nodes with JavaScript off and on; the tour page's console has no #418 in en or fa.
+- evidence: char codes above, measured on this machine 2026-11-03. Persian ranges use plain spaces on both sides here, which is why the first Persian look wouldn't have shown it.
+- snippet:
+```ts
+// before
+dayFormat(locale, style).formatRange(from, to)
+// after
+dayFormat(locale, style).formatRange(from, to).replace(/[  ]/g, " ")
+```
+
+## P4b.3 — I wrote a scroll handler because changing a sticky's `top` "counts as layout shift". Measured: it doesn't, and one CSS rule replaces it
+- kind: design
+- rule: If a sticky bar must sit under a header that hides, change its `top` with `:has()` and a transition: Chrome counts no layout shift for a sticky's offset. Measure with a positive control before writing a scroll handler.
+- applies_to: other: position: sticky, Layout Instability API, Chrome
+- packages: Chrome 156
+- assumed: P3.3 measured 0.087 CLS for a moved box in a fixed layer, so a sticky's `top` must count too. I built a 60-line hook that read a sentinel on every scroll frame and wrote `translate`, with a comment saying so as fact.
+- happened: On a bare page with a 52 px nav and four toggles of 64 px: a `position: relative` control added 0.02054 CLS in 4 entries; a sticky's `top` added 0 in 0 entries, instantly or with `transition: top 340ms`; `translate` also 0. A first run without the control showed three zeros, which proves nothing (P2a.15).
+- why: A sticky's offset is applied at paint rather than as a layout change of the box, and the shift tracker doesn't report it. Not documented that I can find: this is the measurement, in Chromium only. Safari and Firefox don't report layout shifts at all.
+- fix: Deleted the hook. `body:has([data-site-header]:not([data-hidden])) { --below-header: calc(var(--header-h) - var(--header-shrink)) }`, and each bar has `top: calc(var(--below-header) + …); transition: top 340ms var(--ease-karvan)`, the header's own timing. The native sticky also handles the stretch where the bar is coming unstuck, which the hook needed code for.
+- check: `tests/fixtures/tours.spec.ts`: an anchor lands under both bars going down and up; the nav's top stays at or under the header's bottom after a scroll up; CLS through a whole scroll with hover, in `scripts/qa/tours.mjs weight`.
+- evidence: the four-mode experiment above, 2026-11-03; the hook is gone, about 1 KB less to load and no work on a scroll frame.
+- snippet:
+```css
+body:has([data-site-header]:not([data-hidden])) { --below-header: calc(var(--header-h) - var(--header-shrink)); }
+.tour-nav { position: sticky; top: var(--below-header, 0px); transition: top 340ms var(--ease-karvan); }
+```
+
+## P4b.4 — A table with `sr-only` isn't 1 px wide: it stayed 435 px and scrolled a Persian phone page 86 px sideways
+- kind: my-mistake
+- rule: If a page scrolls sideways only in RTL or only on a phone, look for `sr-only` on a table: tables ignore `width: 1px`. Put `sr-only` on a wrapping div. Measure against the page's box, not the viewport.
+- applies_to: tailwindcss@>=4 <5, other: `<table class="sr-only">`
+- packages: tailwindcss@4.3.3, Chrome 156
+- assumed: `sr-only` makes anything a 1 px box. It's how the weather chart's numbers reach a screen reader.
+- happened: `/fa/tours/persian-heartland` at 390: `scrollWidth` 86 px over. My first overflow script blamed the dates table, because in RTL the whole page sits shifted when something overflows to the left, so everything in it looks out of place. Measured against `main`'s box instead, it named `TABLE.sr-only [-85..350] of 390`, and the fixed dock `[-170..306]`, which is why the booking bar answered "element is outside of the viewport" to a click.
+- why: Table layout computes its width from content whatever `width` says; `position: absolute` and `clip` hide it but don't shrink its box, so it still extends the scrollable area. In LTR the same box hangs off the right of a section that has room, which is why it showed in Persian first.
+- fix: `<div className="sr-only"><table>…</table></div>`: a div honours the 1 px, and its `overflow: hidden` holds the table in.
+- check: `node scripts/qa/overflow.mjs /fa/tours/persian-heartland 390`: 0, and the booking bar takes a tap. The script stays in the repo, measuring against the page's own box.
+- evidence: 86 px before, 0 after; the output lines above, 2026-11-03.
+- snippet:
+```tsx
+// before
+<table className="sr-only">…</table>
+// after
+<div className="sr-only"><table>…</table></div>
+```
+
+## P4b.5 — react-pdf can't take WebP, and Next's optimizer answers 400 to any width but its own: the PDF came out at 35 KB, with no pictures and no error
+- kind: not-in-docs
+- rule: If a PDF's photographs are silently missing, ask the optimizer for one of its own widths (256, 640, 1080, 1920), draw the result on a canvas and pass a JPEG data URL. Test the file's size, not only that it downloads.
+- applies_to: @react-pdf/renderer@>=4.9 <5, next@>=16.4 <17
+- packages: @react-pdf/renderer@4.9.0, next@16.4.3
+- assumed: `/_next/image?w=1100` and `w=240` would simply give me those widths.
+- happened: The PDF downloaded, opened and was 35,358 bytes. `photoForPdf` swallowed the 400 by design, since a PDF without one picture is better than no PDF, so nothing complained. The size assertion in the test, 50 KB, was the only thing that noticed.
+- why: The optimizer accepts only `deviceSizes` and `imageSizes`. Everything else is 400 "url parameter is not allowed". react-pdf itself takes JPEG and PNG only, so even a right width would need the canvas step for the book's WebP.
+- fix: Widths 1080 and 256; `createImageBitmap` → canvas → `toDataURL("image/jpeg", 0.82)`, cropped around the photo's own focal point; and the test now asks for over 150 KB.
+- check: `tests/fixtures/tours.spec.ts`, the PDF tests; `node scripts/qa/pdf-png.mjs .cache/qa/p4b/itinerary-fa.pdf` shows the cover and every day's picture.
+- evidence: 35,358 bytes before.
+
+## P4b.6 — `requestAnimationFrame` never fires inside a `startViewTransition` callback: my wait for the next page froze the screen for 4 s
+- kind: not-in-docs
+- rule: If "Transition was aborted because of timeout in DOM update" appears after a view transition, the update callback is waiting on a frame. Rendering is paused until it resolves: poll with a timer, and cap the wait yourself.
+- applies_to: other: document.startViewTransition, Chrome
+- packages: Chrome 156, next@16.4.3
+- assumed: Waiting for the new route's gallery in a rAF loop was the polite way to wait for a DOM change.
+- happened: Clicking a tour card held the old page still for about four seconds, then the console said "Transition was aborted because of timeout in DOM update. DOM update timed out", and the page changed with no transition at all.
+- why: The browser suppresses rendering opportunities while the update callback's promise is pending, so frame callbacks don't run, and the loop that would have resolved the promise never ran.
+- fix: `setTimeout(check, 16)`, resolving when the target is in the DOM or after 700 ms, so a slow route lets the old frame go and simply navigates. The skeleton in `loading.tsx` carries the same `view-transition-name`, so a slow page still has somewhere to land.
+- check: `node scripts/qa/tours.mjs motion` reports no console error, and `.cache/qa/p4b/motion-shared-element.jpg` shows the card's photo growing into the gallery over 10 frames.
+- evidence: the console line above on the first run; none after, 2026-11-03.
+- snippet:
+```ts
+// before: never runs while the transition waits
+const check = () => (ready() ? resolve() : requestAnimationFrame(check))
+// after
+const check = () => (ready() || late() ? resolve() : setTimeout(check, 16))
+```
+
+## P4b.7 — What a sticky booking widget needs: at 1440 x 900 the total was the first thing cut off, and the floating buttons sat on its own
+- kind: design
+- rule: If a sticky form can outgrow the screen, pin the total and the button in a foot and scroll only the form. Check it against the page's floating corner buttons at the widths where the column reaches them.
+- applies_to: other: a sticky booking or checkout column
+- packages: none
+- assumed: The whole panel could scroll inside a max-height, with the button pinned at the bottom.
+- happened: In the first section screenshots the scroll region ended on "Total $4,79…", cut through the number at a dashed line: the one figure the widget exists for. And at 1440 the dock's back-to-top button covered the WhatsApp button, because the page's column runs to 32 px from the edge and the corner buttons reach 76 px in.
+- why: A sticky column has a fixed budget, 900 minus 68 for the nav minus 80 for a returning header, about 750 px, and departure, party, add-ons and coupon take most of it. Whatever comes last in the scroller is what gets cut, and I had put the most important thing last.
+- fix: Total, today's payment and the balance moved into the pinned foot, above the button; only the lines that add up to them scroll, and they fade out under the foot through a mask rather than meeting a hard edge. Add-ons and the coupon are folds with their answer showing. The column got `--dock-room`, only as much room as the centred page doesn't already leave (UpFork L-H59E), and `max-height` subtracts `--dock-h`, so the compare tray doesn't land on it either.
+- check: `tests/fixtures/tours.spec.ts`, "the sticky column": panel top never under the nav, bottom never past the screen or into what follows, one position through every section. Section screenshots at 1366, 1440 and 1600.
+- evidence: `.cache/qa/p4b/s1-overview.jpg` before; the matrix sheets after.
+
+## P4b.8 — What a map does when tiles fail: nothing grey, because nothing was ever waiting for it
+- kind: design
+- rule: If a live map might not load, render a real picture first and fade the map in over it only after its first `idle` with tiles drawn. Count a style failure and repeated tile errors as failure. Show one line and a retry; never a spinner in a grey box.
+- applies_to: maplibre-gl@>=6.15 <7
+- packages: maplibre-gl@6.16.0, OpenFreeMap positron and dark
+- assumed: A fallback is something you switch to after detecting failure, so the job is to detect failure quickly.
+- happened: From this network `positron`'s style took 6.5 s to answer once and 2 s another time, so any timeout short enough to feel fast also kills maps that were about to work. And MapLibre's container is blank from creation until tiles arrive, so with the map on top the visitor stares at the empty box for all of that time, working or not.
+- why: Detecting failure is the wrong order. A slow map and a dead map look the same for the first ten seconds, so what's on screen in those ten seconds has to be good by itself.
+- fix: The still (SVG route, or the world in dots with the price pills) is the map until proven otherwise, `.map-live` is `opacity: 0` and takes no pointer until the first `idle` with a tile, then fades over 500 ms. Give up after 20 s, four tile errors with none loaded, a failed style, or no WebGL; a line says so with a retry, and the pills and day marks keep working. On a phone the itinerary's live map waits to be asked at all.
+- check: `tests/fixtures/tours.spec.ts`: with `tiles.openfreemap.org` aborted, and with WebGL refused, on `/tours?view=map` and on the itinerary: `[data-map-failed]` visible, `.map-live-ready` absent, the still's SVG over 200 px tall, a pill opens its tours, no console error. With tiles reachable, the matrix sheets show the live map over the same frame.
+- evidence: style times by `curl` on 2026-11-03: 6.50 s and 1.94 s.
+
+## P4b.9 — A filter sheet under a thumb: my 88 dvh lost to `h-auto`, and the panel grew past the screen with its button out of reach
+- kind: design
+- rule: If a bottom sheet's height is set in your own layered CSS, check it on a phone: shadcn's Sheet sets `h-auto` as a utility, which outranks your layer. Keep actions at the bottom edge, 44 px rows, and let the panel scroll alone.
+- applies_to: shadcn@>=4.22 <5, tailwindcss@>=4 <5
+- packages: shadcn@4.23.0, tailwindcss@4.3.3
+- assumed: `.filters-sheet { height: 88dvh }` set the height, since I could see the class on the element.
+- happened: Playwright reported "element is outside of the viewport" 273 times for a checkbox in the sheet. The Popup was as tall as all of its filters, about 3,000 px, anchored to the bottom edge, so its top half, its title and the first groups were above the screen and nothing could scroll to them. It would have looked fine on a desktop preview, where the panel fits.
+- why: Tailwind 4's utilities layer comes after `components`, so `data-[side=bottom]:h-auto` wins over my rule (the opposite trap to P3.5, where unlayered CSS beat utilities).
+- fix: `!important` on the height, on both sheets, with a comment saying why. What a thumb needs came after: the list filters behind the sheet as you go, so "Show 16 tours" is always true and closing changes nothing; Clear and Show sit in the footer at the bottom edge, 48 px tall; rows are 44 px on a coarse pointer and 36 with a mouse; the panel scrolls with `overscroll-behavior: contain`, Lenis off.
+- check: `tests/fixtures/tours.spec.ts`, "the phone's sheet": choose a style, the button says its count, it closes, the list shows that many, focus is back on Filters. Frames in `.cache/qa/p4b/motion-filter-sheet.jpg`.
+- evidence: 273 retries in the first run's call log.
+
+## P4b.10 — `Number("")` is 0: a URL with no `ages` at all made the console start with a child of nought
+- kind: my-mistake
+- rule: If you split an optional query parameter and validate each piece with `Number`, drop empty strings first: `"".split(",")` is `[""]`, and `Number("")` passes as 0.
+- applies_to: other: parsing a list from URLSearchParams
+- packages: none
+- assumed: P3's `parseTripQuery` was tested and finished. It was, for URLs that have `ages`.
+- happened: A round-trip test of console links, written for this phase: `tripHref(parseTripQuery("dest=kyoto"))` came back as `dest=kyoto&ages=0`. Nothing called `parseTripQuery` before this phase, so no visitor had seen it, and on /tours it would have opened the console saying one child.
+- fix: `.filter(Boolean)` before the `flatMap`.
+- check: `tests/unit/listing.spec.ts`, "what it writes is what the list reads", for eight kinds of link: the words come back exactly.
+- evidence: the failing assertion above, 8 of 8 links before, 0 after.
+
+## P4b.11 — One `<details>` can fold on a phone and stay open from 768: `::details-content` does what used to take two sets of markup
+- kind: design
+- rule: If a section should be open cards on a wide screen and folding on a phone, use `<details>` and, from the wide width, `::details-content { content-visibility: visible; display: block }` inside `@supports selector(::details-content)`.
+- applies_to: other: `::details-content`, Chrome
+- packages: Chrome 156
+- assumed: P3's footer needed its wide layout as a second list, because a `<details>` at desktop leaves dead tab stops and something closed. I expected to do that again, and to double the document's text doing it.
+- happened: "Know before you go" is eight blocks. As accordions at 1440 it was the long stack of accordions this page must not be. Written twice, one for each layout, it would have put about 3 KB of text in the document twice over, on a page with a budget. With the rule, every block reads open from 768 in one markup, and the first is open on a phone.
+- why: A closed `<details>` hides its slot with `content-visibility: hidden`, and the pseudo-element exposes exactly that box. `pointer-events: none` on the summary keeps a click from closing something that isn't closable up there. It must sit inside `@supports`, or a browser without it gets dead summaries.
+- fix: As in the rule, on `.tour-know-item`.
+- check: The Persian and English sheets at 768, 1366 and 1600 show all eight open; at 390 they fold. Text in the document once.
+- evidence: `.cache/qa/p4b/s1-know.jpg`, `.cache/qa/p4b/generated-390-light-en.jpg`.
+
+## P4b.12 — How a long page holds attention: 14,865 px at 1440 needs a shape, and a route down its side turned out to be the cheapest one
+- kind: design
+- rule: If a page runs past ten screens, give each section a different form and one thing that keeps moving as you read. A line along the page, drawn by a scroll timeline, costs no script and can't be blank after a jump.
+- applies_to: other: `view-timeline`, long detail pages
+- packages: Chrome 156
+- assumed: A sticky section nav is what makes a long page navigable, and that would be enough.
+- happened: The flagship is 14,865 px at 1440, 16.5 screens, and my first sheet of it read as evenly spaced grey blocks with the same title style. The nav tells you where you are, not why to go on.
+- why: Attention follows change. Nothing was changing but the words.
+- fix: The sections differ on purpose: facts as a joined grid, the designer's note as a letter on the contour paper, a mosaic of photographs, two columns with a map beside the days, a table, stacked cards, one huge numeral for the score, a drawn chart, a coloured line for the cancellation tiers. And a thin line down the column's start edge, with a stop at each section, draws as you read, so the page has somewhere to get to. `view-timeline: --tour-main block` on the column, `scaleY` on a pseudo-element, a mask for its end. With no support it's simply there.
+- check: Scroll-through sheets at every width; the line is in each frame at the right length after a nav jump as well as a wheel, and absent below 1024, where it would eat a phone's width.
+- evidence: `.cache/qa/p4b/flagship-1366-light-en.jpg`. No reading-time data: this is judgement from the sheets, not a measured outcome.
+
+## P4b.13 — A Persian word in a react-pdf row, with `direction: "rtl"` and no `textAlign`, draws nothing: the brand's name was missing from every Persian page and no check saw it
+- rule: If a react-pdf `Text` has `direction: "rtl"`, always set `textAlign` on it too, and look at the rendered page: a text search of the file, a file-size check and a console with no errors can't tell you a word wasn't drawn.
+- applies_to: package: @react-pdf/renderer
+- packages: @react-pdf/renderer 4.9
+- assumed: `Brand` had the same `direction: "rtl"` as every other Persian `Text` in the kit, so it would behave like them.
+- happened: On the rendered Persian PDF the mark sat in the corner with no "کاروان" beside it; the English page had "Karvan". The test passed: a real file, 344 KB, no console error. Reduced to a page with one row each: no `textAlign` gave an empty box, and adding `textAlign: "right"`, or `width: 44`, or `direction: "ltr"` each brought the word back.
+- why: Not traced into the library. What's measured is the table above: the kit's other Persian text all has `textAlign` through its shared `body` style, and `Brand` was the one `Text` written without it.
+- fix: `textAlign` on `Brand`'s text. The kit's `Line`, which P5a's invoice will use, was tested in the same reduced page with one-word labels and values, and draws.
+- check: `scripts/qa/pdf-png.mjs` renders the PDF to PNG; opened at 1.1x, both languages, all pages.
+- evidence: `.cache/qa/p4b/pdf/itinerary-fa-1.png`, and the reduced test in the transcript of this phase.
+
+## P4b.14 — Playwright's click scrolled the element itself when its first hit test landed mid-slide, and Lenis then started from a stale position: an error of exactly half a screen plus 20 px
+- rule: If a test clicks a link that starts a Lenis scroll, and the page is still moving, wait for it to stop or call the element's own `click()`: Playwright's retry calls `scrollIntoView`, which no finger does.
+- applies_to: package: lenis, package: @playwright/test
+- packages: lenis 1, @playwright/test 1
+- assumed: A failing nav-jump test meant my anchor code was wrong somewhere.
+- happened: The section nav test failed on some links and not others, always by viewport / 2 + 20 px, which is what `scrollIntoView` with `block: center` leaves plus the nav's own margin. Lenis was animating from where it believed the page was, not where Playwright had just put it.
+- why: Playwright retries a click whose hit test failed by scrolling the target into view, natively and instantly, and Lenis only learns of a native scroll on its next event.
+- fix: `locator.evaluate((node) => node.click())` in the test. No change in the product: a person's click has no such step.
+- check: `-g "section nav"`: 4 passed, in both languages, including a shared link.
+- evidence: `tests/fixtures/tours.spec.ts`.
+
+## P4b.15 — `departure?.seats ?? 0` told a sold-out tour "this date has only 0 seats left": no date to measure against isn't a date with no seats
+- rule: If a value can be absent because nothing is chosen, don't default it to the number that means "none left". Write what absence means, or skip the check.
+- applies_to: other: booking widgets, any quantity check against an optional selection
+- packages: none
+- assumed: The test for a full tour asserted what must be there: the all-full line, the waitlist, no Reserve. That felt complete.
+- happened: The contact sheet of the sold-out fixture showed two messages in the widget, one in red saying the date had 0 seats left, on a tour with no date selected, above the correct "all dates are full". 151 tests had passed with it there.
+- why: `partyProblem` compares the party with the seats it's given, and `?? 0` gave it a real-looking number. A fixture test that only asserts presence can't see an extra message.
+- fix: `Number.POSITIVE_INFINITY` when there's no departure, so the adult and age rules still run and the seat rule can't fire. The test now asserts `[data-party-problem]` has count 0.
+- check: `tests/fixtures/tours.spec.ts`, "a tour with every date full", en and fa.
+- evidence: `.cache/qa/p4b/soldout-1440-light-en.jpg` shows it before the fix.
+
+## P4b.16 — The contact sheet of the longest list stopped before its end: it read the page's height once, and a listing grows as you scroll
+- rule: If a scroll-through captures a page that adds content on the way down, read its height again each screen. Then check that the last frame of each sheet is the footer.
+- applies_to: other: QA scroll-through scripts, infinite lists
+- packages: none
+- assumed: A sheet with no console error and no sideways scroll had seen the whole page.
+- happened: `/tours` at 1440 gave 6 frames and no footer. I read that as a short sheet until I opened it and saw cards still coming in the last frame. The bottom of the list and the footer below it had never been looked at, at any width.
+- why: `scrollHeight` at load counts only the first cards; my loop compared against that number.
+- fix: The loop asks for the height each screen, with a limit of 40 frames.
+- check: Sheets regenerated after the fix end in the footer.
+- evidence: `scripts/qa/tours.mjs`, `scroll()`.

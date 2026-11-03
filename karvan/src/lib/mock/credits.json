@@ -94,18 +94,19 @@
    ]
   },
   {
-   "key": "wikimedia:File:Balloons DSC4492.jpg",
+   "key": "wikimedia:File:Flying Over Cappadocia 01.jpg",
    "provider": "wikimedia",
-   "title": "Balloons DSC4492.jpg",
-   "author": "Okara07",
-   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Okara07&action=edit&redlink=1",
-   "pageUrl": "https://commons.wikimedia.org/wiki/File:Balloons_DSC4492.jpg",
+   "title": "Flying Over Cappadocia 01.jpg",
+   "author": "Endersenkaya",
+   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Endersenkaya&action=edit&redlink=1",
+   "pageUrl": "https://commons.wikimedia.org/wiki/File:Flying_Over_Cappadocia_01.jpg",
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "family": "CC BY-SA",
-   "changes": "Resized and recompressed to WebP; cropped to fit where shown",
+   "changes": "Resized, cropped and recompressed to WebP",
    "slots": [
-    "activity-balloon-cappadocia"
+    "activity-balloon-cappadocia",
+    "hero-1"
    ]
   },
   {
@@ -3320,21 +3321,6 @@
    ]
   },
   {
-   "key": "wikimedia:File:Flying Over Cappadocia 01.jpg",
-   "provider": "wikimedia",
-   "title": "Flying Over Cappadocia 01.jpg",
-   "author": "Endersenkaya",
-   "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Endersenkaya&action=edit&redlink=1",
-   "pageUrl": "https://commons.wikimedia.org/wiki/File:Flying_Over_Cappadocia_01.jpg",
-   "licence": "CC BY-SA 4.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "family": "CC BY-SA",
-   "changes": "Resized, cropped and recompressed to WebP",
-   "slots": [
-    "hero-1"
-   ]
-  },
-  {
    "key": "wikimedia:File:Santorini, Greece - panoramio (59).jpg",
    "provider": "wikimedia",
    "title": "Santorini, Greece - panoramio (59).jpg",
@@ -4221,7 +4207,7 @@
   }
  ],
  "counts": {
-  "CC BY-SA": 195,
+  "CC BY-SA": 194,
   "Public domain": 9,
   "CC BY": 56,
   "CC0": 21

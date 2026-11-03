@@ -107,3 +107,91 @@ export function refundPct(daysBefore: number, freeCancellation: boolean) {
   if (daysBefore >= 30) return 50
   return 0
 }
+
+// ---- A booking as the widget and the checkout see it (P4b, P5a): one function, so they can't disagree ------------------------------
+
+export const CHILD_AGE_LIMIT = CHILD_MAX_AGE
+export const INFANT_AGE_LIMIT = INFANT_MAX_AGE
+/** Free cancellation runs until this many days before the departure. */
+export const FREE_CANCELLATION_DAYS = 7
+
+export type DraftDeparture = { startDate: ISODate; priceCents: number; salePriceCents: number | null }
+
+export type BookingDraft = Omit<QuoteInput, "unitPriceCents"> & {
+  departure: DraftDeparture
+  /** The day it's priced on: it decides deposit or all at once. */
+  today: ISODate
+}
+
+export type BookingPrice = Quote & {
+  unitPriceCents: number
+  /** What a seat costs without the departure's deal. */
+  regularUnitCents: number
+  /** What the departure's deal takes off this party, before tax. Already inside `lines`. */
+  dealSavingCents: number
+  schedule: ScheduleItem[]
+  dueTodayCents: number
+  balanceCents: number
+  balanceDueDate: ISODate | null
+}
+
+export function priceBooking({ departure, today, ...party }: BookingDraft): BookingPrice {
+  const unitPriceCents = departure.salePriceCents ?? departure.priceCents
+  const priced = quote({ ...party, unitPriceCents })
+  const regular = departure.salePriceCents === null ? priced : quote({ ...party, unitPriceCents: departure.priceCents, coupon: null })
+  const schedule = paymentSchedule(priced.totalCents, today, departure.startDate)
+  const balance = schedule.find((item) => item.kind === "balance")
+  return {
+    ...priced,
+    unitPriceCents,
+    regularUnitCents: departure.priceCents,
+    dealSavingCents: regular.subtotalCents - priced.subtotalCents,
+    schedule,
+    dueTodayCents: (schedule[0] as ScheduleItem).amountCents,
+    balanceCents: balance?.amountCents ?? 0,
+    balanceDueDate: balance?.dueDate ?? null,
+  }
+}
+
+export type CouponProblem = "expired" | "scheduled" | "exhausted" | "min_spend"
+
+/** Why a known code can't be used on this subtotal today, or null. `exhausted` comes from the book's count of uses. */
+export function couponProblem(coupon: QuoteCoupon & { startsAt: ISODate; endsAt: ISODate; status?: string }, subtotalCents: number, today: ISODate): CouponProblem | null {
+  if (coupon.endsAt < today) return "expired"
+  if (coupon.startsAt > today) return "scheduled"
+  if (coupon.status === "exhausted") return "exhausted"
+  if (subtotalCents < coupon.minSpendCents) return "min_spend"
+  return null
+}
+
+/** Two adults share a room, so rooms run from half the adults up to one each. */
+export const roomRange = (adults: number) => ({ min: Math.ceil(adults / 2), max: Math.max(1, adults) })
+/** A room with one adult in it pays the supplement. Children share with an adult and change nothing. */
+export const singleRoomsFor = (adults: number, rooms: number) => Math.max(0, 2 * Math.min(rooms, adults) - adults)
+
+export type PartyProblem = "no_adult" | "too_many_infants" | "not_enough_seats" | "children_not_allowed" | "infants_not_allowed"
+
+/** What the party itself breaks, in the order a person would fix it. `ageMin` is the tour's. */
+export function partyProblem(party: { adults: number; children: number; infants: number }, seatsLeft: number, ageMin: number): PartyProblem | null {
+  if (party.adults < 1) return "no_adult"
+  if (party.infants > 0 && ageMin > INFANT_MAX_AGE) return "infants_not_allowed"
+  if (party.children > 0 && ageMin > CHILD_MAX_AGE) return "children_not_allowed"
+  if (party.infants > party.adults) return "too_many_infants"
+  if (party.adults + party.children + party.infants > seatsLeft) return "not_enough_seats"
+  return null
+}
+
+/** The last day free cancellation still applies, or null when it doesn't, or that day has passed. */
+export function freeCancellationUntil(freeCancellation: boolean, startDate: ISODate, today: ISODate) {
+  if (!freeCancellation) return null
+  const last = addDays(startDate, -FREE_CANCELLATION_DAYS)
+  return last >= today ? last : null
+}
+
+export type RefundTier = { fromDays: number; toDays: number | null; refundPct: number }
+
+/** §8.3's timeline as data, nearest the departure last, read from `refundPct` so the picture and the rule can't drift. */
+export function refundTiers(freeCancellation: boolean): RefundTier[] {
+  const edges = freeCancellation ? [FREE_CANCELLATION_DAYS, 0] : [BALANCE_DUE_DAYS, 30, 0]
+  return edges.map((fromDays, index) => ({ fromDays, toDays: index === 0 ? null : (edges[index - 1] as number) - 1, refundPct: refundPct(fromDays, freeCancellation) }))
+}

@@ -239,3 +239,12 @@ export const waitlistEntry = z.object({
   createdAt: isoDate,
 })
 export type WaitlistEntry = z.infer<typeof waitlistEntry>
+
+export const tourQuestion = z.object({
+  id: z.string(),
+  tourId: z.string(),
+  name: z.string(),
+  question: z.string(),
+  createdAt: isoDate,
+})
+export type TourQuestion = z.infer<typeof tourQuestion>

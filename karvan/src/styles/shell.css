@@ -363,6 +363,9 @@ html:not([data-role="admin"]) .when-admin {
   transform: translateY(calc(var(--dock-lift, 0px) * -1));
   transition: transform 320ms var(--ease-karvan);
 }
+.dock-bar {
+  order: 0;
+}
 .dock-end {
   display: flex;
   flex-direction: column;
@@ -381,7 +384,8 @@ html:not([data-role="admin"]) .when-admin {
     inset-block-end: 4.5rem;
     width: 26rem;
   }
-  .dock-tray {
+  .dock-tray,
+  .dock-bar {
     align-self: center;
     width: min(calc(100% - 22rem), 44rem);
     margin-block-end: 1.25rem;

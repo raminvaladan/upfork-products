@@ -1,0 +1,1911 @@
+/* /tours and /tours/[slug] (P4b). Colours are the page's tokens, so every preset and both modes follow. */
+@layer components {
+  /*
+   * ---- The sticky bars: under the header while it's there, at the top when it isn't. A sticky's `top` counts as no layout shift in Chrome, measured (docs/LESSONS.md, P4b.3), and the transition is
+   * the header's own, so they move as one. No script: the header's attribute decides it.
+   */
+  .tours-page,
+  .tour-page {
+    --below-header: 0px;
+  }
+  body:has([data-site-header]:not([data-hidden])) .tours-page,
+  body:has([data-site-header]:not([data-hidden])) .tour-page {
+    --below-header: calc(var(--header-h) - var(--header-shrink));
+  }
+  .listing-toolbar,
+  .listing-sidebar,
+  .listing-map-column,
+  .tour-nav,
+  .booking-stick,
+  .tour-itinerary-map {
+    transition: top 340ms var(--ease-karvan);
+  }
+
+  /* ---- /tours ---- */
+  .listing-toolbar {
+    position: sticky;
+    inset-block-start: var(--below-header);
+    z-index: 20;
+    margin-block-start: 0.5rem;
+    background-color: color-mix(in oklab, var(--background) 88%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .listing-toolbar {
+      background-color: var(--background);
+      backdrop-filter: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .listing-toolbar {
+      position: static;
+      background: none;
+      backdrop-filter: none;
+    }
+  }
+  .listing-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding-block-start: 0.5rem;
+  }
+  @media (min-width: 64rem) {
+    .listing-columns {
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  @media (min-width: 96rem) {
+    .listing-columns {
+      grid-template-columns: 19rem minmax(0, 1fr);
+    }
+  }
+  .listing-sidebar {
+    position: sticky;
+    inset-block-start: calc(var(--below-header) + 1rem);
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 0.75rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+  }
+  .listing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .listing-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .listing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .listing-grid-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Fades in only once the first paint is past: a shared link's first cards are simply there. */
+  [data-listing-item] {
+    border-radius: var(--radius-card);
+    transition:
+      outline-color 150ms var(--ease-karvan),
+      opacity 200ms var(--ease-karvan);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+  [data-listing-item][data-map-hover] {
+    outline-color: var(--primary);
+  }
+  .listing-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .listing-map-column {
+    grid-row: 1;
+    height: 56svh;
+    min-height: 20rem;
+  }
+  @media (min-width: 64rem) {
+    .listing-split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: start;
+      gap: 1.5rem;
+    }
+    .listing-map-column {
+      grid-row: auto;
+      position: sticky;
+      inset-block-start: calc(var(--below-header) + 1rem);
+      height: calc(100dvh - 6rem);
+    }
+  }
+
+  /* Filter parts. 44 px rows on a thumb, tighter where there's a mouse. */
+  .filter-group {
+    border-block-start: 1px solid var(--border);
+  }
+  .filter-group-title {
+    display: flex;
+    min-height: 3rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    list-style: none;
+    border-radius: var(--radius-control);
+  }
+  .filter-group-title::-webkit-details-marker {
+    display: none;
+  }
+  .filter-group[open] .filter-group-chevron {
+    rotate: 180deg;
+  }
+  .filter-group-chevron {
+    transition: rotate 200ms var(--ease-karvan);
+  }
+  .filter-option {
+    display: flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: var(--radius-control);
+    padding-inline: 0.375rem;
+    font-size: 0.875rem;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .filter-option:hover {
+    background-color: var(--muted);
+  }
+  @media (pointer: fine) {
+    .filter-option {
+      min-height: 2.25rem;
+    }
+  }
+  .filter-option-empty {
+    cursor: default;
+    color: var(--muted-foreground);
+  }
+  .filter-option-empty:hover {
+    background: none;
+  }
+  .filter-check {
+    position: relative;
+    display: inline-grid;
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    appearance: none;
+    place-items: center;
+    border: 1.5px solid color-mix(in oklab, var(--foreground) 45%, transparent);
+    border-radius: 0.3125rem;
+    background: var(--card);
+    transition:
+      background-color 150ms var(--ease-karvan),
+      border-color 150ms var(--ease-karvan);
+  }
+  .filter-check[type="radio"] {
+    border-radius: 999px;
+  }
+  .filter-check:checked {
+    border-color: var(--primary);
+    background-color: var(--primary);
+  }
+  .filter-check:checked::after {
+    content: "";
+    width: 0.625rem;
+    height: 0.375rem;
+    translate: 0 -1px;
+    rotate: -45deg;
+    border-block-end: 2px solid var(--primary-foreground);
+    border-inline-start: 2px solid var(--primary-foreground);
+  }
+  [dir="rtl"] .filter-check:checked::after {
+    rotate: 45deg;
+  }
+  .filter-check[type="radio"]:checked::after {
+    width: 0.5rem;
+    height: 0.5rem;
+    translate: none;
+    rotate: none;
+    border: 0;
+    border-radius: 999px;
+    background: var(--primary-foreground);
+  }
+  .filter-check:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
+    outline-offset: 1px;
+  }
+  .filter-check:disabled {
+    opacity: 0.45;
+  }
+  .filter-input {
+    height: 2.75rem;
+    width: 100%;
+    border: 1px solid color-mix(in oklab, var(--input-strong) 60%, transparent);
+    border-radius: var(--radius-control);
+    background: var(--card);
+    padding-inline-end: 0.75rem;
+    font-size: 0.875rem;
+  }
+  .filter-input:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
+    outline-offset: 0;
+    border-color: var(--ring);
+  }
+  .filter-scroll {
+    max-height: 16rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 0.25rem;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent);
+    padding-block-end: 1rem;
+  }
+  .filter-chip {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in oklab, var(--input-strong) 60%, transparent);
+    border-radius: var(--radius-control);
+    background: var(--card);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    transition:
+      background-color 150ms var(--ease-karvan),
+      border-color 150ms var(--ease-karvan);
+  }
+  .filter-chip:hover:not(:disabled) {
+    background-color: var(--muted);
+  }
+  .filter-chip[aria-pressed="true"] {
+    border-color: var(--primary);
+    background-color: var(--primary-soft);
+    font-weight: 500;
+  }
+  .filter-chip:disabled {
+    opacity: 0.5;
+  }
+  .filter-tag {
+    display: inline-flex;
+    max-width: 16rem;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    padding-inline: 0.75rem 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--foreground);
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .filter-tag:hover {
+    background: color-mix(in oklab, var(--primary-soft), var(--foreground) 8%);
+  }
+  .filter-badge {
+    display: inline-grid;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--primary);
+    padding-inline: 0.3125rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--primary-foreground);
+  }
+  .range-slider {
+    position: relative;
+    height: 2.75rem;
+  }
+  .range-slider-track {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 50%;
+    height: 0.25rem;
+    translate: 0 -50%;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--muted) var(--from),
+      var(--primary) var(--from),
+      var(--primary) var(--to),
+      var(--muted) var(--to)
+    );
+  }
+  [dir="rtl"] .range-slider-track {
+    background: linear-gradient(
+      to left,
+      var(--muted) var(--from),
+      var(--primary) var(--from),
+      var(--primary) var(--to),
+      var(--muted) var(--to)
+    );
+  }
+  .range-slider input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    background: none;
+    pointer-events: none;
+  }
+  .range-slider input::-webkit-slider-thumb {
+    width: 1.375rem;
+    height: 1.375rem;
+    appearance: none;
+    border: 2px solid var(--primary);
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+    cursor: grab;
+    pointer-events: auto;
+  }
+  .range-slider input::-moz-range-thumb {
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 2px solid var(--primary);
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+    cursor: grab;
+    pointer-events: auto;
+  }
+  .range-slider input:focus-visible {
+    outline: none;
+  }
+  .range-slider input:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid color-mix(in oklab, var(--ring) 60%, transparent);
+    outline-offset: 1px;
+  }
+  .mini-select-list {
+    animation: mini-select-in 140ms var(--ease-karvan);
+  }
+  @keyframes mini-select-in {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  /* Utilities outrank this layer, and the Sheet's own says `h-auto`: without the weight the panel grows past the screen and nothing inside it can be reached. */
+  .filters-sheet {
+    height: 88dvh !important;
+    border-start-start-radius: var(--radius-card);
+    border-start-end-radius: var(--radius-card);
+  }
+  @media (min-width: 64rem) {
+    /* Beside the map on a wide screen the same panel sits at the start edge. */
+    .filters-sheet {
+      inset-inline: auto 0 !important;
+      inset-block: 0 !important;
+      width: 24rem !important;
+      height: 100dvh !important;
+      border-radius: 0;
+    }
+  }
+
+  /* ---- Maps: the still is always there and the live map fades in over it, only once it has drawn. ---- */
+  .map-area {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    isolation: isolate;
+  }
+  /* On a narrow map the world is wider than the box: it scrolls, so a pill near the edge can still be reached. `safe` keeps the start of it from being centred out of reach. */
+  .map-still {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    overflow-x: auto;
+    scrollbar-width: none;
+    place-items: safe center;
+    background-color: color-mix(in oklab, var(--muted) 55%, var(--card));
+  }
+  .map-still-world {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    width: 100%;
+    min-width: 40rem;
+  }
+  .map-still-land {
+    position: absolute;
+    inset: 0;
+    background-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+    mask: url("/textures/world-dots.svg") center / 100% 100% no-repeat;
+  }
+  .map-live {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 500ms var(--ease-karvan);
+  }
+  .map-live-ready {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .map-pill {
+    display: inline-flex;
+    height: 1.875rem;
+    align-items: center;
+    gap: 0.3125rem;
+    border-radius: 999px;
+    background: var(--card);
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--foreground);
+    box-shadow: var(--shadow-md);
+    outline: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+    cursor: pointer;
+    transition:
+      background-color 140ms var(--ease-karvan),
+      color 140ms var(--ease-karvan);
+  }
+  .map-pill:hover,
+  .map-pill[data-active] {
+    z-index: 3;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    outline-color: transparent;
+  }
+  .map-pill:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    z-index: 3;
+  }
+  .map-pill-count {
+    display: inline-grid;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    margin-inline-start: -0.3125rem;
+    place-items: center;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+    padding-inline: 0.25rem;
+    font-size: 0.6875rem;
+  }
+  .map-tools {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    display: flex;
+    max-width: calc(100% - 4.5rem);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+  .map-tool {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-control);
+    background: var(--card);
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+    box-shadow: var(--shadow-md);
+    pointer-events: auto;
+  }
+  .map-picked {
+    position: absolute;
+    z-index: 2;
+    inset-inline: 0.75rem;
+    inset-block-end: 0.75rem;
+    max-width: 26rem;
+    max-height: 60%;
+    overflow-y: auto;
+    border-radius: var(--radius-base);
+    background: var(--popover);
+    padding: 0.375rem;
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* ---- /tours/[slug] ---- */
+  .tour-gallery {
+    position: relative;
+  }
+  .tour-gallery-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    aspect-ratio: 4 / 3;
+  }
+  .tour-gallery-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .tour-gallery-grid > li {
+    position: relative;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .gallery-photo {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .gallery-photo img {
+    transition: scale 500ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .gallery-photo:hover img {
+      scale: 1.03;
+    }
+  }
+  .gallery-photo:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: -3px;
+  }
+  @media (min-width: 40rem) {
+    .tour-gallery-grid {
+      margin-inline: 0;
+      grid-auto-flow: row;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 0.5rem;
+      overflow: hidden;
+      border-radius: var(--radius-card);
+      aspect-ratio: auto;
+      height: clamp(20rem, 54vh, 36rem);
+    }
+    .tour-gallery-main {
+      grid-row: span 2;
+    }
+  }
+  .tour-gallery-count {
+    position: absolute;
+    inset-block-end: 0.75rem;
+    inset-inline-start: 0;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--night) 62%, transparent);
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    color: var(--night-foreground);
+  }
+  .tour-gallery-actions {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  @media (min-width: 40rem) {
+    .tour-gallery-actions {
+      inset-inline-end: 0.75rem;
+    }
+    .tour-gallery-count {
+      display: none;
+    }
+  }
+  /* `.glass` is unlayered and sets `position: relative`, which beats this layer (docs/LESSONS.md, P4a.6). */
+  .tour-gallery-all {
+    position: absolute !important;
+    inset-block-end: 0.75rem;
+    inset-inline-end: 0;
+    z-index: 3;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-control);
+    padding-inline: 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+  }
+  @media (min-width: 40rem) {
+    .tour-gallery-all {
+      inset-inline-end: 0.75rem;
+    }
+  }
+  .tour-skeleton-gallery {
+    aspect-ratio: 4 / 3;
+  }
+  @media (min-width: 40rem) {
+    .tour-skeleton-gallery {
+      aspect-ratio: auto;
+      height: clamp(20rem, 54vh, 36rem);
+    }
+  }
+  .tour-nav {
+    position: sticky;
+    inset-block-start: var(--below-header);
+    z-index: 25;
+    margin-block-start: 1rem;
+    background-color: color-mix(in oklab, var(--background) 86%, transparent);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 1px 0 var(--border);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .tour-nav {
+      background-color: var(--background);
+      backdrop-filter: none;
+    }
+  }
+  .tour-nav-rail {
+    position: relative;
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -0.25rem;
+  }
+  .tour-nav-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .tour-nav-link {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    white-space: nowrap;
+    border-radius: var(--radius-control);
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    transition: color 150ms var(--ease-karvan);
+  }
+  .tour-nav-link:hover {
+    color: var(--foreground);
+  }
+  .tour-nav-link[aria-current] {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .tour-nav-link:focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--ring) 55%, transparent);
+    outline-offset: -3px;
+  }
+  .tour-nav-progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    height: 2px;
+    overflow: hidden;
+  }
+  .tour-nav-progress-bar {
+    display: block;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: var(--primary);
+    will-change: transform;
+  }
+  [dir="rtl"] .tour-nav-progress-bar {
+    transform-origin: right;
+  }
+  .tour-columns {
+    /* The dock's corner buttons float 4.75rem in from the edge, and the widget must not reach them: only as much room as the centred page doesn't already leave (UpFork L-H59E). */
+    --dock-room: max(0px, calc(4.75rem - var(--gutter) - (100vw - min(100vw, 95rem + 2 * var(--gutter))) / 2));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-block-start: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .tour-columns {
+      grid-template-columns: minmax(0, 1fr) calc(22rem + var(--dock-room));
+      gap: 3rem;
+    }
+  }
+  @media (min-width: 90rem) {
+    .tour-columns {
+      grid-template-columns: minmax(0, 1fr) calc(24rem + var(--dock-room));
+      gap: 4rem;
+    }
+  }
+  /* The route down the page: one line through every section, drawn as far as you've read. Scroll-driven, so it can't be blank after a jump, and with no support it's simply there. */
+  @media (min-width: 64rem) {
+    .tour-main {
+      position: relative;
+      padding-inline-start: 2.25rem;
+    }
+    .tour-main::before,
+    .tour-main::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0.4375rem;
+      inset-block: 0.75rem 0;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--border);
+      mask-image: linear-gradient(to bottom, black calc(100% - 6rem), transparent);
+    }
+    .tour-main::after {
+      background: var(--primary);
+      transform-origin: top;
+    }
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .tour-main::after {
+          animation: tour-route linear both;
+          animation-timeline: --tour-main;
+          animation-range: entry 0% exit 0%;
+        }
+        .tour-main {
+          view-timeline: --tour-main block;
+        }
+      }
+    }
+  }
+  @keyframes tour-route {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  .tour-section {
+    position: relative;
+    /* On top of the page's own 5.5rem of scroll-padding: under both bars when you land from below, the header coming back and the nav under it, with air to spare. */
+    scroll-margin-block-start: 2.5rem;
+    padding-block-end: 3.5rem;
+  }
+  @media (min-width: 64rem) {
+    .tour-section {
+      padding-block-end: 5rem;
+    }
+  }
+  .tour-section-dot {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .tour-section-dot {
+      position: absolute;
+      inset-inline-start: -2.25rem;
+      inset-block-start: 0.25rem;
+      z-index: 1;
+      display: block;
+      width: 1rem;
+      height: 1rem;
+      border: 3px solid var(--primary);
+      border-radius: 999px;
+      background: var(--background);
+    }
+  }
+  .tour-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin-block-start: 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--border);
+  }
+  @media (min-width: 48rem) {
+    .tour-facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .tour-fact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    background: var(--card);
+    padding: 0.875rem;
+  }
+  .tour-fact-icon {
+    display: flex;
+    height: 1.5rem;
+    align-items: center;
+    color: var(--primary-text);
+  }
+  .tour-fact-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke-width: 1.6;
+  }
+  .designer-note {
+    margin-block-start: 1.5rem;
+    border-radius: var(--radius-card);
+    background-color: color-mix(in oklab, var(--accent-soft) 45%, var(--card));
+    padding: 1.5rem;
+  }
+  .designer-note-text {
+    font-family: var(--font-display);
+    font-size: 1.3125rem;
+    line-height: 1.45;
+  }
+  [dir="rtl"] .designer-note-text {
+    font-family: inherit;
+    font-size: 1.0625rem;
+    line-height: 1.95;
+  }
+  .tour-highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-block-start: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .tour-highlights {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .tour-highlight {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-base);
+  }
+  /* The first runs wide on a phone (two columns), and from 768 only where five tiles make that fit the row of three. */
+  .tour-highlight:first-child {
+    grid-column: span 2;
+    aspect-ratio: 8 / 3;
+  }
+  @media (min-width: 48rem) {
+    [data-highlights="3"] .tour-highlight:first-child {
+      grid-column: auto;
+      aspect-ratio: 4 / 3;
+    }
+    [data-highlights="5"] .tour-highlight:first-child {
+      aspect-ratio: auto;
+    }
+  }
+  .tour-highlight-text {
+    position: absolute;
+    inset-inline: 0.75rem;
+    inset-block-end: 0.625rem;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--night-foreground);
+  }
+  .tour-itinerary-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .tour-itinerary-map {
+    min-width: 0;
+  }
+  @media (min-width: 80rem) {
+    .tour-itinerary-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+      align-items: start;
+    }
+    .tour-itinerary-map {
+      position: sticky;
+      inset-block-start: calc(var(--below-header) + 4.25rem);
+      order: 2;
+    }
+  }
+  .route-map {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+    isolation: isolate;
+  }
+  /* `.topo` is unlayered and sets `position: relative`: without this the still has no height, and the map is a white box. */
+  .route-still {
+    position: absolute !important;
+    inset: 0;
+    background-color: color-mix(in oklab, var(--muted) 55%, var(--card));
+  }
+  .route-still svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .route-still-grid line {
+    stroke: color-mix(in oklab, var(--foreground) 7%, transparent);
+    stroke-width: 1;
+  }
+  .route-still-track {
+    stroke: var(--card);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .route-still-line {
+    stroke: var(--primary);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .route-still[data-in-view] .route-still-line {
+    animation: route-draw 1.8s var(--ease-karvan) forwards;
+  }
+  .route-still[data-drawn] .route-still-line {
+    stroke-dashoffset: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .route-still-line {
+      stroke-dashoffset: 0;
+    }
+    .route-still[data-in-view] .route-still-line {
+      animation: none;
+    }
+  }
+  @keyframes route-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .route-still-dot {
+    fill: var(--card);
+    stroke: var(--primary);
+    stroke-width: 2.5;
+    transition:
+      fill 200ms var(--ease-karvan),
+      r 200ms var(--ease-karvan);
+  }
+  .route-still-dot[data-on] {
+    fill: var(--primary);
+  }
+  .route-still-number {
+    fill: var(--foreground);
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .route-still-number[data-on] {
+    fill: var(--primary-foreground);
+  }
+  .route-still-label {
+    fill: var(--foreground);
+    font-size: 13px;
+    font-weight: 500;
+    paint-order: stroke;
+    stroke: color-mix(in oklab, var(--card) 88%, transparent);
+    stroke-width: 3.5;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .route-marker {
+    display: grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    place-items: center;
+    border: 2px solid var(--primary);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--foreground);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    transition:
+      background-color 180ms var(--ease-karvan),
+      color 180ms var(--ease-karvan);
+  }
+  .route-marker[data-active] {
+    z-index: 2;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .route-marker:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .tour-days {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .tour-day {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .tour-day-mark {
+    position: sticky;
+    inset-block-start: calc(var(--below-header) + 4.25rem);
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    align-self: start;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition:
+      background-color 200ms var(--ease-karvan),
+      border-color 200ms var(--ease-karvan),
+      color 200ms var(--ease-karvan);
+  }
+  .tour-day[data-active] .tour-day-mark {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .tour-day-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+    min-width: 0;
+    border-block-end: 1px solid var(--border);
+    padding-block-end: 1.25rem;
+  }
+  .tour-day:last-child .tour-day-body {
+    border-block-end: 0;
+  }
+  .tour-day-photo {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-base);
+  }
+  @media (min-width: 40rem) {
+    .tour-day-body {
+      grid-template-columns: 8rem minmax(0, 1fr);
+    }
+    .tour-day-photo {
+      aspect-ratio: 4 / 3;
+    }
+  }
+  .tour-compact {
+    display: flex;
+    flex-direction: column;
+  }
+  .tour-compact-row {
+    display: flex;
+    min-height: 3rem;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    border-block-end: 1px solid var(--border);
+    padding-inline: 0.25rem;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .tour-compact-row:hover {
+    background: var(--muted);
+  }
+  .tour-compact-number {
+    display: grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .tour-compact-row[data-active] .tour-compact-number {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  /* Dates. A table on a wide screen, a stack of rows on a phone, one markup. */
+  /* The width that matters is the column's, not the screen's: at 1024 beside the widget it's narrower than a tablet. */
+  .dates-table {
+    display: flex;
+    flex-direction: column;
+    container-type: inline-size;
+  }
+  .dates-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+    border-block-end: 1px solid var(--border);
+    padding: 0.875rem 0.5rem;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .dates-head {
+    display: none;
+  }
+  .dates-row-open {
+    cursor: pointer;
+  }
+  .dates-row-open:hover {
+    background: color-mix(in oklab, var(--muted) 60%, transparent);
+  }
+  .dates-row-on {
+    background: color-mix(in oklab, var(--primary-soft) 55%, transparent);
+  }
+  .dates-row-on:hover {
+    background: color-mix(in oklab, var(--primary-soft) 75%, transparent);
+  }
+  .dates-seats {
+    display: flex;
+    min-width: 0;
+    grid-column: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .dates-seats-bar {
+    width: 3.5rem;
+    height: 0.25rem;
+    flex: none;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--muted);
+  }
+  .dates-seats-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+  }
+  .dates-status {
+    justify-self: end;
+    border-radius: 999px;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+  .status-guaranteed {
+    background: var(--success-soft);
+    color: var(--success-text);
+  }
+  .status-few {
+    background: var(--warning-soft);
+    color: var(--warning-text);
+  }
+  .dates-price {
+    grid-column: 1;
+    font-size: 0.9375rem;
+  }
+  .dates-select {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 6rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    justify-self: end;
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    border-radius: var(--radius-control);
+    background: var(--primary);
+    padding-inline: 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--primary-foreground);
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .dates-select:hover {
+    background: color-mix(in oklab, var(--primary), var(--foreground) 14%);
+  }
+  .dates-select-on,
+  .dates-select-on:hover {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .dates-select-quiet,
+  .dates-select-quiet:hover {
+    background: none;
+    border: 1px solid color-mix(in oklab, var(--input-strong) 60%, transparent);
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  .dates-select-off {
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+  .dates-select-off:hover {
+    background: var(--muted);
+  }
+  @container (min-width: 44rem) {
+    .dates-row {
+      grid-template-columns: minmax(0, 2.2fr) 6.5rem minmax(0, 1.5fr) 7.5rem 7.5rem;
+    }
+    .dates-head {
+      display: grid;
+      padding-block: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+    .dates-status {
+      justify-self: start;
+    }
+    .dates-seats,
+    .dates-price,
+    .dates-select {
+      grid-column: auto;
+      grid-row: auto;
+    }
+    .dates-price {
+      text-align: end;
+    }
+  }
+  .heatmap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .heatmap-row {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.5rem;
+  }
+  .heatmap-month {
+    padding-block-start: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .heatmap-cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
+    gap: 0.25rem;
+  }
+  .heatmap-cell {
+    display: flex;
+    width: 100%;
+    min-height: 3.25rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-control);
+    background: var(--muted);
+    transition: outline-color 150ms var(--ease-karvan);
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+  }
+  .heatmap-cell:hover:not(:disabled),
+  .heatmap-cell[aria-pressed="true"] {
+    outline-color: var(--foreground);
+  }
+  .heatmap-cell:disabled {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+  .heatmap-scale {
+    width: 6rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--primary) 14%, var(--card)),
+      color-mix(in oklab, var(--primary) 70%, var(--card))
+    );
+  }
+  [dir="rtl"] .heatmap-scale {
+    background: linear-gradient(
+      to left,
+      color-mix(in oklab, var(--primary) 14%, var(--card)),
+      color-mix(in oklab, var(--primary) 70%, var(--card))
+    );
+  }
+  .tour-stays {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .tour-stay {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+  }
+  .tour-stay-photo {
+    position: relative;
+    aspect-ratio: 16 / 9;
+  }
+  @media (min-width: 40rem) {
+    .tour-stay {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+    .tour-stay-photo {
+      aspect-ratio: auto;
+      min-height: 100%;
+    }
+  }
+  .tour-checklists {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  @media (min-width: 40rem) {
+    .tour-checklists {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .tour-check {
+    display: grid;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    place-items: center;
+    margin-block-start: 0.0625rem;
+    border-radius: 999px;
+  }
+  .tour-check-yes {
+    background: var(--success-soft);
+    color: var(--success-text);
+  }
+  .tour-check-no {
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+  .tour-extras {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+  }
+  @media (min-width: 48rem) {
+    .tour-extras {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .tour-extra {
+    display: flex;
+    gap: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    background: var(--card);
+    padding: 0.625rem;
+    transition: border-color 150ms var(--ease-karvan);
+  }
+  .tour-extra-on {
+    border-color: var(--primary);
+  }
+  /* Reviews. The score is the one big number on the page, in the display face. */
+  .reviews-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+  }
+  @media (min-width: 40rem) {
+    .reviews-summary {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+  @media (min-width: 90rem) {
+    .reviews-summary {
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.8fr);
+      gap: 2.5rem;
+    }
+  }
+  .reviews-score-number {
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    line-height: 1;
+  }
+  [dir="rtl"] .reviews-score-number {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 3.75rem;
+  }
+  .review-stars {
+    position: relative;
+    display: inline-block;
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+    color: color-mix(in oklab, var(--foreground) 18%, transparent);
+    white-space: nowrap;
+  }
+  .review-stars-on {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+    overflow: hidden;
+    color: var(--accent);
+  }
+  .reviews-bar {
+    display: flex;
+    min-height: 2.75rem;
+    width: 100%;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: var(--radius-control);
+    padding-inline: 0.375rem;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  @media (pointer: fine) {
+    .reviews-bar {
+      min-height: 1.75rem;
+    }
+  }
+  .reviews-bar:hover:not(:disabled),
+  .reviews-bar[aria-pressed="true"] {
+    background: var(--muted);
+  }
+  .reviews-bar-track {
+    height: 0.375rem;
+    flex: 1;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--muted);
+  }
+  .reviews-bar-track > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+  }
+  .reviews-scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1.25rem;
+  }
+  .reviews-summary > .reviews-scores {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 90rem) {
+    .reviews-summary > .reviews-scores {
+      grid-column: auto;
+    }
+  }
+  .say-chip {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 999px;
+    background: var(--muted);
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .review-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+    padding: 1.125rem;
+  }
+  .review-reply {
+    margin-block-start: 0.75rem;
+    border-inline-start: 2px solid var(--primary);
+    padding-inline-start: 0.75rem;
+  }
+  .question-row {
+    border-block-end: 1px solid var(--border);
+    padding-block: 0.875rem;
+  }
+  .question-row:first-child {
+    padding-block-start: 0;
+  }
+  .climate-chart {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+    padding: 1rem;
+  }
+  .climate-band {
+    fill: color-mix(in oklab, var(--accent) 20%, transparent);
+  }
+  .climate-line {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .climate-line-low {
+    stroke: color-mix(in oklab, var(--accent) 45%, transparent);
+    stroke-width: 1.5;
+  }
+  .climate-rain {
+    fill: color-mix(in oklab, var(--lapis, var(--primary)) 42%, transparent);
+  }
+  .climate-best {
+    fill: color-mix(in oklab, var(--primary) 8%, transparent);
+  }
+  .climate-value {
+    fill: var(--foreground);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .climate-month {
+    fill: var(--muted-foreground);
+    font-size: 12px;
+  }
+  .climate-key {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.625rem;
+    border-radius: 2px;
+  }
+  .climate-key-temp {
+    background: color-mix(in oklab, var(--accent) 45%, transparent);
+  }
+  .climate-key-rain {
+    background: color-mix(in oklab, var(--lapis, var(--primary)) 42%, transparent);
+  }
+  .climate-key-best {
+    background: color-mix(in oklab, var(--primary) 16%, transparent);
+  }
+  /* Know before you go: open cards where there's room, folding on a phone. */
+  .tour-know {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-block-start: 1.25rem;
+  }
+  .tour-know-item {
+    border-block-end: 1px solid var(--border);
+  }
+  .tour-know-item summary {
+    display: flex;
+    min-height: 3rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    list-style: none;
+  }
+  .tour-know-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .tour-know-item summary svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    color: var(--primary-text);
+  }
+  .tour-know-item > p,
+  .tour-know-item > ul {
+    padding-block-end: 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+  [dir="rtl"] .tour-know-item > p,
+  [dir="rtl"] .tour-know-item > ul {
+    line-height: 1.9;
+  }
+  .tour-know-item > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    list-style: disc;
+    padding-inline-start: 1.125rem;
+  }
+  @media (min-width: 48rem) {
+    .tour-know {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 2rem;
+    }
+    /* Where a browser can't do this, they simply stay folding. */
+    @supports selector(::details-content) {
+      .tour-know-item::details-content {
+        content-visibility: visible;
+        display: block;
+      }
+      .tour-know-item summary {
+        cursor: default;
+        pointer-events: none;
+      }
+    }
+  }
+  .cancel-line {
+    position: relative;
+    display: grid;
+    gap: 0;
+    padding-block-end: 1.75rem;
+  }
+  .cancel-tier {
+    position: relative;
+    padding-block-start: 1rem;
+    padding-inline-end: 0.75rem;
+    border-block-start: 4px solid;
+  }
+  .cancel-tier-full {
+    border-color: var(--success);
+  }
+  .cancel-tier-part {
+    border-color: var(--warning);
+  }
+  .cancel-tier-none {
+    border-color: var(--destructive);
+  }
+  .cancel-pct {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .cancel-end {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  .tour-policies {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-block-start: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .tour-policies {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem 2rem;
+    }
+  }
+  .tour-policies dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .tour-policies dt svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    color: var(--primary-text);
+  }
+  .tour-policies dd {
+    margin-block-start: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+  [dir="rtl"] .tour-policies dd {
+    line-height: 1.9;
+  }
+  /* A rail runs out to the page's edge, and past it: this is what keeps that from scrolling the page. */
+  .tour-rail-section {
+    overflow: hidden;
+    padding-block-end: 3.5rem;
+  }
+  /* The booking widget: it sticks under the nav, and if it's taller than the screen the form scrolls inside it, so the price and the buttons never leave. */
+  .tour-aside {
+    min-width: 0;
+    padding-inline-end: var(--dock-room);
+  }
+  .booking-stick {
+    position: sticky;
+    inset-block-start: calc(var(--below-header) + 4.25rem);
+  }
+  .booking-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card);
+    box-shadow: var(--shadow-md);
+  }
+  .booking-stick .booking-panel {
+    /* Under the nav, under the header when it's back, and above the compare tray when there is one. */
+    max-height: calc(100dvh - 4.25rem - 5rem - var(--dock-h, 0px));
+  }
+  .booking-scroll {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1rem 1.125rem 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+    /* What's still to come fades out under the foot rather than being cut by it. */
+    mask-image: linear-gradient(to bottom, black calc(100% - 1.25rem), transparent);
+    padding-block-end: 1.25rem;
+  }
+  .booking-foot {
+    flex: none;
+    border-block-start: 1px dashed var(--border);
+    padding: 0.875rem 1.125rem 1rem;
+  }
+  .booking-panel-sheet {
+    min-height: 0;
+    flex: 1;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .booking-panel-sheet .booking-foot {
+    padding-block-end: max(0.875rem, env(safe-area-inset-bottom));
+  }
+  .booking-part {
+    border-block-start: 1px solid var(--border);
+    margin-block-start: 0.75rem;
+    padding-block-start: 0.75rem;
+  }
+  .booking-fold {
+    border-block-start: 1px solid var(--border);
+    margin-block-start: 0.5rem;
+  }
+  .booking-fold-title {
+    display: flex;
+    min-height: 3rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    list-style: none;
+  }
+  .booking-fold-title::-webkit-details-marker {
+    display: none;
+  }
+  .booking-fold[open] .booking-fold-chevron {
+    rotate: 180deg;
+  }
+  .booking-fold-chevron {
+    transition: rotate 200ms var(--ease-karvan);
+  }
+  .booking-choose {
+    display: flex;
+    min-height: 3.25rem;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--input-strong) 60%, transparent);
+    border-radius: var(--radius-control);
+    padding-inline: 0.75rem;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .booking-choose:hover {
+    background: var(--muted);
+  }
+  .booking-option {
+    position: relative;
+    display: flex;
+    min-height: 3.25rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    padding-inline: 0.625rem;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .booking-option:hover {
+    background: var(--muted);
+  }
+  .booking-option:has(:focus-visible) {
+    outline: 3px solid color-mix(in oklab, var(--ring) 55%, transparent);
+  }
+  .booking-option-on {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .booking-option-full,
+  .booking-option-full:hover {
+    cursor: not-allowed;
+    background: none;
+  }
+  .stepper-button {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid color-mix(in oklab, var(--input-strong) 60%, transparent);
+    border-radius: 999px;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  @media (pointer: fine) {
+    .stepper-button {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+  .stepper-button:hover:not(:disabled) {
+    background: var(--muted);
+  }
+  .stepper-button:disabled {
+    opacity: 0.35;
+  }
+  .booking-sheet {
+    height: 90dvh !important;
+    border-start-start-radius: var(--radius-card);
+    border-start-end-radius: var(--radius-card);
+  }
+  .booking-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    padding-block-end: max(0.625rem, env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-lg);
+  }
+  @media (min-width: 48rem) {
+    .booking-bar {
+      border-radius: var(--radius-card);
+    }
+  }
+  @media (min-width: 64rem) {
+    .dock-bar {
+      display: none;
+    }
+  }
+  /* The lightbox. Its CSS comes with its chunk, and the dark surface it needs is the night token in both modes. */
+  .lightbox-tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-inline-end: auto;
+    padding: 0.5rem;
+  }
+  .lightbox-tab {
+    min-height: 2.5rem;
+    border-radius: var(--radius-control);
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+    color: var(--night-muted);
+    transition:
+      background-color 150ms var(--ease-karvan),
+      color 150ms var(--ease-karvan);
+  }
+  .lightbox-tab[aria-selected="true"] {
+    background: color-mix(in oklab, var(--night-foreground) 16%, transparent);
+    color: var(--night-foreground);
+  }
+  .lightbox-map {
+    position: absolute;
+    inset: 4rem 0 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: var(--night);
+  }
+  .lightbox-map-frame {
+    position: relative;
+    width: min(100%, 60rem);
+    aspect-ratio: 4 / 3;
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  /* The map's own furniture, in the page's voice. Its CSS is unlayered, so these need the weight. */
+  .maplibregl-ctrl-attrib,
+  .maplibregl-ctrl-attrib a {
+    font-size: 0.6875rem !important;
+    color: var(--muted-foreground) !important;
+  }
+  .maplibregl-ctrl-attrib.maplibregl-compact {
+    background-color: var(--card) !important;
+  }
+  .maplibregl-ctrl-group {
+    border-radius: var(--radius-control) !important;
+    background: var(--card) !important;
+    box-shadow: var(--shadow-md) !important;
+  }
+  .maplibregl-ctrl-group button + button {
+    border-block-start-color: var(--border) !important;
+  }
+  .dark .maplibregl-ctrl-icon,
+  .dark .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
+}

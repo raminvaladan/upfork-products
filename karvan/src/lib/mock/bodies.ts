@@ -94,7 +94,8 @@ async function generatedBody(db: Db, tour: TourCore, row: GeneratedTourRow): Pro
     }
     here = next.destinationId
     const slug = destinationOf(here).slug
-    const slot = DESTINATION_PHOTO_SLOTS[(cursor % 4) + 1] as (typeof DESTINATION_PHOTO_SLOTS)[number]
+    // A day at a named sight shows the place, never its food: a plate of beans under "Uçhisar Castle" reads as a mistake, and the last day already has the food.
+    const slot = (["landmark", "nature", "aerial", "street"] as const)[cursor % 4] as (typeof DESTINATION_PHOTO_SLOTS)[number]
     push({ title: next.stop.name, body: next.stop.blurb, stops: [{ name: next.stop.name, coords: next.stop.coords }], stayId: days.length + 1 === total ? null : stayIn(here), photoId: destinationPhotoId(slug, slot) })
     cursor += 1
   }

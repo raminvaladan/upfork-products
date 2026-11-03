@@ -40,6 +40,13 @@ export const marketingApi = service("marketing", {
       if (view.status !== "active") throw new ApiError("invalid", `This code is ${view.status}`)
       return view
     }),
+  /** The same question with a reason you can show, for the booking widget and the checkout: `unknown` for a code that doesn't exist, otherwise the coupon with its status. */
+  lookupCoupon: (code: string) =>
+    withBook("marketing.lookupCoupon", (book) => {
+      const db = book.live()
+      const coupon = db.coupons.find((item) => item.code === code.trim().toUpperCase())
+      return coupon ? book.core.couponView(db, coupon) : null
+    }),
   /** The home page's Offers (§10.13): running today. */
   featuredCoupons: () =>
     withBook("marketing.featuredCoupons", (book) => {

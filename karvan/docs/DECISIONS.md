@@ -311,6 +311,42 @@ Speed, because the book runs on the browser's main thread: `buildDb` about 180 m
 
 **P4a.15 Best months in Persian are Jalali.** The book's months are Gregorian. `bestMonthName` shows, in Persian, the Jalali month that covers most of that Gregorian month, so March reads «اسفند». A run reads «اسفند–اردیبهشت».
 
+## P4b. Tours (written in P4b, 2026-11-03)
+
+**P4b.1 The header hides on the tour page too.** §7.1 says it shouldn't on a desktop page with a sticky subnav, and P3 left `<HeaderPinned />` for that; the orchestrator's brief for this phase asks for a section nav "under a header that hides". At 1440 x 900 a pinned header plus the nav is 116 px, 13% of a screen, on the page people read longest. So it hides going down and comes back going up, and the nav moves under it with the header's own timing. One line to change: put `<HeaderPinned />` in `TourPageView`.
+
+**P4b.2 `/tours` reads the URL on the server.** A static page with the filters resolved in the browser would paint all 48 tours and then jump to the filtered list, on every shared link and every link from a menu. So the page is dynamic: `await searchParams`, the client component reads the same words through nuqs while it renders on the server, and the first HTML is already the filtered list. A crawler gets it too, with `canonical` on the plain `/tours`. The cost is a server render per visit; the rows are computed once a day per language (`getListingData`) and the render took a few ms here. `/tours/[slug]` stays static, 96 pages built ahead, `revalidate = 86_400`, `dynamicParams = false`.
+
+**P4b.3 URL words.** `lib/site/tour-listing-url.ts`: `q`, `dest`, `region`, `from`, `to`, `flex`, `dates=month`, `length`, `kind`, `minDays`, `maxDays`, `minPrice`, `maxPrice` (whole USD), `style`, `group`, `level`, `rating`, `stay`, `inc`, `lang`, `deals`, `signature`, `instant`, `free`, `area`, `sort`, `view`, and, carried for the widget and never filtered on, `adults`, `ages`, `infants`, `rooms`, `pets`, `access`. Lists are comma-separated. `length` and `kind=experiences` are shortcuts other pages link with: they read as ranges and leave the URL at the next change. Filter changes use `history: "replace"`, so Back leaves the list instead of walking through every checkbox. Dates are strings on both sides, with a parser of our own, not `parseAsIsoDate` (UpFork L-VHAN).
+
+**P4b.4 What a count means.** The number beside an option is how many tours you'd see with it chosen and everything else unchanged. Places and regions add to each other, as do styles, group types, levels, stays and languages, so each group's own filter is left out of its counts. Inclusions and the four switches narrow, so their counts add the option. A count of zero can't be chosen, unless it's chosen already. `listingFacets` in `lib/site/tour-listing.ts`; `tests/unit/listing.spec.ts` checks every count against the list it promises and against P2a's `filterTours`.
+
+**P4b.5 A month is a date range, and "leaves in" means a departure with seats.** A chip writes that month's first and last day in the visitor's calendar, Jalali in Persian, the way the console does, so the two agree. `seasonMonths` would have been lighter, and wrong: a tour can run in a month and have nothing left in it. Each row carries its open departures as day offsets, about 40 bytes a tour.
+
+**P4b.6 The map.** OpenFreeMap's `positron` and `dark`, no key. Labels are rewritten to the page's language, `name:fa` or `name:en`, then `name:latin`, never the local script: without shaping that script comes out broken on an English map too. Persian pages ask for the RTL plugin (`public/maplibre/mapbox-gl-rtl-text.js`, BSD-2, 148 KB) lazily, so an English map never downloads it. MapLibre loads when someone opens the Map view or comes within 600 px of the itinerary on a wide screen. **On a phone the itinerary's map waits to be asked:** 452 KB and a tile server is a lot to spend unasked on a phone's data, above all from Iran. The still is the map until then.
+
+**P4b.7 The still.** Under every live map there's a designed picture that's already there: for `/tours` the home's land-as-dots world with the same price pills, for the itinerary the route in SVG, from the book's coordinates in the same Web Mercator, with contours, a graticule, day numbers and labels. The live map fades in over it only after it has drawn real tiles. It gives up after 20 s, four tile errors with none loaded, a failed style, or no WebGL, and then the still stays, with one line saying so and a retry. Pills and day marks keep working.
+
+**P4b.8 The price calendar is HTML, not SVG.** The brief says to draw it in SVG. It's a grid of real buttons with a colour from `color-mix`, because every cell is a thing you choose: focus, disabled, `aria-pressed` and a label come free, and text keeps its size at any width, which text in a scaled SVG doesn't. No chart library either way. The weather chart is SVG (`components/charts/climate-chart.tsx`, no client code, usable by P4c).
+
+**P4b.9 No video tab.** The book has no video, and P4a.6 settled that a dead control is worse than none. The lightbox has Photos and Map. "Show all" says the tour's real count, 6 or 12.
+
+**P4b.10 "Travelers also booked", not "also viewed".** The book has bookings, not page views. It counts customers who booked both, then fills from the best rated with a style in common.
+
+**P4b.11 Rooms and single rooms.** The widget asks for rooms, not for a supplement: two adults share, so rooms run from half the adults up to one each, and a room with one adult in it pays the supplement (`singleRoomsFor`). Children share and change nothing; an infant takes a seat, as every booking in the book counts it. A day trip has no rooms. `priceBooking` in `lib/pricing.ts` is the one function; it wraps P2a's `quote` and `paymentSchedule`, so a seeded booking and a new one can't disagree. The currency's `shareForDisplay` makes the lines shown add up to the total shown (largest remainder).
+
+**P4b.12 The hand-over to the checkout is the URL.** `bookingHref` writes `/checkout?tour=&departure=&adults=&children=&infants=&rooms=&extras=&coupon=`, `parseBookingHref` reads it. A reload or a shared link keeps the choice, and P5a re-prices from the book with `priceBooking`, so a tampered link can't change a price. It answers 404 until P5a.
+
+**P4b.13 `pets` and `access`.** The console asks, and the book knows nothing about either, so a filter would be invented. The list says what you asked for, says it isn't filtered on, and tells you to confirm it with a designer before paying.
+
+**P4b.14 A fully sold-out tour is a fixture, not a change to the book.** The book has none today (the tightest tours have one full date). Regenerating it to get one would move seeded numbers other phases rely on. `/fixtures/tour-sold-out` is the real page with the real tour and every seat taken.
+
+**P4b.15 Questions and the waitlist go to the overlay.** A new collection, `tourQuestions`, empty in the seed. A visitor's question shows on the page as waiting, and survives a reload with no book on the page. The waitlist writes a `waitlist` row as the demo traveler (P5b replaces that). Nothing answers a question yet: P7d's inbox can read the collection.
+
+**P4b.16 Emergency contacts.** The operator's desk and the trip pack, both already promised (P2a.11). No per-country emergency numbers: thirty-one sets of real phone numbers I can't check is exactly the wrong thing to get wrong.
+
+**P4b.17 `activity-balloon-cappadocia`.** Now a crop of `hero-1`'s source, which Ramin has already approved, from inside the area that avoids its one brand: balloons over the valley, no writing on any. `pnpm images:check` green, credit updated by the build.
+
 ## D. Open questions for Ramin
 
 Nothing blocks the build. Two things are only his:

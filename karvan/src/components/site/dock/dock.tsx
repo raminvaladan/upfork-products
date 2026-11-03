@@ -232,6 +232,8 @@ export function Dock() {
         <div className="dock-tray">
           <CompareTraySlot />
         </div>
+        {/* A page's own bar (the tour page's booking bar), portalled in: it stacks here and lands on nothing. */}
+        <div id="dock-page-bar" className="dock-bar empty:hidden" />
         <div className="dock-tabs">
           <BottomTabs />
         </div>

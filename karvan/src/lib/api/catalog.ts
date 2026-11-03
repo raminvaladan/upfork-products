@@ -36,6 +36,11 @@ export const toursApi = service("tours", {
         similar: book.catalog.similarTours(db, tour.id),
       }
     }),
+  destinationBody: (destinationId: string) => withBook("tours.destinationBody", (book) => book.bodies.destinationBody(book.live(), destinationId)),
+  /** Other tours the people who booked this one also booked (§8.3). The book has bookings, not page views, so that's what it counts. */
+  alsoBooked: (tourId: string, exclude: readonly string[] = []) => withBook("tours.alsoBooked", (book) => book.catalog.alsoBooked(book.live(), tourId, exclude)),
+  /** A question from the tour page: it lands in the overlay until a real inbox answers it. */
+  askQuestion: (input: { tourId: string; name: string; question: string }) => withBook("tours.askQuestion", (book) => book.mutations.askQuestion(input)),
   /** An itinerary alone, for the traveler's trip page and the admin's tour page. */
   body: (tourId: string) => withBook("tours.body", (book) => book.bodies.tourBody(book.live(), tourId)),
   deals: () => withBook("tours.deals", (book) => book.catalog.dealTours(book.live())),
@@ -88,6 +93,8 @@ export const extrasApi = service("extras", {
 export const departuresApi = service("departures", {
   forTour: (tourId: string) => withBook("departures.forTour", (book) => book.core.departuresForTour(book.live(), tourId)),
   byId: (id: string) => withBook("departures.byId", (book) => book.core.departureById(book.live(), id) ?? null),
+  /** A full departure's waitlist (§8.3), as the demo traveler until P5b signs anyone in. */
+  joinWaitlist: (id: string, seats: number) => withBook("departures.joinWaitlist", (book) => book.mutations.joinWaitlist(book.live(), id, seats)),
   list: (query?: ListQuery<DepartureView>) =>
     withBook("departures.list", (book) => paginate(book.core.allDepartures(book.live()), { pageSize: 50, ...query })),
   between: (from: ISODate, to: ISODate) =>

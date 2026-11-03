@@ -818,3 +818,208 @@ Twenty-four, `P4a.1` to `P4a.24` in `docs/LESSONS.md`. `kind: design`: P4a.1 (a 
 - **FAQ topics now include `visas` and `changes`.** `/help` (P4d) has `general` and `safety` to show as well; the home shows five topics, four questions each.
 - **`/tours?q=` and `/deals?kind=early-bird|last-minute|honeymoon|weekend`** are linked from here: P4b and P4c read them. `/travel-styles/[slug]` and `/destinations?region=` too.
 - **Tests:** `tests/fixtures/home.spec.ts` for the patterns, `/fixtures/cards` for every card variant with the longest Persian title. `home.spec` takes about 7 minutes.
+
+---
+
+## P4b — Tours (2026-11-03)
+
+### What was built
+
+**`/tours` (§8.2, rows 21–23), `components/site/tours/listing/`.** Reads the URL on the server, so a shared link's first paint is already the filtered list (DECISIONS P4b.2). Every §8.2 facet, one `FilterPanel` on the sticky sidebar and in the phone's bottom sheet ("Show 16 tours"): places under regions with a search over both languages' names, month chips in the visitor's calendar with counts, exact dates and ± days on intent, length presets and a range, price with a histogram and a two-thumb range, style, group type, activity with a meter, rating, stay, what's included, guide's language, and the four switches. Counts are what the list will show, checked against the book. Chips, Clear all, seven sorts, Grid / List / Map. Infinite scroll with Load more and "Showing 24 of 48", and Back lands on the same card with the same cards. Map split: price pills clustering on every camera stop, hover both ways, "Search as I move the map", all over the still. Quick view on `mediaActions`, saved search and price alert on this device, recently viewed, compare tray. No results names what to drop and how many that gives. "Change search" opens the Trip Search Console from the URL through `parseTripQuery`.
+
+**`/tours/[slug]` (§8.3, rows 24–31), `components/site/tours/detail/`.** Static, 96 pages built ahead. One page shape: a gallery, a sticky section nav with scrollspy and a progress line, a route that draws down the left of the page with a stop at each section, and the widget in its own column. Sections: overview (stamps, facts, the designer's note as a letter, highlights), itinerary (days beside the map, Timeline / Summary, optional extras that add to the booking, PDF), dates and prices (month tabs, table, price calendar), stays per night range, what's in the price with extras, reviews, questions, know before you go with the weather chart, policies with a cancellation line that says real dates once one is chosen, similar, also booked, recently viewed.
+
+**Booking widget.** `BookingPanel`, the same component in the sticky column and in the phone's sheet: departure with why a full date is full, travelers with age rules, rooms and single supplement, add-ons, coupon, line breakdown, currency switch. Total, today's payment and the balance are pinned in the foot above the button. On a phone a bar in P3's dock (`#dock-page-bar`) opens the sheet on intent. A Select in the dates table chooses the date everywhere and opens the sheet on a phone.
+
+**`lib/pricing.ts`:** `priceBooking`, `couponProblem`, `partyProblem`, `roomRange`, `singleRoomsFor`, `freeCancellationUntil`, `refundTiers`. **`lib/currency`:** `shareForDisplay`, so lines shown add up to the total shown in every currency.
+
+**Maps.** `components/maps/karvan-map.tsx` is the only file that imports MapLibre: OpenFreeMap, no key, light and dark, labels in the page's language, Persian shaped by a plugin asked for lazily. `route-still.tsx` and `MapStill` are the designed fallback. `route-live.tsx` draws the line in along its length with a `line-gradient`; reduced motion gets it drawn.
+
+**PDF.** `lib/pdf/kit.tsx` and `lib/pdf/itinerary.tsx`, on the click only. Persian joins and runs right to left, checked by eye on rendered pages. `scripts/qa/pdf-png.mjs` renders any PDF to PNG in Chrome.
+
+**The chart.** `components/charts/climate-chart.tsx`: SVG, no client code, usable by P4c.
+
+**Also.** `activity-balloon-cappadocia` is now a clean crop of `hero-1`'s source. `pnpm images:check` green, credits rebuilt, `pnpm images:header` re-run: 62% still clears everything, lowest 4.57:1, and the lowest photograph is now `deal-4`, not the balloon, so P3.1's sentence naming that slot is out of date. Generated days at a named sight no longer get the destination's food photo. `parseTripQuery` no longer invents a child of nought (P4b.10). Shared-element transition from a card into the gallery. `loading.tsx` for both routes, `layout.tsx` for the tour's 404 (L-PTR0). `TouristTrip` and `BreadcrumbList` JSON-LD, title, description, canonical, hreflang. Both routes flipped to `built`.
+
+### Weight, on `next start`, in installed Chrome
+
+`node scripts/qa/tours.mjs weight`. Scripts over P4a's shell baseline of 289.2 KB, CDP's `encodedDataLength`.
+
+| Page | JS over the shell (gz) | Target | Document (gz) | Target | LCP 1440 | LCP 390 | CLS 1440 | CLS 390 |
+|---|---|---|---|---|---|---|---|---|
+| `/tours` en | +70.6 KB | ≤80 | 62.0 KB | ≤100 | 2592 ms* | 516 ms | 0 | 0 |
+| `/tours` fa | +70.6 KB | ≤80 | 65.8 KB | ≤100 | 608 ms | 448 ms | 0.00061 | 0 |
+| flagship en | +76.9 KB | ≤100 | 86.3 KB | ≤120 | 716 ms | 744 ms | 0 | 0 |
+| flagship fa | +76.9 KB | ≤100 | 94.4 KB | ≤120 | 632 ms | 732 ms | 0.00127 | 0 |
+| longest trip en | +76.9 KB | ≤100 | 88.0 KB | ≤120 | 860 ms | 668 ms | 0 | 0 |
+| longest trip fa | +76.9 KB | ≤100 | 97.2 KB | ≤120 | 644 ms | 924 ms | 0.00102 | 0 |
+
+Every target met. \* The first page of the run, right after `next start`: the optimizer resizes the card photographs for the first time. The same page in Persian, measured next, is 608 ms. On a real host the cold hit belongs to whoever arrives first after a deploy, unless the host warms it. This is on localhost: it says what the page costs, not what a visitor on a slow line waits.
+
+No MapLibre, no react-pdf, no Recharts and no book in any first load: tested. Nothing in the first load exceeds 250 KB raw.
+
+**On intent, measured from the build:** MapLibre 452 KB (P4a.1) only with the Map view, or within 600 px of the itinerary on a wide screen, or a tap on a phone. The RTL plugin 148 KB raw on Persian maps only. `@react-pdf/renderer` on the click. The two PDFs came out at about 340 KB, with photographs.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck` | 0 errors |
+| `pnpm lint` | 0 errors, 0 warnings |
+| `pnpm build` | exit 0, run again after the last code change |
+| `pnpm check:tokens` | 362 files, no raw colours, no physical direction classes |
+| `pnpm check:contrast` | 1020 pairs in 12 themes, 0 below their minimum |
+| `pnpm check:messages` | 1917 keys in en and fa, same keys and arguments |
+| `pnpm seed:check` | all volumes match, every number agrees |
+| `pnpm images:check --bundle` | ok; 135 client scripts, none carrying alt text or credits |
+| `pnpm test:unit` | 165 passed, 29 s |
+| `pnpm test:fixtures`, the whole suite, once at the end | 156 passed, 21.7 min, none skipped; 53 of them in `tours.spec.ts` |
+| `pnpm test` (e2e) | 38 passed, 3.5 min |
+| Sweep, plain build: all 48 tours x en, fa x 1440, 390, 192 page loads | no console error, failed request, sideways scroll, section under 40 characters, leftover word ("undefined", "NaN", a raw message key) or photo box with no picture. Lazy photos below the fold are checked as boxes here, as loaded images in the sheets |
+| Weight pass and the listing's sheets, plain build | no console error, failed request or sideways scroll |
+| Axe, in `tours.spec.ts` | no serious or critical at 390, 768, 1440, 1600 on `/tours` en, fa, map, a tour en, fa and sold out. Light theme, top of the page, tiles blocked: **not at 1366, not in dark and not with a dialog open**. Dark's contrast is covered by `check:contrast` |
+| Keyboard | filters, sort, view; section nav, a Select in the table, the steppers; lightbox; focus back after quick view, the phone's sheets and the lightbox |
+| Live price | the screen against `priceBooking` as party and extras change; every currency's lines add up to its total |
+| Coupon | valid, min spend, unknown, expired, scheduled, removed |
+| Filter counts | each count against the list you get by choosing it, in the browser, and in `tests/unit/listing.spec.ts` against the book |
+| Links and URL | every existing link's state; a shared URL in Persian; L-VHAN in Tehran, Kiritimati and Los Angeles; Back to the same card with the same cards |
+| Failure | tile server blocked; no WebGL; blocked storage; no `navigator.clipboard`; the Demo Navigator's error switch; reduced motion |
+| Weight by behaviour | no book, map or PDF request until intent, with both the renderer and its fonts only on the click |
+| Worst cases | longest Persian title, fully sold out, no deal, no review with a photo, a day trip with no night, the longest trip |
+
+**Sheets:** whole-page scroll-throughs by `mouse.wheel` with `prefers-reduced-transparency: no-preference`, at 390/768/1366/1440/1600 x light/dark x en/fa of `/tours` in grid, list and map, a flagship, a generated and the sold-out tour: 120 sheets in `.cache/qa/p4b/`. **What "opened" means here:** I opened all 30 montages (`m-*.jpg`, four sheets on one image), and about a dozen sheets at full size. A montage shows layout, seams, blanks and broken order; it doesn't show a wrong word. The 0-seats message below was found on a full-size sheet, not a montage. The sold-out sheets (20, in 5 montages) were taken before the fix for the 0-seats message and show it; the fixture test proves it gone. The rest were taken before the last edits, which touched only that message and the PDF. **The listing's sheets were retaken on the final build at 390 and 1440, in four combinations each, after P4b.16** and now end in the footer, except the Persian phone sheets, which reach the 40-frame limit first: the end of the list there is seen in the list view's sheet, not this one. **Motion, sampled and opened:** route draw (8 frames), lightbox and its map tab (8), filter sheet (10), booking sheet (10), shared-element transition (10). **PDFs:** all three pages of both languages rendered to PNG and opened, from the final plain build, after the last fix.
+
+### Fixed after looking, or after a test
+
+- White box where the route should be: `.topo` is unlayered and set `position: relative`, so the still had no height.
+- "Show all photos" in the wrong corner: `.glass`, the same trap (P4a.6).
+- Total cut off, and the dock's button on the widget's own (P4b.7).
+- `Overline` headings with a line above them: Tailwind's `overline` utility is `text-decoration`. The class is `type-overline`.
+- Holes in the highlights mosaic at some counts: one wide and four, or three equal.
+- Rain bars under the temperature's numbers in the chart: two bands now.
+- Dates table too narrow beside the widget at 1024: a container query, not a media query.
+- The lightbox's strip let the page's heading read through at 96%: solid.
+- Anchors landing 88 px low: P1's 5.5rem `scroll-padding` adds to my `scroll-margin`.
+- Lenis and the browser both handling a section link: the browser's jump is stopped there, and focus goes to the heading.
+- Scrollspy lagging behind a landing: it reads the same line an anchor lands on.
+- `label-content-name-mismatch` on the sort button and on map pills; `nested-interactive` from focusable marks inside a `role="img"` SVG.
+- Plain `sr-only` table scrolling a Persian phone sideways (P4b.4). A PDF with no photographs (P4b.5). A frozen page in the transition (P4b.6). The sheets' `h-auto` (P4b.9).
+- Persian PDF: the brand line and footer overflowing a row, because a `direction: rtl` Text needs a box of its own.
+- Persian PDF: the name "کاروان" missing beside the mark on every page (P4b.13). Route pins: two numbers on one spot, now one pin per place.
+- A sold-out tour saying "this date has only 0 seats left" above the correct message (P4b.15). 151 tests had passed with it there.
+- The listing's sheets stopped before the end of the list (P4b.16).
+
+### Departures from the brief and why
+
+1. **The header hides on the tour page**, against §7.1, as this phase's brief asks (P4b.1).
+2. **The price calendar is a grid of buttons in HTML, not SVG** (P4b.8): each cell is a thing you choose.
+3. **No video tab** (P4b.9). "Show all" says 6 or 12, the real count.
+4. **"Travelers also booked", not "also viewed"** (P4b.10): the book has bookings.
+5. **The phone's itinerary map waits for a tap** (P4b.6).
+6. **A date picker in the widget became a list of the tour's departures with their status and price.** The brief offers either ("selected departure or date picker"). A tour has about 13 dates, so a calendar would be mostly disabled days. Exact dates on intent are in the /tours filter.
+7. **The "What travelers say" chips are counted, not written**, and say so.
+8. **CLS isn't 0 on Persian pages at 1440:** see the table. It's the same font swap as P4a.18, from the header's labels and one button, with `next/font` unable to preload per locale. English and all of 390 are 0.
+9. **`/tours` is dynamic**, so it's a server render per visit (P4b.2).
+
+### Known gaps
+
+- **Not tested on a real phone, in Safari or in Firefox.** `::details-content` and scroll timelines fall back to working versions there, and I haven't seen those fallbacks run. The sticky `top` result (P4b.3) is Chromium's own measurement; the others report no CLS.
+- **Persian read by nobody but me:** about 480 new strings (`tours`, `toursPanels`, `tour`).
+- The dark map is OpenFreeMap's neutral dark, not the page's blue-black. It's readable and doesn't seam, because it's inside a framed card.
+- The live map's GPU cost isn't measured on real hardware.
+- `/checkout` answers 404 until P5a: the tests allow exactly that.
+- `tourQuestions` has no inbox behind it until P7d.
+
+### Open questions for Ramin
+
+1. **Promises in new copy, all from what P2a.11 and the FAQ already said; none invented:** free cancellation 7 days before; 90/50/0 tiers; 25% deposit and balance 60 days before; refund review in two working days and banks five to ten; desk confirmation within one working day on tours without instant confirmation; "if we cancel, every cent back or another departure"; insurance compulsory for Iran; the trip pack about two weeks before departure; a 24-hour desk (the FAQ says the same).
+2. **The map's Persian labels come from OpenStreetMap's own Persian names**, through a tile server the demo doesn't control. If one reads wrong, it can't be fixed from here.
+3. **Is hiding the header on the tour page what you want?** One line to pin it (P4b.1).
+4. **The Persian copy** as before: «همهٔ تورهای ما», «روزبه‌روز», «چیزهایی که بهتر است آن‌جا نفهمید» for the know-before-you-go overline.
+
+### UpFork lessons (preflight)
+
+`preflight` was called with this phase's packages. Returned for them:
+
+| Lesson | Used | Held? |
+|---|---|---|
+| L-B0WD maplibre namespace import + worker from `public/` | `import * as`, `setWorkerUrl`, `scripts/copy-map-worker.mjs` on install and build | held: worker 145 KB from our origin |
+| L-W26C animation on a marker pins it | no animation on the marker element at all | not hit |
+| L-F3CX maplibre.css beats Tailwind | inline `position` on the map box | held |
+| L-W0AP paint can't read `var()` | `tokenColor`, through a canvas so `lab()` works too | held |
+| L-AJE7 lab() from the CSS build | same canvas | held |
+| L-0PWP `isStyleLoaded` waits forever | `style.load` subscribed at creation, `idle` for ready | held |
+| L-49VK glyphs after a style switch | same glyph server on both styles | held: the live-map test switches theme with the tile server answering, and fails on any glyph 4xx |
+| L-4V1G screenshots wait for tiles | the sections script waits 2.6 s on the itinerary | held |
+| L-9RP5 sandboxed iframe | not a sandboxed frame | not relevant |
+| L-VHAN parseAsIsoDate a day early | own string parser, `dayOf` from the picker | held: tested in Tehran, Kiritimati and Los Angeles |
+| L-ZPDX `replaceState` and `useSearchParams` | nuqs for filters; `history.state` kept on the section nav's hash | held |
+| L-8ETC `:dir(rtl)` | `[dir="rtl"]` in tours.css | held |
+| L-H59E floating button on a corner | `--dock-room` beside the widget | held, tested |
+| L-PTR0 `loading.tsx` and `notFound()` | `layout.tsx` checks the slug | held: unknown slugs 404 |
+| L-ZD37 prefetch on intent | `IntentLink` everywhere; the Reserve link `prefetch={false}` | held |
+| L-JWFC motion on dev | everything on `next start` | held |
+| P4a.6, P4a.16, P4a.17, P4a.20, P4a.22, P4a.24, P2a.3, P3.13, P3.21 | all applied | held. P4a.6 caught me twice anyway |
+
+`search_lessons` before debugging: map tiles, react-pdf and RTL, sticky under a header: the map ones paid off; **nothing in the library on Persian in react-pdf**, so P4b.1 is new. `formatRange`, `requestAnimationFrame` in a view transition and `sr-only` on a table I searched only after solving them, which BUILD-RULES says not to do.
+
+### Lessons recorded
+
+16 in `docs/LESSONS.md`, P4b.1 to P4b.16, 6 of them `kind: design`.
+
+- P4b.1 — In a react-pdf Persian paragraph, `textAlign: right` looks right until a line ends in a full stop or holds a Latin word
+- P4b.2 — `formatRange` puts thin spaces around the dash in Node and plain spaces in Chrome: every date range is a hydration error
+- P4b.3 — I wrote a scroll handler because changing a sticky's `top` "counts as layout shift". Measured: it doesn't, and one CSS rule replaces it
+- P4b.4 — A table with `sr-only` isn't 1 px wide: it stayed 435 px and scrolled a Persian phone page 86 px sideways
+- P4b.5 — react-pdf can't take WebP, and Next's optimizer answers 400 to any width but its own: the PDF came out at 35 KB, with no pictures and no error
+- P4b.6 — `requestAnimationFrame` never fires inside a `startViewTransition` callback: my wait for the next page froze the screen for 4 s
+- P4b.7 — What a sticky booking widget needs: at 1440 x 900 the total was the first thing cut off, and the floating buttons sat on its own
+- P4b.8 — What a map does when tiles fail: nothing grey, because nothing was ever waiting for it
+- P4b.9 — A filter sheet under a thumb: my 88 dvh lost to `h-auto`, and the panel grew past the screen with its button out of reach
+- P4b.10 — `Number("")` is 0: a URL with no `ages` at all made the console start with a child of nought
+- P4b.11 — One `<details>` can fold on a phone and stay open from 768: `::details-content` does what used to take two sets of markup
+- P4b.12 — How a long page holds attention: 14,865 px at 1440 needs a shape, and a route down its side turned out to be the cheapest one
+- P4b.13 — A Persian word in a react-pdf row, with `direction: "rtl"` and no `textAlign`, draws nothing: the brand's name was missing from every Persian page and no check saw it
+- P4b.14 — Playwright's click scrolled the element itself when its first hit test landed mid-slide, and Lenis then started from a stale position: an error of exactly half a screen plus 20 px
+- P4b.15 — `departure?.seats ?? 0` told a sold-out tour "this date has only 0 seats left": no date to measure against isn't a date with no seats
+- P4b.16 — The contact sheet of the longest list stopped before its end: it read the page's height once, and a listing grows as you scroll
+
+### Handover for P4c, P5a and P6
+
+**The price (P5a must call this and nothing else):**
+
+```ts
+import { priceBooking, couponProblem, partyProblem, roomRange, singleRoomsFor } from "@/lib/pricing"
+const price = priceBooking({ departure: { startDate, priceCents, salePriceCents }, today, singleSupplementCents, adults, children, infants, singleRooms, extras, coupon })
+// price.lines, subtotalCents, discountCents, taxCents, totalCents, dealSavingCents, schedule, dueTodayCents, balanceCents, balanceDueDate
+```
+
+Show money with `shareForDisplay(amounts, currency)` then `formatMoney`, so the lines add up on screen. `marketingApi.lookupCoupon(code)` gives the coupon with its status, and `couponProblem` says what's wrong with it today: `expired`, `scheduled`, `exhausted`, `min_spend`. `useCreateBooking` still re-prices with `quote` from the same numbers; pass `singleRooms`, not `rooms`.
+
+**The hand-over:** `parseBookingHref(searchParams)` in `lib/site/tour-page.ts` reads `/checkout?tour=&departure=&adults=&children=&infants=&rooms=&extras=&coupon=`. It's null when it can't say what's being booked. Re-read the departure from the book and re-price: never trust the link's numbers.
+
+**The PDF kit (P5a's voucher and invoice):** only through `await import("@/lib/pdf/…")` on a click.
+
+```tsx
+import { Brand, downloadPdf, kit, KarvanPage, photoForPdf, Document, Text, View } from "@/lib/pdf/kit"
+const ui = kit(locale) // ui.H1, H2, H3, P, Label, Line, Bullet, ui.row, ui.alignStart
+await downloadPdf(<Document><KarvanPage locale={locale} footer="…">…</KarvanPage></Document>, "karvan-voucher.pdf")
+```
+
+Rules: every Persian `Text` needs `direction: "rtl"` **and** a `textAlign` (without one, a word in a row draws nothing: P4b.13); `ui.P`, `ui.Line` and the rest already have both, so use them; a row must use `ui.row`; a long `direction: rtl` Text inside a row needs `flex: 1` or a width, or it overflows. **Look at the rendered page:** no test can see a missing word. Photos only through `photoForPdf(id, width, ratio)`, with `width` one of 256, 640, 1080, 1920. Look at it with `node scripts/qa/pdf-png.mjs file.pdf` (pdf.js in `.cache/tools/pdfjs`, see the file's top). `INK` is the print palette, exempt from the token guard.
+
+**The map and its still (P4c's destination page):** `dynamic(() => import("@/components/maps/karvan-map"), { ssr: false })`, with props `locale, bounds, padding, scrollZoom, labels, onStatus, onStyle, onReady`. Always keep a still under it: `<div class="map-live">` is hidden until `onStatus("ready")`; on `"failed"` the still simply stays. `RouteStill` takes `stops`, and `fitProjection`, `routePath`, `clusterByDistance`, `dedupeRoute` in `lib/site/map-geometry.ts` work anywhere, the PDF included. Copy `route-live.tsx` for a line; `tokenColor("--primary")` gets a colour the map can read. Styles are global in `tours.css`: import it on the page.
+
+**The chart:** `<ClimateChart climate={body.climate} locale={locale} bestMonths={…} labels={…} />`, from a server component, no client code. `tour.know.*` has the words, or copy them.
+
+**How a listing fetches and filters:** `buildListing(locale, day)` makes small rows on the server; pass them to a client component, filter with `searchListing` and count with `listingFacets` from `lib/site/tour-listing.ts`, no book. P4c's styles and destinations can pass the same rows filtered, or link to `/tours?style=…` and `/tours?dest=…`, which land right (tested).
+
+**Other reuse:** `MiniSelect` (`components/site/tours/mini-select.tsx`), a small themed single choice. `RangeSlider`. `TourPanels`, `openTourPanel` for an on-intent dialog with focus handed back: add a loader, and a key in `toursPanels`. `useBookingDraft` and `useBookingData` only under `BookingProvider`. A page's own bar in the dock: portal into `#dock-page-bar`, as `booking-bar.tsx` does.
+
+**P6:** `useSavedSearchStore` holds saved searches and price alerts, `useHelpfulStore` the votes, and the overlay's `tourQuestions` a visitor's questions: `readOverlay().collections.tourQuestions`.
+
+**Sticky under the header:** `--below-header` on `.tour-page` or `.tours-page`, in `tours.css`, is the whole mechanism: use `top: calc(var(--below-header) + …)` and add your element to the transition list. P5a's summary column can do the same.
+
+**Tests:** `tests/fixtures/tours.spec.ts` for the patterns, about 8 minutes. `/fixtures/tour-sold-out` is the real page with every seat taken. `node scripts/qa/overflow.mjs <path> <width>` names what sticks out, measured against the page's box, which is the only way to see it in RTL.
+
+**Files:** Git Bash's path rewriting hit me as BUILD-RULES warned: `MSYS_NO_PATHCONV=1`. Older files here have CRLF line endings, so a scripted `\n` match silently doesn't apply: check for `\r\n` first.

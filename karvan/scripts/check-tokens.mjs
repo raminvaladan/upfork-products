@@ -19,6 +19,10 @@ const scanned = ["src"]
 // whose selectors match the #ccc and #fff Recharts writes on its own elements.
 const allowedColour = (rel) =>
   rel.startsWith("src/styles/themes/") ||
+  // Paper has no theme: a PDF prints in one palette, whatever the visitor has on screen.
+  rel.startsWith("src/lib/pdf/") ||
+  // A map paints in strings it can parse, resolved from the tokens at runtime (UpFork L-W0AP).
+  rel === "src/components/maps/karvan-map.tsx" ||
   rel === "src/lib/contrast.ts" ||
   rel === "src/lib/colors.ts" ||
   rel === "src/config/theme.ts" ||

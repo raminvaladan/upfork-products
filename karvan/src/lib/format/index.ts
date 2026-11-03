@@ -48,7 +48,8 @@ export const formatDay = (locale: Locale, day: ISODate, style: DayStyle = "mediu
 
 /** "Nov 12 – 18, 2026", "۲۱ تا ۲۷ آبان ۱۴۰۵". */
 export const formatDayRange = (locale: Locale, from: ISODate, to: ISODate, style: DayStyle = "medium") =>
-  dayFormat(locale, style).formatRange(toUtcMs(from), toUtcMs(to))
+  // Node's ICU puts thin spaces around the dash and Chrome's doesn't: left alone, every date range is a hydration error (docs/LESSONS.md, P4b).
+  dayFormat(locale, style).formatRange(toUtcMs(from), toUtcMs(to)).replace(/[\u2009\u202f]/g, " ")
 
 /** A moment from the book, in the operator's zone, so server and browser print the same words. */
 export const formatInstant = (locale: Locale, instant: ISOInstant, options: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" }) =>

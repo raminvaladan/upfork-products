@@ -24,3 +24,6 @@
 .DS_Store
 *.pem
 *.log
+
+# Copied from node_modules on install and build (scripts/copy-map-worker.mjs).
+public/maplibre/maplibre-gl-worker.mjs

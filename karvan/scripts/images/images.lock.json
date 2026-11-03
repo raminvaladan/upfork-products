@@ -153,24 +153,30 @@
   },
   "activity-balloon-cappadocia": {
     "provider": "wikimedia",
-    "source": "File:Balloons DSC4492.jpg",
-    "title": "Balloons DSC4492.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Balloons_DSC4492.jpg",
-    "width": 5744,
-    "height": 3828,
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Balloons_DSC4492.jpg/330px-Balloons_DSC4492.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/2/27/Balloons_DSC4492.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Okara07",
-    "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Okara07&action=edit&redlink=1",
+    "source": "File:Flying Over Cappadocia 01.jpg",
+    "title": "Flying Over Cappadocia 01.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Flying_Over_Cappadocia_01.jpg",
+    "width": 4288,
+    "height": 2848,
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Flying_Over_Cappadocia_01.jpg/330px-Flying_Over_Cappadocia_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Flying_Over_Cappadocia_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Endersenkaya",
+    "authorUrl": "https://commons.wikimedia.org/w/index.php?title=User:Endersenkaya&action=edit&redlink=1",
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "focal": [
       0.5,
-      0.5
+      0.45
+    ],
+    "crop": [
+      0.26,
+      0.16,
+      0.54,
+      0.6
     ],
     "alt": {
-      "en": "Colourful hot air balloons close above the rock pinnacles of Cappadocia in the early morning",
-      "fa": "بالن‌های هوای گرم و رنگارنگ، نزدیک و بالای صخره‌های تیز کاپادوکیه در صبح زود"
+      "en": "Hot air balloons drifting over the rock valleys of Cappadocia in the first light of morning",
+      "fa": "بالن‌ها در نخستین نور صبح بر فراز دره‌های سنگی کاپادوکیه شناورند"
     }
   },
   "activity-balloon-mara": {

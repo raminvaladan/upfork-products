@@ -92,17 +92,17 @@
  "activity-balloon-cappadocia": {
   "category": "activities",
   "width": 1600,
-  "height": 1067,
-  "dominant": "a3a1a4",
+  "height": 1180,
+  "dominant": "ba8b42",
   "focal": [
    0.5,
-   0.5
+   0.45
   ],
   "alt": {
-   "en": "Colourful hot air balloons close above the rock pinnacles of Cappadocia in the early morning",
-   "fa": "بالن‌های هوای گرم و رنگارنگ، نزدیک و بالای صخره‌های تیز کاپادوکیه در صبح زود"
+   "en": "Hot air balloons drifting over the rock valleys of Cappadocia in the first light of morning",
+   "fa": "بالن‌ها در نخستین نور صبح بر فراز دره‌های سنگی کاپادوکیه شناورند"
   },
-  "credit": "wikimedia:File:Balloons DSC4492.jpg"
+  "credit": "wikimedia:File:Flying Over Cappadocia 01.jpg"
  },
  "activity-balloon-mara": {
   "category": "activities",

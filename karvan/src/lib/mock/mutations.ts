@@ -3,6 +3,7 @@ import { collectionOf, updateOverlay } from "@/lib/api/overlay-store"
 import { addDays, demoToday, diffDays, nowInstant } from "@/lib/clock"
 import { chargedAmount, RATES } from "@/lib/currency"
 import { byId, type CollectionName, type Db, type RowOf } from "@/lib/mock/db"
+import { SARA_ID } from "@/lib/mock/ids"
 import { codeOf } from "@/lib/mock/rng"
 import { BALANCE_DUE_DAYS, DEPOSIT_PCT, quote, refundPct, type QuoteExtra } from "@/lib/pricing"
 import type { Extra, TourCore } from "@/lib/schemas/catalog"
@@ -284,6 +285,16 @@ export type NewReview = Pick<Review, "tourId" | "bookingId" | "customerId" | "au
 export function submitReview(input: NewReview): Review {
   const review: Review = { ...input, id: `rev-${freshId("v")}`, helpful: 0, status: "published", reply: null, createdAt: nowInstant() }
   return createRecord("reviews", review)
+}
+
+export function askQuestion(input: { tourId: string; name: string; question: string }) {
+  return createRecord("tourQuestions", { id: `tq-${freshId("v")}`, tourId: input.tourId, name: input.name, question: input.question, createdAt: demoToday() })
+}
+
+export function joinWaitlist(db: Db, departureId: string, seats: number, customerId: string = SARA_ID) {
+  const departure = departureById(db, departureId)
+  if (!departure) throw new ApiError("not_found", `departure ${departureId}`)
+  return createRecord("waitlist", { id: `wl-${freshId("v")}`, departureId, customerId, seats, createdAt: demoToday() })
 }
 
 export function voteHelpful(db: Db, reviewId: string) {

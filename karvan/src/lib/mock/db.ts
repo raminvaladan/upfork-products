@@ -1,6 +1,6 @@
 import type { ISODate } from "@/lib/clock"
 import { regions, travelStyles } from "@/lib/mock/content/catalog-misc"
-import type { DestinationCore, Departure, Extra, RegionRecord, Stay, TourCore, TravelStyleRecord, WaitlistEntry } from "@/lib/schemas/catalog"
+import type { DestinationCore, Departure, Extra, RegionRecord, Stay, TourCore, TourQuestion, TravelStyleRecord, WaitlistEntry } from "@/lib/schemas/catalog"
 import type { Banner, Booking, Coupon, GiftCard, Invoice, Lead, MetricDay, Payment, Refund, Review } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
 import type { Agent, Customer, Guide, Payout, RewardEvent, RoleRecord, SavedPaymentMethod, Staff, Supplier, Traveler, WishlistCollection } from "@/lib/schemas/people"
@@ -40,6 +40,8 @@ export type Db = {
   extras: Extra[]
   departures: Departure[]
   waitlist: WaitlistEntry[]
+  /** Questions visitors ask on a tour page: none in the seed, they live in the overlay (P4b). */
+  tourQuestions: TourQuestion[]
   customers: Customer[]
   travelers: Traveler[]
   collections: WishlistCollection[]
@@ -116,6 +118,7 @@ export function buildDb(today: ISODate): Db {
     extras,
     departures,
     waitlist: buildWaitlist(today, departures, bookings, customers),
+    tourQuestions: [],
     customers,
     travelers,
     collections: buildCollections(today, customers, tours),

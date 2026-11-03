@@ -1,5 +1,27 @@
 /* Tour Card v2, Destination Card v2, the ticket coupon, rails and pill tabs (P4a). Used across the public site, so they're global. Colours are tokens only. */
 @layer components {
+
+  /* The card's photo into the tour page's gallery (§12 row 24). Named here, not on the page, because a card on any page may start it. */
+  .tour-gallery-main .gallery-photo,
+  .tour-skeleton-gallery {
+    view-transition-name: tour-photo;
+  }
+  ::view-transition-group(tour-photo) {
+    animation-duration: 480ms;
+    animation-timing-function: var(--ease-karvan);
+    overflow: clip;
+    border-radius: var(--radius-card);
+  }
+  ::view-transition-old(tour-photo),
+  ::view-transition-new(tour-photo) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 280ms;
+  }
   /* ---- The heart: CSS, so a card brings no motion library (DECISIONS P4a.3). ---- */
   .heart-pop {
     animation: heart-pop 450ms var(--ease-karvan);

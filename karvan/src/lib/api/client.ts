@@ -54,6 +54,8 @@ export function configureNetwork(next: Partial<NetworkOptions>) {
   } catch {
     // Works for this page view anyway.
   }
+  // A page already on screen shows or drops its designed error at once.
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("karvan:network-changed"))
 }
 
 export const networkOptions = () => currentOptions()

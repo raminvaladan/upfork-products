@@ -9,8 +9,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "next dev -p 6601",
-    "build": "next build",
+    "dev": "node scripts/copy-map-worker.mjs && next dev -p 6601",
+    "build": "node scripts/copy-map-worker.mjs && next build",
     "start": "next start -p 6600",
     "start:lan": "next start -H 0.0.0.0 -p 6600",
     "start:test": "next start -p 6602",
@@ -42,7 +42,8 @@
     "themes:build": "node scripts/themes/build.mjs",
     "shadcn:restyle": "node scripts/restyle-shadcn.mjs",
     "textures:build": "node scripts/build-textures.mjs",
-    "images:header": "tsx scripts/images/header.ts"
+    "images:header": "tsx scripts/images/header.ts",
+    "postinstall": "node scripts/copy-map-worker.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

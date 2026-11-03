@@ -240,32 +240,32 @@ Components
 ## P4b — Tours (§8.2, §8.3, rows 21–31)
 
 Routes
-- [ ] `/tours` · `site.tours` — key page
-- [ ] `/tours/[slug]` · `site.tours.detail` — key page, dynamic
+- [x] `/tours` · `site.tours` — key page
+- [x] `/tours/[slug]` · `site.tours.detail` — key page, dynamic
 
 Listing (§8.2, rows 21–23)
-- [ ] Header area: result count, breadcrumb, removable active filter chips + "Clear all", sort (Recommended, Price ↑↓, Rating, Duration, Soonest departure, Most popular), view toggle Grid / List / Map split (row 22)
-- [ ] Filters (desktop sticky sidebar; mobile bottom sheet with "Show 42 tours"): destination multi-select with search grouped by region; dates / departure month; duration range + presets (Weekend 1–2, 3–4, 5–6, 7–9, 10–13, 14+ days); price range **with histogram**; travel style; group type (small group / private / family); activity level 1–5 with icons; rating; accommodation level; inclusions (flights, meals, guide); guide language; deals only; Signature only; instant confirmation; free cancellation; counts next to options; all URL-synced (nuqs; L-VHAN for dates) (row 21)
-- [ ] Map split view: list left, MapLibre right with clustered price markers; card hover highlights marker and vice versa; "Search as I move the map"
-- [ ] Infinite scroll with "Load more" fallback, page count, position restore (row 23); skeletons; "no results" with suggestions; saved-search / price-alert CTA
-- [ ] Recently-viewed rail, compare-tray integration, quick-view dialog (gallery + key facts + book)
+- [x] Header area: result count, breadcrumb, removable active filter chips + "Clear all", sort (Recommended, Price ↑↓, Rating, Duration, Soonest departure, Most popular), view toggle Grid / List / Map split (row 22)
+- [x] Filters (desktop sticky sidebar; mobile bottom sheet with "Show 42 tours"): destination multi-select with search grouped by region; dates / departure month; duration range + presets (Weekend 1–2, 3–4, 5–6, 7–9, 10–13, 14+ days); price range **with histogram**; travel style; group type (small group / private / family); activity level 1–5 with icons; rating; accommodation level; inclusions (flights, meals, guide); guide language; deals only; Signature only; instant confirmation; free cancellation; counts next to options; all URL-synced (nuqs; L-VHAN for dates) (row 21)
+- [x] Map split view: list left, MapLibre right with clustered price markers; card hover highlights marker and vice versa; "Search as I move the map"
+- [x] Infinite scroll with "Load more" fallback, page count, position restore (row 23); skeletons; "no results" with suggestions; saved-search / price-alert CTA
+- [x] Recently-viewed rail, compare-tray integration, quick-view dialog (gallery + key facts + book)
 
 Detail (§8.3, rows 24–31)
-- [ ] Gallery: 1 large + 4 grid, "Show all 24 photos" → fullscreen lightbox (zoom, thumbnails, captions, video tab, map tab); mobile swipe carousel with counter; save, share (copy link, WhatsApp, email), compare overlays; card → detail shared-element transition (row 24, §5.5)
-- [ ] Sticky section nav with scrollspy: Overview · Itinerary · Dates & prices · Stays · Inclusions · Reviews · FAQs · Policies
-- [ ] Overview: title, location with flag, rating + review count (anchor), badges (Best seller, Small group, Free cancellation), key-facts grid with icons (duration, group size, age range, activity-level meter, guide language, start/end city, accommodation, meals) (row 25), highlights list with photos, "Trip designer's note" with avatar (row 26)
-- [ ] Interactive itinerary: day timeline cards (photo, title, meal icons, overnight stay, activities, optional extras) + map with the route line (animated draw) synced to scroll/selection; Timeline / Compact toggle (row 27)
-- [ ] **Download itinerary PDF** — branded, `@react-pdf/renderer`, EN + FA (row 27)
-- [ ] Dates & prices: month tabs, departures table (date range, status Guaranteed / Few seats / Sold out / Waitlist, seats-left bar, price per person with deal strikethrough, "Select"), price-calendar heatmap alternative
-- [ ] Stays: hotel cards per night range (photos, stars, room type, amenities)
-- [ ] Included / not included: two-column checklist with icons + optional extras with prices (row 30)
-- [ ] Reviews module (row 29): summary (score, distribution bars, category scores Guide / Accommodation / Value / Itinerary), filters (rating, traveler type, with photos, language), sort, cards with photos, "helpful" votes, operator replies, pagination, AI "What travelers say" chips
-- [ ] Q&A: questions with answers + "Ask a question" dialog
-- [ ] Know before you go (row 31): visa, health, currency, weather-by-month chart, packing list, local customs, connectivity & emergency contacts; accordion with icons
-- [ ] Policies (row 31): confirmation, deposit & payment schedule, cancellation tiers as a visual timeline, changes, insurance
-- [ ] Similar tours rail + "Travelers also viewed" + recently viewed
-- [ ] Booking widget (row 28): sticky right column on desktop / sticky bottom bar opening a sheet on mobile; departure or date picker with availability; travelers by type (adult/child/infant, age rules); rooms + single supplement; add-ons (insurance, transfers, upgrades); coupon field; live price breakdown (base × travelers, discounts, taxes, total, deposit due today vs balance later); currency switch; "Reserve now — pay deposit" + "Ask a travel designer"; trust notes (secure payment, free cancellation until date); urgency only from data (seats left); WhatsApp button; sold-out dates disabled with validation; hands the selection to `/checkout`
-- [ ] JSON-LD TouristTrip + Offer + AggregateRating + BreadcrumbList; metadata, OG, canonical, hreflang
+- [x] Gallery: 1 large + 4 grid, "Show all 24 photos" → fullscreen lightbox (zoom, thumbnails, captions, video tab, map tab); mobile swipe carousel with counter; save, share (copy link, WhatsApp, email), compare overlays; card → detail shared-element transition (row 24, §5.5)
+- [x] Sticky section nav with scrollspy: Overview · Itinerary · Dates & prices · Stays · Inclusions · Reviews · FAQs · Policies
+- [x] Overview: title, location with flag, rating + review count (anchor), badges (Best seller, Small group, Free cancellation), key-facts grid with icons (duration, group size, age range, activity-level meter, guide language, start/end city, accommodation, meals) (row 25), highlights list with photos, "Trip designer's note" with avatar (row 26)
+- [x] Interactive itinerary: day timeline cards (photo, title, meal icons, overnight stay, activities, optional extras) + map with the route line (animated draw) synced to scroll/selection; Timeline / Compact toggle (row 27)
+- [x] **Download itinerary PDF** — branded, `@react-pdf/renderer`, EN + FA (row 27)
+- [x] Dates & prices: month tabs, departures table (date range, status Guaranteed / Few seats / Sold out / Waitlist, seats-left bar, price per person with deal strikethrough, "Select"), price-calendar heatmap alternative
+- [x] Stays: hotel cards per night range (photos, stars, room type, amenities)
+- [x] Included / not included: two-column checklist with icons + optional extras with prices (row 30)
+- [x] Reviews module (row 29): summary (score, distribution bars, category scores Guide / Accommodation / Value / Itinerary), filters (rating, traveler type, with photos, language), sort, cards with photos, "helpful" votes, operator replies, pagination, AI "What travelers say" chips
+- [x] Q&A: questions with answers + "Ask a question" dialog
+- [x] Know before you go (row 31): visa, health, currency, weather-by-month chart, packing list, local customs, connectivity & emergency contacts; accordion with icons
+- [x] Policies (row 31): confirmation, deposit & payment schedule, cancellation tiers as a visual timeline, changes, insurance
+- [x] Similar tours rail + "Travelers also viewed" + recently viewed
+- [x] Booking widget (row 28): sticky right column on desktop / sticky bottom bar opening a sheet on mobile; departure or date picker with availability; travelers by type (adult/child/infant, age rules); rooms + single supplement; add-ons (insurance, transfers, upgrades); coupon field; live price breakdown (base × travelers, discounts, taxes, total, deposit due today vs balance later); currency switch; "Reserve now — pay deposit" + "Ask a travel designer"; trust notes (secure payment, free cancellation until date); urgency only from data (seats left); WhatsApp button; sold-out dates disabled with validation; hands the selection to `/checkout`
+- [x] JSON-LD TouristTrip + Offer + AggregateRating + BreadcrumbList; metadata, OG, canonical, hreflang
 
 ---
 
@@ -699,17 +699,17 @@ the Demo Navigator (P3), `/design-system` (P1) and `docs/`.
 | [x] | 18 | "Recently viewed" button → recently-viewed rail + palette section | P3 |
 | [x] | 19 | Notifications popover → grouped, tabbed, actionable | P3 |
 | [x] | 20 | Theme customizer → 6 presets, fonts, radius, density, mode, RTL preview, reset | P3 |
-| [ ] | 21 | Filters sidebar → faceted filters with counts, histogram, map split, mobile sheet, saved searches | P4b |
-| [ ] | 22 | Sort + grid/list toggle → sort + Grid / List / Map segmented control, URL-synced | P4b |
-| [ ] | 23 | Numbered pagination → infinite scroll + "Load more" + position restore | P4b |
-| [ ] | 24 | 4-photo gallery → gallery + lightbox + shared-element transition | P4b |
-| [ ] | 25 | Transfers / Stay / Meals tiles → key-facts grid + activity-level meter | P4b |
-| [ ] | 26 | Trip information bullets → highlights with photos + trip designer's note | P4b |
-| [ ] | 27 | Itinerary accordion + PDF → day timeline synced with animated route map + branded PDF | P4b |
-| [ ] | 28 | Booking form card → booking widget (P4b) handing off to checkout (P5a) | P4b, P5a |
-| [ ] | 29 | Reviews carousel → reviews module | P4b |
-| [ ] | 30 | Included / Excluded table → two-column checklist + optional extras | P4b |
-| [ ] | 31 | Info & policy accordions → know-before-you-go with climate chart + cancellation timeline | P4b |
+| [x] | 21 | Filters sidebar → faceted filters with counts, histogram, map split, mobile sheet, saved searches | P4b |
+| [x] | 22 | Sort + grid/list toggle → sort + Grid / List / Map segmented control, URL-synced | P4b |
+| [x] | 23 | Numbered pagination → infinite scroll + "Load more" + position restore | P4b |
+| [x] | 24 | 4-photo gallery → gallery + lightbox + shared-element transition | P4b |
+| [x] | 25 | Transfers / Stay / Meals tiles → key-facts grid + activity-level meter | P4b |
+| [x] | 26 | Trip information bullets → highlights with photos + trip designer's note | P4b |
+| [x] | 27 | Itinerary accordion + PDF → day timeline synced with animated route map + branded PDF | P4b |
+| [ ] | 28 | Booking form card → booking widget (P4b, done, hands off through `bookingHref`) handing off to checkout (P5a) | P4b, P5a |
+| [x] | 29 | Reviews carousel → reviews module | P4b |
+| [x] | 30 | Included / Excluded table → two-column checklist + optional extras | P4b |
+| [x] | 31 | Info & policy accordions → know-before-you-go with climate chart + cancellation timeline | P4b |
 | [ ] | 32 | Auth split screens → distinct photo per page, quotes, social + magic link, demo autofill, OTP, onboarding | P5b |
 | [ ] | 33 | 404 page → editorial 404 + 500, maintenance, coming soon, offline | P5b |
 | [ ] | 34 | User profile card + menu inside the marketing layout → dedicated account shell, tier card, mobile tabs | P6a |

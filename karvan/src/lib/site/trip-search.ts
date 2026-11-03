@@ -131,6 +131,8 @@ export function parseTripQuery(query: URLSearchParams, labels: { destination: (s
     adults: clampInt(query.get("adults"), 1, 9) ?? EMPTY_TRIP.adults,
     children: (query.get("ages") ?? "")
       .split(",")
+      // `Number("")` is 0: with no `ages` at all this used to invent a child of nought.
+      .filter(Boolean)
       .flatMap((age) => clampInt(age, 0, 17) ?? [])
       .slice(0, 6),
     infants: clampInt(query.get("infants"), 0, 4) ?? 0,

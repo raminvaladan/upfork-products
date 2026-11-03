@@ -13,7 +13,10 @@ import { useCurrency, useMoney } from "@/components/site/use-money"
 import { formatDay, formatDays, formatNumber, formatRating } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
 import type { TourCardData } from "@/lib/site/tour-card-data"
+import { useRouter } from "@/lib/i18n/navigation"
 import { cn } from "@/lib/utils"
+
+import { goToTour } from "./tour-transition"
 
 const SIZES = {
   grid: "(min-width: 1536px) 22vw, (min-width: 1024px) 28vw, (min-width: 640px) 44vw, 82vw",
@@ -44,6 +47,7 @@ export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions
   const locale = useLocale() as Locale
   const t = useTranslations("cards.tour")
   const href = `/tours/${tour.slug}`
+  const router = useRouter()
 
   if (variant === "compact") {
     return (
@@ -89,7 +93,7 @@ export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions
           <span className="truncate">{tour.place}</span>
         </p>
         <h3 className={cn("type-h5 line-clamp-2", !list && "min-h-[2lh]")}>
-          <IntentLink href={href} className="outline-none after:absolute after:inset-0 after:z-1 after:rounded-card focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
+          <IntentLink href={href} onClick={(event) => goToTour(event, () => router.push(href as never))} className="outline-none after:absolute after:inset-0 after:z-1 after:rounded-card focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
             {tour.title}
           </IntentLink>
         </h3>

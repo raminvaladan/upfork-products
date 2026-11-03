@@ -90,3 +90,25 @@ export function currencySymbol(locale: Locale, currency: DisplayCurrency) {
   const parts = new Intl.NumberFormat(intlTag(locale), { style: "currency", currency, currencyDisplay: "narrowSymbol" }).formatToParts(0)
   return parts.find((part) => part.type === "currency")?.value ?? currency
 }
+
+/** The smallest step a price is shown in: tomans go by the thousand, the rest by the whole unit. */
+const displayStep = (currency: DisplayCurrency) => (currency === "IRT" ? 1000 : 1)
+
+/**
+ * Amounts for a breakdown, in whole steps of the currency, so the lines shown add up to the total shown. Rounding each line on its own can miss the total by a step or two in
+ * any currency but dollars. The rounding error goes where it's smallest (largest remainder). Returns cents again, ready for `formatMoney`, which prints them exactly.
+ */
+export function shareForDisplay(amountsCents: readonly number[], currency: DisplayCurrency) {
+  const step = displayStep(currency)
+  const raw = amountsCents.map((cents) => convertCents(cents, currency) / step)
+  const floors = raw.map(Math.floor)
+  const target = Math.round(raw.reduce((sum, value) => sum + value, 0))
+  let left = target - floors.reduce((sum, value) => sum + value, 0)
+  const order = raw.map((value, index) => ({ index, rest: value - (floors[index] as number) })).sort((a, b) => b.rest - a.rest)
+  for (const { index } of order) {
+    if (left <= 0) break
+    floors[index] = (floors[index] as number) + 1
+    left -= 1
+  }
+  return floors.map((units) => ((units * step) / RATES[currency]) * 100)
+}
