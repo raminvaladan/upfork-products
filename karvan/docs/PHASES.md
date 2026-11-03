@@ -64,9 +64,17 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
 - From P3: the document is 28.7 KB gzipped against a blank page's 4.9 KB; the palette's first open is 59.4 KB gzipped; the
   blur's cost was measured only in headless Chrome here, so measure it on a real phone. Safari and Firefox are untested too.
 - About 600 new Persian strings from P3 (route names, the concierge's sentences) join the Persian Ramin reads at the review.
+- From P4a: the Persian home's document is 99.3 KB against the 100 target; CLS 0.00086 on Persian pages at wide widths, from
+  the font swap; the footer's top edge is a hard line in light mode; the globe's GPU cost and the scroll timelines' fallback
+  are unmeasured on real hardware, Safari and Firefox.
+- At the review, from P4a: Isfahan's slide is `dest-isfahan-landmark` (the bridge at night, 1600 px), not `hero-4`, one line
+  to undo; 200 new Persian strings and 8 new FAQ answers that make promises (refused visas, moved dates); the stats are the
+  book's real 640 travelers and 18 guides, not the brief's "12k+".
 
 ## Notes for later phases (from the orchestrator)
 
-- **P4a:** the hero runs `hero-1`, `2`, `3`, `4`, `6`, opening on `hero-1`. `hero-5` is the spare (B12): it's soft and has
-  a mast in frame. `hero-1` shows other people's writing on its balloons ("100% Premium Colombian Coffee", a Chinese logo);
-  Ramin saw that on 2026-11-03 and said to keep it and open on it. Don't reopen it.
+- **P4a (done):** the hero opens on `hero-1`, Ramin's choice. `hero-5` is the spare (B12): it's soft and has a mast in frame.
+- **Correction, 2026-11-03:** the orchestrator wrote here that `hero-1` shows brand writing on its balloons. That was wrong:
+  `hero-1` is clean (P2b cropped its one brand out). The photograph with the writing is `activity-balloon-cappadocia`
+  ("100% Premium Colombian Coffee", a Chinese logo). Ramin's approval was of `hero-1` and doesn't cover it.
+- **P4b:** replace `activity-balloon-cappadocia`: house rule, no third-party brands, and tour pages show extras' photos.
