@@ -77,7 +77,7 @@ export async function SiteFooter({ data }: { data: ShellData }) {
         { href: "/track-booking", label: t("links.track") },
         { href: "/contact", label: t("links.contact") },
         { href: "/legal/booking-conditions", label: t("links.bookingConditions") },
-        { href: "/help/booking/travel-insurance", label: t("links.insurance") },
+        { href: "/help/documents/travel-insurance", label: t("links.insurance") },
       ],
     },
     {
@@ -201,7 +201,7 @@ export async function SiteFooter({ data }: { data: ShellData }) {
           <ul className="flex flex-col gap-2.5 text-sm text-night-muted">
             <li className="flex items-start gap-2">
               <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-night-primary" />
-              {t("trust.licence", { number: company.tursabLicense })}
+              {t("trust.licence", { number: company.licence })}
             </li>
             <li className="flex items-start gap-2">
               <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-night-primary" />

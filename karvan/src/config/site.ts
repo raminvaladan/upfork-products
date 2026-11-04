@@ -16,8 +16,32 @@ export const siteConfig = {
     phone: "+1 555 0142",
     whatsapp: "+1 555 0143",
     email: "hello@karvan.example",
-    tursabLicense: "TRSB-20418",
-    iataNumber: "33-2 0418 7",
+    /** Invented, and in no real body's format: nothing here may read as a claim about a real licensing body. */
+    licence: "KJ-20418",
+    /** The founder's `joinedYearsAgo` in the book. About's timeline counts from it. */
+    foundedYearsAgo: 9,
+    /** What the footer says, as data: the contact page's slots and its open-now line read these. Days are 0 Sunday to 6 Saturday. */
+    hours: { days: [1, 2, 3, 4, 5, 6], open: 9, close: 18, zone: "Europe/Istanbul" },
+    /** The desk's reply time, DECISIONS P2a.11. */
+    replyWorkingDays: 1,
+    offices: [
+      {
+        id: "istanbul",
+        name: { en: "Istanbul, head office", fa: "استانبول، دفتر مرکزی" },
+        address: { en: "Meşrutiyet Caddesi 41, Beyoğlu, 34430 İstanbul", fa: "استانبول، بی‌اوغلو، خیابان مشروطیت، شمارهٔ ۴۱" },
+        phone: "+1 555 0142",
+        lat: 41.0312,
+        lng: 28.9744,
+      },
+      {
+        id: "isfahan",
+        name: { en: "Isfahan, trip desk", fa: "اصفهان، میز طراحی سفر" },
+        address: { en: "Chaharbagh Abbasi Street 212, Isfahan", fa: "اصفهان، خیابان چهارباغ عباسی، شمارهٔ ۲۱۲" },
+        phone: "+1 555 0144",
+        lat: 32.6465,
+        lng: 51.6673,
+      },
+    ],
   },
   social: {
     instagram: "https://www.instagram.com/",

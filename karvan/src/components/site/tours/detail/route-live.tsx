@@ -29,6 +29,7 @@ export default function RouteLive({
   onStatus,
   labels,
   line = true,
+  dots,
 }: {
   stops: readonly DayStop[]
   days: readonly { day: number; stop: DayStop | undefined }[]
@@ -38,6 +39,8 @@ export default function RouteLive({
   labels: { zoomIn: string; zoomOut: string; marker: (day: number, place: string) => string }
   /** False for a set of places with no order to them: the destination page's map. */
   line?: boolean
+  /** Plain dots in place of numbers, for a set of places with no order at all. */
+  dots?: boolean
 }) {
   const locale = useLocale() as Locale
   const route = useMemo(() => dedupeRoute(stops), [stops])
@@ -132,7 +135,8 @@ export default function RouteLive({
           element.type = "button"
           element.className = "route-marker"
           element.dataset.routeMarker = String(day)
-          element.textContent = formatNumber(locale, day)
+          if (dots) element.dataset.dot = ""
+          else element.textContent = formatNumber(locale, day)
           element.setAttribute("aria-label", labels.marker(day, stop.name))
           element.toggleAttribute("data-active", day === activeDay)
           element.addEventListener("click", () => select.current(day))

@@ -3,7 +3,7 @@
 import { Check, Palette } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import dynamic from "next/dynamic"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 import { openPanel, preloadPanel, preloadPopovers, togglePopover } from "@/components/site/panels/open"
 import { useCurrency } from "@/components/site/use-money"
@@ -22,6 +22,7 @@ export function Newsletter() {
   const [interests, setInterests] = useState<string[]>(["deals"])
   const [error, setError] = useState(false)
   const [sent, setSent] = useState(false)
+  const id = useId()
 
   if (sent) {
     return (
@@ -68,7 +69,7 @@ export function Newsletter() {
             }}
             aria-label={t("email")}
             aria-invalid={error || undefined}
-            aria-describedby={error ? "newsletter-error" : "newsletter-privacy"}
+            aria-describedby={error ? `${id}-error` : `${id}-privacy`}
             placeholder={t("placeholder")}
             className="ltr-field border-night-border bg-night-card text-night-foreground placeholder:text-night-muted"
           />
@@ -78,11 +79,11 @@ export function Newsletter() {
         </Button>
       </div>
       {error ? (
-        <p id="newsletter-error" role="alert" className="text-[0.8125rem] font-medium text-night-primary">
+        <p id={`${id}-error`} role="alert" className="text-[0.8125rem] font-medium text-night-primary">
           {t("invalid")}
         </p>
       ) : null}
-      <p id="newsletter-privacy" className="text-xs text-night-muted">
+      <p id={`${id}-privacy`} className="text-xs text-night-muted">
         {t("privacy")}
       </p>
     </form>

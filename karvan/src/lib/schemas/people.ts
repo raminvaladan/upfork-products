@@ -138,6 +138,27 @@ export const agent = z.object({
 })
 export type Agent = z.infer<typeof agent>
 
+/** Someone asking to work with the company, from /partners ("agent") or /careers ("role"). Only the overlay holds them: the seed has none, and P7f reads them. */
+export const application = z.object({
+  id: z.string().regex(/^app-[a-z0-9]+$/),
+  kind: z.enum(["agent", "role"]),
+  name: z.string().min(1),
+  email: z.string().min(1),
+  /** An agency's name; null for a person applying for a role. */
+  company: z.string().nullable(),
+  /** A website or portfolio, as typed. */
+  link: z.string().nullable(),
+  /** The agency's country, as typed. */
+  country: z.string().nullable(),
+  /** The open role's slug in `careersContent`. */
+  roleSlug: z.string().nullable(),
+  message: z.string(),
+  locale: z.enum(["en", "fa"]),
+  status: z.enum(["new", "reviewing", "accepted", "declined"]),
+  createdAt: isoInstant,
+})
+export type Application = z.infer<typeof application>
+
 export const supplier = z.object({
   id: z.string().regex(/^sup-[a-z0-9-]+$/),
   name: localizedText,

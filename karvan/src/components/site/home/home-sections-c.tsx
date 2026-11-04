@@ -1,3 +1,4 @@
+import { WORDMARKS } from "@/components/site/wordmarks"
 import { BadgeCheck, Bell, CalendarClock, Compass, MessageCircle, MessageCircleQuestion, Phone, Search, Star, Ticket, UserRound, WifiOff } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 
@@ -434,17 +435,6 @@ export function AppCta({ data }: { data: HomeData["app"] }) {
   )
 }
 
-/** §8.1 row 15. Invented names only (BUILD-RULES): no real publication or partner. Each has its own setting, as wordmarks do, in the fonts the template already ships. */
-const WORDMARKS = [
-  { name: "Tessera Journal", className: "font-display text-2xl" },
-  { name: "NORTHWAY MONTHLY", className: "text-sm font-semibold tracking-[0.2em]" },
-  { name: "Orrin & Vale", className: "font-display text-[1.625rem] italic" },
-  { name: "the longitude letter", className: "font-mono text-sm" },
-  { name: "KESTREL", className: "text-xl font-bold tracking-[0.12em]" },
-  { name: "Dunmore Gazette", className: "font-display text-2xl" },
-  { name: "Atlas Lantern", className: "text-lg font-light tracking-wide" },
-  { name: "SABLEWIND", className: "font-mono text-base font-medium tracking-[0.18em]" },
-] as const
 
 export function PressMarquee() {
   const t = useTranslations("home.press")

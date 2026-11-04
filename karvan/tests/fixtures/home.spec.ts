@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 
-/** The home page (P4a), in installed Chrome, against the fixture build. Links to routes not built yet answer 404 when hovered: P4b, P4c, P4d and P5a build them, and P8 proves none is left. */
+/** The home page (P4a), in installed Chrome, against the fixture build. Links to routes not built yet answer 404 when hovered: P5a onward build them, and P8 proves none is left. */
 
 const DECIDED = JSON.stringify({ state: { decided: true, preferences: false, analytics: false, marketing: false }, version: 0 })
 

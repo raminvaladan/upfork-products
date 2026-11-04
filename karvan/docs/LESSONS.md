@@ -2213,3 +2213,244 @@ const check = () => (ready() || late() ? resolve() : setTimeout(check, 16))
 - fix: all ten, by what each one means. An ESLint `no-restricted-syntax` selector on `new IntersectionObserver(([...]) => ...)` so the next page can't write it. `ResizeObserver`'s `([entry])` is fine and stays: it gives one entry per target per delivery, the latest.
 - check: two tests in `tests/fixtures/tours.spec.ts`, "an observer that reports two changes at once", both of which fail on the old build, and the rule, tried on a file that breaks it.
 - evidence: `.cache/qa/p4c/final2/live-probe.log`, `.cache/qa/p4c/final2/observer-old-build.log`. After the fix, 32 runs of the loop reached the tour's map and all 32 were ready, but none happened to get a delivery of two and the rate was 1 in 40, so that loop alone proves little: the two tests are the proof.
+
+## P4d.1 — `lang="fa-Latn"` on one italic word set it in the sans: `[lang^="fa"]` took it for Persian
+- kind: design
+- rule: If a foreign word in a heading looks like the wrong font, ask CDP `CSS.getPlatformFontsForNode`. A `lang` on an inline word can match your language rules: don't tag it with one your CSS keys on.
+- applies_to: other: per-language type rules on `[lang^=...]`
+- packages: next@16.4.3, @fontsource/instrument-serif@5.3.0
+- assumed: `<em lang="fa-Latn">kārvān</em>` was the honest markup for a Persian word in Latin letters, and it would inherit the heading's font.
+- happened: the word rendered in Geist, 6 glyphs, in the middle of an Instrument Serif title, and pulled the whole Persian font file onto an English page. On a contact sheet it read as "a bold word".
+- why: `globals.css` sets type per language on `[lang^="fa"]` (P1), and BCP 47's `fa-Latn` starts with `fa`. The rule is right for every Persian block and wrong for a romanised word.
+- fix: no `lang` on the word. The heading's language is the page's.
+- check: `CSS.getPlatformFontsForNode` on the word and on the title, in `tests/fixtures/editorial.spec.ts`: every glyph from Instrument Serif or its accented file, and no Vazirmatn file fetched on `/about`.
+- evidence: before: `word fonts [["Geist",true,6]]`, `title fonts [["Instrument Serif",true,15],["Geist",true,6]]`, and `vazirmatn_arabic_wght_normal` in the page's font requests.
+- snippet: <em lang="fa-Latn">kārvān</em> → <em>kārvān</em>
+
+## P4d.2 — A serif's Latin file has no `ā`, `ğ` or `ş`: those letters come from Georgia, one by one, with no error
+- kind: design
+- rule: If a headline has an accented letter, check it's in the file you load: fontsource's `latin` stops at U+00FF. Add `latin-ext` as its own `@font-face` with a `unicode-range`, so only pages using it pay.
+- applies_to: other: subsetted web fonts, @fontsource/*
+- packages: @fontsource/instrument-serif@5.3.0, next@16.4.3
+- assumed: "Instrument Serif" covers Latin, and `ā` is Latin.
+- happened: the template loads only `instrument-serif-latin-*.woff2` through next/font. `ā` (U+0101) and `ğ` (U+011F, in `Beyoğlu`) aren't in that range, and the stack's next family drew them.
+- why: fontsource splits a face by Google's unicode ranges. `latin` is U+0000-00FF plus a few symbols; Extended-A is in `latin-ext`.
+- fix: `"Instrument Serif Ext"` in globals.css, normal and italic, from `public/fonts`, added after the main family in `--app-display`, with `unicode-range` on it. `/about` preloads the italic on the English page only, with React's `preload()`.
+- check: `/tours` fetches no `instrument-serif-latin-ext` file and `/about` does, and the word's glyphs report Instrument Serif. Tested in `tests/fixtures/editorial.spec.ts`.
+- evidence: the two files are 11.6 KB and 12.4 KB. Font requests on `/tours` list four files, none of them `latin-ext`.
+- snippet: @font-face { font-family: "Instrument Serif Ext"; src: url("/fonts/instrument-serif-latin-ext-400-italic.woff2"); font-style: italic; unicode-range: U+0100-02BA, ...; }
+
+## P4d.3 — Hiding a grid's first child with `:empty` moves the next into its track: a story ran in a 17rem strip
+- kind: design
+- rule: If a sidebar can be empty, change the grid when it is (`.grid:has(.side:empty)`). `display: none` on the sidebar alone auto-places the main column into the sidebar's narrow track.
+- applies_to: other: CSS grid with an optional sidebar
+- packages: next@16.4.3
+- assumed: `.article-side:empty { display: none }` was all a post with no table of contents needed.
+- happened: a post with one heading has no contents list, so the text fell into the 17rem first track at 1440, and every other column stayed empty beside it. It also showed the second bug at once: `.longform ul` reached into the gallery's and the tour cards' lists and drew a bullet beside each photograph.
+- fix: `.article-grid:has(.article-side:empty) { grid-template-columns: minmax(0, 1fr) }` with a centred 56rem column; list rules scoped to `.longform > ul`.
+- check: the sheet of `/journal/three-days-in-isfahan` at 1440, before and after. The sweep reports the fullest line at 1440 in each language.
+- evidence: `.cache/qa/p4d/j2.jpg`, from the first build: a column about a quarter of the screen wide, with bullets beside the gallery.
+- snippet: .article-grid:has(.article-side:empty) { grid-template-columns: minmax(0, 1fr); }
+
+## P4d.4 — A count-up caught mid-run read 4.0 against the footer's 4.5: compare numbers from the HTML, not a screenshot
+- kind: tools
+- rule: If a page's number disagrees with another's in a screenshot, read the HTML first: a count-up shows every value on its way. Test agreement on the server's text, which holds the final digits.
+- applies_to: other: count-up animations and contact sheets
+- packages: next@16.4.3
+- assumed: the sheet showed About's stats as they were, so `summary.average` must differ from the footer's weighted rating.
+- happened: frames taken as the band scrolled in showed `578`, `4.0` and `16`. `curl /about` said 644, 4.5 and 18, the same as the home and the footer.
+- why: `CountUpLite` starts when it comes into view and runs for 1.4 s, and the sheet's 600 ms wait lands inside that.
+- fix: no product change. The test reads `page.request.get(path)` with tags stripped, for About and the home, and compares digits.
+- check: `tests/fixtures/editorial.spec.ts`, "its numbers are the home's and the footer's, to the digit".
+- evidence: `curl -s /about`: `644 travelers on our trips 4.5 average from 880 reviews 18 guides of our own 26 countries, across 31 places`.
+- snippet: const text = (await (await page.request.get("/about")).text()).replace(/<[^>]+>/g, " ")
+
+## P4d.5 — Legal text stays true when its tables come from the code and a test reads the source
+- kind: design
+- rule: If a legal page lists what the code does (keys, hosts, refund tiers), draw that part from the code and test it against the source. Have the rest written by someone who must open each file.
+- applies_to: other: privacy and cookie pages in a template
+- packages: next@16.4.3
+- assumed: "Press Reset and your demo data is gone" and "195 photographs are CC BY-SA", as my brief to the writer said.
+- happened: Reset clears only `karvan:demo-data`, so a trip being planned and an alert's address survive it. `karvan:tours-position` and `karvan-saved-searches` keep the search words from the URL, so they count as a person's own words. `credits.json` says 194, not 195. The consent card says Preferences "remembers your currency and language", and neither depends on that switch.
+- why: a brief is a summary, and a summary of code goes stale the moment it's written. Only reading the code for each sentence caught these.
+- fix: Privacy and Cookies say what's true, the refund, storage and third-party tables are generated, and `tests/unit/legal.spec.ts` fails if a `karvan-*` key or a fetched host in `src/` isn't listed, or if `document.cookie` or an analytics call appears.
+- check: `pnpm test:unit`, `legal.spec.ts`: "every key the template writes is listed, and every listed key exists".
+- evidence: 21 keys listed, 8 of them marked as holding a person's words; one outside host.
+- snippet: for (const match of text.matchAll(/["'`](karvan[-:][a-z-]+)["'`]/g)) found.add(match[1])
+
+## P4d.6 — A table of contents with nothing to list: 12 of 18 posts had one heading, 29 of 30 help articles none
+- kind: design
+- rule: Before building a reader's tool on content, count what it will read. A contents list needs about three headings a page. If the writing wasn't done for it, add the headings as data.
+- applies_to: other: long-form pages with a table of contents
+- packages: next@16.4.3
+- assumed: the brief asks for a table of contents, the posts have headings, so it would appear.
+- happened: `ArticleToc` returns nothing under two entries, correctly, and the first sheets looked fine, because a page without one simply has no contents list. The test for a short last section reported `skipped` on the post I'd chosen, which is what made me count.
+- why: the posts were written in P2a for reading, about 400 words each, before anything needed to navigate them.
+- fix: section headings written into every post (at least 3) and help article (at least 2), in both languages, as data. A unit test now requires them, with words under each.
+- check: `tests/unit/legal.spec.ts`, "every story and help article has a contents list worth having".
+- evidence: heading counts per post before: 1 on 12 posts, 2 on 6. Help articles: 0 on 29, 2 on 1.
+- snippet: for (const post of journalPosts) check(post.slug, post.blocks, 3)
+
+## P4d.7 — A page's `noindex` and the registry disagreed: `sitemap.xml` listed /compare and /track-booking
+- kind: my-mistake
+- rule: If a sitemap comes from a route registry, test it against each page's real meta tag, not against the registry. Follow every URL to a 200 whose canonical agrees and which has no `noindex`.
+- applies_to: next@>=15, other: sitemap.ts from a route list
+- packages: next@16.4.3
+- assumed: `sitemapRoutes()` filters on `noindex`, and P4c had marked those two as `noindex` in `pageMeta`, so they couldn't be in the sitemap.
+- happened: P4c set `noindex: true` in the pages' metadata and nothing in `routes.ts`, which still said `noindex: false` for the whole Site group. Both sources were each right about themselves.
+- fix: `noindex: true` on the two registry rows. `node scripts/qa/editorial.mjs map` fetches each URL on `next start` and reports status, canonical and any `noindex`.
+- check: `sitemap.xml` has no `/compare` or `/track-booking`, and the map mode reports 0 bad.
+- evidence: `tests/fixtures/editorial.spec.ts`, first run: `Expected pattern: not /\/fixtures|\/compare|\/track-booking|.../`.
+- snippet: site({ id: "site.compare", path: "/compare", phase: "P4c", status: "built", noindex: true })
+
+## P4d.8 — A hero's words ran through the caravan it was about: the crop and the lead's width decide where it lands
+- kind: design
+- rule: If a photo's subject is a band across the middle, put the words below it on purpose: crop to lift it, and widen the lead so the block is shorter. Judge the first screen, not the contact sheet.
+- applies_to: other: text over a photograph
+- packages: next@16.4.3
+- assumed: the destination hero's approach, words at the foot over a scrim, was enough for any wide landscape.
+- happened: at 1440 the title sat exactly on the camels, each letter crossing one, and it looked like two pictures fighting.
+- fix: `object-position: 50% 100%` lifts the caravan, and a lead 54rem wide takes four lines instead of five. The hero uses `.dest-hero`'s one mask and scrim, so it also fades into the page in either mode. On a phone the block is too tall for this, so the words keep to the scrim.
+- check: `node scripts/qa/editorial.mjs hero`, the brightest 5% behind each block: title 7.41 and lead 12.99 at 1440; title 5.00 and lead 11.06 at 390, in English.
+- evidence: `.cache/qa/p4d/z-about-hero.png` before, `y-about-en.png` after.
+- snippet: .about-hero-photo { object-position: 50% 100%; }
+
+## P4d.9 — "On approach" was on load on a short page: a 600 px margin put 315 KB of map on /contact
+- kind: my-mistake
+- rule: If code loads on approach with a generous margin, measure a short page too: the margin may already include the section at load. A map nothing depends on should wait until it's in view.
+- applies_to: maplibre-gl@>=5, other: IntersectionObserver rootMargin
+- packages: maplibre-gl@6.16.0, next@16.4.3
+- assumed: `useMapWanted`'s margin was right for any page, as it had been for tours and destinations, whose maps are thousands of pixels down.
+- happened: `/contact` at 1440: JS +315.5 KB against +22.2 at 390.
+- why: a 900 px screen plus 600 px of margin reaches 1500 px, and the map's section starts above that. On a phone the hook waits to be asked, so only the wide screen showed it.
+- fix: `useMapWanted(box, ahead)`, default unchanged, and `ahead="0px"` on contact, on About and in stories. The still is there the whole time, so waiting costs nothing to look at.
+- check: `node scripts/qa/editorial.mjs weight`, `/contact` at 1440, before and after: `docs/PROGRESS.md`, P4d.
+- evidence: before: `/contact 1440 js + 315.5`, `/contact 390 js + 22.2`.
+- snippet: const [wanted, setWanted] = useMapWanted(box, "0px")
+
+## P4d.10 — A Persian lead wrapping one line more after the font swap moved a page 28 px: 0.0167, cold loads only
+- kind: design
+- rule: If a Persian page's CLS is large on some fresh loads and zero on others, look for a short block whose line count changes at the swap. Hold it with `min-height: 2lh`. Measure with the cache off.
+- applies_to: other: Persian web fonts with font-display swap
+- packages: next@16.4.3, @fontsource-variable/vazirmatn@5.3.0
+- assumed: P4a.18's and P4c's font swap, about 0.003, was the whole cost of Persian text.
+- happened: `/fa/legal/terms` at 1440: 0.0167 on two of four loads with the cache off, nothing on the others. Sources: the article grid 398→426, and the row under the lead 306→338.
+- why: Vazirmatn isn't preloaded, and the fallback is narrower on this lead, so it fits one line and then needs two. Which load shows it depends on whether the font lands before first paint.
+- fix: `[lang^="fa"] .article-dek { min-height: 2lh }`.
+- check: the same four cold loads: `[[],[],[],[]]`, no shifts at all.
+- evidence: `{"v":0.0167,"s":["DIV.container-marketing arti 398→426 h502→474","DIV.flex flex-wrap items-cen 306→338"]}`.
+- snippet: [lang^="fa"] .article-dek { min-height: 2lh; }
+
+## P4d.11 — Printing a dark page: black margins and an announcement bar, though I'd listed everything to hide
+- kind: design
+- rule: If a printed page has dark margins, set the `html` background white as well as the body. Hide everything beside `main` with `body > :not(main, :has(main))`, not a list of what you know about.
+- applies_to: other: @media print on a themed site
+- packages: next@16.4.3
+- assumed: `body { background: white }` and a list of the header, the footer and the dock were a print stylesheet.
+- happened: looking at the real PDF in dark mode: black margins on all four sides of every sheet, the announcement bar across the top of page one, and Persian letters cut where they met the box's edge. `emulateMedia("print")` and a check of those selectors had passed.
+- why: `@page` margins show the root's background, and the announcement isn't inside the header. Zero inline padding put connected letters on the edge of the clip.
+- fix: `html:has(.legal-page), body:has(.legal-page) { background: white }`, `body:has(.legal-page) > :not(main, :has(main)) { display: none }`, `padding-inline: 1.5mm`.
+- check: `node scripts/qa/editorial.mjs print`, four PDFs from dark and light in both languages, rendered through `scripts/qa/pdf-png.mjs` and opened.
+- evidence: `.cache/qa/p4d/print-sheet.jpg`.
+- snippet: body:has(.legal-page) > :not(main, :has(main)) { display: none !important; }
+
+## P4d.12 — What long Persian reading needed, measured: its own size, far looser leading and a shorter measure
+- kind: design
+- rule: If Persian long-form reads cramped, don't flip the English: set size, leading and measure per language through custom properties on `[lang]`, and measure characters per line in both.
+- applies_to: other: Persian long-form type, Vazirmatn
+- packages: @fontsource-variable/vazirmatn@5.3.0, next@16.4.3
+- assumed: a slightly smaller Persian size on nearly the English measure would read the same, as 37rem to 41rem looked proportional.
+- happened: the sweep's reading of the fullest paragraph at 1440: English 76 characters a line on 41rem, Persian 82 on 37rem. Persian letters are narrower once joined, so a line that looks the same length holds more. Also: no italic to lean on (P1.11), no drop cap, since a joined letter can't be lifted, and quote marks that must be « » with no hanging indent.
+- fix: `--lf-measure: 34.5rem` for Persian, leading 2.05 against 1.7, quote marks from `--lf-quote-open`, `text-indent` only in English, a drop cap only when the page asks for one, and it asks on English.
+- check: `node scripts/qa/editorial.mjs sweep` prints the fullest line per language, over all 18 posts and 30 articles: see `docs/PROGRESS.md`, P4d, for the final figures.
+- evidence: before: `fullest characters per line at 1440: en 76, fa 82`. After: `en 76, fa 76`, over all 192 loads.
+- snippet: [lang^="fa"] { --lf-size: 1.0625rem; --lf-leading: 2.05; --lf-measure: 34.5rem; --lf-quote-open: "\00AB"; --lf-quote-close: "\00BB"; }
+
+## P4d.13 — `map.remove()` with a request out throws "The workers were terminated while a message was in flight"
+- kind: not-in-docs
+- rule: If a page error says "The workers were terminated while a message was in flight", `map.remove()` rejected what was pending. It's harmless: filter that one message on `unhandledrejection`.
+- applies_to: maplibre-gl@>=5
+- packages: maplibre-gl@6.16.0
+- assumed: `map.remove()` after a failed style or a page leaving is clean.
+- happened: one load in 192 in the sweep, with the tile server blocked: `pageerror: The workers were terminated while a message was in flight`. UpFork's lessons have nothing on it (`search_lessons` with the exact text: total 0).
+- why: inferred from the message and from when it appears. The worker's actor rejects pending calls when it's torn down, and the promise belongs to MapLibre.
+- fix: a module-level `unhandledrejection` listener in `karvan-map.tsx` that calls `preventDefault()` for exactly this message and nothing else. From reading it, not from reproducing it on demand: one in 192 doesn't repeat on request.
+- check: the sweep's problem list on the final build: see `docs/PROGRESS.md`, P4d.
+- evidence: `.cache/qa/p4d/final/sweep.log`, first run: `1440-light-fa: The workers were terminated while a message was in flight.`
+- snippet: window.addEventListener("unhandledrejection", (event) => { if (String(event.reason?.message ?? event.reason).includes("workers were terminated")) event.preventDefault() })
+
+## P4d.14 — Axe's one finding in 360 runs was a moment: the logo halfway through the header's slide back, with 2 px of it on screen
+- kind: tools
+- rule: If axe reports target-size on a sticky header's logo only sometimes, read the box at the moment axe ran. After a scroll to the top the header slides in for about 300 ms. Wait until it's on screen and still before running axe.
+- applies_to: @axe-core/playwright@>=4.10
+- packages: @axe-core/playwright@4.14.0
+- assumed: `waitForTimeout(350)` after scrolling back was long enough, as it had been for P4c's run, one page at a time.
+- happened: with three contexts in parallel: `target-size .site-header__logo: partially obscured (smallest space is 97.4px by 2px)`, on one page at 390.
+- why: reproduced by waiting 0, 100, 200, 350, 500, 800 and 1500 ms after the jump: at 100 ms the logo's top is at y=-2 and clean again from 200 ms on, where it's on its way to y=62. A loaded machine stretches that past a fixed wait.
+- fix: no product change. The script and the suite wait until the logo is on screen (`y >= 0`) and at the same place 200 ms apart. My first version only asked for stillness, and the second full run reported the same finding: on a loaded machine the header can sit hidden, perfectly still, before it starts to move. So the wait had to say what "finished" looks like.
+- check: `node scripts/qa/editorial-axe.mjs`, the whole matrix again: see `docs/PROGRESS.md`, P4d.
+- evidence: `{"y":-2,"over":"SPAN.line-clamp-2"}` at 100 ms, `{"y":62,...} clean` from 350 ms.
+- snippet: await page.waitForFunction(() => new Promise((done) => { const y = () => logo.getBoundingClientRect().y; const first = y(); setTimeout(() => done(first === y() && first >= 0), 200) }))
+
+## P4d.15 — On Windows the server's command line says `next" start`, so "stop whatever matches next start" stopped nothing, and the next run tested an old server over a new build
+- kind: tools
+- rule: Before a run, check the server's own log for Ready and no EADDRINUSE. On Windows pnpm's shim quotes the path, so `next start` doesn't match the process that holds the port: match `next.{0,6}start`, and prove nothing answers before starting.
+- applies_to: next@>=15, other: Windows, pnpm's shim
+- packages: next@16.4.3
+- assumed: my runner's `$_.CommandLine -match "next start|playwright"` was the same guard as P4c.30's, and it printed nothing, which read as nothing to stop.
+- happened: the command line is `node "...\node_modules\.bin\\..\next\dist\bin\next" start -p 6602`. The old server lived on through a rebuild, the new `next start` failed with `EADDRINUSE` in a log nobody read, and the sheets came back with `500 /_next/static/chunks/2a1ssauxzjmna.css` and pages that looked fine.
+- why: an old `next start` keeps its old manifest in memory and reads the new `.next` from disk (P1.5), so its HTML answers 200 and asks for chunks it can't serve.
+- fix: the pattern above, an abort if anything answers on the port before the server starts, and an abort unless this run's own log says Ready. Only what the run's `PROBLEMS` line caught: the first version of the script reported success on the server it wasn't talking to.
+- check: `.cache/qa/p4d/final2/status.log`: `server is this run's`, and no 5xx in any proof's problem list.
+- evidence: `.cache/qa/p4d-server.log`: `Error: listen EADDRINUSE: address already in use :::6602`. Process list: PID 12880 from 7:23 PM holding the port at 8:30 PM.
+- snippet: $_.CommandLine -match "next.{0,6}start|playwright"
+
+## P4d.16 — A drawer's text opened already scrolled: focus landed on the first control, halfway down, and the role's first lines had gone before anyone read them
+- kind: design
+- rule: If a drawer or dialog holds text above its controls, give it an initial focus at the top. A focus trap sends focus to the first focusable thing, and focusing it scrolls the panel, so a reader opens the page in the middle.
+- applies_to: @base-ui/react@>=1, other: dialogs with text above a form
+- packages: @base-ui/react@1.9.0
+- assumed: removing the scroller's `tabIndex`, which had drawn a focus ring round the text, left the top in view.
+- happened: the burst of frames through the role drawer showed its list half-gone behind the header, from the first frame, on every width. A screenshot from before that change had looked right, and no test measured it.
+- fix: `initialFocus` on the popup, returning the close button.
+- check: `tests/fixtures/editorial.spec.ts`: the close button has focus, and the scroller's `scrollTop` is 0.
+- evidence: `.cache/qa/p4d/motion-drawer.jpg`.
+- snippet: <SheetContent initialFocus={() => document.querySelector('[data-role-drawer] [data-slot="sheet-close"]')} />
+
+## P4d.17 — A reading bar that never moved: `timeline-scope` on a nearer ancestor hid the view timeline from it, with no error, and a frame-by-frame sheet didn't show a 3 px bar missing
+- kind: not-in-docs
+- rule: If a scroll-driven animation sits at its start with no error, check where `timeline-scope` is declared. A named timeline resolves to its nearest scope, so a scope that holds the subject but not the animated element hides it. Keep one, above both.
+- applies_to: other: CSS scroll-driven animations, Chrome 115+
+- packages: next@16.4.3
+- assumed: declaring `timeline-scope: --article` on the grid as well as on the page's main was harmless, and belt and braces.
+- happened: `new DOMMatrix(getComputedStyle(bar).transform).a` read 0 at the middle of a story, in a test that had only failed before for a mistake of its own. The bar is 3 px of colour at the top of a 900 px frame, and I had looked at the burst and passed it.
+- why: the view timeline on `.article-main` attaches to the nearest ancestor declaring its name, `.article-grid`. The bar is outside that grid, so for it the name resolves to nothing and an inactive timeline holds it at its start.
+- fix: one scope, on `.site-main`, which holds both.
+- check: `tests/fixtures/editorial.spec.ts`, "reading progress...": under 0.03 at the top, 0.4 to 0.6 halfway, over 0.99 at the end, in both directions, with the origin on the start side.
+- evidence: first full run: `Expected: > 0.4, Received: 0`.
+- snippet: body:has(.reading-progress) .site-main { timeline-scope: --article; }
+
+## P4d.18 — A sentence only a browser can finish needs its own line: the desk's open-or-closed text grew a block by a line on a phone at night, 0.0165, and passed all day
+- kind: design
+- rule: If text known only after hydration shares a line with text the server knows, split them. Server-known words go in the first paint, and the rest arrives in a box already its size. Test both states: the closed one here is longer, and it only shows outside working hours.
+- applies_to: other: clock-dependent copy on a static page
+- packages: next@16.4.3
+- assumed: a `min-height` of two lines, and then three on a phone, held one sentence with a clock in it.
+- happened: `/fa/contact` at 390: 0.0165 in the suite's evening run, when the desk was closed and the long sentence appeared. The same test had passed in the afternoon.
+- fix: the reply time prints always, and the desk's state has a second line whose box is reserved. Nothing above the fold changes height whichever state it finds.
+- check: `tests/fixtures/editorial.spec.ts`, layout shift at 390 and 1440, and `docs/PROGRESS.md`, P4d, for the cold readings.
+- evidence: `Error: /fa/contact at 390, Expected: < 0.01, Received: 0.016459031379746462`.
+- snippet: <p>{t("replyOnly")}</p><p className="contact-desk">{desk ? ... : null}</p>
+
+## P4d.19 — A view timeline's time moves with a rendered frame: `scrollY` was right, `currentTime` still read -82%, and only the second test in a run showed it
+- kind: tools
+- rule: If a test reads a scroll-driven animation and gets its start value though `scrollY` is right, wait for frames, not the clock. Timelines update when Chrome renders. Two or three `requestAnimationFrame` after the jump make it deterministic.
+- applies_to: other: Playwright with CSS scroll-driven animations, Chrome 115+
+- packages: @playwright/test@1.64.1
+- assumed: `waitForTimeout(150)` after an instant `scrollTo` gave Chrome time to update anything that depended on it.
+- happened: the whole suite passed, and `--repeat-each=10`, as the brief asks, failed 9 runs in 10: never the first test in the worker, every later one. `{"y":3118,"anims":[["running","-82.4572%","ViewTimeline","route-draw"]],"tf":"matrix(1, 0, 0, 0, 0, 0)"}`, with the route at the right place on screen. A loop reading the same page in one test always came back right.
+- why: inferred, not traced in Chrome: the timeline's time is sampled when a frame is produced, and a window Playwright opened later wasn't producing them by the clock alone. `requestAnimationFrame` asks for one. The product wasn't at fault: sheets taken with a real wheel and screenshots showed the line drawn.
+- fix: `jumpTo(page, y)` in the spec: `scrollTo` and three animation frames, in place of a timed wait.
+- check: `node scripts/run-fixtures.mjs --no-build tests/fixtures/editorial.spec.ts -g "route draws|reading progress" --repeat-each=10`: before, 10 of those 20 failed; after, 20 passed.
+- evidence: `.cache/qa/p4d/final3/repeat.log`.
+- snippet: window.scrollTo({ top, behavior: "instant" }); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))

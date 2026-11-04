@@ -1,5 +1,40 @@
 /* What the home and P4c's pages share: section links, the globe's box, filter chips, a review card, a question that folds. Moved out of home.css so nothing is written twice. */
 @layer components {
+  /* The top of a page with no photograph, and the "talk to a designer" band. */
+  .dest-index-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-block-start: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .dest-index-head {
+      padding-block-start: 3rem;
+    }
+  }
+  .dest-plan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    padding: 1.5rem;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+  .dest-plan-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    border-radius: var(--radius-control);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
   .link-arrow {
     display: inline-flex;
     align-items: center;

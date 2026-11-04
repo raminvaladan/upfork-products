@@ -9,6 +9,7 @@ import { BALANCE_DUE_DAYS, DEPOSIT_PCT, quote, refundPct, type QuoteExtra } from
 import type { Extra, TourCore } from "@/lib/schemas/catalog"
 import type { Booking, Lead, Payment, PaymentMethod, Refund, Review, ScheduleItem } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
+import type { Application } from "@/lib/schemas/people"
 
 import { bookingMoney, departureById } from "./selectors/core"
 
@@ -101,6 +102,54 @@ export function createLead(db: Db, input: NewLead): Lead {
     brief: input.brief,
   }
   return createRecord("leads", lead)
+}
+
+// ---- Contact and applications ------------------------------------------------------------------------------------
+
+export type NewContact = {
+  name: string
+  email: string
+  phone: string | null
+  topic: Thread["topic"]
+  bookingRef: string | null
+  subject: string
+  body: string
+  language: Thread["language"]
+  callAt?: string
+}
+
+/** A message from the contact page: a real ticket in the support inbox, from someone who may have no account. A reference that matches a booking links it, and one that doesn't stays on `guest` as typed. */
+export function createContactThread(db: Db, input: NewContact): Thread {
+  const support = db.staff.filter((person) => person.role === "support")
+  const open = (id: string) => db.threads.filter((thread) => thread.assigneeId === id && thread.status !== "resolved").length
+  const assignee = [...support].sort((a, b) => open(a.id) - open(b.id) || a.id.localeCompare(b.id))[0]
+  const highest = db.threads.reduce((top, thread) => Math.max(top, Number(thread.id.slice(4))), 0)
+  const booking = input.bookingRef ? db.bookings.find((item) => item.id === input.bookingRef) : undefined
+  const createdAt = nowInstant()
+  const thread: Thread = {
+    id: `TCK-${String(highest + 1).padStart(4, "0")}`,
+    customerId: booking?.customerId ?? "",
+    guest: { name: input.name, email: input.email, phone: input.phone, bookingRef: input.bookingRef },
+    ...(input.callAt ? { callAt: input.callAt } : {}),
+    bookingId: booking?.id ?? null,
+    language: input.language,
+    subject: input.subject,
+    topic: input.topic,
+    priority: "normal",
+    status: "open",
+    assigneeId: assignee?.id ?? SYSTEM_ACTOR,
+    satisfaction: null,
+    unreadByStaff: true,
+    unreadByCustomer: false,
+    messages: [{ id: `msg-${freshId("v")}`, from: "customer", staffId: null, body: input.body, createdAt }],
+  }
+  return createRecord("threads", thread)
+}
+
+export type NewApplication = Omit<Application, "id" | "status" | "createdAt">
+
+export function createApplication(input: NewApplication): Application {
+  return createRecord("applications", { ...input, id: `app-${freshId("v")}`, status: "new", createdAt: nowInstant() })
 }
 
 // ---- Bookings -----------------------------------------------------------------------------------------------------

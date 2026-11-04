@@ -84,6 +84,9 @@ export function moneyParts(locale: Locale, cents: number, { currency, precise = 
 
 export const formatMoney = (locale: Locale, cents: number, options: MoneyOptions) => moneyParts(locale, cents, options).text
 
+/** A whole amount already in that currency, as someone chose it: a gift card's "10,000,000 tomans" prints as that. */
+export const amountText = (locale: Locale, units: number, currency: DisplayCurrency) => formatMoney(locale, (units / RATES[currency]) * 100, { currency })
+
 /** A currency's own symbol or word, for the switcher. */
 export function currencySymbol(locale: Locale, currency: DisplayCurrency) {
   if (currency === "IRT") return TOMAN[locale]

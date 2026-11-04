@@ -1252,3 +1252,169 @@ The orchestrator ran my suite on `dd881b8` and got 4 failures of 214, and sent b
 **Everyone who adds a list with a skeleton and a detail route under it:** use a route group, as `destinations/(list)/` does, and render `<HeaderOverPhoto />` first in the skeleton (DECISIONS P4c.21, LESSONS P4c.19). `node scripts/qa/paused-document.mjs <path...>` shows it in under a minute, on a server on :6602.
 
 **Tests:** A fixture run lives on one day, so anything that needs the day to move goes in `tests/e2e/earlier-day.spec.ts` on the plain build (DECISIONS P4c.23); the fixture build prints its day on the first line. To hold a document where a pause lands, `scripts/qa/paused-proxy.mjs` (`startPausedProxy`, `readPausedPage`). `/fixtures/seeded-stale` is `useSeededQuery` given an old seed. To read where something is on a streamed page, wait for it to be visible first, as `topOf` in `tours.spec.ts` does (LESSONS P4c.31). One run on :6602 at a time, and check it's the only one (LESSONS P4c.30). `tests/fixtures/discover.spec.ts`, 8 minutes. `/fixtures/destination-empty` is the real page with nothing to say. `node scripts/qa/discover.mjs sweep|hero|weight|motion|wizard|track`, `scripts/qa/discover-axe.mjs` and `scripts/qa/paused-document.mjs`. Git Bash needs `MSYS_NO_PATHCONV=1` for a path argument.
+
+---
+
+## P4d — Editorial (2026-11-04 and 05)
+
+Journal, About, contact, help, gift cards, partners, careers, legal ×4, credits, the human sitemap, `sitemap.xml` and `robots.txt`: all 17 routes `built`, both languages, every post and every help article.
+
+### What was built
+
+- **Journal.** `/journal`: featured story, categories, eleven tags, writer filter, search in either language, pages with real addresses. Filters live in the URL, a shared link paints filtered, and Back walks through them, also from a story back to the list. The 18 cards are server HTML and the browser only sets `hidden`. `/journal/[slug]`: four new block types (`quote`, `gallery`, `map`, `tours`) on all 18 posts in both languages, 52 blocks, no two posts on one pattern; `three-days-in-isfahan` and `swiss-alps-with-children` have all four. Every post now has at least 3 headings, so a sticky table of contents means something. Reading progress by `transform` on the words' own view timeline, read time computed per language, share with `navigator.share`, then copy, then the address shown to select, and the footer's real newsletter.
+- **About.** "From kārvān to Karvan" in the serif, every glyph (CDP's font report is in the tests), and in Persian «از کاروان‌های دیروز تا کاروان امروز». Story, mission, values, the route: a line drawn by the page's own scroll with no script, its tip held 60% down the screen, whole under reduced motion, on the start side in both directions. Count-ups from the book, five designers, the partners map from the book's suppliers and guides with the same data as a list, five commitments with no percentage in them, invented press through the home's wordmarks, three invented prizes, the careers band.
+- **Contact.** Five options at one height, each with one action. Chat opens P3's concierge. A real slot picker: working days ahead, half hours inside the footer's hours, only the future on the demo's clock, the operator's time and the visitor's own, mounted after a click, so no hydration error can come of it. The form takes a topic and a booking reference with Persian digits, and writes a ticket through the overlay. The response line says open or closed by the hours, and one working day. Two offices with map and hours.
+- **Help.** Search first, with no index until someone reaches for the box: `/api/help` is one static file with all 30 articles in both languages. ی/ي, ک/ك, a half-space typed three ways and three scripts of digits all find the same article. Categories, popular articles, an FAQ of all seven topics that opens on one, FAQPage data listing exactly what's on the page, and an article page with breadcrumb, contents, "Was this helpful?" and related articles. Every article has at least 2 headings now.
+- **Gift cards.** `GiftTicket` on `.ticket-coupon`'s shape, four designs, chips and limits in round numbers per currency, a custom amount that reads Persian digits, a message with a visible limit, the date through P3's picker on intent. The preview is the one card there is.
+- **Partners, careers.** A real table in its own scroller, commission read from the book's agents. Applications write a row. Roles filter, and the drawer has its own address, closes on Esc and Back and gives focus back, and applying is a form inside it.
+- **Legal ×4.** One template. Long-form type, sticky contents, last-updated in the reader's calendar, a print button and a print stylesheet I opened as PDFs, from dark and light, in both languages. The refund, storage and third-party tables are drawn from the code.
+- **Credits.** Every photographer, licence link and change in the HTML, 24 thumbnails a page at most, filters and search, Latin names reading properly in RTL, a placeholder mode.
+- **Sitemap, `sitemap.xml`, `robots.txt`.** From the registry and the book. 306 URLs, each followed to a 200 whose canonical agrees.
+
+### Weight, on `next start`, in installed Chrome
+
+Gzipped, on top of the shell's 289.2 KB, warmed, both languages, 390 and 1440. Each figure is the highest of the four readings. CLS is on a load with the cache off.
+
+| Page | JS | Target | Document | Target | LCP (highest) | CLS |
+|---|---|---|---|---|---|---|
+| `/journal` | +40.3 KB | 60 | 49.3 to 53.0 KB | 100 | 360 ms | 0.00000 |
+| `/journal/three-days-in-isfahan` | +44.0 KB | 70 | 47.2 to 50.7 KB | 150 | 268 ms | 0.00076 |
+| `/about` | +33.5 KB | 70 | 53.1 to 59.1 KB | 120 | 252 ms | 0.00000 |
+| `/contact` | +22.3 KB | 60 | 38.0 to 40.7 KB | 100 | 192 ms | 0.00000 |
+| `/help` | +12.4 KB | 50 | 54.5 to 64.6 KB | 100 | 244 ms | 0.00000 |
+| `/help/changes/cancellation-and-refunds` | +40.5 KB | 50 | 34.9 to 37.5 KB | 100 | 192 ms | 0.00000 |
+| `/gift-cards` | +32.5 KB | 60 | 35.3 to 38.0 KB | 100 | 192 ms | 0.00332 |
+| `/partners` | +12.5 KB | 50 | 35.8 to 39.4 KB | 100 | 208 ms | 0.00967 |
+| `/careers` | +11.5 KB | 50 | 37.2 to 40.2 KB | 100 | 192 ms | 0.00000 |
+| `/legal/terms` | +10.3 KB | 30 | 35.1 to 38.0 KB | 120 | 200 ms | 0.00000 |
+| `/legal/cookies` | +10.3 KB | 30 | 37.0 to 40.5 KB | 120 | 192 ms | 0.00000 |
+| `/sitemap` | +9.4 KB | 30 | 43.9 to 47.4 KB | 120 | 208 ms | 0.00000 |
+| `/credits` | +12.6 KB | 30 | 116.8 to 130.8 KB | 200 | 616 ms | 0.00018 |
+
+No target was missed, so none is argued with. `/credits` carries 280 rows of HTML, which is what its 200 KB target was for. The first reading of `/contact` at 1440 was +315.5 KB: the map's margin reached it at load (LESSONS P4d.9).
+
+### Checks
+
+Run on the final code, one run at a time on :6602, on mains.
+
+| Check | Result |
+|---|---|
+| typecheck, lint, build | clean (`typecheck 0`, `lint 0`, `build 0`) |
+| test:fixtures, the whole suite once | 302 passed (35.9m); `editorial.spec.ts` is P4d's |
+| test (e2e, plain build) | 46 passed (5.2m) |
+| test:unit | 212 passed (34.7s), 30 of them `legal.spec.ts` |
+| Axe: 16 routes x 5 widths x 2 directions x light and dark, scrolled, with slots, concierge, role drawer, gift calendar and gallery open at 390 and 1440 | 360 runs, 0 serious or critical |
+| repeat-each 10: the route, reading progress, contents, drawer, shared role, Back from a story, credits' pages, map, gallery | 100 passed. An earlier repeat failed 10 of 100, on two tests' timing: P4d.19 |
+| tokens | Token guard: 497 files under src/, no raw colours, no physical direction classes. |
+| contrast | 1020 pairs in 12 themes: 0 below their minimum; 0 chart palettes under the colour-vision floor (0.06). |
+| messages | Messages: 2954 keys in en and fa, same keys and arguments. routes namespace: 129 of 129 (P3 fills it). |
+| seed:check, images:check --bundle | ok |
+| Sweep: all 18 posts and 30 help articles, both languages, 1440 and 390 | sweep: 192 loads; fullest characters per line at 1440: en 76, fa 76. No console error, heading over nothing, broken photo or sideways scroll |
+| `sitemap.xml` on `next start` | urls 306 hreflang 918 http: 0; followed 306 bad 0, each with a 200, an agreeing canonical and no `noindex` |
+| Paused document (`scripts/qa/paused-document.mjs`, 12 pages) | 48 readings, highest 0.0000 |
+| Words over About's photograph, brightest 5% behind each, 5 widths, 2 languages | lowest title 5:1, lead 11.06:1; the crumbs have their own chip |
+| Sheets | 340 at 390/768/1366/1440/1600 x light/dark x en/fa: 17 pages, which are every route, a help article, all four legal pages, and the longest post, the shortest and the one with every block. No sideways scroll or failed request on any |
+| Printing | `/legal/booking-conditions` as PDF from light and dark in both languages, rendered and opened: white, no shell, tables whole |
+| Motion | About's hero and route, reading progress in both directions, the role drawer, a gallery, the gift preview in both directions, a help search narrowing: sheets opened |
+| Power | mains throughout (`BatteryStatus` 2) |
+
+**Which sheets are older:** the 260 of `journal`, `about`, `help`, `helpArticle`, `gift`, `partners`, `careers`, the four legal pages, `credits` and `sitemap` were taken on the build before the last three changes: the reading bar's scope and a story's photos and map (stories only), the response line (contact only), and the role drawer's initial focus (only after a click). The 80 for stories and contact are from the final build. That's safe because none of those changes reaches the other pages, and Axe, the sweep, weight and every test ran on the final build.
+
+**Font swap, on cold loads with the cache off:** `/fa/partners` 0.00967 at the most on this run, `/fa/legal/terms` 0.00667 when four cold loads were read for it, a section under the lead moving 27 px. English reads 0 on every page. Under the brief's 0.05, and P8's along with the rest of it.
+
+### Fixed after looking, or after a test
+
+- **`kārvān` was set in Geist.** My own `lang="fa-Latn"` matched `[lang^="fa"]`. It read as "a bold word" on a sheet, and only CDP's font report said what it was (P4d.1). The accented letters themselves weren't in the serif's Latin file at all (P4d.2).
+- **The words ran through the caravan** (P4d.8): new crop, a wider lead, and the destination hero's own frame, so it also fades into the page.
+- **A story with no contents list had its text in a 17rem strip**, and bullets beside the gallery's photographs (P4d.3). Found on the first sheet.
+- **The table of contents almost never showed:** 12 of 18 posts had one heading, 29 of 30 help articles none (P4d.6). Headings written, in both languages.
+- **`sitemap.xml` listed /compare and /track-booking**, which ask not to be indexed (P4d.7).
+- **The footer's insurance link was a 404:** `/help/booking/travel-insurance`; the article is in `documents`. Found reading the slugs, and the link test now covers every link on these pages.
+- **Help and FAQ said "more than 60" and "30 to 60" where the code refunds 90% at exactly 60.** The words changed to the code's edges (DECISIONS P4d.13).
+- **`tursabLicense`, `iataNumber` and `TRSB-` named real bodies** in the config. Gone: the footer now reads `KJ-20418`.
+- **Printing:** black margins, the announcement bar on page one, Persian letters cut at the edge (P4d.11). All three invisible to `emulateMedia` and a selector check.
+- **`/contact` paid 315 KB at load on a wide screen** for a map nobody had reached (P4d.9).
+- **Persian lead wrapping at the font swap**, 0.0167 on half of cold loads (P4d.10).
+- **Persian measure:** 82 characters a line on 37rem against English's 76 (P4d.12).
+- **Two cards in one row opened on the same photograph, the one the gallery had just shown.** A card in a story now opens on the first of its own photos the page hasn't used.
+- **A map across a wide column was taller than the screen.** 16:9 from 64rem, which still shows every stop (the arithmetic is beside the rule).
+- **A contact card's links had no border:** `buttonVariants` on an `<a>` without `cn`, so `border-transparent` won. P3's footer did it right.
+- **The reading bar never moved.** A second `timeline-scope` on the grid hid the timeline from it, with no error, and I had looked at the burst of frames and passed it (P4d.17). A test caught it.
+- **The desk's open-or-closed line grew a block on a phone at night**, 0.0165, and passed all afternoon (P4d.18). It's a line of its own now.
+- **A role's drawer opened already scrolled**, because focus went to the first control halfway down (P4d.16).
+- **A run outlived its stop, twice.** The second time was my own pattern: the server's command line says `next" start`, so "stop next start" stopped nothing, and the next run tested an old server over a new build (P4d.15). Its `PROBLEMS` line said 500 on a CSS chunk, and the guard now refuses to start.
+- **The first time:** `TaskStop` reported success, and the old script went on to `hero` and `motion` while the new one was building (`motion 1` in its log). LESSONS P4c.30 again. Found in the status log and killed by id.
+
+### Departures from the brief and why
+
+1. **Fictional offices: two.** The footer had one, and the brief asks for office locations, so the Isfahan trip desk is new, in `siteConfig.company` (DECISIONS P4d.5).
+2. **The consent card's words stay as P3 wrote them**, and Cookies says plainly that nothing reads the Analytics and Marketing answers (DECISIONS P4d.16). See Open questions.
+3. **The FAQ opens on one topic**, not all seven (DECISIONS P4d.11).
+4. **Reading speed is the usual figure**, 230 and 180 words a minute, not measured on readers (DECISIONS P4d.3).
+5. **A 404 on purpose:** Continue on a gift card goes to `/checkout?gift=draft`, which answers 404 until P5a. The tests allow exactly that and say why.
+
+### Known gaps
+
+- **Not tested on a real phone, in Safari or in Firefox.** The scroll-driven route and reading progress have fallbacks (a whole line; a scroll listener), and neither has run on a browser without timelines, only under reduced motion and by reading the code.
+- **Persian read by nobody but the writers:** about 400 new interface strings, four legal documents, About, careers, partners, gift cards, 52 journal blocks and 98 headings.
+- **`P4d.13`'s fix is from reading it**, not from reproducing it on demand: one load in 192.
+- **Thumbnails on `/credits` with no script:** browsers ignore `loading="lazy"` with scripting off, so that visitor gets all 280.
+- **A help search for «پیش‌پرداخت» finds little**, because the articles say «بیعانه» while the footer says «پیش‌پرداخت». The word's two parts match elsewhere. One word across the site is Ramin's call.
+- **`/about`'s accented face is preloaded on the English page**, and its swap wasn't measurable here: CLS 0 at both widths.
+- **The Persian font swap** remains on Persian pages: see the table.
+
+### Open questions for Ramin
+
+1. **New promises, all in the text now:** a person reads every job application within ten working days and answers either way; partner payouts monthly, after the trip; 24 months on a gift card (from the seed's 730 days, stated on the card); a gift card sent "that morning, Istanbul time"; a video call's link sent by e-mail. Are they ones you'd have a template say?
+2. **The consent card** says Analytics "counts visits" and Marketing "shows you our trips on other sites", and Preferences "remembers your currency and language". None of that is switched by the card. `/legal/cookies` says so plainly. Should the card say so too, or describe what a buyer's site would do, as it does now?
+3. **The newsletter** says "we've sent a confirmation link", and nothing is sent. Privacy says so. Fine for a demo?
+4. **"The price on the page is the price you pay"** (the home's words) beside 8% taxes and fees at checkout: the writer flagged it, and I left the home alone.
+5. **Press and prizes:** invented, modest, and they only look it to someone who checks. Names: Ashgrove Medal, Whitethorn Prize, Slow Mile Prize. Read them against any you know.
+6. **Phrases I doubt:** «پنج لقمهٔ استانبولی», «قله برای کدام روز», «جایی که تاب بیشتر ندارد، کمتر می‌رویم», «همکاران ما در مقصد», and the gift lines: «همین ستاره‌ها را از جای دیگری هم باید دید». Read them aloud.
+7. **The Hafez line in About's Persian story** is real and quoted («جرس فریاد می‌دارد که بربندید محمل‌ها»). The rule against quoting real people was for pull quotes, and this is a poet in a paragraph about the word. Keep it?
+
+### UpFork lessons (preflight)
+
+`preflight` was called with this phase's packages. Returned for them:
+
+- **L-ZD37** (prefetch on intent): used. `IntentLink` on every link here, and the footer's `prefetch={false}`.
+- **L-PTR0** (`loading.tsx` turning `notFound()` into a 200): applied through `dynamicParams = false`, and the tests prove 404s on `/journal/nope`, `/help/booking/nope` and a right article under a wrong category. Held.
+- **L-VHAN** (a picked day a day early east of UTC): used `dayOf`, as P4c's calendar does. Not separately tested here: the gift calendar's test reads back that a day was picked, not which.
+- **L-KQTH, L-PF6D:** not relevant here: no shadcn `FormControl`, no RHF `watch`.
+- **L-AJE7:** not hit in code; the print test allows `lab()` for that reason.
+- **L-TF5T, L-KFMB, L-EMF2, L-CFZP:** not relevant to this phase.
+
+`search_lessons` before debugging: "next-intl sitemap robots proxy matcher" and "The workers were terminated while a message was in flight": both total 0, and so reported.
+
+Others used from this project: P4c.32 (`entries`, lint enforces it), P4c.19 and P4c.21 (route groups for journal and help), P4c.22 (`.site-main`), P4c.7 (axe after scrolling), P4c.11 (`networkidle` before saying nothing loaded), P4c.31 (visible before a position), P4c.5 (the digit normaliser), P1.11 (no italic in Persian), P1.22 (a transform origin computed from `--is-rtl`), P4a.14 (the ticket's two pieces), P4a.15 (a view timeline in place of a script), P4b.8 (a still under the map), P3.16 (emulated transparency). P4c.30 came back as above.
+
+### Lessons recorded
+
+19 in all, `P4d.1` to `P4d.19` in `docs/LESSONS.md`.
+
+- **`kind: design`:** a `lang` on one word changed its font, seen only in CDP's font report (P4d.1); a serif's Latin file has no `ā` (P4d.2); an empty sidebar's track swallowed the text (P4d.3); legal text stays true when a test reads the source (P4d.5); a contents list needs content written for it (P4d.6); a hero's words and a caravan (P4d.8); a Persian lead that wraps one more line at the swap (P4d.10); printing a dark page (P4d.11); what long Persian reading measured (P4d.12); a drawer opening already scrolled (P4d.16); a sentence only a browser can finish (P4d.18).
+- **The rest:** a count-up misread as a wrong number (P4d.4, tools); `noindex` in two places (P4d.7); 315 KB of map from a margin (P4d.9); the workers' uncatchable rejection (P4d.13, not in docs); axe and a sliding header (P4d.14, tools); `next" start` and an old server (P4d.15, tools); `timeline-scope` hiding a timeline (P4d.17, not in docs).
+
+### Handover for P5a, P5b, P6, P7d and P7f
+
+**P5a (Checkout).**
+- **The gift card's hand-over:** Continue on `/gift-cards` writes the draft to this tab's session and goes to `/checkout?gift=draft`. Read it with `readGiftDraft()` from `lib/site/gift.ts`: `{ design, amount, currency, cents, to, toEmail, from, message, deliverOn }`. `amount` is in `currency`'s whole units as chosen, and `cents` is the USD value to charge. Null means this tab has none (a shared link holds nothing, by design): send them back to `/gift-cards`. `clearGiftDraft()` after paying.
+- **The card is `GiftTicket`** from `components/site/editorial/gift-ticket.tsx`, needing `gift.ui` strings and `cards.css`, `editorial.css`. Show that one on the review step and the success page: the preview promised it.
+- **Remove the allowance:** `tests/fixtures/editorial.spec.ts` expects `/checkout?gift=draft` to be 404. Flip it when the route is real.
+- **`copyText`** is `lib/copy-text.ts` now, with its honest failure. `safeSession` is in `lib/safe-storage.ts`.
+
+**P5b (Auth, system).** `/credits`, `/legal/*` and the rest link to nothing of yours. `robots.ts` closes `/account`, `/admin`, `/checkout`, `/onboarding`, `/fixtures`, `/api` and their `/fa` forms, from the registry. `sitemap.ts` and the human page pick a route up when it's `built`, public and not `noindex`, so an auth page stays out. A page that sets `noindex` in its metadata must say so in the registry too (LESSONS P4d.7).
+
+**P6 (My Karvan).** `karvan-help-votes` holds `{ [articleId]: "yes" | "no" }`. A new `karvan-*` key anywhere fails `tests/unit/legal.spec.ts` until `src/lib/content/legal/storage-keys.ts` lists it, in both languages: that's on purpose.
+
+**P7d (Support inbox).** The contact form and the video slots write `threads`: `customerId` is `""` unless a booking reference matched, so **read `thread.guest` (`{ name, email, phone, bookingRef }`) when `customer` is null.** `thread.callAt` is the instant chosen for a call. `bookingId` is set when the reference matched, and `guest.bookingRef` keeps it as typed when it didn't. `assigneeId` is the support person with the fewest open tickets. `language` is the page's. `supportApi.createContact` is the door.
+
+**P7f (Agents, content).** `partnersApi.applications()` lists the `applications` collection, empty in the seed: `{ id: "app-…", kind: "agent" | "role", name, email, company, link, country, roleSlug, message, locale, status: "new" | "reviewing" | "accepted" | "declined", createdAt }`. `roleSlug` points into `careersContent.roles`. **The journal editor has four new block types** in `articleBlock`: `quote { text, by? }`, `gallery { photoIds, caption }`, `map { destinationIds, caption }`, `tours { tourSlugs, title }`. `readMinutes` is gone: use `readingMinutes(blocks, locale)`. Tags are in `content/journal-tags.ts`, keyed by slug. A heading needs a paragraph, list or tip under it, and `legal.spec.ts` checks that.
+
+**Where the company's facts live:** `siteConfig.company` in `src/config/site.ts`: name, address, phones, licence, offices, hours as data, reply time. The footer's sentence on hours is a message: change both, and `legal.spec.ts` fails if they disagree. About, careers, partners and gift words: `src/lib/content/`. Legal: `src/lib/content/legal/`, with `THIRD_PARTIES` and `storageKeys` read by tests.
+
+**The long-form type:** `<LongForm blocks={resolved} dropCap? />` in `components/site/editorial/long-form.tsx`, with `resolveBlocks(blocks, locale)` from `lib/site/editorial.server.ts`, and `.longform` in `styles/editorial.css`. Size, leading, measure and quote marks are custom properties per `[lang]`. Plain text anywhere can take `.longform` alone, as legal does; the table of contents is `<ArticleToc entries label />`, and `currentHeading` handles a short last section. `.dest-index-head` and `.dest-plan` are in `sections.css` now.
+
+**What I extended:** `DestinationMap` takes `dots` (no numbers, for a set with no order) and `ahead` (`useMapWanted`'s margin); pass `ahead="0px"` for a map on a short page. `RouteLive` and `RouteStill` take dots. `WORDMARKS` moved to `components/site/wordmarks.tsx`. `Newsletter`'s ids are its own, so it can appear twice. `useUrlFilters` from `lib/site/use-url-filters.ts` is the way to put a list's filters in the address.
+
+**Tests:** `tests/fixtures/editorial.spec.ts` for the patterns, `tests/unit/legal.spec.ts` for text against code. `node scripts/qa/editorial.mjs scroll|matrix|sweep|motion|weight|print|map|hero`, `scripts/qa/editorial-axe.mjs`. `/fixtures/credits-placeholders` is the page after `pnpm images:placeholders`. Reading a number on a page with a count-up: read the HTML (LESSONS P4d.4).

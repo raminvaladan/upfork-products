@@ -1,16 +1,5 @@
 /* /destinations, /destinations/[slug], /travel-styles/[slug], /deals, /plan-a-trip, /compare, /track-booking (P4c). Colours are the page's tokens, so every preset and both modes follow. */
 @layer components {
-  .dest-index-head {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    padding-block-start: 2rem;
-  }
-  @media (min-width: 64rem) {
-    .dest-index-head {
-      padding-block-start: 3rem;
-    }
-  }
   .dest-page {
     display: flex;
     flex-direction: column;
@@ -478,29 +467,6 @@
   }
   .dest-related-item {
     flex: 0 0 min(70vw, 17rem);
-  }
-  .dest-plan {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.25rem;
-    padding: 1.5rem;
-    overflow: hidden;
-    border-radius: var(--radius-card);
-    background-color: var(--primary-soft);
-    color: var(--primary-soft-foreground);
-  }
-  .dest-plan-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding-inline: 1.125rem;
-    border-radius: var(--radius-control);
-    background-color: var(--primary);
-    color: var(--primary-foreground);
-    font-size: 0.875rem;
-    font-weight: 500;
   }
 
   /* ---- Index. ---- */

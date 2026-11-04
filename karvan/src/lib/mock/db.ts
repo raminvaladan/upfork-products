@@ -3,7 +3,7 @@ import { regions, travelStyles } from "@/lib/mock/content/catalog-misc"
 import type { DestinationCore, Departure, Extra, RegionRecord, Stay, TourCore, TourQuestion, TravelStyleRecord, WaitlistEntry } from "@/lib/schemas/catalog"
 import type { Banner, Booking, Coupon, GiftCard, Invoice, Lead, MetricDay, Payment, Refund, Review } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
-import type { Agent, Customer, Guide, Payout, RewardEvent, RoleRecord, SavedPaymentMethod, Staff, Supplier, Traveler, WishlistCollection } from "@/lib/schemas/people"
+import type { Agent, Application, Customer, Guide, Payout, RewardEvent, RoleRecord, SavedPaymentMethod, Staff, Supplier, Traveler, WishlistCollection } from "@/lib/schemas/people"
 
 import { buildBookings } from "./gen/bookings"
 import { buildCatalog } from "./gen/catalog"
@@ -64,6 +64,7 @@ export type Db = {
   leads: Lead[]
   metrics: MetricDay[]
   threads: Thread[]
+  applications: Application[]
   notifications: Notification[]
   audit: AuditEvent[]
 }
@@ -141,6 +142,7 @@ export function buildDb(today: ISODate): Db {
     leads,
     metrics: buildMetrics(today),
     threads,
+    applications: [],
     notifications: buildNotifications(today, bookings, staff),
     audit: buildAudit(today, bookings, payments, refunds, reviews, leads, threads, staff),
   }

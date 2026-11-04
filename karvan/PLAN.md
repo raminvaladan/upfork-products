@@ -293,37 +293,37 @@ Routes
 ## P4d — Editorial (§8.10–8.14)
 
 Routes
-- [ ] `/journal` · `site.journal`
-- [ ] `/journal/[slug]` · `site.journal.detail` — dynamic
-- [ ] `/about` · `site.about`
-- [ ] `/contact` · `site.contact`
-- [ ] `/help` · `site.help`
-- [ ] `/help/[category]/[article]` · `site.help.article` — dynamic
-- [ ] `/gift-cards` · `site.gift-cards`
-- [ ] `/partners` · `site.partners`
-- [ ] `/careers` · `site.careers`
-- [ ] `/legal/terms` · `site.legal.terms`
-- [ ] `/legal/privacy` · `site.legal.privacy`
-- [ ] `/legal/cookies` · `site.legal.cookies`
-- [ ] `/legal/booking-conditions` · `site.legal.booking-conditions`
-- [ ] `/credits` · `site.credits`
-- [ ] `/sitemap` · `site.sitemap`
-- [ ] `/sitemap.xml` · `system.sitemap-xml` — handler
-- [ ] `/robots.txt` · `system.robots` — handler
+- [x] `/journal` · `site.journal`
+- [x] `/journal/[slug]` · `site.journal.detail` — dynamic
+- [x] `/about` · `site.about`
+- [x] `/contact` · `site.contact`
+- [x] `/help` · `site.help`
+- [x] `/help/[category]/[article]` · `site.help.article` — dynamic
+- [x] `/gift-cards` · `site.gift-cards`
+- [x] `/partners` · `site.partners`
+- [x] `/careers` · `site.careers`
+- [x] `/legal/terms` · `site.legal.terms`
+- [x] `/legal/privacy` · `site.legal.privacy`
+- [x] `/legal/cookies` · `site.legal.cookies`
+- [x] `/legal/booking-conditions` · `site.legal.booking-conditions`
+- [x] `/credits` · `site.credits`
+- [x] `/sitemap` · `site.sitemap`
+- [x] `/sitemap.xml` · `system.sitemap-xml` — handler
+- [x] `/robots.txt` · `system.robots` — handler
 
-- [ ] Journal index (§8.10): featured story, categories, search, tags, author filter, pagination
-- [ ] Journal article (§8.10): reading-progress bar, hero image, author, read time, table of contents, rich typography (pull quotes, image galleries, embedded map, tour cards inline), share, related posts, newsletter CTA; JSON-LD Article
-- [ ] About (§8.11): story hero "From kārvān to Karvan", mission and values, route-line timeline of milestones, stats count-ups, "Meet our travel designers" grid (DiceBear avatars, specialties, languages), on-the-ground partners map, sustainability commitments, press quotes, awards (fictional), careers CTA — the brand story of §2
-- [ ] Contact (§8.12): option cards (call, WhatsApp, email, live chat, book a video call with a time-slot picker), form with topic select and booking-ref field, office locations with map and hours, FAQ shortcut, response-time indicator
-- [ ] Help centre (§8.13): search-first hero, category cards, popular articles; article page with breadcrumb, TOC, "Was this helpful?", related articles, contact fallback; FAQPage JSON-LD
-- [ ] Gift cards (§8.14): ticket-shaped design picker, amount chips / custom, message, delivery date, live preview, checkout
-- [ ] Partners (§8.14): benefits, commission-tiers table, application form
-- [ ] Careers (§8.14): culture, open-roles list with filters, role-detail drawer
-- [ ] Legal ×4 (§8.14): long-form typography, sticky TOC, last-updated date, print button — Terms, Privacy, Cookies, Booking conditions
-- [ ] Credits (§8.14): photo-credits grid from `docs/CREDITS.md` data
-- [ ] Human-readable sitemap (§8.14): every public route from the registry
-- [ ] `sitemap.xml` (`sitemap.ts`) from `sitemapRoutes()` with `hreflang` alternates and `robots.txt` (`robots.ts`), `noindex` per §14
-- [ ] Partner / press wordmarks designed in P4a are reused here
+- [x] Journal index (§8.10): featured story, categories, search, tags, author filter, pagination
+- [x] Journal article (§8.10): reading-progress bar, hero image, author, read time, table of contents, rich typography (pull quotes, image galleries, embedded map, tour cards inline: four new block types, on all 18 posts), share, related posts, newsletter CTA; JSON-LD Article
+- [x] About (§8.11): story hero "From kārvān to Karvan", mission and values, route-line timeline of milestones, stats count-ups, "Meet our travel designers" grid (DiceBear avatars, specialties, languages), on-the-ground partners map, sustainability commitments, press quotes, awards (fictional), careers CTA — the brand story of §2
+- [x] Contact (§8.12): option cards (call, WhatsApp, email, live chat, book a video call with a time-slot picker), form with topic select and booking-ref field, office locations with map and hours, FAQ shortcut, response-time indicator
+- [x] Help centre (§8.13): search-first hero, category cards, popular articles; article page with breadcrumb, TOC, "Was this helpful?", related articles, contact fallback; FAQPage JSON-LD
+- [x] Gift cards (§8.14): ticket-shaped design picker, amount chips / custom, message, delivery date, live preview, checkout
+- [x] Partners (§8.14): benefits, commission-tiers table, application form
+- [x] Careers (§8.14): culture, open-roles list with filters, role-detail drawer
+- [x] Legal ×4 (§8.14): long-form typography, sticky TOC, last-updated date, print button — Terms, Privacy, Cookies, Booking conditions
+- [x] Credits (§8.14): photo-credits grid from `docs/CREDITS.md` data
+- [x] Human-readable sitemap (§8.14): every public route from the registry
+- [x] `sitemap.xml` (`sitemap.ts`) from `sitemapRoutes()` with `hreflang` alternates and `robots.txt` (`robots.ts`), `noindex` per §14
+- [x] Partner / press wordmarks: designed in P4a inside the home, moved to `components/site/wordmarks.tsx`, used by the home and About
 
 ---
 

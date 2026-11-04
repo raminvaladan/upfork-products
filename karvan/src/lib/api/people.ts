@@ -1,4 +1,5 @@
 import { DANIEL_ID, SARA_ID } from "@/lib/mock/ids"
+import type { NewApplication } from "@/lib/mock/mutations"
 import type { Customer, WishlistCollection } from "@/lib/schemas/people"
 
 import { ApiError, paginate, service, withBook, type ListQuery } from "./client"
@@ -44,6 +45,9 @@ export const customersApi = service("customers", {
 
 export const partnersApi = service("partners", {
   staff: () => withBook("partners.staff", (book) => book.live().staff),
+  /** An agency's or a job applicant's form. P7f lists these. */
+  apply: (input: NewApplication) => withBook("partners.apply", (book) => book.mutations.createApplication(input)),
+  applications: () => withBook("partners.applications", (book) => book.live().applications),
   roles: () => withBook("partners.roles", (book) => book.live().roles),
   guides: () =>
     withBook("partners.guides", (book) => {

@@ -179,6 +179,24 @@
 }
 
 /* The stand-in until Vazirmatn arrives, Arabic script only. Measured: a Persian paragraph is 96.5% as wide in Vazirmatn as in Segoe UI. */
+/* The serif's own accented letters, kept out of the main file: `kārvān` needs ā and `Beyoğlu` ğ, which its Latin subset doesn't have, and a browser would draw those one letter at a time from Georgia.
+ * unicode-range means nobody downloads these unless a heading on their page uses such a letter. */
+@font-face {
+  font-family: "Instrument Serif Ext";
+  src: url("/fonts/instrument-serif-latin-ext-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF;
+}
+@font-face {
+  font-family: "Instrument Serif Ext";
+  src: url("/fonts/instrument-serif-latin-ext-400-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF;
+}
 @font-face {
   font-family: "Vazirmatn Fallback";
   src: local("Segoe UI"), local("Tahoma"), local("Arial");
@@ -197,7 +215,7 @@
     --gutter: 1.5rem;
 
     --app-sans: var(--font-geist-sans), var(--font-vazirmatn), "Vazirmatn Fallback", system-ui, sans-serif;
-    --app-display: var(--font-instrument-serif), var(--font-vazirmatn), "Vazirmatn Fallback", Georgia, serif;
+    --app-display: var(--font-instrument-serif), "Instrument Serif Ext", var(--font-vazirmatn), "Vazirmatn Fallback", Georgia, serif;
     --display-weight: 400;
     --display-tracking: -0.012em;
     --display-em-style: italic;
@@ -232,7 +250,7 @@
   /* Language-driven type (brief §5.2). Persian has no italics or capitals and its letters must stay joined. */
   [lang^="en"] {
     --app-sans: var(--font-geist-sans), var(--font-vazirmatn), "Vazirmatn Fallback", system-ui, sans-serif;
-    --app-display: var(--font-instrument-serif), var(--font-vazirmatn), "Vazirmatn Fallback", Georgia, serif;
+    --app-display: var(--font-instrument-serif), "Instrument Serif Ext", var(--font-vazirmatn), "Vazirmatn Fallback", Georgia, serif;
     --display-weight: 400;
     --display-tracking: -0.012em;
     --display-em-style: italic;

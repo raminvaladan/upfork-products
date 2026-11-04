@@ -14,6 +14,12 @@ export const articleBlock = z.discriminatedUnion("type", [
   z.object({ type: z.literal("heading"), text: localizedText }),
   z.object({ type: z.literal("list"), items: z.array(localizedText).min(2) }),
   z.object({ type: z.literal("tip"), text: localizedText }),
+  /** A pull quote. `by` names an invented person from the book, or nobody: never a real one. */
+  z.object({ type: z.literal("quote"), text: localizedText, by: localizedText.optional() }),
+  z.object({ type: z.literal("gallery"), photoIds: z.array(photoId).min(2).max(6), caption: localizedText }),
+  /** The places it talks about. One destination maps its own stops, several map one pin each. */
+  z.object({ type: z.literal("map"), destinationIds: z.array(z.string()).min(1), caption: localizedText }),
+  z.object({ type: z.literal("tours"), tourSlugs: z.array(z.string()).min(1).max(3), title: localizedText }),
 ])
 export type ArticleBlock = z.infer<typeof articleBlock>
 
@@ -26,7 +32,6 @@ export const journalPost = z.object({
   excerpt: localizedText,
   /** Days before today it went out: dates move with today. */
   ageDays: z.number().int().min(1),
-  readMinutes: z.number().int().min(1),
   authorId: z.string(),
   coverPhotoId: photoId,
   /** Places it is about, so a destination page can link to it. */
@@ -72,9 +77,17 @@ export const threadMessage = z.object({
 })
 export type ThreadMessage = z.infer<typeof threadMessage>
 
+/** Who wrote in when they have no account. The contact page sets it, and `customerId` is then "" unless a booking reference matched. */
+export const threadGuest = z.object({ name: z.string().min(1), email: z.string().min(1), phone: z.string().nullable(), bookingRef: z.string().nullable() })
+export type ThreadGuest = z.infer<typeof threadGuest>
+
 export const thread = z.object({
   id: z.string().regex(/^TCK-\d{4}$/),
+  /** "" for a guest from the contact page: see `guest`. */
   customerId: z.string(),
+  guest: threadGuest.optional(),
+  /** Set when it asks for a video call: the instant chosen, in UTC. */
+  callAt: isoInstant.optional(),
   bookingId: z.string().nullable(),
   /** A conversation happens in one language. */
   language: z.enum(["en", "fa"]),

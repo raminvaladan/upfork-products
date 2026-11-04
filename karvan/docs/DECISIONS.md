@@ -397,6 +397,40 @@ Speed, because the book runs on the browser's main thread: `buildDb` about 180 m
 
 **P4c.24 A date that has left isn't offered, whatever file it came from.** `/compare` drops departures that aren't after `useToday()`, and a Tour Card that has no next date left says "Dates on request" until the page is rendered again. The API's file is made once a day and a card's date with the page, so both can be a day behind. The quick view reads the same field and wasn't changed, since it opens from a card a person has chosen and the tour page is one click away: a gap for P8 if it matters.
 
+## P4d. Editorial (written in P4d, 2026-11-04)
+
+**P4d.1 Words that aren't in the book live in `src/lib/content`.** About, careers, partners, gift cards and legal are typed data, read only by server components and handed down in one language, so `/about` can't grow the book a browser downloads. Journal and help stay in the mock's content, as P2a left them. The new journal blocks (`quote`, `gallery`, `map`, `tours`) are in the posts themselves, in `articleBlock`, because P7f's editor has to read them.
+
+**P4d.2 Lists whose cards are HTML filter by `hidden`, not by rendering.** `/journal` and `/credits` render every card on the server, and a small client holds a row per post and sets `hidden`. The JS is a few KB, the words aren't sent twice, a hidden lazy picture isn't fetched, and with no script `/credits` shows all of it. `selectPosts` is pure, so the server's first paint and the browser's every change come from one function. `useUrlFilters` writes the address: chips and pages push, each letter of a search replaces, and it re-reads the address on mount, because Next restores the page's old props on Back.
+
+**P4d.3 Read time is computed per language.** `readMinutes` left the posts. `readingMinutes(blocks, locale)`: 230 words a minute in English, 180 in Persian, plus 12 s for a gallery and 8 s for a map. These are the usual figures, not measured here. The home, a destination page, the index and the article all call it.
+
+**P4d.4 Tags are new.** The book had categories and places only, and the brief asks for tags: eleven, in `content/journal-tags.ts`, a few per post.
+
+**P4d.5 One source for the company's facts: `siteConfig.company`.** Hours became data (`hours: { days, open, close, zone }`) because the slots and the open-now line need them; the footer's sentence stays in messages, and the contact page prints that same message. `tursabLicense` and `iataNumber` are gone: they named real bodies in the config, and `TRSB-` read like one. The footer now says `KJ-20418`. A second office, the Isfahan trip desk, is new, because the brief asks for offices and About's story needs it.
+
+**P4d.6 A contact message is a ticket; an application is its own row.** The contact form and the video slots write `threads` with `customerId: ""` and `guest: { name, email, phone, bookingRef }`, plus `callAt` for a call. P7d's inbox must read `guest` when `customer` is null. A matching reference links the booking and the customer. Partner and job applications write the new `applications` collection, empty in the seed (`kind: "agent" | "role"`), through `partnersApi.apply`, for P7f.
+
+**P4d.7 Applying for a role is a form in the drawer.** Name, e-mail, a link and a note, written as an `applications` row and shown. No `mailto:`: it would lose the row, and the drawer is where the reader already is.
+
+**P4d.8 A role's address is `/careers?role=<slug>`, read after hydration.** The page stays static, one file per language. Opening pushes an entry, so Back closes it. Esc goes back when the page pushed that entry and replaces when a link opened it, so Esc from a shared link can't leave the site.
+
+**P4d.9 A gift card's amount is what the person chose, in their own currency.** Chips and limits are round numbers per currency (`GIFT_AMOUNTS`, `GIFT_LIMITS`), not conversions, and the card prints the amount as chosen. Changing currency in the header keeps the chip and clears a typed amount, since that was in the old currency. `cents` holds the USD value for the payment.
+
+**P4d.10 The hand-over to checkout.** Continue writes the draft to this tab's session (`karvan-gift-draft`, memory if storage is blocked) and goes to `/checkout?gift=draft`. Names, e-mail and message never reach the address. It answers 404 until P5a; the tests allow exactly that. `GiftTicket` is the only card there is: the preview, and whatever P5a shows and sends, render the same component.
+
+**P4d.11 The FAQ opens on one topic.** All 48 questions in the document, as the FAQPage data lists them, and the rest `hidden` until a chip asks: all at once ran to four screens at 1440. With no script every topic shows.
+
+**P4d.12 The legal pages share one route, `legal/[slug]`.** The registry's four paths are unchanged. The refund, storage and third-party tables are drawn from the code, and `tests/unit/legal.spec.ts` fails if a storage key or a fetched host is missing from what they say.
+
+**P4d.13 The code's refund edges win, and the help articles changed to match.** `refundPct(60)` gives 90%; the help article and FAQ said "more than 60" and "30 to 60". They now say "60 days or more" and "30 to 59", in both languages.
+
+**P4d.14 `/about` shares the destination hero's frame.** `.dest-hero`, its one mask and its scrim, so the photograph fades into the page in either mode. Only the title's size and the crop are its own.
+
+**P4d.15 `.dest-index-head` and `.dest-plan` moved to `sections.css`.** `<PageHead />` and the band are shared now, and these pages don't load `discover.css` otherwise.
+
+**P4d.16 The consent card's words stay as P3 wrote them.** "Counts visits" and "Remembers your currency and language" describe what a site would do, and `/legal/cookies` says plainly that nothing reads those answers today. Whether the card should say so itself is under Open questions.
+
 ## D. Open questions for Ramin
 
 Nothing blocks the build. Two things are only his:

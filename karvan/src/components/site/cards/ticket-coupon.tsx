@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import { fireConfetti } from "@/components/motion/confetti"
 import { useMoney } from "@/components/site/use-money"
 import { useToday } from "@/lib/clock-react"
+import { copyText } from "@/lib/copy-text"
 import { diffDays } from "@/lib/clock"
 import { formatDay, formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
@@ -23,35 +24,6 @@ export type TicketCouponData = {
 }
 
 type Status = "idle" | "copied" | "failed"
-
-/**
- * Two ways to copy, then an honest failure. `navigator.clipboard` exists only on https or localhost, so on a LAN review link it's undefined and the promise never gets to reject:
- * the old `execCommand` still works there. When both fail (a blocked permission, a policy), the card selects the code and says so, and nothing celebrates.
- */
-async function copyText(text: string) {
-  try {
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(text)
-      return true
-    }
-  } catch {
-    // Falls through to the older way.
-  }
-  try {
-    const area = document.createElement("textarea")
-    area.value = text
-    area.setAttribute("readonly", "")
-    area.style.position = "fixed"
-    area.style.opacity = "0"
-    document.body.append(area)
-    area.select()
-    const done = document.execCommand("copy")
-    area.remove()
-    return done
-  } catch {
-    return false
-  }
-}
 
 const HOLD_MS = 3200
 

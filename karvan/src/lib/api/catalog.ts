@@ -13,6 +13,8 @@ export const toursApi = service("tours", {
   cards: () => withBook("tours.cards", (book) => book.catalog.tourCards(book.live())),
   search: (query: TourQuery = {}) => withBook("tours.search", (book) => filterTours(book.catalog.tourCards(book.live()), query)),
   facets: (query: TourQuery = {}) => withBook("tours.facets", (book) => tourFacets(filterTours(book.catalog.tourCards(book.live()), query))),
+  /** Every tour's record, for what the cards don't carry (who designed it). */
+  coreList: () => withBook("tours.coreList", (book) => book.live().tours),
   bySlug: (slug: string) => withBook("tours.bySlug", (book) => book.live().tours.find((tour) => tour.slug === slug) ?? null),
   byId: (id: string) => withBook("tours.byId", (book) => book.byId(book.live().tours, id) ?? null),
   /** Everything /tours/[slug] renders, computed. Null for an unknown slug: the page calls notFound(). */

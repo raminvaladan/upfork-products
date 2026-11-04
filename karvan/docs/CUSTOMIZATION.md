@@ -7,6 +7,12 @@ The full guide is written in P8. These are the parts P1 settled, so later phases
 `src/config/site.ts` is the only place the product name is written: name and tagline per language, the fictional company,
 social links and the "Get Karvan" link. Change it there and everything follows.
 
+## Your company's facts
+
+`siteConfig.company` in the same file holds the address, phones, licence, offices, working hours and reply time. The footer, the contact page's slots and its open-now line read them, so they can't disagree. The words about the company are data too: `src/lib/content/about.ts`, `careers.ts`, `partners.ts`, `gift-cards.ts`, and `legal/`.
+
+**The legal pages are sample text for a fictional company: get a lawyer to write your own before real use.** They describe this template as it ships. If you add an analytics script, or anything that writes to the browser, read the answer under `karvan-consent` first and change `legal/cookies.ts` and `legal/privacy.ts`. `tests/unit/legal.spec.ts` fails when a key or an outside host isn't listed.
+
 ## Colours
 
 Components use semantic tokens only (`bg-primary`, `text-muted-foreground`), and `pnpm check:tokens` fails on a raw colour.

@@ -1,5 +1,7 @@
 import "server-only"
 
+import { readingMinutes } from "@/lib/reading-time"
+
 import { reviewsApi } from "@/lib/api/bookings"
 import { destinationsApi, departuresApi, toursApi } from "@/lib/api/catalog"
 import { contentApi, marketingApi } from "@/lib/api/operations"
@@ -171,7 +173,7 @@ export async function getHomeData(locale: Locale) {
       excerpt: post.excerpt[locale],
       photoId: post.coverPhotoId,
       alt: photoAlt(post.coverPhotoId, locale),
-      minutes: post.readMinutes,
+      minutes: readingMinutes(post.blocks, locale),
       author: author?.name[locale] ?? "",
       avatarSeed: author?.avatarSeed ?? post.authorId,
       publishedOn: post.publishedOn,

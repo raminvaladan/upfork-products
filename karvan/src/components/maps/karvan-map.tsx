@@ -12,6 +12,10 @@ import type { Locale } from "@/lib/i18n/locales"
  * on: no WebGL, a style or tile server that answers errors, or nothing at all for `GIVE_UP_MS`. Tile servers fail, above all from Iran.
  */
 maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs")
+// Removing a map rejects whatever its workers still had out, in a promise nothing here can catch. We asked for that: this one message isn't a failure (docs/LESSONS.md, P4d.13).
+window.addEventListener("unhandledrejection", (event) => {
+  if (String(event.reason?.message ?? event.reason).includes("workers were terminated")) event.preventDefault()
+})
 
 const STYLES = {
   light: "https://tiles.openfreemap.org/styles/positron",

@@ -1,5 +1,7 @@
 import "server-only"
 
+import { readingMinutes } from "@/lib/reading-time"
+
 import { getTranslations } from "next-intl/server"
 import { cache } from "react"
 
@@ -99,7 +101,7 @@ export const getDestinationPage = cache(async (slug: string, locale: Locale): Pr
     stories: journal
       .filter((post) => post.destinationIds.includes(destination.id))
       .slice(0, 3)
-      .map((post) => ({ slug: post.slug, title: post.title[locale], excerpt: post.excerpt[locale], photoId: post.coverPhotoId, alt: photoAlt(post.coverPhotoId, locale), minutes: post.readMinutes, category: post.category })),
+      .map((post) => ({ slug: post.slug, title: post.title[locale], excerpt: post.excerpt[locale], photoId: post.coverPhotoId, alt: photoAlt(post.coverPhotoId, locale), minutes: readingMinutes(post.blocks, locale), category: post.category })),
     faqs,
     related: nearby.map(
       (item): DestinationCardData => ({ slug: item.slug, name: item.name[locale], country: item.country[locale], countryCode: item.countryCode, tours: item.tourCount, from: item.fromPriceCents, bestMonths: item.bestMonths }),

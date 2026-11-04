@@ -1007,6 +1007,13 @@
       background-color 180ms var(--ease-karvan),
       color 180ms var(--ease-karvan);
   }
+  .route-marker[data-dot] {
+    --dot: 0.75rem;
+    width: var(--dot);
+    min-width: 0;
+    height: var(--dot);
+    padding: 0;
+  }
   .route-marker[data-active] {
     z-index: 2;
     background: var(--primary);

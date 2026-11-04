@@ -43,3 +43,32 @@ export const safeStorage = {
     }
   },
 }
+
+/** The same for this tab only: gone when it closes. For what a person typed and shouldn't outlive the visit. */
+export const safeSession = {
+  getItem(key: string): string | null {
+    try {
+      const value = typeof window === "undefined" ? null : window.sessionStorage.getItem(key)
+      if (value !== null) return value
+    } catch {
+      // Falls through to what this visit has.
+    }
+    return memory.get(`session:${key}`) ?? null
+  },
+  setItem(key: string, value: string) {
+    memory.set(`session:${key}`, value)
+    try {
+      window.sessionStorage.setItem(key, value)
+    } catch {
+      // Kept in memory.
+    }
+  },
+  removeItem(key: string) {
+    memory.delete(`session:${key}`)
+    try {
+      window.sessionStorage.removeItem(key)
+    } catch {
+      // Nothing to remove.
+    }
+  },
+}

@@ -1,7 +1,7 @@
 import { addDays, type ISODate } from "@/lib/clock"
 import type { Coupon, GiftCard, Lead } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
-import type { NewLead } from "@/lib/mock/mutations"
+import type { NewContact, NewLead } from "@/lib/mock/mutations"
 
 import { ApiError, paginate, service, withBook, type ListQuery } from "./client"
 
@@ -101,6 +101,8 @@ export const supportApi = service("support", {
     }),
   send: (id: string, from: "customer" | "staff", body: string, staffId?: string) => withBook("support.send", (book) => book.mutations.sendThreadMessage(book.live(), id, from, body, staffId ?? null)),
   setStatus: (id: string, status: Thread["status"]) => withBook("support.setStatus", (book) => book.mutations.updateRecord(book.live(), "threads", id, { status })),
+  /** The contact page's form and its video-call picker. Loads the book: a form's submit is intent. */
+  createContact: (input: NewContact) => withBook("support.createContact", (book) => book.mutations.createContactThread(book.live(), input)),
   notifications: (recipientId: string, query?: ListQuery<Notification>) =>
     withBook("support.notifications", (book) => {
       const own = book.live().notifications.filter((item) => item.recipientId === recipientId)

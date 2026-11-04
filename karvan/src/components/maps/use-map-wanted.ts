@@ -3,7 +3,7 @@
 import { useEffect, useState, type RefObject } from "react"
 
 /** Comes near the section on a wide screen: the map starts loading. On a phone it waits to be asked: 452 KB and a tile server is a lot to spend unasked on a phone's data, above all from Iran (DECISIONS P4b.6). */
-export function useMapWanted(box: RefObject<HTMLElement | null>) {
+export function useMapWanted(box: RefObject<HTMLElement | null>, ahead = "600px 0px") {
   const [wanted, setWanted] = useState(false)
   useEffect(() => {
     const element = box.current
@@ -16,10 +16,10 @@ export function useMapWanted(box: RefObject<HTMLElement | null>) {
           observer.disconnect()
         }
       },
-      { rootMargin: "600px 0px" },
+      { rootMargin: ahead },
     )
     observer.observe(element)
     return () => observer.disconnect()
-  }, [box])
+  }, [box, ahead])
   return [wanted, setWanted] as const
 }

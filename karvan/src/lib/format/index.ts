@@ -43,6 +43,9 @@ function dateFormat(tag: string, options: Intl.DateTimeFormatOptions) {
 
 const dayFormat = (locale: Locale, style: DayStyle) => dateFormat(intlTag(locale), { ...DAY_FORMATS[style], timeZone: "UTC" })
 
+/** A year in the reader's calendar: 2017 and, in Persian, ۱۳۹۶. Read at midsummer, so the one Gregorian year maps to one Jalali year. */
+export const formatYear = (locale: Locale, year: number) => dayFormat(locale, "year").format(Date.UTC(year, 6, 1))
+
 /** A calendar day from the book. */
 export const formatDay = (locale: Locale, day: ISODate, style: DayStyle = "medium") => dayFormat(locale, style).format(toUtcMs(day))
 

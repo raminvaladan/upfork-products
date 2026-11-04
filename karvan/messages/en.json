@@ -1794,7 +1794,9 @@
         "payments": "Payments",
         "visas": "Visas",
         "changes": "Changes and cancellation",
-        "travel": "On the trip"
+        "travel": "On the trip",
+        "general": "About us",
+        "safety": "Safety"
       },
       "emptyTitle": "Nothing here matches that",
       "emptyBody": "Try a shorter word, or ask us: a person will answer.",
@@ -3259,6 +3261,514 @@
       "reload": "A reload keeps this page until you close the tab.",
       "travelersNote": "{count} on this booking.",
       "samplesShow": "Show the sample bookings"
+    }
+  },
+  "editorial": {
+    "share": {
+      "share": "Share",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "failed": "This browser won't let us copy. Here's the address to select:",
+      "address": "This page's address"
+    }
+  },
+  "journal": {
+    "meta": {
+      "indexTitle": "Journal: travel writing from the people who plan the trips",
+      "indexDescription": "Guides, food, planning and stories, written by the designers who walk these routes. Honest about what's hard, and specific about what's good."
+    },
+    "heading": "Journal",
+    "lead": "Written by the people who plan the trips. What's worth the long flight, what isn't, and what we wish someone had told us first.",
+    "crumbHome": "Home",
+    "crumbLabel": "Breadcrumb",
+    "toc": "In this story",
+    "progress": "Reading progress",
+    "tagsLabel": "Tags",
+    "related": "Keep reading",
+    "newsTitle": "One or two letters a month",
+    "newsBody": "New routes, honest guides, and the departures that still have room. Nothing else.",
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Back to the home page"
+    },
+    "ui": {
+      "search": "Search the journal",
+      "searchPlaceholder": "Search, for example: Isfahan",
+      "author": "Writer",
+      "allAuthors": "Anyone",
+      "categories": "Categories",
+      "allCategories": "All stories",
+      "tags": "Topics",
+      "count": "{count, plural, one {{shown} story} other {{shown} stories}}",
+      "clear": "Clear filters",
+      "emptyWords": "Nothing matches “{words}”",
+      "emptyTitle": "Nothing here with those filters",
+      "emptyBody": "Try one filter at a time, or a shorter word. If you're after a practical answer, the help center may have it.",
+      "emptyHelp": "Open the help center",
+      "pagination": "Pages of stories",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {number}"
+    }
+  },
+  "help": {
+    "meta": {
+      "indexTitle": "Help center: answers about booking, payment and your trip",
+      "indexDescription": "Search thirty articles and the questions travelers ask most, on booking, payments, changes, documents and being on the road."
+    },
+    "crumbHome": "Home",
+    "crumbLabel": "Breadcrumb",
+    "heading": "Help center",
+    "title": "What do you need to know?",
+    "categories": "Browse by topic",
+    "popular": "Where most people start",
+    "faqTitle": "Quick answers",
+    "contactTitle": "Didn't find it?",
+    "contactBody": "Write to us or call. A person answers, in English or Persian.",
+    "contactButton": "Contact us",
+    "toc": "In this article",
+    "related": "Related articles",
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Contact us instead",
+      "articleLink": "Back to the help center"
+    },
+    "ui": {
+      "search": "Search the help center",
+      "searchPlaceholder": "Search, for example: refund, visa, change a date",
+      "clear": "Clear the search",
+      "failed": "Search isn't reachable right now.",
+      "retry": "Try again",
+      "noResults": "Nothing matches “{words}”",
+      "noResultsBody": "Try a shorter word, or ask us.",
+      "noResultsLink": "Contact us",
+      "resultsCount": "{count, plural, one {{shown} article found} other {{shown} articles found}}",
+      "helpful": "Was this helpful?",
+      "yes": "Yes",
+      "no": "No",
+      "thanksYes": "Good. We've noted that on this device.",
+      "thanksNo": "Sorry about that. A person can answer it properly.",
+      "thanksNoLink": "Ask us",
+      "change": "Change my answer"
+    }
+  },
+  "about": {
+    "meta": {
+      "title": "About Karvan: from kārvān to a small travel company",
+      "description": "The word, the old road and the small company that took its name from them: who we are, how we design trips, and what we'll stand behind."
+    },
+    "crumbHome": "Home",
+    "crumb": "About us",
+    "crumbLabel": "Breadcrumb",
+    "storyOverline": "Our story",
+    "storyCaption": "A chart from 1504. Routes were trade secrets long before they were itineraries.",
+    "valuesTitle": "What we do, and keep doing",
+    "roadTitle": "The road so far",
+    "roadLead": "Nine years and a good many corrections. The stops worth naming.",
+    "statsLabel": "Karvan in numbers, counted from our own records",
+    "stats": {
+      "travelers": "travelers on our trips",
+      "rating": "average from {count} reviews",
+      "guides": "guides of our own",
+      "countries": "countries, across {places} places"
+    },
+    "designersTitle": "Meet our travel designers",
+    "designersLead": "A name on every route, and the same person on the phone if something goes wrong with it.",
+    "designerPlaces": "Knows best",
+    "designerAll": "Every route, before it goes on sale",
+    "designerLanguages": "Speaks",
+    "partnersTitle": "On the ground",
+    "partnersLead": "The guides and hosts we pay directly, by place. Each one is someone a designer has met.",
+    "commitmentsTitle": "What we'll stand behind",
+    "commitmentsLead": "A small operator can't fix travel. It can decide how it behaves, and say where that stops.",
+    "pressTitle": "What others have written",
+    "awardsTitle": "A few prizes, for what they're worth",
+    "careersTitle": "Want to walk these roads for a living?",
+    "careersBody": "We're small and we hire slowly. Here's who we're looking for now.",
+    "careersButton": "See open roles",
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Back to the home page"
+    },
+    "ui": {
+      "mapName": "our partners",
+      "listLabel": "{count, plural, one {{shown} place} other {{shown} places}} with guides and hosts",
+      "partnerCount": "{count, plural, one {{shown} partner} other {{shown} partners}}",
+      "guides": "Guides:",
+      "suppliers": "Hosts and partners:"
+    }
+  },
+  "contact": {
+    "meta": {
+      "title": "Contact Karvan: call, write or book a video call",
+      "description": "Call, WhatsApp, e-mail, chat or book a video call with a trip designer. Offices in Istanbul and Isfahan. We reply within one working day."
+    },
+    "crumbHome": "Home",
+    "heading": "Talk to us",
+    "lead": "A person answers, in English or Persian. Choose whichever is easiest.",
+    "waysTitle": "Ways to reach us",
+    "writeTitle": "Or write it down",
+    "writeLead": "If it's about a booking, add the reference and it reaches the person looking after your trip.",
+    "faqTitle": "Often asked",
+    "faqAll": "All questions in the help center",
+    "officesTitle": "Where we are",
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Open the help center"
+    },
+    "ui": {
+      "replyOnly": "We reply within one working day.",
+      "deskOpen": "The desk is open until {time}, Istanbul time.",
+      "deskClosed": "The desk is closed. It opens on {day} at {time}, Istanbul time.",
+      "callTitle": "Call",
+      "callBody": "For anything urgent, or if you'd rather just talk it through.",
+      "whatsappTitle": "WhatsApp",
+      "whatsappBody": "Send a question or a photo of a page. It suits people already on the road.",
+      "whatsappButton": "Open WhatsApp",
+      "emailTitle": "E-mail",
+      "emailBody": "Best when there's something to attach, or a long story to tell.",
+      "chatTitle": "Live chat",
+      "chatBody": "Our concierge answers from the real catalogue, and hands over to a person when it should.",
+      "chatButton": "Open the chat",
+      "videoTitle": "Book a video call",
+      "videoBody": "Half an hour with a trip designer, with maps on the screen.",
+      "videoButton": "Choose a time",
+      "zoneName": "Istanbul time",
+      "videoLead": "Half an hour during our working hours. Times are in {zone}.",
+      "videoDay": "Day",
+      "videoTime": "Time",
+      "videoZoneSame": "Your clock and ours agree.",
+      "videoZones": "Istanbul time, with yours ({zone}) under it.",
+      "errorSlot": "Choose a time first.",
+      "videoConfirm": "Book {time}",
+      "videoConfirmEmpty": "Book this call",
+      "videoSaved": "Booked: {date} at {time}, Istanbul time. We'll send the link by e-mail.",
+      "videoSubject": "Video call, {date} at {time}",
+      "videoBodyText": "I'd like a video call on {date} at {time}, Istanbul time.",
+      "savedRow": "Your reference:",
+      "close": "Close",
+      "name": "Your name",
+      "namePlaceholder": "Sam Rivera",
+      "email": "E-mail",
+      "emailPlaceholder": "you@example.com",
+      "phone": "Phone",
+      "phonePlaceholder": "+1 555 0100",
+      "optional": "(optional)",
+      "topic": "What's it about?",
+      "topics": {
+        "booking": "A booking",
+        "payment": "A payment",
+        "documents": "Documents or a visa",
+        "change": "Changing or cancelling",
+        "complaint": "Something went wrong",
+        "general": "Something else"
+      },
+      "ref": "Booking reference",
+      "message": "Your message",
+      "messagePlaceholder": "Tell us what you need, and the dates if you have them.",
+      "errorName": "Tell us your name, so we know who to answer.",
+      "errorEmail": "That doesn't look like an e-mail address.",
+      "errorPhone": "Check that number: it needs seven to fifteen digits.",
+      "errorRef": "A reference looks like TRV-ABC234: TRV, then six letters and digits.",
+      "errorMessage": "A sentence or two, so we can answer properly.",
+      "errorSend": "That didn't go through. Your words are still here: try again.",
+      "send": "Send message",
+      "privacy": "In this demo your message stays in your browser.",
+      "savedTitle": "We have it.",
+      "savedLinked": "(linked to your booking)",
+      "savedNotLinked": "(we couldn't match it, and will check by hand)",
+      "savedBody": "A person replies within one working day, to {email}.",
+      "savedAnother": "Send another"
+    }
+  },
+  "gift": {
+    "meta": {
+      "title": "Gift cards: give someone a trip",
+      "description": "Choose a design and an amount, write a few words, and pick the day it arrives. It pays toward any tour or extra."
+    },
+    "crumbHome": "Home",
+    "heading": "Gift cards",
+    "howTitle": "How it works",
+    "termsMore": "The small print is short:",
+    "termsLink": "gift cards and coupons, in full",
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Back to the home page"
+    },
+    "ui": {
+      "kind": "Gift card",
+      "cardTo": "For",
+      "cardToEmpty": "Someone you know",
+      "cardFrom": "From",
+      "cardFromEmpty": "You",
+      "cardValue": "Value",
+      "cardOn": "Sent on",
+      "designLegend": "Choose a design",
+      "amountLegend": "How much?",
+      "amountChips": "Amounts",
+      "amountOther": "Another amount",
+      "amountCustom": "Amount, in {currency}",
+      "currency": {
+        "USD": "US dollars",
+        "EUR": "euros",
+        "GBP": "pounds",
+        "AED": "dirhams",
+        "TRY": "lira",
+        "IRT": "tomans"
+      },
+      "amountError": {
+        "empty": "Write an amount, between {min} and {max}.",
+        "invalid": "Digits only, please: an amount between {min} and {max}.",
+        "low": "The smallest card is {min}.",
+        "high": "The largest card is {max}. For more, write to us."
+      },
+      "amountLimits": "From {min} to {max}.",
+      "wordsLegend": "Who it's for",
+      "to": "Their name",
+      "toPlaceholder": "Alex Morgan",
+      "toEmail": "Their e-mail",
+      "emailPlaceholder": "name@example.com",
+      "from": "Your name",
+      "fromPlaceholder": "Sam Rivera",
+      "message": "Your message",
+      "messageCount": "{used} of {limit}",
+      "messagePlaceholder": "A few words of your own",
+      "errorTo": "Whose name goes on the card?",
+      "errorEmail": "That doesn't look like an e-mail address.",
+      "errorFrom": "Who is it from?",
+      "errorMessage": "A card holds {limit} characters. Trim it a little.",
+      "whenLegend": "When should it arrive?",
+      "whenToday": "Today",
+      "whenHint": "We send it that morning, Istanbul time. Up to a year ahead.",
+      "continue": "Continue with {amount}",
+      "continueEmpty": "Continue to payment",
+      "continueNote": "You'll pay on the next page. Nothing is charged here.",
+      "previewLabel": "Your card"
+    }
+  },
+  "partners": {
+    "meta": {
+      "title": "Partners: for agents and travel businesses",
+      "description": "Commission tiers, a named designer behind every enquiry, and payouts on completed trips. Apply in a few minutes."
+    },
+    "crumbHome": "Home",
+    "heading": "Work with us",
+    "benefitsTitle": "What you get",
+    "tiersTitle": "Commission tiers",
+    "tiersLead": "The commission here is what our partners are really on today, read from our own books.",
+    "rowCommission": "Commission",
+    "rowReach": "How you get there",
+    "commissionRange": "{low} to {high}%",
+    "commissionOne": "{value}%",
+    "commissionNone": "By agreement",
+    "yes": "Included",
+    "no": "Not included",
+    "faqTitle": "Before you apply",
+    "applyTitle": "Apply",
+    "applyLead": "A few lines about your business. No forms to print and no fee to join.",
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Back to the home page"
+    },
+    "ui": {
+      "savedTitle": "Thank you. We have {company}'s application.",
+      "savedRow": "Your reference:",
+      "company": "Your business",
+      "companyPlaceholder": "Northwind Travel",
+      "name": "Your name",
+      "namePlaceholder": "Sam Rivera",
+      "email": "E-mail",
+      "emailPlaceholder": "you@example.com",
+      "country": "Country",
+      "countryPlaceholder": "Canada",
+      "link": "Website",
+      "optional": "(optional)",
+      "message": "Anything we should know",
+      "messagePlaceholder": "Where your clients like to go, and how many trips a year you arrange.",
+      "errorCompany": "What's the business called?",
+      "errorName": "Tell us who to write back to.",
+      "errorEmail": "That doesn't look like an e-mail address.",
+      "errorCountry": "Which country are you in?",
+      "errorSend": "That didn't go through. Your words are still here: try again.",
+      "send": "Send application"
+    }
+  },
+  "careers": {
+    "meta": {
+      "title": "Careers at Karvan",
+      "description": "What it's like at a small travel company, and the roles open now in Istanbul, Isfahan and remotely."
+    },
+    "crumbHome": "Home",
+    "heading": "Careers",
+    "cultureTitle": "How it is here",
+    "rolesTitle": "Open roles",
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Read about us"
+    },
+    "ui": {
+      "filterTeam": "Team",
+      "filterWhere": "Where",
+      "allTeams": "All teams",
+      "teams": {
+        "design": "Trip design",
+        "operations": "Operations",
+        "support": "Support",
+        "engineering": "Engineering",
+        "content": "Content"
+      },
+      "where": {
+        "istanbul": "Istanbul",
+        "isfahan": "Isfahan",
+        "remote": "Remote"
+      },
+      "kinds": {
+        "full_time": "Full time",
+        "part_time": "Part time",
+        "contract": "Contract"
+      },
+      "count": "{count, plural, one {{shown} open role} other {{shown} open roles}}",
+      "emptyTitle": "Nothing open with those filters",
+      "emptyBody": "Roles change slowly here. Try another team, or look at them all.",
+      "clear": "Show all roles",
+      "doing": "What you'd do",
+      "need": "What you'd need",
+      "offer": "What we offer",
+      "applyTitle": "Apply for this role",
+      "name": "Your name",
+      "namePlaceholder": "Sam Rivera",
+      "email": "E-mail",
+      "emailPlaceholder": "you@example.com",
+      "link": "CV or portfolio link",
+      "optional": "(optional)",
+      "note": "A few lines",
+      "notePlaceholder": "Why this role, and a trip you'd design differently.",
+      "errorName": "Tell us who to write back to.",
+      "errorEmail": "That doesn't look like an e-mail address.",
+      "errorSend": "That didn't go through. Your words are still here: try again.",
+      "send": "Send application",
+      "savedTitle": "Thank you. We have your application for {role}.",
+      "savedRow": "Your reference:"
+    }
+  },
+  "legal": {
+    "crumbHome": "Home",
+    "crumbLabel": "Breadcrumb",
+    "updated": "Last updated {date}",
+    "print": "Print this page",
+    "toc": "On this page",
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Back to the home page"
+    },
+    "storage": {
+      "caption": "Everything this site keeps in your browser",
+      "key": "Key",
+      "where": "Kept",
+      "holds": "What it holds",
+      "personal": "Your own words?",
+      "local": "Local",
+      "session": "Session",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "refunds": {
+      "caption": "What comes back, by how long before departure you cancel",
+      "when": "When you cancel",
+      "back": "What comes back",
+      "moreThan": "{days} days or more before departure",
+      "under": "Fewer than {days} days before",
+      "between": "{from} to {to} days before",
+      "percent": "{value}% of what you've paid",
+      "freeHead": "Tours marked Free cancellation (free until {days} days before)"
+    },
+    "thirdParties": {
+      "caption": "Outside servers your browser calls on this site",
+      "host": "Server",
+      "what": "What it's for",
+      "when": "When"
+    }
+  },
+  "credits": {
+    "meta": {
+      "title": "Image credits",
+      "description": "Every photograph on this site, who took it, its licence and what was changed."
+    },
+    "crumbHome": "Home",
+    "heading": "Image credits",
+    "lead": "The {photos} photographs in this demo were taken by other people and keep their own licences. Here's who, under what terms, and what we changed.",
+    "explain": "The template's code is MIT. The photographs aren't: each stays under its own licence, as listed, and that travels with the picture. Anyone keeping them on a site must keep these credits too, and CC BY-SA pictures must stay under that licence.",
+    "placeholders": "This copy has had the demo photographs removed, with neutral placeholders in their place. The list below is what was removed, kept for anyone restoring them.",
+    "by": "By",
+    "licence": "Licence",
+    "changes": "Changes",
+    "changesText": "Resized, cropped and recompressed to WebP.",
+    "publicDomain": "Public domain",
+    "othersTitle": "Everything else",
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Back to the home page"
+    },
+    "ui": {
+      "search": "Search by photographer or title",
+      "searchPlaceholder": "Search, for example: Isfahan",
+      "families": "Licences",
+      "all": "All {count}",
+      "count": "{count, plural, one {{shown} photograph} other {{shown} photographs}}",
+      "empty": "No photograph matches that.",
+      "pagination": "Pages of credits",
+      "previous": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page} of {pages}"
+    },
+    "changesFit": "Resized and recompressed to WebP; cropped to fit where shown.",
+    "othersText": {
+      "avatars": "The people in testimonials, reviews, customers and staff are generated on the spot from a seed. No real person's photograph is attached to an invented name.",
+      "brands": "Social, sign-in and payment marks, as single-colour paths in the template's code.",
+      "drawings": "Drawn for this template in code: suitcase, compass, passport, map pin, boarding pass, tent, camel caravan, the girih and the topographic textures."
+    }
+  },
+  "sitemap": {
+    "meta": {
+      "title": "Sitemap: every public page",
+      "description": "Every public page of this site, grouped: tours, destinations, travel styles, the journal, help and the company."
+    },
+    "crumbHome": "Home",
+    "heading": "Sitemap",
+    "lead": "Every public page we have: {count} of them, in one place.",
+    "groups": {
+      "travel": "Find a trip",
+      "destinations": "Destinations",
+      "styles": "Travel styles",
+      "journal": "Journal",
+      "help": "Help",
+      "company": "The company",
+      "legal": "Legal",
+      "more": "More"
+    },
+    "error": {
+      "title": "This page wouldn't load",
+      "body": "That's on our side. Try again in a moment.",
+      "retry": "Try again",
+      "link": "Back to the home page"
     }
   }
 }

@@ -78,6 +78,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "رزرو حدود ده دقیقه طول می‌کشد و تا آخرین مرحله هیچ مبلغی از شما کم نمی‌شود.",
         },
       },
+      { type: "heading", text: { en: "The five steps", fa: "پنج قدم رزرو" } },
       {
         type: "list",
         items: [
@@ -88,6 +89,7 @@ export const helpArticles: HelpArticle[] = [
           { en: "Pay the 25% deposit, or the full price, and your confirmation arrives by email.", fa: "بیعانهٔ ۲۵ درصدی یا کل مبلغ را بپردازید؛ ایمیل تأیید چند دقیقه بعد در صندوق‌تان است." },
         ],
       },
+      { type: "heading", text: { en: "If the clock runs out", fa: "اگر وقت تمام شد" } },
       {
         type: "tip",
         text: {
@@ -114,6 +116,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "قیمت هر تور برای هر بزرگسال و بر پایهٔ دو نفر در یک اتاق است. اگر تنها سفر می‌کنید و اتاق جدا می‌خواهید، هزینهٔ اتاق یک‌نفره را اضافه کنید؛ مبلغش را پیش از پرداخت در صفحهٔ تور و در جمع کل می‌بینید.",
         },
       },
+      { type: "heading", text: { en: "Beds, rooms for three and children", fa: "نوع تخت، اتاق سه‌نفره و کودک" } },
       {
         type: "list",
         items: [
@@ -122,6 +125,7 @@ export const helpArticles: HelpArticle[] = [
           { en: "Children sharing with parents usually pay a reduced price; see the article on children.", fa: "کودک همراه پدر و مادر معمولاً قیمت کمتری دارد؛ مقالهٔ سفر با کودک را ببینید." },
         ],
       },
+      { type: "heading", text: { en: "When single rooms run out", fa: "اگر اتاق یک‌نفره نمانده بود" } },
       {
         type: "tip",
         text: {
@@ -148,6 +152,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "در صفحهٔ هر تور حداقل سن مجاز نوشته شده است. در تورهای کوهنوردی یا پیاده‌روی طولانی این حد از تورهای شهری بالاتر است، پس پیش از انتخاب نگاهی به آن بیندازید.",
         },
       },
+      { type: "heading", text: { en: "What children and infants pay", fa: "کودک و نوزاد چقدر می‌پردازند" } },
       {
         type: "paragraph",
         text: {
@@ -155,6 +160,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "نوزاد (زیر دو سال) و کودک (دو تا یازده سال) قیمتی جدا از بزرگسال دارند و پیش از پرداخت، مبلغ هرکدام را در صفحهٔ رزرو می‌بینید. تورهایی که برچسب «خانوادگی» دارند روزهای کوتاه‌تر و ریتم آرام‌تری دارند.",
         },
       },
+      { type: "heading", text: { en: "What to tell us", fa: "چه باید به ما بگویید" } },
       {
         type: "tip",
         text: {
@@ -174,6 +180,7 @@ export const helpArticles: HelpArticle[] = [
       fa: "شمارهٔ رزرو، ایمیل تأیید و تاریخ‌هایی که باید به یاد داشته باشید.",
     },
     blocks: [
+      { type: "heading", text: { en: "Your booking reference", fa: "شمارهٔ رزروتان را نگه دارید" } },
       {
         type: "paragraph",
         text: {
@@ -181,6 +188,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "چند دقیقه بعد ایمیلی با شمارهٔ رزرو برایتان می‌آید، چیزی شبیه TRV-K7M2QX. آن را نگه دارید: با آن سفرتان را در «سفرهای من» پیدا می‌کنید و هر وقت برایمان بنویسید، اولین چیزی که می‌پرسیم همین است.",
         },
       },
+      { type: "heading", text: { en: "In the days that follow", fa: "در روزهای بعد" } },
       {
         type: "list",
         items: [
@@ -209,6 +217,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "اگر هیچ‌کدام از تاریخ‌های ما به کارتان نمی‌آید، سفر دلخواهتان را بخواهید. در فرم سفر دلخواه بنویسید کجا می‌خواهید بروید، تقریباً چه زمانی، چند نفرید و از چه چیزی خوشتان نمی‌آید.",
         },
       },
+      { type: "heading", text: { en: "After you send the form", fa: "بعد از فرستادن فرم" } },
       {
         type: "paragraph",
         text: {
@@ -216,6 +225,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "یکی از طراح‌های سفر در استانبول ظرف یک روز کاری جواب می‌دهد و معمولاً چند سؤال دارد. بعد اولین پیشنهاد می‌رسد: مسیر، اقامت و قیمت. هر چند بار بخواهید می‌شود تغییرش داد و تا وقتی نپذیرید و بیعانه ندهید، چیزی رزرو نمی‌شود.",
         },
       },
+      { type: "heading", text: { en: "If you have a budget", fa: "اگر بودجهٔ مشخصی دارید" } },
       {
         type: "tip",
         text: {
@@ -244,6 +254,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "برای قطعی شدن رزرو، بیعانهٔ ۲۵ درصد از مبلغ کل را می‌پردازید. مانده‌حساب تا ۶۰ روز پیش از حرکت باید تسویه شود. پیش از سررسید برایتان ایمیل یادآوری می‌فرستیم و تاریخش در بخش «پرداخت‌ها» هم هست.",
         },
       },
+      { type: "heading", text: { en: "Depending on when you book", fa: "بسته به زمان رزرو" } },
       {
         type: "list",
         items: [
@@ -252,6 +263,7 @@ export const helpArticles: HelpArticle[] = [
           { en: "You can pay in full whenever you like, and nothing is left to fall due.", fa: "هر وقت بخواهید می‌توانید یک‌جا تسویه کنید؛ دیگر چیزی سررسید نمی‌شود." },
         ],
       },
+      { type: "heading", text: { en: "If you pay the balance early", fa: "اگر مانده‌حساب را زودتر بدهید" } },
       {
         type: "tip",
         text: {
@@ -278,6 +290,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "با کارت بانکی، PayPal، انتقال بانکی یا USDT روی شبکهٔ TRON می‌توانید پرداخت کنید. کارت هدیه هم می‌تواند همهٔ مبلغ هر رزرو یا بخشی از آن را بپوشاند.",
         },
       },
+      { type: "heading", text: { en: "Prices and exchange rates", fa: "ارز و نرخ تبدیل" } },
       {
         type: "paragraph",
         text: {
@@ -285,6 +298,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "قیمت‌ها به دلار آمریکا تعیین شده‌اند. می‌توانید آن‌ها را به یورو، پوند، درهم، لیر یا تومان ببینید؛ مبلغ دقیق و نرخ تبدیل پیش از تأیید پرداخت در صفحه نوشته شده است.",
         },
       },
+      { type: "heading", text: { en: "Paying from Iran", fa: "پرداخت از ایران" } },
       {
         type: "tip",
         text: {
@@ -339,6 +353,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "کارت هدیه روی هر رزروی خرج می‌شود؛ می‌توانید آن را برای بیعانه، مانده‌حساب یا کل سفر به کار ببرید. از صفحهٔ کارت هدیه مبلغ را انتخاب کنید، پیام و تاریخ ارسال بنویسید تا کد به ایمیل گیرنده برسد.",
         },
       },
+      { type: "heading", text: { en: "Using a code at checkout", fa: "وارد کردن کد موقع پرداخت" } },
       {
         type: "paragraph",
         text: {
@@ -346,6 +361,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "موقع پرداخت، کد را در بخش «کارت هدیه یا کد تخفیف» وارد کنید. اگر ارزش کارت از جمع کل کمتر باشد، بقیه را با روش دیگری می‌پردازید؛ اگر بیشتر باشد، باقی‌مانده روی کارت می‌ماند.",
         },
       },
+      { type: "heading", text: { en: "How a coupon differs", fa: "فرق کد تخفیف با کارت هدیه" } },
       {
         type: "tip",
         text: {
@@ -372,6 +388,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "برای هر پرداخت یک رسید صادر می‌شود و هر رزرو یک فاکتور دارد با شماره‌ای مثل INV-104417. هر دو در بخش «پرداخت‌ها» هستند: رزرو را باز کنید و دانلود را بزنید.",
         },
       },
+      { type: "heading", text: { en: "A company name on the invoice", fa: "نام شرکت روی فاکتور" } },
       {
         type: "paragraph",
         text: {
@@ -379,6 +396,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "نام شرکت، شمارهٔ مالیاتی یا نشانی دیگری روی فاکتور می‌خواهید؟ همراه شمارهٔ رزرو برایمان بنویسید تا دوباره صادرش کنیم. فاکتور قبلی باطل می‌شود و فقط یکی معتبر می‌ماند.",
         },
       },
+      { type: "heading", text: { en: "Which currency they show", fa: "ارز فاکتور و رسید" } },
       {
         type: "tip",
         text: {
@@ -407,14 +425,16 @@ export const helpArticles: HelpArticle[] = [
           fa: "میزان بازپرداخت به این بستگی دارد که چه مدت پیش از حرکت لغو کنید. شمارش از روز شروع تور است و درصد روی مبلغی که تا حالا پرداخته‌اید حساب می‌شود.",
         },
       },
+      { type: "heading", text: { en: "How much comes back", fa: "چقدر برمی‌گردد" } },
       {
         type: "list",
         items: [
-          { en: "More than 60 days before departure: 90% is refunded.", fa: "بیش از ۶۰ روز مانده به حرکت: ۹۰ درصد برمی‌گردد." },
-          { en: "30 to 60 days before: 50% is refunded.", fa: "۳۰ تا ۶۰ روز مانده: ۵۰ درصد برمی‌گردد." },
+          { en: "60 days or more before departure: 90% is refunded.", fa: "۶۰ روز یا بیشتر مانده به حرکت: ۹۰ درصد برمی‌گردد." },
+          { en: "30 to 59 days before: 50% is refunded.", fa: "۳۰ تا ۵۹ روز مانده: ۵۰ درصد برمی‌گردد." },
           { en: "Fewer than 30 days before: no refund.", fa: "کمتر از ۳۰ روز مانده: مبلغی بازپرداخت نمی‌شود." },
         ],
       },
+      { type: "heading", text: { en: "Tours marked Free cancellation", fa: "تورهای لغو رایگان" } },
       {
         type: "paragraph",
         text: {
@@ -422,6 +442,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "تورهایی که برچسب «لغو رایگان» دارند استثنا هستند؛ آن‌ها را تا هفت روز پیش از حرکت بدون هزینه می‌توانید لغو کنید.",
         },
       },
+      { type: "heading", text: { en: "How to cancel", fa: "چطور لغو کنیم" } },
       {
         type: "tip",
         text: {
@@ -448,6 +469,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "تورهایی که نشان «لغو رایگان» دارند را تا هفت روز پیش از حرکت می‌توانید بدون هزینه لغو کنید. این نشان روی کارت تور و در بخش شرایط صفحهٔ آن هست، پس پیش از رزرو می‌توانید ببینید.",
         },
       },
+      { type: "heading", text: { en: "If you cancel too late", fa: "هفت روز آخر" } },
       {
         type: "paragraph",
         text: {
@@ -455,6 +477,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "در هفت روز آخر بازپرداختی در کار نیست. این مرز جابه‌جا نمی‌شود، حتی اگر مانده‌حساب را از قبل پرداخته باشید. برای توری که ۲۰ خرداد شروع می‌شود، آخرین روز لغو بدون هزینه ۱۳ خرداد است.",
         },
       },
+      { type: "heading", text: { en: "Where insurance fits in", fa: "حساب بیمه جداست" } },
       {
         type: "tip",
         text: {
@@ -474,6 +497,7 @@ export const helpArticles: HelpArticle[] = [
       fa: "چه چیزی ساده است، چه چیزی هزینه دارد و چطور درخواست بدهید.",
     },
     blocks: [
+      { type: "heading", text: { en: "Correcting a name or number", fa: "اصلاح نام یا شماره" } },
       {
         type: "paragraph",
         text: {
@@ -481,6 +505,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "اصلاح غلط املایی نام، شمارهٔ گذرنامه یا توضیح دربارهٔ غذا هر زمان رایگان است. اگر تور پرواز دارد، همان لحظه خبرمان کنید، چون شرکت‌های هواپیمایی دربارهٔ نام سخت‌گیرند.",
         },
       },
+      { type: "heading", text: { en: "Moving to another date", fa: "عوض کردن تاریخ" } },
       {
         type: "paragraph",
         text: {
@@ -488,6 +513,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "جابه‌جایی به تاریخ دیگری از همان تور، اگر جا باشد، تا پیش از سررسید مانده‌حساب فقط اختلاف قیمت دارد. بعد از آن، تغییر را لغو و رزرو تازه حساب می‌کنیم و شرایط لغو اعمال می‌شود.",
         },
       },
+      { type: "heading", text: { en: "Adding a traveler", fa: "اضافه کردن مسافر" } },
       {
         type: "tip",
         text: {
@@ -514,6 +540,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "بازپرداخت از همان راهی انجام می‌شود که پول آمده است: پرداخت با کارت یا PayPal به همان کارت یا حساب برمی‌گردد، انتقال بانکی به حساب فرستنده، و USDT روی شبکهٔ TRON به همان کیف پولی که از آن آمده. مبلغ کارت هدیه به خود کارت برمی‌گردد.",
         },
       },
+      { type: "heading", text: { en: "How long it takes", fa: "چقدر طول می‌کشد" } },
       {
         type: "paragraph",
         text: {
@@ -521,6 +548,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "بعد از لغو، دفتر ما ظرف دو روز کاری درخواست را بررسی می‌کند و مبلغ را به شما می‌گوید. بانک‌ها معمولاً پنج تا ده روز کاری طول می‌کشند تا آن را نشان بدهند و این زمان از بانکی به بانک دیگر فرق می‌کند.",
         },
       },
+      { type: "heading", text: { en: "If you paid in another currency", fa: "اگر با ارز دیگری پرداخته‌اید" } },
       {
         type: "tip",
         text: {
@@ -547,6 +575,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "هر تور حداقل تعداد مسافر دارد و حرکت از وقتی که به آن تعداد برسیم قطعی است. اگر مجبور شویم حرکتی را لغو کنیم، چون رزروها کم بوده یا اوضاع محل امن نیست، به‌محض اینکه بدانیم برایتان می‌نویسیم و گزینه‌هایتان را توضیح می‌دهیم.",
         },
       },
+      { type: "heading", text: { en: "What you can choose", fa: "چه گزینه‌هایی دارید" } },
       {
         type: "list",
         items: [
@@ -554,6 +583,7 @@ export const helpArticles: HelpArticle[] = [
           { en: "Take a full refund of everything you have paid us, extras included.", fa: "تمام مبلغی را که پرداخته‌اید، از جمله خدمات اضافه، پس بگیرید." },
         ],
       },
+      { type: "heading", text: { en: "Do the cancellation tiers apply?", fa: "چیزی هم کسر می‌شود؟" } },
       {
         type: "tip",
         text: {
@@ -582,6 +612,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "گذرنامه‌تان باید دست‌کم شش ماه پس از روز بازگشت اعتبار داشته باشد. بسیاری از کشورها با کمتر از آن اجازهٔ ورود نمی‌دهند و شرکت هواپیمایی ممکن است سوار نکند. تاریخ انقضا را پیش از رزرو نگاه کنید، نه بعد از آن.",
         },
       },
+      { type: "heading", text: { en: "Blank pages and names", fa: "صفحهٔ سفید و نام" } },
       {
         type: "list",
         items: [
@@ -590,6 +621,7 @@ export const helpArticles: HelpArticle[] = [
           { en: "Use the Latin spelling printed in the passport, not the one on your bank card or email.", fa: "املای لاتین نام همان است که در گذرنامه چاپ شده، نه آنچه روی کارت بانکی یا ایمیل‌تان دارید." },
         ],
       },
+      { type: "heading", text: { en: "If yours is close to expiry", fa: "اگر اعتبارش دارد تمام می‌شود" } },
       {
         type: "tip",
         text: {
@@ -616,6 +648,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "شرایط ویزا به گذرنامه‌ای که دارید و کشوری که وارد آن می‌شوید بستگی دارد و گاهی عوض می‌شود. دارندهٔ گذرنامهٔ ایرانی معمولاً برای شمار بیشتری از مقصدهای ما از دارندهٔ گذرنامهٔ اروپایی یا آمریکای شمالی ویزا لازم دارد.",
         },
       },
+      { type: "heading", text: { en: "What we do for you", fa: "ما چه کار می‌کنیم" } },
       {
         type: "paragraph",
         text: {
@@ -623,6 +656,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "پیش از پرداخت، ملیت‌تان را بگویید تا بگوییم چه چیزی لازم است و چقدر طول می‌کشد. برای بعضی کشورها خودمان ویزا یا کد ورود را می‌گیریم؛ برای بقیه باید در سفارت یا اینترنتی درخواست بدهید و ما نامه و رزروهای لازم را می‌فرستیم.",
         },
       },
+      { type: "heading", text: { en: "How early to start", fa: "زمان و هزینهٔ ویزا" } },
       {
         type: "tip",
         text: {
@@ -649,6 +683,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "هنگام رزرو می‌توانید بیمه را در سه سطح اضافه کنید. صفحهٔ رزرو نشان می‌دهد هر سطح چه چیزهایی را پوشش می‌دهد و سقف‌هایش کجاست؛ آن را مثل یک قرارداد بخوانید.",
         },
       },
+      { type: "heading", text: { en: "Is it compulsory?", fa: "اجباری است یا اختیاری" } },
       {
         type: "paragraph",
         text: {
@@ -656,6 +691,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "بیمهٔ مسافرتی برای ورود به ایران الزامی است و برای هر مقصد دیگر هم قویاً توصیه می‌کنیم: هزینهٔ بیمارستان در خارج از کشور یا یک پرواز لغوشده بسیار بیشتر از حق بیمه است.",
         },
       },
+      { type: "heading", text: { en: "If you have your own policy", fa: "اگر خودتان بیمه‌نامه دارید" } },
       {
         type: "tip",
         text: {
@@ -675,6 +711,7 @@ export const helpArticles: HelpArticle[] = [
       fa: "چه چیزهایی را با پزشک در میان بگذارید و چه چیزهایی همراه ببرید.",
     },
     blocks: [
+      { type: "heading", text: { en: "Vaccines and seeing a doctor", fa: "واکسن و مشورت با پزشک" } },
       {
         type: "paragraph",
         text: {
@@ -682,6 +719,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "در صفحهٔ هر تور بخش «پیش از سفر بدانید» نکته‌های سلامت آن کشور را آورده است. بیشتر سفرها واکسن خاصی نمی‌خواهند، ولی چند مقصد بسته به اینکه از کجا آمده‌اید گواهی واکسن تب زرد می‌خواهند. یکی دو ماه پیش از حرکت با پزشک یا مرکز بهداشت مسافرتی صحبت کنید.",
         },
       },
+      { type: "heading", text: { en: "Medicines, allergies and mobility", fa: "دارو، حساسیت و محدودیت جسمی" } },
       {
         type: "list",
         items: [
@@ -709,6 +747,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "حدود دو هفته پیش از حرکت، اگر مانده‌حساب پرداخت شده باشد، بستهٔ سفر در «سفرهای من» قرار می‌گیرد و به ایمیلتان هم می‌آید. در آن واچر هتل‌ها و ترانسفرها، بلیت‌های الکترونیک، برنامهٔ روزبه‌روز و نام و شمارهٔ راهنما و دفتر ما هست.",
         },
       },
+      { type: "heading", text: { en: "What to save or print", fa: "روی گوشی یا روی کاغذ" } },
       {
         type: "paragraph",
         text: {
@@ -716,6 +755,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "آن را روی گوشی ذخیره کنید و اگر کاغذ را بیشتر دوست دارید، واچرها را چاپ بگیرید. در بعضی جاها اینترنت ضعیف است و نسخهٔ ذخیره‌شده است که در ورودی هتل کارتان را راه می‌اندازد.",
         },
       },
+      { type: "heading", text: { en: "If something in it is wrong", fa: "اگر اشتباهی در آن دیدید" } },
       {
         type: "tip",
         text: {
@@ -744,6 +784,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "در سفر اولین نفری که باید بپرسید راهنمایتان است؛ هتل و راننده و برنامهٔ آن روز را او می‌شناسد و اغلب همان‌جا مشکل را حل می‌کند. اگر کاری از او برنیامد، دفتر ما در استانبول هر ساعتی جواب می‌دهد.",
         },
       },
+      { type: "heading", text: { en: "How to reach the desk", fa: "راه‌های تماس با دفتر" } },
       {
         type: "list",
         items: [
@@ -752,6 +793,7 @@ export const helpArticles: HelpArticle[] = [
           { en: "Messages in your account, which reach the same desk", fa: "پیام از حساب کاربری، که به همان دفتر می‌رسد" },
         ],
       },
+      { type: "heading", text: { en: "If you lose signal", fa: "وقتی آنتن نیست" } },
       {
         type: "tip",
         text: {
@@ -778,6 +820,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "در بیشتر مقصدهای ما کارت بانکی در هتل و رستوران و فروشگاه‌های بزرگ‌تر کار می‌کند، ولی اقامتگاه‌های کوچک، بازار، تاکسی و انعام با پول نقد پیش می‌روند. از همان روز اول کمی پول محلی همراه داشته باشید و پول را در صرافی مجاز یا هتل عوض کنید، نه در خیابان.",
         },
       },
+      { type: "heading", text: { en: "How tipping works", fa: "رسم انعام" } },
       {
         type: "paragraph",
         text: {
@@ -785,6 +828,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "انعام اجباری نیست، ولی راهنما و راننده‌ای که خوب مراقبتان بوده‌اند از آن خوشحال می‌شوند. از راهنمایتان بپرسید در آن کشور چه رسم است.",
         },
       },
+      { type: "heading", text: { en: "Cards in and out of Iran", fa: "کارت‌های ایرانی و خارجی" } },
       {
         type: "tip",
         text: {
@@ -811,6 +855,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "نیازهای غذایی را موقع رزرو، در مشخصات هر مسافر، بنویسید یا بعداً برایمان بفرستید. آن‌ها را به همهٔ هتل‌ها، رستوران‌ها و راهنمای سفر می‌رسانیم. گیاه‌خواری، وگان، بدون گلوتن، بدون آجیل و حلال چیزهایی است که برایشان برنامه می‌ریزیم.",
         },
       },
+      { type: "heading", text: { en: "Halal food, place by place", fa: "غذای حلال در هر مقصد" } },
       {
         type: "paragraph",
         text: {
@@ -818,6 +863,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "غذای حلال در ایران، ترکیه، مراکش، مصر، اردن و دبی پیش‌فرض است، ولی در جاهایی مثل ژاپن، ایسلند یا پرو برنامه‌ریزی می‌خواهد. پیش از رزرو بپرسید تا صادقانه بگوییم کدام وعده‌ها ناچار با کمی کوتاه آمدن می‌گذرد.",
         },
       },
+      { type: "heading", text: { en: "Serious allergies", fa: "حساسیت‌های شدید" } },
       {
         type: "tip",
         text: {
@@ -844,6 +890,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "بیشتر تورها پرواز بین‌المللی ندارند؛ بلیت را خودتان می‌گیرید و جزئیات ورودتان را برایمان می‌فرستید. پروازی انتخاب کنید که پیش از ساعت قرار روز اول فرود بیاید. از ایران معمولاً مسیر از استانبول یا دبی می‌گذرد.",
         },
       },
+      { type: "heading", text: { en: "Airport transfers", fa: "ترانسفر فرودگاه" } },
       {
         type: "paragraph",
         text: {
@@ -851,6 +898,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "ترانسفر فرودگاه را به رزرو اضافه کنید تا راننده با تابلوی نام شما در سالن ورودی منتظر باشد. ترانسفر مشترک منتظر پروازهای دیگر هم می‌ماند و ترانسفر اختصاصی هم‌زمان با شما راه می‌افتد.",
         },
       },
+      { type: "heading", text: { en: "Connecting on separate tickets", fa: "پرواز با دو بلیت جدا" } },
       {
         type: "tip",
         text: {
@@ -877,6 +925,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "پرواز تأخیر کرده، چمدان نرسیده یا ناگهان تب کرده‌اید؟ پیش از آنکه بلیت تازه بخرید یا چیزی بپردازید، اول به راهنما یا دفتر ما زنگ بزنید. اغلب با یک تماس حل می‌شود و می‌دانیم بیمه کدام هزینه‌ها را می‌پذیرد.",
         },
       },
+      { type: "heading", text: { en: "Receipts, reports and the insurer", fa: "رسید، گزارش و بیمه" } },
       {
         type: "list",
         items: [
@@ -885,6 +934,7 @@ export const helpArticles: HelpArticle[] = [
           { en: "Tell the insurer within the time on your policy. The claim is yours, but we will help with the paperwork.", fa: "در مهلتی که در بیمه‌نامه آمده به بیمه خبر بدهید؛ پیگیری خسارت با خود شماست، ولی در کاغذبازی کمکتان می‌کنیم." },
         ],
       },
+      { type: "heading", text: { en: "If it is an emergency", fa: "اگر موضوع اورژانسی است" } },
       {
         type: "tip",
         text: {
@@ -913,6 +963,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "در حساب کاربری سفرها، پرداخت‌ها، مسافران ذخیره‌شده و پیام‌هایتان یک‌جا می‌ماند. با ایمیل و رمز عبور حساب بسازید یا با Google، Apple یا Facebook ادامه بدهید. برای تأیید نشانی‌تان پیامی می‌فرستیم؛ اگر نرسید، یک دقیقه بعد «ارسال دوباره» را بزنید و پوشهٔ اسپم را هم نگاه کنید.",
         },
       },
+      { type: "heading", text: { en: "Signing in without a password", fa: "ورود بدون رمز عبور" } },
       {
         type: "paragraph",
         text: {
@@ -920,6 +971,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "رمز عبور نمی‌خواهید؟ «پیوند ورود را برایم ایمیل کن» را بزنید تا پیوندی یک‌بارمصرف بفرستیم که چند دقیقه اعتبار دارد.",
         },
       },
+      { type: "heading", text: { en: "Finding your earlier bookings", fa: "پیدا کردن رزروهای قبلی" } },
       {
         type: "tip",
         text: {
@@ -946,6 +998,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "رمز عبورتان را فراموش کرده‌اید؟ در صفحهٔ ورود «فراموشی رمز عبور» را بزنید، ایمیلتان را بنویسید و پیوندی را که می‌فرستیم باز کنید. این پیوند فقط یک بار کار می‌کند و یک ساعت اعتبار دارد. بعد رمز تازه‌ای انتخاب کنید.",
         },
       },
+      { type: "heading", text: { en: "Two-step codes", fa: "کد دومرحله‌ای" } },
       {
         type: "paragraph",
         text: {
@@ -953,6 +1006,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "اگر ورود دومرحله‌ای را روشن کرده باشید، بعد از رمز عبور کدی شش‌رقمی از برنامهٔ احراز هویت وارد می‌کنید. با زدن «به این دستگاه اعتماد کن» کمتر کد می‌خواهیم. گوشی‌تان گم شد؟ از یکی از کدهای بازیابی که هنگام فعال‌سازی ذخیره کرده‌اید استفاده کنید.",
         },
       },
+      { type: "heading", text: { en: "If you lost the recovery codes", fa: "اگر کدهای بازیابی هم گم شد" } },
       {
         type: "tip",
         text: {
@@ -979,6 +1033,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "در «مسافران و مدارک» می‌توانید کسانی را که همراهشان سفر می‌کنید ذخیره کنید: خانواده، دوستان، همکاران. هر پروفایل نام مطابق گذرنامه، تاریخ تولد، ملیت، شمارهٔ گذرنامه و تاریخ انقضا و نیازهای غذایی و جسمی را نگه می‌دارد. موقع رزرو آن‌ها را از فهرست انتخاب می‌کنید و دوباره تایپ نمی‌کنید.",
         },
       },
+      { type: "heading", text: { en: "Uploading passports and visas", fa: "بارگذاری گذرنامه و ویزا" } },
       {
         type: "paragraph",
         text: {
@@ -986,6 +1041,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "اسکن گذرنامه، ویزا و گواهی واکسن را هم می‌توانید بارگذاری کنید. شمارهٔ گذرنامه روی صفحه پوشیده است و وقتی گذرنامه‌ای به پایان اعتبار نزدیک شود یادآوری می‌فرستیم.",
         },
       },
+      { type: "heading", text: { en: "Keeping only what you need", fa: "فقط آنچه لازم است" } },
       {
         type: "tip",
         text: {
@@ -1012,6 +1068,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "با نماد کرهٔ زمین در نوار بالا زبان سایت را بین انگلیسی و فارسی عوض کنید. منوی ارز کنار آن شیوهٔ نمایش قیمت‌ها را عوض می‌کند: دلار، یورو، پوند، درهم، لیر یا تومان.",
         },
       },
+      { type: "heading", text: { en: "Jalali or Gregorian dates", fa: "تقویم شمسی یا میلادی" } },
       {
         type: "paragraph",
         text: {
@@ -1019,6 +1076,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "در «تنظیمات» می‌توانید تقویم شمسی یا میلادی و اولین روز هفته را هم انتخاب کنید. وقتی زبان فارسی را می‌زنید، تقویم شمسی و رقم‌های فارسی خودکار روشن می‌شوند؛ اگر دوست نداشتید، در همان‌جا خاموششان کنید.",
         },
       },
+      { type: "heading", text: { en: "Does the currency change the price?", fa: "ارز نمایش و مبلغ پرداخت" } },
       {
         type: "tip",
         text: {
@@ -1045,6 +1103,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "ایمیل‌هایی را که رزرو لازم دارد همیشه می‌فرستیم: تأیید رزرو، یادآوری پرداخت و بستهٔ سفر. بقیه با خود شماست. در «تنظیمات» پیشنهادها، خبرهای مجلهٔ سفر و درخواست نظر را یکی‌یکی روشن یا خاموش کنید. اعلان‌های درون سایت زیر نماد زنگ می‌آیند.",
         },
       },
+      { type: "heading", text: { en: "Closing your account", fa: "بستن حساب" } },
       {
         type: "paragraph",
         text: {
@@ -1052,6 +1111,7 @@ export const helpArticles: HelpArticle[] = [
           fa: "برای بستن حساب در «تنظیمات» گزینهٔ «حذف حساب» را بزنید یا برایمان بنویسید. پروفایل، مسافران ذخیره‌شده و مدارکتان را پاک می‌کنیم. فاکتورها و سوابق پرداخت رزروهای گذشته تا مدتی که قانون و حسابداری لازم می‌داند نگه داشته می‌شود.",
         },
       },
+      { type: "heading", text: { en: "Unsubscribing from marketing emails", fa: "لغو اشتراک ایمیل‌های تبلیغاتی" } },
       {
         type: "tip",
         text: {
@@ -1112,8 +1172,8 @@ export const faqs: Faq[] = [
     order: 1,
     question: { en: "What do I get back if I cancel?", fa: "اگر لغو کنم چقدر برمی‌گردد؟" },
     answer: {
-      en: "It counts back from the day the tour starts. More than 60 days before, 90% of what you have paid comes back. From 30 to 60 days, 50%. Fewer than 30 days, nothing. The date of your request is the one that counts.",
-      fa: "از روز شروع تور به عقب حساب می‌شود. بیش از ۶۰ روز مانده، ۹۰ درصد مبلغی که پرداخته‌اید برمی‌گردد. ۳۰ تا ۶۰ روز مانده، ۵۰ درصد. کمتر از ۳۰ روز مانده، مبلغی برنمی‌گردد. ملاک هم تاریخ درخواست شماست.",
+      en: "It counts back from the day the tour starts. 60 days or more before, 90% of what you have paid comes back. From 30 to 59 days, 50%. Fewer than 30 days, nothing. The date of your request is the one that counts.",
+      fa: "از روز شروع تور به عقب حساب می‌شود. ۶۰ روز یا بیشتر مانده، ۹۰ درصد مبلغی که پرداخته‌اید برمی‌گردد. ۳۰ تا ۶۰ روز مانده، ۵۰ درصد. کمتر از ۳۰ روز مانده، مبلغی برنمی‌گردد. ملاک هم تاریخ درخواست شماست.",
     },
   },
   {

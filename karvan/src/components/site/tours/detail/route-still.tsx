@@ -44,7 +44,7 @@ export function RouteStill({
   line = true,
 }: {
   stops: readonly DayStop[]
-  days?: readonly { day: number; stop: DayStop | undefined }[]
+  days?: readonly { day: number | null; stop: DayStop | undefined }[]
   activeDay?: number
   drawn?: boolean
   inView?: boolean
