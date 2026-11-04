@@ -42,6 +42,11 @@ export default defineConfig([
           selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
           message: "Use nowInstant() from lib/clock, or useNow() in a component.",
         },
+        // Not about the clock: this rule's list can only be set once for these files.
+        {
+          selector: "NewExpression[callee.name='IntersectionObserver'] > ArrowFunctionExpression > ArrayPattern",
+          message: "A delivery holds every change since the last, oldest first, so ([entry]) reads one that's over. entries.some(...) for 'has it been in view', entries.at(-1) for 'is it now' (docs/LESSONS.md, P4c.32).",
+        },
       ],
     },
   },

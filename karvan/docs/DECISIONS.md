@@ -391,6 +391,12 @@ Speed, because the book runs on the browser's main thread: `buildDb` about 180 m
 
 **P4c.21 The destinations index lives in a route group.** `destinations/(list)/` holds `page.tsx` and `loading.tsx`, because a `loading.tsx` wraps every route below it: without the group, a destination's document opened with the index's skeleton and jumped when its own marker arrived (LESSONS P4c.19). The URL doesn't change. Any later list with its own skeleton and a detail route under it does the same; a `<HeaderOverPhoto />` must be the first thing a page's skeleton renders, too.
 
+**P4c.22 A page pulls itself up under the header; `<main>` doesn't move.** This changes how P3.1 works, not what it says to a page: `<HeaderOverPhoto />` still goes first. `.site-main > :has([data-header-tone="photo"])` and `.site-main > [data-header-tone="photo"] + *` take the negative margin, in place of the header's `margin-block-end`. The colours stay on `body:has()`. `.site-main` is `display: flow-root` and a screen tall, less the header, so the footer starts below the fold on a page of any length: a footer on screen is what a document's pause moved (LESSONS P4c.24). A short page has a little empty page under it now, and its footer one scroll away.
+
+**P4c.23 A whole fixture run lives on one day.** `scripts/run-fixtures.mjs` sets `NEXT_PUBLIC_DEMO_TODAY` to the operator's day for the build and the run, and keeps it in `.next-fixtures/karvan-frozen-day`, which `--no-build` and `playwright.fixtures.config.ts` read, so the tests' own copy of the book reads that day however they were started. Anything that needs the day to move lives in `tests/e2e/earlier-day.spec.ts`, on the plain build (LESSONS P4c.25). The frozen day is only for the fixture build: nothing in `src/` changed for it. `useLiveDepartures` isn't touched, and its stale-day cost is P8's in `docs/PHASES.md`.
+
+**P4c.24 A date that has left isn't offered, whatever file it came from.** `/compare` drops departures that aren't after `useToday()`, and a Tour Card that has no next date left says "Dates on request" until the page is rendered again. The API's file is made once a day and a card's date with the page, so both can be a day behind. The quick view reads the same field and wasn't changed, since it opens from a card a person has chosen and the tour page is one click away: a gap for P8 if it matters.
+
 ## D. Open questions for Ramin
 
 Nothing blocks the build. Two things are only his:

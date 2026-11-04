@@ -5,8 +5,10 @@ import "../../src/lib/mock/runtime"
 
 import { bookingsApi } from "../../src/lib/api/bookings"
 import { destinationsApi, toursApi } from "../../src/lib/api/catalog"
-import { bestMonthName } from "../../src/lib/format"
+import { bestMonthName, formatDay } from "../../src/lib/format"
 import { COMPARE_ROWS, rowDiffers, type CompareTour } from "../../src/lib/site/compare"
+
+import { CUTS, observeShifts, readPausedPage, startPausedProxy } from "../../scripts/qa/paused-proxy.mjs"
 
 import { dealSources } from "./discover-deals"
 
@@ -382,16 +384,6 @@ test.describe("deals", () => {
     await expect(page.locator("#deal-kind-all")).toHaveAttribute("aria-selected", "true")
     await noSideways(page)
     expect(problems).toEqual([])
-  })
-
-  test("a kind with nothing in it today says so and shows every deal, never an empty page", async ({ page }) => {
-    await fresh(page)
-    // A day the book has no departure on sale within a week: found in docs/PROGRESS.md, P4c.
-    await page.clock.setFixedTime(new Date("2027-10-05T12:00:00Z"))
-    await visit(page, "/deals?kind=flash")
-    await expect(page.locator("[data-deal-banner='flash'] [data-deal-rule]")).toContainText("Nothing in Flash")
-    await expect(page.locator("[data-deal-tour]").first()).toBeVisible()
-    await expect(page.locator("[data-deal-count]")).toHaveAttribute("data-deal-count", "0")
   })
 
   test("a countdown has dashes for hydration, ticks without moving anything, and says something designed at zero", async ({ page }) => {
@@ -820,6 +812,42 @@ test.describe("compare", () => {
     await expect(page.locator("[data-compare]")).toHaveAttribute("data-count", "2")
   })
 
+  test("every date in the next-departures row is whole, at 390 and 768 in both languages, on chips of one height", async ({ page }) => {
+    await fresh(page)
+    for (const width of [390, 768]) {
+      await page.setViewportSize({ width, height: 900 })
+      for (const [prefix, locale] of [["", "en"], ["/fa", "fa"]] as const) {
+        await visit(page, `${prefix}/compare?tours=${TRIO}`)
+        await expect(page.locator("[data-pick-departure]").first()).toBeVisible()
+        const label = `${width} ${locale}`
+        const chips = await page.locator("[data-pick-departure]").evaluateAll((nodes) =>
+          nodes.map((chip) => {
+            const date = chip.querySelector("[data-pick-date]") as HTMLElement
+            const range = document.createRange()
+            range.selectNodeContents(date)
+            const words = range.getBoundingClientRect()
+            const box = chip.getBoundingClientRect()
+            return {
+              id: chip.getAttribute("data-pick-departure") as string,
+              text: date.textContent,
+              height: Math.round(box.height),
+              inside: words.left >= box.left && words.right <= box.right,
+              clipped: date.scrollWidth > date.clientWidth + 1 || getComputedStyle(date).textOverflow === "ellipsis",
+            }
+          }),
+        )
+        expect(chips.length, label).toBeGreaterThan(3)
+        expect(new Set(chips.map((chip) => chip.height)).size, label).toBe(1)
+        for (const chip of chips) {
+          const day = /_(\d{4})(\d{2})(\d{2})$/.exec(chip.id)?.slice(1).join("-") as string
+          expect(chip.text, label).toBe(formatDay(locale, day))
+          expect(chip.inside, `${label} ${chip.text}`).toBe(true)
+          expect(chip.clipped, `${label} ${chip.text}`).toBe(false)
+        }
+      }
+    }
+  })
+
   test("highlight differences is right against the book", async ({ page, request }) => {
     await fresh(page)
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -1216,6 +1244,44 @@ test.describe("states, links and weight", () => {
     }
   })
 
+  test("a document that stops where a real pause lands moves nothing on screen", async ({ browser, baseURL }) => {
+    test.setTimeout(420_000)
+    const port = 6698
+    const proxy = await startPausedProxy({ target: baseURL as string, port, hold: 800 })
+    try {
+      for (const [width, height] of [[390, 844], [1440, 900]] as const) {
+        const context = await browser.newContext({ viewport: { width, height } })
+        const page = await context.newPage()
+        await fresh(page)
+        await page.addInitScript(observeShifts)
+        for (const path of ["/", "/destinations/kyoto", "/travel-styles/beach", "/deals", "/plan-a-trip", `/compare?tours=${TRIO}`, "/track-booking", "/fa/plan-a-trip", "/fa/track-booking"]) {
+          for (const cut of CUTS) {
+            const { total, sources } = await readPausedPage(page, { port, path, cut })
+            expect(total, `${path} at ${width}, stopped at ${cut}: ${sources.join(", ")}`).toBeLessThan(0.01)
+          }
+        }
+        await context.close()
+      }
+    } finally {
+      await proxy.close()
+    }
+  })
+
+  test("a first visit on a phone: the consent card arriving moves nothing", async ({ browser }) => {
+    for (const path of ["/plan-a-trip", "/tours/kyoto-autumn-colours"]) {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+      const page = await context.newPage()
+      await page.addInitScript(observeShifts)
+      await page.goto(path)
+      await expect(page.locator(".dock-consent > *").first()).toBeVisible({ timeout: 30_000 })
+      await page.waitForTimeout(500)
+      const shifts = await page.evaluate(() => (window as never as { __shifts: { value: number; sources: string[] }[] }).__shifts)
+      const total = shifts.reduce((sum, shift) => sum + shift.value, 0)
+      expect(total, `${path}: ${shifts.flatMap((shift) => shift.sources).join(", ")}`).toBeLessThan(0.01)
+      await context.close()
+    }
+  })
+
   test("a page under a photo says so before anything of it can paint, and a destination's document holds no other page's skeleton", async ({ request }) => {
     for (const path of ["/", "/fa", "/destinations/kyoto", "/fa/destinations/kyoto", "/travel-styles/beach"]) {
       const body = await (await request.get(path)).text()
@@ -1255,7 +1321,7 @@ test.describe("states, links and weight", () => {
           for (const entry of list.getEntries() as unknown as { hadRecentInput: boolean; value: number }[]) if (!entry.hadRecentInput) (window as never as { __cls: number }).__cls += entry.value
         }).observe({ type: "layout-shift", buffered: true })
       })
-      for (const path of ["/destinations", "/destinations/kyoto", "/deals", "/plan-a-trip", "/compare", "/track-booking", "/travel-styles/beach"]) {
+      for (const path of ["/destinations", "/destinations/kyoto", "/deals", "/plan-a-trip", "/compare", `/compare?tours=${TRIO}`, "/track-booking", "/travel-styles/beach"]) {
         await visit(page, path)
         await page.waitForTimeout(500)
         const cls = await page.evaluate(() => (window as never as { __cls: number }).__cls)

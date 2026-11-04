@@ -371,8 +371,8 @@ function Listing({
     const element = sentinel.current
     if (!element || !more) return
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) startTransition(() => setShown(Math.min(found.length, shown + PAGE_SIZE)))
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) startTransition(() => setShown(Math.min(found.length, shown + PAGE_SIZE)))
       },
       { rootMargin: "500px 0px" },
     )

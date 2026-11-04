@@ -14,6 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CompareSkeleton } from "./compare-skeleton"
+import { useToday } from "@/lib/clock-react"
 import { normalizeName } from "@/lib/digits"
 import { formatDay, formatDays, formatNumber, formatRating } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
@@ -178,8 +179,15 @@ export function ComparePage() {
   const ids = useMemo(() => wanted.slice(0, COMPARE_LIMIT), [wanted])
   const leftOut = wanted.length - ids.length
   const { tours: known, failed, retry } = useTours(ids, locale)
-  const tours = ids.flatMap((id) => (known[id] ? [known[id]] : []))
+  const today = useToday()
+  // The tours' dates come from a file made once a day, so a page after midnight can hold one that has just left.
+  const tours = ids.flatMap((id) => {
+    const tour = known[id]
+    return tour ? [{ ...tour, departures: tour.departures.filter((departure) => departure.start > today) }] : []
+  })
   const loading = ids.some((id) => !(id in known)) && !failed
+  // Once they've changed the table it stays up while one more tour comes. Until then it waits for them all: its columns are shared out among the tours it has, so showing one of three first made the head 576 px tall and then 362, 0.2989 of the screen (docs/LESSONS.md, P4c.26).
+  const [touched, setTouched] = useState(false)
   const gone = ids.filter((id) => known[id] === null)
   const [differences, setDifferences] = useState(false)
   const [refused, setRefused] = useState(false)
@@ -214,6 +222,7 @@ export function ComparePage() {
   })
 
   const drop = (id: string) => {
+    setTouched(true)
     before.current = measure()
     const next = ids.filter((item) => item !== id)
     if (usingShared) {
@@ -233,6 +242,7 @@ export function ComparePage() {
       setRefused(true)
       return
     }
+    setTouched(true)
     const next = [...ids, id]
     if (usingShared) {
       setSharedActive(false)
@@ -256,7 +266,13 @@ export function ComparePage() {
     }
     follow()
     element.addEventListener("scroll", follow, { passive: true })
-    const observer = new IntersectionObserver(([entry]) => inner.closest("[data-compare-strip]")?.toggleAttribute("data-on", !entry?.isIntersecting && (entry?.boundingClientRect.top ?? 0) < 80), { rootMargin: "-80px 0px 0px 0px" })
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries.at(-1)
+        inner.closest("[data-compare-strip]")?.toggleAttribute("data-on", !entry?.isIntersecting && (entry?.boundingClientRect.top ?? 0) < 80)
+      },
+      { rootMargin: "-80px 0px 0px 0px" },
+    )
     observer.observe(heads)
     return () => {
       element.removeEventListener("scroll", follow)
@@ -264,7 +280,7 @@ export function ComparePage() {
     }
   })
 
-  if (!ready || (loading && tours.length === 0)) return <CompareSkeleton />
+  if (!ready || (loading && (!touched || tours.length === 0))) return <CompareSkeleton />
 
   if (ids.length === 0 || (tours.length === 0 && !failed)) {
     return (
@@ -296,7 +312,7 @@ export function ComparePage() {
     )
   }
 
-  const free = COMPARE_LIMIT - ids.length
+  const free = COMPARE_LIMIT - tours.length
   const differingRows = COMPARE_ROWS.filter((row) => rowDiffers(row, tours))
   const differs = (id: CompareRowId) => differences && differingRows.some((row) => row.id === id)
   const canDiffer = tours.length >= 2
@@ -344,8 +360,10 @@ export function ComparePage() {
           <div role="group" aria-label={t("pickDate", { title: tour.title })} className="flex flex-col gap-1">
             {tour.departures.map((departure) => (
               <button key={departure.id} type="button" aria-pressed={chosen[tour.id] === departure.id} data-pick-departure={departure.id} onClick={() => setChosen((all) => ({ ...all, [tour.id]: all[tour.id] === departure.id ? "" : departure.id }))} className="compare-date">
-                <span className="truncate">{formatDay(locale, departure.start)}</span>
-                <span className="shrink-0 text-xs opacity-80">{money(departure.sale ?? departure.price, { compact: currency === "IRT" })}</span>
+                <span data-pick-date="">{formatDay(locale, departure.start)}</span>
+                <span className="shrink-0 text-xs opacity-80" data-pick-price="">
+                  {money(departure.sale ?? departure.price, { compact: currency === "IRT" })}
+                </span>
               </button>
             ))}
           </div>

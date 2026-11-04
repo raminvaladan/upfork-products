@@ -89,7 +89,8 @@ export function TripSearchClient({ embedded = false, initial, onSearched }: { em
   useEffect(() => {
     const element = root.current
     if (!element || embedded) return
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries.at(-1)
       if (entry) setConsoleAway(!entry.isIntersecting && entry.boundingClientRect.top < 0)
     })
     observer.observe(element)

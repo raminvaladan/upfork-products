@@ -1380,7 +1380,6 @@
   /* ---- Compare. ---- */
   /* What's on the table is only known after hydration, and a skeleton, an empty state and a table are all different heights. A body at least a screen tall keeps the footer out of sight while it decides, so nothing in view moves (0.0196 CLS at 390 without it). */
   .compare-route {
-    min-height: 100svh;
     padding-block-end: 4rem;
   }
   .compare-page,
@@ -1538,20 +1537,32 @@
   tr[data-differs] > .compare-label {
     background-color: color-mix(in oklab, var(--accent) 12%, var(--card));
   }
+  /* Stacked where a column can't hold both on a line, and on every chip, so one long date doesn't make its chip taller than the rest. */
   .compare-date {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.125rem;
     width: 100%;
-    min-height: 2.75rem;
-    padding-inline: 0.625rem;
+    min-height: 3.25rem;
+    padding: 0.375rem 0.625rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-control);
     background-color: var(--card);
     font-size: 0.8125rem;
     text-align: start;
     transition: background-color 150ms var(--ease-karvan);
+  }
+  @media (min-width: 64rem) {
+    .compare-date {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      padding-block: 0;
+    }
   }
   .compare-date:hover {
     background-color: var(--muted);

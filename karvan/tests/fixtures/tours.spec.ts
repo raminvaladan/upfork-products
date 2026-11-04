@@ -76,6 +76,34 @@ const wheelTo = async (page: Page, y: number) => {
   }
   await page.waitForTimeout(700)
 }
+/**
+ * Where something sits on the page. `visit` waits for the shell, and the page can still be in React's hidden div after
+ * it: every rect in there reads 0, so the wheel would stay at the top and the test would wait on a map nobody asked for
+ * (docs/LESSONS.md, P4c.31).
+ */
+const topOf = async (page: Page, selector: string) => {
+  const target = page.locator(selector)
+  await target.waitFor({ state: "visible" })
+  return target.evaluate((node) => node.getBoundingClientRect().top + window.scrollY)
+}
+
+/**
+ * A delivery holds every change since the last one, oldest first. Here "not in view" always waits for the next change,
+ * which is what the page moving before the first delivery gives (docs/LESSONS.md, P4c.32).
+ */
+const batchObservers = () => {
+  window.IntersectionObserver = class extends window.IntersectionObserver {
+    constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+      let held: IntersectionObserverEntry[] = []
+      super((entries, observer) => {
+        held = [...held, ...entries]
+        if (!held.at(-1)?.isIntersecting) return
+        callback(held, observer)
+        held = []
+      }, options)
+    }
+  }
+}
 
 test.describe("/tours: filters and the URL", () => {
   test("each count is the list you get by choosing it, in the browser", async ({ page }) => {
@@ -409,14 +437,28 @@ test.describe("/tours: more, back, and the rest", () => {
     expect(glyphs, "a theme switch must not ask for fonts the new style doesn't have").toEqual([])
     expect(problems).toEqual([])
     await visit(page, TOUR)
-    await wheelTo(
-      page,
-      await page.locator("#itinerary").evaluate((node) => node.getBoundingClientRect().top + window.scrollY - 100),
-    )
+    await wheelTo(page, (await topOf(page, "#itinerary")) - 100)
     await page.locator("[data-route-map] .map-live-ready").waitFor({ timeout: 40_000 })
     await expect(page.locator('[data-route-marker="1"]')).toBeVisible()
     await page.locator('[data-route-marker="4"]').click()
     await expect(page.locator('[data-day="4"]')).toHaveAttribute("data-active", "")
+  })
+
+  test("an observer that reports two changes at once: the map still comes", async ({ page }) => {
+    await fresh(page)
+    await page.addInitScript(batchObservers)
+    await visit(page, TOUR)
+    await wheelTo(page, (await topOf(page, "#itinerary")) - 100)
+    await expect.poll(() => page.locator("[data-route-map]").getAttribute("data-status")).not.toBe("still")
+  })
+
+  test("an observer that reports two changes at once: the list still grows", async ({ page }) => {
+    await fresh(page)
+    await page.addInitScript(batchObservers)
+    await visit(page, "/tours")
+    await expect(page.locator("[data-listing-item]")).toHaveCount(12)
+    await wheelTo(page, 2400)
+    await expect.poll(() => page.locator("[data-listing-item]").count()).toBeGreaterThanOrEqual(24)
   })
 
   test("no WebGL: the still, a note, and nothing broken, on both pages", async ({ page }) => {
@@ -436,10 +478,7 @@ test.describe("/tours: more, back, and the rest", () => {
     await visit(page, "/tours?view=map")
     await expect(page.locator("[data-map-failed]")).toBeVisible()
     await visit(page, TOUR)
-    await wheelTo(
-      page,
-      await page.locator("#itinerary").evaluate((node) => node.getBoundingClientRect().top + window.scrollY - 100),
-    )
+    await wheelTo(page, (await topOf(page, "#itinerary")) - 100)
     await expect(page.locator("[data-route-still] svg")).toBeVisible()
     await expect(page.locator("[data-route-map] [data-map-failed]")).toBeVisible()
     expect(
@@ -555,10 +594,7 @@ test.describe("the keyboard, through the tour page", () => {
     const problems = watch(page)
     await page.route(/tiles\.openfreemap\.org/, (route) => route.abort())
     await visit(page, TOUR)
-    await wheelTo(
-      page,
-      await page.locator("#itinerary").evaluate((node) => node.getBoundingClientRect().top + window.scrollY - 100),
-    )
+    await wheelTo(page, (await topOf(page, "#itinerary")) - 100)
     await expect(page.locator("[data-route-map] [data-map-failed]")).toBeVisible({ timeout: 25_000 })
     await expect(page.locator("[data-route-still] svg")).toBeVisible()
     await expect(page.locator("[data-route-map] .map-live-ready")).toHaveCount(0)
@@ -686,9 +722,7 @@ test.describe("the booking widget", () => {
   test("the sticky column: it follows, and never reaches what comes after it", async ({ page }) => {
     await fresh(page)
     await visit(page, TOUR)
-    const end = await page
-      .locator("[data-tour-after]")
-      .evaluate((node) => node.getBoundingClientRect().top + window.scrollY)
+    const end = await topOf(page, "[data-tour-after]")
     const samples: number[] = []
     await page.mouse.move(600, 500)
     for (let y = 900; y < end + 400; y += 900) {

@@ -1,7 +1,12 @@
 import { defineConfig, devices } from "@playwright/test"
+import { existsSync, readFileSync } from "node:fs"
 
 // The hooks and the overlay in the installed Chrome, against the fixture build (scripts/run-fixtures.mjs, DECISIONS P2a.8).
 const PORT = 6602
+
+// The day scripts/run-fixtures.mjs froze the fixture build to. The tests' own copy of the book has to read the same one, however they were started.
+const FROZEN_DAY = ".next-fixtures/karvan-frozen-day"
+if (existsSync(FROZEN_DAY)) process.env.NEXT_PUBLIC_DEMO_TODAY = readFileSync(FROZEN_DAY, "utf8").trim()
 
 export default defineConfig({
   testDir: "./tests/fixtures",

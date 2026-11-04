@@ -180,8 +180,10 @@ if (mode === "scroll") {
             }
             return out
           })
-          await page.addStyleTag({ content: "[data-hero-word]{color:transparent!important}[data-hero-word] *{visibility:hidden!important}.dest-hero-cta,.dest-hero-row .glass{visibility:hidden!important}" })
-          await page.waitForTimeout(60)
+          await page.addStyleTag({ content: "*{transition:none!important}[data-hero-word]{color:transparent!important}[data-hero-word] *{visibility:hidden!important}.dest-hero-cta,.dest-hero-row .glass{visibility:hidden!important}" })
+          // Until they've really gone. A fixed wait now and then read the words against themselves, about 1.0 (docs/LESSONS.md, P4c.29).
+          await page.waitForFunction(() => [...document.querySelectorAll("[data-hero-word]")].every((node) => getComputedStyle(node).color === "rgba(0, 0, 0, 0)"))
+          await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
           const buffer = await page.screenshot()
           const { data, info } = await sharp(buffer).raw().toBuffer({ resolveWithObject: true })
           const fg = await page.evaluate(() => {

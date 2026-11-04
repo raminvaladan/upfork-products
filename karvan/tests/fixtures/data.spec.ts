@@ -54,21 +54,19 @@ test.describe("hydration", () => {
     }
   }
 
-  test("a page built long ago: no hydration error, and it catches up to the real day", async ({ browser }) => {
+  test("a seed from long ago: no hydration error, and the list catches up to today", async ({ browser }) => {
     const context = await browser.newContext({ timezoneId: "Asia/Tehran" })
     const page = await context.newPage()
     const problems = watch(page)
-    // The visitor's clock runs months past the day this page was rendered.
-    await page.clock.setFixedTime(new Date("2027-06-15T09:00:00Z"))
-    await page.goto("/fixtures/seeded")
-    const seedDay = await page.getByTestId("seed-day").textContent()
-    expect(seedDay).not.toBe("2027-06-15")
-    await expect(page.getByTestId("today")).toHaveText("2027-06-15")
+    // This build's day can't move, so the seed is what's old here. A browser clock on a later day is in tests/e2e/earlier-day.spec.ts.
+    await page.goto("/fixtures/seeded-stale")
+    await expect(page.getByTestId("seed-day")).toHaveText("2020-01-01")
+    const today = (await page.getByTestId("today").textContent()) as string
     // The stale list rolled: it was re-read for the real day, so nothing in the past is left.
     await expect(page.locator("[data-testid=departure]").first()).toHaveAttribute("data-start", /.+/)
     await expect.poll(async () => {
       const starts = await page.locator("[data-testid=departure]").evaluateAll((rows) => rows.map((row) => row.getAttribute("data-start") as string))
-      return starts.length > 0 && starts.every((start) => start > "2027-06-15")
+      return starts.length > 0 && starts.every((start) => start > today)
     }).toBe(true)
     expect(problems).toEqual([])
     await context.close()

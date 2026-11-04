@@ -24,8 +24,8 @@ export function lazyInView<P extends object>(importer: () => Promise<ComponentTy
       if (Enhancer || options.when?.() === false) return
       let live = true
       const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry?.isIntersecting) return
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return
           void importer()
             .then((component) => {
               loaded = component

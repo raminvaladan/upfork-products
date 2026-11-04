@@ -190,7 +190,7 @@ export function GlobeIsland({ root, region, places, onRegion, labels }: GlobeIsl
       running = false
       cancelAnimationFrame(frame)
     }
-    const observer = new IntersectionObserver(([entry]) => (entry?.isIntersecting && !document.hidden ? start() : stop()), { rootMargin: "120px" })
+    const observer = new IntersectionObserver((entries) => (entries.at(-1)?.isIntersecting && !document.hidden ? start() : stop()), { rootMargin: "120px" })
     observer.observe(element)
     const onVisibility = () => (document.hidden ? stop() : start())
     document.addEventListener("visibilitychange", onVisibility)

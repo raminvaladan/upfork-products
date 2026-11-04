@@ -31,7 +31,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[lo
         <RouteProgress />
         <SmoothScroll />
         <SiteHeader announcements={data.announcements} />
-        <main id="main-content" tabIndex={-1} className="outline-hidden">
+        <main id="main-content" tabIndex={-1} className="site-main outline-hidden">
           {children}
         </main>
         <SiteFooter data={data} />

@@ -112,7 +112,7 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
   useEffect(() => {
     const element = stage.current
     if (!element) return
-    const observer = new IntersectionObserver(([entry]) => setHidden(!entry?.isIntersecting), { rootMargin: "80px" })
+    const observer = new IntersectionObserver((entries) => setHidden(!entries.at(-1)?.isIntersecting), { rootMargin: "80px" })
     observer.observe(element)
     const onVisibility = () => setHidden(document.hidden)
     document.addEventListener("visibilitychange", onVisibility)

@@ -1050,19 +1050,19 @@ Rules: every Persian `Text` needs `direction: "rtl"` **and** a `textAlign` (with
 
 | Page | JS over the shell | Target | Document, en / fa | Target | LCP 1440, en / fa | LCP 390, en / fa |
 |---|---|---|---|---|---|---|
-| `/destinations` | +44.0 at 1440, +33.8 at 390 (no globe) | 70 | 47.9 / 51.3 | 100 | 1424 / 604 ms | 340 / 340 ms |
-| `/destinations/isfahan` | +51.8 | 80 | 53.0 / 57.8 | 120 | 260 / 288 ms | 228 / 228 ms |
-| `/travel-styles/wildlife` | +37.3 | 60 | 48.6 / 52.4 | 100 | 524 / 236 ms | 224 / 208 ms |
-| `/deals` | +45.1 | 60 | 50.7 / 54.6 | 100 | 600 / 268 ms | 272 / 556 ms |
-| `/plan-a-trip` | +46.7 | 70 | 38.8 / 41.8 | 100 | 172 / 224 ms | 180 / 192 ms |
-| `/compare` | +38.9 | 50 | 32.8 / 35.1 | 100 | 272 / 344 ms | 276 / 140 ms |
-| `/track-booking` | +10.6 | 50 | 34.0 / 36.6 | 100 | 192 / 188 ms | 172 / 232 ms |
+| `/destinations` | +44.1 at 1440, +33.9 at 390 (no globe) | 70 | 47.9 / 51.3 | 100 | 1184 / 392 ms | 604 / 316 ms |
+| `/destinations/isfahan` | +51.9 | 80 | 53.0 / 57.9 | 120 | 236 / 220 ms | 240 / 224 ms |
+| `/travel-styles/wildlife` | +37.4 | 60 | 48.6 / 52.4 | 100 | 220 / 276 ms | 272 / 276 ms |
+| `/deals` | +45.2 | 60 | 50.9 / 54.8 | 100 | 456 / 672 ms | 304 / 388 ms |
+| `/plan-a-trip` | +46.8 | 70 | 38.8 / 41.8 | 100 | 232 / 208 ms | 192 / 188 ms |
+| `/compare` | +39.0 | 50 | 32.9 / 35.2 | 100 | 312 / 304 ms | 304 / 156 ms |
+| `/track-booking` | +10.7 | 50 | 34.0 / 36.6 | 100 | 172 / 180 ms | 160 / 144 ms |
 
-The 1424 ms is the first page after a restart, with the optimizer's first resize of that photo. A style page's script count read +43.0 once, in an earlier run. Localhost: this says what a page costs, not what a slow line waits.
+The 1184 ms is the first page after a restart, with the optimizer's first resize of that photo. **One script count doesn't fit the table:** that same first load, `/destinations` in English at 1440, read +60.0 in this run. Six more loads on a server just started read 333.2 KB each, which is +44.0, so I don't know what the other 16 KB was, and it hasn't come back. It's under the target of 70 either way. A style page's count read +43.0 once in an earlier run. Localhost: this says what a page costs, not what a slow line waits.
 
 **CLS:** 0 in English at 390 and 1440 on all seven routes. In Persian, the font swap, on eight fresh loads each: `/fa/deals` at 1440 read 0.00322 on six and 0.00018 on two, `/fa/plan-a-trip` at 390 read 0.00184 to 0.00193 on all eight, and `/deals` in English read 0 on all eight. Sources: `#text` and buttons moving up to 7 px. So it's under 0.01 every time and not zero, **at 390 as well**, where earlier phases saw it only at wide widths, and on nearly every fresh load rather than now and then. That's the known exception, still unsolved.
 
-**A document that stops halfway, `scripts/qa/paused-document.mjs`:** a proxy holds the HTML just before the page's marker for 1.5 s while the CSS comes straight through. 14 pages x 2 widths: **0.0000 on all 28** in the final run. Before the fix (LESSONS P4c.19): 0.0712 at 390 and 0.0478 at 1440 on every destination page. One earlier run of the same script read 0.0054 on `/destinations/ha-long-bay` at 1440, `.dock-corners` moving up 56 px, and it hasn't come back. A returning visitor with the CSS cached on fast and slow 3G: no shift on these pages.
+**A document that stops halfway, `scripts/qa/paused-document.mjs`:** a proxy holds the HTML for 1.5 s while the CSS comes straight through, at each of the two places a pause lands: just before the page's marker, and at the 64 KB boundary between skeleton-and-footer and the real page. 18 pages x 2 widths x 2 places = 72 readings. In the last two runs, **70 at 0.0000 and two at 0.0001**, `/fa/deals` at 390 at both places, `#text` moving sideways: the Persian font swap above, no box arriving. An earlier run read 0.0000 on all 72. Before the fixes, 0.0712 at 390 and 0.0478 at 1440 on every destination (LESSONS P4c.19), and 0.0344 to 0.2908 at the boundary (P4c.24).
 
 **On intent, checked by behaviour:** no book on any of these pages until a search, a draft or a request; no map on load; the calendar with "Exact dates"; react-pdf with Download; the AI tab with its own click. In demo mode the samples wait to be asked, and `?samples=1` counts as asking.
 
@@ -1072,28 +1072,54 @@ The 1424 ms is the first page after a restart, with the optimizer's first resize
 |---|---|
 | `pnpm typecheck`, `pnpm lint` | clean, on the final files |
 | `pnpm build` | ok, plain build; 31 x 2 destinations and 8 x 2 styles prerendered |
-| `pnpm check:tokens` | 421 files, no raw colours, no physical direction classes |
+| `pnpm check:tokens` | 422 files, no raw colours, no physical direction classes |
 | `pnpm check:contrast` | 1020 pairs in 12 themes, 0 below their minimum |
 | `pnpm check:messages` | 2546 keys in en and fa, same keys and arguments |
 | `pnpm seed:check` | all volumes match, every number agrees |
 | `pnpm images:check --bundle` | ok |
 | `pnpm test:unit` | 182 passed |
-| `pnpm test` (e2e, plain build) | 40 passed |
-| `pnpm test:fixtures`, **the whole suite once on final code** | 214 passed in 37.4 min, 58 of them this phase's, and every earlier phase's with them |
-| Axe | 226 runs on the final build, no serious or critical |
-| Paused document | 28 readings, all 0.0000 |
-| Contrast over photographs | 1432 blocks, none under the bar |
+| `pnpm test` (e2e, plain build) | 46 passed |
+| `pnpm test:fixtures`, **the whole suite once on final code** | **217 passed, 1 skipped**, 218 tests in 28.8 min, no refused connection. The skip is the live-map test's own guard, when the tile server doesn't answer from here: see below |
+| The tests that read a place on a tour page or wait on the map, `--repeat-each=10`, each on a server just started | 99 passed, 1 skipped on the same guard. Two changes at once 20, no WebGL and the listing's map 20, a blocked tile server 30, the sticky column 10, hover and the live map 19 |
+| The live-map test's steps in a loop | 40 runs: 32 reached the tour's map and all 32 were ready, in 0.4 to 2.9 s. The other 8 stopped at the listing's map on the same guard. None of the 32 happened to get a delivery of two, so this shows no regression and doesn't prove the fix; the two tests do |
+| The test that caught the layout shift, `--repeat-each=10` | 10 passed |
+| Axe | 226 runs, no serious or critical |
+| Paused document | 72 readings: 70 at 0.0000, two at 0.0001 |
+| Contrast over photographs | 1432 blocks, none under the bar, no low first reading |
 | Sweep | 156 page loads clean |
+
+**Which run is which.** Everything in this table ran once, alone on the port, on the final files, in the run that began at 13:04 on 2026-11-04, and the layout-shift repeat straight after it. The sheets and the motion samples are from the night before, finished by 03:25 and not retaken: the only change in `src/` since is ten observers' callbacks, which they can't show. **The live-map test did not run in the whole suite**, since it skipped on its guard; it ran 9 times in the repeats and passed each time. The guard is honest: from this network, 3 of 19 fresh loads got `ERR_CONNECTION_RESET` from the tile server on the style request, and the page went to the still map with its note, as designed.
 
 **Sweep, plain build, all 31 destinations and 8 styles, en and fa, 1440 and 390, 156 page loads:** no console error, failed request, sideways scroll, section with a heading over nothing, leftover word or image box with no picture. Every name on one line; the fullest is 84% of its row in English and 89% in Persian; 0 tracking in Persian.
 
-**Words over photographs, `node scripts/qa/discover.mjs hero`:** 1432 blocks, 39 photographs x 2 widths x 2 languages x 2 modes, each against the brightest 5% behind it with the words hidden. None under the bar: lowest name 3.80:1 (Beach, 1440, en, light; the bar is 3), crumbs 6.39 (Santorini), text 7.95 (Maldives). **Not everything about this is clean:** two earlier runs on earlier builds read about 1.0 on every block of one page and of three pages (Kyoto, then Petra, Isfahan and Tokyo), all destination pages. Too low to be a photo, so a frame with no hero painted. I changed the script to save the picture and read again, and in the final run nothing came back low, so I have no picture of it. It may have been the skeleton bug above, and I can't prove that. The script still catches it and keeps the picture.
+**Words over photographs, `node scripts/qa/discover.mjs hero`:** 1432 blocks, 39 photographs x 2 widths x 2 languages x 2 modes, each against the brightest 5% behind it with the words hidden. None under the bar: lowest name 3.80:1 (Beach, 1440, en, light; the bar is 3), crumbs 6.39 (Santorini), text 7.95 (Maldives). Earlier runs read about 1.0 on every block of one page, and I explained that as a frame with no hero painted. That was wrong: the script had read the words against themselves (LESSONS P4c.29), and with that fixed the last run has no low first reading.
 
 **Axe, `scripts/qa/discover-axe.mjs`, 226 runs on the final build:** all seven routes plus a thin destination, at 390/768/1366/1440/1600, both directions, light and dark, scrolled through; each dialog open (lightbox, city list, plan summary sheet, calendar, compare's add panel, the draft, each kind of track page, the errors); and `/tours`, the map view and a tour page in dark at 1440, 1366 and 390, with quick view, the filter sheet, the lightbox and the booking sheet open. No serious or critical. It found six things on the way: see below.
 
 **Sheets, in `.cache/qa/p4c/`:** whole pages by `mouse.wheel`, 9 pages x 5 widths x 2 modes x 2 languages: 180 sheets, plus every wizard step and every booking state at 390 and 1440. All from the final code: track was retaken after the placeholder's last change, the only edit after the others were taken, and it doesn't show on them. **What "opened" means:** about twenty at readable size (flagship, thin, compare, index, style at 390 and 768, plan and deals at wide widths) and one montage per page, not all 180. **A sheet doesn't show a wrong word, so I also dumped each state's text and read it,** which found the worst bugs in this phase (LESSONS P4c.20).
 
 **Motion, sampled and opened:** the wizard's step change with the route line (8 frames), a countdown crossing zero (8), a coupon tearing (8), the compare toggle and a column being removed (12), the hero loading on a cold cache (8).
+
+### The second pass: what the orchestrator's re-run found (2026-11-04)
+
+The orchestrator ran my suite on `dd881b8` and got 4 failures of 214, and sent back three things. P4c wasn't verified until this pass.
+
+**1. The layout shift that came and went.** The reduced-motion test failed about one run in three: `/track-booking` at 1440 0.0344, `/plan-a-trip` at 390 0.0329, at 1440 0.0233. **The cause:** Node's first 64 KB of a document ends between a route's skeleton plus the footer and the real page, and when the machine pauses there the footer paints on screen and the page then pushes it away: `FOOTER.site-footer y598->746`. Holding the document at that byte gave those three numbers to four places, every time. `/compare` was the worst, 0.2908 at 390. **The fix:** `.site-main` is `display: flow-root` and a screen tall less the header, so the footer starts below the fold on any page; and a page now pulls itself under the header instead of the header's negative margin moving `<main>`, because my first fix put 0.0712 back on the home and every destination by giving `<main>` a height (DECISIONS P4c.22, LESSONS P4c.24, P4c.27). A test now holds the document at both places on nine pages at each width, so this no longer depends on the machine pausing. `--repeat-each=10` on the test that caught it: 10 passed. No threshold moved, and no wait was added.
+
+**2. The demo's midnight.** A fixture run now lives on one day: `scripts/run-fixtures.mjs` sets `NEXT_PUBLIC_DEMO_TODAY` to the operator's day for the build and the run, and keeps it in `.next-fixtures/karvan-frozen-day`, which `--no-build` and `playwright.fixtures.config.ts` read (DECISIONS P4c.23, LESSONS P4c.25). Two tests needed the day to move and would have failed, or kept passing for the wrong reason: they went to `tests/e2e/earlier-day.spec.ts` on the plain build, with `/fixtures/seeded-stale` for `useSeededQuery`. `nowInstant` works as P3.22 meant it, and `useSecondNow`'s countdowns read the real clock. The new test renders real pages on an earlier day with the browser on the next day, and on the day a tour's first date leaves, at 390 and 1440: no hydration error, no departed date offered, no layout shift. It found one thing: `/compare` and a Tour Card offered a date that had left, now fixed (DECISIONS P4c.24). `useLiveDepartures` isn't touched. **What the stale path costs, for P8:** a tour page on a later day downloads the book on mount, 339 KB raw and about 103 KB gzipped, where today's page loads none, and a date that has left stays on screen for 0.6 to 0.8 s (707 ms on localhost, 612 ms on fast 3G, 774 ms on slow 3G).
+
+**3. The dates on `/compare`.** The "next departures" chips cut the date («۳۰ آ…») to keep the price, in a row whose only job is the date, and I had opened that sheet and passed it (LESSONS P4c.28). Stacked below 1024, date above price, on every chip at one height, with no `truncate`. 12 chips at each of 390 and 768 in both languages, 0 cut, one height: 52 px in English and 53 in Persian, 44 from 1024. A test checks the words equal `formatDay` of the departure's own date, sit inside the chip, and that the chips are one height. Looked at in `chips-390-fa.png`, `chips-1024-fa.png` and `compare-390-light-fa.jpg`. The note on this in `docs/PHASES.md` can come out.
+
+**Found while measuring those, and fixed:**
+- **A shared `/compare` link moved 0.2989.** With one tour of three in, `table-layout: fixed` gave that column everything and its photo stood 576 px tall, then shrank as the others came (P4c.26). My CLS test had only ever opened the page empty. It opens the full page now. 16 readings, all 0.0000.
+- **A first visit on a phone moved 0.0744** on any page with a bar in the dock: the transparent `.dock-column` grew upward when the consent card arrived (P4c.27). Every test set consent as decided, so none could see it. There's a test now.
+
+**A real bug, found by repeating tests after the whole suite had passed.** With the suite at 216 of 216, I repeated the map tests to prove another fix, and "the live map" failed two of ten with the tile server answering. On a page scrolled right to the map there was no map request and no failure note. Running its steps in a loop with the observer wrapped caught it on run 33 of 40: **one delivery held two changes, `[not in view, in view]`, and `useMapWanted`'s `([entry])` read the first.** The observer then says nothing more while the box stays in view, and a wide screen has no button for the map, so a visitor who scrolled during hydration kept the still map (LESSONS P4c.32). Delivering "not in view" only with the next change makes it fail every time, and the same on `/tours`, which stopped at 12 cards. **Ten observers had that line, from P3 on, and this touches code from P3, P4a and P4b:** `use-map-wanted`, `lazy-in-view`, `count-up-lite`, `tours-listing`, `itinerary`, `footer-bits` now use `entries.some(...)`, and `compare-page`, `trip-search-console`, `hero-stage`, `globe-island` use `entries.at(-1)`. I reproduced the map and the list; the other eight are fixed from reading them. Two tests fail on the old build and pass now, and an ESLint rule refuses `new IntersectionObserver(([entry]) => ...)`. UpFork's index has no lesson on this: a candidate for `draft_lesson`.
+
+**What got in the way of the proof.** Each of these cost a run, and each is a lesson:
+- The laptop slept and cut one off. I stopped it, the tool said "Successfully stopped", and it went on for 42 minutes beside the new one on the same port. e2e read 8 failures, every one true of a fixture server and of nothing else, and the suite 140 refused connections. That whole run was thrown away (P4c.30). Runs now refuse to start beside another, or against a server they didn't start.
+- The clean run then read 215 of 216. "No WebGL: the still, a note…" failed once and passed 15 of 15 when repeated. I didn't call it a flake: it measured where to scroll while the page was still in React's hidden div, read 0 and stayed at the top. Followed on the same pages, that value gave the exact failure and the value read after waiting for "visible" cleared it (P4c.31). A test bug, not the app's, at four places. Repeating those four is what found the bug above.
+- A sign-out ended a turn at about 11:30. Nothing was running or lost.
 
 ### Fixed after looking, or after a test
 
@@ -1124,10 +1150,15 @@ The 1424 ms is the first page after a restart, with the optimizer's first resize
 - **Search on `/destinations`** matches the page's language and the slug, so a Persian name on the English page finds nothing.
 - **Two `.filter-chip`s**, rounded on the home and square on `/tours`. A page that loads both takes the later one's shape (P4c.17). P8's call.
 - **Voucher and invoice** are `mailto:` until P5a. `/journal/…` links answer 404 until P4d, `/checkout` until P5a, and the tests allow exactly that.
-- **`/compare`'s first paint is a skeleton** even for a shared link, since what's on the table is read after hydration. It's `noindex`.
+- **`/compare`'s first paint is a skeleton** even for a shared link, since what's on the table is read after hydration, and it now stays until every tour asked for has arrived (P4c.26). It's `noindex`.
 - **The live map's GPU cost** isn't measured on real hardware.
 - **On `/tours`, P4b's page, on slow 3G after a first visit:** 0.0005 at 390 and 0.0024 at 1440, the header's `NAV` and `.ms-auto` moving sideways once. Not chased, and not on any of this phase's pages. P8's.
-- **The cause of the two earlier low contrast readings** isn't established (above).
+- **What the stale path costs** is measured and left alone, as asked: the book's download and up to 0.8 s of a departed date on a tour page rendered on an earlier day. P8's, with the numbers above.
+- **The quick view reads `tour.next` unguarded.** It opens from a card a person has chosen, and the tour page is one click away (DECISIONS P4c.24).
+- **A short page's footer is one scroll away now**, on `/track-booking` and the like, with a little empty page above it. It looks calmer. It's a trade.
+- **The live map gives up on one reset.** From this network about one fresh load in six gets `ERR_CONNECTION_RESET` from the tile server on the style request, and the page goes straight to the still map with its note and Try again. The note is honest. Whether one automatic retry is worth it is P8's call.
+- **Eight of the ten observers are fixed from reading them, not from reproducing each.** The hero and the globe's pause, the count-up, the footer, the lazy sections, compare's strip and the search console. Nothing tests those eight with a delivery of two.
+- **What took down the second server** in the run that overlapped (LESSONS P4c.30) isn't established. It hasn't come back with one run at a time.
 
 ### Open questions for Ramin
 
@@ -1160,7 +1191,7 @@ The 1424 ms is the first page after a restart, with the optimizer's first resize
 
 ### Lessons recorded
 
-23 in `docs/LESSONS.md`, 13 of them `kind: design`. **P4c.19 was wrong as first written:** it said a cold server, a test was bent to fit, and the whole suite proved otherwise. It's been rewritten with the real cause.
+32 in `docs/LESSONS.md`, 16 of them `kind: design`. **P4c.19 was wrong as first written:** it said a cold server, a test was bent to fit, and the whole suite proved otherwise. It's been rewritten with the real cause. **So was my explanation of the low contrast readings**, which is P4c.29.
 
 - **P4c.1** (design): A "last minute" tile counted tours leaving soon, and 11 of its 21 were at full price: the sale was on another date
 - **P4c.2** (my-mistake): `aspect-ratio` with `min-height` widened a map past its column: 18 px of sideways scroll on a Persian phone only
@@ -1185,6 +1216,15 @@ The 1424 ms is the first page after a restart, with the optimizer's first resize
 - **P4c.21** (design): A dot that appears on a toggle went beside the label's words, and every toggle pushed them 14 px sideways, on a label a phone had no room to spare
 - **P4c.22** (tools): A test's title is a claim: two of mine promised a keyboard, an error state and blocked storage, and their bodies checked none of them
 - **P4c.23** (design): A format example that could be a real value trips the test against real values: choose one the format can't produce
+- **P4c.24** (design): The first 64 KB of a document holds a route's skeleton and the footer: a pause there paints a footer the real page then pushes away, and a test catches it one run in three
+- **P4c.25** (tools): Freezing "today" for a test run: what looked like one environment variable needed two tests moved, because `NEXT_PUBLIC_` is inlined and a browser clock can't move it
+- **P4c.26** (design): A shared link put one tour in a three-column table, then the rest: 0.2989 on most loads, and my CLS test had only ever opened the page empty
+- **P4c.27** (tools): Chrome tracks a box's top edge whether it paints anything or not: an invisible flex column growing upward cost 0.0744, and `visibility: hidden` is the one thing that stops it
+- **P4c.28** (design): `truncate` on the date, in the row that exists to show dates, and I opened the sheet that showed it and passed it
+- **P4c.29** (tools): I explained two odd contrast readings as "a frame with no hero painted". When the script finally kept the picture, the hero was perfect: it had read the words against themselves
+- **P4c.30** (tools): A background run reported "stopped" and kept going for 42 more minutes: two proofs shared one port, and 8 e2e tests failed on a server that wasn't the one they were written for
+- **P4c.31** (tools): "The shell is ready" says nothing about the page: a test measured where to scroll while the page was still in React's hidden div, read 0, stayed at the top, and waited 30 s on a map nobody had asked for
+- **P4c.32** (not-in-docs): `([entry]) =>` on an IntersectionObserver reads the oldest change, not the current one: a visitor who scrolled during hydration got a still map for good, and only a repeated test that wasn't about this caught it
 
 ### Handover for P4d, P5a, P6 and P7f
 
@@ -1207,6 +1247,8 @@ The 1424 ms is the first page after a restart, with the optimizer's first resize
 
 **Reaching each booking status (Ramin, and anyone reviewing):** open `/track-booking?samples=1`, on any build with the seeded book, and choose one: eleven rows, one for each state, four of them the cancelled ones by refund. On a plain build the address is the switch, and nothing about it shows otherwise. With `NEXT_PUBLIC_DEMO_MODE=true` a button offers them. `NEXT_PUBLIC_API_MODE=http` or `NEXT_PUBLIC_TRACK_SAMPLES=off` removes them. "Track another booking" returns to the list, since a reload stays on the status page until the tab closes.
 
+**Everyone who adds a page:** `.site-main` is a screen tall less the header, so don't give a page its own `min-height: 100svh`, and `<HeaderOverPhoto />` still goes first: the page takes the negative margin now, not the header (DECISIONS P4c.22). A date from a card or a file can be a day behind the browser: `/compare` and the Tour Card check it against `useToday()` (DECISIONS P4c.24). An observer's callback takes `entries`, never `([entry])`, and lint says so (LESSONS P4c.32).
+
 **Everyone who adds a list with a skeleton and a detail route under it:** use a route group, as `destinations/(list)/` does, and render `<HeaderOverPhoto />` first in the skeleton (DECISIONS P4c.21, LESSONS P4c.19). `node scripts/qa/paused-document.mjs <path...>` shows it in under a minute, on a server on :6602.
 
-**Tests:** `tests/fixtures/discover.spec.ts`, 8 minutes. `/fixtures/destination-empty` is the real page with nothing to say. `node scripts/qa/discover.mjs sweep|hero|weight|motion|wizard|track`, `scripts/qa/discover-axe.mjs` and `scripts/qa/paused-document.mjs`. Git Bash needs `MSYS_NO_PATHCONV=1` for a path argument.
+**Tests:** A fixture run lives on one day, so anything that needs the day to move goes in `tests/e2e/earlier-day.spec.ts` on the plain build (DECISIONS P4c.23); the fixture build prints its day on the first line. To hold a document where a pause lands, `scripts/qa/paused-proxy.mjs` (`startPausedProxy`, `readPausedPage`). `/fixtures/seeded-stale` is `useSeededQuery` given an old seed. To read where something is on a streamed page, wait for it to be visible first, as `topOf` in `tours.spec.ts` does (LESSONS P4c.31). One run on :6602 at a time, and check it's the only one (LESSONS P4c.30). `tests/fixtures/discover.spec.ts`, 8 minutes. `/fixtures/destination-empty` is the real page with nothing to say. `node scripts/qa/discover.mjs sweep|hero|weight|motion|wizard|track`, `scripts/qa/discover-axe.mjs` and `scripts/qa/paused-document.mjs`. Git Bash needs `MSYS_NO_PATHCONV=1` for a path argument.

@@ -99,8 +99,8 @@ export function FooterQr({ label }: { label: string }) {
     const element = box.current
     if (!element) return
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
           setNear(true)
           observer.disconnect()
         }

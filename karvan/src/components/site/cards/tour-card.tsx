@@ -10,6 +10,7 @@ import { ArrowNext } from "@/components/icons/directional"
 import { IntentLink } from "@/components/site/intent-link"
 import { CompareTourButton, SaveTourButton } from "@/components/site/save-tour"
 import { useCurrency, useMoney } from "@/components/site/use-money"
+import { useToday } from "@/lib/clock-react"
 import { formatDay, formatDays, formatNumber, formatRating } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
 import type { TourCardData } from "@/lib/site/tour-card-data"
@@ -163,6 +164,7 @@ export function TourPrice({ from, was, compactToman, inline }: { from: number; w
 function TourFacts({ tour }: { tour: TourCardData }) {
   const locale = useLocale() as Locale
   const t = useTranslations("cards.tour")
+  const today = useToday()
   const few = tour.seats !== null && tour.seats <= FEW_SEATS
   return (
     <>
@@ -177,7 +179,9 @@ function TourFacts({ tour }: { tour: TourCardData }) {
         </li>
         <li className="col-span-2 flex min-w-0 items-center gap-1.5">
           <CalendarDays aria-hidden="true" className="size-3.5 shrink-0" />
-          <span className="truncate">{tour.next ? t("next", { date: formatDay(locale, tour.next, "dayMonth") }) : t("noDates")}</span>
+          <span className="truncate" data-next={tour.next && tour.next > today ? tour.next : undefined}>
+            {tour.next && tour.next > today ? t("next", { date: formatDay(locale, tour.next, "dayMonth") }) : t("noDates")}
+          </span>
         </li>
       </ul>
       <p className="flex min-h-5 min-w-0 items-center gap-1.5 text-[0.8125rem]">

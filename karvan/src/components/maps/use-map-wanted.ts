@@ -9,8 +9,9 @@ export function useMapWanted(box: RefObject<HTMLElement | null>) {
     const element = box.current
     if (!element || !matchMedia("(min-width: 64rem)").matches) return
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
+      (entries) => {
+        // Every change since the last delivery, oldest first. The page moving before the first got here gives [not in view, in view], and then nothing more (docs/LESSONS.md, P4c.32).
+        if (entries.some((entry) => entry.isIntersecting)) {
           setWanted(true)
           observer.disconnect()
         }

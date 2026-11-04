@@ -15,8 +15,8 @@ export function CountUpLite({ to, locale, fraction = 0, className }: { to: numbe
     const final = element.textContent
     let frame = 0
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
         observer.disconnect()
         const started = performance.now()
         const tick = (time: number) => {

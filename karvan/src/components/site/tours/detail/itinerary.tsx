@@ -46,8 +46,8 @@ function RouteMap({
     const element = box.current
     if (!element) return
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
           setInView(true)
           observer.disconnect()
         }

@@ -22,9 +22,13 @@
   }
 }
 
-/* What a page says about itself, in its own HTML, so the very first paint is right and no script has to run (DECISIONS P3.1). */
-body:has([data-header-tone="photo"]) .site-header {
-  margin-block-end: calc(var(--header-h) * -1);
+/*
+ * What a page says about itself, in its own HTML, so the very first paint is right and no script has to run (DECISIONS P3.1).
+ * The page pulls itself up under the header, and <main> stays where it is: if <main> moved when this word arrived, a pause in the document before it would be a 64 px shift of everything painted so far (docs/LESSONS.md, P4c.19 and P4c.24).
+ */
+.site-main > :has([data-header-tone="photo"]),
+.site-main > [data-header-tone="photo"] + * {
+  margin-block-start: calc(var(--header-h) * -1);
 }
 
 .site-header {
@@ -347,6 +351,11 @@ html:not([data-role="admin"]) .when-admin {
   inset-block-end: 0;
   display: flex;
   flex-direction: column;
+  /* Chrome tracks a box's top edge whether it paints or not, unless it's hidden. What's in here stays put when consent arrives above it, but this box growing upward counted as 0.0744 on a phone (docs/LESSONS.md, P4c.27). */
+  visibility: hidden;
+}
+.dock-column > * {
+  visibility: visible;
 }
 .dock-column > * > *,
 .dock-corners > * {
@@ -503,6 +512,15 @@ html:not([data-role="admin"]) .when-admin {
 }
 
 /* ---- Footer: room for the dock at the end of the page, so its links can always be reached. ---- */
+/*
+ * A document's first 64 KB holds a route's skeleton and the footer, and the real page comes after them. If a pause lands there, the footer is on screen when a skeleton shorter than its page is replaced, and it's what moves: 0.0329 to 0.0626 CLS (docs/LESSONS.md, P4c.24).
+ * So <main> is a screen tall, less the header: the footer starts at or below the fold on a page of any length, before and after. flow-root keeps a first child's margin inside it, or a skeleton and its page could move <main> by differing in margin.
+ */
+.site-main {
+  display: flow-root;
+  min-height: calc(100svh - var(--header-h));
+}
+
 .site-footer {
   padding-block-end: calc(var(--dock-h) + 1.5rem);
 }
