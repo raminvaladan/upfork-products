@@ -106,8 +106,27 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
   booking per status (`NEXT_PUBLIC_TRACK_SAMPLES=off` removes it). P4c's six questions in `docs/PROGRESS.md`: two new promises, the
   styles' claims, the tab's name "Plan with AI" (no model behind it), crowd level as "our own reading", five phrases, the two chips.
   Flash and Seasonal deals are rules, not campaigns, because the book has no flash campaign.
+- From P4d: CLS up to 0.00967 on `/fa/partners` and 0.00667 on `/fa/legal/terms` on cold loads, the Persian font swap again, a
+  section moving 27 px. About's scroll-driven route and the reading bar have fallbacks that ran only under reduced motion and by
+  reading the code, never on a browser without timelines, so open them in Firefox. The filter for MapLibre's worker rejection
+  (P4d.13) comes from reading it, one load in 192. `/credits` with scripting off loads all 280 thumbnails. 260 of P4d's 340 sheets
+  are from the build before its last three changes (its reasons are in `docs/PROGRESS.md`); P8's final sheets replace them.
+- Seen by the orchestrator on P4d: About's title at 1440 still crosses the caravan's legs (`about-1440-light-en.jpg`), readable,
+  but look at it at the review. The live map's test skipped itself once in my re-run because the tile server didn't answer, and
+  passed when run alone: the same reset P4c counted, so a full run can read 301 and 1 skipped without anything being wrong.
+- Before listing, from P4d: search the web for every invented name, which nobody has yet: Ashgrove Medal, Whitethorn Prize, Slow
+  Mile Prize, The Longitude Letter, Orrin & Vale, Northway Monthly, Tessera Journal. Replace any that belongs to a real body.
+- At the review, from P4d: about 400 new Persian strings, four legal documents, About, careers, partners, gift cards, 52 journal
+  blocks and 98 headings, read by nobody but the writers. P4d's seven questions in `docs/PROGRESS.md`: five new promises, the consent
+  card's words against what the code does, a newsletter that says it sent a link and doesn't, "the price on the page is the price
+  you pay" beside 8% taxes, the invented press and prizes, five phrases, and the Hafez line in About's Persian. Also one word for a
+  deposit (the footer says «پیش‌پرداخت», the articles «بیعانه»), and the Isfahan desk, a second office P4d added (DECISIONS P4d.5).
 
 ## Notes for later phases (from the orchestrator)
+
+- **P5a (from P4d):** the gift calendar's test reads back that a day was picked, not which, so L-VHAN (a picked day a day early
+  east of UTC) isn't proven on it. `deliverOn` reaches your review step: test the exact day there. Flip the `/checkout?gift=draft`
+  allowance in `tests/fixtures/editorial.spec.ts` when the route is real.
 
 - **P4a (done):** the hero opens on `hero-1`, Ramin's choice. `hero-5` is the spare (B12): it's soft and has a mast in frame.
 - **Correction, 2026-11-03:** the orchestrator wrote here that `hero-1` shows brand writing on its balloons. That was wrong:
