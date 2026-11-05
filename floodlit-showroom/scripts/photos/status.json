@@ -1,0 +1,21 @@
+{
+  "summary": [
+    "5 of 7 shoes pass at focus size. Target was 10 pairs, at least 4 strongly coloured. Strongly coloured at full size: 1 (red-high).",
+    "All real photographs. coral-runner and blue-runner are 1280 px previews, below the 3000 px rule, shown only at their true size.",
+    "Each shoe: shelf size at left, focus size at 100% at right. Composited in linear light. No room lighting yet: this judges cut-outs only."
+  ],
+  "shoes": [
+    {"id": "red-high", "order": 1, "verdict": "PASS. Sharp to full size. The one strongly coloured shoe.", "note": "High-top."},
+    {"id": "court-panel", "order": 2, "verdict": "PASS. Sharp. Neutral.", "note": "Printed word and device cloned off the tongue. Shot from below: belongs in the top row."},
+    {"id": "white-trainer", "order": 3, "verdict": "PASS after re-cut: the first cut had lost the outsole's lower layer. Neutral.", "note": ""},
+    {"id": "mesh-runner", "order": 4, "verdict": "PASS at 100%, but soft: the source file is heavily compressed. Zoom must stay low. Neutral.", "note": ""},
+    {"id": "black-lace", "order": 5, "verdict": "PASS at 100%, but the softest: same compression. Zoom must stay low. Neutral.", "note": "Vanishes without light on the night wall."},
+    {"id": "coral-runner", "order": 6, "verdict": "FAIL: 1003 px, under half of focus size. Coloured.", "note": "Passes only if the 6016 px original can be had."},
+    {"id": "blue-runner", "order": 7, "verdict": "FAIL: 978 px, under half of focus size. Coloured.", "note": "Passes only if its original can be had."}
+  ],
+  "walls": [
+    {"tag": "painted-plaster", "label": "A, painted plaster (recommended): CC0, a real wall scanned from many photographs, with its measured relief"},
+    {"tag": "plastered-wall", "label": "B, plastered wall: CC0, scanned the same way, with a busier fine crackle"},
+    {"tag": "stained-coat", "label": "C, smooth coat: CC0, one single photograph. Calm, but with a stain along its top edge that would need cropping"}
+  ]
+}

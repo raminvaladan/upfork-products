@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+dist
+.env*
+*.log
+# Photo sources and working files stay on this machine
+photos-source/
+photos-work/
+__pycache__/
+# The approval sheets are large and stay on this machine
+docs/photos-sheet-*.png
