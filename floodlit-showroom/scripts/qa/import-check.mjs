@@ -89,7 +89,9 @@ if (args.includes("--scan")) {
   console.log("scan", JSON.stringify({ ok: answer.ok, files: job.files.length, demos: job.demos.length, findings: answer.findings?.map((f) => `${f.level} ${f.code} ${f.file}:${f.line} ${f.message?.slice(0, 90)}`) }, null, 1));
 }
 
-if (args.includes("--build")) {
+// --prepare writes the build folder and its job.json without building: run builder/build.mjs on it yourself, since a
+// build started from here with spawnSync once sat for 15 minutes after it had finished (lesson 72).
+if (args.includes("--build") || args.includes("--prepare")) {
   // On the site the importer points the code at the hosted copies of the pictures, on another origin. Here the same:
   // public/ is served on :6702 with the same open CORS header the hosted copies have, and the paths point there.
   // In its own process: the build below blocks this one.
@@ -121,6 +123,7 @@ if (args.includes("--build")) {
   };
   const jobPath = path.join(work, "job.json");
   writeFileSync(jobPath, JSON.stringify(job, null, 1));
+  if (args.includes("--prepare")) process.exit(0);
   const run = spawnSync(process.execPath, ["build.mjs", jobPath], {
     cwd: builder,
     encoding: "utf8",

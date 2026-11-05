@@ -1,5 +1,25 @@
 # Progress
 
+## After listing: the phone preview froze (2026-11-06)
+
+**Reported by Ramin**, relayed by the supervising session: on the product page, with the live preview at its phone width on a computer, a click on a shoe walked the camera up, then the sheet stayed an empty dark block with its own scrollbar and nothing answered until a reload. He also found the phone and tablet behaviour rough in general.
+
+**Cause:** locking the page's scroll in focus (`overflow: hidden` on `<html>`) took away the frame's classic 15 px scrollbar, so the wall grew from 373 to 388 px at the moment of the click. The new size laid the room out again, and `setLayout` threw away the walk before its mark at u = 0.55, the panel's only cue. The camera still arrived on its springs; the panel never came. Every check had passed because headless Chrome hides scrollbars (lessons 73 to 75).
+
+**Fixed:**
+
+- The scroll lock keeps the scrollbar's gutter where there was one, and sets `overscroll-behavior: none` (lesson 74).
+- A path cut short runs its unrun mark, and the page shows the panel anyway after 1.8 s of the page being visible (lessons 75 and 81).
+- On a phone the sheet rises with its words instead of waiting empty under the walking camera (lesson 76).
+- Walking back, the wall's words wait for the room's new `home` cue, with a 1.5 s safety net, instead of landing on the wrong shoes (lesson 77).
+- Swipes are timed with the events' own `timeStamp` (lesson 78). In focus the canvas takes `touch-action: none` and the sheet `pan-y` (lesson 79, found by reading). The sheet's scrollbar is thin.
+
+**New checks:** `scripts/qa/site-frame.mjs` (the site's preview as a computer shows it: a desktop window, the built preview in a sandboxed frame at 390 and 768, the preview's policy, real scrollbars, and a resize in mid-walk) and `scripts/qa/motion-sweep.mjs` with `sweep_sheet.py` (seven phone and tablet sizes, mouse and touch, stills from the middle of every move). `import-check.mjs --prepare` writes the build folder without running the builder (lesson 72).
+
+**Lessons recorded:** 9 (numbers 73 to 81). Total 81.
+
+**Not tested:** a real phone, a real tablet, Safari, Firefox, a real Android pull-to-refresh. Frame times still not measured on a quiet machine: the laptop ran at about 80% load with under 1 GB free throughout.
+
 ## P6: finish (2026-11-05 and 06)
 
 **Approved for listing** on 2026-11-05 after a look at :6800, relayed by the supervising session in Ramin's words: "اوکی floodlite رو روی پورت 6800 دیدم اوکیه آمادش کن برای لیست شدن".

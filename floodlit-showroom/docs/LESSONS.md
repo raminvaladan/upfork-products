@@ -399,3 +399,52 @@ The brief began as real photographs only. During this phase Ramin allowed AI-gen
 - **Happened:** run through the check script, which also had a picture server running as a child, the builder wrote its preview and posters within a minute, and the script never came back. Run on its own, the same job ended in 37 s with its answer.
 - **Do:** run `builder/build.mjs` directly, with the picture server in its own shell, and read its one line of JSON. I did not find out which handle held the script.
 
+
+## After listing: the phone preview froze (2026-11-06)
+
+Ramin, on the site's product page with the live preview set to its phone width, on a computer: a click on a shoe walked the camera up, then the sheet stayed an empty dark block with its own scrollbar, no title, no back button, no sizes, and nothing answered until a reload. Every check had passed.
+
+### 73. Headless Chrome hides scrollbars, so the tests never saw the one thing that broke (kind: tools)
+
+- **Happened:** Playwright starts headless Chrome with `--hide-scrollbars`, so every page in every check had no scrollbar width. The site's preview at phone width on a computer shows a classic 15 px scrollbar, because the wall is taller than the frame. The same build, at the same size, in a frame built like the site's with `ignoreDefaultArgs: ["--hide-scrollbars"]`, showed Ramin's screen exactly: the panel never came, in 3 s. The live page had passed with a mouse click, headless, a few minutes earlier.
+- **Do:** test the preview the way the site shows it on a computer: a desktop window, the built `preview.html` in a sandboxed frame at 390 and 768, the preview's own policy, and real scrollbars. `scripts/qa/site-frame.mjs`.
+
+### 74. Locking the page's scroll took the scrollbar away, widened the page, and the room laid out again in mid-walk (kind: my-mistake)
+
+- **Happened:** opening a shoe on a phone-sized view sets `overflow: hidden` on `<html>`. With a classic scrollbar that removes it, so the wall's width went from 373 to 388 px at the moment of the click. The ResizeObserver saw a new size, the layout changed, and the room's `setLayout` ended the walk.
+- **Do:** keep the gutter while the scroll is locked: `scrollbar-gutter: stable` on `<html>`, set only when there was a bar to begin with (`innerWidth - clientWidth > 0`), and put back on unlock. The width now holds at 373 through opening and closing.
+
+### 75. A walk cut short never gave the panel its cue (kind: my-mistake)
+
+- **Happened:** the panel enters when the walk reaches u = 0.55, through a mark on the path. `setLayout` threw the path away (`path = null`) before that, so the mark never ran: the camera still arrived, carried by its springs, and the panel waited for ever. Any new layout in mid-walk would do it: a dragged window, a turned phone.
+- **Do:** a path cut short runs its unrun mark at once. And a safety net: if the panel has not come 1.8 s after a shoe opens, it comes anyway. Proved by resizing the frame from 390 to 420 px during the walk: the panel came at 476 ms, before the walk's own cue would have.
+
+### 76. On a phone the sheet arrived empty, 0.7 s before what is on it (kind: my-mistake)
+
+- **Happened:** frames from the middle of the walk showed the sheet's dark background up at the moment of the tap, empty, while the camera was still walking, and its words only from about 0.9 s. The background was the stacked panel's own, always on; only its contents waited for the cue. That empty block was also what the frozen screen showed.
+- **Do:** the sheet comes up with its words: hidden and 28 px low until the cue, then up on the room's ease. Walking along it stays, and only its words change.
+
+### 77. Walking back, the wall's words came back at once and landed on the wrong shoes (kind: my-mistake)
+
+- **Happened:** closing hides the focus view and shows the wall's HTML (heading, names, prices) on its 0.22 s fade, while the camera takes 0.84 s to walk back. Frames from the middle of the walk showed the names at their rest places over a camera still close in, under the wrong shoes.
+- **Do:** the room says when it is nearly home (the walk back's mark at u = 0.82, a new `home` event from the host), and the words wait for it, with a 1.5 s safety net. With reduced motion it comes at once.
+
+### 78. A swipe timed in the handler is as slow as the thread (kind: my-mistake)
+
+- **Happened:** a swipe counts only if the finger was down under 700 ms, timed with `performance.now()` in the touch handlers. A busy thread runs those handlers late, so a quick swipe can measure as slow. In the sweep, CDP's touch events made it worse: each was stamped when it arrived, and a 0.2 s drag on the larger tablets arrived over 1.0 to 1.8 s.
+- **Do:** time the swipe with the events' own `timeStamp`. In tests, give `Input.dispatchTouchEvent` a `timestamp` for each event, 16 ms apart, as a finger would; then every swipe on every size walked along and stepped back.
+
+### 79. In focus, the room's gestures should be its own (kind: design)
+
+- **Found by reading, not seen:** the canvas had `touch-action: pan-y` at phone widths, in focus too. A drag down is the room's "step back", but the browser may take it first: on a page that cannot scroll, a drag down from the top is a pull-to-refresh on Android Chrome. No real Android phone was tried here.
+- **Do:** in focus, `touch-action: none` on the canvas, `pan-y` on the sheet so it still scrolls, and `overscroll-behavior: none` on `<html>` while the page is locked.
+
+### 80. A recorded video's frame times would not line up with the steps (kind: tools)
+
+- **Happened:** Playwright's `recordVideo` gave 459 frames over 18.3 s for a run whose steps spanned 19.0 s, so a frame read at "the step's time plus 300 ms" was from another moment: one sheet seemed to show the bag closing a shoe when it had not.
+- **Do:** for frames from the middle of a move, take screenshots back to back from the moment the move starts and name each by its true time since then (`scripts/qa/motion-sweep.mjs`, `sweep_sheet.py`). Fewer frames, each one where it says it is.
+
+### 81. A safety net that counts in a hidden tab fires while the walk is paused (kind: my-mistake)
+
+- **Happened:** the first version of lesson 75's safety net was a plain 1.8 s `setTimeout`. In a hidden tab the room stops drawing and its walk pauses, but the page's timers still run, so the net brought the panel in while the walk stood still halfway. The old hidden-tab check caught it: "the panel came in while hidden".
+- **Do:** a fallback for something that pauses must pause too: `whileVisible(ms, then)` counts only while `document.visibilityState` is not `hidden`, and starts again on return. The hidden-tab check then passed 7 of 7, its paused-walk case included.
