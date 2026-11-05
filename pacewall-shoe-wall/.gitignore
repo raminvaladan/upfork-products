@@ -9,3 +9,8 @@ photos-source/
 photos-work/
 .venv-photos/
 __pycache__/
+tsconfig.tsbuildinfo
+next-env.d.ts
+pacewall-shoe-wall.zip
+test-results/
+qa-output/
