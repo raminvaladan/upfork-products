@@ -28,6 +28,36 @@ const stats = (values) => {
   return { n: a.length, median: +at(0.5).toFixed(2), p95: +at(0.95).toFixed(2), max: +a[a.length - 1].toFixed(2) };
 };
 
+/** GPU time of each frame of a walk, from the GPU's own timer, stepped by hand so every frame is measured. */
+async function gpuTimes(page, command, frames = 90) {
+  return page.evaluate(
+    async ({ command, frames }) => {
+      const gl = document.getElementById("room").getContext("webgl2");
+      const ext = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+      if (!ext) return null;
+      if (command) window.__room[command.name](...command.args);
+      const queries = [];
+      for (let i = 0; i < frames; i++) {
+        const q = gl.createQuery();
+        gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+        window.__advance(16.7);
+        gl.endQuery(ext.TIME_ELAPSED_EXT);
+        queries.push(q);
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+      const out = [];
+      for (const q of queries) {
+        for (let tries = 0; tries < 200 && !gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE); tries++) await new Promise((r) => requestAnimationFrame(r));
+        if (gl.getParameter(ext.GPU_DISJOINT_EXT)) continue;
+        out.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
+        gl.deleteQuery(q);
+      }
+      return out;
+    },
+    { command, frames },
+  );
+}
+
 /** Reads the log of frames since a mark. */
 async function take(page, from) {
   return page.evaluate((f) => window.__log.slice(f), from);
@@ -76,6 +106,25 @@ try {
   await p.waitForFunction("window.__ready", null, { timeout: 120000 });
   console.log("renderer", await p.evaluate("window.__renderer"));
 
+  if (mode === "gpu") {
+    const sizes = [[1440, 900, 1], [1920, 1080, 1], [390, 844, 2]];
+    for (const [width, height, deviceScaleFactor] of sizes) {
+      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor });
+      const page = await context.newPage();
+      await page.goto(`http://127.0.0.1:${port}/live.html?manual=1`);
+      await page.waitForFunction(() => window.__ready === true);
+      for (let i = 0; i < 40; i++) await page.evaluate(() => window.__advance(16.7));
+      const walk = await gpuTimes(page, { name: "open", args: [2] });
+      const along = await gpuTimes(page, { name: "step", args: [1] }, 60);
+      const back = await gpuTimes(page, { name: "close", args: [] }, 60);
+      if (!walk) {
+        console.log("no GPU timer in this browser");
+      } else {
+        console.log(`${width}x${height} at ${deviceScaleFactor}x: walk up`, stats(walk), "along", stats(along), "back", stats(back));
+      }
+      await context.close();
+    }
+  }
   if (mode === "pacing") {
     await sleep(p, 900);
     // Idle: after the still is built, nothing draws.

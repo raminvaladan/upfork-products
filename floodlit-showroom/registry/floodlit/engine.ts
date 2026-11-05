@@ -30,6 +30,8 @@ export type RoomAssets = {
 };
 
 export type ShoeState = {
+  /** 0..1: how far the larger picture has faded in. */
+  largeMix?: number;
   level: number;
   exposure: number;
   mipBias: number;
@@ -135,15 +137,17 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     stencil: false,
     premultipliedAlpha: true,
     powerPreference: "high-performance",
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: false,
   }) as WebGL2RenderingContext | null;
   if (!gl) throw new Error("no webgl2");
   if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) {
     throw new Error("no float render target");
   }
-  const realDraw = gl.drawArrays.bind(gl);
+  // From the prototype: after a restored context this is the same object, already wrapped once.
+  const realDraw = WebGL2RenderingContext.prototype.drawArrays.bind(gl);
   gl.drawArrays = (mode: number, first: number, count: number) => {
     drawCalls++;
+    totalDraws++;
     realDraw(mode, first, count);
   };
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
@@ -194,6 +198,11 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     shadows: gl.createTexture()!,
   };
   const shoeTextures: WebGLTexture[] = [];
+  // Larger pictures, for the shoe in focus and those next to it. Decoded off to one side, uploaded a step per frame.
+  type Large = { texture: WebGLTexture | null; bitmap: ImageBitmap | null; ready: boolean; bytes: number };
+  const larges = new Map<number, Large>();
+  let baseBytes = 0;
+  let totalDraws = 0;
   let shoes: RoomShoe[] = [];
   let flip = 0;
   const failedShoes = new Set<number>();
@@ -222,6 +231,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
   }
 
   function shoeTexture(index: number, bitmap: ImageBitmap) {
+    baseBytes += Math.round(bitmap.width * bitmap.height * 4 * 1.34);
     const texture = shoeTextures[index] ?? (shoeTextures[index] = gl!.createTexture()!);
     gl!.bindTexture(gl!.TEXTURE_2D, texture);
     gl!.pixelStorei(gl!.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl!.NONE);
@@ -310,6 +320,72 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
       shoeTexture(index, await loadBitmap(url, { premultiplyAlpha: "premultiply", colorSpaceConversion: "none" }));
     } catch {
       // The smaller picture stays. The walk never waits for this one.
+    }
+  }
+
+  /** Fetch and decode a larger picture. Nothing touches the GPU yet, so this can never make a frame late. */
+  async function requestLarge(index: number): Promise<boolean> {
+    const url = shoes[index]?.large;
+    if (!url || url === shoes[index].src || failedShoes.has(index) || larges.has(index)) return false;
+    const entry: Large = { texture: null, bitmap: null, ready: false, bytes: 0 };
+    larges.set(index, entry);
+    try {
+      const bitmap = await loadBitmap(url, { premultiplyAlpha: "premultiply", colorSpaceConversion: "none" });
+      // Let go while it was on its way.
+      if (larges.get(index) !== entry) {
+        bitmap.close();
+        return false;
+      }
+      entry.bitmap = bitmap;
+      return true;
+    } catch {
+      larges.delete(index); // the smaller picture stays, and the walk never waited for this one
+      return false;
+    }
+  }
+
+  /** One step of one upload: the picture in one frame, its smaller levels in the next. True if there was work. */
+  function pumpUpload(): boolean {
+    for (const entry of larges.values()) {
+      if (entry.ready || !entry.bitmap) continue;
+      const g = gl!;
+      if (!entry.texture) {
+        const texture = g.createTexture()!;
+        g.bindTexture(g.TEXTURE_2D, texture);
+        const { width, height } = entry.bitmap;
+        const levels = Math.floor(Math.log2(Math.max(width, height))) + 1;
+        g.texStorage2D(g.TEXTURE_2D, levels, g.RGBA8, width, height);
+        g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE);
+        g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, g.RGBA, g.UNSIGNED_BYTE, entry.bitmap);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+        if (aniso) g.texParameterf(g.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+        entry.texture = texture;
+        entry.bytes = Math.round(width * height * 4 * 1.34);
+        return true;
+      }
+      g.bindTexture(g.TEXTURE_2D, entry.texture);
+      g.generateMipmap(g.TEXTURE_2D);
+      entry.bitmap.close();
+      entry.bitmap = null;
+      entry.ready = true;
+      return true;
+    }
+    return false;
+  }
+
+  const largeReady = (index: number) => larges.get(index)?.ready ?? false;
+
+  /** Keep only these. The rest go back to the smaller picture. */
+  function keepLarge(keep: (index: number) => boolean) {
+    for (const [index, entry] of larges) {
+      if (keep(index)) continue;
+      entry.bitmap?.close();
+      if (entry.texture) gl!.deleteTexture(entry.texture);
+      larges.delete(index);
     }
   }
 
@@ -553,6 +629,11 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
         g.uniform3f(p.u.uScale, slot.card.w, slot.card.h, 1);
         bind2D(0, shoeTextures[i]);
         g.uniform1i(p.u.uShoe, 0);
+        const large = larges.get(i);
+        const largeMix = large?.ready ? (st.largeMix ?? 0) : 0;
+        if (largeMix > 0) bind2D(1, large!.texture!);
+        g.uniform1i(p.u.uShoeLarge, 1);
+        g.uniform1f(p.u.uLargeMix, largeMix);
         g.uniform1f(p.u.uMipBias, st.mipBias);
         g.uniform1f(p.u.uExposure, st.exposure);
         g.uniform3fv(p.u.uLedColor, led as unknown as number[]);
@@ -614,9 +695,13 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     g.drawArrays(g.TRIANGLES, 0, 3);
   }
 
+  let small = false;
+
   function samplesFor(w: number, h: number): number {
     const limit = gl!.getParameter(gl!.MAX_SAMPLES) as number;
-    const want = w * h <= 2_600_000 ? 4 : 2;
+    const pixels = w * h;
+    // Past 5 MP the pixels themselves do the work while moving, and a still is averaged anyway.
+    const want = small ? 2 : pixels <= 2_600_000 ? 4 : pixels <= 5_000_000 ? 2 : 0;
     return Math.min(limit, want);
   }
 
@@ -688,6 +773,19 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     g.finish();
   }
 
+  function stats() {
+    let largeBytes = 0;
+    let largeCount = 0;
+    for (const entry of larges.values()) {
+      largeBytes += entry.bytes;
+      if (entry.ready) largeCount++;
+    }
+    const pixels = targetW * targetH;
+    const wall = 1024 * 1024 * 4 * 1.34 * 2 + 512 * 512 * 4 * 1.34 + SHADOW_SIZE * SHADOW_SIZE * 4 * 1.34 * Math.max(1, shoes.length);
+    const targets = pixels * 8 * 2 + pixels * 8 * samples + pixels * 4;
+    return { draws: totalDraws, samples, width: targetW, height: targetH, larges: largeCount, largeBytes, baseBytes, wallBytes: Math.round(wall), targetBytes: targets, textureBytes: Math.round(baseBytes + largeBytes + wall), allBytes: Math.round(baseBytes + largeBytes + wall + targets) };
+  }
+
   function info() {
     const dbg = gl!.getExtension("WEBGL_debug_renderer_info");
     return {
@@ -698,5 +796,19 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     };
   }
 
-  return { load, useLarge, renderStill, frame, info };
+  return {
+    load,
+    useLarge,
+    requestLarge,
+    pumpUpload,
+    largeReady,
+    keepLarge,
+    renderStill,
+    frame,
+    info,
+    stats,
+    setSmall(value: boolean) {
+      small = value;
+    },
+  };
 }

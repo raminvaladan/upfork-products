@@ -44,9 +44,9 @@ const FARSI_NAMES = ["ولارو دو", "سنترا کورت", "تاویک سا�
 
 const formatToman = (amount: number) => `${Math.round(amount * 60000).toLocaleString("fa-IR")} تومان`;
 
-type LabProps = { count: number; theme: "dark" | "light" | "auto"; rtl: boolean; fail: boolean; broken: number; long: boolean; section: boolean };
+type LabProps = { count: number; theme: "dark" | "light" | "auto"; rtl: boolean; fail: boolean; broken: number; long: boolean; section: boolean; noWorker: boolean };
 
-export default function Lab({ count, theme, rtl, fail, broken, long, section }: LabProps) {
+export default function Lab({ count, theme, rtl, fail, broken, long, section, noWorker }: LabProps) {
   const [failed, setFailed] = useState(false);
   const shoes = useMemo(() => {
     const out: Shoe[] = [];
@@ -73,6 +73,7 @@ export default function Lab({ count, theme, rtl, fail, broken, long, section }: 
       shoes={shoes}
       theme={theme}
       syncUrl
+      worker={!noWorker}
       dir={rtl ? "rtl" : "ltr"}
       labels={rtl ? FARSI : undefined}
       formatPrice={rtl ? formatToman : undefined}

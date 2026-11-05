@@ -30,6 +30,8 @@ export type RoomOptions = {
   rtl?: boolean;
   /** Height of the host's header over the top of the room. */
   detailTop?: number;
+  /** A phone: holds fewer large pictures. */
+  small?: boolean;
 };
 
 export type FrameInfo = {
@@ -52,7 +54,7 @@ type Path = {
   mark?: { u: number; done: boolean; run: () => void };
 };
 
-type ShelfSprings = { level: Spring; exposure: Spring; mip: Spring; amount: Spring; levelTarget: number; pulse: Spring };
+type ShelfSprings = { level: Spring; exposure: Spring; mip: Spring; amount: Spring; levelTarget: number; pulse: Spring; large: Spring };
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -110,6 +112,7 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
   const shoeStates: ShoeState[] = [];
 
   let lastT = 0;
+  let paused = false;
   let scheduled = false;
   let manual = false;
   let stillIndex = -1;
@@ -167,7 +170,7 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
   }
 
   function schedule() {
-    if (manual || scheduled) return;
+    if (manual || scheduled || paused) return;
     scheduled = true;
     requestAnimationFrame(tick);
   }
@@ -210,8 +213,9 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
         amount: { x: 0, v: 0 },
         levelTarget: 0,
         pulse: { x: 0, v: 0 },
+        large: { x: 0, v: 0 },
       });
-      shoeStates.push({ level: 0, exposure: lighting.shoeExposure, mipBias: 0, fade: 1, panelAmount: 0 });
+      shoeStates.push({ level: 0, exposure: lighting.shoeExposure, mipBias: 0, fade: 1, panelAmount: 0, largeMix: 0 });
     }
     if (first || focused < 0) {
       goal = toGoal(restPose(next, width, height, scrollY, detailTop));
@@ -562,6 +566,15 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
         critical(s.mip, mipGoal, 6, dt);
         const amountGoal = dimTarget > 0 && !isFocus ? 1 : 0;
         critical(s.amount, amountGoal, 7, dt);
+        // The larger picture fades in once it is on the GPU, and a lost one simply never comes.
+        const largeGoal = engine.largeReady(i) ? 1 : 0;
+        if (largeGoal === 0) {
+          s.large.x = 0;
+          s.large.v = 0;
+        } else {
+          critical(s.large, 1, 9, dt);
+          if (!settled(s.large, 1, 0.002, 0.01)) moving = true;
+        }
         if (
           !settled(s.level, levelGoal, 0.0015, 0.01) ||
           !settled(s.exposure, exposureGoal, 0.001, 0.005) ||
@@ -572,7 +585,29 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
         }
       }
     }
+    // One upload step a frame, and none during a walk: the walk never waits for a picture.
+    if (!path && engine.pumpUpload()) moving = true;
     return moving;
+  }
+
+  /** Larger pictures for this shoe and those next to it. Far ones are let go. */
+  function preload(index: number) {
+    if (!layout) return;
+    const n = layout.slots.length;
+    const near = (i: number, centre: number) => {
+      const d = Math.abs(i - centre);
+      return Math.min(d, n - d) <= 1;
+    };
+    const centre = focused >= 0 ? focused : index;
+    const limit = options.small ? 3 : 5;
+    let held = 0;
+    for (let i = 0; i < n; i++) if (engine.largeReady(i)) held++;
+    if (held >= limit) engine.keepLarge((i) => near(i, centre) || near(i, index));
+    for (const k of [index, (index + 1) % n, (index - 1 + n) % n]) {
+      void engine.requestLarge(k).then((arrived) => {
+        if (arrived) wake();
+      });
+    }
   }
 
   function buildState(): RoomState {
@@ -617,6 +652,7 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
       st.mipBias = Math.max(0, s.mip.x) + bag.x * 2.6;
       st.panelAmount = Math.max(0, Math.min(1, s.amount.x));
       st.fade = 1;
+      st.largeMix = Math.min(1, Math.max(0, s.large.x));
     }
     return {
       lighting,
@@ -671,11 +707,29 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
 
   function tick(t: number) {
     scheduled = false;
+    if (paused) return;
     if (step1(t)) schedule();
     else lastT = 0; // the next wake starts a fresh clock: no huge first step
   }
 
+  /**
+   * A worker's animation frames keep coming in a hidden tab, so the page says when it is hidden. The next frame after
+   * coming back looks like a long gap, and a long gap pauses the walk rather than jumping it.
+   */
+  function setVisible(visible: boolean) {
+    paused = !visible;
+    if (visible) schedule();
+  }
+
+  /** The context has gone: stop asking it for anything. */
+  function stop() {
+    manual = true;
+  }
+
   return {
+    preload,
+    setVisible,
+    stop,
     setLayout,
     setTheme,
     hover,

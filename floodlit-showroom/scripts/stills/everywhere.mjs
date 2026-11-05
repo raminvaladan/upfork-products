@@ -56,12 +56,24 @@ async function open(url, options = {}) {
   page.on("pageerror", (e) => problems.push(e.message));
   if (options.noGl) {
     await page.addInitScript(() => {
+      // No WebGL anywhere: nothing to hand to a worker either.
+      delete HTMLCanvasElement.prototype.transferControlToOffscreen;
       const real = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (kind, ...more) {
         return kind === "webgl2" || kind === "webgl" ? null : real.call(this, kind, ...more);
       };
     });
   }
+  await page.addInitScript(() => {
+    const Real = window.Worker;
+    window.__workers = [];
+    window.Worker = class extends Real {
+      constructor(...args) {
+        super(...args);
+        window.__workers.push(this);
+      }
+    };
+  });
   await page.goto(BASE + url);
   if (wait === "ready") await page.waitForSelector('.fl-body[data-gl="ready"]', { timeout: 90000 });
   if (wait === "none") await page.waitForSelector('.fl-body[data-gl="none"]', { timeout: 30000 });
@@ -220,31 +232,40 @@ try {
   }
 
   if (want("lost")) {
-    const { context, page, problems } = await open("/");
-    await walkUp(page, 2);
-    await page.evaluate(() => {
-      const c = document.querySelector(".fl-canvas");
-      const gl = c.getContext("webgl2");
-      window.__lose = gl.getExtension("WEBGL_lose_context");
-      window.__lose.loseContext();
-    });
-    await page.waitForSelector('.fl-body[data-gl="none"]', { timeout: 4000 });
-    check("context lost: the slide-in view takes over at once", await page.locator(".fl-flat img").isVisible());
-    await page.locator('.fl-tile:not([data-out])').first().click();
-    check("context lost: buying still works", (await page.locator('.fl-pill[data-state="ready"]').count()) === 1);
-    await page.evaluate(() => window.__lose.restoreContext());
-    await page.waitForSelector('.fl-body[data-gl="ready"]', { timeout: 30000 });
-    await page.waitForTimeout(800);
-    await page.screenshot({ path: path.join(out, "restored.png") });
-    const lit = await page.evaluate(() => {
-      const c = document.querySelector(".fl-canvas");
-      const gl = c.getContext("webgl2");
-      return !gl.isContextLost();
-    });
-    check("context restored: the room comes back in focus", lit);
-    const fatal = problems.filter((p) => !/context|WebGL/i.test(p));
-    check("context lost and restored: nothing else in the console", fatal.length === 0, fatal.slice(0, 2).join(" | "));
-    await context.close();
+    // The context goes and comes back, in the worker and on the page's own thread.
+    for (const [label, url] of [["in the worker", "/"], ["on the page's thread", "/lab?noworker=1"]]) {
+      const { context, page, problems } = await open(url);
+      await walkUp(page, 2);
+      const inWorker = await page.evaluate(() => (window.__workers?.length ?? 0) > 0);
+      check(`${label}: it is where it should be`, inWorker === (label === "in the worker"));
+      const lose = (method) =>
+        page.evaluate(
+          ({ method, inWorker }) => {
+            if (inWorker) {
+              window.__workers[0].postMessage({ type: "call", method, args: [] });
+              return;
+            }
+            const gl = document.querySelector(".fl-canvas").getContext("webgl2");
+            window.__lose = window.__lose ?? gl.getExtension("WEBGL_lose_context");
+            if (method === "debugLose") window.__lose.loseContext();
+            else window.__lose.restoreContext();
+          },
+          { method, inWorker },
+        );
+      await lose("debugLose");
+      await page.waitForSelector('.fl-body[data-gl="none"]', { timeout: 6000 });
+      check(`context lost ${label}: the slide-in view takes over at once`, await page.locator(".fl-flat img").isVisible());
+      await page.locator('.fl-tile:not([data-out])').first().click();
+      check(`context lost ${label}: buying still works`, (await page.locator('.fl-pill[data-state="ready"]').count()) === 1);
+      await lose("debugRestore");
+      await page.waitForSelector('.fl-body[data-gl="ready"]', { timeout: 30000 });
+      await page.waitForTimeout(1200);
+      await page.screenshot({ path: path.join(out, `restored-${inWorker ? "worker" : "main"}.png`) });
+      check(`context restored ${label}: still in focus`, page.url().includes("shoe=") || (await page.locator(".fl-focus").count()) === 1);
+      const fatal = problems.filter((p) => !/context|WebGL/i.test(p));
+      check(`context lost and restored ${label}: nothing else in the console`, fatal.length === 0, fatal.slice(0, 2).join(" | "));
+      await context.close();
+    }
   }
 
   if (want("reduced")) {
@@ -584,13 +605,13 @@ try {
       const bad = [];
       for (const r of result) {
         const need = r.kind === "text" ? 4.5 : 3;
-        if (r.worst < low) {
+        if (r.kind === "text" && r.worst < low) {
           low = r.worst;
           lowName = `${r.sel} "${r.text}"`;
         }
         if (r.worst < need) bad.push(`${r.sel} "${r.text}" ${r.worst.toFixed(2)}`);
       }
-      check(`contrast, ${state}: ${result.length} items`, bad.length === 0, bad.length ? bad.slice(0, 6).join(" | ") : `lowest ${low.toFixed(2)}, ${lowName}`);
+      check(`contrast, ${state}: ${result.length} items`, bad.length === 0, bad.length ? bad.slice(0, 6).join(" | ") : `lowest text ${low.toFixed(2)}, ${lowName}; lowest control ${Math.min(...result.filter((r) => r.kind === "control").map((r) => r.worst), 99).toFixed(2)}`);
     };
 
     const shoes = ["neon-racer", "court-panel", "red-high", "mesh-runner", "cobalt-runner", "white-trainer", "olive-trail", "black-lace", "lagoon-low", "slate-gym"];

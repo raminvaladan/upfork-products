@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { AddToBagPill, type PillState } from "./add-to-bag-pill";
 import { BagDrawer } from "./bag-drawer";
 import { focalLength, focusFrame, isStacked, TALL_WIDTH } from "./camera";
-import { startRoomHere, type RoomClient } from "./client";
+import { startRoom, type RoomClient } from "./client";
 import { columnsFor, layoutWall, SHOE_Z, type WallLayout } from "./layout";
 import { contrastInk } from "./lighting";
 import { sizeLabel, SizeTiles, type SizeUnit } from "./size-tiles";
@@ -121,7 +121,6 @@ export function Floodlit(props: FloodlitProps) {
 
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [gl, setGl] = useState<"waiting" | "ready" | "none">("waiting");
-  const [bootKey, setBootKey] = useState(0);
   const [focusIndex, setFocusIndex] = useState(-1);
   const [panelShown, setPanelShown] = useState(false);
   const [travel, setTravel] = useState(1);
@@ -222,26 +221,24 @@ export function Floodlit(props: FloodlitProps) {
 
   // The room. One per canvas. Cleanup keeps the context, so StrictMode's second run finds it alive. If the context
   // is lost the poster wall comes back and the whole buying path still works; the room restarts when it can.
-  const started = useRef(-1);
+  const started = useRef(false);
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || started.current === bootKey) return;
-    started.current = bootKey;
+    if (!canvas || started.current) return;
+    started.current = true;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     reducedRef.current = reduced;
-    const client = startRoomHere(canvas, {
+    // A phone reads the picture its poster already fetched, so nothing downloads twice.
+    const small = canvas.getBoundingClientRect().width < TALL_WIDTH;
+    const posters = bodyRef.current?.querySelectorAll<HTMLImageElement>(".fl-poster");
+    roomRef.current = startRoom(canvas, {
       reduced,
       rtl,
       detailTop,
+      small,
+      worker: props.worker ?? true,
       torch: window.matchMedia("(pointer: fine)").matches,
       day: (theme === "auto" ? hostIsDark() : theme === "dark") ? 0 : 1,
-      onReady: () => setGl("ready"),
-      onFail: () => {
-        roomRef.current = null;
-        setPanelShown(true);
-        setGl("none");
-      },
-      onPanelClear: () => setPanelShown(true),
       assets: {
         flip: rtl,
         shoes: shoes.map((s, i) => ({
@@ -249,42 +246,29 @@ export function Floodlit(props: FloodlitProps) {
           aspect: s.photo.width / s.photo.height,
           baseline: s.photo.baseline,
           ledColor: colours[i],
-          src: s.photo.src,
-          large: s.photo.large,
+          src: posters?.[i]?.currentSrc || s.photo.src,
+          large: small ? s.photo.src : s.photo.large,
           shadow: s.photo.shadow ?? { file: "", pad: 0.22, rects: [] },
         })),
         wall: { albedo: wall?.albedo ?? "/wall/painted-plaster-albedo.webp", normal: wall?.normal ?? "/wall/painted-plaster-normal.webp", detail: wall?.detail ?? "/wall/painted-plaster-detail.webp" },
         noise: wall?.noise ?? "/wall/blue-noise.png",
       },
+    }, {
+      onReady: () => setGl("ready"),
+      onFail: () => {
+        roomRef.current = null;
+        setPanelShown(true);
+        setGl("none");
+      },
+      onLost: () => {
+        setPanelShown(true);
+        setGl("none");
+      },
+      onRestored: () => setGl("ready"),
+      onPanelClear: () => setPanelShown(true),
     });
-    roomRef.current = client;
-    if (bootKey > 0 && client && layout) {
-      client.setLayout(layout, size.w, size.h, Math.min(2, window.devicePixelRatio || 1));
-      if (focusIndex >= 0) client.open(focusIndex, true);
-    }
     // Shoes and colours are read once: a new set of shoes means a new canvas, by key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bootKey]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const lost = (e: Event) => {
-      e.preventDefault();
-      roomRef.current = null;
-      setPanelShown(true);
-      setGl("none");
-    };
-    const restored = () => {
-      setGl("waiting");
-      setBootKey((k) => k + 1);
-    };
-    canvas.addEventListener("webglcontextlost", lost);
-    canvas.addEventListener("webglcontextrestored", restored);
-    return () => {
-      canvas.removeEventListener("webglcontextlost", lost);
-      canvas.removeEventListener("webglcontextrestored", restored);
-    };
   }, []);
 
   useEffect(() => {
@@ -369,14 +353,14 @@ export function Floodlit(props: FloodlitProps) {
       }
       setFocusIndex(i);
       // With no room, or no walking, there is nothing to wait for.
-      setPanelShown(instant || !room);
+      setPanelShown(instant || !room || gl === "none");
       resetBuying(shoe);
       setLive(labels.nowViewing(shoe.name));
       room?.open(i, instant);
       if (!fromHistory) writeUrl(shoe.slug);
       onOpenChange?.(shoe.slug);
     },
-    [shoes, focusIndex, resetBuying, labels, writeUrl, onOpenChange, crossfade],
+    [shoes, focusIndex, resetBuying, labels, writeUrl, onOpenChange, crossfade, gl],
   );
 
   const closeShoe = useCallback(
@@ -840,7 +824,7 @@ export function Floodlit(props: FloodlitProps) {
                       className="fl-poster"
                       src={shoe.photo.src}
                       srcSet={shoe.photo.srcSet}
-                      sizes="(min-width: 1100px) 20vw, (min-width: 700px) 25vw, 50vw"
+                      sizes="(min-width: 700px) 481px, 50vw"
                       alt={shoe.photo.alt}
                       width={shoe.photo.width}
                       height={shoe.photo.height}

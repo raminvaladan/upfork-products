@@ -65,11 +65,25 @@ try {
     });
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `window.__draws = 0;
-      for (const name of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
-        const real = WebGL2RenderingContext.prototype[name];
-        WebGL2RenderingContext.prototype[name] = function (...args) { window.__draws++; return real.apply(this, args); };
-      }`,
+    source: `(() => {
+      const Real = window.Worker;
+      window.Worker = class extends Real {
+        constructor(...args) {
+          super(...args);
+          window.__worker = this;
+        }
+      };
+      window.__stats = () => new Promise((resolve) => {
+        const w = window.__worker;
+        const on = ({ data }) => {
+          if (data.type !== "stats") return;
+          w.removeEventListener("message", on);
+          resolve(data.stats.draws);
+        };
+        w.addEventListener("message", on);
+        w.postMessage({ type: "call", method: "stats", args: [] });
+      });
+    })()`,
   });
   await send("Page.reload");
   await sleep(1000);
@@ -78,19 +92,19 @@ try {
     await sleep(500);
   }
   await sleep(900);
-  const before = await run("window.__draws");
+  const before = await run("window.__stats()");
   await run(`document.querySelectorAll('.fl-link')[2].click()`);
   await sleep(40);
   const other = await (await fetch(`http://127.0.0.1:${DEBUG}/json/new?about:blank`, { method: "PUT" })).json();
   await sleep(250);
   const state = await run("document.visibilityState");
   check("the tab is really hidden", state === "hidden", state);
-  const moving = await run("window.__draws");
+  const moving = await run("window.__stats()");
   check("the walk was under way", moving > before, `${moving - before} draws since the click`);
   const panelAtHide = await run(`!!document.querySelector('.fl-focus[data-show]')`);
-  const a = await run("window.__draws");
+  const a = await run("window.__stats()");
   await sleep(1500);
-  const b = await run("window.__draws");
+  const b = await run("window.__stats()");
   check("hidden: nothing draws", a === b, `${b - a} draws in 1.5 s`);
   const panelEarly = await run(`!!document.querySelector('.fl-focus[data-show]')`);
 
@@ -103,9 +117,9 @@ try {
   await sleep(1800);
   check("the walk then finishes", await run(`!!document.querySelector('.fl-focus[data-show]')`));
   await sleep(700);
-  const c = await run("window.__draws");
+  const c = await run("window.__stats()");
   await sleep(700);
-  const d = await run("window.__draws");
+  const d = await run("window.__stats()");
   check("idle afterwards: zero draws", c === d, `${d - c} draws in 700 ms`);
   socket.close();
 } finally {

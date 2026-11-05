@@ -11,6 +11,8 @@ in vec2 vFace;
 out vec4 outColor;
 
 uniform sampler2D uShoe;
+uniform sampler2D uShoeLarge;
+uniform float uLargeMix;  // the larger picture fades in over the smaller one when it has arrived
 uniform float uMipBias;
 uniform float uExposure;
 uniform vec3 uLedColor;
@@ -30,6 +32,7 @@ float panelKeep(float x) {
 void main() {
   vec2 uv = uFlip > 0.5 ? vec2(1.0 - vFace.x, vFace.y) : vFace;
   vec4 s = texture(uShoe, uv, uMipBias);
+  if (uLargeMix > 0.0) s = mix(s, texture(uShoeLarge, uv, uMipBias), uLargeMix);
   if (s.a < 0.002) discard;
   vec3 albedo = srgbToLinear(clamp(s.rgb / s.a, 0.0, 1.0));
 

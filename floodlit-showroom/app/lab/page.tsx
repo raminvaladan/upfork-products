@@ -12,6 +12,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       broken={q.broken === undefined ? -1 : Number(q.broken)}
       long={q.long === "1"}
       section={q.section === "1"}
+      noWorker={q.noworker === "1"}
     />
   );
 }

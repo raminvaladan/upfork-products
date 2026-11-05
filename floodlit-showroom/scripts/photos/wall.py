@@ -132,6 +132,9 @@ def main() -> None:
     ap.add_argument("--normal", type=int, default=1024)
     ap.add_argument("--detail", type=int, default=256)
     ap.add_argument("--keep-colour", type=float, default=0.35)
+    ap.add_argument("--albedo-q", type=int, default=82)
+    ap.add_argument("--normal-q", type=int, default=72)
+    ap.add_argument("--detail-q", type=int, default=74)
     args = ap.parse_args()
 
     out = Path(args.out)
@@ -140,7 +143,7 @@ def main() -> None:
     print("source", rgb.shape[1], rgb.shape[0])
     ratio, stats = ratio_map(rgb, args.keep_colour)
     small = cv2.resize(ratio, (args.albedo, args.albedo), interpolation=cv2.INTER_AREA)
-    Image.fromarray(encode_ratio(small)).save(out / f"{args.tag}-albedo.webp", quality=82, method=4)
+    Image.fromarray(encode_ratio(small)).save(out / f"{args.tag}-albedo.webp", quality=args.albedo_q, method=6)
 
     if args.height:
         height = np.asarray(Image.open(args.height).convert("L"), np.float32) / 255
@@ -154,13 +157,13 @@ def main() -> None:
     height_small = cv2.resize(height, (args.normal, args.normal), interpolation=cv2.INTER_AREA)
     normal = normal_from_height(height_small, 0.35)
     rg = np.dstack([normal[..., 0] * 0.5 + 0.5, normal[..., 1] * 0.5 + 0.5, np.full_like(normal[..., 0], 0.5)])
-    Image.fromarray(np.uint8(np.clip(rg * 255 + 0.5, 0, 255))).save(out / f"{args.tag}-normal.webp", quality=72, method=4)
+    Image.fromarray(np.uint8(np.clip(rg * 255 + 0.5, 0, 255))).save(out / f"{args.tag}-normal.webp", quality=args.normal_q, method=6)
 
     detail_size = args.detail
     detail = make_detail(height, detail_size)
     d_norm = normal_from_height(detail, 0.45, wrap=True)
     d_rg = np.dstack([d_norm[..., 0] * 0.5 + 0.5, d_norm[..., 1] * 0.5 + 0.5, np.full_like(detail, 0.5)])
-    Image.fromarray(np.uint8(np.clip(d_rg * 255 + 0.5, 0, 255))).save(out / f"{args.tag}-detail.webp", quality=74, method=4)
+    Image.fromarray(np.uint8(np.clip(d_rg * 255 + 0.5, 0, 255))).save(out / f"{args.tag}-detail.webp", quality=args.detail_q, method=6)
     stats.update(seam_jump=seam_jump(detail), height_source=source, normal_tilt_p99=float(np.percentile(1 - normal[..., 2], 99)))
     stats["files_kb"] = {p.name: p.stat().st_size // 1024 for p in out.glob(f"{args.tag}-*.webp")}
     (out / f"{args.tag}-stats.json").write_text(json.dumps(stats, indent=1), encoding="utf8")

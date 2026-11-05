@@ -342,3 +342,33 @@ The brief began as real photographs only. During this phase Ramin allowed AI-gen
 
 - **Happened:** the hydration check sat waiting for the room for two minutes on `http://127.0.0.1:6814`. The production build had always been fine on that address, so nothing pointed at the address. `search_lessons` with the symptom found nothing that fits.
 - **Do:** drive `next dev` through `localhost`. I did not read out why; changing the host alone fixed it, so I record the symptom and the fix, not a cause.
+
+### 62. A worker's animation frames keep coming in a hidden tab (kind: not-in-docs)
+
+- **Happened:** the same hidden-tab proof that passed on the page's own thread failed once the room moved into a worker: 3268 draws in 1.5 s with the tab hidden. `requestAnimationFrame` in a dedicated worker, drawing to an `OffscreenCanvas`, was not paused by Chrome here.
+- **Do:** the page listens for `visibilitychange` and tells the room. A paused room schedules nothing, and the long gap when it comes back pauses the walk (lesson 47) rather than jumping it. Now 0 draws while hidden.
+
+### 63. Ask for `WEBGL_lose_context` before the loss, not after (kind: my-mistake)
+
+- **Happened:** the test lost the context in the worker, then asked for the extension again to restore it. Nothing came back, and the room never returned. I did not read the spec on why; keeping the object from before the loss fixed it.
+- **Do:** keep the extension object you lost the context with, and restore through that one.
+
+### 64. A restored context is the same object, already wrapped (kind: my-mistake)
+
+- **Found on review, before it showed:** the engine wraps `gl.drawArrays` to count draws. After a restore, `getContext` returns the same context, so a new engine would wrap the wrapper and count every draw twice, through the old engine's counter too.
+- **Do:** bind the real one from `WebGL2RenderingContext.prototype`, not from the context.
+
+### 65. One file for the poster and the texture: the first view was 1028 KB, then 863 (kind: design)
+
+- **First attempt:** posters at 480 px and textures at 960, so every shoe was fetched twice, and the wall maps on top. 1028 KB against 900 allowed.
+- **Do:** the poster asks for the 960 file at desktop sizes (`sizes="(min-width: 700px) 481px, 50vw"`), and the room reads the poster's own `currentSrc`, so the browser's cache serves the texture. On a phone both are the 480. The wall maps were re-encoded from their sources at a lower quality; in rendered stills the difference is 0.3 to 1.7 levels on average and I cannot see it side by side. 863 KB.
+
+### 66. A larger picture never goes to the GPU during a walk (kind: design)
+
+- **Do:** fetch and decode it off to one side as soon as a shelf is hovered or focused, but upload it only when no walk is running, one step a frame: the picture in one frame, its smaller levels in the next. Then it crossfades over the smaller one in the shader. The walk starts with the 960 and never waits.
+- **Evicted:** at most five larger pictures held on a desktop and three on a phone, keeping the shoe in focus and its neighbours. 79 MB of textures at 1440×900 with four held; 29 MB on a phone-sized view.
+
+### 67. Profile a long task before blaming your code (kind: tools)
+
+- **Happened:** a 180 ms task on the click looked like React's render of the panel. The sampling profile gave about 15 ms of JavaScript in the whole click. The rest was "(program)": the browser's own work, on a laptop where other sessions were using 66 to 88% of the CPU.
+- **Do:** look at the profile first, and take any frame figure only on a quiet machine, with the machine's load written beside it.

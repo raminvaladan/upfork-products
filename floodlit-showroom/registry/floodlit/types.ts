@@ -122,5 +122,7 @@ export type FloodlitProps = {
   labels?: Partial<FloodlitLabels>;
   formatPrice?: (amount: number, currency: string) => string;
   dir?: "ltr" | "rtl";
+  /** False keeps the room on the page's own thread, for a host whose rules forbid workers. */
+  worker?: boolean;
   className?: string;
 };
