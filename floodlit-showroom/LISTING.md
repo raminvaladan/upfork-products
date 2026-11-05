@@ -25,8 +25,12 @@ What goes into Admin → New product for Floodlit, and where its files come from
 - No frame-rate figure is claimed: frame times were never measured on a quiet machine.
 - Six of the first model names were taken or too close to a real name, and were changed; the table is in `docs/PROGRESS.md`.
 
-## Checked locally
+## Checked locally, on the ZIP itself
 
-- The site's importer, `planImport` from `frontend/src/lib/project-import.ts`, run by `scripts/qa/import-check.mjs`: codeRoot `registry/`, 18 files and 3 demo-only, 205,506 characters in all (the largest file 38,083), 3 demos laid out as their `@upfork` comments say, 44 assets, **no warnings**.
-- The code scan, `builder/scan.mjs`, on a job listing all 21 files: **ok**. Two notes, both the engine fetching the picture and wall addresses it is given.
-- The preview build, `builder/build.mjs`: see `docs/PROGRESS.md`, P6.
+`../dist/floodlit-1.0.0.zip`, made from commit 949380e with `git -c core.eol=lf archive`: 105 files, 3,198,471 bytes, sha256 `ba6f57a4b2ab361f074be2f92df2a20737098c79fa6869c85c699e253f55fca9`, no CR in any text file, and nothing naming a person, a local path or the working notes. Extracted to a scratch folder and checked there:
+
+- The site's importer, `planImport`, run by `scripts/qa/import-check.mjs`: codeRoot `registry/`, 18 files and 3 that only the demos use, 201,809 characters (the largest file 38,083), demos `default`, `in-a-page`, `six-pairs` laid out as their `@upfork` comments say, 44 assets, 3.07 MB, **no warnings**.
+- The code scan, `builder/scan.mjs`, on all 21 files: **ok**, with two notes: the engine fetches the picture addresses it is given.
+- The preview build, `builder/build.mjs`: **ok**, 668,590 bytes, four posters, in 37 s.
+- The built preview in a sandboxed frame, as the site shows it (`scripts/qa/frames.mjs`): catalog card 1280 and 960, modal 1100, full page 1440, tablet 753, phone 390, the section and the six pairs. All 8 pass: WebGL running, every picture in, no sideways scroll, console clean. On the card and the phone a shoe opens, a pair goes in the bag, and Esc closes it.
+- **Not proved locally: the builder's own posters with the pictures in.** Its poster page is https and these local pictures were http, so Chrome blocked them as mixed content, and the posters show the wall, the shelves and the words without the shoes. On the site the pictures are https (`https://upfork.dev/assets/…`, which answers with `access-control-allow-origin: *`). Look at the card's poster once it is listed.

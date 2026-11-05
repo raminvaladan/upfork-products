@@ -1,8 +1,10 @@
 # Progress
 
-## P6: finish (2026-11-05, in progress)
+## P6: finish (2026-11-05 and 06)
 
-**Lessons recorded in this phase so far:** 3 (numbers 68 to 70): 2 tools, 1 my-mistake. Total 70.
+**Approved for listing** on 2026-11-05 after a look at :6800, relayed by the supervising session in Ramin's words: "اوکی floodlite رو روی پورت 6800 دیدم اوکیه آمادش کن برای لیست شدن".
+
+**Lessons recorded in this phase:** 5 (numbers 68 to 72): 4 tools, 1 my-mistake. Total 72.
 
 **Names, searched on the web on 2026-11-05** (a web search, not a trademark search):
 
@@ -30,7 +32,7 @@ Also rejected while searching: Talvora (a TALVORIA trademark for shoes, filed 20
 |---|---|
 | The site's own `planImport`, run by `scripts/qa/import-check.mjs` | codeRoot `registry/`; 18 files and 3 that only the demos use; 205,506 characters, the largest file 38,083 (limit 100,000); 3 demos laid out as their `@upfork` comments say; 44 assets, 3.07 MB; **no warnings** |
 | `builder/scan.mjs` on a job listing all 21 files | **ok**; two notes, both the engine fetching the picture addresses it is given |
-| `builder/build.mjs` | first run **ok**, 668 KB, four posters. But the default demo was `in-a-page` then, and the posters showed no pictures: the paths were not pointed at a host. Second run, with the pictures served cross-origin as the site serves them, **did not finish in 500 s** on a machine at 100% CPU with under 500 MB free. To run again when it is quiet |
+| `builder/build.mjs` on the ZIP's own copy | **ok**, 668,590 bytes, four posters, in 37 s. The posters show no shoes: the poster page is https and the local pictures were http (lesson 71). In a sandboxed frame over http, all 8 sizes pass with every picture in and WebGL running |
 | The site's real hosted assets | `https://upfork.dev/assets/…` answers `access-control-allow-origin: *`, so the room can fetch them from its worker or from a sandboxed preview |
 | `check-words` | none found, 72 files |
 | In a Vite app, in StrictMode (`scripts/qa/vite-host.mjs`) | the room runs in a worker; a pair goes in the bag; console clean |

@@ -387,3 +387,14 @@ The brief began as real photographs only. During this phase Ramin allowed AI-gen
 
 - **Happened:** one path in a long `git add` no longer existed after a move. Git refused the whole command, and the `&&` that should have stopped the commit was on another line, so the commit took only the renames already staged, under a message describing far more.
 - **Do:** after any commit, read `git show --stat HEAD` against what the message says. Here I amended my own unpushed commit, after checking that nothing of anyone else's was staged.
+
+### 71. The builder's posters cannot show local http pictures (kind: tools)
+
+- **Happened:** the preview built, but its four posters showed the wall, the shelves and the words with no shoes. The poster page is served as `https://preview.upfork.invalid`, and these pictures came from `http://localhost`, so Chrome blocked them as mixed content. The room never got its textures either.
+- **Do:** prove the pictures in a sandboxed frame over http instead (`scripts/qa/frames.mjs`), and look at the real card's poster after listing, where the pictures are https.
+
+### 72. `spawnSync` sat for 15 minutes after the builder had finished (kind: tools)
+
+- **Happened:** run through the check script, which also had a picture server running as a child, the builder wrote its preview and posters within a minute, and the script never came back. Run on its own, the same job ended in 37 s with its answer.
+- **Do:** run `builder/build.mjs` directly, with the picture server in its own shell, and read its one line of JSON. I did not find out which handle held the script.
+
