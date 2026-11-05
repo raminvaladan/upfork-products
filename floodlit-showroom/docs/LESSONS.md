@@ -110,3 +110,51 @@ The brief began as real photographs only. During this phase Ramin allowed AI-gen
 
 - **Happened:** a message saying "the VPN is back, get the wall now", with a measure from 14:42, reached me at 16:24, more than an hour after those downloads were done. Two later messages then replaced the rule on AI images and arrived together while I was working.
 - **Do:** read the time inside a relayed message and compare it with the files before acting on it. Read every queued message before starting on the first. The newest one may undo it.
+
+## P1: the room, still
+
+### 19. Headless Chrome can use the real GPU, and a plain bundle keeps the laptop free (kind: tools)
+
+- **Assumed:** headless meant the software renderer, so stills would be slow and would not prove anything about this laptop.
+- **Happened:** installed Chrome through `playwright-core` with `channel: "chrome"` and `--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist` reported `Intel Iris Plus ... Direct3D11`. One still at 1× takes 3 to 5 s, and at 2× with 16 jittered frames about 25 s.
+- **Do:** for stills and shader work, bundle with esbuild and serve from a tiny Node server. A rebuild takes about a second, there is no `next dev` eating memory, and the script closes its own browser and server. Log the renderer string with every run, so a software fallback can never pass unnoticed.
+
+### 20. One camera moves the captions too (kind: design)
+
+- **First attempt:** captions placed at the slab's world x and y. At the row's ends they sat up to 25 px inside the slab, because the slab's front edge stands 48 px off the wall and perspective pushes it outwards.
+- **Do:** place anything that must line up with geometry by projecting that geometry through the same camera. A page that keeps its own coordinates will disagree with the room at every edge.
+
+### 21. Where the eye sits decides whether the shelves agree (kind: design)
+
+- **First attempt:** the camera centred on the page. The top row sat only 50 px above the eye, so its slabs looked nearly edge-on while the bottom row showed its whole top face. They looked like two different shelves, which is the very fault this product must close.
+- **Do:** put the eye level with the middle of the shelves, and use a lens shift to keep the page where it belongs. Now the top row is seen from below and the bottom row from above by the same amount.
+
+### 22. Moving the shoe off centre must not turn it (kind: design)
+
+- **Assumed:** to leave room for the panel, move the camera sideways.
+- **Worked out before drawing:** that would view the shoe from about 9° off, past the ±6° limit, and a flat photograph would show it.
+- **Do:** a lens shift. The camera stays directly in front of the shoe and the picture slides over. The wall and slab still shift behind it in a walk, so nothing is lost.
+
+### 23. The same wall needs different care near and far (kind: design)
+
+- **First attempt, far:** relief 1.0 and contrast 2.1 at night. It read as dirty concrete, not plaster. Day at the same settings read as rough cement. Relief 0.34 and contrast 1.2 at night, and 0.2 and 0.7 by day, read as plaster.
+- **First attempt, near:** at a 3× walk-up the 1024 px maps showed as a grid of little squares.
+- **Second:** 2048 px maps. Better, but 1.2 MB for the colour map alone, far past the first-view budget, and the plaster's pits now read as blurred spots.
+- **Third:** a mip bias of 2.2 on the maps. Clean, and it looked like a studio backdrop with no material at all.
+- **Do:** the 1024 px maps, with a mip bias of about 1.1 up close, and a fine detail tile at 4.5 times its usual strength taking over. The strip's grazing light then brings out real grain. The detail tile is 39 KB.
+
+### 24. Fading a neighbour means all of it (kind: my-mistake)
+
+- **First attempt:** faded the neighbour's picture near the panel. Its reflection stayed on the slab as a pale smear, its shadow stayed on the wall as a dark mass, and its slab and brackets stayed as hard lines.
+- **Second:** faded all of those too, but over a band near the panel. The neighbour's toe, half faded, became a pale smudge like a thumbprint.
+- **Do:** fade every part of it, and start right after the focused shoe's own slab. A neighbour should be either clearly there or clearly gone.
+
+### 25. A gap under a level shoe can be correct (kind: design)
+
+- **Happened:** a shoe in focus seemed to float over its own reflection. I went looking for a wrong baseline and found none: a toothed sole levelled on its two lowest studs really does stand a little above the slab between them, and a mirror shows twice that gap.
+- **Do:** check the sums before changing the geometry. What ties a shoe to its shelf is the contact shadow, so keep it right under the sole.
+
+### 26. A slab drawn without a depth buffer must be cut at the shoe's plane (kind: design)
+
+- **Happened:** a clear box has no good draw order against something standing inside it. The part of the top behind the shoe must be drawn before it, and the part in front after. Cutting the top face in two would draw a false bright line at the cut if the rim comes from face coordinates.
+- **Do:** draw far faces, then the shoe, then near faces, with the top split at the shoe's plane, and measure the rim from the box's real edges in world space.

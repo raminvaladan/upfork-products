@@ -1,0 +1,39 @@
+{
+  "name": "floodlit-showroom",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A night showroom for sports shoes in raw WebGL2: pairs on clear acrylic shelves, a strip of light that really falls on the wall and the sole, and a camera that walks up to the shoe.",
+  "keywords": [
+    "webgl2",
+    "shader",
+    "ecommerce",
+    "shoes",
+    "showroom",
+    "react",
+    "nextjs",
+    "component"
+  ],
+  "scripts": {
+    "dev": "next dev -p 6801",
+    "build": "next build",
+    "start": "next start -p 6800",
+    "glsl": "node scripts/glsl.mjs",
+    "stills": "node scripts/stills/run.mjs"
+  },
+  "dependencies": {
+    "next": "16.4.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.55.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5"
+  }
+}

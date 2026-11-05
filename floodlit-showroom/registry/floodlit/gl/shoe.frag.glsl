@@ -1,0 +1,40 @@
+#version 300 es
+precision highp float;
+
+// A cut-out on a card. Its texture is premultiplied in sRGB, so it is unpremultiplied and decoded here,
+// then lit and premultiplied again in linear light. That order is what leaves no fringe on any wall.
+
+#include "common.glsl"
+
+in vec3 vWorld;
+in vec2 vFace;
+out vec4 outColor;
+
+uniform sampler2D uShoe;
+uniform float uMipBias;
+uniform float uExposure;
+uniform vec3 uLedColor;
+uniform float uLedLevel;
+uniform float uSoleCatch;
+uniform float uBaseline;  // 0..1 from the top of the card
+uniform vec2 uPanelFade;  // screen share where a neighbour starts to fade and where it is gone; equal when off
+uniform float uFadeAll;
+uniform vec2 uViewport;
+
+void main() {
+  vec4 s = texture(uShoe, vFace, uMipBias);
+  if (s.a < 0.002) discard;
+  vec3 albedo = srgbToLinear(clamp(s.rgb / s.a, 0.0, 1.0));
+
+  // The sole catches the strip: only the lower part of the shoe, falling away with height above the slab.
+  float h = max(uBaseline - vFace.y, 0.0);
+  float low = exp(-h / 0.13);
+  vec3 lit = albedo * (uExposure + uLedColor * uLedLevel * uSoleCatch * low);
+
+  float a = s.a * uFadeAll;
+  if (uPanelFade.x != uPanelFade.y) {
+    float x = gl_FragCoord.x / uViewport.x;
+    a *= 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, x);
+  }
+  outColor = vec4(lit * a, a);
+}

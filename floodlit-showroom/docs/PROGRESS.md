@@ -1,8 +1,55 @@
 # Progress
 
-## P0: photographs and wall (2026-11-05) — stopped for Ramin's approval
+## P1: the room, still (2026-11-05) — stopped for Ramin's approval
 
-No room code exists.
+Nothing moves yet. There is no walking, no React component and no Next.js app. This phase is the engine's still frame and a small page that draws it.
+
+**P0 approval, from Ramin through the supervising session:** "اره 10 کفش تاییده". His words name only the shoes. **Wall A and the upscaled mix on the 4 Grok shoes are accepted by default, on the supervisor's recommendation,** and he did not object. `pine-court` is gone from the reserves ("حذفش کن", said for Pacewall because it reads classic). `slate-gym` stays not upscaled. Zoom on the Grok shoes stays off or very low.
+
+**Preflight:** run with `package.json`. Nothing in it applied to the renderer beyond L-07QF (no `loseContext()`) and L-5TKJ, both for later. §15 lessons read for this phase: L-8VEA and L-N7RB (the engine touches no DOM and draws in `requestAnimationFrame`, so it can move to a worker in P5), L-JWFC (no motion is judged here), L-07QF. **`search_lessons`:** no error or surprise came up in the sense of an error text in this phase, so I did not run it. Design surprises are in `docs/LESSONS.md`.
+
+**Lessons recorded:** 26 so far: 16 design, 5 my-mistake, 5 tools. 8 of them are from this phase: 6 design, 1 my-mistake, 1 tools. See `docs/LESSONS.md`.
+
+### Built
+
+- `registry/floodlit/`: `layout.ts` (shared with the page), `camera.ts` (one pose, lens shift), `lighting.ts` (night and day as numbers), `engine.ts`, and `gl/*.glsl` built into `gl/shaders.ts` by `scripts/glsl.mjs`.
+- Raw WebGL2, no 3D library. Linear light in a 16-bit float target. Sixteen jittered frames averaged into each still. Blue-noise dither in the last step, static.
+- `scripts/stills/`: a plain bundle and a small server (no Next, no `next dev`), and `measure.py`. Run: `node scripts/stills/run.mjs --all --out .review/p1 --dpr 2 --frames 16`.
+
+### Stills
+
+24 PNGs at 2880×1800 in `.review/p1/`, git-ignored: rest, hover and all ten focus views, on both themes. `overview-*.jpg` beside them are small copies. Captions and prices on them are placeholders, not the demo's final names. Every name still has to be searched.
+
+**Renderer, logged with every still:** installed Chrome, `ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)`.
+
+### Measured from the stills' pixels
+
+| Check | Result | Rule |
+|---|---|---|
+| Largest step between neighbouring pixels across the strip's glow | 4 levels | under 20 |
+| Largest step along the glow | 3 levels | under 20 |
+| Largest step in a long dim tail | 1 level | no banding |
+| Wall at a far corner, median luma over the ten focus views, night | 17.2 to 26.9 | one wall |
+| The same, day | 176.7 to 188.7 | one wall |
+
+The first pass had this night range at about 18 to 44, which is the fault V5 describes. In focus the key light now nearly goes out and the strip is the only key. What difference remains is the strip's own colour reaching that corner and the wall's real blotches.
+
+**Not measured or not done yet:** text contrast against the lit wall (P4); no shimmer on slab edges in motion (P2); 1280×630, 21:9 and 32:9 (P4); GPU time and memory (P5, when the machine is quiet); idle draws (P2). Nothing here is a performance number.
+
+### Real shoes beside AI shoes, honestly
+
+- **At rest they sit together.** At shelf size, on both themes, I do not think most people would pick out which are generated.
+- **There is a difference you can learn to see.** The AI shoes are lit flat and evenly, with very clean colour. The real ones have a direction to their light: `white-trainer` has a darker patch across its side, and `red-high` has real highlights on its leather. Under the room's light the real ones look more like objects, and the AI ones a little like very good renders.
+- **Up close they are never side by side,** because focus shows one shoe with its neighbours dimmed and cropped, which hides most of this. The Grok shoes read clean at focus size, a little painted when you look at 100%. `neon-racer` holds best and `cobalt-runner` is the weakest, because of the faint crazing on its upper.
+- **Wall A works,** and the upscaled mix does not look wrong in any still. Both were accepted only by default, so he should look at them.
+
+### Machine load during P1
+
+Shared with the other sessions. Free memory 1000 to 2600 MB. All image and browser jobs ran one at a time, and each closed its own browser and server.
+
+## P0: photographs and wall (2026-11-05) — approved
+
+No room code existed at this stop.
 
 **The rule changed during this phase.** It began as real photographs only, and at about 15:00 Ramin allowed AI-generated images that he supplies himself, because the search for real logo-free shoes had stopped at 7 and the VPN kept dropping. His words reached me through the supervising session: "ببین وی پی ان افتضاحه چندتا عکس باقیمانده برای همشون سریع پرامپت بنویس بده که بدوم به گروک تا بسازتشون". I generated nothing.
 

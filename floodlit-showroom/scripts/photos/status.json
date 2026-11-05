@@ -22,7 +22,6 @@
     {"id": "crimson-daily", "kind": "ai", "note": "AI, Grok, 966 px"},
     {"id": "teal-trail", "kind": "ai", "note": "AI, Grok, 995 px"},
     {"id": "violet-mid", "kind": "ai", "note": "AI, Grok, 1037 px"},
-    {"id": "pine-court", "kind": "ai", "note": "AI, Grok, 1041 px, a bit classic"},
     {"id": "sand-knit", "kind": "ai", "note": "AI, ChatGPT, 1561 px"},
     {"id": "lilac-chunky", "kind": "ai", "note": "AI, ChatGPT, 1563 px"}
   ],

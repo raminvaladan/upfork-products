@@ -39,7 +39,7 @@ Real-ESRGAN (`realesr-general-x4v3`, https://github.com/xinntao/Real-ESRGAN) inv
 
 ## Not in the room, available to swap
 
-Same sources and rules as above: real `coral-runner` and `blue-runner` (Pixabay, edwintop, Pixabay Content License, only 1280×851 previews in hand against 6016×4000 offered, below this product's 3000 px rule); AI-generated, Grok: `crimson-daily` (prompt 3), `teal-trail` (5), `violet-mid` (6), `pine-court` (8, reads a little classic); AI-generated, ChatGPT: `sand-knit` (10), `lilac-chunky` (11).
+Same sources and rules as above: real `coral-runner` and `blue-runner` (Pixabay, edwintop, Pixabay Content License, only 1280×851 previews in hand against 6016×4000 offered, below this product's 3000 px rule); AI-generated, Grok: `crimson-daily` (prompt 3), `teal-trail` (5), `violet-mid` (6); AI-generated, ChatGPT: `sand-knit` (10), `lilac-chunky` (11).
 
 ## Wall candidates, not images of shoes
 
