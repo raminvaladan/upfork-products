@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { createPortal } from "react-dom";
 import { AddToBagButton } from "./AddToBagButton";
 import { defaultFormatPrice, defaultLabels } from "./labels";
+import { clearFailed, markFailed } from "./ShoeImage";
 import { SizePicker } from "./SizePicker";
 import { dropOf, isSoldOut, markAway } from "./Slot";
 import type { Shoe, ShoeSize, ShoeView, ShoeWallLabels } from "./types";
@@ -799,9 +800,8 @@ export function ShoeDetail(props: ShoeDetailProps) {
               height={shoe.photo.height}
               draggable={false}
               key={`base-${shoe.id}`}
-              onError={(e) => {
-                e.currentTarget.dataset.error = "";
-              }}
+              onLoad={(e) => clearFailed(e.currentTarget)}
+              onError={(e) => markFailed(e.currentTarget)}
             />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -816,7 +816,10 @@ export function ShoeDetail(props: ShoeDetailProps) {
                   draggable={false}
                   decoding="async"
                   key={`large-${shoe.id}`}
-                    onLoad={checkZoomable}
+                    onLoad={(e) => {
+                    e.currentTarget.style.display = "";
+                    checkZoomable();
+                  }}
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}

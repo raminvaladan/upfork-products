@@ -168,7 +168,8 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 | Keyboard | DOM order equals visual order, also after a shuffle. Enter opens, focus stays in the dialog over 40 Tabs, comes back on close. Arrow keys in the density group |
 | Empty | no shoes, and a filter that empties the wall, each with a message; the clear button brings the shoes back |
 | 1 shoe, 120 shoes, very long names | hold up, ellipsis, no sideways scroll |
-| A failing image | no broken icon, no alt text, shelf and ticket stay, link works |
+| A failing image | no broken icon, no alt text, shelf and ticket stay, link works, and it stays hidden through every recheck |
+| A picture falsely flagged as failed | **Found by the supervising session in the built-in browser, after my report.** A hidden pane has a viewport of 0×0, a loaded picture reads 0 wide, and the flag stayed for good. Fixed by asking `decode()`, and hiding is now provisional. `image-flag.mjs`: 14 of 14 on the fix. On the old code the forced cases failed 4; on my first fix, which only retried on a timer, the real-cause case failed. In the same hidden pane, none of 17 is flagged now |
 | A very slow large image | the view opens at once on the wall's picture |
 | No script | 17 shoes, 17 links |
 | Reduced motion | no travel on shuffle or open, no bag flight, no pointer light, everything still works |
@@ -219,7 +220,7 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 7. **Works in a Next.js app:** this project is one. **In a host page:** `/guest`. No third-party store was tried.
 8. **AVIF's decode cost:** 0.68× WebP by Pillow. Not measured in Chrome by itself; the traces show image decode off the main thread.
 9. The tips of the lugs on `olive-trail` and the back of the heel on `lagoon-low` are a little less clean at full size than the rest.
-10. **Not on the site, by instruction.** Nothing was pushed.
+10. **Not on the site, by instruction.** I pushed nothing myself. The repo's `main` is shared, and other sessions push it, so these commits are on `origin/main` of the private repo. Nothing went to the public `upfork-dev/free-components`.
 
 ## The acceptance list, with its wording changed where Ramin changed the rule
 
@@ -266,4 +267,4 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 - [x] Works inside a host page (`/guest`), a Next.js app (this one) and a plain Vite app.
 - [x] Importer clean, preview builds, code scan has one note about `localStorage`.
 - [x] R1 to R21 in `docs/REFERENCE-FAULTS.md`: 19 closed, R16 and R17 closed where the source allows, R2 partly closed by Ramin's decision.
-- [x] `docs/LESSONS.md` has real entries from each phase: 45 in all. P0 22, P1 5, P2 3, P3 8, P4 2, P5 2, P6 3.
+- [x] `docs/LESSONS.md` has real entries from each phase: 46 in all. P0 22, P1 5, P2 3, P3 8, P4 2, P5 2, P6 3, and 1 after the finish.
