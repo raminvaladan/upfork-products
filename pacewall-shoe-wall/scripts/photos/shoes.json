@@ -1665,29 +1665,6 @@
     ]
   },
   {
-    "id": "pine-court",
-    "source": "ai/08.jpg",
-    "made_by": {
-      "tool": "Grok",
-      "prompt": 8
-    },
-    "band": 3,
-    "t_high": 22,
-    "t_low": 9,
-    "plain": {
-      "light": 12,
-      "dark": 18,
-      "chroma": 8,
-      "below": {
-        "y": 560,
-        "dark": 99,
-        "chroma": 7,
-        "light": 12
-      },
-      "open": 2
-    }
-  },
-  {
     "id": "slate-gym",
     "source": "ai/09.png",
     "made_by": {

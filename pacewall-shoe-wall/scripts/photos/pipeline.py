@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pacewall photo pipeline: real side-view photograph in, shelf-ready cut-out out.
+"""Pacewall photo pipeline: a side-view picture in, a shelf-ready cut-out out.
 
     python scripts/photos/pipeline.py             # every shoe in shoes.json
     python scripts/photos/pipeline.py white-lane  # one shoe
