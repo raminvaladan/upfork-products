@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+dist
+.env*
+*.log
+# Photo sources and the matting environment stay on this machine
+photos-source/
+photos-work/
+.venv-photos/
+__pycache__/
