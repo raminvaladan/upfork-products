@@ -26,7 +26,9 @@ AI_CUT = ROOT / "photos-work" / "ai-cut"
 WALLS = ROOT / "photos-work" / "wall"
 DOCS = ROOT / "docs"
 DOCS.mkdir(exist_ok=True)
-STATUS = json.loads((Path(__file__).parent / "status.json").read_text(encoding="utf8"))
+# A working list with notes beside each pair, if there is one; otherwise the plain list of the chosen ten.
+_here = Path(__file__).parent
+STATUS = json.loads(((_here / "status.json") if (_here / "status.json").exists() else (_here / "chosen.json")).read_text(encoding="utf8"))
 EXPORT = {r["id"]: r for r in json.loads((ROOT / "photos-work" / "export.json").read_text(encoding="utf8"))}
 
 THEMES = {
@@ -129,8 +131,8 @@ def build(theme_name: str) -> Path:
     canvas = Image.new("RGB", (WIDTH, y), theme["wall"])
     d = ImageDraw.Draw(canvas)
     ink, muted, ai = theme["ink"], theme["muted"], theme["ai"]
-    d.text((GAP, 40), f'Floodlit, shoes for approval: {theme["title"]}', fill=ink, font=font(44, True))
-    for i, line in enumerate(STATUS["summary"]):
+    d.text((GAP, 40), f'Floodlit, contact sheet: {theme["title"]}', fill=ink, font=font(44, True))
+    for i, line in enumerate(STATUS.get("summary", [])):
         d.text((GAP, 110 + i * 40), line, fill=(ai if i == 1 else ink if i == 0 else muted), font=font(28))
 
     sample = None

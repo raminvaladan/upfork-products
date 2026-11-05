@@ -1,0 +1,9 @@
+docs/ export-ignore
+LISTING.md export-ignore
+scripts/qa/ export-ignore
+scripts/stills/ export-ignore
+scripts/check-words.mjs export-ignore
+scripts/photos/status.json export-ignore
+app/lab/ export-ignore
+photos-source/ export-ignore
+photos-work/ export-ignore

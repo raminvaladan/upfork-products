@@ -14,10 +14,10 @@ It is built for 6 to 12 pairs: a launch, a capsule, a small brand's whole range.
 
 ## Measured
 
-Text is measured against the lit pixels actually behind it, in 67 states and both themes: all at least 4.5:1. axe reports no violations. Checked at ten widths from 320 px to 3440 px, on one laptop with an Intel Iris Plus in Chrome. Not tested on a real phone, Safari or Firefox.
+Text is measured against the lit pixels actually behind it, in 67 states and both themes: all at least 4.5:1. axe reports no violations. Checked at ten widths from 320 px to 3440 px, on one laptop with an Intel Iris Plus in Chrome. Frame times were not measured on a quiet machine, so no frame rate is claimed. Not tested on a real phone, Safari or Firefox.
 
 ## Your pictures
 
 The room needs a transparent side view of each shoe, about 2000 px wide. The photo pipeline that made the demo's set is included. A `fromShopifyProducts` mapper is included too, but a shop's own product photos are usually not transparent side views, and the room will not look right until they are.
 
-The code is MIT. The demo's pictures are not: 5 of the 10 shoes are real photographs under their own licences, and 5 are AI-generated images. Replace them with your own. The store, the models and the prices are invented.
+The code is MIT. The demo's pictures are not: 5 of the 10 shoes are real photographs under their own licences, and 5 are AI-generated images made with Grok and ChatGPT. We have not verified those tools' terms for this use, so check them yourself, or replace the pictures. The store, the models and the prices are invented.

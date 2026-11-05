@@ -33,7 +33,7 @@ This is the part that matters. **The room needs a transparent side view of each 
 The code is MIT. **The pictures are not.** They keep their own licences or terms, and each one has a row in `PHOTOS.md`.
 
 - 5 of the 10 shoes are real photographs (Pexels License, Burst Some Rights Reserved).
-- 5 of the 10 shoes are AI-generated images (Grok, ChatGPT). They look a little like very good renders. The terms for shipping them have not been verified.
+- 5 of the 10 shoes are AI-generated images (Grok, ChatGPT). They look a little like very good renders. We have not verified those tools' terms for this use: check them yourself, or replace the pictures.
 - The wall is a real plaster scan from Poly Haven, CC0.
 
 Replace the shoes with your own before you sell anything. Varsa, its model names and its prices are invented, and nothing in the demo is for sale.
@@ -69,10 +69,13 @@ Also exported: `SizeTiles`, `AddToBagPill`, `BagDrawer`, `fromShopifyProducts`.
 - **Phones:** two columns, and ordinary page scrolling moves the camera down the wall. In focus, the shoe is above and the panel is a sheet below. Swipe sideways to walk, down to step back.
 - **Keyboard:** everything is reachable. Arrow keys walk along. Esc takes off the zoom, then the bag, then the shoe.
 
-## Not verified
+## What was measured, and what was not
 
-Measured on one laptop with an Intel Iris Plus in installed Chrome. **Not tested on a real phone, a real tablet, Safari or Firefox**, and not with a real screen reader. Phone results are Chrome's emulation, with real touch events. See `docs/PROGRESS.md` for every figure and the load beside it.
+Checked on one laptop with an Intel Iris Plus, in installed Chrome, on a production build:
 
-## For the curious
+- No sideways scroll at ten sizes from 320 px to 3440×1440. The canvas lands within 1 px of the server's posters.
+- Text measured against the lit pixels actually behind it, in 67 states and both themes: all at least 4.5:1. Controls at least 3:1. axe: no violations.
+- Zero draw calls at rest, and none in a hidden tab. A walk up takes about 1.1 s.
+- 26.5 KB of JavaScript, gzipped, without React. 863 KB of pictures for the first view at 1440×900. About 80 MB of GPU textures on a desktop, 30 MB at phone size.
 
-`docs/LESSONS.md` records what went wrong while this was built, including first attempts that failed. `docs/REFERENCE-FAULTS.md` lists the faults this was built to close and how each was checked. `docs/PROGRESS.md` holds the measurements.
+**Frame times were not measured on a quiet machine**: the laptop was busy with other work throughout, so no frame-rate figure is given here. Not tested on a real phone, a real tablet, Safari or Firefox, or with a real screen reader. Phone results are Chrome's emulation, with real touch events.

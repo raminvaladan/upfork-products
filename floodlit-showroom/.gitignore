@@ -8,7 +8,7 @@ dist
 photos-source/
 photos-work/
 __pycache__/
-# The approval sheets are large and stay on this machine
+# The contact sheets are large and stay on this machine
 docs/photos-sheet-*.png
 # Stills and the harness that makes them stay on this machine
 .review/

@@ -4,7 +4,7 @@
     python scripts/photos/pipeline.py             # every shoe in shoes.json
     python scripts/photos/pipeline.py white-lane  # one shoe
 
-The first half follows the pipeline written for Pacewall. Floodlit's camera goes close, so it adds:
+The first half is a plain cut-out pipeline. Floodlit's camera goes close, so it adds:
   - refine_sole: the sole's lower edge traced from the photograph by a shortest path, at source size
   - clean_rim: the outline takes its colour from the material just inside it, both ways, so neither
     a pale fringe (night wall) nor a dark one (day wall) survives

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """From cut-outs to what the room loads. One shoe at a time, because this laptop is small.
 
-    python scripts/photos/export.py             # every shoe chosen in status.json
+    python scripts/photos/export.py             # every shoe in chosen.json
     python scripts/photos/export.py red-high    # one shoe
 
 For each shoe:
@@ -33,7 +33,7 @@ WORK = ROOT / "photos-work"
 WIDTHS = (480, 960, 2000)
 BUDGET_KB = {960: 70, 2000: 280}
 WARM_DEFAULT = "#FFB27A"  # neutral shoes get a warm strip
-STATUS = json.loads((Path(__file__).parent / "status.json").read_text(encoding="utf8"))
+STATUS = json.loads((Path(__file__).parent / "chosen.json").read_text(encoding="utf8"))
 CHOSEN = {s["id"]: s for s in STATUS["shoes"]}
 SHADOW_W = 256
 SHADOW_LEVELS = 5
