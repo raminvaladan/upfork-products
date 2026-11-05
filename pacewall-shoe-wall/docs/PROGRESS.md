@@ -268,3 +268,16 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 - [x] Importer clean, preview builds, code scan has one note about `localStorage`.
 - [x] R1 to R21 in `docs/REFERENCE-FAULTS.md`: 19 closed, R16 and R17 closed where the source allows, R2 partly closed by Ramin's decision.
 - [x] `docs/LESSONS.md` has real entries from each phase: 46 in all. P0 22, P1 5, P2 3, P3 8, P4 2, P5 2, P6 3, and 1 after the finish.
+
+## Publishing, after Ramin approved it
+
+Ramin's words: "اره اوکیه برای لیست شدن آمادش کن در ریپوی عمومی هم منتشرش کن". The form's values are in `LISTING.md`, chosen by the supervising session.
+
+| Check | Result |
+|---|---|
+| The ZIP, `dist/pacewall-1.0.0.zip`, `git archive` of 47355e7 with LF line endings | 163 files, 5,004,039 bytes, 0 CR in text files. No `docs/`, `LISTING*`, `scripts/qa`, `src/app/qa` |
+| Unpacked, through `planImport` | 17 files, 6 demo files, 3 demos, 84 assets, no warnings |
+| Unpacked, through `builder/scan.mjs` and `builder/build.mjs` | one note about `localStorage`; builds, 405 KB, posters taken |
+| `free-components/pacewall`, a fresh copy outside the repo, installed from the public registry | `pnpm build` and `pnpm start` work. In installed Chrome: 17 shoes, 17 loaded, 0 hidden, shuffle, a shoe opens with `?shoe=`, add to bag, close, `/guest` 12, `/small` 7, console clean |
+
+Not committed or pushed in `free-components`, and `upfork-products` not pushed, by instruction: the supervising session checks and pushes both.

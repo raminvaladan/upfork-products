@@ -1,15 +1,17 @@
 // What UpFork's importer does with this folder, for real: planImport from the site's own code, then
 // the preview builder and the code scan on what it planned. Nothing is uploaded and nothing is listed.
-//   node --experimental-strip-types scripts/qa/import-check.mjs <work-dir> [--build] [--scan]
+//   node --experimental-strip-types scripts/qa/import-check.mjs <work-dir> [--project=<folder>] [--build] [--scan]
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const site = path.resolve(project, "../../irinlayer");
+const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const site = path.resolve(here, "../../irinlayer");
 const args = process.argv.slice(2);
+// --project=<folder> checks another copy, such as the ZIP unpacked.
+const project = path.resolve(args.find((a) => a.startsWith("--project="))?.slice(10) ?? here);
 const work = path.resolve(args.find((a) => !a.startsWith("--")) ?? "import-check");
 const importer = await import(pathToFileURL(path.join(site, "frontend/src/lib/project-import.ts")).href);
 const { planImport, needsText, ignoredDirectory } = importer;
