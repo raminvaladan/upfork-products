@@ -35,6 +35,11 @@ uniform float uSlabShadow;
 uniform float uStripPower;
 uniform float uShoeZ;
 uniform vec2 uRoom; // centre x, half width: the ambient's slow fall towards the room's far ends
+uniform vec3 uTorchPos;
+uniform vec3 uTorchColor;
+uniform float uTorchPower;
+uniform vec2 uPanelFade;
+uniform vec2 uViewport;
 
 uniform int uCount;
 uniform vec4 uShoeRect[MAX_SHOES]; // padded shadow quad on the shoe's plane: x0, y0, x1, y1
@@ -70,13 +75,28 @@ void main() {
   vec3 keyDir = toKey / sqrt(keyD2);
   float keyE = uKeyPower * max(dot(N, keyDir), 0.0) / keyD2;
 
+  // The torch: a soft light that follows the pointer. It rakes across the plaster, and moves the shadows a little.
+  vec3 toTorch = uTorchPos - vec3(P, 0.0);
+  float torchE = 0.0;
+  if (uTorchPower > 0.0) {
+    float d2 = dot(toTorch, toTorch);
+    torchE = uTorchPower * max(dot(N, toTorch / sqrt(d2)), 0.0) / d2;
+  }
+
   float keyVis = 1.0;
+  float torchVis = 1.0;
   float ao = 1.0;
+  float screenX = gl_FragCoord.x / uViewport.x;
+  float panelGone = 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, screenX);
   for (int i = 0; i < uCount; i++) {
     // The shoe, standing clear of the wall, shades the key light.
     vec2 q = P + toKey.xy * (uShoeZ / toKey.z);
     float h = clamp((uShoeBase[i].x - q.y) / uShoeBase[i].y, 0.0, 1.0);
-    float here = uShoeBase[i].z;
+    float here = mix(1.0, panelGone, uShoeBase[i].z);
+    if (uTorchPower > 0.0) {
+      vec2 qt = P + toTorch.xy * (uShoeZ / toTorch.z);
+      torchVis *= 1.0 - here * 0.7 * shadowAt(i, qt, 1.5);
+    }
     keyVis *= 1.0 - here * uKeyShadow * shadowAt(i, q, mix(0.5, 2.6, h));
 
     // The slab: a faint soft shade from the key, and a closer one where it meets the wall.
@@ -89,7 +109,7 @@ void main() {
   }
 
   float room = 1.0 - 0.2 * smoothstep(0.9, 2.2, abs(P.x - uRoom.x) / uRoom.y);
-  vec3 E = uAmbient * room * ao + uKeyColor * keyE * keyVis * ao;
+  vec3 E = uAmbient * room * ao + uKeyColor * keyE * keyVis * ao + uTorchColor * torchE * torchVis * ao;
 
   // The strips.
   for (int i = 0; i < uCount; i++) {

@@ -1,0 +1,540 @@
+// What the room does over time: one camera pose on a spring, one spring per light and per shelf, and a loop that
+// draws only while something is changing. No DOM and no React state during motion, so it can move to a worker.
+import { focalLength, focusFrame, restPose, type FocusFrame, type Pose } from "./camera";
+import type { Engine, RoomState, ShoeState } from "./engine";
+import { SHOE_Z, SLAB, type WallLayout } from "./layout";
+import { lightingAt, type Lighting } from "./lighting";
+import { critical, sampledEase, settled, underdamped, type Spring } from "./spring";
+
+const STILL_FRAMES = 16;
+const POSE_OMEGA = 34; // the spring behind the path: it only smooths what a new command does
+const DIM_OMEGA = 5.4; // the room dims over about 100 to 900 ms
+const TORCH_OMEGA = 7;
+const LOOK_OMEGA = 5;
+const LOOK_DEGREES = 1.5;
+const CARRY_SECONDS = 0.17; // how long a new path keeps some of the speed the camera already had
+
+const walkEase = sampledEase(0.36, 0.04, 0.16, 1.0); // a slow start, but moving by 150 ms, then a long glide
+const backEase = sampledEase(0.42, 0.0, 0.2, 1.0);
+const alongEase = sampledEase(0.42, 0.0, 0.24, 1.0);
+
+export type RoomOptions = {
+  now?: () => number;
+  /** Fine pointer: the torch works. Off on touch. */
+  torch?: boolean;
+  onFrame?: (info: FrameInfo) => void;
+};
+
+export type FrameInfo = {
+  t: number;
+  dt: number;
+  pose: Pose;
+  drawCalls: number;
+  still: number;
+  moving: boolean;
+};
+
+type Goal = { x: number; y: number; logD: number; shiftX: number; shiftY: number };
+
+type Path = {
+  t0: number;
+  delay: number;
+  duration: number;
+  at: (u: number) => Goal;
+  /** Called once when u reaches this share. */
+  mark?: { u: number; done: boolean; run: () => void };
+};
+
+type ShelfSprings = { level: Spring; exposure: Spring; mip: Spring; amount: Spring; levelTarget: number };
+
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+export function createRoom(engine: Engine, options: RoomOptions = {}) {
+  const now = options.now ?? (() => performance.now());
+  const hasTorch = options.torch ?? true;
+
+  let layout: WallLayout | null = null;
+  let cssW = 0;
+  let cssH = 0;
+  let dpr = 1;
+  let day = 0;
+  let lighting: Lighting = lightingAt(0);
+
+  let hovered = -1;
+  let focused = -1;
+  let frameInfo: FocusFrame | null = null;
+  let panelFade: [number, number] = [0.72, 0.8];
+
+  // The pose: x, y, log of the distance from the shoes' plane, lens shift.
+  const pose = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, logD: { x: 0, v: 0 }, shiftX: { x: 0, v: 0 }, shiftY: { x: 0, v: 0 } };
+  let path: Path | null = null;
+  let goal: Goal = { x: 0, y: 0, logD: 0, shiftX: 0, shiftY: 0 };
+  let focusSince = -1;
+  // What the camera was doing when the last command came: it keeps going a little, as a body with weight does.
+  let carry = { t0: 0, x: 0, y: 0, logD: 0, shiftX: 0, shiftY: 0, lead: { x: 0, y: 0, logD: 0, shiftX: 0, shiftY: 0 } };
+
+  const dim: Spring = { x: 0, v: 0 };
+  let dimTarget = 0;
+  const lookX: Spring = { x: 0, v: 0 };
+  const lookY: Spring = { x: 0, v: 0 };
+  let lookTargetX = 0;
+  let lookTargetY = 0;
+  const torchX: Spring = { x: 0, v: 0 };
+  const torchY: Spring = { x: 0, v: 0 };
+  const torchOn: Spring = { x: 0, v: 0 };
+  let torchTargetX = 0;
+  let torchTargetY = 0;
+  let torchTargetOn = 0;
+
+  let shelves: ShelfSprings[] = [];
+  const shoeStates: ShoeState[] = [];
+
+  let lastT = 0;
+  let scheduled = false;
+  let manual = false;
+  let stillIndex = -1;
+  let drawnThisFrame = 0;
+  let forced = true;
+
+  const toPose = (g: Goal): Pose => ({ x: g.x, y: g.y, z: SHOE_Z + Math.exp(g.logD), pitch: 0, yaw: 0, shiftX: g.shiftX, shiftY: g.shiftY });
+  const toGoal = (p: Pose): Goal => ({ x: p.x, y: p.y, logD: Math.log(p.z - SHOE_Z), shiftX: p.shiftX, shiftY: p.shiftY });
+
+  function currentGoal(): Goal {
+    return { x: pose.x.x, y: pose.y.x, logD: pose.logD.x, shiftX: pose.shiftX.x, shiftY: pose.shiftY.x };
+  }
+
+  /** The screen position of a point on the shoes' plane, through a pose. */
+  function screenOf(px: number, py: number, g: Goal): [number, number] {
+    const f = focalLength(cssW);
+    const k = f / Math.exp(g.logD);
+    return [cssW / 2 + (px - g.x) * k + (g.shiftX * cssW) / 2, cssH / 2 + (py - g.y) * k - (g.shiftY * cssH) / 2];
+  }
+
+  /**
+   * A path towards a shoe or away from it, anchored on the shoe: it travels in a straight line across the screen
+   * from wherever it is now to where it ends, while the distance eases. So it never swerves, and a command in
+   * mid-walk just starts a new line from the present moment.
+   */
+  function anchoredPath(anchorX: number, anchorY: number, to: Goal, ease: (u: number) => number, rise: number, settle: number) {
+    const from = currentGoal();
+    const [sx0, sy0] = screenOf(anchorX, anchorY, from);
+    const [sx1, sy1] = screenOf(anchorX, anchorY, to);
+    const f = focalLength(cssW);
+    return (u: number): Goal => {
+      // The settle: past the target by a little, and back. Only the distance does it.
+      const over = settle * Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 0.7) / 0.3)));
+      const e = ease(u);
+      const logD = mix(from.logD, to.logD, e) - over * (from.logD - to.logD);
+      const k = f / Math.exp(logD);
+      const shiftX = mix(from.shiftX, to.shiftX, e);
+      const shiftY = mix(from.shiftY, to.shiftY, e);
+      const sx = mix(sx0, sx1, e);
+      const sy = mix(sy0, sy1, e) + rise * Math.sin(Math.PI * e);
+      return {
+        x: anchorX - (sx - cssW / 2 - (shiftX * cssW) / 2) / k,
+        y: anchorY - (sy - cssH / 2 + (shiftY * cssH) / 2) / k,
+        logD,
+        shiftX,
+        shiftY,
+      };
+    };
+  }
+
+  function wake() {
+    forced = true;
+    stillIndex = -1;
+    schedule();
+  }
+
+  function schedule() {
+    if (manual || scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(tick);
+  }
+
+  function startPath(p: Path) {
+    // The spring trails its goal a little. Keep that lead too, or the goal jumps back and the camera brakes hard.
+    const lead = { x: goal.x - pose.x.x, y: goal.y - pose.y.x, logD: goal.logD - pose.logD.x, shiftX: goal.shiftX - pose.shiftX.x, shiftY: goal.shiftY - pose.shiftY.x };
+    carry = { t0: p.t0, x: pose.x.v, y: pose.y.v, logD: pose.logD.v, shiftX: pose.shiftX.v, shiftY: pose.shiftY.v, lead };
+    path = p;
+    wake();
+  }
+
+  /** The present velocity fades into the new path. At the moment of the command the speed is unchanged. */
+  function withCarry(g: Goal, t: number): Goal {
+    const tau = Math.max(0, t - carry.t0) / 1000;
+    if (tau > 1.4) return g;
+    const e = Math.exp(-tau / CARRY_SECONDS);
+    const f = tau * e;
+    const l = carry.lead;
+    return {
+      x: g.x + carry.x * f + l.x * e,
+      y: g.y + carry.y * f + l.y * e,
+      logD: g.logD + carry.logD * f + l.logD * e,
+      shiftX: g.shiftX + carry.shiftX * f + l.shiftX * e,
+      shiftY: g.shiftY + carry.shiftY * f + l.shiftY * e,
+    };
+  }
+
+  function setLayout(next: WallLayout, width: number, height: number, ratio: number) {
+    const first = !layout;
+    layout = next;
+    cssW = width;
+    cssH = height;
+    dpr = ratio;
+    while (shelves.length < next.slots.length) {
+      shelves.push({
+        level: { x: 0, v: 0 },
+        exposure: { x: lighting.shoeExposure, v: 0 },
+        mip: { x: 0, v: 0 },
+        amount: { x: 0, v: 0 },
+        levelTarget: 0,
+      });
+      shoeStates.push({ level: 0, exposure: lighting.shoeExposure, mipBias: 0, fade: 1, panelAmount: 0 });
+    }
+    if (first || focused < 0) {
+      goal = toGoal(restPose(next, width, height));
+      if (first) {
+        pose.x.x = goal.x;
+        pose.y.x = goal.y;
+        pose.logD.x = goal.logD;
+        pose.shiftX.x = goal.shiftX;
+        pose.shiftY.x = goal.shiftY;
+        torchX.x = torchTargetX = goal.x;
+        torchY.x = torchTargetY = goal.y;
+      }
+    } else {
+      frameInfo = focusFrame(next.slots[focused], width, height);
+      panelFade = frameInfo.panelFade;
+      goal = toGoal(frameInfo.pose);
+    }
+    path = null;
+    wake();
+  }
+
+  function setTheme(next: number) {
+    day = next;
+    lighting = lightingAt(day);
+    wake();
+  }
+
+  function hover(index: number) {
+    if (index === hovered) return;
+    hovered = index;
+    wake();
+  }
+
+  /** Walk up to a shoe. The click is answered at once: its strip goes to full in this very frame. */
+  function open(index: number, instant = false) {
+    if (!layout) return;
+    const slot = layout.slots[index];
+    const wasFocused = focused;
+    focused = index;
+    for (const s of shelves) s.levelTarget = 0;
+    focusSince = now();
+    frameInfo = focusFrame(slot, cssW, cssH);
+    panelFade = frameInfo.panelFade;
+    const to = toGoal(frameInfo.pose);
+    dimTarget = 1;
+    shelves[index].level.x = 1;
+    shelves[index].level.v = 0;
+    if (instant) {
+      pose.x.x = to.x;
+      pose.y.x = to.y;
+      pose.logD.x = to.logD;
+      pose.shiftX.x = to.shiftX;
+      pose.shiftY.x = to.shiftY;
+      dim.x = 1;
+      goal = to;
+      path = null;
+      wake();
+      return;
+    }
+    if (wasFocused >= 0 && wasFocused !== index) {
+      walkAlongTo(to);
+      return;
+    }
+    const cx = slot.card.x + slot.card.w / 2;
+    const cy = slot.slab.y - slot.card.h * 0.4;
+    startPath({ t0: now(), delay: 60, duration: 1230, at: anchoredPath(cx, cy, to, walkEase, -14, 0.012) });
+  }
+
+  /** On foot along the wall: a pan with a small step back in the middle. */
+  function walkAlongTo(to: Goal) {
+    const from = currentGoal();
+    startPath({
+      t0: now(),
+      delay: 0,
+      duration: 700,
+      at: (u) => {
+        const e = alongEase(u);
+        return {
+          x: mix(from.x, to.x, e),
+          y: mix(from.y, to.y, e),
+          logD: mix(from.logD, to.logD, e) + 0.06 * Math.sin(Math.PI * e),
+          shiftX: mix(from.shiftX, to.shiftX, e),
+          shiftY: mix(from.shiftY, to.shiftY, e),
+        };
+      },
+    });
+  }
+
+  /** Previous or next, wrapping at the ends. */
+  function step(by: number) {
+    if (!layout || focused < 0) return;
+    const n = layout.slots.length;
+    open((focused + by + n) % n);
+  }
+
+  /** Back to the wall. The shoe stays lit until the end. */
+  function close() {
+    if (!layout || focused < 0) return;
+    const index = focused;
+    const slot = layout.slots[index];
+    const to = toGoal(restPose(layout, cssW, cssH));
+    focused = -1;
+    frameInfo = null;
+    dimTarget = 0;
+    lookTargetX = lookTargetY = 0;
+    const cx = slot.card.x + slot.card.w / 2;
+    const cy = slot.slab.y - slot.card.h * 0.4;
+    shelves[index].levelTarget = 1;
+    startPath({
+      t0: now(),
+      delay: 40,
+      duration: 800,
+      at: anchoredPath(cx, cy, to, backEase, -6, 0),
+      mark: {
+        u: 0.82,
+        done: false,
+        run: () => {
+          shelves[index].levelTarget = 0;
+        },
+      },
+    });
+  }
+
+  /** The pointer, in CSS pixels. The torch follows it. In focus it also moves the camera a little. */
+  function pointer(x: number, y: number) {
+    if (!layout) return;
+    const g = currentGoal();
+    const f = focalLength(cssW);
+    const k = f / (SHOE_Z + Math.exp(g.logD));
+    torchTargetX = g.x + (x - cssW / 2 - (g.shiftX * cssW) / 2) / k;
+    torchTargetY = g.y + (y - cssH / 2 + (g.shiftY * cssH) / 2) / k;
+    torchTargetOn = hasTorch ? 1 : 0;
+    if (focused >= 0) {
+      lookTargetX = Math.max(-1, Math.min(1, (x / cssW) * 2 - 1));
+      lookTargetY = Math.max(-1, Math.min(1, (y / cssH) * 2 - 1));
+    }
+    wake();
+  }
+
+  function pointerLeft() {
+    torchTargetOn = 0;
+    lookTargetX = lookTargetY = 0;
+    wake();
+  }
+
+  /** The screen rectangle of a shelf, through the present camera: for hit tests and for placing real links. */
+  function shelfRect(index: number) {
+    const slot = layout!.slots[index];
+    const g = currentGoal();
+    const [x0, y0] = screenOf(slot.card.x, slot.card.y, g);
+    const [x1, y1] = screenOf(slot.card.x + slot.card.w, slot.slab.y + SLAB.thick + 10, g);
+    return { x0, y0, x1, y1 };
+  }
+
+  function pick(x: number, y: number): number {
+    if (!layout) return -1;
+    for (let i = 0; i < layout.slots.length; i++) {
+      const r = shelfRect(i);
+      if (x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1) return i;
+    }
+    return -1;
+  }
+
+  function advance(t: number, dtMs: number): boolean {
+    const dt = Math.min(dtMs, 50) / 1000;
+    let moving = false;
+
+    if (path) {
+      const u = Math.max(0, Math.min(1, (t - path.t0 - path.delay) / path.duration));
+      goal = withCarry(path.at(u), t);
+      if (path.mark && !path.mark.done && u >= path.mark.u) {
+        path.mark.done = true;
+        path.mark.run();
+      }
+      moving = true;
+      // Stay on the path until the carried speed has died away, so that leaving it changes nothing.
+      if (u >= 1 && t - carry.t0 > 1400) {
+        goal = path.at(1);
+        path = null;
+      }
+    }
+
+    critical(pose.x, goal.x, POSE_OMEGA, dt);
+    critical(pose.y, goal.y, POSE_OMEGA, dt);
+    critical(pose.logD, goal.logD, POSE_OMEGA, dt);
+    critical(pose.shiftX, goal.shiftX, POSE_OMEGA, dt);
+    critical(pose.shiftY, goal.shiftY, POSE_OMEGA, dt);
+    if (
+      !settled(pose.x, goal.x, 0.01, 0.2) ||
+      !settled(pose.y, goal.y, 0.01, 0.2) ||
+      !settled(pose.logD, goal.logD, 0.00002, 0.001) ||
+      !settled(pose.shiftX, goal.shiftX, 0.00005, 0.001) ||
+      !settled(pose.shiftY, goal.shiftY, 0.00005, 0.001)
+    ) {
+      moving = true;
+    }
+
+    // The room dims a little after the click, not with it.
+    const wantDim = dimTarget > 0 && t - focusSince < 100 ? dim.x : dimTarget;
+    critical(dim, wantDim, DIM_OMEGA, dt);
+    if (!settled(dim, wantDim, 0.0005, 0.002)) moving = true;
+
+    critical(lookX, lookTargetX, LOOK_OMEGA, dt);
+    critical(lookY, lookTargetY, LOOK_OMEGA, dt);
+    if (!settled(lookX, lookTargetX, 0.0008, 0.004) || !settled(lookY, lookTargetY, 0.0008, 0.004)) moving = true;
+
+    critical(torchX, torchTargetX, TORCH_OMEGA, dt);
+    critical(torchY, torchTargetY, TORCH_OMEGA, dt);
+    critical(torchOn, torchTargetOn, 5, dt);
+    if (torchOn.x > 0.002 || torchTargetOn > 0) {
+      if (!settled(torchX, torchTargetX, 0.1, 0.8) || !settled(torchY, torchTargetY, 0.1, 0.8)) moving = true;
+    }
+    if (!settled(torchOn, torchTargetOn, 0.002, 0.01)) moving = true;
+
+    if (layout) {
+      const L = lighting;
+      for (let i = 0; i < layout.slots.length; i++) {
+        const s = shelves[i];
+        const isFocus = i === focused;
+        const isHover = i === hovered && focused < 0;
+        const lit = isFocus || isHover || s.levelTarget > 0;
+        const levelGoal = lit ? 1 : 0;
+        if (levelGoal > s.level.x) underdamped(s.level, levelGoal, 17, 0.84, dt);
+        else critical(s.level, levelGoal, 11, dt);
+        const exposureGoal = isFocus ? 1 : dimTarget > 0 ? mix(0.3, 0.86, day) : isHover ? mix(0.98, 1, day) : L.shoeExposure;
+        critical(s.exposure, exposureGoal, 7, dt);
+        const mipGoal = dimTarget > 0 && !isFocus ? 1.6 : 0;
+        critical(s.mip, mipGoal, 6, dt);
+        const amountGoal = dimTarget > 0 && !isFocus ? 1 : 0;
+        critical(s.amount, amountGoal, 7, dt);
+        if (
+          !settled(s.level, levelGoal, 0.0015, 0.01) ||
+          !settled(s.exposure, exposureGoal, 0.001, 0.005) ||
+          !settled(s.mip, mipGoal, 0.004, 0.02) ||
+          !settled(s.amount, amountGoal, 0.002, 0.01)
+        ) {
+          moving = true;
+        }
+      }
+    }
+    return moving;
+  }
+
+  function buildState(): RoomState {
+    const d = dim.x;
+    const g = currentGoal();
+    const p = toPose(g);
+    // Looking around in focus: the camera slides and a lens shift holds the shoe still, so only the wall and slab
+    // move behind it. The photograph is never seen at an angle it does not have.
+    const dist = Math.exp(g.logD);
+    const f = focalLength(cssW);
+    const k = f / dist;
+    const reach = Math.tan((LOOK_DEGREES * Math.PI) / 180) * dist * d;
+    const dx = lookX.x * reach;
+    const dy = lookY.x * reach * 0.6;
+    p.x += dx;
+    p.shiftX += (dx * k * 2) / cssW;
+    p.y += dy;
+    p.shiftY -= (dy * k * 2) / cssH;
+
+    for (let i = 0; i < shelves.length; i++) {
+      const s = shelves[i];
+      const st = shoeStates[i];
+      st.level = Math.max(0, s.level.x);
+      st.exposure = s.exposure.x;
+      st.mipBias = Math.max(0, s.mip.x);
+      st.panelAmount = Math.max(0, Math.min(1, s.amount.x));
+      st.fade = 1;
+    }
+    return {
+      lighting,
+      pose: p,
+      shoes: shoeStates,
+      panelFade,
+      ambientScale: mix(1, mix(0.74, 1.24, day), d),
+      keyScale: mix(1, mix(0.07, 0.12, day), d),
+      reliefScale: 1,
+      mapBias: 1.1 * d,
+      detailScale: mix(1, 4.5, d),
+      torch: { x: torchX.x, y: torchY.x, power: lighting.torchPower * Math.max(0, torchOn.x) * mix(1, 0.7, d) },
+    };
+  }
+
+  function render(t: number, dtMs: number, moving: boolean) {
+    if (!layout) return;
+    const state = buildState();
+    drawnThisFrame = engine.frame(layout, cssW, cssH, dpr, state, stillIndex);
+    options.onFrame?.({ t, dt: dtMs, pose: state.pose, drawCalls: drawnThisFrame, still: stillIndex, moving });
+  }
+
+  function step1(t: number) {
+    const dtMs = lastT ? t - lastT : 16.7;
+    lastT = t;
+    const moving = advance(t, dtMs);
+    if (moving) {
+      forced = false;
+      stillIndex = -1;
+      render(t, dtMs, true);
+      return true;
+    }
+    // At rest: build one still over a few frames, then draw nothing at all.
+    if (forced || stillIndex < 0) {
+      forced = false;
+      stillIndex = 0;
+    }
+    if (stillIndex < STILL_FRAMES) {
+      render(t, dtMs, false);
+      stillIndex++;
+      return true;
+    }
+    return false;
+  }
+
+  function tick(t: number) {
+    scheduled = false;
+    if (step1(t)) schedule();
+    else lastT = 0; // the next wake starts a fresh clock: no huge first step
+  }
+
+  return {
+    setLayout,
+    setTheme,
+    hover,
+    open,
+    close,
+    step,
+    pointer,
+    pointerLeft,
+    pick,
+    shelfRect,
+    get focused() {
+      return focused;
+    },
+    /** Something outside changed, such as a larger texture arriving: draw again. */
+    wake,
+    levels() {
+      return shelves.map((s) => s.level.x);
+    },
+    /** For frame-by-frame proofs: stop the loop and advance by hand. */
+    manualStep(t: number) {
+      manual = true;
+      return step1(t);
+    },
+  };
+}
+
+export type Room = ReturnType<typeof createRoom>;

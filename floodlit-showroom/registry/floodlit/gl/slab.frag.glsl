@@ -36,6 +36,7 @@ uniform vec2 uContact;      // world x range of the sole that touches
 uniform float uContactGain;
 uniform float uReflectGain;
 uniform vec2 uPanelFade;
+uniform float uPanelAmount;
 uniform vec2 uViewport;
 
 void main() {
@@ -107,6 +108,6 @@ void main() {
   // `shade` darkens what is behind, as a black layer with this alpha does.
   float a = 1.0 - (1.0 - alpha) * (1.0 - shade);
   float fade = 1.0;
-  if (uPanelFade.x != uPanelFade.y) fade = 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, gl_FragCoord.x / uViewport.x);
+  if (uPanelAmount > 0.0) fade = mix(1.0, 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, gl_FragCoord.x / uViewport.x), uPanelAmount);
   outColor = vec4(rgb, a) * fade;
 }

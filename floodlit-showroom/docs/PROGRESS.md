@@ -1,8 +1,45 @@
 # Progress
 
-## P1: the room, still (2026-11-05) — stopped for Ramin's approval
+## P2: moving (2026-11-05)
 
-Nothing moves yet. There is no walking, no React component and no Next.js app. This phase is the engine's still frame and a small page that draws it.
+**P1 approval:** Ramin, in this session, in his own words: "Approve, go to P2".
+
+**Preflight:** run with the task and `package.json`. Used: L-Y6KM (one spring over a whole motion), L-HQ1T (clamp progress at zero, since a frame's time can come before the command), L-R5Y4 (the favicon 404 in a console check). **`search_lessons`:** run at the start on stopping a loop when idle: only those near hits. No error text came up.
+
+**Lessons recorded in this phase:** 7 (numbers 27 to 33): 4 design, 2 my-mistake, 1 tools. Total 33.
+
+### Built
+
+`registry/floodlit/spring.ts` and `room.ts`: one camera pose on a spring, paths for walking up, along and back, a spring per shelf for strip, exposure, softness and fade, the torch, the look-around, and a loop that stops. `engine.frame()` draws a moving frame with multisampling, or one step of a still.
+
+### Measured, in installed Chrome on Iris Plus (1440×900, 1×), minified bundle, machine shared
+
+| What | Result | Asked |
+|---|---|---|
+| Click to strip at full | same task as the click (level 1 at once) | within one frame |
+| Walk up, arrival within 0.5% | 1150 ms | 1100 to 1300 |
+| Camera visibly moving | 84 ms after the click | from 60 ms |
+| Settle past the target | 0.45% | at most 1.5% |
+| Walk along | 730 ms; 773 ms across rows and a wrap | about 700 |
+| Step back | 866 ms | about 900 |
+| Hover up, to 95% | 191 ms, 1.0% overshoot | about 180, very slight |
+| Hover down, to 5% | 439 ms | about 420 |
+| Frames drawn in 1 s at rest | 0 | 0 |
+| Still after arriving | 16 frames, then nothing | about 16 |
+| Frame time during motion | median 16.7 ms, p95 16.8 ms | p95 at most 17.5 |
+| Six commands in 1.5 s: largest change of speed between frames | about 4 px at 60 Hz (one 10.9 beside a late frame) | no snap |
+| Shimmer: pixels reversing strongly 3+ times in the settle, slab edge at 2× | 0 of 31360 | none |
+| Look around in focus: mean change on the shoe, on the slab | 0.7, 9.1 levels | wall and slab move, shoe does not |
+
+These timings use `requestAnimationFrame` in headless Chrome with other sessions running. They prove the pacing. They are not the budget figures, which P5 takes on a quiet machine.
+
+**Not settled:** one late frame of 50 to 150 ms appeared near the first walk in several runs. It may be the machine, or a first use of something on the GPU. The budget allows none, so P5 must find it.
+
+**Not here yet:** the panel, buying, zoom and views (P3); the real links, touch, swipe, reduced motion and the worker (P4, P5). Larger textures swap with no crossfade yet (P5).
+
+## P1: the room, still (2026-11-05) — approved
+
+Nothing moved at this stop. There was no walking, no React component and no Next.js app. This phase was the engine's still frame and a small page that draws it.
 
 **P0 approval, from Ramin through the supervising session:** "اره 10 کفش تاییده". His words name only the shoes. **Wall A and the upscaled mix on the 4 Grok shoes are accepted by default, on the supervisor's recommendation,** and he did not object. `pine-court` is gone from the reserves ("حذفش کن", said for Pacewall because it reads classic). `slate-gym` stays not upscaled. Zoom on the Grok shoes stays off or very low.
 

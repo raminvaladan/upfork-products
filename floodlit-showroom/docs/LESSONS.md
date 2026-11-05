@@ -158,3 +158,42 @@ The brief began as real photographs only. During this phase Ramin allowed AI-gen
 
 - **Happened:** a clear box has no good draw order against something standing inside it. The part of the top behind the shoe must be drawn before it, and the part in front after. Cutting the top face in two would draw a false bright line at the cut if the rim comes from face coordinates.
 - **Do:** draw far faces, then the shoe, then near faces, with the top split at the shoe's plane, and measure the rim from the box's real edges in world space.
+
+## P2: moving
+
+### 27. No snap in position is not the same as no snap (kind: my-mistake)
+
+- **First attempt:** a new command started a path from the camera's present position. Position never jumped, yet it hit like a wall: 19.9 px of change in speed between two frames, because a slow-starting path means the camera stops dead first.
+- **Second:** carry the camera's velocity into the new path, fading over 170 ms. That gave 15 px. It was still braking, because a spring trails its goal, and restarting from the present pose pulls the goal back behind where it was heading.
+- **Do:** carry both the velocity and the spring's lead. Then the goal does not jump at all at the command. The largest change fell to about 4 px, in six commands within 1.5 s.
+
+### 28. Zoom and pan must be tied to the thing you walk towards (kind: design)
+
+- **Worked out before drawing:** easing the camera's x and its distance separately makes the shoe swing across the screen on a curve, because the same camera move shifts the picture far more when close.
+- **Do:** anchor the path on the shoe: choose its screen position by a straight line between start and end, and work out the camera from that and the distance. It also makes interruptions simple, because the line can start from wherever the shoe is now.
+
+### 29. Looking around without turning a photograph (kind: design)
+
+- **Happened:** the pointer moves the camera sideways by up to 1.5°, and a lens shift holds the shoe's plane still. Measured between looking far right and far left: the shoe changes by 0.7 levels on average, the slab band by 9.1. The wall and slab move behind it, and the flat card is never seen at an angle it does not have.
+- **Do:** treat a cut-out as the fixed plane of the lens, and let everything else carry the parallax.
+
+### 30. A slow start can be too slow (kind: design)
+
+- **First attempt:** a bezier of (0.5, 0, 0.14, 1). A filmstrip showed almost nothing moving for 400 ms after the click, with the strip already lit. It read as lag, not weight.
+- **Do:** (0.36, 0.04, 0.16, 1). The camera is visibly moving by 84 ms, with the same arrival. Look at the filmstrip, because the arrival time alone hides this.
+
+### 31. Measuring shimmer: most changes are not shimmer (kind: tools)
+
+- **First attempt:** the largest change of a pixel between two frames, in a crop that follows the slab. It said 50 levels, all of it the crop's rounding to whole pixels.
+- **Second:** a crop that stands still in the settle. It said 66 levels: real, since a bright strip moving half a pixel changes its edge by that much.
+- **Do:** count reversals. Motion moves a pixel one way, and only flicker goes up, down and up again. Strong reversals, three or more in the settle: 0 of 31360.
+
+### 32. A very slight overshoot is smaller than it sounds (kind: design)
+
+- **First attempt:** the strip's spring at omega 26, zeta 0.8: 110 ms to 95%, and a 2.7% peak. On light, that reads as a flash, not a lamp coming up.
+- **Do:** omega 17, zeta 0.84: 191 ms and a 1.0% peak.
+
+### 33. The still must begin from the frame already on screen (kind: my-mistake)
+
+- **Caught by reading my first loop:** it only started a still when forced, so a camera coming to rest would never have accumulated at all. A jitter on the first still frame would also have shifted the picture at the moment of stopping.
+- **Do:** start the still when motion ends, with no jitter on its first frame. That frame is then the same picture as the last moving one, and the average only ever refines it.

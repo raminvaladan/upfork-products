@@ -17,7 +17,8 @@ uniform vec3 uLedColor;
 uniform float uLedLevel;
 uniform float uSoleCatch;
 uniform float uBaseline;  // 0..1 from the top of the card
-uniform vec2 uPanelFade;  // screen share where a neighbour starts to fade and where it is gone; equal when off
+uniform vec2 uPanelFade;  // screen share where a neighbour starts to fade and where it is gone
+uniform float uPanelAmount;
 uniform float uFadeAll;
 uniform vec2 uViewport;
 
@@ -32,9 +33,9 @@ void main() {
   vec3 lit = albedo * (uExposure + uLedColor * uLedLevel * uSoleCatch * low);
 
   float a = s.a * uFadeAll;
-  if (uPanelFade.x != uPanelFade.y) {
+  if (uPanelAmount > 0.0) {
     float x = gl_FragCoord.x / uViewport.x;
-    a *= 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, x);
+    a *= mix(1.0, 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, x), uPanelAmount);
   }
   outColor = vec4(lit * a, a);
 }

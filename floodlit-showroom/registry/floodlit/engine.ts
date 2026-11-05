@@ -27,7 +27,14 @@ export type RoomAssets = {
   noise: string;
 };
 
-export type ShoeState = { level: number; exposure: number; mipBias: number; fade: number; panelFade: boolean };
+export type ShoeState = {
+  level: number;
+  exposure: number;
+  mipBias: number;
+  fade: number;
+  /** 0..1: how much this shelf gives way to the panel's calm zone. */
+  panelAmount: number;
+};
 
 export type RoomState = {
   lighting: Lighting;
@@ -44,6 +51,8 @@ export type RoomState = {
   mapBias: number;
   /** Close up the fine detail tile takes over from the enlarged maps. */
   detailScale: number;
+  /** World position of the torch, and its strength. Strength 0 means off. */
+  torch: { x: number; y: number; power: number };
 };
 
 type Program = { program: WebGLProgram; u: Record<string, WebGLUniformLocation> };
@@ -128,6 +137,11 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
   if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float")) {
     throw new Error("no float render target");
   }
+  const realDraw = gl.drawArrays.bind(gl);
+  gl.drawArrays = (mode: number, first: number, count: number) => {
+    drawCalls++;
+    realDraw(mode, first, count);
+  };
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
   const maxAniso = aniso ? Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number) : 1;
 
@@ -284,6 +298,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
   let accumFbo: WebGLFramebuffer | null = null;
   let accumTex: WebGLTexture | null = null;
   let samples = 0;
+  let drawCalls = 0;
 
   function floatTarget(w: number, h: number): { fbo: WebGLFramebuffer; tex: WebGLTexture } {
     const tex = gl!.createTexture()!;
@@ -385,6 +400,11 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
       g.uniform1f(p.u.uStripPower, L.stripPower);
       g.uniform1f(p.u.uShoeZ, SHOE_Z);
       g.uniform2f(p.u.uRoom, cssW / 2, cssW / 2);
+      g.uniform3f(p.u.uTorchPos, state.torch.x, state.torch.y, L.torchZ);
+      g.uniform3f(p.u.uTorchColor, 1.0, 0.96, 0.9);
+      g.uniform1f(p.u.uTorchPower, state.torch.power);
+      g.uniform2f(p.u.uPanelFade, state.panelFade[0], state.panelFade[1]);
+      g.uniform2f(p.u.uViewport, targetW, targetH);
       g.uniform1i(p.u.uCount, n);
       const rects = new Float32Array(n * 4);
       const bases = new Float32Array(n * 3);
@@ -396,7 +416,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
         const padShare = shoes[i].shadow.pad / (1 - 2 * shoes[i].shadow.pad);
         const pad = s.card.w * padShare;
         rects.set([s.card.x - pad, s.card.y - pad, s.card.x + s.card.w + pad, s.card.y + s.card.h + pad], i * 4);
-        bases.set([s.slab.y, s.card.h, state.shoes[i]?.panelFade ? 0 : 1], i * 3);
+        bases.set([s.slab.y, s.card.h, state.shoes[i]?.panelAmount ?? 0], i * 3);
         strips.set([s.strip.x0, s.strip.x1, s.strip.y, s.strip.z], i * 4);
         ledA.set([leds[i][0], leds[i][1], leds[i][2], state.shoes[i]?.level ?? 0], i * 4);
         slabs.set([s.slab.x0, s.slab.x1, s.slab.y], i * 3);
@@ -413,13 +433,10 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     const cam = state.pose;
     for (let i = 0; i < n; i++) {
       const slot = layout.slots[i];
-      const st = state.shoes[i] ?? { level: 0, exposure: L.shoeExposure, mipBias: 0, fade: 1, panelFade: false };
+      const st = state.shoes[i] ?? { level: 0, exposure: L.shoeExposure, mipBias: 0, fade: 1, panelAmount: 0 };
       const led = leds[i];
       const min: [number, number, number] = [slot.slab.x0, slot.slab.y, SLAB.zBack];
       const max: [number, number, number] = [slot.slab.x1, slot.slab.y + SLAB.thick, SLAB.zBack + SLAB.depth];
-
-      const fadeFrom = st.panelFade ? state.panelFade[0] : 0;
-      const fadeTo = st.panelFade ? state.panelFade[1] : 0;
 
       // Brackets, under the slab.
       g.enable(g.BLEND);
@@ -438,7 +455,8 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
         g.uniform1f(p.u.uLedLevel, st.level);
         g.uniform1f(p.u.uStripPower, L.stripPower);
         g.uniform3f(p.u.uStripPoint, (slot.strip.x0 + slot.strip.x1) / 2, slot.strip.y, slot.strip.z);
-        g.uniform2f(p.u.uPanelFade, fadeFrom, fadeTo);
+        g.uniform2f(p.u.uPanelFade, state.panelFade[0], state.panelFade[1]);
+        g.uniform1f(p.u.uPanelAmount, st.panelAmount);
         g.uniform2f(p.u.uViewport, targetW, targetH);
         const w = slot.slab.x1 - slot.slab.x0;
         for (const share of [0.2, 0.8]) {
@@ -478,7 +496,8 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
       g.uniform2f(slabP.u.uContact, slot.contact[0], slot.contact[1]);
       g.uniform1f(slabP.u.uContactGain, L.contactGain);
       g.uniform1f(slabP.u.uReflectGain, L.reflectGain * (st.exposure / Math.max(L.shoeExposure, 0.01)));
-      g.uniform2f(slabP.u.uPanelFade, fadeFrom, fadeTo);
+      g.uniform2f(slabP.u.uPanelFade, state.panelFade[0], state.panelFade[1]);
+      g.uniform1f(slabP.u.uPanelAmount, st.panelAmount);
       g.uniform2f(slabP.u.uViewport, targetW, targetH);
 
       const size: [number, number, number] = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
@@ -512,7 +531,8 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
         g.uniform1f(p.u.uLedLevel, st.level);
         g.uniform1f(p.u.uSoleCatch, L.soleCatch);
         g.uniform1f(p.u.uBaseline, shoes[i].baseline);
-        g.uniform2f(p.u.uPanelFade, fadeFrom, fadeTo);
+        g.uniform2f(p.u.uPanelFade, state.panelFade[0], state.panelFade[1]);
+        g.uniform1f(p.u.uPanelAmount, st.panelAmount);
         g.uniform1f(p.u.uFadeAll, st.fade);
         g.uniform2f(p.u.uViewport, targetW, targetH);
         g.drawArrays(g.TRIANGLES, 0, 6);
@@ -562,6 +582,50 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     g.drawArrays(g.TRIANGLES, 0, 3);
   }
 
+  function samplesFor(w: number, h: number): number {
+    const limit = gl!.getParameter(gl!.MAX_SAMPLES) as number;
+    const want = w * h <= 2_600_000 ? 4 : 2;
+    return Math.min(limit, want);
+  }
+
+  /**
+   * One frame of motion, or one step of a still. A still is built one jittered frame at a time across animation
+   * frames, so it never makes a long frame. Its first frame has no jitter and is the same picture as a moving
+   * frame, so nothing shifts at the moment the camera stops. Pass stillIndex -1 while moving.
+   */
+  function frame(layout: WallLayout, cssW: number, cssH: number, dpr: number, state: RoomState, stillIndex: number) {
+    const g = gl!;
+    const w = Math.round(cssW * dpr);
+    const h = Math.round(cssH * dpr);
+    resize(w, h, samplesFor(w, h));
+    drawCalls = 0;
+    if (stillIndex < 0) {
+      renderFrame(layout, cssW, cssH, state, 0, 0);
+      present(sceneTex!);
+      return drawCalls;
+    }
+    const [jx, jy] = stillIndex === 0 ? [0, 0] : HALTON_16[(stillIndex - 1) % 16];
+    renderFrame(layout, cssW, cssH, state, jx, jy);
+    g.bindFramebuffer(g.FRAMEBUFFER, accumFbo);
+    g.viewport(0, 0, targetW, targetH);
+    const p = programs.accumulate;
+    g.useProgram(p.program);
+    g.bindVertexArray(emptyVao);
+    bind2D(0, sceneTex!);
+    g.uniform1i(p.u.uFrame, 0);
+    g.uniform1f(p.u.uWeight, 1 / (stillIndex + 1));
+    if (stillIndex === 0) {
+      g.disable(g.BLEND);
+    } else {
+      g.enable(g.BLEND);
+      g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA);
+    }
+    g.drawArrays(g.TRIANGLES, 0, 3);
+    g.disable(g.BLEND);
+    present(accumTex!);
+    return drawCalls;
+  }
+
   /** One still: frames jittered below a pixel, averaged in linear light, then shown. Then nothing draws. */
   function renderStill(layout: WallLayout, cssW: number, cssH: number, dpr: number, state: RoomState, frames = 16) {
     const g = gl!;
@@ -600,5 +664,5 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     };
   }
 
-  return { load, useLarge, renderStill, info };
+  return { load, useLarge, renderStill, frame, info };
 }

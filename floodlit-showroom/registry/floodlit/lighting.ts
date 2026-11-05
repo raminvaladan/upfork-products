@@ -21,6 +21,8 @@ export type Lighting = {
   keyXShare: number;
   keyZ: number;
   keyShadow: number;
+  torchPower: number;
+  torchZ: number;
   slabShadow: number;
   contrast: number;
   relief: number;
@@ -51,6 +53,8 @@ export const NIGHT: Lighting = {
   keyXShare: 0.24,
   keyZ: 760,
   keyShadow: 0.86,
+  torchPower: 7200,
+  torchZ: 560,
   slabShadow: 0.34,
   contrast: 1.2,
   relief: 0.34,
@@ -77,6 +81,8 @@ export const DAY: Lighting = {
   keyXShare: 0.22,
   keyZ: 1500,
   keyShadow: 0.78,
+  torchPower: 26000,
+  torchZ: 560,
   slabShadow: 0.34,
   contrast: 0.7,
   relief: 0.2,

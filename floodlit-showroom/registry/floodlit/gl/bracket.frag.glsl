@@ -17,6 +17,7 @@ uniform float uLedLevel;
 uniform float uStripPower;
 uniform vec3 uStripPoint;
 uniform vec2 uPanelFade;
+uniform float uPanelAmount;
 uniform vec2 uViewport;
 
 void main() {
@@ -27,6 +28,6 @@ void main() {
   float s2 = dot(toStrip, toStrip) + 60.0;
   vec3 glow = uLedColor * uLedLevel * uStripPower * 0.04 / (1.0 + s2 * 0.002);
   float fade = 1.0;
-  if (uPanelFade.x != uPanelFade.y) fade = 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, gl_FragCoord.x / uViewport.x);
+  if (uPanelAmount > 0.0) fade = mix(1.0, 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, gl_FragCoord.x / uViewport.x), uPanelAmount);
   outColor = vec4(uSteel * (uAmbient + uKeyColor * uKeyPower * nl / d2 + glow), 1.0) * fade;
 }

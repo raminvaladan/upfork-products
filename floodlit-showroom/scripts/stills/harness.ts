@@ -48,9 +48,9 @@ async function main() {
 
   const lighting = lightingAt(theme);
   const baseExposure = lighting.shoeExposure;
-  const shoes: ShoeState[] = assets.map(() => ({ level: idle, exposure: baseExposure, mipBias: 0, fade: 1, panelFade: false }));
+  const shoes: ShoeState[] = assets.map(() => ({ level: idle, exposure: baseExposure, mipBias: 0, fade: 1, panelAmount: 0 }));
   let pose = restPose(layout, W, H);
-  const state: RoomState = { lighting, pose, shoes, panelFade: [0, 0], ambientScale: 1, keyScale: 1, reliefScale: 1, mapBias: 0, detailScale: 1 };
+  const state: RoomState = { lighting, pose, shoes, panelFade: [0, 0], ambientScale: 1, keyScale: 1, reliefScale: 1, mapBias: 0, detailScale: 1, torch: { x: 0, y: 0, power: 0 } };
 
   if (mode === "hover") {
     shoes[target].level = 1;
@@ -70,9 +70,9 @@ async function main() {
       s.level = 0;
       s.exposure = theme ? 0.86 : 0.3;
       s.mipBias = 1.6;
-      s.panelFade = i !== target;
+      s.panelAmount = i !== target ? 1 : 0;
     });
-    shoes[target] = { level: 1, exposure: theme ? 1 : 1, mipBias: 0, fade: 1, panelFade: false };
+    shoes[target] = { level: 1, exposure: 1, mipBias: 0, fade: 1, panelAmount: 0 };
     await engine.useLarge(target);
     if (target > 0) await engine.useLarge(target - 1);
     if (target < assets.length - 1) await engine.useLarge(target + 1);
