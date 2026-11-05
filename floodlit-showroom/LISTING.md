@@ -14,7 +14,7 @@ What goes into Admin → New product for Floodlit, and where its files come from
 | License | MIT for the code. The pictures are not MIT (see below) |
 | Plan | Free (your 2026-10-26 decision: every UpFork product free and MIT) |
 | Files | drop the whole folder (or a ZIP of it): with `registry/` there, only it is listed. 18 files, plus 3 that only the demos use |
-| Demos | `registry/demos/`: `varsa-store` (the full store: header, light switch, room, buying, bag; follows the site's theme until the switch is used), `in-a-page` (a section between ordinary content), `six-pairs` (a smaller range, one light colour, the day room) |
+| Demos | `registry/demos/`: `default` (the full store: header, light switch, room, buying, bag; follows the site's theme until the switch is used), `in-a-page` (a section between ordinary content), `six-pairs` (a smaller range, one light colour, the day room) |
 | Assets | 44 files, 3.07 MB, in `public/shoes/` and `public/wall/` |
 | Packages | `@fontsource-variable/archivo`, in the demos only. The component itself has none beyond React |
 

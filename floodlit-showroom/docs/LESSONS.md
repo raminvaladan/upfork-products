@@ -382,3 +382,8 @@ The brief began as real photographs only. During this phase Ramin allowed AI-gen
 
 - **Happened:** the names were drafted in P3 and searched only in P6, as the brief allows. The search found Velaro, a real sneaker brand; Harrow, a real maker of court shoes; Tavik, a real beachwear brand; Noctane, close to Nike and Drake's NOCTA; Ardane, close to a Skechers running shoe called Ardena; and Sentra, a well-known car. All six were changed, and the replacements searched in turn.
 - **Do:** search a name the day it is invented, before it is in captions, tests and screenshots. A web search is not a trademark search; that remains a check for whoever lists it.
+
+### 70. One wrong path in `git add` stages nothing, and the commit still goes through (kind: tools)
+
+- **Happened:** one path in a long `git add` no longer existed after a move. Git refused the whole command, and the `&&` that should have stopped the commit was on another line, so the commit took only the renames already staged, under a message describing far more.
+- **Do:** after any commit, read `git show --stat HEAD` against what the message says. Here I amended my own unpushed commit, after checking that nothing of anyone else's was staged.

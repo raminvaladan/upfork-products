@@ -1,5 +1,57 @@
 # Progress
 
+## P6: finish (2026-11-05, in progress)
+
+**Lessons recorded in this phase so far:** 3 (numbers 68 to 70): 2 tools, 1 my-mistake. Total 70.
+
+**Names, searched on the web on 2026-11-05** (a web search, not a trademark search):
+
+| First draft | What the search found | Now |
+|---|---|---|
+| Varsa (the store) | nothing in footwear; Vasa Shoes (Vietnam) and Valsport (Italy) are close but different | kept |
+| Velaro race shoe | Velaro, a real small sneaker brand (Delaware) | **Quenra race shoe**: nothing found |
+| Sentra court trainer | no shoe, but a very well-known car | **Presk court trainer**: nothing found |
+| Tavik high-top | TAVIK, a real Southern California beachwear brand | **Korvel high-top**: nothing found |
+| Oskana road runner | nothing | kept |
+| Ardane road runner | Skechers sells a running shoe called Ardena | **Selvane road runner**: nothing found |
+| Brevik training shoe | nothing | kept |
+| Harrow trail shoe | Harrow Sports, a real maker of court footwear | **Tarnell trail shoe**: nothing found |
+| Noctane everyday trainer | too close to NOCTA, Nike and Drake's label | **Duskel everyday trainer**: nothing found |
+| Lumeo low court | nothing | kept |
+| Hollen gym shoe | nothing | kept |
+
+Also rejected while searching: Talvora (a TALVORIA trademark for shoes, filed 2024) and Ombrine (close to Ombeline, a sneaker from Van Bommel).
+
+**Built:** `registry/` as UpFork's importer reads it: the component, three demos (`default`, the full store; `in-a-page`, a section between ordinary content; `six-pairs`, one light colour, the day room) and their data in a `demo/` folder. GLSL sources in `gl/`. `README.md`, `LICENSE`, `LISTING.md`, `docs/listing-description.md` (no code fences), `docs/REFERENCE-FAULTS.md`, `scripts/check-words.mjs`.
+
+**Checked:**
+
+| What | Result |
+|---|---|
+| The site's own `planImport`, run by `scripts/qa/import-check.mjs` | codeRoot `registry/`; 18 files and 3 that only the demos use; 205,506 characters, the largest file 38,083 (limit 100,000); 3 demos laid out as their `@upfork` comments say; 44 assets, 3.07 MB; **no warnings** |
+| `builder/scan.mjs` on a job listing all 21 files | **ok**; two notes, both the engine fetching the picture addresses it is given |
+| `builder/build.mjs` | first run **ok**, 668 KB, four posters. But the default demo was `in-a-page` then, and the posters showed no pictures: the paths were not pointed at a host. Second run, with the pictures served cross-origin as the site serves them, **did not finish in 500 s** on a machine at 100% CPU with under 500 MB free. To run again when it is quiet |
+| The site's real hosted assets | `https://upfork.dev/assets/…` answers `access-control-allow-origin: *`, so the room can fetch them from its worker or from a sandboxed preview |
+| `check-words` | none found, 72 files |
+| In a Vite app, in StrictMode (`scripts/qa/vite-host.mjs`) | the room runs in a worker; a pair goes in the bag; console clean |
+| Side by side with the reference frames | the same idea, a 5×2 wall of shoes on clear shelves and a focus view with the name on the left and buying on the right, which §2 keeps. The look is not the same: a lit plaster wall, a strip of light in each shoe's colour, captions under the shelves, other type, other words, and a camera that walks rather than scales |
+
+## P5: performance (2026-11-05, figures waiting)
+
+**Preflight and lessons:** L-8VEA (the worker), L-N7RB (stills in an animation frame), L-RYNX (size by static imports), L-7JHY (the worker never imports the module that starts it). `search_lessons` at each surprise. Lessons 62 to 67 are new.
+
+**Built:** the room in a Web Worker on an `OffscreenCanvas`, with a fallback on the page's own thread that loads only when needed. A hand-shake before the canvas is handed over, because it cannot be taken back. The page tells the room when the tab is hidden. Larger pictures fetched on hover or focus, uploaded a step a frame and never during a walk, crossfaded, and let go when far. Poster and texture share one file. Pixel count capped at 6 MP, MSAA by size.
+
+| Budget | Result | Load beside it |
+|---|---|---|
+| Component JavaScript, gzip, without React | **26.5 KB**: the page's part 11.6, the worker 14.8 (budget 30) | not load-dependent |
+| Images for the first view, 1440×900 | **863 KB** in 24 files (budget 900) | not load-dependent |
+| GPU texture memory, desktop 1440×900 | **79 MB** with four larger pictures held; 143 MB with render targets (budget 220) | not load-dependent |
+| GPU texture memory, phone-sized view at 2× | **29 MB**; 74 MB with render targets (budget 90). Chrome's emulation, not a phone | not load-dependent |
+| Idle draw calls | **0**, in the worker, at rest and in focus | not load-dependent |
+| Tab hidden | **0 draws** in 1.5 s, the walk paused and then finished | — |
+| Frame p95, long tasks, LCP, GPU time | **waiting for a quiet machine.** Under load: the room's frames were not read; the page's thread showed long tasks of 58 to 190 ms, and a profile of the click found about 15 ms of JavaScript in a 180 ms task | 66 to 100% CPU in use by other work, 300 to 1700 MB free |
+
 ## P4: everywhere (2026-11-05)
 
 **Preflight** ran with the task and `package.json`. Used: L-WN64, L-5XZP, L-DDAQ, L-KBV5 (read, and still missed once: lesson 45), L-07QF, L-ZPDX, L-NCZ9 (scroll before a shot), L-FTSH (no `aria-label` over visible text). `search_lessons` at each surprise: a page that never hydrates on `next dev`, a hidden tab that stays visible, a sticky stage pushed down, a white pixel under MSAA. None fits; lessons 42, 43, 46 and 60 are new.

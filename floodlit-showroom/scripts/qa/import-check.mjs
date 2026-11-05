@@ -90,11 +90,20 @@ if (args.includes("--scan")) {
 }
 
 if (args.includes("--build")) {
+  // On the site the importer points the code at the hosted copies of the pictures, on another origin. Here the same:
+  // public/ is served on :6702 with the same open CORS header the hosted copies have, and the paths point there.
+  // In its own process: the build below blocks this one.
+  const serve = `require("node:http").createServer((q, s) => { const f = require("node:path").join(${JSON.stringify(path.join(project, "public"))}, decodeURIComponent(new URL(q.url, "http://x").pathname)); try { const b = require("node:fs").readFileSync(f); s.writeHead(200, { "content-type": f.endsWith(".png") ? "image/png" : "image/webp", "access-control-allow-origin": "*" }); s.end(b); } catch { s.writeHead(404); s.end(); } }).listen(6702);`;
+  const assets = (await import("node:child_process")).spawn(process.execPath, ["-e", serve], { stdio: "ignore" });
+  await new Promise((r) => setTimeout(r, 600));
+  process.on("exit", () => assets.kill());
+  const hosted = (text) => text.replace(/(["'`])\/(shoes|wall)\//g, "$1http://localhost:6702/$2/");
   for (const f of plan.files) {
     const to = path.join(work, "src", f.path);
     mkdirSync(path.dirname(to), { recursive: true });
-    writeFileSync(to, f.content);
+    writeFileSync(to, hosted(f.content));
   }
+  for (const d of plan.demos) d.code = hosted(d.code);
   mkdirSync(path.join(work, "demos"), { recursive: true });
   for (const d of plan.demos) writeFileSync(path.join(work, "demos", `${d.name}.tsx`), d.code);
   const job = {
@@ -102,7 +111,7 @@ if (args.includes("--build")) {
     output: path.join(work, "preview.html"),
     title: "Floodlit",
     demos: plan.demos.map((d) => ({ name: d.name, layout: d.look?.look?.layout ?? "full-page", background: d.look?.look?.background ?? "plain" })),
-    dependencies: [],
+    dependencies: ["@fontsource-variable/archivo"],
     shadcn: [],
     layout: "centered",
     font: "",
