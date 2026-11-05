@@ -62,7 +62,8 @@ def tile(shoe: Image.Image, palette: dict, width: int, pad: int, shelf: bool) ->
 
 
 def sheet(theme: str) -> Path:
-    files = sorted(CUT.glob("*.png"))
+    order = json.loads((Path(__file__).parent / "shoes.json").read_text(encoding="utf8"))
+    files = [CUT / f"{shoe['id']}.png" for shoe in order]
     palette = WALLS[theme]
     grey = WALLS["grey"]
     head = font(26)

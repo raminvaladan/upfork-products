@@ -35,6 +35,10 @@ Per-shoe settings in shoes.json:
   dark_below          below this source line, dark pixels are shadow: y, L
   trust_key           skip the graph cut, for a backdrop that is already pure white
   t_low_below         a lower distance line for a pale sole: y, t
+  erase               polygons in the finished picture's pixels to clear, for a shadow beside dark lugs
+  plain               a plain studio backdrop: light, dark, chroma. What counts as the shoe is what
+                      is lighter, much darker or more colourful than the backdrop. A soft shadow only
+                      darkens a little and has no colour of its own, so it stays out.
 """
 from __future__ import annotations
 
@@ -74,6 +78,8 @@ def matte(rgb: np.ndarray, shoe: dict, origin: tuple[int, int], cache: Path) -> 
     backgrounds, where a graph cut plus closed-form matting works at full resolution
     instead of the model's 1024 px. "method": "birefnet" remains for shops that want it.
     """
+    if os.environ.get("PW_SHAPE_ONLY"):
+        return cut_by_key(rgb, shoe, origin)  # A quick look while tuning: no matting, no cache.
     if cache.exists() and not shoe.get("no_cache"):
         return np.asarray(Image.open(cache).convert("L"), np.float32) / 255
     if shoe.get("method") == "birefnet":
@@ -113,21 +119,25 @@ def fit_background(lab: np.ndarray, known: np.ndarray) -> np.ndarray:
     return out
 
 
-def fill_holes(mask: np.ndarray, shoe: dict) -> np.ndarray:
-    """Close holes in the shoe's shape. A pull loop or a lace loop is a real hole, so a shoe
-    with those sets `fill_below`: only holes smaller than that many pixels are closed."""
+def fill_holes(mask: np.ndarray, shoe: dict, keep: np.ndarray | None = None) -> np.ndarray:
+    """Close holes in the shoe's shape. A pull loop or a lace loop is a real hole: a shoe with those
+    sets `fill_below`, so only holes smaller than that many pixels are closed, or marks them with a
+    `bg` seed, passed here as `keep`, so a hole holding a seed stays open whatever its size."""
     if not shoe.get("fill_holes", True):
         return mask
     filled = ndi.binary_fill_holes(mask)
-    limit = shoe.get("fill_below")
-    if limit is None:
-        return filled
     parts, count = ndi.label(filled & ~mask)
     if count == 0:
         return mask
-    sizes = np.asarray(ndi.sum(np.ones_like(parts), parts, index=range(1, count + 1)))
-    small = np.isin(parts, 1 + np.flatnonzero(sizes < limit))
-    return mask | small
+    limit = shoe.get("fill_below")
+    if limit is None:
+        close = np.ones(count, bool)
+    else:
+        close = np.asarray(ndi.sum(np.ones_like(parts), parts, index=range(1, count + 1))) < limit
+    if keep is not None:
+        marked = np.unique(parts[keep & (parts > 0)])
+        close[marked - 1] = False
+    return mask | np.isin(parts, 1 + np.flatnonzero(close))
 
 
 def despeckle(alpha: np.ndarray, shoe: dict) -> np.ndarray:
@@ -188,7 +198,28 @@ def cut_by_key(rgb: np.ndarray, shoe: dict, origin: tuple[int, int]) -> np.ndarr
     sure_fg = fill_holes(sure_fg, shoe)
     sure_fg = (sure_fg | fg_seed) & ~bg_seed
 
-    if shoe.get("trust_key"):
+    if shoe.get("plain"):
+        rule = shoe["plain"]
+        thick = np.zeros((sh, sw), bool)
+        margin = rule.get("margin", 18)
+        thick[:margin] = thick[-margin:] = True
+        thick[:, :margin] = thick[:, -margin:] = True
+        model = fit_background(lab, (thick | bg_seed) & ~fg_seed)
+        delta = lab - model
+        chroma = np.hypot(delta[..., 1], delta[..., 2])
+        shape = (delta[..., 0] > rule["light"]) | (delta[..., 0] < -rule["dark"]) | (chroma > rule["chroma"])
+        # Under the sole the backdrop carries the shoe's shadow: there it takes more to count as shoe.
+        low = rule.get("below")
+        if low:
+            line = int((low["y"] - origin[1]) * small)
+            shape[line:] = (
+                (delta[line:, :, 0] > low.get("light", rule["light"]))
+                | (delta[line:, :, 0] < -low.get("dark", rule["dark"]))
+                | (chroma[line:] > low.get("chroma", rule["chroma"]))
+            )
+        shape = ndi.binary_opening(shape, iterations=rule.get("open", 1))
+        shape = (shape | fg_seed) & ~bg_seed
+    elif shoe.get("trust_key"):
         # A backdrop already pure white: a graph cut would give white lugs to the background.
         # JPEG ringing around a dark upper needs a higher line than a pale sole does.
         mask = distance > t_low
@@ -215,7 +246,9 @@ def cut_by_key(rgb: np.ndarray, shoe: dict, origin: tuple[int, int]) -> np.ndarr
     if count > 1:
         sizes = ndi.sum(shape, parts, index=range(1, count + 1))
         shape = parts == 1 + int(np.argmax(sizes))
-    shape = fill_holes(shape, shoe)
+    shape = fill_holes(shape, shoe, keep=bg_seed)
+    if os.environ.get("PW_SHAPE_ONLY"):
+        return cv2.resize(shape.astype(np.float32), (width, height), interpolation=cv2.INTER_LINEAR)
 
     # Edge second, at working size: only a narrow band around the shape is unknown.
     work = min(1.0, shoe.get("work_w", 3200) / width)
@@ -412,6 +445,15 @@ def process(shoe: dict) -> dict:
         mode="constant",
         constant_values=0,
     )
+
+    # A floor shadow that is as dark as the lugs beside it: traced by hand in the finished picture.
+    if shoe.get("erase"):
+        keep = np.ones(rgba.shape[:2], np.float32)
+        for poly in shoe["erase"]:
+            cv2.fillPoly(keep, [np.array(poly, np.int32)], 0.0)
+        keep = cv2.GaussianBlur(keep, (0, 0), 0.8)
+        rgba = rgba.copy()
+        rgba[..., 3] = (rgba[..., 3] * keep).astype(np.uint8)
 
     final_rgb = rgba[..., :3]
     final_alpha = rgba[..., 3].astype(np.float32) / 255

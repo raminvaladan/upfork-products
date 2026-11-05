@@ -1,8 +1,28 @@
 # Progress
 
-## P0: photographs
+## P0: photographs and images
 
-**State:** waiting for Ramin. No component code exists.
+**State:** closed. 18 shoes: 7 real photographs of 6 models, approved by Ramin ("بله، با همین ۷ تا"), and 11 AI-generated images he made himself after lifting the rule for the shoes still missing. The two Pixabay shoes stay at 1280 px by his decision and are no longer provisional. Component code started after his approval.
+
+**The last search round was incomplete.** What ran: Unsplash, Pexels, Pixabay, Burst and Wikimedia, as counted below. What did not: Burst's `/shoes` and `/run` tag pages, because the connection dropped; most of Kaboompics, where I read 27 captions and opened nothing; Openverse, which answered once and was not searched. No new shoe came from that round. Ramin ended it before it finished, so these gaps were not closed and the count of 888 is not a full survey of those sites.
+
+**The rule change.** At about 14:55 Ramin wrote: "ببین وی پی ان افتضاحه چندتا عکس باقیمانده برای همشون سریع پرامپت بنویس بده که بدوم به گروک تا بسازتشون". "Never AI" is lifted only for the files he supplied. I generated none. Eight came from Grok at 1168×784 and three from ChatGPT at 1536×1024 ("اره png ها خروجی gpt هست"). `PHOTOS.md` labels each one. **The terms of both tools for shipping images in an MIT product are not verified.** That is open for Ramin before any listing.
+
+**The eleven, checked by eye at about 250% of a medium slot, on mid-grey, the dark wall and magenta.** No readable mark, letter or device on any of them. All are side views within the angle rule. All backdrop smudges went with the cut-out.
+
+| # | Shoe | Result |
+|---|---|---|
+| 01 | cobalt-runner | Pass. Seed for the white sole, floor shadow traced by hand at both ends |
+| 02 | neon-racer | Pass. Seed for the white sole |
+| 03 | crimson-daily | Pass |
+| 04 | olive-trail | Pass. Floor shadow as dark as the lugs, so the lug line is traced by hand. At full size the lug tips look a little cut |
+| 05 | teal-trail | Pass. Seed for the grey midsole, lug line traced by hand |
+| 06 | violet-mid | Pass on marks. **For Ramin:** the closest of the set to a well-known basketball silhouette, in its collar and panels |
+| 07 | lagoon-low | Pass. The teal marks are a thin sliver past the back edge of the heel and do not read as a device. I left them out of the cut-out with a hand seed, which paints nothing. The edge there is a little less clean than the rest at full size |
+| 08 | pine-court | Pass on marks. **For Ramin:** reads more classic than the rest, and green heel plus perforated side is the closest to a well-known tennis shoe |
+| 09 | slate-gym | Pass. Floor shadow traced by hand at both ends |
+| 10 | sand-knit | Pass. Pull loop kept open |
+| 11 | lilac-chunky | Pass. Pull loop kept open, grey lugs on a grey backdrop traced by hand |
 
 **Preflight:** run once at the start, with a sentence about cutting out shoe photographs. No `package.json` exists yet, so the second preflight comes with P1.
 
@@ -18,7 +38,7 @@
 - "CRYPT_E_REVOCATION_OFFLINE schannel curl revocation": no lesson fits.
 - "cut out product photo background shadow clone retouch ghost": no full match; L-7GKR, L-BHR3, L-105V came up as near.
 
-**Lessons recorded this phase:** 17 entries in `docs/LESSONS.md`.
+**Lessons recorded this phase:** 22 entries in `docs/LESSONS.md` (1 to 17, 26 to 30).
 
 **Search, honest count.** "Seen" excludes thumbnails that failed to load.
 
@@ -60,10 +80,9 @@ Rejections were almost all for one of three reasons: a visible maker's mark, mor
 
 **Not met or not verified:**
 
-- `coral-runner` and `blue-runner` are from Pixabay's 1280 px preview (sole about 930 px). The rule asks for at least 2,400 px in the source. Pixabay lists 6016×4000 for the coral one; I did not read the size for the blue one. The pane's download never finished and `curl` gets 403 above 1280. They cannot go past this sheet until the originals are in `photos-source/`.
+- `coral-runner` and `blue-runner` are from Pixabay's 1280 px preview (sole about 930 px). The rule asks for at least 2,400 px in the source, and it no longer holds for this set. Ramin decided they stay.
 - Edges were inspected by eye at 100% of the master on mid-grey and on the dark wall, and at 200% on the sheets. No halo was measured with numbers.
 - The black-on-dark separation (≥ 1.6:1) is a P1 measurement, with the downlight. Without it `black-lace` is barely visible on the dark wall, as expected.
-- Web search on the invented names (Kinra and the models) is not done. No model names exist yet; the ids here are working labels.
-- Steps 5 and 6 of the pipeline (WebP and AVIF exports, `src/data/photos.ts`) wait for approval, because the set may change.
 - BiRefNet was not used, see lesson 9. No result here depends on it.
 - The Unsplash licence page rendered only its navigation. No Unsplash photo is used.
+- AVIF's decode time was measured with Pillow (0.68× WebP), not yet in Chrome.

@@ -97,3 +97,77 @@ What I did not know before building this, written down as it happened, first att
 - Pixabay's download button in the browser pane stayed on "Downloading..." and no file arrived in the folders I checked. The pane was hidden at the time; I do not know whether that or a sign-in rule is the cause. Its CDN serves 640 and 1280 to `curl` and answers 403 for 1920, and its download address answers 403 for the original.
 - A Burst original comes from the CDN by name with `?exif=0&iptc=0`, 3840×2560.
 - The connection to these photo sites comes and goes: status 000 after about 2.5 s at 12:20 and again at 14:25, working in between.
+
+## P1: the still wall
+
+### 18. A low-resolution placeholder sits on top if its CSS never finds the picture (kind: my-mistake)
+
+- **First attempt:** `.pw-img[data-ready] + .pw-lq`. The image lives inside `<picture>`, so the placeholder is not its sibling. Every shoe stayed a blur over its sharp self.
+- **Do:** put the placeholder first in the DOM, so it is behind, and hide it with `.pw-lift:has(.pw-img[data-ready]) .pw-lq`.
+
+### 19. More downlight made the black shoe worse (kind: design)
+
+- **Assumed:** a brighter pool behind a black shoe separates it from a dark wall.
+- **Happened:** measured on a real screenshot, the shoe's edge pixels were brighter than the wall behind them, because leather has highlights: outside 0.0144, inside 0.0325, contrast 1.28:1. Light behind it brings the two closer until they match. To win by light alone the backdrop needs about 0.08 luminance, a glowing dome.
+- **Do:** measure which side is brighter first. Here: a fainter downlight and a static `brightness(1.32)` on shoes with lightness under 0.2, in the dark theme only. Result 1.75:1, and it looks better lit rather than lit from behind. `scripts/qa/separation.py` does the measure.
+
+### 20. Git Bash rewrites `/` in a script argument (kind: tools)
+
+- **Happened:** passing `/` as a page path gave `http://localhost:6701C:/Program Files/Git/`. This is L-PJSV.
+- **Do:** `export MSYS_NO_PATHCONV=1` before scripts that take a URL path.
+
+### 21. A decorative layer can still widen the page (kind: my-mistake)
+
+- **Happened:** 5 px of sideways scroll at 753 px wide, on the light theme where the layer is fully transparent. The downlight stuck out past the page padding.
+- **Do:** check `scrollWidth` at every size, and limit overhang to half the column gap, which stays inside the padding.
+
+### 22. Free slots can be pure CSS (kind: design)
+
+- **Problem:** the number of empty shelves at the end of the wall depends on the column count, which depends on the container's width, which the server cannot know.
+- **Do:** render the most ghost slots any column count needs, with `data-c="2 3 4"` listing the counts each one belongs to, and let the same container queries that set `--pw-cols` show them. No script, no layout shift. Checked in 108 layouts: 9 sizes × 4 counts × 3 densities.
+
+## P2: the engine
+
+### 23. React re-rendered every slot on every shuffle because of one prop (kind: my-mistake)
+
+- **Happened:** `index` in the list changed for every shoe, so `memo` did nothing and the click frame carried 18 re-renders.
+- **Do:** give a memoised item a fact that does not change with the order. Here, the shoe's place in the first layout, which is all the image priority needs.
+
+### 24. A shoe going straight up looks like a shoe below its shelf (kind: tools)
+
+- **Happened:** my first check walked back from the end while x was near 0 and reported 909 px below the shelf. Those shoes were moving straight up one column, starting from a lower row.
+- **Do:** the landing is what comes after the shoe was last above its shelf line. Measure only that stretch.
+
+### 25. A column reorder that keeps the same node needs no special case (kind: design)
+
+- **Learned:** the shelf lives in the same list item as the shoe, and shelves look identical, so moving the item in the DOM changes nothing on screen except the shoe and its ticket. The ticket's old text is handled by a copy fading where it stood.
+
+## P0, second round: the rule change
+
+### 26. What the search cost, and what changing the rule bought (kind: design)
+
+- **The search:** from about noon to 14:30, through a VPN that kept dropping within minutes. 888 images seen by eye, 7 usable, about one in 130. Two of the seven at 1280 px only, and three things left unread when the connection fell (Burst's tag pages, most of Kaboompics, Openverse).
+- **The rule change:** Ramin lifted "real only" for the shoes still missing, at about 14:55, and wrote his own images from 11 prompts. All 11 were there by 15:24, one of them a remake. That is half an hour for what two and a half hours had not found.
+- **What it bought:** colours and kinds the search never reached. Neon, cobalt, purple; two trail shoes; three basketball and tennis shoes. The category filter and the colour sort have real work to do for the first time.
+- **What it cost:** 1168 and 1536 px sources, so no 2000 px export and little zoom. A sentence in every document had to change: nothing may say all of them are real. The tools' terms for an MIT product are unverified. Reference fault R2 is now only partly closed.
+- **Do:** the moment a rule's real cost is measured (about 1,400 more images for 11 more shoes), put that number in front of the person who owns the rule. I had reported it, and that report is what let him decide.
+
+### 27. A graph cut gives a white midsole to a light grey backdrop (kind: my-mistake)
+
+- **First attempt:** the same graph cut as the photographs. On cobalt-runner the whole white midsole went with the background. Distance from the backdrop was only about 10 levels of lightness, and the colour model saw two near-neutral areas.
+- **Do:** for a plain studio backdrop, skip the graph cut and ask a signed question. Lighter than the backdrop, much darker than it, or more colourful than it means shoe. A soft shadow only darkens and has no colour of its own, so it stays out by itself. That is the new `plain` setting in the pipeline.
+
+### 28. The shaded part of a white sole has exactly the backdrop's brightness (kind: design)
+
+- **Happened:** even the signed rule left neon-racer, violet-mid and lagoon-low with holes through their white soles, because somewhere a white surface turning away from the light passes through the backdrop's grey. No threshold fixes that: both sides of it are the same number.
+- **Do:** a hand seed inside the sole. Five of the eleven shoes needed one. Better still, ask the image tool for a backdrop that no shoe colour crosses: the three ChatGPT images on a darker grey needed no seed for the sole, and the Grok ones on light grey with white or grey soles did.
+
+### 29. "Keep small holes open" punches holes through mesh (kind: my-mistake)
+
+- **First attempt:** `fill_below: 60` on every shoe, to keep lace gaps and pull loops open. On slate-gym and lilac-chunky the mesh cells have the backdrop's grey, and the wall showed through the shoe in patches.
+- **Do:** close every hole by default, and mark a real hole with a seed inside it. A hole holding a `bg` seed stays open, whatever its size. The first version only removed the seed's own pixels and left a ring of backdrop around it.
+
+### 30. Search every new name, even the ones that sound like nothing (kind: tools)
+
+- **Happened:** "Skarn" sounded like a plain geology word for a trail shoe. It is a model name of a well-known maker from 1997. "Fenlo" sits close to a budget trail label. Both went; Tolvern, Telso and Ostrin found nothing near them.
+- **Do:** search `<name> <kind of shoe> footwear` before writing the name anywhere.
