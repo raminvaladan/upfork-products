@@ -206,7 +206,7 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 | `pnpm words` | clean |
 | Names | Kinra, Ondel, Vensa, Halder, Tarnel, Brask, Korrel, Pacewall, Telso, Tolvern, Ostrin searched: no footwear brand or model has them. Kinra's nearest is Kinera, Telso's Telic, Ostrin's a big maker's Oztral: none the same word. Rejected: Noctra, Skarn, Fenlo |
 
-**Lessons this phase:** 2 (43, 44).
+**Lessons this phase:** 3 (43 to 45).
 
 ## Not met or not verified
 

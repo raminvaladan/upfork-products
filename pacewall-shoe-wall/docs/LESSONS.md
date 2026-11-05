@@ -251,3 +251,8 @@ What I did not know before building this, written down as it happened, first att
 
 - **Happened:** the demo's switch started on "system" and set the theme on mount. In a frame asked for dark, on a laptop set to light, it took the dark away. `guest` and `small-shop` have no switch, and only they came out right, which is how it showed.
 - **Do:** start with no choice at all. Inside a frame, leave the theme to the frame until someone presses the switch.
+
+### 45. Closing a server's window left the server running, and the new one quietly failed (kind: tools)
+
+- **Happened:** after the last rebuild every page answered 200, and a stylesheet answered 500. The page named a CSS file that no longer existed. I had closed the `cmd` window, but its `node` child lived on with the old build in memory, and the new server died on the taken port in a window nobody was reading. `Get-NetTCPConnection` also reported the port free while it was in use. `search_lessons` had no entry for this.
+- **Do:** after any restart, ask each stylesheet the page names for a 200, not only the page. Stop the process by its command line, not by its window.
