@@ -126,7 +126,7 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 
 | Check | Result |
 |---|---|
-| First frame after the click | 3 to 13 ms |
+| First frame after the click | 2 to 13 ms |
 | Shoe travel | 633 to 733 ms, at least 500 needed |
 | Close | 533 to 566 ms, with its slot empty until landing |
 | Wall strength while the shoe is over 70% of full size | at most 0.04 on close, 0 on open |
@@ -220,3 +220,50 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 8. **AVIF's decode cost:** 0.68× WebP by Pillow. Not measured in Chrome by itself; the traces show image decode off the main thread.
 9. The tips of the lugs on `olive-trail` and the back of the heel on `lagoon-low` are a little less clean at full size than the rest.
 10. **Not on the site, by instruction.** Nothing was pushed.
+
+## The acceptance list, with its wording changed where Ramin changed the rule
+
+`[x]` true with the evidence named. `[ ]` not met, or not shown.
+
+**Pictures and honesty**
+
+- [x] Ramin approved the seven photographs, and looked at the sheets of the AI images. He removed 08 and kept 06.
+- [x] Every shoe has a row in `PHOTOS.md`: 7 real photographs, 10 AI-generated images, each labelled. No logos that can be read, no repeats. `coral-runner` and `blue-runner` are one model in two colours, as he accepted.
+- [x] No edge halo at about 250% on the dark wall, the light wall and magenta, by eye. Not measured with numbers.
+- [x] `pnpm words` passes. Every invented name searched.
+- [x] No invented reviews, ratings, press or people.
+- [ ] **The terms of both image tools for an MIT product: not verified.** New item, for Ramin.
+
+**The wall**
+
+- [x] Every sole on its shelf: worst 0.45 px across 108 layouts.
+- [x] Price visible without hover at every density and on every device.
+- [x] No lonely shoe and no half-empty view at 7, 17, 18 and 48 shoes.
+- [x] Black shoe against the dark wall: 1.75:1, above 1.6.
+- [x] Side by side with the reference it does not look like the same page, by eye.
+
+**Motion**
+
+- [x] Per-frame sample: no shoe below its shelf on landing, 0 px on every move.
+- [x] No clipping ancestor on anything that moves.
+- [x] Six shuffles in one second: no lost shoe, input not blocked. Smooth by p95, 16.8 ms, with 1 frame of 50 ms.
+- [x] Open starts within one frame of the click, travels 633 to 733 ms, and close mirrors it.
+- [x] No frame has a full-size shoe over a full-strength wall: at most 0.04 of the wall's strength while the shoe is large.
+- [ ] **All §14 budgets: not all.** Met: JavaScript, first view images, LCP on localhost, CLS, React commits. Not met on this busy laptop: long frames, some INP on first use, layout and paint during a flight. Numbers under P5.
+
+**Detail and bag**
+
+- [x] Every view is sharp on 1× and on an emulated 2× screen, and zoom stops at the picture's own pixels. Views exist on 5 of the 17 shoes, because the other sources are too small. Seven shoes measured on 1×, three on 2×.
+- [x] All five button states work, with a rejected promise.
+- [x] Layout shift from the whole add-to-bag flow is 0, and positions compared directly.
+- [x] Deep link, browser back and Esc all work; focus returns to the right shoe.
+
+**Everywhere**
+
+- [x] No sideways scroll at 320, 360, 390, 753, 1024, 1280×630, 1440×900, 1920×1080, 2560×1440.
+- [x] Light, dark and auto; LTR and RTL; mouse and emulated touch; reduced motion; no JavaScript. No real touch device.
+- [x] axe 0 violations, so text passes on both themes. Console clean. No hydration warnings in StrictMode.
+- [x] Works inside a host page (`/guest`), a Next.js app (this one) and a plain Vite app.
+- [x] Importer clean, preview builds, code scan has one note about `localStorage`.
+- [x] R1 to R21 in `docs/REFERENCE-FAULTS.md`: 19 closed, R16 and R17 closed where the source allows, R2 partly closed by Ramin's decision.
+- [x] `docs/LESSONS.md` has real entries from each phase: 45 in all. P0 22, P1 5, P2 3, P3 8, P4 2, P5 2, P6 3.
