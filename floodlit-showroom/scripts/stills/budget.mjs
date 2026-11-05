@@ -150,7 +150,7 @@ try {
       console.log(`      ${label}: ${(raw / 1024).toFixed(1)} KB, ${(zipped / 1024).toFixed(1)} KB gz`);
       return zipped;
     };
-    const page = await build("registry/floodlit/ui-entry.ts", "the page's part");
+    const page = await build("registry/floodlit/index.ts", "the page's part");
     const worker = await build("registry/floodlit/room.worker.ts", "the worker");
     check("component JavaScript, gzip, without React", page + worker <= 30 * 1024, `${((page + worker) / 1024).toFixed(1)} KB (budget 30)`);
   }

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Floodlit } from "../../registry/floodlit";
 import type { FloodlitLabels, Shoe } from "../../registry/floodlit/types";
-import { varsaShoes } from "../../registry/demos/varsa-data";
+import { varsaShoes } from "../../registry/varsa/demo/varsa-data";
 
 const FARSI: Partial<FloodlitLabels> = {
   room: "دیوار کفش‌ها",

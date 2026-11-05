@@ -3,7 +3,7 @@ import { focalLength, focusFrame, restPose } from "../../registry/floodlit/camer
 import { createEngine, type RoomShoe, type RoomState, type ShoeState } from "../../registry/floodlit/engine";
 import { layoutWall } from "../../registry/floodlit/layout";
 import { lightingAt } from "../../registry/floodlit/lighting";
-import { shoePhotos } from "../../src/data/photos";
+import { shoePhotos } from "../../registry/varsa/demo/photos";
 
 // The wall's order: rows of 5. The court shoe was shot from below, so it stands in the top row.
 const ORDER = ["neon-racer", "court-panel", "red-high", "mesh-runner", "cobalt-runner", "white-trainer", "olive-trail", "black-lace", "lagoon-low", "slate-gym"];

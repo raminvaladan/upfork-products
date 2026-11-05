@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Builds registry/floodlit/gl/*.glsl into shaders.ts: strips comments, inlines #include, keeps it small.
+// Builds gl/*.glsl into registry/floodlit/gl/shaders.ts: strips comments, inlines #include, keeps it small.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dir = path.join(here, "..", "registry", "floodlit", "gl");
+const dir = path.join(here, "..", "gl");
+const target = path.join(here, "..", "registry", "floodlit", "gl");
 
 function read(name) {
   return fs.readFileSync(path.join(dir, name), "utf8").replace(/\r\n/g, "\n");
@@ -30,5 +31,5 @@ for (const file of names) {
   const key = file.replace(/\.(vert|frag)\.glsl$/, (_, kind) => (kind === "vert" ? "Vert" : "Frag")).replace(/\.glsl$/, "");
   out += `export const ${key} = ${JSON.stringify(minify(expand(read(file))))};\n`;
 }
-fs.writeFileSync(path.join(dir, "shaders.ts"), out);
+fs.writeFileSync(path.join(target, "shaders.ts"), out);
 console.log("shaders.ts", out.length, "chars,", names.length, "shaders");

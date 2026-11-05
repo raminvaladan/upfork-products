@@ -7,7 +7,7 @@
 For each shoe:
   public/shoes/<id>-480.webp, -960.webp, -2000.webp   premultiplied while resizing, so no fringe
   public/shoes/<id>-shadow.webp                       blurred-alpha mip chain, stacked in one image
-  src/data/photos.ts                                  baseline, contact, ledColor, lqip, sizes
+  registry/varsa/demo/photos.ts                       baseline, contact, ledColor, lqip, sizes
 
 Nothing is ever scaled up: a source smaller than a size gets no file at that size.
 """
@@ -28,7 +28,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 CUT = ROOT / "photos-work" / "cut"
 OUT = ROOT / "public" / "shoes"
-DATA = ROOT / "src" / "data"
+DATA = ROOT / "registry" / "varsa" / "demo"
 WORK = ROOT / "photos-work"
 WIDTHS = (480, 960, 2000)
 BUDGET_KB = {960: 70, 2000: 280}

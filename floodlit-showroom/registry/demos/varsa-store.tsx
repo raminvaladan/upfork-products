@@ -1,10 +1,12 @@
-// @upfork layout=full background=dark
+// @upfork layout=full-page background=plain
 "use client";
 
-import { useState } from "react";
+import "@fontsource-variable/archivo/wdth.css";
+import { useEffect, useState } from "react";
 import { Floodlit } from "../floodlit";
 import type { BagLine } from "../floodlit/types";
-import { varsaShoes } from "./varsa-data";
+import { varsaShoes } from "../varsa/demo/varsa-data";
+import "../varsa/demo/varsa.css";
 
 /** A small drawn rocker: night to day is the room's lights coming up. */
 function LightSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
@@ -18,8 +20,23 @@ function LightSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   );
 }
 
-export default function VarsaStore() {
+/** The site's own theme, until the switch is used: a dark page gets the night room, a light one the day. */
+function useHostDay(): boolean {
   const [day, setDay] = useState(false);
+  useEffect(() => {
+    const read = () => setDay(!document.documentElement.classList.contains("dark") && (document.documentElement.classList.contains("light") || !window.matchMedia("(prefers-color-scheme: dark)").matches));
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+  return day;
+}
+
+export default function VarsaStore() {
+  const hostDay = useHostDay();
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const day = chosen ?? hostDay;
   const [bag, setBag] = useState<BagLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const count = bag.reduce((n, l) => n + l.qty, 0);
@@ -31,7 +48,7 @@ export default function VarsaStore() {
           Varsa
         </a>
         <div className="varsa-actions">
-          <LightSwitch on={day} onToggle={() => setDay((d) => !d)} />
+          <LightSwitch on={day} onToggle={() => setChosen(!day)} />
           <button type="button" className="varsa-bag" onClick={() => setBagOpen(true)}>
             Bag
             <span className="varsa-count" aria-label={`${count} in your bag`}>
@@ -42,7 +59,7 @@ export default function VarsaStore() {
       </header>
       <Floodlit
         shoes={varsaShoes}
-        theme={day ? "light" : "dark"}
+        theme={chosen === null ? "auto" : day ? "light" : "dark"}
         syncUrl
         detailTop={72}
         eyebrow="The night session"

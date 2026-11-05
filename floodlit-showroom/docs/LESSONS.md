@@ -372,3 +372,13 @@ The brief began as real photographs only. During this phase Ramin allowed AI-gen
 
 - **Happened:** a 180 ms task on the click looked like React's render of the panel. The sampling profile gave about 15 ms of JavaScript in the whole click. The rest was "(program)": the browser's own work, on a laptop where other sessions were using 66 to 88% of the CPU.
 - **Do:** look at the profile first, and take any frame figure only on a quiet machine, with the machine's load written beside it.
+
+### 68. Every file in `registry/demos/` becomes a demo (kind: tools)
+
+- **Happened:** the site's own importer, run for real, listed five demos: the three pages, plus the pictures' data and the store's data, because they sat in `demos/` too.
+- **Do:** keep data the demos need in a folder whose path has its own `demo/` part, here `registry/varsa/demo/`. The importer then builds it into the preview and never installs it: "only your demos use it".
+
+### 69. Six of eleven invented names were taken or too close (kind: my-mistake)
+
+- **Happened:** the names were drafted in P3 and searched only in P6, as the brief allows. The search found Velaro, a real sneaker brand; Harrow, a real maker of court shoes; Tavik, a real beachwear brand; Noctane, close to Nike and Drake's NOCTA; Ardane, close to a Skechers running shoe called Ardena; and Sentra, a well-known car. All six were changed, and the replacements searched in turn.
+- **Do:** search a name the day it is invented, before it is in captions, tests and screenshots. A web search is not a trademark search; that remains a check for whoever lists it.

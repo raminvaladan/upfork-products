@@ -2,7 +2,7 @@
 import { createEngine, type RoomShoe } from "../../registry/floodlit/engine";
 import { layoutWall } from "../../registry/floodlit/layout";
 import { createRoom, type FrameInfo } from "../../registry/floodlit/room";
-import { shoePhotos } from "../../src/data/photos";
+import { shoePhotos } from "../../registry/varsa/demo/photos";
 
 const ORDER = ["neon-racer", "court-panel", "red-high", "mesh-runner", "cobalt-runner", "white-trainer", "olive-trail", "black-lace", "lagoon-low", "slate-gym"];
 

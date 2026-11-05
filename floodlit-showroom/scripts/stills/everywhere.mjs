@@ -711,6 +711,9 @@ try {
       await page.screenshot({ path: path.join(out, `auto-nojs-${scheme}.png`) });
       await context.close();
       const live = await open("/lab?theme=auto", { colorScheme: scheme });
+      // This app marks its page dark; a host with no class of its own leaves the choice to the system.
+      await live.page.evaluate(() => document.documentElement.classList.remove("dark"));
+      await live.page.waitForTimeout(300);
       const name = await live.page.locator(".fl-root").getAttribute("data-fl-theme");
       check(`auto, system ${scheme}: follows the system`, name === (scheme === "dark" ? "night" : "day"), name);
       await walkUp(live.page, 2);
@@ -824,7 +827,7 @@ try {
     // The large title against the shoe's own opaque pixels, for every shoe, through the same maths the room uses.
     const esbuild = await import("esbuild");
     const entry = path.join(out, "maths-entry.ts");
-    fs.writeFileSync(entry, `export { layoutWall, SHOE_Z } from ${JSON.stringify(path.join(root, "registry/floodlit/layout.ts").replaceAll("\\", "/"))};\nexport { focusFrame, focalLength } from ${JSON.stringify(path.join(root, "registry/floodlit/camera.ts").replaceAll("\\", "/"))};\nexport { varsaShoes } from ${JSON.stringify(path.join(root, "registry/demos/varsa-data.ts").replaceAll("\\", "/"))};\n`);
+    fs.writeFileSync(entry, `export { layoutWall, SHOE_Z } from ${JSON.stringify(path.join(root, "registry/floodlit/layout.ts").replaceAll("\\", "/"))};\nexport { focusFrame, focalLength } from ${JSON.stringify(path.join(root, "registry/floodlit/camera.ts").replaceAll("\\", "/"))};\nexport { varsaShoes } from ${JSON.stringify(path.join(root, "registry/varsa/demo/varsa-data.ts").replaceAll("\\", "/"))};\n`);
     const bundled = path.join(out, "maths.mjs");
     esbuild.buildSync({ entryPoints: [entry], bundle: true, format: "esm", platform: "node", outfile: bundled, logLevel: "silent" });
     const { layoutWall, focusFrame, focalLength, SHOE_Z, varsaShoes } = await import(`file:///${bundled.replaceAll("\\", "/")}?${Date.now()}`);
