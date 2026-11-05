@@ -4,6 +4,8 @@ What I did not know before building this, written down as it happened, first att
 
 ## P0: photographs
 
+The brief began as real photographs only. During this phase Ramin allowed AI-generated images that he supplies himself, so the entries below speak of photographs up to number 16 and of both from there on.
+
 ### 1. "The VPN is on" goes stale: one line tells the truth (kind: tools)
 
 - **Assumed:** the brief said the VPN was on, so the photo sites would answer.
@@ -96,3 +98,15 @@ What I did not know before building this, written down as it happened, first att
 
 - **Happened:** red-high's `contact` came out as 0.71 to 0.89. The shoe is levelled on its two lowest studs, and any stud slightly higher falls outside a 1% band of the height, so the contact shadow would sit under the heel alone.
 - **Do:** count anything within 1.2% of the shoe's width above the lowest point. It now reads 0.33 to 0.92.
+
+### 17. Upscaling a generated shoe: the model reads JPEG noise as cracked leather (kind: design)
+
+- **Assumed:** Real-ESRGAN, set as the Maple build set it (`realesr-general-x4v3` half blended with its light version), would sharpen a 976 px shoe to focus size.
+- **Happened:** edges and stitches came out crisp, and the blue mesh upper turned into cracked leather. Full strength was no better. Softening the input by 0.8 px removed most of the cracks, but also the fabric, leaving a smooth plastic with a few veins.
+- **Do:** soften the input by 0.8 px, run the strong model, and mix 55% of the result with 45% plain bicubic. The stitches and the outline keep the model's edge, and the material stays what it was. Compare on a small crop first: five settings took one minute against about 70 s for one whole shoe on this CPU.
+- **Note:** even then a 976 px picture holds no more real detail than it had. The zoom limit must read the true width (`trueWidth` in `src/data/photos.ts`), not the upscaled one.
+
+### 18. A message can describe a state that has passed (kind: tools)
+
+- **Happened:** a message saying "the VPN is back, get the wall now", with a measure from 14:42, reached me at 16:24, more than an hour after those downloads were done. Two later messages then replaced the rule on AI images and arrived together while I was working.
+- **Do:** read the time inside a relayed message and compare it with the files before acting on it. Read every queued message before starting on the first. The newest one may undo it.

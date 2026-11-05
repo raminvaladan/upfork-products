@@ -1,17 +1,30 @@
 {
   "summary": [
-    "5 of 7 shoes pass at focus size. Target was 10 pairs, at least 4 strongly coloured. Strongly coloured at full size: 1 (red-high).",
-    "All real photographs. coral-runner and blue-runner are 1280 px previews, below the 3000 px rule, shown only at their true size.",
-    "Each shoe: shelf size at left, focus size at 100% at right. Composited in linear light. No room lighting yet: this judges cut-outs only."
+    "10 pairs chosen from 18: 5 real photographs and 5 AI-generated images made by Ramin. 6 strongly coloured (target 4).",
+    "NOT ALL OF THESE ARE PHOTOGRAPHS. Every row says which it is. AI pictures are 976 to 1571 px at source and cannot reach the 3000 px rule.",
+    "Each shoe: shelf size at left, focus size at 100% at right. Grok rows show before and after upscaling. Composited in linear light; no room light yet."
   ],
   "shoes": [
-    {"id": "red-high", "order": 1, "verdict": "PASS. Sharp to full size. The one strongly coloured shoe.", "note": "High-top."},
-    {"id": "court-panel", "order": 2, "verdict": "PASS. Sharp. Neutral.", "note": "Printed word and device cloned off the tongue. Shot from below: belongs in the top row."},
-    {"id": "white-trainer", "order": 3, "verdict": "PASS after re-cut: the first cut had lost the outsole's lower layer. Neutral.", "note": ""},
-    {"id": "mesh-runner", "order": 4, "verdict": "PASS at 100%, but soft: the source file is heavily compressed. Zoom must stay low. Neutral.", "note": ""},
-    {"id": "black-lace", "order": 5, "verdict": "PASS at 100%, but the softest: same compression. Zoom must stay low. Neutral.", "note": "Vanishes without light on the night wall."},
-    {"id": "coral-runner", "order": 6, "verdict": "FAIL: 1003 px, under half of focus size. Coloured.", "note": "Passes only if the 6016 px original can be had."},
-    {"id": "blue-runner", "order": 7, "verdict": "FAIL: 978 px, under half of focus size. Coloured.", "note": "Passes only if its original can be had."}
+    {"id": "red-high", "order": 1, "kind": "photo", "verdict": "REAL PHOTOGRAPH. Pass. Sharp to full size. Strongly coloured.", "note": "High-top."},
+    {"id": "court-panel", "order": 2, "kind": "photo", "verdict": "REAL PHOTOGRAPH. Pass. Sharp. Neutral.", "note": "Printed word and device cloned off the tongue. Shot from below: top row."},
+    {"id": "white-trainer", "order": 3, "kind": "photo", "verdict": "REAL PHOTOGRAPH. Pass after re-cut. Neutral.", "note": "Training."},
+    {"id": "mesh-runner", "order": 4, "kind": "photo", "verdict": "REAL PHOTOGRAPH. Pass at 100%, soft: heavily compressed source. Neutral.", "note": "Road runner. Zoom must stay low."},
+    {"id": "black-lace", "order": 5, "kind": "photo", "verdict": "REAL PHOTOGRAPH. Pass at 100%, the softest real one. Neutral.", "note": "Everyday. Vanishes without light on the night wall. Zoom must stay low."},
+    {"id": "cobalt-runner", "order": 6, "kind": "ai", "tool": "Grok", "prompt": 1, "verdict": "AI-GENERATED, Grok, made by Ramin, upscaled. Soft up close. Strongly coloured.", "note": "Road. Source 976 px."},
+    {"id": "neon-racer", "order": 7, "kind": "ai", "tool": "Grok", "prompt": 2, "verdict": "AI-GENERATED, Grok, made by Ramin, upscaled. Soft up close. Strongly coloured.", "note": "Race. Source 1013 px."},
+    {"id": "olive-trail", "order": 8, "kind": "ai", "tool": "Grok", "prompt": 4, "verdict": "AI-GENERATED, Grok, made by Ramin, upscaled. Soft up close. Strongly coloured.", "note": "Trail. Source 1070 px."},
+    {"id": "lagoon-low", "order": 9, "kind": "ai", "tool": "Grok", "prompt": 7, "verdict": "AI-GENERATED, Grok, made by Ramin, upscaled. Soft up close. Strongly coloured.", "note": "Low basketball. Source 978 px."},
+    {"id": "slate-gym", "order": 10, "kind": "ai", "tool": "ChatGPT", "prompt": 9, "verdict": "AI-GENERATED, ChatGPT, made by Ramin, true size. Coloured at the heel only.", "note": "Gym. Not upscaled: 1571 px."}
+  ],
+  "reserve": [
+    {"id": "coral-runner", "kind": "photo", "note": "REAL, 1003 px preview"},
+    {"id": "blue-runner", "kind": "photo", "note": "REAL, 978 px preview"},
+    {"id": "crimson-daily", "kind": "ai", "note": "AI, Grok, 966 px"},
+    {"id": "teal-trail", "kind": "ai", "note": "AI, Grok, 995 px"},
+    {"id": "violet-mid", "kind": "ai", "note": "AI, Grok, 1037 px"},
+    {"id": "pine-court", "kind": "ai", "note": "AI, Grok, 1041 px, a bit classic"},
+    {"id": "sand-knit", "kind": "ai", "note": "AI, ChatGPT, 1561 px"},
+    {"id": "lilac-chunky", "kind": "ai", "note": "AI, ChatGPT, 1563 px"}
   ],
   "walls": [
     {"tag": "painted-plaster", "label": "A, painted plaster (recommended): CC0, a real wall scanned from many photographs, with its measured relief"},
