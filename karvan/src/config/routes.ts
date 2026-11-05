@@ -230,12 +230,13 @@ export const ROUTES: readonly Route[] = Object.freeze([
     id: "booking.checkout",
     path: "/checkout",
     phase: "P5a",
+    status: "built",
     key: true,
     query: { step: "travelers" },
     queryVariants: [{ step: "travelers" }, { step: "extras" }, { step: "payment" }, { step: "review" }],
   }),
-  booking({ id: "booking.success", path: "/checkout/success/[ref]", phase: "P5a", example: { ref: "TRV-W4CA9N" } }),
-  booking({ id: "booking.failed", path: "/checkout/failed", phase: "P5a" }),
+  booking({ id: "booking.success", path: "/checkout/success/[ref]", phase: "P5a", status: "built", example: { ref: "TRV-W4CA9N" } }),
+  booking({ id: "booking.failed", path: "/checkout/failed", phase: "P5a", status: "built" }),
 
   // ---- Auth: the (auth) split-screen layout (brief §8.16) ----------------------------------------------------
   auth({ id: "auth.login", path: "/login", phase: "P5b" }),

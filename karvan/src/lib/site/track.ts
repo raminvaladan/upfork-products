@@ -90,6 +90,8 @@ export type TrackView = {
   paidCents: number
   dueCents: number
   balanceDue: ISODate | null
+  /** A transfer or USDT the operator is still waiting to see arrive. */
+  pending: { method: "bank_transfer" | "usdt"; cents: number } | null
   createdOn: ISODate
   paidOn: ISODate[]
   cancelledOn: ISODate | null

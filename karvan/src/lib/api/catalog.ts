@@ -34,10 +34,35 @@ export const toursApi = service("tours", {
         departures: book.core.departuresForTour(db, tour.id),
         destinations: tour.destinationIds.map((id) => book.byId(db.destinations, id)).filter((item) => item !== undefined),
         stays: stayIds.map((id) => book.byId(db.stays, id)).filter((item) => item !== undefined),
-        extras: tour.extraIds.map((id) => book.byId(db.extras, id)).filter((item) => item !== undefined),
+        extras: book.core.offeredExtraIds(tour).map((id) => book.byId(db.extras, id)).filter((item) => item !== undefined),
         designer: book.byId(db.staff, tour.designerId) ?? null,
         similar: book.catalog.similarTours(db, tour.id),
       }
+    }),
+  /** What /checkout reads of a tour and a date: seats as the book counts them, and the extras the tour offers. The departure can be one that has left, or another tour's: the page says so. */
+  checkout: (slug: string, departureId: string | null) =>
+    withBook("tours.checkout", (book) => {
+      const db = book.live()
+      const tour = db.tours.find((item) => item.slug === slug)
+      if (!tour) return null
+      return {
+        tour,
+        place: book.byId(db.destinations, tour.destinationIds[0] as string) ?? null,
+        departure: departureId ? (book.core.departureById(db, departureId) ?? null) : null,
+        upcoming: book.core.departuresForTour(db, tour.id),
+        extras: book.core.offeredExtraIds(tour).map((id) => book.byId(db.extras, id)).filter((item) => item !== undefined),
+      }
+    }),
+  /** What the success page offers after a booking, and why: the same place first, since someone just chose it, and otherwise what people who took this tour also booked. */
+  afterBooking: (tourId: string) =>
+    withBook("tours.afterBooking", (book) => {
+      const db = book.live()
+      const tour = book.byId(db.tours, tourId)
+      if (!tour) return null
+      const place = book.byId(db.destinations, tour.destinationIds[0] as string) ?? null
+      const samePlace = db.tours.filter((other) => other.id !== tourId && other.destinationIds.some((id) => tour.destinationIds.includes(id))).map((other) => book.catalog.tourCard(db, other))
+      const near = samePlace.length >= 3
+      return { tour, place, next: near ? samePlace.slice(0, 6) : book.catalog.alsoBooked(db, tourId, [], 6), reason: near ? ("place" as const) : ("also" as const), reasonPlace: near ? (place?.name ?? null) : null }
     }),
   destinationBody: (destinationId: string) => withBook("tours.destinationBody", (book) => book.bodies.destinationBody(book.live(), destinationId)),
   /** Other tours the people who booked this one also booked (§8.3). The book has bookings, not page views, so that's what it counts. */

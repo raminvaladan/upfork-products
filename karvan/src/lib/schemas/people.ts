@@ -52,6 +52,8 @@ export const traveler = z.object({
   /** A flag for the manifest, never a diagnosis. */
   medicalFlag: z.boolean(),
   accessibilityFlag: z.boolean(),
+  /** Named on one booking and not kept in the customer's saved travelers: "Save to my travelers" was left unticked (§8.15). */
+  bookingOnly: z.boolean().optional(),
 })
 export type Traveler = z.infer<typeof traveler>
 

@@ -30,7 +30,7 @@ const rows: Row[] = [
   { name: "Departure, next 12 months", actual: upcoming.length, expect: [570, 640], note: "~600 in §11" },
   { name: "Departure, past, with bookings", actual: past.length, expect: [40, 260], note: "added: past bookings need one (DECISIONS P2a.4)" },
   { name: "Stay", actual: db.stays.length, expect: 40 },
-  { name: "Extra", actual: db.extras.length, expect: 25 },
+  { name: "Extra", actual: db.extras.length, expect: 27 },
   { name: "Customer", actual: db.customers.length, expect: 150 },
   { name: "Traveler", actual: db.travelers.length, expect: 320 },
   { name: "Booking", actual: db.bookings.length, expect: 320 },

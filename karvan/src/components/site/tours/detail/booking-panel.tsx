@@ -1,9 +1,10 @@
 "use client"
 
-import { ChevronDown, Lock, MessageCircle, Minus, Plus, ShieldCheck, Sparkles, Tag, X, Zap } from "lucide-react"
+import { ChevronDown, Lock, MessageCircle, ShieldCheck, Sparkles, Tag, X, Zap } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { useId, useState, type FormEvent, type ReactNode } from "react"
+import { useId, useState, type ComponentProps, type FormEvent, type ReactNode } from "react"
 
+import { Stepper as BaseStepper } from "@/components/site/tours/stepper"
 import { useCurrency, useMoney } from "@/components/site/use-money"
 import { openPanel, preloadPanel } from "@/components/site/panels/open"
 import { siteConfig } from "@/config/site"
@@ -48,64 +49,10 @@ function Fold({
   )
 }
 
-function Stepper({
-  label,
-  hint,
-  value,
-  min,
-  max,
-  onChange,
-  name,
-  limit,
-}: {
-  label: string
-  hint?: string
-  value: number
-  min: number
-  max: number
-  onChange: (value: number) => void
-  name: string
-  limit?: string
-}) {
+/** The shared count, with this widget's words for a screen reader. */
+function Stepper(props: Omit<ComponentProps<typeof BaseStepper>, "lessLabel" | "moreLabel">) {
   const t = useTranslations("tour.booking")
-  const locale = useLocale() as Locale
-  const atMax = value >= max
-  return (
-    <div className="flex min-h-11 items-center justify-between gap-3" data-stepper={name}>
-      <span className="min-w-0">
-        <span className="block text-sm">{label}</span>
-        {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
-        {atMax && limit ? <span className="block text-xs text-muted-foreground">{limit}</span> : null}
-      </span>
-      <span className="flex shrink-0 items-center gap-1">
-        <button
-          type="button"
-          aria-label={t("less", { label })}
-          disabled={value <= min}
-          onClick={() => onChange(value - 1)}
-          className="stepper-button"
-        >
-          <Minus aria-hidden="true" className="size-4" />
-        </button>
-        <output
-          className="w-7 text-center text-sm font-medium tabular-nums"
-          aria-live="polite"
-          data-stepper-value={value}
-        >
-          {formatNumber(locale, value)}
-        </output>
-        <button
-          type="button"
-          aria-label={t("more", { label })}
-          disabled={atMax}
-          onClick={() => onChange(value + 1)}
-          className="stepper-button"
-        >
-          <Plus aria-hidden="true" className="size-4" />
-        </button>
-      </span>
-    </div>
-  )
+  return <BaseStepper {...props} lessLabel={t("less", { label: props.label })} moreLabel={t("more", { label: props.label })} />
 }
 
 const STATUS_TONE: Partial<Record<DepartureRow["status"], string>> = {

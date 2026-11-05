@@ -333,7 +333,7 @@ if (mode === "scroll") {
       for (const slug of slugs) {
         const failed = []
         const onFail = (response) => {
-          if (response.status() >= 400 && !response.url().includes("_rsc") && !response.url().includes("/checkout"))
+          if (response.status() >= 400 && !response.url().includes("_rsc"))
             failed.push(`${response.status()} ${response.url().slice(0, 100)}`)
         }
         tab.on("response", onFail)

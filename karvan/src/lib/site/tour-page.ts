@@ -18,7 +18,7 @@ export type DepartureRow = {
 
 export type TourExtra = {
   id: string
-  type: "insurance" | "transfer" | "activity" | "upgrade"
+  type: "insurance" | "transfer" | "activity" | "upgrade" | "night"
   name: string
   description: string
   price: number

@@ -239,9 +239,21 @@ export async function photoForPdf(id: string, width: number, ratio?: number) {
 
 export { Image as PdfImage, Path, Svg, Text, View }
 
+/**
+ * Fresh copies of our own faces for each document: a second one in the same tab, on the fonts the first left behind, lost letters with no error («صورتحساب» came out «ورتحساب», docs/LESSONS.md P5a.8). The browser has the files already.
+ * Not `Font.clear()`: it takes react-pdf's built-in Courier and Helvetica too, and then every document fails. Not `Font.reset()`: it empties each source and keeps its finished load, so nothing loads again.
+ */
+function freshFonts() {
+  const families = Font.getRegisteredFonts()
+  delete families.Vazirmatn
+  delete families.InstrumentSerif
+  registered = false
+  registerFonts()
+}
+
 /** Renders and saves. The whole cost of a PDF sits behind this one call. */
 export async function downloadPdf(document_: ReactElement<DocumentProps>, filename: string) {
-  registerFonts()
+  freshFonts()
   const blob = await pdf(document_).toBlob()
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement("a")

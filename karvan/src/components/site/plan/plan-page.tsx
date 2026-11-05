@@ -18,6 +18,7 @@ import { formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
 import { answersFromUrl, EMPTY_SAVED, firstInvalid, PLAN_STEPS, readPlan, stepProblems, writePlan, clearPlan, type PlanAnswers, type PlanErrors, type PlanSaved, type PlanSent } from "@/lib/site/plan-trip"
 import { cityById } from "@/lib/site/visitor-cities"
+import { useKeyboardOpen } from "@/lib/site/use-keyboard-open"
 import { useVisitorCity } from "@/lib/site/use-visitor-city"
 import { cn } from "@/lib/utils"
 
@@ -36,19 +37,6 @@ const noSlot = () => null
 const stepFromUrl = () => {
   const step = Number(new URLSearchParams(window.location.search).get("step"))
   return Number.isInteger(step) && step >= 1 && step <= PLAN_STEPS.length ? step - 1 : null
-}
-
-/** A keyboard on a phone doesn't resize the layout, only the visual viewport, so this is the one way to know it's up. A coarse pointer, so a resized desktop window doesn't count. */
-function useKeyboardOpen() {
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    const viewport = window.visualViewport
-    if (!viewport || !matchMedia("(pointer: coarse)").matches) return
-    const measure = () => setOpen(window.innerHeight - viewport.height > 140)
-    viewport.addEventListener("resize", measure)
-    return () => viewport.removeEventListener("resize", measure)
-  }, [])
-  return open
 }
 
 /** What a lead's `request` says, in one sentence a designer can read at a glance. The structured answers go beside it in `brief`. */

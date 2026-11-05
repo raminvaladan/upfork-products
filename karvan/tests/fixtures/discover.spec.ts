@@ -1004,9 +1004,11 @@ test.describe("track booking", () => {
     const download = page.waitForEvent("download", { timeout: 60_000 })
     await page.locator("[data-track-pdf]").click()
     expect((await download).suggestedFilename()).toMatch(/\.pdf$/)
-    const links = page.locator("[data-track-documents] a[href^='mailto:']")
-    await expect(links).toHaveCount(2)
-    await expect(links.first()).toHaveAttribute("href", new RegExp(sample.ref))
+    // P5a: each `mailto:` became the document itself. A second PDF in the same tab, after the itinerary (LESSONS P5a.8).
+    await expect(page.locator("[data-track-documents] a[href^='mailto:']")).toHaveCount(0)
+    await expect(page.locator("[data-track-documents] [data-document]")).toHaveCount(2)
+    const [invoice] = await Promise.all([page.waitForEvent("download", { timeout: 60_000 }), page.locator('[data-track-documents] [data-document="invoice"]').click()])
+    expect(invoice.suggestedFilename()).toMatch(/^karvan-invoice-.*\.pdf$/)
   })
 
   test("demo mode offers the samples without loading the book, and asking loads them", async ({ page }) => {

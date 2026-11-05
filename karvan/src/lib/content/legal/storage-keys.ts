@@ -186,6 +186,33 @@ export const storageKeys: StorageKey[] = [
     personal: false,
   },
   {
+    key: "karvan-booking-draft",
+    where: "session",
+    holds: {
+      en: "The booking you are filling in at checkout: each traveler's name, birth date, nationality and passport number and expiry, your e-mail, phone and billing address, and your choice of plan and payment method. Never a card's details. It stays in this tab, goes when the tab closes, and is deleted the moment you confirm.",
+      fa: "رزروی که در مرحلهٔ پرداخت پر می‌کنید: نام، تاریخ تولد، ملیت، شماره و تاریخ انقضای گذرنامهٔ هر مسافر، ایمیل و تلفن و نشانی صورتحساب شما، و طرح و روش پرداختی که انتخاب کرده‌اید. جزئیات کارت هیچ‌وقت در آن نیست. در همین زبانه می‌ماند، با بستن زبانه از بین می‌رود و همان لحظه که رزرو را تأیید کنید پاک می‌شود.",
+    },
+    personal: true,
+  },
+  {
+    key: "karvan-checkout-hold",
+    where: "local",
+    holds: {
+      en: "When the seats you are holding at checkout stop being held, by departure, so that a reload or a second tab can't start the time again. Nothing about you.",
+      fa: "زمان پایان نگه‌داشتن جاهایتان در مرحلهٔ پرداخت، به تفکیک هر حرکت، تا با تازه‌سازی صفحه یا باز کردن زبانهٔ دوم زمان از نو شروع نشود. چیزی دربارهٔ شما در آن نیست.",
+    },
+    personal: false,
+  },
+  {
+    key: "karvan-checkout-done",
+    where: "session",
+    holds: {
+      en: "The reference of the booking you just confirmed in this tab, so that going Back says it's booked and doesn't offer to book it again.",
+      fa: "شمارهٔ رزروی که همین حالا در این زبانه تأیید کرده‌اید، تا اگر به صفحهٔ قبل برگردید ببینید رزرو انجام شده و دوباره پیشنهاد رزرو نگیرید.",
+    },
+    personal: false,
+  },
+  {
     key: "karvan-gift-draft",
     where: "session",
     holds: {

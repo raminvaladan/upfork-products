@@ -330,20 +330,20 @@ Routes
 ## P5a — Checkout (§8.15, row 28)
 
 Routes
-- [ ] `/checkout` · `booking.checkout` — key page
-- [ ] `/checkout/success/[ref]` · `booking.success` — dynamic
-- [ ] `/checkout/failed` · `booking.failed`
+- [x] `/checkout` · `booking.checkout` — key page
+- [x] `/checkout/success/[ref]` · `booking.success` — dynamic
+- [x] `/checkout/failed` · `booking.failed`
 
-- [ ] Focused layout: logo, step indicator, secure badge, help link; no footer links, no distractions
-- [ ] Persistent order summary: tour photo, dates, travelers, add-ons, coupon, price breakdown, deposit vs balance, cancellation-policy summary, hold timer ("Your seats are held for 14:59")
-- [ ] Step `travelers`: lead traveler (prefilled if signed in) + each traveler — title, name as in passport, gender, DOB, nationality, passport number + expiry (warning if < 6 months after return), dietary / accessibility; "Save to my travelers"; pick from saved travelers
-- [ ] Step `extras`: insurance tiers (comparison cards), airport transfers, room upgrades, pre/post-tour nights, activities — each with photo and price; live total
-- [ ] Step `payment`: deposit **or** full payment; card (live card preview that flips, brand detection); PayPal; Apple Pay / Google Pay buttons (mock); bank transfer (instructions); **USDT (TRC-20)** (QR + address + countdown, mock); "Pay in 3 installments" schedule preview; billing address; promo / gift card; terms acceptance
-- [ ] Step `review`: everything editable inline, final confirmation
-- [ ] Success: confetti, boarding-pass confirmation with QR, booking ref in mono, next-steps checklist, add to calendar (`.ics`), download voucher / invoice PDF, share trip, create-account prompt for guests, upsell rail
-- [ ] Failed: reason, retry, alternative methods, contact support
-- [ ] The booking lands in the shared mock db → `/account/trips` and `/admin/bookings` (§8.15, §17)
-- [ ] PDFs: voucher, invoice, e-ticket (EN + FA); card-brand payment icons set (checkout only); booking-draft store (persisted)
+- [x] Focused layout: logo, step indicator, secure badge, help link; no footer links, no distractions
+- [x] Persistent order summary: tour photo, dates, travelers, add-ons, coupon, price breakdown, deposit vs balance, cancellation-policy summary, hold timer ("Your seats are held for 14:59")
+- [x] Step `travelers`: lead traveler (prefilled if signed in) + each traveler — title, name as in passport, gender, DOB, nationality, passport number + expiry (warning if < 6 months after return), dietary / accessibility; "Save to my travelers"; pick from saved travelers
+- [x] Step `extras`: insurance tiers (comparison cards), airport transfers, room upgrades, pre/post-tour nights, activities — each with photo and price; live total
+- [x] Step `payment`: deposit **or** full payment; card (live card preview that flips, brand detection); PayPal; Apple Pay / Google Pay buttons (mock); bank transfer (instructions); **USDT (TRC-20)** (QR + address + countdown, mock); "Pay in 3 installments" schedule preview; billing address; promo / gift card; terms acceptance
+- [x] Step `review`: everything editable inline, final confirmation
+- [x] Success: confetti, boarding-pass confirmation with QR, booking ref in mono, next-steps checklist, add to calendar (`.ics`), download voucher / invoice PDF, share trip, create-account prompt for guests, upsell rail
+- [x] Failed: reason, retry, alternative methods, contact support
+- [x] The booking lands in the shared mock db → `/account/trips` and `/admin/bookings` (§8.15, §17)
+- [x] PDFs: voucher, invoice, e-ticket (EN + FA); card-brand payment icons set (checkout only); booking-draft store (persisted)
 
 ---
 
@@ -706,7 +706,7 @@ the Demo Navigator (P3), `/design-system` (P1) and `docs/`.
 | [x] | 25 | Transfers / Stay / Meals tiles → key-facts grid + activity-level meter | P4b |
 | [x] | 26 | Trip information bullets → highlights with photos + trip designer's note | P4b |
 | [x] | 27 | Itinerary accordion + PDF → day timeline synced with animated route map + branded PDF | P4b |
-| [ ] | 28 | Booking form card → booking widget (P4b, done, hands off through `bookingHref`) handing off to checkout (P5a) | P4b, P5a |
+| [x] | 28 | Booking form card → booking widget (P4b, done, hands off through `bookingHref`) handing off to checkout (P5a) | P4b, P5a |
 | [x] | 29 | Reviews carousel → reviews module | P4b |
 | [x] | 30 | Included / Excluded table → two-column checklist + optional extras | P4b |
 | [x] | 31 | Info & policy accordions → know-before-you-go with climate chart + cancellation timeline | P4b |

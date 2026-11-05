@@ -116,6 +116,8 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "10.14.0",
     "eslint-config-next": "16.4.3",
+    "ical.js": "^2.2.1",
+    "jsqr": "^1.4.0",
     "knip": "6.44.1",
     "lighthouse": "13.6.0",
     "prettier": "3.9.10",

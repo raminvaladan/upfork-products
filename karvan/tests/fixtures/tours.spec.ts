@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test"
 import { priceBooking, singleRoomsFor, roomRange } from "../../src/lib/pricing"
 
 /**
- * /tours and /tours/[slug] (P4b), in installed Chrome, against the fixture build. /checkout belongs to P5a, so a link to it answers 404 until then, and links to other phases' routes on a hover
+ * /tours and /tours/[slug] (P4b), in installed Chrome, against the fixture build. Links to other phases' routes on a hover
  * prefetch too: the tests allow exactly that. Every wait is on the page, not a clock.
  */
 

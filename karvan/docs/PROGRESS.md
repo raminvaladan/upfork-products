@@ -1418,3 +1418,190 @@ Others used from this project: P4c.32 (`entries`, lint enforces it), P4c.19 and 
 **What I extended:** `DestinationMap` takes `dots` (no numbers, for a set with no order) and `ahead` (`useMapWanted`'s margin); pass `ahead="0px"` for a map on a short page. `RouteLive` and `RouteStill` take dots. `WORDMARKS` moved to `components/site/wordmarks.tsx`. `Newsletter`'s ids are its own, so it can appear twice. `useUrlFilters` from `lib/site/use-url-filters.ts` is the way to put a list's filters in the address.
 
 **Tests:** `tests/fixtures/editorial.spec.ts` for the patterns, `tests/unit/legal.spec.ts` for text against code. `node scripts/qa/editorial.mjs scroll|matrix|sweep|motion|weight|print|map|hero`, `scripts/qa/editorial-axe.mjs`. `/fixtures/credits-placeholders` is the page after `pnpm images:placeholders`. Reading a number on a page with a count-up: read the HTML (LESSONS P4d.4).
+
+## P5a — Checkout (2026-11-05)
+
+`/checkout` with its four steps, `/checkout?gift=draft`, `/checkout/success/[ref]` and `/checkout/failed`: all three routes `built`, both languages.
+
+### What was built
+
+- **One price.** `priceBooking` is the only arithmetic, now with three plans (`deposit`, `installments`, `full`) and `paymentSchedule` the one place a schedule rounds. `shareForDisplay(…, { exact: true })`, `exactMoney`, `exactParts` and `exactPartsText` show it: dollars keep their cents and tomans go by the thousand. The summary, review, booking row, payment row, invoice, voucher, `/track-booking` and the pass agree to the cent, tested from one booking in USD and IRT with a coupon, extras, single rooms, a child and an infant.
+- **Inside 60 days** the deposit and installment cards stay on the page and say why not (`planProblem`), and the whole price is due. Installments also need 90 days.
+- **The hold.** `holdFor`: one stored end per departure, in this browser's storage (`karvan-checkout-hold`, no personal data), read by a reload and a second tab, moving on the demo's clock with no hydration error. At zero the notice floats over the page, so nothing moves; the book is asked (`/api/checkout/seats/<id>`), Confirm waits, and it offers to hold again or names other dates. The hold doesn't touch the book (DECISIONS P5a.3).
+- **Payment, all of it a mock.** Card: live preview that turns over once (cross-fade under reduced motion), brand, Luhn, Persian digits, number LTR inside RTL, `autocomplete="cc-*"`, the code on the side each brand prints it, and documented numbers that pay or decline. PayPal, Apple Pay and Google Pay open our own step, which says what a real site would do and can succeed or fail, with no third-party script. Bank transfer and USDT show sample values from `siteConfig.payment`, each failing its own checksum in a test, and the QR holds that same sample.
+- **Status by method.** Card, PayPal and wallets pay now. Bank transfer and USDT give a booking waiting for money: pending payment row, "Almost there" on success, no voucher before the money, and `/track-booking` says what's waiting (`next.waiting.*`). Each is tested on `/track-booking`.
+- **The journey.** Step in the address, Back and Forward walk the steps, a reload stays, a later step with an earlier one unfinished goes back and says why. Confirm is idempotent per draft: a double click, a slow click, Back after success and a reload of success make one booking, one payment, one invoice, and seats fall by the party once. Eleven kinds of bad link each have a designed state, none blank or 500.
+- **Personal data.** Party and choices in the address; names, dates, passports, e-mail and phone in this tab's session through `safeSession`, memory when blocked (and it says so), cleared on success. Card data in component state only, and only brand and last four are kept. New keys are listed in `storage-keys.ts` in both languages.
+- **Travelers.** One card open at a time, matched to the party's kinds. Latin names with a sentence for a Persian typist; title, gender, nationality from a searchable themed list with flags (`lib/site/countries.ts`, ی/ي, ک/ك, Persian digits, "turkey" finds Türkiye); date of birth through P3's Jalali-aware picker; passport and expiry. Age counts on the day of travel. Expiry under six months after return warns, expired blocks. L-VHAN is asserted east of UTC, also on the gift's `deliverOn`. Prefill, saved travelers and "save to my travelers" sit behind `loadCurrentCustomer`.
+- **Phone.** On `react-phone-number-input/min`'s functions with the checkout's own themed list (DECISIONS P5a.13). About 37 KB gz, on the first reach for the field.
+- **Extras.** Insurance as comparison cards, then transfers, upgrades, nights, activities as rows: a photo, a price and one action each, only what the tour offers, starting from the link's choices.
+- **Summary.** Beside the form under the top on a wide screen; on a phone a collapsed bar with the total that opens a sheet over the form without moving it, and stands aside for the keyboard. Coupons through `marketingApi.lookupCoupon` and `couponProblem`, gift cards from `giftCards`: partial balance, what's left, and a total reaching zero needs no card.
+- **Focused layout.** `(checkout)` route group: logo, steps, the badge, help, the consent card and the Demo Navigator's pill with its error switch. No mega menu, dock, announcement or footer links. `noindex` in metadata and the registry.
+- **Gift path.** `readGiftDraft()`; no draft goes back to `/gift-cards` with a sentence. No travelers, extras or hold. `GiftTicket` on review and success, a row in `giftCards`, and the code works at payment.
+- **Success.** Boarding pass on `.ticket-coupon`, reference mono LTR in RTL, a QR that's a real link to `/track-booking?ref=…` (decoded in a test), a checklist true of this booking and method, share with `navigator.share` then `copyText`, a rail of tours chosen for a reason, an account prompt for guests with no e-mail in the address, and soft confetti once on a real confirmation.
+- **`.ics`.** CRLF, folding at 75 octets (not inside a Persian character), escapes, stable `UID`, whole-day dates with an exclusive `DTEND`. Parsed by `ical.js` in a test.
+- **PDFs on a click.** Voucher, invoice and e-ticket in both languages through `@/lib/pdf/kit`. In `track-status.tsx` each `mailto:` became a download, and `documents.byEmail` is gone.
+
+### Weight, on `next start`, in installed Chrome
+
+`node scripts/qa/checkout.mjs weight`. Gzipped, on top of the shell's 289.2 KB, warmed, both languages, 390 and 1440. Each figure is the highest of the four readings. CLS is on a load with the cache off.
+
+| Page | JS | Target | Document | Target | LCP (highest) | CLS (highest) |
+|---|---|---|---|---|---|---|
+| `/checkout` travelers | +71.8 KB | 120 | 21.2 to 23.6 KB | 90 | 676 ms | 0.02397 |
+| `/checkout` extras | +36.9 KB | 120 | 21.2 to 23.7 KB | 90 | 1504 ms | 0.00027 |
+| `/checkout` payment | +77.0 KB | 120 | 21.2 to 23.6 KB | 90 | 516 ms | 0.00891 |
+| `/checkout` review | +58.4 KB | 120 | 21.2 to 23.6 KB | 90 | 704 ms | 0.00891 |
+| success | +53.1 KB | 60 | 20.2 to 21.7 KB | 90 | 656 ms | 0.00095 |
+| failed | +1.3 KB | 25 | 10.9 to 11.9 KB | 60 | 544 ms | 0.00009 |
+
+**The one high LCP is `/fa/checkout` extras at 1440**, and the others there read 304 to 404 ms. Measured on its own: Persian's lead is 18,585 px², a little smaller than the rows' photos at 19,187 and 21,727, so on some loads the browser names a photo that arrives after the step's code. English's lead is 21,567, and it wins. I left it: the words are up by then.
+
+Every target met, so none is argued with. The book (339 KB raw, about 103 KB gz) isn't fetched to show a step: it comes at confirmation, or when a PDF is pressed. The PDF kit, confetti, phone metadata and each wallet step come on intent, and the test reads the scripts' text to say so.
+
+**What the focused layout drops of the shell:** the chunks holding the header, mega menu, dock and palette (10.8 KB gz) and the footer and the site's Demo Navigator wiring (10.1 KB gz), about 21 KB of JS, none of whose marks appear on `/checkout/failed`. The rest of the 289.2 KB is React, Next, next-intl and the UI kit, and stays. The document gains more: `/checkout/failed` is 10.9 to 11.9 KB gz against 37 to 47 KB for the smallest site pages in P4d's table, which carry the menu and footer in their HTML.
+
+### Checks
+
+Run on the final code, one run at a time on :6602, on mains.
+
+| Check | Result |
+|---|---|
+| typecheck, lint, build | clean (`typecheck 0`, `lint 0`, `build 0`) |
+| test:fixtures, the whole suite once | **374 passed, 1 failed** (1.3 h; 36 minutes is usual, with 1,100 of 7,858 MB free). `tests/fixtures/checkout.spec.ts` is P5a's. The failure: "axe, /en 1440 light", P3's test, on a menu P5a didn't touch, timing out. Alone, three runs: 2 passed, 1 failed on a colour read mid-fade. Its waits fixed (P5a.23), then **5 of 5**. The whole suite wasn't run again after that test-only change |
+| test (e2e, plain build) | 46 passed (6.5m) |
+| test:unit | 251 passed (58.7s), 39 of them `checkout.spec.ts` |
+| Axe: every state of the 3 routes x 5 widths x 2 directions x light and dark, with each dialog open and errors showing | 666 runs, 0 serious or critical; 2 of 20 sweeps stopped on the busy machine (a slow load, a slow click). Those two widths again, all four combinations: 284 runs, 0 serious or critical, none stopped |
+| repeat-each 10: hold's start, hold at zero, seats gone, sticky summary, no confetti while waiting, confetti, what loads when, the card's turn | 80 passed (9.2m) |
+| tokens | Token guard: 546 files under src/, no raw colours, no physical direction classes. |
+| contrast | 1020 pairs in 12 themes: 0 below their minimum; 0 chart palettes under the colour-vision floor (0.06). |
+| messages | Messages: 3536 keys in en and fa, same keys and arguments. routes namespace: 129 of 129 (P3 fills it). |
+| seed:check, images:check --bundle | ok ("Every number agrees"; `images: ok`). Extras 25 → 27 in `scripts/seed/volumes.ts` |
+| Paused document (`scripts/qa/paused-document.mjs`, 8 pages: travelers in both languages, a bad link, the gift path, failed and success in both languages) | 32 readings, highest 0.0000 |
+| Sheets | 280 at 390/768/1366/1440/1600 x light/dark x en/fa: 14 states, which are every step, each payment method, review, success in each status, gift payment, review and success, and failed. "no problems" |
+| Motion | The card's turn in both languages and the cross-fade under reduced motion, a step changing, the phone's summary opening, the hold reaching zero, confetti: 7 bursts of 8 to 10 frames, opened |
+| PDFs | Voucher, invoice, e-ticket and a pending invoice, in both languages: 8 rendered through pdf.js and opened at reading size, and a test reads every label back in Persian |
+| Journeys, in installed Chrome | From `/` by search to the tour, a date, four steps, success, `/track-booking` and overlay rows, once per payment method (6), in both languages: 12 passed. Keyboard-only whole checkout passed |
+| Power | mains throughout (`BatteryStatus` 2) |
+
+**Which sheets are older:** none. All 280 are from the final build. After it, only tests, QA scripts and docs changed.
+
+**Font swap, on cold loads with the cache off:** `/fa/checkout` travelers at 1440 reads 0.02397 at most, in three of three cold loads, all from the swap: the h1's text goes from 96 to 92 px high, the lead from 556 to 420 px wide, and the stepper's items move. Extras 0.00027, payment 0.00891, success 0.00132, failed 0.00009. English reads 0 on every step. The test allows 0.03 in Persian and 0.005 in English.
+
+**The `.ics` wasn't tried in a real calendar.** It's parsed by `ical.js`, and that's all I can say: opening one here would have meant driving Ramin's desktop.
+
+### Fixed after looking, or after a test
+
+- **The photo swallowed the boarding pass** at every width: `KarvanImage`'s `size-full` is a utility, and my rule was in a component layer. I first blamed load order, and wrote that down (P5a.5, corrected).
+- **A total cut to "…۷۱۷٬۸۷۶٬۰۰۰"** on the phone's pass, with the dates and the lead's name. No test saw it (P5a.15).
+- **My fix for a lost Persian letter stopped every PDF.** `Font.clear()` also removed Courier, and the button's catch showed "try again" (P5a.8, P5a.9). A rewritten test found it.
+- **The invoice's cells sat on the wrong edge** in both languages (P5a.10).
+- **«صورتحساب» came out «ورتحساب»** in the second document in a tab (P5a.8).
+- **The hold's notice pushed the form down** at zero, while someone might be typing. Seen in the burst of frames.
+- **A signed-in traveler's bill started with no country**, and their booking first went to a guest customer.
+- **`/checkout/failed` with a kept link said your seats were still held.** Only with a draft to go back to, now.
+- **The USDT panel said "after you confirm" after they'd confirmed**, and its timer showed 00 days 00 hours.
+- **`router.refresh()` lost the card typed in memory** when the hold ran out (P5a.6).
+- **"turkey" found nothing**, since `Intl.DisplayNames` says Türkiye (P5a.7).
+- **Track said "nothing to do"** to someone with money to send.
+- **A middle dot before Persian digits reads as zero** (P5a.2): `separator(locale)`.
+- **Extras in a grid left holes** with one item (P5a.4).
+- **A traveler's card closed under the hand** on the last keystroke (P5a.12).
+- **A skeleton showed on each first step change**, 313 ms here. The next step's code now comes on the reach for Continue.
+- **Five test titles promised more than they checked** (P5a.18).
+- **My QA script's forced click** landed on the summary bar at 768 x 900, and eight sheets failed. A real click scrolls first.
+- **My axe sweep never got past the third page** (P5a.22). Fixed, it found a stub label at 4.21:1, a button showing "Done" named "Finish editing", and a phone picker whose name left out the code it shows.
+- **Confetti fell on bank transfers and USDT**, over "Almost there". Seen on a final sheet. It's only for money that's come, now, with a test.
+- **At 768 the pass's dates and total wrapped** beside the photo. The photo sits beside the words from 960 now.
+- **A kept link to `/checkout/failed?reason=declined` said your seats were held.**
+- **"12 Main Street" read "Main Street 12"** in the Persian form (P5a.19).
+- **A seeded `confirmed` booking said "we're waiting for your transfer"**, because it has an old transfer row. P4c's own test caught it: those words only show for `pending`.
+- **My hold test read a position in the step's last animation frames**, half a pixel off. It waits for the animation now.
+- **`/track-booking`'s old test still counted `mailto:` links.** It now presses the invoice after the itinerary, a second PDF in one tab.
+- **I nearly fixed a thing that wasn't broken:** read small, passports seemed to say "4567 ****". A crop at 4x said otherwise (P5a.10).
+
+### Departures from the brief and why
+
+- **Nights before and after are two new extras** (`ext-night-before`, `ext-night-after`, $85 a person): the book had none, and the brief asks for them. Seed volume 25 → 27 (DECISIONS P5a.20).
+- **Phone uses the library's functions, not its component**: the country list has to be our themed list (P5a.13).
+- **Deals and the wizard don't link to the checkout**: both go to a tour page, whose widget does. The test follows that road.
+- **`.ics` not tried in a real calendar** (above).
+- **`/checkout` is dynamic**, since it reads `searchParams` to re-read the departure (DECISIONS P5a.2).
+
+### Known gaps
+
+- Font swap CLS up to about 0.024 on `/fa/checkout` at 1440 (above). P8's font work is where it goes.
+- `/register` and `/account/trips/<ref>` answer 404 until P5b and P6a. The link test allows exactly those.
+- Older pages (P4) still put "·" before Persian digits in places: `separator(locale)` is there for P8 to sweep. Not touched here, as it's outside this phase.
+- The saved travelers' row from `/api/checkout/me` is the demo's traveler for anyone signed in, until P5b.
+- `.cache/qa/p5a/pdf/ticket-success-card-fa-2.png` is stale, from when the Persian ticket ran to two pages. A removal was refused by a safety check, and it's in a gitignored folder.
+
+### Open questions for Ramin
+
+1. **The secure badge's words.** "Your details stay in this tab" / «اطلاعات‌تان در همین زبانه می‌ماند». True of what the code does, and no seal or standard is claimed. Is that the wording you want?
+2. **New promises, each of which I invented for a page to say:**
+   - USDT: 30 minutes to send (`USDT_WINDOW_MINUTES`).
+   - The lead traveler must be 18 or over.
+   - Installments: three equal parts, and only at 90 days or more before departure.
+   - A night before or after: $85 a person, and its description.
+   - A gift card is sent on the date chosen.
+   - "Your coordinator writes within a working day."
+   - "We can take a payment with you over the phone" on the failed page.
+   - "The seats went back on sale" when a hold ends.
+3. **Phrases I doubted on reading aloud:** «جاهایتان قطعی است» on success; «پرداخت‌شده» as a label; «نوشته‌هایتان سر جایش است» on the failed page, which is friendly but loose; «واچر» as a word for a Persian reader, kept because agencies use it.
+4. **Refund table on the e-ticket** for a tour with free cancellation shows only two rows, as that tour's policy has only two. Fine, or the full table each time?
+
+### Lessons used (preflight)
+
+`preflight` and `search_lessons` on 2026-11-05, for react-hook-form, zod, react-phone-number-input, qrcode.react, canvas-confetti, @react-pdf/renderer, a card form, `.ics`. Nothing was found for react-phone-number-input, canvas-confetti as a package, or `.ics`.
+
+| Lesson | What it says | Held? |
+|---|---|---|
+| L-VHAN | parseAsIsoDate stores a local-midnight date a day early east of UTC | **Yes.** `dayOf`/`dateOf` are local; Tehran, Kiritimati and Los Angeles asserted on the booking and on `deliverOn` |
+| L-PTR0 | `loading.tsx` turns `notFound()` into a 200 | **Yes.** `loading.tsx` wraps only the `(flow)` group, and `/checkout/success/NOPE` answers a real 404 |
+| L-ZD37 | Every visible Link prefetched its dynamic route | **Yes.** `prefetch={false}` on the reserve and book links, `IntentLink` elsewhere |
+| L-KEWQ | A stand-in for a flag-icons flag needs the same line box | Not met: the list only shows real flags, and an empty field shows none |
+| L-TF5T | A ready check passes on the old page before the route changes | **Yes.** Tests wait on `[data-checkout-flow="<step>"][data-ready]` and the step's own body |
+| L-PF6D | RHF: `useWatch` clears incompatible-library | Not used: this form isn't on RHF, because each step's fields live in the draft store |
+| L-KQTH | A custom input must spread what FormControl passes | Not used: same reason. `FieldLabel` and ids are explicit |
+| L-GATW | `cn` reads a custom font size as a colour | Not met here: no `text-caption`-style names were added |
+| L-PBXW, L-NBRH | motion's exit and useTransform traps | Not met: the checkout's motion is CSS |
+| L-KFMB, L-TV0A, L-0JVR | shadcn CLI and buyers' components | Not relevant to this phase |
+
+### Handover
+
+**P5b (sign-in).**
+- `loadCurrentCustomer(role)` in `lib/site/checkout.ts` is the one place checkout asks who's signed in. Today it's the demo's role and `/api/checkout/me`, a static file of `DEMO_TRAVELER_ID`. Answer it from a real session, and only for that session.
+- The success page's "Create an account" points at `/register`, which answers 404 until you build it. `tests/fixtures/checkout.spec.ts` allows exactly that link: remove the allowance.
+- A guest becomes a `customers` row at confirmation (`createCheckoutBooking`, matched by e-mail): claim those on sign-up.
+
+**P6a (account).**
+- Saved travelers: rows in `travelers` with `customerId`; `bookingOnly: true` marks one written only for a booking, and `lib/api/people.ts` skips those. Add and edit against the same rows.
+- A signed-in traveler's success page links to `/account/trips/<ref>`, which answers 404 until you build it, allowed by the same test.
+- Reuse: `CountryPicker`, `PhoneField`, `DateField`, `TextField` and `FieldError` in `components/site/checkout/`; `travelerProblems` in `lib/site/checkout.ts`; `DocumentButton` for documents on a trip's page; `buildIcs` for "add to calendar".
+
+**P6b (traveler's money).**
+- Payment rows by method: card `succeeded`, `reference` "Visa •••• 4242"; `paypal`; `wallet` (Apple and Google Pay); `bank_transfer` `pending`, `TRF-…`; `usdt` `pending`, `TRC20-…`. Pending rows don't count as paid.
+- `recordPayment` closes a checkout booking to the cent, and moves a pending one on.
+- `booking.schedule` holds its parts. Use `exactParts` and `exactPartsText` to show them, and `nextDueOf`, `pendingOf` in `lib/api/bookings.ts` for what's next.
+- Card kit: `lib/site/card.ts` (`cardBrand`, Luhn, `cardProblems`, `DEMO_CARDS`, `cardVerdict`) and `card-form.tsx`, with the preview in `.card-preview`.
+- `payment-parts.tsx`'s `BillingFields` and `transfer-panels.tsx`'s `BankPanel`, `UsdtPanel` and `CopyRow`.
+
+**P7b (admin bookings).**
+- A checkout booking carries `draftId`, which is what makes confirmation idempotent. Don't reuse the id.
+- The ledger format is the book's: `chargedAmount` is now a number at any precision, `invoice.billing` and `giftCard.purchase` are optional, and vocabulary gained `wallet`, `night`, `installment`.
+- A gift card sold isn't in the ledger as a payment (DECISIONS P5a.9): the revenue report has to read `giftCards` too.
+- Documents: `lib/pdf/booking-docs.tsx` `downloadBookingDocument(ref, kind, locale)`.
+
+**P7e (admin tools).**
+- `/api/shell/<locale>/documents` is the documents' lazy strings.
+- `siteConfig.payment` is the sample values, read by the checkout and the unit test. A real site replaces those: `docs/CUSTOMIZATION.md`, "Before you take real money".
+- `DEMO_CARDS` must go before a real site takes money, same section.
+
+**Anyone making a PDF.** `downloadPdf` re-registers our fonts each time (P5a.8). Never `Font.clear()` (P5a.9). In Persian, set both `direction` and `textAlign`, and open the page at reading size.
+
+**What was extended:** `Countdown` gained `units`. `dock.tsx` split into `dock-parts.tsx` for the focused dock. `booking-panel.tsx`'s stepper moved to `components/site/tours/stepper.tsx`. `use-keyboard-open.ts` came out of `plan-page.tsx`. The countdown's CSS moved from `discover.css` to `sections.css`. `separator(locale)` in `lib/i18n/locales.ts`. `nowMs` in `lib/clock.ts`.
+
+### Lessons recorded
+
+P5a.1 to P5a.23 in `docs/LESSONS.md`, 12 of them `kind: design`: a middle dot that reads as zero, exact money, rows not grids, what makes a long form feel short, a card that closes under the hand, a summary that stays honest, a timer that can't lie, a success page worth arriving at, a radio's target, an address in either script, a card preview in RTL, and a PDF a Persian reader believes.

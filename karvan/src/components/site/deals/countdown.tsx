@@ -29,7 +29,7 @@ function Digits({ text, pair }: { text: string; pair: boolean }) {
  * A countdown to a real moment in the book. On the server, and during hydration, the digits are dashes, so there is no hydration error however late the page is served. Each unit is a box of a fixed width and the words under it never change, so a tick moves nothing but the digits, and there's no roll or
  * fade: reduced motion gets exactly what everyone gets. A Persian pair puts each digit in half the box, against the middle: `tabular-nums` reads as letterspaced, and proportional digits centred together jump 3 px on every tick (docs/LESSONS.md, P4c.4). At zero it says something, in `ended`, and the boxes stay so nothing collapses.
  */
-export function Countdown({ to, label, ended, className }: { to: string; label: string; ended: ReactNode; className?: string }) {
+export function Countdown({ to, label, ended, className, units: shown }: { to: string; label: string; ended: ReactNode; className?: string; units?: readonly ("days" | "hours" | "minutes" | "seconds")[] }) {
   const t = useTranslations("deals.ui.countdown")
   const locale = useLocale() as Locale
   const now = useSecondNow()
@@ -46,7 +46,7 @@ export function Countdown({ to, label, ended, className }: { to: string; label: 
   return (
     <div className={cn("countdown", className)} data-countdown="" data-over={over ? "" : undefined} role="timer" aria-label={label}>
       <div className="countdown-units" aria-hidden={over ? "true" : undefined}>
-        {units.map((unit) => (
+        {units.filter((unit) => !shown || shown.includes(unit.id as "days")).map((unit) => (
           <div key={unit.id} className="countdown-unit" data-unit={unit.id}>
             <Digits text={unit.value === null ? "––" : formatNumber(locale, unit.value, { minimumIntegerDigits: 2, useGrouping: false })} pair={locale === "fa"} />
             <span className="countdown-name">{unit.name}</span>

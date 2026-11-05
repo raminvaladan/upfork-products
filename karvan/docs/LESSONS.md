@@ -2454,3 +2454,280 @@ const check = () => (ready() || late() ? resolve() : setTimeout(check, 16))
 - check: `node scripts/run-fixtures.mjs --no-build tests/fixtures/editorial.spec.ts -g "route draws|reading progress" --repeat-each=10`: before, 10 of those 20 failed; after, 20 passed.
 - evidence: `.cache/qa/p4d/final3/repeat.log`.
 - snippet: window.scrollTo({ top, behavior: "instant" }); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))
+
+## P5a.1 — A card-icon package says MIT in package.json and carries an Apache-2.0 LICENSE file, and the project already had the marks
+- kind: my-mistake
+- rule: Before installing assets, grep your own repo and credits for them. And if you do take some from npm, read the LICENSE file as well as package.json's field: they can disagree.
+- applies_to: other: third-party assets from npm
+- packages: react-svg-credit-card-payment-icons@6.0.4
+- assumed: `npm view` said MIT, so an MIT set, and that a card kit was still to be found.
+- happened: `npm pack`, then the LICENSE at the root of the tarball opens "Apache License, Version 2.0", while `package.json` has `"license": "MIT"`. I generated 27.8 KB of six brands' full-colour marks and a token-guard exemption for them, and only then saw in docs/CREDITS.md that P1 had Visa, Mastercard, American Express, PayPal, Apple Pay, Google Pay and Tether as CC0 single-colour paths in `components/icons/marks`. My brief had pointed at that note.
+- why: I read the brief's "card marks: check the licence of whatever set you use" as "choose a set".
+- fix: Deleted the generated file and the exemption and used `BrandMark`. Single-colour marks also fit the rule that nothing here may look like a third party's own page. Discover, JCB and UnionPay have no mark, so they get the card icon and their name. Simple Icons' CC0 covers the drawing, not the trademark, so they're shown only to say which card is in use.
+- check: `npm pack react-svg-credit-card-payment-icons@6.0.4 && tar xzf *.tgz && head -3 package/LICENSE && grep '"license"' package/package.json`; `grep -rn "visa" src/components/icons/marks`.
+- evidence: LICENSE line 1 "Apache License"; package.json line 3 `"license": "MIT"`.
+
+## P5a.2 — A middle dot beside a Persian digit is a Persian zero: "۲ بزرگ‌سال · ۱ اتاق" read as ten rooms
+- kind: design
+- rule: In Persian, don't separate items with "·" or "•" next to a digit: ۰ is a dot, so "· ۱" reads as ۱۰. Use the Persian comma, and check every list that can start with a number.
+- applies_to: other: Persian typography, any UI with a separator
+- packages: Vazirmatn 5.3.0
+- assumed: A middle dot is neutral punctuation. It's what the English side uses, and I'd used it in eleven places at checkout.
+- happened: The party's summary at 390 in Persian read «۲ بزرگ‌سال ۱۰ اتاق» on the contact sheet: two adults, ten rooms. The dot sits at the same height and the same size as a Persian zero, and bidi puts it hard against the digit that follows.
+- why: The Persian zero is drawn as a small dot on the middle line. Nothing in a font or a browser can tell them apart at reading size.
+- fix: `separator(locale)` in lib/i18n/locales.ts: "، " in Persian and " · " in English. The checkout uses it everywhere. Older pages still use the dot, and that's listed for P8.
+- check: Opened travelers-390-light-fa before and after: «۲ بزرگ‌سال ۱۰ اتاق» became «۲ بزرگ‌سال، ۱ اتاق».
+- evidence: .cache/qa/p5a/tall-travelers-390-light-fa.jpg, first build against the last.
+
+## P5a.3 — A checkout that rounds to whole dollars says $872 while the booking holds $872.10, so "agree to the cent" needed its own rounding
+- kind: design
+- rule: If a screen sells the same number a payment row records, print the row's own precision there. Show cents where the money has cents, and make one rounded-to-a-step function for parts paid in turn.
+- applies_to: other: any checkout with tax on a converted price
+- packages: none
+- assumed: `shareForDisplay` then `formatMoney` would do, as on the tour page: lines add up in whole units.
+- happened: 8% tax gives cents on nearly every total. The tour widget's "$1,560" was a payment of 156060 cents, and `chargedAmount` wrote 1561 whole dollars: three numbers for one charge, each correct by its own rule. In tomans, the largest-remainder share of a deposit changed with how many parts stood beside it, so "due today" could read 1,000 tomans differently on tracking, which has two parts, than on the review, which has three.
+- why: Largest remainder is right for lines that must sum on one screen. It isn't stable across two different decompositions of the same total.
+- fix: `exactShares` for a booking's lines (largest remainder to the cent, or the thousand for tomans) and `exactParts` for parts paid in turn, each part its own nearest step and the last what's left, so a part reads the same whatever stands beside it. `chargedUnits` writes that same figure on the payment. The tour page keeps its rounded form, since nobody pays that number.
+- check: tests/unit/checkout.spec.ts "what's shown adds up in every currency" over six currencies, three plans and four totals, and the browser test comparing the summary, review, success, tracking and the invoice's text.
+- evidence: "$1,560.60" on all of them; `chargedAmount` 1560.6.
+
+## P5a.4 — Comparison cards in a grid looked right with six extras and left a hole with one: a group of one was a third of a row
+- kind: design
+- rule: If a list's length comes from data, design for one item first. Cards in a fixed grid leave a hole with few; a row (photo, words, price and action) fills its width at any count, and every button lands in the same place.
+- applies_to: other: add-on lists, extras, any grid fed by data
+- packages: none
+- assumed: Photo cards, three across, because the brief says comparison cards with a photo.
+- happened: At 1440 the Persian Heartland has one transfer and one upgrade, and each sat alone with two-thirds of the row empty, and the page ran to 2,500 px. The button's label, "Add Cooking class in an Isfahan home", also ran past its button.
+- why: Tours offer 1 to 3 of each kind. Only insurance really is a comparison.
+- fix: Insurance stays cards, with `auto-fit` so two tiers and "none" fill the row. Everything else is a row, with the action in a column of its own, a label of one word, and the name in its `aria-label`.
+- check: tall-extras-1440 before and after: no empty cells, and all "Add" buttons share one x.
+- evidence: .cache/qa/p5a/tall-extras-1440-light-en.jpg.
+
+## P5a.5 — A photo swallowed the boarding pass: a component's `size-full` is a utility, so my `@layer components` sizes lost, and I blamed load order first
+- kind: my-mistake
+- rule: If a wrapper's width or height in your component CSS does nothing on a shared component, read its computed classes: a Tailwind utility inside it beats any @layer components rule. Put your own box around it. Measure before writing down a cause.
+- applies_to: tailwindcss@>=4 <5
+- packages: tailwindcss@4.3.3
+- assumed: `.boarding-pass-photo { width: 16rem; height: auto }` sizes a `KarvanImage`, since I passed it as `className`. When the photo filled the pass, I decided cards.css was loading after checkout.css, fixed the selector, and recorded that as this lesson.
+- happened: At 1440 and 390 the photo took the whole pass and the title, route, dates and total were clipped. No error: the page rendered a picture of a mosque and a reference. The selector "fix" changed nothing, and the next sheet still showed it. `KarvanImage` with `ratio="fill"` adds `size-full`, in the utilities layer, which outranks anything in components whatever its specificity or order.
+- why: Cascade layers decide before specificity. Tailwind 4's utilities layer comes after components.
+- fix: `<div className="boarding-pass-photo"><KarvanImage ratio="fill" /></div>`, and the same on the extras' rows.
+- check: tall-success-card-1440 and tall-success-usdt-390: title, route, dates, lead and total all visible beside the photo.
+- evidence: A selector change with no effect, then this one. This entry replaces one that named load order and quoted a computed value I had not measured.
+
+## P5a.6 — `router.refresh()` on a page whose address moved by pushState remounts it: a card held in memory was gone
+- kind: not-in-docs
+- rule: If a client page moves its query with history.pushState and keeps state in memory, don't refresh it with router.refresh(): the page segment's key holds the search params, so the tree remounts. Fetch what you need from a small route.
+- applies_to: next@>=15 <17
+- packages: next@16.4.3
+- assumed: `refresh()` re-reads server data and "preserves client state", as its documentation says, so it would be the honest way to re-check a date when a hold ran out.
+- happened: At zero the page refreshed, and the visitor on the review step landed on the payment step, told their card wasn't kept. The test's `[data-confirm]` was "element(s) not found". The page had rendered with `step=payment`, then `pushState` went to `step=review`.
+- why: Next keys a page segment by its search params (`__PAGE__?{...}`). The refresh fetched the tree for the current address, a different key from the one mounted, so React replaced it. I inferred this from the remount, whose signs were the provider's state reset and the guard re-running; I didn't read Next's source to confirm the key.
+- fix: `GET /api/checkout/seats/<id>`, dynamic, and the page keeps its own state.
+- check: tests/fixtures/checkout.spec.ts "at zero it says so": after Hold again the review is still there, with "Visa •••• 4242".
+- evidence: failed on the first build, passes on the fix.
+
+## P5a.7 — `Intl.DisplayNames` calls it Türkiye now: a country search for "turkey" found nothing, and "turkiye" nothing either
+- kind: not-in-docs
+- rule: If a country picker searches names from Intl.DisplayNames, fold diacritics and add the names people still type: Chrome's English says Türkiye, so "turkey" and "turkiye" both miss. Rank a whole word first, so "uk" isn't Ukraine.
+- applies_to: other: Intl.DisplayNames in Chrome and Node
+- packages: Chrome installed, Node 22
+- assumed: The browser's names are what anyone would type.
+- happened: The journey test typed "turkey" into the nationality list and timed out at 240 s on `[data-country-list] [role="option"]`: the list said "No country matches". "Türkiye" matched, and "turkiye" didn't, since `normalizeName` keeps the ü.
+- why: CLDR renamed it. Similar traps: Czechia for Czech Republic, Eswatini for Swaziland, Myanmar (Burma).
+- fix: `searchForm` strips combining marks after NFD, which also lets «المان» find «آلمان» and lets the English search find Persian names. A short `ALSO_KNOWN_AS` map adds old names. A whole word ranks first, because "uk" prefix-matched Ukraine.
+- check: tests/unit/checkout.spec.ts "Arabic and Persian spellings find the same country": turkey, turkiye, Türkiye, المان, uk, ايران, تركيه.
+- evidence: journey test en: card failed at 4.1 min on the first build, passes in 52.9 s.
+
+## P5a.8 — The second react-pdf document in a tab lost letters with no error: «صورتحساب به نام» came out «ورتحساب به نام»
+- kind: not-in-docs
+- rule: If a react-pdf document in the browser is missing a letter that the same text has in a fresh tab, it's the fonts the last document left: drop your own families from Font.getRegisteredFonts() and register them again before each pdf(). Read the words back with pdf.js.
+- applies_to: @react-pdf/renderer@>=4.9 <5
+- packages: @react-pdf/renderer@4.9.0, fontkit@2.0.4
+- assumed: Fonts registered once are fine for every document, as the kit's `registered` flag said, and a word that's wrong would show as a wrong word in all of them.
+- happened: Opening the Persian invoice's picture at 300%, the label read «ورتحساب به نام». The string, the font's glyph (`uniFEBB`, 35 commands in Medium), Node's renderer and a probe of the same style were all fine. Downloading only the invoice gave the whole word. Downloading the voucher first, then the invoice, lost the «ص» every time, and pdf.js's text had lost it too.
+- why: Not established. It looks like state on the shared fontkit objects across documents: it's order-dependent and clears when the fonts are registered afresh.
+- fix: `freshFonts()` in `downloadPdf`: only Vazirmatn and InstrumentSerif, registered again. The browser has the files cached, so the cost is parsing them again.
+- check: tests/fixtures/checkout.spec.ts "the words are all there" presses voucher, invoice, e-ticket in that order, and reads every label back with pdf.js.
+- evidence: .cache/qa/p5a/pdf3/crop-bill.png; the probe's "invoice missing: صورتحساب به نام" after "voucher", and its absence with the invoice first. See P5a.9 for what my first fix did.
+
+## P5a.9 — My fix for lost letters stopped every PDF: Font.clear() also removes react-pdf's built-in Courier and Helvetica, and my catch showed "try again"
+- kind: my-mistake
+- rule: Don't use react-pdf's Font.clear() to refresh your fonts: it empties the store's own Courier, Helvetica and Times, and any Text in those fails with "Font family not registered". Font.reset() keeps each source's finished load, so nothing loads again. Run a download after every change to the kit, and log what a catch swallows.
+- applies_to: @react-pdf/renderer@>=4.9 <5
+- packages: @react-pdf/renderer@4.9.0
+- assumed: `Font.clear()` clears what I registered, since I'd registered it. I wrote the fix, then wrote in the last lesson that it passed, before running the test again.
+- happened: The next fixture run: `page.waitForEvent("download")` timed out at 60 seconds on every document in both languages. The page said "That didn't work. Try again." and the console was empty, because `DocumentButton` caught the error and only set a state. The reference and invoice number are in Courier-Bold, so all three documents failed.
+- why: FontStore's constructor registers the standard families as ordinary entries, and `clear()` sets `fontFamilies = {}`. `reset()` sets each source's `data` to null, but `load()` returns its stored promise, so the data stays null.
+- fix: Delete only our two families from `Font.getRegisteredFonts()`, register them again. `console.error` in the button's catch.
+- check: The "the words are all there" and "agree" tests download each document and read it back. To find the error without a rebuild: CDP `Debugger.setPauseOnExceptions({ state: "all" })`, logging `event.data.description` from `Debugger.paused`: "Font family not registered: Courier-Bold".
+- evidence: new-tests2 run, two timeouts, then the same tests after this fix. The earlier version of P5a.8 said "After: all present" for a run that hadn't happened; that line is gone.
+
+
+## P5a.10 — A PDF's table looked fine in a text check and wrong to the eye: Persian descriptions sat beside the numbers, and a picture I read too small nearly cost a second fix
+- kind: my-mistake
+- rule: Open every PDF at reading size in each language after any change: pdf.js text can't see which edge a cell sits on. Before fixing what a shrunken picture seems to show, crop it at 4x. In react-pdf, a run with no strong letters ("**** 4567") follows the Text's own `direction`: "ltr" keeps it, "rtl" gives "4567 ****".
+- applies_to: @react-pdf/renderer@>=4.9 <5
+- packages: @react-pdf/renderer@4.9.0
+- assumed: `textAlign: end === ui.rtl ? "right" : "left"` reads as "end goes right, unless RTL".
+- happened: In the Persian invoice, «بزرگ‌سال» stood in the middle of the page, beside its quantity, with a wide empty strip to its right. In English, amounts stood left in their column, not under the total they add up to. The tests passed all of it: every word was present. Then, in the page at 828 px, passports seemed to read "4567 ****", and I wrote a component and half this lesson for it. A crop at 4x, and the same text rendered alone in both directions, showed the code had been right: `Latin` sets `direction: "ltr"`.
+- why: With `end` undefined, `undefined === true` is false, so a start cell got "left" in Persian, and the two sides were swapped in both languages.
+- fix: `Boolean(end) === ui.rtl ? "left" : "right"`. The component came out again.
+- check: invoice-success-card-fa-1.png: descriptions at the page's right edge under «شرح», amounts at the left edge above the totals. English: amounts right-aligned above the totals. .cache/qa/p5a/mask/mask-1.png: the two directions, side by side.
+- evidence: .cache/qa/p5a/pdf/, read at full size, and crop-passport.png.
+
+## P5a.11 — What makes a long form feel short: one person open at a time cut a party of four from 2,611 px to 1,327, and from 4,609 to 2,035 on a phone
+- kind: design
+- rule: A form that repeats per person: open one at a time, close the rest to a row that says who they are and whether they're done, and move to the next with a button. Measure the page both ways before deciding on anything cleverer.
+- applies_to: other: multi-person forms, passenger details
+- packages: none
+- assumed: The length of the form is the number of fields, so the only way to shorten it is to ask for less. Passport fields can't be dropped.
+- happened: For four adults, each open card is 490 px at 1440 and 920 px at 390; a closed one is 62 px. One open: the page is 1,327 and 2,035 px. All open it would be 2,611 and 4,609 px. The same seven inputs show at any moment, whoever's turn it is.
+- why: What tires people is how much is ahead, more than how much is typed. A closed row with a name and a date is also the proof that this person's done.
+- fix: An accordion with one key, a "next traveler" button in each, and a closed row that shows the name and birth date. An error on a closed person opens them.
+- check: Measured with getBoundingClientRect on `[data-traveler-index]` for adults=4; "errors focus the first; a closed traveler opens for its error" holds the last part.
+- evidence: Cards 490,62,62,62 at 1440; 920,62,62,62 at 390.
+
+## P5a.12 — A card that closes itself when complete shuts under the hand: the open one is chosen once, on arrival, and after that only by a press
+- kind: design
+- rule: Don't derive which section is open from whether it's complete. Choose it once on arrival, then let only the person move it, or the field they're in vanishes when their last keystroke makes it valid.
+- applies_to: react@>=19 <20
+- packages: react@19.3.1
+- assumed: Open = the first incomplete traveler, computed on every render. That's one line and always right.
+- happened: Typing the last digit of a passport, or choosing the expiry, made that traveler complete, so the card closed mid-field and the next one opened. Focus was lost, and a person who'd wanted to fix a spelling had to reopen the card.
+- why: Completeness changes with each keystroke; attention doesn't.
+- fix: `useState(() => first incomplete)`, read once. "Next traveler" and the row's toggle move it, and so does a failed Continue.
+- check: tests/fixtures/checkout.spec.ts fills a traveler by hand, field by field, with the card staying open until its button is pressed.
+- evidence: Seen while the journey test filled a traveler; the fix is the lazy `useState` in step-travelers.tsx.
+
+## P5a.13 — A summary that stays honest: a gift card changes what's paid today, never the price, and each number on the page is the booking's own
+- kind: design
+- rule: In an order summary keep three numbers apart and name them: the price, what's due today, and what's left. A gift card moves only the second and third, a coupon the price. Show cents when a decimal currency has them, or the lines won't add up to what's charged.
+- applies_to: other: checkout summaries
+- packages: none
+- assumed: One total, with everything subtracted from it, as carts show.
+- happened: With a $100 gift card on a $6,242.40 trip, one total would read $6,142.40, tax still reads 8% of the old base, and the invoice would disagree with the summary. Whole dollars also hid ten cents (P5a.3). With the three kept apart, the summary, review, invoice, voucher, track page and pass all give the same numbers.
+- why: Tax is on the price; a gift card is a way of paying. Mixing them makes two documents disagree about the same booking, and that's what someone checks.
+- fix: `priceBooking` for all arithmetic, `exactShares` for what's shown, `data-pay-now` apart from `data-summary-total`, and a line in the code box saying what happens with both.
+- check: "summary, review, the book, the payment, invoice, voucher, tracking and success agree" in USD and IRT, with a coupon, extras, single rooms, children and infants; "a gift card pays part and says what's left".
+- evidence: Those two tests.
+
+## P5a.14 — A timer that can't lie: a stored end, only the units that can change, and nothing that claims the seats are gone before anyone has looked
+- kind: design
+- rule: A hold or a payment window needs one stored end time, read by every tab and every reload. Show only the units it can reach. At zero, say what you checked and what's true now, and offer the next step: don't let a timer alone be the claim.
+- applies_to: other: seat holds, payment windows, countdowns
+- packages: none
+- assumed: The deals page's `Countdown` could be reused as it is for a 30-minute USDT window, and a timer at zero means "you lost your seats".
+- happened: The USDT success page read 00 days, 00 hours, then the minutes and seconds: two pairs of zeros on a thing that can't reach a day. At zero the seats may well still be there, and saying otherwise is a false claim: the book is asked, and either offers to hold again or names other dates. And in the burst of frames, the notice, sticky but in the flow, pushed the whole form down by its own height at the moment someone might be typing.
+- why: Reused timers carry the scale of what they were built for. An expired hold is an event in the browser; whether seats remain is a fact in the book, and only asking tells them apart.
+- fix: `units` on `Countdown` (extended, not copied), `holdFor` with one stored end, `/api/checkout/seats/<id>` at zero, Confirm waiting until they answer. The notice hangs from a sticky mark of no height, so nothing moves when it comes or goes.
+- check: "one start: it survives a reload and a second tab", "at zero it says so, re-checks the date", "if the seats went while the time ran", all on Playwright's clock, with --repeat-each=10.
+- evidence: tall-success-usdt-390 before and after.
+
+## P5a.15 — A success page worth arriving at: a truncated total on a boarding pass is the one thing it can't do, and the page's first line differs by whether the money is in
+- kind: design
+- rule: On a confirmation, facts wrap, never truncate. Choose the headline by status: "You're going to Shiraz" only once money has moved; a booking waiting for a transfer says what's still needed, in the same place, with the same care, and gets no confetti.
+- applies_to: other: confirmation pages
+- packages: none
+- assumed: `truncate` on the pass's values, as on a card: it keeps the pass tidy.
+- happened: At 390, with the stub beside it, the main part of the pass has about 180 px (390 less the gutters, the 9rem stub and its padding): the Persian total came out "…۷۱۷٬۸۷۶٬۰۰۰", the dates "۷ تا ۱۶ فرور…", and the lead traveler "…ex Morgan". No test noticed: `innerText` holds the whole value.
+- why: `truncate` is CSS: the words are still in the DOM. Only looking at the picture finds it. On this page a clipped amount reads as a different amount.
+- fix: One column on a phone, two from 640, the photo beside the words only from 960 (at 768 it left each fact 100 px, and dates wrapped), and `wrap-break-word` in place of `truncate`. Confetti only when nothing's pending: the sheet of a bank transfer read "Almost there" under a shower of it. `[data-success-title]`, `[data-step-id]` and the `[data-waiting]` panels all depend on the status.
+- check: tall-success-card-390-light-fa.jpg shows the whole total. Journey tests read each method's headline.
+- evidence: Same shot before and after.
+
+## P5a.16 — A 16 px radio inside a big card fails axe's target size: make the real radio cover the card and draw the dot
+- kind: design
+- rule: For a card that's one big choice, stretch the real `<input type="radio">` over the whole card with opacity 0 and draw the dot as a sibling. Don't add a click handler on the card next to a small native radio.
+- applies_to: other: axe-core target-size (WCAG 2.5.8)
+- packages: @axe-core/playwright@4.14.0
+- assumed: The label wraps the radio, so the label's area counts as its target.
+- happened: axe's `target-size` flagged the 16 px plan and method radios, though clicking anywhere in the label worked.
+- why: The rule measures the input's own box.
+- fix: `.checkout-radio-dot` is drawn; the input is absolute, inset 0.
+- check: scripts/qa/checkout-axe.mjs is clean on the payment step; keyboard test walks the same radios with arrows.
+- evidence: First axe run on the payment step, then this one.
+
+## P5a.17 — A heavy-script test that goes by size can't tell one thing from another, and a mark in the wrong place passes for the library
+- kind: my-mistake
+- rule: To prove a library doesn't load, read the scripts' text for a string only the library holds, and in the same test reach for it and see the mark arrive, or the mark proves nothing. Don't pick an option name your own code passes.
+- applies_to: other: Turbopack chunks, hashed names; @playwright/test@>=1.50 <2
+- packages: @playwright/test@1.64.1
+- assumed: "No script over 250 KB" means no book, no PDF kit, no confetti, no phone metadata, as the test's title said. Then, reading the text instead, "disableForReducedMotion" marks canvas-confetti.
+- happened: Phone metadata is about 37 KB, so a size limit was blind to it. An unused `big` array in the phone test was checking nothing. The new mark reported confetti on a plain reload of the success page, which would have been a real bug: the page's own chunk passes that option. `shapeFromPath` is only in the library.
+- why: Chunk names are hashes, and sizes overlap.
+- fix: `heavyScripts(page)` in the spec: book, pdf (GSUB), confetti (shapeFromPath), phone (country_calling_codes), each with a positive check in the same test.
+- check: "no book, no PDF kit, no confetti and no phone metadata to show a step; each arrives when it's reached for".
+- evidence: The reload failure with the first mark, then a pass with the second.
+
+## P5a.18 — Rereading my own test titles against their bodies found two real bugs and five tests that promised more than they checked
+- kind: my-mistake
+- rule: Before a phase's final run, read each test's title and then its assertions, and fix whichever says more. A title is a claim that goes in the report.
+- applies_to: other: any test suite written alongside the code
+- packages: none
+- assumed: A green test means what its title says.
+- happened: "The checkbox writes through the overlay" only checked the checkbox was visible. Taking it through to a booking found that a signed-in traveler's bill started with no country, though their account has one. "A booking made here reloads with no book" allowed two big scripts. "Every link" tested one link, and /compare's goes to the tour page until a date's picked. Tightening the documents test found P5a.9, which had stopped every PDF.
+- why: Written alongside the code, the assertion is what was true by then; the title is what I meant.
+- fix: Each rewritten; a new test takes Persian and Arabic digits through every digit field to the book.
+- check: tests/fixtures/checkout.spec.ts.
+- evidence: The diff of this test file, and the two fixes in step-travelers.tsx and kit.tsx.
+
+## P5a.19 — "12 Main Street" typed in a Persian form showed as "Main Street 12": an address can be in either script, so its field goes dir="auto"
+- kind: design
+- rule: In an RTL form, a field that could hold either script (address, city, company) takes `dir="auto"`; a field that's only ever Latin (e-mail, card, passport, phone) takes `dir="ltr"`. A value that starts with a number shows the difference at once.
+- applies_to: other: RTL forms
+- packages: none
+- assumed: The page's direction is right for every field that isn't a code, and a Persian reader's address is Persian.
+- happened: On the Persian payment step at 390, the street read "Main Street 12", and a house number moved to the other end of the line. The stored value and the invoice had it right, so no test could tell.
+- why: With an RTL base, "12" is a number and "Main Street" a Latin run, and they're laid out right to left.
+- fix: `dir="auto"` on city and address: the first strong letter decides, so a Persian address stays right-aligned as typed.
+- check: payment-card-390-light-fa.jpg: "12 Main Street".
+- evidence: The sheet before and after.
+
+## P5a.20 — A card preview in RTL: the card stays left to right because the card in your hand does, and only the sentence on its back follows the reader
+- kind: design
+- rule: A preview of a physical object keeps the object's own layout in RTL. Set `dir="ltr"` on the whole card, and `dir="auto"` on the one sentence that's yours. Flip only for a code that's really on the back: American Express prints it on the front, and turning the card over would hide the very digits it asks for.
+- applies_to: other: card previews, RTL
+- packages: none
+- assumed: On a Persian page everything mirrors, with the number reading from the right edge and the code on the back's left.
+- happened: A mirrored number looked like an error, since nobody has seen a card printed that way, and it stops matching the field beside it. Opening the frames: at 620 ms the turn reads as one soft motion in both languages, and the back's sentence sits right-aligned under the strip in Persian with the digits still to the strip's right, where they're printed.
+- why: The form's direction is about the reader. The card's is about the plastic.
+- fix: `CardPreview` in `card-form.tsx`, `cvcSide` per brand in `lib/site/card.ts`. Under reduced motion the faces cross-fade over 260 ms with no turn.
+- check: motion-card-en, motion-card-fa, motion-card-en-reduced. "the preview turns over for a code on the back, and not for one on the front".
+- evidence: The three bursts, opened.
+
+## P5a.21 — A PDF a Persian reader believes: a Persian Text in a column set to flex-end shrinks to its longest word, and the ticket ran to two pages
+- kind: design
+- rule: In react-pdf, don't put `alignItems: "flex-end"` on a column holding Persian paragraphs: each Text shrinks to its longest word and wraps a word to a line. Let the Text fill the column and set `textAlign`. What makes the page believable is the small things: Jalali dates, Persian digits, money at the far edge under its total, Latin names and codes kept left to right, and a line saying it's a sample.
+- applies_to: @react-pdf/renderer@>=4.9 <5
+- packages: @react-pdf/renderer@4.9.0
+- assumed: The kit's `ui.alignStart` puts a column's contents on the reader's side, as `align-items` does for a block of text in CSS, where the text keeps the width it needs.
+- happened: The Persian e-ticket's refund bullets stood one word per line down the page's right edge, and the ticket ran to a second page. English, on `flex-start`, looked fine. pdf.js read every word in order, and the test passed.
+- why: In yoga, a cross-axis alignment other than stretch sizes a child to its content, and a Text's minimum there is its longest word. Long lines came out worse than short ones.
+- fix: No `alignStart` on columns of running text. The bullets' Text has `flex: 1`, and amounts stay in columns of their own at the far edge. Latin text gets its own `Latin` with `direction: "ltr"` and an `end` flag.
+- check: ticket-success-card-fa-1.png is one page with whole lines, and voucher, invoice and pending invoice were each opened at reading size in both languages.
+- evidence: ticket-success-card-fa-2.png, left in .cache/qa/p5a/pdf from that first render.
+
+## P5a.22 — An axe sweep that stopped on the third page, 20 times in 20: page.evaluate passes one argument, and the page saw no draft
+- kind: my-mistake
+- rule: Playwright's page.evaluate(fn, arg) takes one argument: to pass two, destructure an array in fn's first parameter. A sweep's last line should count what it stopped on, or a run of errors can read as a pass.
+- applies_to: @playwright/test@>=1.50 <2
+- packages: @playwright/test@1.64.1
+- assumed: `page.evaluate(seed, [DRAFT, null])` with `seed = (draft, gift) => …`, as `Function.apply` would.
+- happened: The array arrived as `draft` and went into session storage whole. `readDraft` found no such shape, so every later step went back to the first and `[data-step-body="extras"]` never came. Each run stopped there after 30 seconds and the script printed "0 distinct serious or critical" after 20 stops. With it fixed, the first width found three real things the suite's own axe test doesn't reach: a stub label at 4.21:1 under `opacity-85`, and a button showing "Done" named "Finish editing" (label-content-name-mismatch).
+- why: Only one serialisable argument crosses to the page.
+- fix: `([draft, gift]) =>`. The script now counts what stopped. Removed the opacity; the button's name holds its words. A colour read 350 ms into the step's fade fails for nothing, so the sweep waits it out.
+- check: `node scripts/qa/checkout-axe.mjs`: runs, distinct findings, and any stops, on the last lines.
+- evidence: 18 "stopped: TimeoutError" lines in the first log, then 144 runs at 390 with those findings.
+
+## P5a.23 — A shell test that passed all week failed twice on a tired laptop, in two different ways: both were the test's timing, and neither was the menu's
+- kind: tools
+- rule: When a machine runs a suite at half speed, a fixed wait before reading a colour and a click that assumes hover hasn't fired yet both fail for nothing. Wait on `document.getAnimations()` before axe's colour rules, and let a menu test try its click again if hover got there first.
+- applies_to: @playwright/test@>=1.50 <2
+- packages: @playwright/test@1.64.1, @axe-core/playwright@4.14.0
+- assumed: 350 ms is enough for a panel to open, as it had been in every run since P3.
+- happened: In a full suite at 1.3 hours (36 minutes is usual; 1,100 MB of 7,858 free), "axe, /en 1440 light" timed out waiting for the tours menu's links. Run alone three times, it passed twice, and once failed color-contrast on `#mega-region-asia`, read while the panel faded in. P5a didn't touch that code.
+- why: Two timings: hover's opening had already happened when the click came, so the click closed it (P3.7); and an element at partial opacity has a lower contrast than it ends with.
+- fix: `openMega`, and a wait on the page's finite animations before axe.
+- check: `--repeat-each=5` of that test: 5 of 5.
+- evidence: Both failure messages, in the run logs.

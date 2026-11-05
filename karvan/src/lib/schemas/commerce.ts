@@ -30,7 +30,7 @@ export const bookingLine = z.object({
 export type BookingLine = z.infer<typeof bookingLine>
 
 export const scheduleItem = z.object({
-  kind: z.enum(["deposit", "balance", "full"]),
+  kind: z.enum(["deposit", "balance", "full", "installment"]),
   dueDate: isoDate,
   amountCents: positiveCents,
 })
@@ -66,6 +66,8 @@ export const booking = z.object({
   cancelledAt: isoInstant.nullable(),
   /** Internal notes, hand-written, in order. */
   notes: z.array(z.object({ staffId: z.string(), body: localizedText, createdAt: isoInstant })),
+  /** The checkout's draft that made this booking: a second confirm of the same draft finds it instead of booking again. */
+  draftId: z.string().optional(),
 })
 export type Booking = z.infer<typeof booking>
 
@@ -78,13 +80,13 @@ export const payment = z.object({
   id: z.string().regex(/^pay-[a-z0-9]+$/),
   bookingId: z.string(),
   customerId: z.string(),
-  kind: z.enum(["deposit", "balance", "full"]),
+  kind: z.enum(["deposit", "balance", "full", "installment"]),
   amountCents: positiveCents,
   method: paymentMethod,
   status: z.enum(["succeeded", "failed", "pending"]),
-  /** The currency charged, the amount in it (whole units), and the rate that made it. */
+  /** The currency charged, the amount in it, and the rate that made it. A checkout's charge keeps its cents; the seed's are whole units. */
   currency: displayCurrency,
-  chargedAmount: z.number().int(),
+  chargedAmount: z.number(),
   fxRate: z.number().positive(),
   /** Masked card, or a transfer or TRON reference. */
   reference: z.string(),
@@ -117,6 +119,8 @@ export const invoice = z.object({
   issueDate: isoDate,
   dueDate: isoDate,
   voided: z.boolean(),
+  /** Who it's made out to, from the checkout's billing address. The seed has none: the customer's own name stands in. */
+  billing: z.object({ name: z.string(), address: z.string(), city: z.string(), postal: z.string(), country: z.string() }).optional(),
 })
 export type Invoice = z.infer<typeof invoice>
 
@@ -178,6 +182,20 @@ export const giftCard = z.object({
   message: localizedText.nullable(),
   issuedAt: isoDate,
   expiresAt: isoDate,
+  /** Only a card bought at checkout: what the buyer composed and how it was paid. The seed's cards have none. */
+  purchase: z
+    .object({
+      draftId: z.string(),
+      design: z.string(),
+      fromName: z.string(),
+      amount: z.number(),
+      currency: displayCurrency,
+      deliverOn: isoDate,
+      method: z.enum(PAYMENT_METHODS),
+      reference: z.string(),
+      billing: z.object({ name: z.string(), email: z.string(), address: z.string(), city: z.string(), postal: z.string(), country: z.string() }),
+    })
+    .optional(),
 })
 export type GiftCard = z.infer<typeof giftCard>
 

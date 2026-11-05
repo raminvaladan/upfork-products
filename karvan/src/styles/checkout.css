@@ -1,0 +1,1150 @@
+/* The checkout (P5a). Colours are the page's tokens, so every preset and both modes follow. */
+@layer components {
+  .checkout-root {
+    min-height: 100svh;
+    background-color: var(--background);
+  }
+
+  /* ---- The focused top: the logo, the steps, the badge, help. Solid, so nothing shows through a form. ---- */
+  .checkout-header {
+    border-block-end: 1px solid var(--border);
+    background-color: var(--background);
+  }
+  /* Sticky only where there's height to spare: on a phone, with the keyboard up, this bar would take a quarter of what's left. */
+  @media (min-width: 64rem) {
+    .checkout-header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+    }
+  }
+  .checkout-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+    max-width: 96rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .checkout-header-row {
+      padding-inline: 1.5rem;
+    }
+  }
+  .checkout-logo {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    flex: none;
+    border-radius: var(--radius-control);
+  }
+  .checkout-logo:focus-visible,
+  .checkout-help:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .checkout-steps-wide {
+    flex: 1;
+    min-width: 0;
+    display: none;
+  }
+  @media (min-width: 62rem) {
+    .checkout-steps-wide {
+      display: block;
+    }
+  }
+  .checkout-steps-narrow {
+    padding: 0 1rem 0.5rem;
+  }
+  @media (min-width: 62rem) {
+    .checkout-steps-narrow {
+      display: none;
+    }
+  }
+  .checkout-secure,
+  .checkout-help {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    justify-content: center;
+    font-size: 0.8125rem;
+  }
+  .checkout-secure {
+    color: var(--muted-foreground);
+  }
+  .checkout-help {
+    border-radius: var(--radius-control);
+    padding-inline: 0.5rem;
+    color: var(--foreground);
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .checkout-help:hover {
+    background-color: var(--muted);
+  }
+
+  /* ---- The steps: names in a row on a wide screen, one sentence and a line on a phone. ---- */
+  .checkout-stepper {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  .checkout-stepper-short {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .checkout-stepper-line {
+    display: block;
+    height: 3px;
+    margin-block-start: 0.375rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--muted);
+  }
+  .checkout-stepper-line > span {
+    display: block;
+    height: 100%;
+    background-color: var(--primary);
+    transform-origin: calc(100% * var(--is-rtl, 0)) 50%;
+    transition: transform 320ms var(--ease-karvan);
+  }
+  @media (min-width: 62rem) {
+    .checkout-stepper {
+      display: flex;
+    }
+    .checkout-stepper-short,
+    .checkout-stepper-line {
+      display: none;
+    }
+  }
+  .checkout-stepper > li {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .checkout-stepper > li + li::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background-color: var(--border);
+  }
+  .checkout-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-control);
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+  }
+  button.checkout-step:hover {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+  button.checkout-step:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .checkout-step-dot {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--input-strong);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  li[data-state="now"] .checkout-step {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  li[data-state="now"] .checkout-step-dot,
+  li[data-state="done"] .checkout-step-dot {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  /* ---- The page's two columns: the form, and the order beside it under the sticky top. ---- */
+  .checkout-main {
+    max-width: 96rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 8rem;
+  }
+  @media (min-width: 40rem) {
+    .checkout-main {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .checkout-main {
+      padding-block: 2rem 4rem;
+    }
+  }
+  .checkout-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .checkout-columns {
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      gap: 2.5rem;
+    }
+  }
+  @media (min-width: 90rem) {
+    .checkout-columns {
+      grid-template-columns: minmax(0, 1fr) 26rem;
+      gap: 3.5rem;
+    }
+  }
+  .checkout-side-inner {
+    position: sticky;
+    inset-block-start: 5rem;
+  }
+  /* Taller than the window, it scrolls by itself, so a long order can't hide its own total. */
+  @media (min-width: 64rem) {
+    .checkout-side-inner {
+      max-height: calc(100svh - 6rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+  }
+  .checkout-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+    color: var(--card-foreground);
+  }
+
+  /* A new step arrives softly and from nowhere in particular: no slide that would read as a direction in one language and not the other. */
+  .step-enter {
+    animation: step-enter 280ms var(--ease-karvan) both;
+  }
+  @keyframes step-enter {
+    from {
+      opacity: 0;
+      translate: 0 0.375rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .step-enter {
+      animation: none;
+    }
+  }
+
+  /* ---- The hold ---- */
+  .hold-clock {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-control);
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+  .hold-clock[data-low] {
+    background-color: var(--warning-soft, var(--muted));
+    color: var(--warning-text, var(--foreground));
+  }
+  .hold-clock[data-over] {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+  .hold-clock-compact {
+    min-height: 2rem;
+    padding: 0.125rem 0.5rem;
+  }
+  .hold-digits {
+    display: inline-flex;
+    align-items: baseline;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  /* A Persian pair: each digit against the middle line, so a tick moves neither (LESSONS P4c.4). */
+  .hold-digits .countdown-pair {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    width: 1.3em;
+  }
+  .hold-digits .countdown-pair > :first-child {
+    text-align: right;
+  }
+  .hold-digits .countdown-pair > :last-child {
+    text-align: left;
+  }
+  .hold-colon {
+    padding-inline: 0.0625em;
+  }
+  /* A sticky mark with no height, and the notice hanging from it: it stays in view, and nothing under it moves, either when the time runs out or when the hold comes back. */
+  .hold-ended-mark {
+    position: sticky;
+    inset-block-start: 0.5rem;
+    z-index: 15;
+    height: 0;
+  }
+  @media (min-width: 64rem) {
+    .hold-ended-mark {
+      inset-block-start: 4.75rem;
+    }
+  }
+  .hold-ended {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--warning-text, var(--border));
+    border-radius: var(--radius-base);
+    background-color: var(--card);
+    box-shadow: var(--shadow-lg);
+  }
+  .hold-ended > :nth-child(2) {
+    flex: 1 1 16rem;
+  }
+
+  /* ---- Fields ---- */
+  .checkout-label {
+    display: block;
+    margin-block-end: 0.3125rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .checkout-hint {
+    margin-block-start: 0.3125rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted-foreground);
+  }
+  .checkout-error,
+  .checkout-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    margin-block-start: 0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .checkout-error {
+    color: var(--destructive-text);
+  }
+  .checkout-warning {
+    color: var(--warning-text);
+  }
+  .checkout-note {
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-control);
+    background-color: var(--muted);
+    color: var(--foreground);
+    line-height: 1.55;
+  }
+  .checkout-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--destructive);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    color: var(--destructive-text);
+  }
+  /* Numbers and codes read left to right inside RTL, and start from the reader's side of the box. */
+  [dir="rtl"] .checkout-ltr::placeholder {
+    text-align: left;
+  }
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+  @media (min-width: 40rem) {
+    .checkout-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .checkout-grid-two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .checkout-grid-names {
+      grid-template-columns: 8rem repeat(2, minmax(0, 1fr));
+    }
+  }
+  .checkout-select-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: var(--control-h);
+    padding-inline: 0.875rem 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--input-strong) 50%, transparent);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    font-size: 0.875rem;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .checkout-select-button:hover {
+    background-color: var(--muted);
+  }
+  .checkout-select-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .checkout-select-compact {
+    width: auto;
+    padding-inline: 0.625rem 0.5rem;
+  }
+  .checkout-phone {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.375rem;
+  }
+  .checkout-phone[data-invalid] input {
+    border-color: var(--destructive);
+  }
+  .checkout-segments {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.375rem;
+  }
+  .checkout-segment {
+    display: grid;
+    place-items: center;
+    min-height: var(--control-h);
+    border: 1px solid color-mix(in oklab, var(--input-strong) 50%, transparent);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition:
+      border-color 150ms var(--ease-karvan),
+      background-color 150ms var(--ease-karvan);
+  }
+  .checkout-segment:hover {
+    background-color: var(--muted);
+  }
+  .checkout-segment[data-checked] {
+    border-color: var(--primary);
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+    font-weight: 500;
+  }
+  .checkout-segment:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .checkout-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--input-strong) 60%, transparent);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    font-size: 0.8125rem;
+    transition:
+      border-color 150ms var(--ease-karvan),
+      background-color 150ms var(--ease-karvan);
+  }
+  .checkout-chip:hover {
+    background-color: var(--muted);
+  }
+  .checkout-chip[aria-pressed="true"] {
+    border-color: var(--primary);
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+  .checkout-chip:focus-visible,
+  .checkout-remove:focus-visible,
+  .checkout-doc-button:focus-visible,
+  .checkout-alt:focus-visible,
+  .checkout-date-row:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .stepper-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid color-mix(in oklab, var(--input-strong) 60%, transparent);
+    border-radius: 999px;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .stepper-button:hover:not(:disabled) {
+    background-color: var(--muted);
+  }
+  .stepper-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ---- A traveler: one card open at a time, closing to a name and a tick. ---- */
+  .checkout-traveler {
+    overflow: clip;
+  }
+  .checkout-traveler-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-card);
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .checkout-traveler-head:hover {
+    background-color: var(--muted);
+  }
+  .checkout-traveler-head:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .checkout-traveler-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .checkout-traveler-mark-done {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .checkout-traveler-body {
+    padding: 0.25rem 1rem 1.25rem;
+  }
+  @media (min-width: 40rem) {
+    .checkout-traveler-body {
+      padding-inline: 1.25rem;
+    }
+  }
+  .checkout-fold-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    list-style: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .checkout-fold-title::-webkit-details-marker {
+    display: none;
+  }
+  .checkout-fold-title:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-control);
+  }
+  .checkout-fold-chevron {
+    flex: none;
+    transition: transform 200ms var(--ease-karvan);
+  }
+  details[open] > summary .checkout-fold-chevron {
+    transform: rotate(180deg);
+  }
+  .checkout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-start: 0.5rem;
+  }
+  .checkout-actions > :only-child {
+    margin-inline-start: auto;
+  }
+
+  /* ---- Extras: equal heights, one action each, at each card's foot. ---- */
+  .checkout-tiers {
+    display: grid;
+    /* Two tiers or three, and "none": however many a tour offers, they fill the row and none is left beside a hole. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.75rem;
+  }
+  .checkout-extras {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .checkout-tier,
+  .checkout-extra {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+    color: var(--card-foreground);
+    transition: border-color 150ms var(--ease-karvan);
+  }
+  .checkout-tier {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+  }
+  /* A row: a group of one has no hole beside it, and every action stands in the same place down the page. */
+  .checkout-extra {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .checkout-extra-photo {
+    position: relative;
+    height: 9.5rem;
+  }
+  .checkout-extra-words {
+    padding: 0.875rem 1rem 0;
+  }
+  .checkout-extra-action {
+    padding: 0.625rem 1rem 1rem;
+  }
+  @media (min-width: 40rem) {
+    .checkout-extra {
+      grid-template-columns: 10rem minmax(0, 1fr) 11.5rem;
+      align-items: stretch;
+    }
+    .checkout-extra-photo {
+      height: auto;
+      min-height: 100%;
+    }
+    .checkout-extra-words {
+      padding: 1rem;
+    }
+    .checkout-extra-action {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1rem;
+      border-inline-start: 1px solid var(--border);
+    }
+  }
+  .checkout-tier-on,
+  .checkout-extra[data-on] {
+    border-color: var(--primary);
+  }
+
+  /* ---- Payment ---- */
+  .checkout-plans {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  @media (min-width: 48rem) {
+    .checkout-plans {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .checkout-plan,
+  .checkout-option {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    cursor: pointer;
+    transition:
+      border-color 150ms var(--ease-karvan),
+      background-color 150ms var(--ease-karvan);
+  }
+  .checkout-option {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+  .checkout-plan:hover,
+  .checkout-option:hover {
+    background-color: var(--muted);
+  }
+  .checkout-plan[data-checked],
+  .checkout-option[data-checked] {
+    border-color: var(--primary);
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+  .checkout-plan[data-checked] .text-muted-foreground,
+  .checkout-option[data-checked] .text-muted-foreground {
+    color: inherit;
+  }
+  .checkout-plan:has(:focus-visible),
+  .checkout-option:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .checkout-option-off,
+  .checkout-option-off:hover {
+    background-color: var(--muted);
+    cursor: not-allowed;
+  }
+  /* The real radio covers its whole card: a 16 px dot is a small target beside its neighbours (WCAG 2.5.8), and this needs no script. The dot is drawn. */
+  .checkout-plan,
+  .checkout-option {
+    position: relative;
+  }
+  .checkout-radio {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .checkout-radio:disabled {
+    cursor: not-allowed;
+  }
+  .checkout-radio-dot {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-block-start: 0.0625rem;
+    border: 1.5px solid var(--input-strong);
+    border-radius: 999px;
+    background-color: var(--card);
+    transition: border-color 150ms var(--ease-karvan);
+  }
+  .checkout-radio-dot::after {
+    content: "";
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border-radius: 999px;
+    background-color: var(--primary);
+    transform: scale(0);
+    transition: transform 150ms var(--ease-karvan);
+  }
+  [data-checked] > .checkout-radio-dot,
+  [data-checked] > span > .checkout-radio-dot {
+    border-color: var(--primary);
+  }
+  [data-checked] > .checkout-radio-dot::after,
+  [data-checked] > span > .checkout-radio-dot::after {
+    transform: scale(1);
+  }
+  .checkout-methods {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  @media (min-width: 40rem) {
+    .checkout-methods {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .checkout-transfer {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+  }
+  .checkout-copy-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+  .checkout-sample {
+    display: inline-block;
+    margin-inline-start: 0.375rem;
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    color: var(--foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+  .checkout-qr {
+    display: block;
+    flex: none;
+    width: fit-content;
+    padding: 0.375rem;
+    border-radius: var(--radius-control);
+    /* A QR needs dark on light in either mode, so its box is the code's own paper. */
+    background-color: var(--qr-paper, var(--card));
+  }
+  .checkout-applied {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+  }
+  [dir="rtl"] .checkout-applied {
+    padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  }
+  .checkout-remove {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-control);
+  }
+  .checkout-remove:hover {
+    background-color: var(--muted);
+  }
+
+  /* ---- The card and its preview. A card reads left to right on any page, because the card does. ---- */
+  .checkout-card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+  }
+  @media (min-width: 48rem) {
+    .checkout-card-grid {
+      grid-template-columns: 19rem minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+  .card-preview {
+    --card-ink: var(--night-foreground);
+    width: 100%;
+    max-width: 22rem;
+    aspect-ratio: 1.586;
+    perspective: 1200px;
+    margin-inline: auto;
+  }
+  .card-preview-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 620ms var(--ease-karvan);
+  }
+  .card-preview[data-flipped] .card-preview-inner {
+    transform: rotateY(180deg);
+  }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.125rem 1.25rem;
+    overflow: hidden;
+    border: 1px solid var(--night-border);
+    border-radius: 0.875rem;
+    background: linear-gradient(135deg, color-mix(in oklab, var(--night) 82%, var(--night-primary)), var(--night) 62%);
+    color: var(--card-ink);
+    backface-visibility: hidden;
+    box-shadow: var(--shadow-md);
+  }
+  .card-face-back {
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 1.125rem 0;
+    transform: rotateY(180deg);
+  }
+  .card-chip {
+    display: block;
+    width: 2.25rem;
+    height: 1.625rem;
+    border-radius: 0.3125rem;
+    background-color: var(--highlight);
+  }
+  .card-number {
+    font-family: var(--font-mono);
+    font-size: clamp(0.9375rem, 4.6vw, 1.125rem);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .card-face-label {
+    display: block;
+    font-size: 0.5625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  .card-stripe {
+    display: block;
+    height: 2.5rem;
+    background-color: var(--night-foreground);
+    opacity: 0.18;
+  }
+  .card-sign {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 1.25rem;
+  }
+  .card-sign-strip {
+    flex: 1;
+    height: 1.75rem;
+    border-radius: 0.1875rem;
+    background-color: var(--night-foreground);
+    opacity: 0.32;
+  }
+  .card-back-cvc {
+    min-width: 3rem;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-align: end;
+  }
+  .card-front-cvc {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    opacity: 0.85;
+  }
+  /* Under reduced motion the two faces cross-fade where they stand: no turn, and nothing that ends abruptly. */
+  @media (prefers-reduced-motion: reduce) {
+    .card-preview-inner {
+      transform: none !important;
+      transition: none;
+    }
+    .card-face {
+      backface-visibility: visible;
+      transition: opacity 260ms linear;
+    }
+    .card-face-back {
+      transform: none;
+      opacity: 0;
+    }
+    .card-preview[data-flipped] .card-face-front {
+      opacity: 0;
+    }
+    .card-preview[data-flipped] .card-face-back {
+      opacity: 1;
+    }
+  }
+
+  /* ---- A phone's order: a bar in the dock, and a sheet over the form. ---- */
+  .checkout-bar {
+    margin: 0 0.5rem 0.5rem;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-lg);
+  }
+  .checkout-bar-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: inherit;
+  }
+  .checkout-bar-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .checkout-sheet {
+    max-height: 85dvh;
+  }
+  .checkout-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-start: 0.625rem;
+    padding-block-start: 0.625rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  /* ---- A link that can't be booked ---- */
+  .checkout-problem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    max-width: 62rem;
+    margin-inline: auto;
+    padding-block: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .checkout-problem {
+      grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+  }
+  .checkout-problem-photo {
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  .checkout-problem-plain {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-block: 2rem;
+  }
+  .checkout-date-row,
+  .checkout-alt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .checkout-alt {
+    justify-content: flex-start;
+    height: 100%;
+    padding-block: 0.75rem;
+  }
+  .checkout-date-row:hover,
+  .checkout-alt:hover {
+    background-color: var(--muted);
+  }
+
+  /* ---- A page worth arriving at: the boarding pass first, then what to do, then what to keep. ---- */
+  .checkout-confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  /* The ticket's own stylesheet loads after this one, so these say whose they are. */
+  .ticket-coupon.boarding-pass {
+    --stub: 9rem;
+    min-height: 15rem;
+  }
+  @media (min-width: 40rem) {
+    .ticket-coupon.boarding-pass {
+      --stub: 12rem;
+    }
+  }
+  .ticket-coupon .boarding-pass-main {
+    gap: 1rem;
+  }
+  @media (min-width: 60rem) {
+    .ticket-coupon .boarding-pass-main {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 1.5rem;
+    }
+  }
+  .boarding-pass-photo {
+    flex: none;
+    width: 100%;
+    height: 7rem;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+  }
+  @media (min-width: 60rem) {
+    .boarding-pass-photo {
+      width: 16rem;
+      height: auto;
+    }
+  }
+  /* On a phone, with the stub alongside, a value in a half-width column would wrap or be cut: one column, and nothing truncates. */
+  .boarding-pass-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 40rem) {
+    .boarding-pass-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .boarding-pass-route {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-block-start: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .boarding-pass-line {
+    flex: 1;
+    min-width: 1.5rem;
+    border-block-start: 2px dashed var(--border);
+  }
+  .boarding-pass-stub {
+    gap: 0.375rem;
+  }
+  .boarding-pass-qr {
+    display: block;
+    padding: 0.25rem;
+    border-radius: 0.5rem;
+    background-color: var(--qr-paper, var(--card));
+  }
+  .checkout-success-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  @media (min-width: 56rem) {
+    .checkout-success-grid {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: 3rem;
+    }
+  }
+  .checkout-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-block-start: 0.875rem;
+  }
+  .checkout-checklist > li {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .checkout-check-dot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-block-start: 0.0625rem;
+    border-radius: 999px;
+    border: 1px solid var(--input-strong);
+    color: var(--muted-foreground);
+  }
+  li[data-state="done"] > .checkout-check-dot {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  li[data-state="next"] > .checkout-check-dot {
+    border-color: var(--primary);
+    color: var(--primary-text);
+  }
+  .checkout-doc-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border: 1px solid color-mix(in oklab, var(--input-strong) 60%, transparent);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  .checkout-doc-button:hover {
+    background-color: var(--muted);
+  }
+}

@@ -57,8 +57,8 @@ export const privacyDoc: LegalDoc = {
               fa: "ورود به حساب نمایشی است و هیچ اطلاعاتی از حساب از مرورگرتان بیرون نمی‌رود.",
             },
             {
-              en: "Payment pages are a demo. No card details are taken or sent, and no money moves, so please don't type real ones.",
-              fa: "صفحه‌های پرداخت هم نمایشی‌اند. اطلاعات کارت نه گرفته می‌شود و نه جایی می‌رود و پولی جابه‌جا نمی‌شود؛ پس لطفاً اطلاعات کارت واقعی‌تان را وارد نکنید.",
+              en: "Payment pages are a demo. No card details are taken or sent, and no money moves, so please don't type real ones. What you type about your travelers stays in this tab until you confirm. A confirmed booking keeps each name, birth date and nationality in this browser, with a passport's last four digits and expiry and never its whole number, and a card's last four and brand at most.",
+              fa: "صفحه‌های پرداخت هم نمایشی‌اند. اطلاعات کارت نه گرفته می‌شود و نه جایی می‌رود و پولی جابه‌جا نمی‌شود؛ پس لطفاً اطلاعات کارت واقعی‌تان را وارد نکنید. آنچه دربارهٔ مسافرانتان می‌نویسید تا وقتی رزرو را تأیید کنید در همین زبانه می‌ماند. رزرو تأییدشده نام، تاریخ تولد و ملیت هر نفر را در همین مرورگر نگه می‌دارد، با چهار رقم آخر و تاریخ انقضای گذرنامه و هرگز شمارهٔ کامل آن، و از کارت حداکثر چهار رقم آخر و نام برند را.",
             },
           ],
         },

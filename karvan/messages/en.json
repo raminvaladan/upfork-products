@@ -3170,6 +3170,16 @@
         "done": {
           "title": "Welcome home",
           "body": "We hope it was a good one. Thank you for traveling with us."
+        },
+        "waiting": {
+          "bank_transfer": {
+            "title": "We're waiting for your transfer",
+            "body": "Send {amount} by bank transfer with {ref} as the reference. We hold your seats for {days} working days from your booking, and confirm it when we see the money."
+          },
+          "usdt": {
+            "title": "We're waiting for your USDT",
+            "body": "Send {amount} to the address you were given when you booked. We confirm your booking when it arrives on the network."
+          }
         }
       },
       "cancelled": {
@@ -3208,7 +3218,8 @@
         "confirmed": {
           "title": "Confirmed",
           "done": "Your seats are held.",
-          "wait": "The desk confirms within one working day."
+          "wait": "The desk confirms within one working day.",
+          "waitMoney": "We confirm it when your payment arrives."
         },
         "deposit": {
           "title": "Deposit paid",
@@ -3250,8 +3261,9 @@
         "failed": "That didn't work. Try again.",
         "voucher": "Voucher",
         "invoice": "Invoice",
-        "byEmail": "Your coordinator sends this by e-mail.",
-        "ask": "Ask for it"
+        "voucherNote": "Show this when you meet your guide.",
+        "voucherLater": "This comes when your first payment arrives.",
+        "invoiceNote": "To the cent, with what's paid and what's left."
       },
       "contact": {
         "title": "Your coordinator",
@@ -3770,5 +3782,775 @@
       "retry": "Try again",
       "link": "Back to the home page"
     }
+  },
+  "checkoutShell": {
+    "home": "Karvan, back to the home page",
+    "secure": "Your details stay in this tab",
+    "help": "Help",
+    "newTab": "(opens in a new tab)",
+    "meta": {
+      "title": "Checkout",
+      "description": "Book your trip with Karvan: travelers, extras, payment and a last look before you confirm."
+    },
+    "steps": {
+      "label": "Booking steps",
+      "travelers": "Travelers",
+      "extras": "Extras",
+      "payment": "Payment",
+      "review": "Review",
+      "short": "Step {at} of {of}: {name}"
+    }
+  },
+  "checkout": {
+    "failure": {
+      "title": "The checkout wouldn't load",
+      "body": "Nothing has been booked and nothing has been charged. Try again in a moment, or ask us for help.",
+      "retry": "Try again",
+      "link": "Get help"
+    },
+    "headings": {
+      "travelers": "Who's going",
+      "extras": "Anything to add",
+      "payment": "How you'd like to pay",
+      "review": "One last look"
+    },
+    "leads": {
+      "travelers": "Names exactly as in each passport. We check ages against the day the tour leaves, and this tour starts at age {age}.",
+      "extras": "All of it is optional. Only what this tour offers is here, and the total beside you moves as you choose.",
+      "payment": "Choose when to pay and how. Nothing moves until you confirm on the next step.",
+      "review": "Everything you've chosen. Change anything here, without going back."
+    },
+    "notices": {
+      "unknownStep": "That link pointed at a step we don't have, so here's the first one.",
+      "finishTravelers": "We need every traveler's details before the later steps, so here's where to finish them.",
+      "finishPayment": "Choose how you'd like to pay and accept the terms, then you can review your booking.",
+      "cardNotKept": "We never keep a card's details, not even through a reload, so please type them again.",
+      "storageBlocked": "Your browser isn't letting this page save anything, so what you type stays only until you reload or leave. Everything still works."
+    },
+    "summary": {
+      "title": "Your booking",
+      "sheetLead": "What you're booking, what it comes to, and when each part is due.",
+      "dates": "Dates",
+      "party": "Travelers",
+      "rooms": "Rooms",
+      "extras": "Extras",
+      "adults": "{count, plural, one {# adult} other {# adults}}",
+      "children": "{count, plural, one {# child} other {# children}}",
+      "infants": "{count, plural, one {# infant} other {# infants}}",
+      "total": "Total",
+      "dueToday": "Due today",
+      "dueInFull": "Due in full today",
+      "dueOn": "Due {date}",
+      "giftCard": "Gift card",
+      "payNow": "To pay today",
+      "giftLeft": "{amount} stays on your gift card.",
+      "dealSaving": "This date's offer saves you {amount} before tax.",
+      "currency": "Prices in",
+      "cancellation": "If plans change",
+      "tierFrom": "{days} days or more before",
+      "tierBetween": "{from} to {to} days before",
+      "tierLast": "Under {days} days before",
+      "tierPct": "{pct}% back"
+    },
+    "hold": {
+      "heldFor": "Your seats are held for",
+      "timerLabel": "Time left on your held seats",
+      "spoken": "{minutes} minutes left on your held seats.",
+      "over": "Your seats are no longer held",
+      "endedTitle": "Your {minutes} minutes are up",
+      "checking": "The seats have gone back on sale. Checking the date again…",
+      "stillThere": "{count, plural, one {The seats went back on sale, and # is still free.} other {The seats went back on sale, and # are still free.}} Hold them again and carry on: nothing you typed is lost.",
+      "again": "Hold again for {minutes} minutes"
+    },
+    "done": {
+      "title": "You've already booked this",
+      "body": "Your booking for {title} went through, so we won't take it twice.",
+      "see": "See your booking",
+      "again": "Book it again for someone else"
+    },
+    "problem": {
+      "nothing": {
+        "title": "Nothing to check out yet",
+        "body": "Choose a tour and a date first. The button on any tour page brings you back here with your choices filled in."
+      },
+      "tour": {
+        "title": "We can't find that tour",
+        "body": "The link may be old, or part of it may have been cut off. Nothing has been booked."
+      },
+      "no_date": {
+        "title": "Which date would you like?",
+        "body": "This link names {title} but no departure. Here are the next dates with room."
+      },
+      "other_tour": {
+        "title": "That date isn't on this tour",
+        "body": "The link names a departure that doesn't belong to {title}. Here are the dates that do."
+      },
+      "departed": {
+        "title": "That date has closed",
+        "body": "The departure on {date} isn't taking bookings any more. Here are the next dates with room."
+      },
+      "sold_out": {
+        "title": "That date has just filled",
+        "body": "Every seat on {date} has gone. Here are the next dates with room, and your party is already filled in."
+      },
+      "seats": {
+        "title": "{seats, plural, one {Only # seat is left on this date} other {Only # seats are left on this date}}",
+        "body": "Your party is bigger than what's left on {date}. Book the seats that remain, or take a date with more room."
+      },
+      "not_enough_seats": {
+        "title": "Not enough seats on this date",
+        "body": "Your party is bigger than what's left on {date}."
+      },
+      "no_adult": {
+        "title": "A booking needs at least one adult",
+        "body": "This link has no adult in it. Open the tour to choose your party again: every booking needs someone 12 or over travelling."
+      },
+      "too_many_infants": {
+        "title": "More infants than adults",
+        "body": "Each infant travels on an adult's lap, so a booking can't have more infants than adults. Open the tour to change your party."
+      },
+      "children_not_allowed": {
+        "title": "This tour starts at age {age}",
+        "body": "It can't take children under {age}. Open the tour to change your party, or find one that suits the family."
+      },
+      "infants_not_allowed": {
+        "title": "This tour starts at age {age}",
+        "body": "It can't take infants. Open the tour to change your party, or find one that suits the family."
+      },
+      "too_big": {
+        "title": "A party that size needs a person",
+        "body": "Bookings here go up to 30 people. For a group this big, tell a designer what you have in mind and they'll build it with you."
+      },
+      "bad_numbers": {
+        "title": "We couldn't read your party",
+        "body": "The numbers in this link don't add up to a group of people. Open the tour to choose your party again."
+      },
+      "otherDates": "Next dates with room",
+      "trim": "Book the {seats} seats that are left",
+      "backToTour": "Back to the tour",
+      "seeTours": "See all tours",
+      "planForGroup": "Plan it with a designer"
+    },
+    "errors": {
+      "title": "Choose a title.",
+      "givenName": "Type the given names, as in the passport.",
+      "familyName": "Type the family name, as in the passport.",
+      "latinName": "Passports print names in Latin letters, so type this one the way it's printed there.",
+      "gender": "Choose the gender shown in the passport.",
+      "birth": "Pick a date of birth.",
+      "birthFuture": "That date hasn't happened yet. Pick the real date of birth.",
+      "tooYoung": "On the day this tour leaves they'll be {age}, and it starts at {min}. Check the date, or choose a tour for younger travelers.",
+      "leadAge": "The lead traveler signs for the booking and must be {min} or over, and this person will be {age}. Put an adult first, or check the date.",
+      "fare": "On the day this tour leaves they'll be {age}, which is the {fare} fare. Check the date, or change the party below.",
+      "fareStuck": "On the day this tour leaves they'll be {age}, which is the {fare} fare, and your party can't take another. Check the date, or add an adult.",
+      "nationality": "Choose the nationality in the passport.",
+      "passport": "Type the passport number.",
+      "latinPassport": "Passport numbers use Latin letters and digits. Type it as it's printed.",
+      "passportShape": "That doesn't look like a passport number: 5 to 15 letters and digits, with no spaces.",
+      "expiry": "Pick the date the passport expires.",
+      "expired": "This passport has expired. A traveler needs a valid one to book: renew it first.",
+      "email": "Type your e-mail, so we can send your booking.",
+      "emailShape": "That doesn't look like an e-mail address. It needs an @ and a domain.",
+      "phone": "Type a phone number, so your guide can reach you.",
+      "phoneShape": "That number doesn't look right for the country chosen. Check the digits and the country.",
+      "billName": "Type the name for the bill.",
+      "billCountry": "Choose a country for the bill.",
+      "billCity": "Type a city for the bill.",
+      "billAddress": "Type a street address for the bill.",
+      "method": "Choose how you'd like to pay.",
+      "walletPending": "Continue with this method first, so it can say yes.",
+      "card": "Check the card's details above.",
+      "terms": "Tick this to carry on: it says you've read the terms.",
+      "card_number_empty": "Type the card number.",
+      "card_number_short": "That's too short or too long for this card. Check the digits.",
+      "card_number_luhn": "A digit in this number looks mistyped. Check it against the card.",
+      "card_name_empty": "Type the name on the card.",
+      "card_name_latin": "Cards print names in Latin letters. Type it as it's printed.",
+      "card_expiry_empty": "Type the expiry date.",
+      "card_expiry_invalid": "Type the expiry as month and year: 08/29.",
+      "card_expiry_expired": "This card has expired. Use another one.",
+      "card_cvc_empty": "Type the security code.",
+      "card_cvc_cvc": "This card's code has {digits} digits.",
+      "giftUnknown": "We don't know that gift card. Check the code on the card or the e-mail.",
+      "giftExpired": "That gift card expired on {date}.",
+      "giftUsed": "That gift card has already been spent.",
+      "coupon_unknown": "We don't know that code. Check the spelling.",
+      "coupon_expired": "That code has expired.",
+      "coupon_scheduled": "That code isn't open yet.",
+      "coupon_exhausted": "That code has been used up.",
+      "coupon_min_spend": "This code starts at {amount}. It's on your booking and works once you reach that.",
+      "codeFailed": "We couldn't check that just now. Try again in a moment."
+    },
+    "country": {
+      "search": "Search: {label}",
+      "placeholder": "Type a country",
+      "none": "No country matches \"{query}\"."
+    },
+    "travelers": {
+      "leadTitle": "Lead traveler",
+      "leadNote": "We write to this person about the booking",
+      "titleFor": {
+        "adult": "Traveler {number}, adult",
+        "child": "Traveler {number}, child",
+        "infant": "Traveler {number}, infant"
+      },
+      "kindNotes": {
+        "adult": "{age} or over on the day the tour leaves",
+        "child": "{from} to {to} on the day the tour leaves",
+        "infant": "Under {under} on the day the tour leaves"
+      },
+      "fareNames": {
+        "adult": "adult",
+        "child": "child",
+        "infant": "infant"
+      },
+      "fareFix": "Count them as {fare}",
+      "fields": {
+        "title": "Title",
+        "givenName": "Given names",
+        "familyName": "Family name",
+        "gender": "Gender",
+        "dateOfBirth": "Date of birth",
+        "nationality": "Nationality",
+        "passportNumber": "Passport number",
+        "passportExpiry": "Passport expiry"
+      },
+      "titles": {
+        "mr": "Mr",
+        "ms": "Ms",
+        "dr": "Dr"
+      },
+      "genders": {
+        "female": "Female",
+        "male": "Male"
+      },
+      "placeholders": {
+        "title": "Choose",
+        "givenName": "Alex",
+        "familyName": "Morgan",
+        "date": "Pick a date",
+        "country": "Choose a country",
+        "passport": "X0000000"
+      },
+      "nameHint": "In Latin letters, exactly as in the passport.",
+      "latinNote": "Passports print names in Latin letters, and that's what your tickets must match. Type this name the way it's printed in the passport.",
+      "passportHint": "Keep it handy: only the last four digits stay on your booking.",
+      "passportWarning": "This passport runs out before {until}. Many countries want six months' validity after you're back on {end}, so renew it before you travel. You can book now and send us the new number later, for free.",
+      "savedTitle": "Use a saved traveler",
+      "savedPassport": "We keep only the last four digits of a passport, so please type the number.",
+      "save": "Save to my travelers",
+      "nextTraveler": "Next traveler",
+      "continue": "Continue to extras",
+      "ageNote": "A child's fare goes by their age on the day the tour leaves, not today.",
+      "needs": {
+        "title": "Diet and access needs",
+        "diet": "Diet",
+        "diets": {
+          "vegetarian": "Vegetarian",
+          "vegan": "Vegan",
+          "halal": "Halal",
+          "kosher": "Kosher",
+          "gluten_free": "Gluten free",
+          "nut_allergy": "Nut allergy",
+          "lactose_free": "Lactose free"
+        },
+        "access": "This traveler has access needs: we'll write to ask what would help.",
+        "note": "These go to your guide and hotels, and only what each one needs."
+      },
+      "party": {
+        "adults": "{count, plural, one {# adult} other {# adults}}",
+        "children": "{count, plural, one {# child} other {# children}}",
+        "infants": "{count, plural, one {# infant} other {# infants}}",
+        "rooms": "{count, plural, one {# room} other {# rooms}}",
+        "change": "Change",
+        "adultsLabel": "Adults",
+        "adultsHint": "{age} or over",
+        "childrenLabel": "Children",
+        "childrenHint": "{from} to {to}, at 75% of the adult price",
+        "infantsLabel": "Infants",
+        "infantsHint": "Under {under}, at 10%",
+        "roomsLabel": "Rooms",
+        "roomsHint": "A room with one adult pays the single supplement",
+        "noMoreSeats": "Only {seats} seats on this date",
+        "less": "Fewer: {label}",
+        "more": "More: {label}"
+      },
+      "contact": {
+        "title": "Where we can reach you",
+        "lead": "Your booking goes to this address, and your guide uses this number on the road.",
+        "email": "E-mail",
+        "phone": "Phone",
+        "phoneCountry": "Phone's country",
+        "phonePlaceholder": "555 0100"
+      },
+      "backToTour": "Back to the tour"
+    },
+    "extras": {
+      "dropped": "{count, plural, one {An add-on in your link isn't offered on this tour, so we left it off.} other {# add-ons in your link aren't offered on this tour, so we left them off.}}",
+      "groups": {
+        "insurance": "Travel insurance",
+        "transfer": "Getting around",
+        "upgrade": "Upgrades",
+        "night": "Nights before and after",
+        "activity": "Things to do"
+      },
+      "insuranceLead": "Three levels, or none. What each covers is written on its card, and the policy's own terms decide the rest.",
+      "noInsurance": "No insurance",
+      "noInsuranceBody": "You can arrange your own. We don't need to see it, but do carry the details with you.",
+      "choose": "Choose",
+      "chosen": "Chosen",
+      "add": "Add",
+      "added": "Added",
+      "perBooking": "For your whole booking",
+      "perPerson": "{each} each, for {seats} travelers",
+      "back": "Back to travelers",
+      "continue": "Continue to payment",
+      "addLabel": "Add {name}",
+      "addedLabel": "Added: {name}. Press to remove"
+    },
+    "card": {
+      "number": "Card number",
+      "numberPlaceholder": "0000 0000 0000 0000",
+      "name": "Name on the card",
+      "namePlaceholder": "ALEX MORGAN",
+      "expiry": "Expiry",
+      "expiryPlaceholder": "MM/YY",
+      "cvc": "Security code",
+      "cvcBack": "The {digits} digits on the back of the card.",
+      "cvcFront": "The {digits} digits on the front of the card.",
+      "cvcOnFront": "This card's code is on the front.",
+      "previewName": "Card holder",
+      "previewExpiry": "Expires",
+      "previewBack": "The security code is the last digits on the signature strip.",
+      "demoNote": "This is a demo. Please don't type a real card. To try it:",
+      "demoPays": "goes through",
+      "demoDeclines": "is declined, so you can see what that looks like",
+      "kept": "Your card isn't sent or saved anywhere. Only its brand and last four digits stay on the booking."
+    },
+    "wallet": {
+      "names": {
+        "paypal": "PayPal",
+        "apple_pay": "Apple Pay",
+        "google_pay": "Google Pay"
+      },
+      "title": "Paying with {name}",
+      "body": {
+        "paypal": "On a live site, this is where you'd go to PayPal, sign in and approve {amount}, and come straight back here.",
+        "apple_pay": "On a live site, your phone or computer would ask you to approve {amount} with Face ID or Touch ID, and you'd stay on this page.",
+        "google_pay": "On a live site, Google's own sheet would open, you'd choose a saved card and approve {amount}, and you'd stay on this page."
+      },
+      "demo": "This template doesn't connect to {name}. So this is our own step, and nothing is charged whichever you press.",
+      "decline": "Decline, to see what happens",
+      "approve": "Approve {amount}"
+    },
+    "transfer": {
+      "sample": "Sample",
+      "copy": "Copy: {label}",
+      "copyShort": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy",
+      "bankLead": "Send the amount below to this account. We hold your seats for {days} working days while the money arrives, and confirm your booking when we see it.",
+      "iban": "IBAN",
+      "beneficiary": "In the name of",
+      "bank": "Bank",
+      "amount": "Amount",
+      "reference": "Your reference",
+      "referenceLater": "You'll get a reference to put on the transfer when you confirm.",
+      "sampleNote": "These are sample details that fail their own checksum, so no money can reach anyone by accident. A live site puts its own here.",
+      "qrTitle": "QR code holding the same sample address",
+      "address": "USDT address (TRC-20)",
+      "usdtLead": "After you confirm, you have {minutes} minutes to send this exact amount to this address. We confirm your booking when it arrives on the network.",
+      "usdtNetwork": "Send on TRON (TRC-20) only. Coins sent on any other network can't be recovered.",
+      "usdtLeadBooked": "Send this exact amount to this address before the time runs out. We confirm your booking when it arrives on the network."
+    },
+    "payment": {
+      "planTitle": "When to pay",
+      "plans": {
+        "deposit": {
+          "title": "{pct}% deposit",
+          "note": "The balance falls due {days} days before departure."
+        },
+        "installments": {
+          "title": "{count} equal payments",
+          "note": "No interest and no fee. The last falls {days} days before departure."
+        },
+        "full": {
+          "title": "All at once",
+          "note": "Nothing more to think about."
+        }
+      },
+      "planWhy": {
+        "inside_balance_days": "Not on this date: you're inside the {days} days before departure, when the whole price is due. Booking conditions say so.",
+        "too_close_for_installments": "Not on this date: three payments need at least {min} days before departure, to fit before the balance falls due."
+      },
+      "today": "Today",
+      "onDate": "{date}",
+      "methodTitle": "How to pay",
+      "methodLegend": "Payment method",
+      "methods": {
+        "card": "Card",
+        "paypal": "PayPal",
+        "apple_pay": "Apple Pay",
+        "google_pay": "Google Pay",
+        "bank_transfer": "Bank transfer",
+        "usdt": "USDT (TRC-20)"
+      },
+      "methodNotes": {
+        "card": "Pays at once.",
+        "paypal": "Pays at once, in our own demo step.",
+        "apple_pay": "Pays at once, in our own demo step.",
+        "google_pay": "Pays at once, in our own demo step.",
+        "bank_transfer": "Your booking waits until the money arrives.",
+        "usdt": "Your booking waits until the coins arrive."
+      },
+      "walletLead": "{name} would open here on a live site. In this demo it's our own step, and you say how it goes.",
+      "walletContinue": "Continue with {name}",
+      "walletApproved": "{name} said yes. You pay when you confirm.",
+      "giftCovers": "Your gift card covers what's due today, so no card is needed.",
+      "billingTitle": "Who the bill goes to",
+      "chargeUsd": "You'll be charged {amount} in US dollars.",
+      "chargeOther": "You'll be charged {amount} in {code}. Our prices are set in US dollars and converted at 1 dollar = {rate}. A refund is worked out in dollars, so a small difference from the rate is normal.",
+      "chargeUsdt": "You'll send {amount}, at 1 USDT = 1 US dollar in this demo.",
+      "currencyNames": {
+        "USD": "US dollars",
+        "EUR": "Euros",
+        "GBP": "Pounds",
+        "AED": "Dirhams",
+        "TRY": "Turkish lira",
+        "IRT": "Tomans"
+      },
+      "terms": "I've read the <terms>terms</terms> and the <conditions>booking conditions</conditions>, and I accept them. They open in a new tab, so nothing here is lost.",
+      "back": "Back to extras",
+      "continue": "Review your booking"
+    },
+    "billing": {
+      "name": "Name",
+      "namePlaceholder": "Alex Morgan",
+      "email": "E-mail",
+      "country": "Country",
+      "countryPlaceholder": "Choose a country",
+      "city": "City",
+      "cityPlaceholder": "New York",
+      "address": "Street address",
+      "addressPlaceholder": "12 Main Street",
+      "postal": "Postal code",
+      "postalPlaceholder": "10001",
+      "optional": "(optional)"
+    },
+    "codes": {
+      "title": "A coupon or a gift card",
+      "both": "One box for both. You can use one of each: a coupon comes off the price before tax, and a gift card pays part of what's left after tax.",
+      "label": "Coupon or gift card code",
+      "placeholder": "SUMMER10 or KARVAN-XXXX-XXXX",
+      "apply": "Apply",
+      "linkIssue": {
+        "unknown": "Your link had the code {code}, which we don't know, so this price is without it.",
+        "expired": "Your link had the code {code}, which has expired, so this price is without it.",
+        "scheduled": "Your link had the code {code}, which isn't open yet, so this price is without it.",
+        "exhausted": "Your link had the code {code}, which has been used up, so this price is without it.",
+        "min_spend": "Your link had the code {code}, which needs a larger booking, so this price is without it."
+      },
+      "couponSaves": "saves {amount} before tax",
+      "couponBelow": "works from {amount}",
+      "giftUses": "pays {amount} today, {left} stays on the card",
+      "remove": "Remove {code}"
+    },
+    "review": {
+      "travelersTitle": "Travelers",
+      "extrasTitle": "Extras",
+      "paymentTitle": "Payment",
+      "edit": "Edit: {part}",
+      "editShort": "Edit",
+      "done": "Done",
+      "closeEditing": "Done editing: {part}",
+      "lead": "Lead",
+      "kinds": {
+        "adult": "Adult",
+        "child": "Child",
+        "infant": "Infant"
+      },
+      "noExtras": "None. That's fine: you can ask us to add some later.",
+      "couponLine": "Coupon",
+      "method": "Paying with",
+      "giftOnly": "Gift card alone",
+      "cardFallback": "Card",
+      "today": "Today",
+      "onDate": "On {date}",
+      "giftPays": "Of which gift card {code}",
+      "seats": "seats",
+      "confirmPay": "Confirm and pay {amount}",
+      "confirmPending": "Confirm and get the payment details",
+      "confirmGift": "Confirm with your gift card",
+      "demoNote": "A demo: no money moves.",
+      "back": "Back to payment",
+      "failure": {
+        "sold_out": {
+          "title": "Those seats have just gone",
+          "body": "Someone took the last of them while you were here. Nothing has been charged. Go back to the tour for another date."
+        },
+        "invalid": {
+          "title": "Something on this booking has changed",
+          "body": "A code or an extra can't be used any more. Nothing has been charged. Check the parts above and confirm again."
+        },
+        "network": {
+          "title": "That didn't go through",
+          "body": "Nothing has been booked or charged. Try again in a moment, and it won't book twice."
+        },
+        "incomplete": {
+          "title": "Something above is unfinished",
+          "body": "Open the part that needs it, finish it, and confirm again. Nothing has been charged."
+        }
+      }
+    },
+    "gift": {
+      "headings": {
+        "payment": "Pay for your gift card",
+        "review": "One last look"
+      },
+      "leads": {
+        "payment": "It goes out as soon as it's paid for, so it takes the ways of paying that are immediate.",
+        "review": "This is the card they'll get. Confirm and it's on its way on the day you chose."
+      },
+      "waitingMethods": "Not for a gift card: it's sent as soon as it's paid, and this method waits for the money to arrive.",
+      "billingTitle": "Who the bill goes to",
+      "yourCard": "Your gift card",
+      "noHold": "No seats to hold here: a gift card has no date to fill, so take your time.",
+      "backToCard": "Back to the card",
+      "backToPayment": "Back to payment",
+      "confirm": "Confirm and pay {amount}",
+      "to": "Goes to",
+      "method": "Paying with",
+      "total": "Total",
+      "failed": "That didn't go through. Nothing has been charged. Try again in a moment.",
+      "noDraft": "There's no gift card waiting in this tab, so here's where to make one."
+    }
+  },
+  "checkoutSuccess": {
+    "meta": {
+      "title": "Your booking",
+      "description": "Your Karvan booking: reference, what's next, and your documents."
+    },
+    "failure": {
+      "title": "This page wouldn't load",
+      "body": "Your booking is safe. Try again in a moment, or find it on the tracking page.",
+      "retry": "Try again",
+      "link": "Get help"
+    },
+    "loading": "Finding your booking",
+    "titles": {
+      "paid": "You're going to {place}, {name}!",
+      "deposit": "You're going to {place}, {name}!",
+      "waiting": "Almost there, {name}",
+      "other": "Your booking to {place}"
+    },
+    "leads": {
+      "paid": "{title} is booked and paid in full. Your seats are yours.",
+      "deposit": "{title} is booked and your first payment is in. Your seats are yours.",
+      "waiting": "{title} is held for you, and isn't confirmed yet. We confirm it when your money arrives.",
+      "other": "Here's where {title} stands."
+    },
+    "pass": {
+      "label": "Your boarding pass",
+      "dates": "Dates",
+      "travelers": "Travelers",
+      "lead": "Lead traveler",
+      "total": "Total",
+      "ref": "Reference",
+      "qr": "QR code linking to this booking's tracking page",
+      "adults": "{count, plural, one {# adult} other {# adults}}",
+      "children": "{count, plural, one {# child} other {# children}}",
+      "infants": "{count, plural, one {# infant} other {# infants}}"
+    },
+    "nextTitle": "What happens next",
+    "steps": {
+      "paid": {
+        "title": "{amount} paid",
+        "body": "Paid by {by}. That's in the invoice below."
+      },
+      "waiting": {
+        "title": "{method, select, usdt {Send {amount} in USDT} other {Send {amount} by bank transfer}}",
+        "body": "{method, select, usdt {Within the time shown here. We confirm your booking when it arrives.} other {By {date}: we hold your seats until then, and confirm your booking when we see the money.}}"
+      },
+      "coordinator": {
+        "title": "Your coordinator writes to you",
+        "body": "Within a working day of your booking being confirmed, with anything we need from you."
+      },
+      "balance": {
+        "title": "{amount} left to pay, by {date}",
+        "body": "We e-mail a reminder before it falls due."
+      },
+      "pack": {
+        "title": "Your trip pack arrives",
+        "body": "About two weeks before you leave on {start}: the day-by-day, the hotels and who to call."
+      }
+    },
+    "waiting": {
+      "bankTitle": "Send your transfer by {date}",
+      "usdtTitle": "Send your USDT",
+      "usdtTimer": "Time left to send your USDT",
+      "usdtEnded": "The time for this address has passed. If you've already sent it, write to us with the transaction ID. If not, write and we'll set up another way to pay."
+    },
+    "keepTitle": "Keep these",
+    "calendar": "Add to calendar",
+    "calendarBody": "Your Karvan trip. Reference {ref}.",
+    "voucher": "Download voucher",
+    "ticket": "Download e-ticket",
+    "invoice": "Download invoice",
+    "voucherLater": "Your voucher and e-ticket come when your payment arrives.",
+    "making": "Making it…",
+    "docFailed": "That didn't work. Try again.",
+    "track": "Track this booking",
+    "seeInTrips": "See it in your trips",
+    "accountTitle": "Keep it all in one place",
+    "accountBody": "An account keeps this trip, its documents and your travelers together. You can make one any time.",
+    "accountAction": "Create an account",
+    "share": {
+      "label": "Share the trip",
+      "text": "I'm going to {place}: {title}.",
+      "copied": "Link copied",
+      "failed": "Couldn't copy"
+    },
+    "rail": {
+      "place": "More in {place}",
+      "also": "Others who took this tour also went on",
+      "lead": "If this one has started you thinking.",
+      "label": "More tours"
+    },
+    "notHere": {
+      "title": "This booking isn't on this browser",
+      "body": "A booking is shown here only to the browser that made it. If it's yours, you can find it on the tracking page with its reference and your last name.",
+      "track": "Track a booking",
+      "help": "Get help"
+    },
+    "badRef": {
+      "title": "That isn't a booking reference",
+      "body": "A reference looks like TRV-A2B3C4. Check the one on your e-mail, or find your booking on the tracking page.",
+      "track": "Track a booking",
+      "tours": "See all tours"
+    },
+    "gift": {
+      "title": "Your gift card is ready!",
+      "lead": "It goes to {to} on {date}.",
+      "codeTitle": "The code",
+      "codeNote": "It works at checkout on any tour until {date}, and part of it can be spent at a time.",
+      "copy": "Copy the code",
+      "paidBy": "Paid by",
+      "to": "Sent to",
+      "browse": "See where it could take them",
+      "missingTitle": "This gift card isn't on this browser",
+      "missingBody": "A gift card's code is shown only to the browser that bought it, because a code is as good as money.",
+      "missingAction": "See gift cards"
+    }
+  },
+  "checkoutFailed": {
+    "meta": {
+      "title": "Your payment didn't go through",
+      "description": "What happened with your payment, and what you can do next. Nothing has been charged."
+    },
+    "failure": {
+      "title": "This page wouldn't load",
+      "body": "Nothing has been charged. Try again in a moment, or ask us for help.",
+      "retry": "Try again",
+      "link": "Get help"
+    },
+    "reasons": {
+      "declined": {
+        "title": "Your card was declined",
+        "body": "Your bank said no, and it didn't say why: banks rarely do. Try the card again, use another, or choose another way to pay."
+      },
+      "funds": {
+        "title": "There wasn't enough on your card",
+        "body": "Your bank said the money wasn't available. You could pay a smaller deposit, use another card, or choose another way to pay."
+      },
+      "wallet": {
+        "title": "{wallet} didn't go through",
+        "body": "You stopped it there, or it couldn't finish. Try it again, or choose another way to pay."
+      },
+      "none": {
+        "title": "There's no payment to report",
+        "body": "This page tells you about a payment that didn't go through, and you haven't tried one in this tab. Nothing has been charged."
+      }
+    },
+    "wallets": {
+      "paypal": "PayPal",
+      "apple_pay": "Apple Pay",
+      "google_pay": "Google Pay"
+    },
+    "nothingCharged": "Nothing has been charged and nothing has been booked. Your seats are still held, and everything you typed is still there, apart from the card's details, which we never keep.",
+    "nothingChargedGift": "Nothing has been charged. Your gift card is still as you left it, apart from the card's details, which we never keep.",
+    "retry": "Try again",
+    "seeTours": "See all tours",
+    "otherTitle": "Other ways to pay",
+    "altCard": "Another card, PayPal or a wallet",
+    "altCardNote": "Pays at once",
+    "altBank": "Bank transfer or USDT",
+    "altBankNote": "Your seats wait while the money arrives",
+    "helpTitle": "Rather talk to someone?",
+    "helpBody": "We reply within {days, plural, one {a working day} other {# working days}}, and we can take a payment with you over the phone.",
+    "helpLink": "Help center",
+    "nothingChargedPlain": "Nothing has been charged and nothing has been booked."
+  },
+  "documents": {
+    "voucherTitle": "Travel voucher",
+    "invoiceTitle": "Invoice",
+    "ticketTitle": "E-ticket",
+    "issuedOn": "Issued {date}",
+    "footer": "{name}, licence {licence}. Sample documents from a demo: no trip is booked.",
+    "dates": "Dates",
+    "route": "Route",
+    "partyLabel": "Party",
+    "statusLabel": "Status",
+    "status_pending": "Waiting for your payment",
+    "status_confirmed": "Confirmed",
+    "status_deposit_paid": "Confirmed, first payment received",
+    "status_fully_paid": "Confirmed, paid in full",
+    "status_completed": "Completed",
+    "status_cancelled": "Cancelled",
+    "travelersTitle": "Travelers",
+    "lead": "Lead",
+    "passportShort": "Passport",
+    "voucherHowTitle": "On the day",
+    "voucherHow": "Show this voucher, or its code, when you meet your guide. The code opens your booking's page, where reference {ref} shows what's next.",
+    "contactTitle": "Your coordinator",
+    "bookedBy": "Booked by {name}",
+    "billTo": "Bill to",
+    "from": "From",
+    "licence": "Licence {licence}",
+    "booking": "Booking",
+    "trip": "Trip",
+    "currency": "Currency",
+    "currency_USD": "US dollars",
+    "currency_EUR": "Euros",
+    "currency_GBP": "Pounds",
+    "currency_AED": "Dirhams",
+    "currency_TRY": "Turkish lira",
+    "currency_IRT": "Tomans",
+    "item": "Item",
+    "qty": "Qty",
+    "amount": "Amount",
+    "total": "Total",
+    "paid": "Paid",
+    "due": "Still to pay",
+    "paymentsTitle": "Payments",
+    "noPayments": "Nothing yet.",
+    "methodGift": "Gift card",
+    "pendingBank": "Bank transfer, waiting for the money",
+    "pendingUsdt": "USDT, waiting for the coins",
+    "scheduleTitle": "When each part is due",
+    "scheduleNote": "The last part falls due {days} days before departure.",
+    "bankHold": "We hold your seats for {days} working days while a transfer arrives.",
+    "chargedNote": "Charged in {currency}. Prices are set in US dollars and converted at our fixed rate.",
+    "sampleNote": "A demo document for an invented company. No money has moved.",
+    "ticketOf": "Traveler {at} of {of}",
+    "paidInFull": "Paid in full",
+    "partlyPaid": "First payment received",
+    "ticketNoteTitle": "If plans change",
+    "ticketNote": "How much comes back depends on how long before departure you cancel:",
+    "tierFrom": "{days} days or more before: {pct}% back",
+    "tierBetween": "{from} to {to} days before: {pct}% back",
+    "tierLast": "Under {days} days before: {pct}% back",
+    "partyAdults": "Adults: {count}",
+    "partyChildren": "children: {count}",
+    "partyInfants": "infants: {count}"
   }
 }

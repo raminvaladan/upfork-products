@@ -13,6 +13,10 @@ social links and the "Get Karvan" link. Change it there and everything follows.
 
 **The legal pages are sample text for a fictional company: get a lawyer to write your own before real use.** They describe this template as it ships. If you add an analytics script, or anything that writes to the browser, read the answer under `karvan-consent` first and change `legal/cookies.ts` and `legal/privacy.ts`. `tests/unit/legal.spec.ts` fails when a key or an outside host isn't listed.
 
+## Before you take real money
+
+`siteConfig.payment` holds a USDT address and an IBAN that are **samples and fail their own checksums**, so nobody's money can reach a real account by accident. Replace both. The card form, PayPal and the wallets are demos with no provider behind them: connect yours in `components/site/checkout`, at `bookingsApi.checkout`. `lib/site/checkout.ts`'s `holdFor` is where a real backend reserves seats, and `loadCurrentCustomer` is where a real session goes.
+
 ## Colours
 
 Components use semantic tokens only (`bg-primary`, `text-muted-foreground`), and `pnpm check:tokens` fails on a raw colour.

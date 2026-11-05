@@ -9,6 +9,7 @@ export const LAZY_STRINGS = {
   dock: ["dock"],
   search: ["search"],
   toursPanels: ["toursPanels"],
+  documents: ["documents"],
 } as const
 
 export type LazyStrings = keyof typeof LAZY_STRINGS

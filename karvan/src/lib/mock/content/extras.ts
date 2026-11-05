@@ -334,4 +334,31 @@ export const extras: ExtraContent[] = [
     destinationIds: [],
     photoId: "activity-upgrade",
   },
+  // ---- Nights around the tour: every tour with a night in it offers these, without naming them (`offeredExtraIds`) ----
+  {
+    id: "ext-night-before",
+    type: "night",
+    name: { en: "A night before the tour", fa: "یک شب پیش از شروع تور" },
+    description: {
+      en: "Arrive a day early and rest: one more night in your first hotel, with breakfast, the night before the group sets off.",
+      fa: "یک روز زودتر برسید و خستگی در کنید: یک شب بیشتر در هتل اول، با صبحانه، شبِ پیش از حرکت گروه.",
+    },
+    priceCents: 8500,
+    unit: "per_person",
+    destinationIds: [],
+    photoId: "stay-boutique-1",
+  },
+  {
+    id: "ext-night-after",
+    type: "night",
+    name: { en: "A night after the tour", fa: "یک شب پس از پایان تور" },
+    description: {
+      en: "Don't rush for the airport: one more night in your last hotel, with breakfast, after the tour ends.",
+      fa: "برای فرودگاه عجله نکنید: یک شب بیشتر در هتل آخر، با صبحانه، بعد از پایان تور.",
+    },
+    priceCents: 8500,
+    unit: "per_person",
+    destinationIds: [],
+    photoId: "stay-boutique-2",
+  },
 ]

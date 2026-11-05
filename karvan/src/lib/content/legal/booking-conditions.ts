@@ -1,4 +1,8 @@
 import type { LegalDoc } from "@/lib/content/types"
+import { BANK_HOLD_WORKING_DAYS, HOLD_MINUTES } from "@/lib/pricing"
+
+const persian = (value: number) => String(value).replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)] as string)
+const WORKING_DAYS_FA: Record<number, string> = { 1: "یک", 2: "دو", 3: "سه", 4: "چهار", 5: "پنج" }
 
 /**
  * The fictional operator's rules, agreeing with the help centre and `lib/pricing`. The cancellation tiers are not written here: the `refunds` table draws them from the code, so the two can't disagree.
@@ -94,8 +98,8 @@ export const bookingConditionsDoc: LegalDoc = {
         {
           type: "paragraph",
           text: {
-            en: "Your seats are held for 15 minutes at checkout. A bank transfer holds them for 3 working days while the money arrives, and the booking is confirmed when we see it.",
-            fa: "جایتان در مرحلهٔ پرداخت ۱۵ دقیقه نگه داشته می‌شود. با انتقال بانکی، تا رسیدن پول سه روز کاری نگهش می‌داریم و به‌محض دیدن واریزی، رزرو تأیید می‌شود.",
+            en: `Your seats are held for ${HOLD_MINUTES} minutes at checkout. A bank transfer holds them for ${BANK_HOLD_WORKING_DAYS} working days while the money arrives, and the booking is confirmed when we see it.`,
+            fa: `جایتان در مرحلهٔ پرداخت ${persian(HOLD_MINUTES)} دقیقه نگه داشته می‌شود. با انتقال بانکی، تا رسیدن پول ${WORKING_DAYS_FA[BANK_HOLD_WORKING_DAYS]} روز کاری نگهش می‌داریم و به‌محض دیدن واریزی، رزرو تأیید می‌شود.`,
           },
         },
       ],

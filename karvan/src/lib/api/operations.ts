@@ -1,7 +1,7 @@
 import { addDays, type ISODate } from "@/lib/clock"
 import type { Coupon, GiftCard, Lead } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
-import type { NewContact, NewLead } from "@/lib/mock/mutations"
+import type { NewContact, NewLead, GiftPurchase } from "@/lib/mock/mutations"
 
 import { ApiError, paginate, service, withBook, type ListQuery } from "./client"
 
@@ -48,6 +48,10 @@ export const marketingApi = service("marketing", {
       const coupon = db.coupons.find((item) => item.code === code.trim().toUpperCase())
       return coupon ? book.core.couponView(db, coupon) : null
     }),
+  /** A gift card by its code, as typed, with what's left on it. Null for a code nobody has. */
+  lookupGiftCard: (code: string) => withBook("marketing.lookupGiftCard", (book) => book.mutations.findGiftCard(book.live(), code)),
+  /** A gift card paid for at checkout. Once per draft. */
+  buyGiftCard: (input: GiftPurchase) => withBook("marketing.buyGiftCard", (book) => book.mutations.buyGiftCard(book.live(), input)),
   /** The home page's Offers (§10.13): running today. */
   featuredCoupons: () =>
     withBook("marketing.featuredCoupons", (book) => {

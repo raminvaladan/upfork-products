@@ -32,13 +32,13 @@ export const AMENITIES = [
   "hot_spring",
   "fireplace",
 ] as const
-export const EXTRA_TYPES = ["insurance", "transfer", "activity", "upgrade"] as const
+export const EXTRA_TYPES = ["insurance", "transfer", "activity", "upgrade", "night"] as const
 export const EXTRA_UNITS = ["per_person", "per_booking"] as const
 export const MEALS = ["breakfast", "lunch", "dinner"] as const
 
 /** §10.3's pipeline, in its order. */
 export const BOOKING_STATUSES = ["pending", "confirmed", "deposit_paid", "fully_paid", "completed", "cancelled"] as const
-export const PAYMENT_METHODS = ["card", "paypal", "bank_transfer", "usdt", "gift_card"] as const
+export const PAYMENT_METHODS = ["card", "paypal", "wallet", "bank_transfer", "usdt", "gift_card"] as const
 export const REVIEW_SCORES = ["guide", "accommodation", "value", "itinerary"] as const
 export const LEAD_STAGES = ["new", "contacted", "proposal", "negotiation", "won", "lost"] as const
 

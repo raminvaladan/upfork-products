@@ -23,4 +23,8 @@ const LOCALE_INFO: Record<Locale | "ar", LocaleInfo> = {
 export const localeInfo = (locale: Locale): LocaleInfo => LOCALE_INFO[locale]
 export const directionOf = (locale: Locale) => localeInfo(locale).dir
 export const intlTag = (locale: Locale) => localeInfo(locale).intl
+/**
+ * What goes between items in a line. Not a middle dot in Persian: "·" beside a Persian digit is a Persian zero, so "۲ بزرگ‌سال · ۱ اتاق" reads as ten rooms (docs/LESSONS.md, P5a.2).
+ */
+export const separator = (locale: Locale) => (locale === "fa" ? "، " : " · ")
 export { LOCALES, type Locale }

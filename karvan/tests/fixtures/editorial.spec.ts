@@ -6,7 +6,7 @@ import { matchRoute } from "../../src/config/routes"
 /**
  * P4d's 17 routes, in installed Chrome, against the fixture build. A link to a route that's still `planned` answers 404 until its phase, and the link test says exactly which ones. Every wait is on the page.
  *
- * `/checkout` answers 404 until P5a: the gift card's hand-over goes there, and that's the one thing here that does.
+ * The gift card's hand-over goes to `/checkout?gift=draft`, which tests/fixtures/checkout.spec.ts picks up from there.
  */
 
 const DECIDED = JSON.stringify({ state: { decided: true, preferences: false, analytics: false, marketing: false }, version: 0 })
@@ -213,8 +213,8 @@ test.describe("every page", () => {
       )
     }
     expect(bad).toEqual([])
-    // The ones still waiting are other phases': auth, checkout, the account area.
-    for (const href of allowed) expect(href, href).toMatch(/^(\/fa)?\/(checkout|login|register|forgot-password|account|admin|privacy)/)
+    // The ones still waiting are other phases': auth and the account area.
+    for (const href of allowed) expect(href, href).toMatch(/^(\/fa)?\/(login|register|forgot-password|account|admin|privacy)/)
   })
 
   test("/journal/... and /help/... that don't exist answer 404, wrong category too", async ({ page }) => {
@@ -792,7 +792,7 @@ test.describe("Gift cards", () => {
     await page.keyboard.press("Escape")
   })
 
-  test("Continue keeps every word in this tab and sends only a marker to /checkout, which is P5a's 404 today", async ({ page }) => {
+  test("Continue keeps every word in this tab and sends only a marker to /checkout", async ({ page }) => {
     await fresh(page)
     await visit(page, "/gift-cards")
     await page.locator("[data-gift-continue]").click()
@@ -807,7 +807,8 @@ test.describe("Gift cards", () => {
     const draft = await page.evaluate(() => JSON.parse(sessionStorage.getItem("karvan-gift-draft") as string))
     expect(draft).toMatchObject({ to: "Alex Morgan", toEmail: "alex@example.com", from: "Sam Rivera", currency: "USD", amount: 250, cents: 25_000, design: "route" })
     expect(draft.deliverOn).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    expect((await page.request.get("/checkout?gift=draft")).status()).toBe(404)
+    expect((await page.request.get("/checkout?gift=draft")).status()).toBe(200)
+    await expect(page.locator("[data-gift-flow] [data-gift-to]").first()).toHaveText("Alex Morgan")
   })
 
   test("with storage blocked the draft still reaches the next page in memory", async ({ page }) => {

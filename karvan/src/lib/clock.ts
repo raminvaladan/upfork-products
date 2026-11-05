@@ -42,6 +42,9 @@ export function nowInstant(): ISOInstant {
   return new Date(Date.parse(`${fixed}${wallClock}`) - OPERATOR_OFFSET_MS).toISOString()
 }
 
+/** The moment as a number, for what is measured in real seconds: a hold's end, a window's end. Not for anything rendered during hydration. */
+export const nowMs = () => Date.now()
+
 /** The calendar day of a moment in the operator's zone. */
 export const operatorDayOf = (moment: Date): ISODate => new Date(moment.getTime() + OPERATOR_OFFSET_MS).toISOString().slice(0, 10)
 

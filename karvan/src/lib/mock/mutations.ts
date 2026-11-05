@@ -1,17 +1,18 @@
 import { ApiError } from "@/lib/api/errors"
 import { collectionOf, updateOverlay } from "@/lib/api/overlay-store"
-import { addDays, demoToday, diffDays, nowInstant } from "@/lib/clock"
-import { chargedAmount, RATES } from "@/lib/currency"
+import { addMonths, demoToday, diffDays, nowInstant } from "@/lib/clock"
+import { chargedAmount, chargedUnits, RATES } from "@/lib/currency"
 import { byId, type CollectionName, type Db, type RowOf } from "@/lib/mock/db"
 import { SARA_ID } from "@/lib/mock/ids"
 import { codeOf } from "@/lib/mock/rng"
-import { BALANCE_DUE_DAYS, DEPOSIT_PCT, quote, refundPct, type QuoteExtra } from "@/lib/pricing"
+import { couponProblem, paymentSchedule, quote, refundPct, type PaymentPlan, type QuoteExtra } from "@/lib/pricing"
 import type { Extra, TourCore } from "@/lib/schemas/catalog"
-import type { Booking, Lead, Payment, PaymentMethod, Refund, Review, ScheduleItem } from "@/lib/schemas/commerce"
+import type { Booking, GiftCard, Invoice, Lead, Payment, PaymentMethod, Refund, Review, ScheduleItem } from "@/lib/schemas/commerce"
+import type { DisplayCurrency } from "@/lib/schemas/common"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
-import type { Application } from "@/lib/schemas/people"
+import type { Application, Customer, Traveler } from "@/lib/schemas/people"
 
-import { bookingMoney, departureById } from "./selectors/core"
+import { bookingMoney, couponView, departureById, giftCardView, offeredExtraIds } from "./selectors/core"
 
 /**
  * What a visitor can change. Each function checks against the live book, writes only to the overlay, and returns the new
@@ -167,6 +168,19 @@ export type NewBooking = {
   pay: "deposit" | "full" | "none"
   method: PaymentMethod
   channel?: Booking["channel"]
+  /** How it's split. Without one, `pay` decides: "full" is all at once, and anything else a deposit and a balance. */
+  plan?: PaymentPlan
+  /** The currency it's charged in. Without one, the customer's. */
+  currency?: DisplayCurrency
+  /** The checkout's draft: a second confirm of the same one returns the booking the first made. */
+  draftId?: string
+  /** What the payment row says. Without one, a demo reference. */
+  reference?: string
+  /** A gift card paying first, whatever else pays the rest (DECISIONS P5a). */
+  giftCardCode?: string | null
+  billing?: Invoice["billing"]
+  /** A guest's record, written with the booking: the customer doesn't exist until now. */
+  newCustomer?: Customer
 }
 
 /** A reference nobody else has: B17's alphabet, drawn until it's free. */
@@ -177,14 +191,29 @@ function freshRef(db: Db) {
   }
 }
 
+/** A code as someone typed it: any case, Persian digits, with or without the hyphens. */
+const giftCardKey = (code: string) =>
+  code
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+
+export const findGiftCard = (db: Db, code: string) => {
+  const key = giftCardKey(code)
+  const card = key ? db.giftCards.find((item) => giftCardKey(item.code) === key) : undefined
+  return card ? giftCardView(db, card) : null
+}
+
 export function createBooking(db: Db, input: NewBooking): Booking {
+  const already = input.draftId ? db.bookings.find((item) => item.draftId === input.draftId) : undefined
+  if (already) return already
   const departure = departureById(db, input.departureId)
   if (!departure) throw new ApiError("not_found", `departure ${input.departureId}`)
   const seats = input.adults + input.children + input.infants
   if (seats < 1 || input.adults < 1) throw new ApiError("invalid", "A booking needs at least one adult")
   if (departure.startDate <= db.today) throw new ApiError("invalid", "This departure has already left")
   if (departure.seatsLeft < seats) throw new ApiError("sold_out", `${departure.seatsLeft} seats left on ${departure.id}`)
-  const customer = byId(db.customers, input.customerId)
+  const customer = input.newCustomer ?? byId(db.customers, input.customerId)
   if (!customer) throw new ApiError("not_found", `customer ${input.customerId}`)
   const tour = byId(db.tours, departure.tourId) as TourCore
   const coupon = input.couponCode ? db.coupons.find((item) => item.code === input.couponCode?.toUpperCase()) : null
@@ -203,17 +232,17 @@ export function createBooking(db: Db, input: NewBooking): Booking {
   const today = demoToday()
   const now = nowInstant()
   const total = priced.totalCents
-  const deposit = Math.round((total * DEPOSIT_PCT) / 100)
-  const near = diffDays(today, departure.startDate) <= BALANCE_DUE_DAYS
-  const schedule: ScheduleItem[] = near || input.pay === "full"
-    ? [{ kind: "full", dueDate: today, amountCents: total }]
-    : [
-        { kind: "deposit", dueDate: today, amountCents: deposit },
-        { kind: "balance", dueDate: addDays(departure.startDate, -BALANCE_DUE_DAYS), amountCents: total - deposit },
-      ]
-  const paidNow = input.pay === "none" ? 0 : (schedule[0] as ScheduleItem).amountCents
+  const schedule = paymentSchedule(total, today, departure.startDate, input.plan ?? (input.pay === "full" ? "full" : "deposit"))
+  const first = schedule[0] as ScheduleItem
+  const gift = input.giftCardCode ? findGiftCard(db, input.giftCardCode) : null
+  if (input.giftCardCode && (!gift || gift.status !== "active")) throw new ApiError("invalid", "This gift card can't be used")
+  // The card pays first. What it doesn't cover of today's part is what the method pays, now or when the money arrives.
+  const giftCents = gift ? Math.min(first.amountCents, gift.balanceCents) : 0
+  const restCents = first.amountCents - giftCents
+  const paidNow = giftCents + (input.pay === "none" ? 0 : restCents)
   const ref = freshRef(db)
-  const status: Booking["status"] = input.pay === "none" ? "pending" : paidNow >= total ? "fully_paid" : "deposit_paid"
+  const status: Booking["status"] = paidNow >= total ? "fully_paid" : paidNow >= first.amountCents ? "deposit_paid" : "pending"
+  const currency = input.currency ?? customer.currency
   const booking: Booking = {
     id: ref,
     customerId: customer.id,
@@ -234,12 +263,14 @@ export function createBooking(db: Db, input: NewBooking): Booking {
     agentId: null,
     assigneeId: SYSTEM_ACTOR,
     couponId: priced.discountCents > 0 && coupon ? coupon.id : null,
-    currency: customer.currency,
+    currency,
     createdAt: now,
     cancelledAt: null,
     notes: [],
+    ...(input.draftId ? { draftId: input.draftId } : {}),
   }
   updateOverlay((draft) => {
+    if (input.newCustomer) collectionOf(draft, "customers").created[customer.id] = customer as unknown as Record<string, unknown> & { id: string }
     collectionOf(draft, "bookings").created[ref] = booking
     const invoiceId = `INV-${String(200000 + counter * 13 + Math.floor(Math.random() * 90000)).slice(0, 6)}`
     collectionOf(draft, "invoices").created[invoiceId] = {
@@ -249,12 +280,24 @@ export function createBooking(db: Db, input: NewBooking): Booking {
       lines: priced.lines,
       totalCents: total,
       issueDate: today,
-      dueDate: (schedule[0] as ScheduleItem).dueDate,
+      dueDate: first.dueDate,
       voided: false,
+      ...(input.billing ? { billing: input.billing } : {}),
     }
-    if (paidNow > 0) {
-      const payment = makePayment(booking, paidNow, input.method, (schedule[0] as ScheduleItem).kind)
+    const addPayment = (payment: Payment) => {
       collectionOf(draft, "payments").created[payment.id] = payment
+    }
+    // A checkout charges to the cent, in the very steps the page printed. The rest of what it pays is what's left of today's part after the card.
+    const exact = Boolean(input.draftId)
+    const charged = (cents: number) => (exact ? chargedUnits(cents, currency) : chargedAmount(cents, currency))
+    const giftCharged = exact ? chargedUnits(giftCents, currency) : chargedAmount(giftCents, currency)
+    if (gift && giftCents > 0) addPayment({ ...makePayment(booking, giftCents, "gift_card", first.kind), reference: gift.code, giftCardId: gift.id, chargedAmount: giftCharged })
+    if (restCents > 0) {
+      const rest = makePayment(booking, restCents, input.method, first.kind)
+      const chargedRest = gift && exact ? charged(first.amountCents) - giftCharged : charged(restCents)
+      // A method that waits for the money writes a row that says so: nothing in the ledger, seats only held, until someone sees it arrive.
+      const waitingReference = input.method === "bank_transfer" ? `TRF-${ref.slice(4)}` : input.method === "usdt" ? `TRC20-${ref.slice(4)}` : null
+      addPayment({ ...rest, status: input.pay === "none" ? "pending" : "succeeded", chargedAmount: chargedRest, reference: input.reference ?? waitingReference ?? rest.reference })
     }
     const event = audit("booking.created", "booking", ref)
     collectionOf(draft, "audit").created[event.id] = event
@@ -262,6 +305,187 @@ export function createBooking(db: Db, input: NewBooking): Booking {
     collectionOf(draft, "notifications").created[notice.id] = notice
   })
   return booking
+}
+
+// ---- The checkout's door (P5a) ------------------------------------------------------------------------------------
+
+export type CheckoutTraveler = {
+  /** A saved traveler picked from the customer's own: the row is used again. */
+  savedId: string | null
+  kind: Traveler["kind"]
+  givenName: string
+  familyName: string
+  gender: Traveler["gender"]
+  dateOfBirth: string
+  nationality: string
+  /** Whole, as typed. It stops here: the book keeps the last four. */
+  passportNumber: string
+  passportExpiry: string
+  dietary: Traveler["dietary"]
+  accessibility: boolean
+  /** "Save to my travelers", for someone with an account. */
+  save: boolean
+}
+
+export type CheckoutInput = {
+  draftId: string
+  /** The signed-in customer, or null for a guest, whose record is made here. */
+  customerId: string | null
+  contact: { email: string; phone: string; country: string; locale: Customer["locale"] }
+  travelers: CheckoutTraveler[]
+  departureId: string
+  adults: number
+  children: number
+  infants: number
+  singleRooms: number
+  extraIds: string[]
+  couponCode: string | null
+  giftCardCode: string | null
+  plan: PaymentPlan
+  method: PaymentMethod
+  /** What the payment row says: "Visa •••• 4242", "Apple Pay". A card's number never comes this far. */
+  reference: string | null
+  currency: DisplayCurrency
+  billing: NonNullable<Invoice["billing"]>
+}
+
+const fullName = (person: Pick<CheckoutTraveler, "givenName" | "familyName">) => `${person.givenName} ${person.familyName}`.trim()
+
+/** The last four of a passport, as the book keeps every one (schemas/people.ts). */
+const maskPassport = (number: string) => `•••• ${number.replace(/\s/g, "").slice(-4)}`
+
+/** Who pays with what: a method that needs the money to arrive books on "none", and the booking waits as "pending". */
+export const paysNow = (method: PaymentMethod) => method !== "bank_transfer" && method !== "usdt"
+
+/**
+ * Everything a confirmed checkout writes, once: a guest's customer record, the travelers, the booking, its payment and its invoice. The price isn't an argument: it's worked out again here from the book, the same way the page did.
+ */
+export function createCheckoutBooking(db: Db, input: CheckoutInput): Booking {
+  const already = db.bookings.find((item) => item.draftId === input.draftId)
+  if (already) return already
+  const departure = departureById(db, input.departureId)
+  if (!departure) throw new ApiError("not_found", `departure ${input.departureId}`)
+  const tour = byId(db.tours, departure.tourId) as TourCore
+  const offered = offeredExtraIds(tour)
+  if (input.extraIds.some((id) => !offered.includes(id))) throw new ApiError("invalid", "An extra this tour doesn't offer")
+  if (input.couponCode) {
+    const known = db.coupons.find((item) => item.code === input.couponCode?.toUpperCase())
+    if (!known) throw new ApiError("invalid", "This code isn't valid")
+    const seats = quote({ unitPriceCents: departure.effectivePriceCents, singleSupplementCents: tour.singleSupplementCents, adults: input.adults, children: input.children, infants: input.infants, singleRooms: input.singleRooms, extras: input.extraIds.map((id) => byId(db.extras, id) as Extra) })
+    if (couponProblem(couponView(db, known), seats.subtotalCents, db.today)) throw new ApiError("invalid", "This code can't be used")
+  }
+  const lead = input.travelers[0]
+  const existing = input.customerId ? byId(db.customers, input.customerId) : db.customers.find((item) => item.id.startsWith("cus-v") && item.email === input.contact.email)
+  const now = nowInstant()
+  const id = existing?.id ?? `cus-${freshId("v")}`
+  const leadName = lead ? fullName(lead) : input.billing.name
+  const newCustomer: Customer | undefined = existing
+    ? undefined
+    : {
+        id,
+        name: { en: leadName, fa: leadName },
+        email: input.contact.email,
+        phone: input.contact.phone,
+        countryCode: input.contact.country,
+        city: { en: input.billing.city, fa: input.billing.city },
+        locale: input.contact.locale,
+        currency: input.currency,
+        avatarSeed: id,
+        tags: [],
+        preferences: { styles: [], note: null },
+        referredBy: null,
+        source: "direct",
+        createdAt: now,
+        deactivated: false,
+      }
+  const travelerIds = input.travelers.map((person, index) => {
+    const saved = person.savedId ? byId(db.travelers, person.savedId) : undefined
+    const passport = { masked: maskPassport(person.passportNumber), expiry: person.passportExpiry }
+    if (saved) {
+      updateRecord(db, "travelers", saved.id, { passport, dietary: person.dietary, accessibilityFlag: person.accessibility })
+      return saved.id
+    }
+    const row: Traveler = {
+      id: `trv-${freshId("v")}`,
+      customerId: id,
+      name: { en: fullName(person), fa: fullName(person) },
+      kind: person.kind,
+      relationship: index === 0 ? "self" : person.kind === "adult" ? "friend" : "child",
+      gender: person.gender,
+      dateOfBirth: person.dateOfBirth,
+      nationality: person.nationality,
+      passport,
+      dietary: person.dietary,
+      medicalFlag: false,
+      accessibilityFlag: person.accessibility,
+      ...(person.save ? {} : { bookingOnly: true }),
+    }
+    createRecord("travelers", row)
+    return row.id
+  })
+  return createBooking(db, {
+    customerId: id,
+    departureId: input.departureId,
+    adults: input.adults,
+    children: input.children,
+    infants: input.infants,
+    travelerIds,
+    singleRooms: input.singleRooms,
+    extraIds: input.extraIds,
+    couponCode: input.couponCode,
+    pay: paysNow(input.method) ? (input.plan === "full" ? "full" : "deposit") : "none",
+    method: input.method,
+    plan: input.plan,
+    currency: input.currency,
+    draftId: input.draftId,
+    reference: input.reference ?? undefined,
+    giftCardCode: input.giftCardCode,
+    billing: input.billing,
+    newCustomer,
+  })
+}
+
+export type GiftPurchase = {
+  draftId: string
+  design: string
+  amount: number
+  currency: DisplayCurrency
+  cents: number
+  to: string
+  toEmail: string
+  from: string
+  message: string
+  deliverOn: string
+  method: PaymentMethod
+  reference: string
+  customerId: string | null
+  billing: { name: string; email: string; address: string; city: string; postal: string; country: string }
+}
+
+/** Valid for 24 months from the day it's issued, as the gift card page says. */
+const GIFT_MONTHS = 24
+
+/**
+ * A gift card, paid for: a row in `giftCards`, and its code works at payment straight away. No row in `payments`: a card sold is money owed in trips, not revenue, so the ledger sees it when it's spent, as a `gift_card` payment on a booking (DECISIONS P5a).
+ */
+export function buyGiftCard(db: Db, input: GiftPurchase): GiftCard {
+  const already = db.giftCards.find((item) => item.purchase?.draftId === input.draftId)
+  if (already) return already
+  const today = demoToday()
+  const code = codeOf(8, nowInstant(), ++counter)
+  const card: GiftCard = {
+    id: `gft-${freshId("v")}`,
+    code: `KARVAN-${code.slice(0, 4)}-${code.slice(4)}`,
+    initialCents: input.cents,
+    purchaserId: input.customerId,
+    recipientName: { en: input.to, fa: input.to },
+    recipientEmail: input.toEmail,
+    message: input.message ? { en: input.message, fa: input.message } : null,
+    issuedAt: today,
+    expiresAt: addMonths(today, GIFT_MONTHS),
+    purchase: { draftId: input.draftId, design: input.design, fromName: input.from, amount: input.amount, currency: input.currency, deliverOn: input.deliverOn, method: input.method, reference: input.reference, billing: input.billing },
+  }
+  return createRecord("giftCards", card)
 }
 
 function makePayment(booking: Pick<Booking, "id" | "customerId" | "currency">, amountCents: number, method: PaymentMethod, kind: Payment["kind"]): Payment {
@@ -289,7 +513,11 @@ export function recordPayment(db: Db, bookingId: string, amountCents: number, me
   if (booking.status === "cancelled") throw new ApiError("invalid", "This booking is cancelled")
   if (amountCents <= 0 || amountCents > money.dueCents) throw new ApiError("invalid", "The amount doesn't fit what's due")
   const kind: Payment["kind"] = amountCents === booking.totalCents ? "full" : money.paidCents === 0 ? "deposit" : "balance"
-  const payment = makePayment(booking, amountCents, method, kind)
+  const made = makePayment(booking, amountCents, method, kind)
+  // The last payment on a booking made at checkout closes it to the cent: what was shown as the total, less what has been charged.
+  const closes = Boolean(booking.draftId) && amountCents === money.dueCents
+  const chargedSoFar = db.payments.filter((item) => item.bookingId === bookingId && item.status === "succeeded").reduce((sum, item) => sum + item.chargedAmount, 0)
+  const payment = closes ? { ...made, chargedAmount: Math.round((chargedUnits(booking.totalCents, booking.currency) - chargedSoFar) * 100) / 100 } : made
   updateOverlay((draft) => {
     collectionOf(draft, "payments").created[payment.id] = payment
     const bookings = collectionOf(draft, "bookings")

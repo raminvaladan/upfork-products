@@ -1029,17 +1029,29 @@ test.describe("layout shift and accessibility", () => {
       await page.evaluate(() => window.scrollTo(0, 0))
       await page.waitForTimeout(300)
 
+      // On a busy machine hover has opened a menu long before the click arrives, and that click closes it (LESSONS P3.7, P5a.23).
+      const openMega = async (name: string) => {
+        const panel = page.locator("#mega-viewport a").first()
+        const trigger = page.locator(`[data-menu-trigger="${name}"]`)
+        await trigger.click()
+        await panel.waitFor({ timeout: 5000 }).catch(async () => {
+          await trigger.click()
+          await panel.waitFor()
+        })
+      }
       const steps: [string, () => Promise<void>][] = width >= 1280
         ? [
             ["destinations", async () => { await page.locator('[data-menu-trigger="destinations"]').click(); await page.locator("#mega-region-panel a").first().waitFor() }],
-            ["tours", async () => { await page.locator('[data-menu-trigger="tours"]').click(); await page.locator("#mega-viewport a").first().waitFor() }],
-            ["styles", async () => { await page.locator('[data-menu-trigger="styles"]').click(); await page.locator("#mega-viewport a").first().waitFor() }],
+            ["tours", () => openMega("tours")],
+            ["styles", () => openMega("styles")],
             ["locale", async () => { await page.keyboard.press("Escape"); await page.locator('[data-popover-trigger="locale"]').click(); await page.locator("[data-locale-panel]").waitFor() }],
           ]
         : [["mobile-menu", async () => { await page.locator("[data-mobile-menu-trigger]").click(); await page.locator("[data-mobile-menu]").waitFor() }]]
       for (const [name, run] of steps) {
         await run()
         await page.waitForTimeout(350)
+        // Until the panel has finished opening: a colour read halfway fails for a reason nobody sees.
+        await page.evaluate(() => Promise.all(document.getAnimations().filter((item) => item.effect?.getComputedTiming().iterations !== Infinity).map((item) => item.finished.catch(() => undefined))))
         await axe(page, name)
       }
       await page.goto(`${prefix}${LONG}`)

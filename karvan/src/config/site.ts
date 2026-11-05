@@ -43,6 +43,17 @@ export const siteConfig = {
       },
     ],
   },
+  /**
+   * Where money would go. **Sample values, deliberately broken:** the address and the IBAN each fail their own checksum (`tests/unit/checkout.spec.ts` proves it), so a buyer who forgets to change them can't send anybody's money to a real wallet or account. Replace both, and only then is this a live site.
+   */
+  payment: {
+    usdtTrc20: "TSAMPLEADDRESSDoNotSendKarvanDemo1",
+    bank: {
+      iban: "TR00 SAMP LE00 0000 0000 0000 00",
+      beneficiary: { en: "Karvan Journeys Ltd.", fa: "شرکت سفرهای کاروان" },
+      bankName: { en: "Sample Bank (not a real bank)", fa: "بانک نمونه (بانک واقعی نیست)" },
+    },
+  },
   social: {
     instagram: "https://www.instagram.com/",
     youtube: "https://www.youtube.com/",

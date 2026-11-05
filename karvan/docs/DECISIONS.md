@@ -431,6 +431,50 @@ Speed, because the book runs on the browser's main thread: `buildDb` about 180 m
 
 **P4d.16 The consent card's words stay as P3 wrote them.** "Counts visits" and "Remembers your currency and language" describe what a site would do, and `/legal/cookies` says plainly that nothing reads those answers today. Whether the card should say so itself is under Open questions.
 
+## P5a. Checkout (written in P5a, 2026-11-05)
+
+**P5a.1 Where the booking lives.** Three places, and nothing else. The address holds the step, the party, the extras and the coupon, so Back, Forward and a reload land right and a link can be shared (P4b.12). This tab's session holds what a person typed: `karvan-booking-draft`, with memory when storage is blocked, and the page says so. The page's memory holds a card, which goes nowhere. `useSyncExternalStore` reads all three, with the server's copy of the address for the first paint, so there's no hydration difference and no effect that sets state.
+
+**P5a.2 The server re-reads everything on each request.** `/checkout` reads `searchParams`, so it's dynamic: `getCheckoutState` reads the tour, the date and the seats from the book and answers a bad link with a designed state and a 200. The page carries one tour in one language, so the book isn't fetched to show a step. Once this browser has made a booking the server can't see it, so a browser with overlay changes asks the book for this one date's seats.
+
+**P5a.3 What the hold does to the book: nothing.** Nobody competes for seats in the demo, and a seat count that dropped for fifteen minutes would have to come back by itself on every page. The hold is one moment per departure in `karvan-checkout-hold` (local, so a second tab agrees, and nothing about a person is in it). At zero a notice floats over the page, moving nothing under it; `/api/checkout/seats/<id>` reads the date again (not `router.refresh()`, which remounts the page and loses a card held in memory: LESSONS P5a.6), and it offers another fifteen minutes; if the date can't be had any more, it says so and offers other dates. Confirm waits meanwhile. Nothing typed is lost. A hold more than an hour past its end is forgotten, so someone coming back tomorrow starts fresh. A real backend reserves in `holdFor`.
+
+**P5a.4 Money at checkout is exact.** Dollars keep their cents and tomans go by the thousand, on the summary, the review, success, tracking, the invoice and the voucher, through `exactShares` for a booking's lines and `exactParts` for parts paid in turn. `payment.chargedAmount` is that same figure, so it's no longer always whole: the schema relaxed from `int()`. The tour page's widget stays rounded, since nobody pays that number. `/track-booking` moved to exact money too, seeded bookings included.
+
+**P5a.5 The charge is in the currency on screen.** Prices are set in dollars (Booking conditions) and charged in the visitor's currency at the fixed rate, and the payment step says which, with the rate. `booking.currency` records it. USDT is the exception: 1 USDT = 1 dollar in this demo, and it says so.
+
+**P5a.6 Three plans.** `paymentSchedule` takes `deposit`, `installments` or `full`, and it's the only place a schedule's rounding happens. Three payments are new: equal, whatever a division leaves going on the first, due today, midway, and on the balance date. They need 90 days (`INSTALLMENT_MIN_DAYS`), so the third lands at least 30 days after the first. `scheduleItem` and `payment.kind` gain `installment`. After the first of three a booking is `deposit_paid`, the nearest word the status list has: P6a and P7b may want to word that.
+
+**P5a.7 What each method writes.** Card, PayPal and wallets: `pay` is `deposit` or `full`, a `succeeded` payment, and a paid status. Bank transfer and USDT: `pay: "none"`, a `pending` payment row in the seed's shape, status `pending`, seats held, nothing in the ledger, and no voucher or e-ticket until the money comes. `PAYMENT_METHODS` gains `wallet`, since an Apple Pay payment isn't honestly "card"; the reference says which. A card's payment says "Visa •••• 4242" and nothing more. `recordPayment` closes a checkout booking to the cent.
+
+**P5a.8 A coupon and a gift card together.** A coupon comes off the price before tax. A gift card is money, not a discount: it pays first, up to what's due today, and whatever is left stays on the card, even with a balance still to come. Both at once are fine, and the code box says so. A total reaching zero today needs no method: `method: "gift_card"`.
+
+**P5a.9 A gift card sold isn't in the ledger.** It's a row in `giftCards` with `purchase` beside it, and no row in `payments`: a card sold is trips owed, not revenue. The ledger sees it when it's spent, as a `gift_card` payment on a booking, which is how the seed's cards work. P7e's list reads `purchase`. It's sold only by methods that pay at once, because it's sent as soon as it's paid; the others stay on screen and say why.
+
+**P5a.10 A guest becomes a customer at confirmation.** `createCheckoutBooking` writes a `customers` row (matched by e-mail to an earlier guest of this browser, never to the seed), so tracking finds it with no change. A traveler row keeps a passport's last four and its expiry: **the whole number stops at the mutation.** `bookingOnly` marks a traveler who wasn't saved, and `accountApi.travelers` skips them. A saved traveler picked at checkout is reused.
+
+**P5a.11 Who's signed in, in one small function.** `loadCurrentCustomer(role)` in `lib/site/checkout.ts`: the demo's role, `/api/checkout/me` for its traveler, and this browser's overlay for what's been saved since, with no book. P5b replaces the role and the route answers from a real session. Prefilling fills only what's empty, and never a passport's number.
+
+**P5a.12 Ages and passports.** Fares go by age on the day the tour starts: under 2, up to 11, then adult. A mismatch says so and offers the fix, which moves that person to the right fare with what's typed intact, unless the party then couldn't travel, when it says what to change instead. The lead must be 18 on the day (a new promise). A passport expired today blocks. One running out before six months after the return only warns, since conditions let a number be corrected free at any time.
+
+**P5a.13 The phone field isn't the library's component.** It uses `react-phone-number-input/min`'s functions, with the country in the checkout's themed list. The component can only arrive with its metadata, so loading it on intent would swap the input under someone's fingers. This input is there from the start and never changes, and the library arrives on the first reach for it.
+
+**P5a.14 What's in the focused layout.** Logo, steps, badge, help, the consent card, the Demo Navigator's pill and error switch, and the page's own bar in P3's dock, through `dock-parts.tsx`. **No concierge:** it floats over a form someone is filling in and loads the book on its first question, and help is one link away in another tab. No back-to-top, no palette, no Lenis, no announcement. Each page brings its own header, because only the page knows its steps.
+
+**P5a.15 The review edits in place.** Each part opens the same form you filled in, where it stands. So Confirm checks everything again, since anything may have changed, and says what's unfinished.
+
+**P5a.16 Wallets are our own step.** PayPal, Apple Pay and Google Pay open a dialog of ours that says what a live site would do and lets the demo say yes or no. No third-party script, and P1's single-colour marks, so nothing wears their livery. The approval is kept in the session as "this method said yes", and nothing else. A refusal goes to `/checkout/failed`.
+
+**P5a.17 Sample payment details.** `siteConfig.payment`: a TRC-20 address and an IBAN that each fail their own checksum, proved in `tests/unit/checkout.spec.ts`, with each shown beside a "Sample" chip and a sentence saying why. The QR holds the same address.
+
+**P5a.18 Documents.** Voucher, invoice and e-ticket come from one module, `lib/pdf/booking-docs.tsx`, on a click, from the book's rows and `/api/shell/<locale>/documents`. The invoice exists from the start; the voucher and e-ticket wait for the first payment, on the success page and on `/track-booking`, whose two `mailto:` rows they replace. `downloadPdf` registers our two font families afresh for each document, since the second document in a tab lost letters on the first's (LESSONS P5a.8, and P5a.9 for what not to use).
+
+**P5a.19 The success page reads what it can without the book.** A seeded booking comes from the server. One made in this browser is read from the overlay, with its tour from `/api/checkout/<locale>/after/<tourId>`. A reference that can't be one is a true 404, from the layout, before anything streams (UpFork L-PTR0). A well-formed one this browser hasn't got is a designed 200, because the server can't know. A gift card's code shows only in the browser that bought it.
+
+**P5a.20 Nights before and after are extras of a new type.** The book had none and the brief asks for them. `ext-night-before` and `ext-night-after`, type `night`, are offered by any tour with a night in it through `offeredExtraIds`, without touching each tour's `extraIds`, so the seed's bookings are unchanged. The tour page's widget offers them too. Their words and $85 a night are new.
+
+**P5a.21 "Secure" says only what's true.** The badge reads "Your details stay in this tab", which is what the code does. No seal, no standard, no body. Under Open questions in PROGRESS.
+
 ## D. Open questions for Ramin
 
 Nothing blocks the build. Two things are only his:

@@ -28,6 +28,9 @@ function memo<T>(build: (db: Db) => T) {
 
 export const seatsOf = (booking: Pick<Booking, "adults" | "children" | "infants">) => booking.adults + booking.children + booking.infants
 
+/** What a tour can add on: its own list, and on any tour with a night in it, a night before and a night after (§8.15). */
+export const offeredExtraIds = (tour: Pick<TourCore, "extraIds" | "durationDays">) => (tour.durationDays > 1 ? [...tour.extraIds, "ext-night-before", "ext-night-after"] : [...tour.extraIds])
+
 /** Held by a pending booking; sold by everything else short of a cancellation. */
 const SOLD_STATUSES = new Set<Booking["status"]>(["confirmed", "deposit_paid", "fully_paid", "completed"])
 

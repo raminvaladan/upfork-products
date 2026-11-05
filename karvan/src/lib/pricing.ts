@@ -12,6 +12,15 @@ export const TAX_RATE = 0.08
 export const DEPOSIT_PCT = 25
 /** The balance falls due this many days before the departure (help articles and §8.3's policies say the same). */
 export const BALANCE_DUE_DAYS = 60
+/** Seats wait this long at checkout. Booking conditions and the help article print this number: `tests/unit/legal.spec.ts` holds them to it. */
+export const HOLD_MINUTES = 15
+/** A bank transfer keeps the seats this many working days while the money arrives (same promise, same test). */
+export const BANK_HOLD_WORKING_DAYS = 3
+/** How long a USDT address and amount stand after you confirm (DECISIONS P5a, a new promise). */
+export const USDT_WINDOW_MINUTES = 30
+export const INSTALLMENT_COUNT = 3
+/** Three payments need room between them, so the third falls on the balance date, at least 30 days from the first. */
+export const INSTALLMENT_MIN_DAYS = BALANCE_DUE_DAYS + 30
 export const CHILD_PRICE_PCT = 75
 export const INFANT_PRICE_PCT = 10
 const CHILD_MAX_AGE = 11
@@ -90,9 +99,32 @@ export function quote(input: QuoteInput): Quote {
 
 export const sumLines = (lines: readonly Pick<BookingLine, "amountCents">[]) => lines.reduce((sum, item) => sum + item.amountCents, 0)
 
-/** Deposit today and the balance later, or all of it at once when the departure is too close to split. */
-export function paymentSchedule(totalCents: number, bookedOn: ISODate, startDate: ISODate): ScheduleItem[] {
-  if (diffDays(bookedOn, startDate) <= BALANCE_DUE_DAYS) return [{ kind: "full", dueDate: bookedOn, amountCents: totalCents }]
+export type PaymentPlan = "deposit" | "full" | "installments"
+export type PlanProblem = "inside_balance_days" | "too_close_for_installments"
+
+/** Why a plan can't be had for this date, or null. Inside the balance window the whole price is due, as Booking conditions says, so the other two plans explain themselves instead of vanishing. */
+export function planProblem(plan: PaymentPlan, bookedOn: ISODate, startDate: ISODate): PlanProblem | null {
+  if (plan === "full") return null
+  const days = diffDays(bookedOn, startDate)
+  if (days <= BALANCE_DUE_DAYS) return "inside_balance_days"
+  if (plan === "installments" && days < INSTALLMENT_MIN_DAYS) return "too_close_for_installments"
+  return null
+}
+
+/**
+ * Deposit today and the balance later, three parts, or all of it at once when the departure is too close to split. The only place a schedule's rounding happens: each part is whole cents, and whatever a division leaves goes on the first payment, so the parts always add up to the total exactly.
+ */
+export function paymentSchedule(totalCents: number, bookedOn: ISODate, startDate: ISODate, plan: PaymentPlan = "deposit"): ScheduleItem[] {
+  if (plan === "full" || diffDays(bookedOn, startDate) <= BALANCE_DUE_DAYS) return [{ kind: "full", dueDate: bookedOn, amountCents: totalCents }]
+  if (plan === "installments" && !planProblem(plan, bookedOn, startDate)) {
+    const part = Math.floor(totalCents / INSTALLMENT_COUNT)
+    const last = addDays(startDate, -BALANCE_DUE_DAYS)
+    return [
+      { kind: "installment", dueDate: bookedOn, amountCents: totalCents - part * (INSTALLMENT_COUNT - 1) },
+      { kind: "installment", dueDate: addDays(bookedOn, Math.round(diffDays(bookedOn, last) / 2)), amountCents: part },
+      { kind: "installment", dueDate: last, amountCents: part },
+    ]
+  }
   const deposit = Math.round((totalCents * DEPOSIT_PCT) / 100)
   return [
     { kind: "deposit", dueDate: bookedOn, amountCents: deposit },
@@ -121,6 +153,8 @@ export type BookingDraft = Omit<QuoteInput, "unitPriceCents"> & {
   departure: DraftDeparture
   /** The day it's priced on: it decides deposit or all at once. */
   today: ISODate
+  /** Deposit unless a checkout says otherwise. */
+  plan?: PaymentPlan
 }
 
 export type BookingPrice = Quote & {
@@ -135,12 +169,12 @@ export type BookingPrice = Quote & {
   balanceDueDate: ISODate | null
 }
 
-export function priceBooking({ departure, today, ...party }: BookingDraft): BookingPrice {
+export function priceBooking({ departure, today, plan, ...party }: BookingDraft): BookingPrice {
   const unitPriceCents = departure.salePriceCents ?? departure.priceCents
   const priced = quote({ ...party, unitPriceCents })
   const regular = departure.salePriceCents === null ? priced : quote({ ...party, unitPriceCents: departure.priceCents, coupon: null })
-  const schedule = paymentSchedule(priced.totalCents, today, departure.startDate)
-  const balance = schedule.find((item) => item.kind === "balance")
+  const schedule = paymentSchedule(priced.totalCents, today, departure.startDate, plan)
+  const later = schedule.slice(1)
   return {
     ...priced,
     unitPriceCents,
@@ -148,8 +182,8 @@ export function priceBooking({ departure, today, ...party }: BookingDraft): Book
     dealSavingCents: regular.subtotalCents - priced.subtotalCents,
     schedule,
     dueTodayCents: (schedule[0] as ScheduleItem).amountCents,
-    balanceCents: balance?.amountCents ?? 0,
-    balanceDueDate: balance?.dueDate ?? null,
+    balanceCents: later.reduce((sum, item) => sum + item.amountCents, 0),
+    balanceDueDate: later.at(-1)?.dueDate ?? null,
   }
 }
 

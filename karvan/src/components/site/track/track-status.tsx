@@ -8,14 +8,17 @@ import { ArrowNext } from "@/components/icons/directional"
 import { KarvanImage } from "@/components/media/karvan-image"
 import { PersonAvatar } from "@/components/media/person-avatar"
 import { IntentLink } from "@/components/site/intent-link"
-import { useMoney } from "@/components/site/use-money"
+import { DocumentButton } from "@/components/site/checkout/document-buttons"
+import { useCurrency } from "@/components/site/use-money"
 import { useToday } from "@/lib/clock-react"
+import { exactMoney, exactPartsText } from "@/lib/currency"
 import { formatDay, formatDayRange, formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
+import { BANK_HOLD_WORKING_DAYS } from "@/lib/pricing"
 import { bookingTimeline, type TrackStepView, type TrackView } from "@/lib/site/track"
 import { cn } from "@/lib/utils"
 
-/** A document's row. Only the itinerary exists before P5a: the voucher and invoice say how they arrive today, and P5a swaps in a download here, in `DOCUMENTS` below. */
+/** A document's row: what it is, and a download on a click. */
 function DocumentRow({ icon, title, note, action }: { icon: React.ReactNode; title: string; note: string; action: React.ReactNode }) {
   return (
     <li className="track-doc">
@@ -79,7 +82,7 @@ function ItineraryButton({ slug }: { slug: string }) {
 }
 
 /** The eight steps down the page, in the route language of the tour page: a line, and a stop at each step. Only for a booking that's going ahead: a cancellation has its own panel, because it would be a lie to show it stuck at step two. */
-function Timeline({ steps }: { steps: TrackStepView[] }) {
+function Timeline({ steps, waitingForMoney }: { steps: TrackStepView[]; waitingForMoney: boolean }) {
   const t = useTranslations("track.ui.steps")
   const locale = useLocale() as Locale
   return (
@@ -94,7 +97,7 @@ function Timeline({ steps }: { steps: TrackStepView[] }) {
               {t(`${step.id}.title`)}
               <span className="sr-only">{` (${t(`state.${step.state}`)})`}</span>
             </p>
-            <p className="text-xs text-muted-foreground">{t(`${step.id}.${step.state === "done" ? "done" : "wait"}`)}</p>
+            <p className="text-xs text-muted-foreground">{step.id === "confirmed" && waitingForMoney ? t("confirmed.waitMoney") : t(`${step.id}.${step.state === "done" ? "done" : "wait"}`)}</p>
             {step.on ? <p className="text-xs text-muted-foreground">{step.expected ? t("expected", { date: formatDay(locale, step.on) }) : formatDay(locale, step.on)}</p> : null}
           </div>
         </li>
@@ -107,7 +110,10 @@ function Timeline({ steps }: { steps: TrackStepView[] }) {
 export function TrackStatus({ view, onLeave }: { view: TrackView; onLeave: () => void }) {
   const t = useTranslations("track.ui")
   const locale = useLocale() as Locale
-  const money = useMoney()
+  const currency = useCurrency()
+  // To the cent, in parts that add up to the total shown: the same as the checkout, the invoice and the voucher.
+  const money = (cents: number) => exactMoney(locale, cents, currency)
+  const [paidShown = "", dueShown = ""] = exactPartsText(locale, [view.paidCents, view.dueCents], currency)
   const today = useToday()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
@@ -120,6 +126,7 @@ export function TrackStatus({ view, onLeave }: { view: TrackView; onLeave: () =>
   const party = [view.adults > 0 ? t("party.adults", { count: view.adults }) : null, view.children > 0 ? t("party.children", { count: view.children }) : null, view.infants > 0 ? t("party.infants", { count: view.infants }) : null].filter(Boolean).join(t("party.join"))
   const refundKey = view.refund?.status ?? "none"
   const mail = view.coordinator ? `mailto:${view.coordinator.email}?subject=${encodeURIComponent(view.ref)}` : `mailto:hello@karvan.example?subject=${encodeURIComponent(view.ref)}`
+  const voucherReady = view.status === "deposit_paid" || view.status === "fully_paid" || view.status === "completed"
   const pass = (key: "dates" | "travelers" | "route" | "total", value: React.ReactNode) => (
     <div className="min-w-0">
       <dt className="text-[0.6875rem] tracking-wide text-muted-foreground uppercase">{t(`pass.${key}`)}</dt>
@@ -162,8 +169,14 @@ export function TrackStatus({ view, onLeave }: { view: TrackView; onLeave: () =>
             {view.ref}
           </p>
           <p className="mt-2 text-[0.6875rem] tracking-wide text-muted-foreground uppercase">{t("pass.paid")}</p>
-          <p className="text-sm font-medium">{money(view.paidCents)}</p>
-          {view.dueCents > 0 ? <p className="text-xs text-muted-foreground">{t("pass.due", { amount: money(view.dueCents) })}</p> : null}
+          <p className="text-sm font-medium" data-track-paid={view.paidCents}>
+            {paidShown}
+          </p>
+          {view.dueCents > 0 ? (
+            <p className="text-xs text-muted-foreground" data-track-due={view.dueCents}>
+              {t("pass.due", { amount: dueShown })}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -190,15 +203,17 @@ export function TrackStatus({ view, onLeave }: { view: TrackView; onLeave: () =>
               </>
             ) : (
               <>
-                <h3 id="track-next" className="type-h4 mt-1">
-                  {t(`next.${now}.title`)}
+                <h3 id="track-next" className="type-h4 mt-1" data-track-waiting={view.pending?.method}>
+                  {view.pending ? t(`next.waiting.${view.pending.method}.title`) : t(`next.${now}.title`)}
                 </h3>
                 <p className="type-body-sm mt-1 text-muted-foreground">
-                  {t(`next.${now}.body`, {
-                    amount: money(view.dueCents),
-                    date: view.balanceDue ? formatDay(locale, view.balanceDue) : "",
-                    start: formatDay(locale, view.startDate),
-                  })}
+                  {view.pending
+                    ? t(`next.waiting.${view.pending.method}.body`, { amount: money(view.pending.cents), days: formatNumber(locale, BANK_HOLD_WORKING_DAYS), ref: view.ref })
+                    : t(`next.${now}.body`, {
+                        amount: money(view.dueCents),
+                        date: view.balanceDue ? formatDay(locale, view.balanceDue) : "",
+                        start: formatDay(locale, view.startDate),
+                      })}
                 </p>
               </>
             )}
@@ -208,7 +223,7 @@ export function TrackStatus({ view, onLeave }: { view: TrackView; onLeave: () =>
               <h3 id="track-steps" className="type-h4">
                 {t("stepsTitle")}
               </h3>
-              <Timeline steps={steps} />
+              <Timeline steps={steps} waitingForMoney={Boolean(view.pending)} />
               <p className="mt-3 text-xs text-muted-foreground">{t("stepsNote")}</p>
             </section>
           )}
@@ -222,29 +237,9 @@ export function TrackStatus({ view, onLeave }: { view: TrackView; onLeave: () =>
               </h3>
               <ul className="mt-3 flex flex-col gap-2">
                 {view.tour ? <DocumentRow icon={<FileText className="size-4" />} title={t("documents.itinerary")} note={t("documents.itineraryNote")} action={<ItineraryButton slug={view.tour.slug} />} /> : null}
-                {/* P5a: the voucher and the invoice get their PDFs here, each with a download in `action`. Until then they say how they arrive, with a real link, and no button that does nothing. */}
-                <DocumentRow
-                  icon={<Ticket className="size-4" />}
-                  title={t("documents.voucher")}
-                  note={t("documents.byEmail")}
-                  action={
-                    <a href={mail} className="filter-chip shrink-0 gap-1.5">
-                      <Mail aria-hidden="true" className="size-4" />
-                      {t("documents.ask")}
-                    </a>
-                  }
-                />
-                <DocumentRow
-                  icon={<Receipt className="size-4" />}
-                  title={t("documents.invoice")}
-                  note={t("documents.byEmail")}
-                  action={
-                    <a href={mail} className="filter-chip shrink-0 gap-1.5">
-                      <Mail aria-hidden="true" className="size-4" />
-                      {t("documents.ask")}
-                    </a>
-                  }
-                />
+                {/* The voucher waits for the first payment, and says so. The invoice is there from the start. button that does nothing. */}
+                <DocumentRow icon={<Ticket className="size-4" />} title={t("documents.voucher")} note={voucherReady ? t("documents.voucherNote") : t("documents.voucherLater")} action={voucherReady ? <DocumentButton reference={view.ref} kind="voucher" label={t("documents.download")} making={t("documents.making")} failed={t("documents.failed")} compact /> : null} />
+                <DocumentRow icon={<Receipt className="size-4" />} title={t("documents.invoice")} note={t("documents.invoiceNote")} action={<DocumentButton reference={view.ref} kind="invoice" label={t("documents.download")} making={t("documents.making")} failed={t("documents.failed")} compact />} />
               </ul>
             </section>
           )}

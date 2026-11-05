@@ -101,7 +101,7 @@ export const accountApi = service("account", {
         .sort((a, b) => b.startDate.localeCompare(a.startDate))
         .map((booking) => ({ booking, tour: book.byId(db.tours, booking.tourId) ?? null, money: book.core.bookingMoney(db, booking) }))
     }),
-  travelers: (customerId = DEMO_TRAVELER_ID) => withBook("account.travelers", (book) => book.live().travelers.filter((item) => item.customerId === customerId)),
+  travelers: (customerId = DEMO_TRAVELER_ID) => withBook("account.travelers", (book) => book.live().travelers.filter((item) => item.customerId === customerId && !item.bookingOnly)),
   collections: (customerId = DEMO_TRAVELER_ID) =>
     withBook("account.collections", (book) => {
       const db = book.live()
