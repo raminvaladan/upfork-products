@@ -1,5 +1,40 @@
 # Progress
 
+## P4: everywhere (2026-11-05)
+
+**Preflight** ran with the task and `package.json`. Used: L-WN64, L-5XZP, L-DDAQ, L-KBV5 (read, and still missed once: lesson 45), L-07QF, L-ZPDX, L-NCZ9 (scroll before a shot), L-FTSH (no `aria-label` over visible text). `search_lessons` at each surprise: a page that never hydrates on `next dev`, a hidden tab that stays visible, a sticky stage pushed down, a white pixel under MSAA. None fits; lessons 42, 43, 46 and 60 are new.
+
+**Lessons recorded in this phase:** 21 (numbers 41 to 61): 8 design, 9 my-mistake, 4 tools. Total 61.
+
+**Built:** the wall placed by CSS alone, in `cqw`, from server-rendered variables, on a 1:1 plane, so it needs no script. A sticky stage on phones whose camera follows ordinary page scrolling, read from the two boxes. A stacked focus view for phones and upright tablets, with a solid sheet. A plain slide-in with no WebGL or a lost context, and a restore. Reduced motion (no walk, no torch, crossfades, hover still answers). RTL, with the wall, panel, walking and shoes mirrored. Theme `auto`: the host's `dark` or `light` class, then the system, right in the server's markup too. The dialog keeps focus in. A long gap pauses a walk.
+
+### Proof, production build in installed Chrome
+
+`node scripts/stills/everywhere.mjs`: **331 of 331 pass.** `buy.mjs`: 31 of 31. `hidden.mjs`: 7 of 7. `hydration.mjs` on `next dev` in StrictMode: 21 of 21. Machine shared with Karvan QA and Pacewall throughout; 460 to 1430 MB free at the starts. None of these are performance numbers.
+
+| What | Result | Asked |
+|---|---|---|
+| Sideways scroll at 320, 360, 390, 753, 1024, 1280×630, 1440×900, 1920×1080, 2560×1080, 3440×1440 | none, at rest and in focus | none |
+| Poster to canvas, edge correlation on every shoe in 7 views, one scrolled on a phone | at most 1 px | at most 2 px |
+| Neighbour behind the panel, all ten shoes, both themes, side-panel sizes | widest range in the panel 43 levels at night, 25 by day: no hard shape. Stacked sizes have a solid sheet | none |
+| Title against the shoe's own opaque pixels, all ten, all ten sizes | 0 samples over the shoe | never overlaps |
+| Text against real lit pixels, worst 1% of pixels, 67 states: both themes, all ten shoes, hover, hint, ready, in the bag, rejected add, bag, RTL, no WebGL, 390, 1280, 3440 | all ≥ 4.5 | ≥ 4.5 |
+| Controls on the same pixels, including icons alone | lowest 3.28 | ≥ 3 |
+| axe, 16 states: wall, focus, size chosen, bag; both themes; 1440 and 390; RTL; no WebGL | 0 violations | 0 |
+| Counts 5, 8, 10, 12, 15, at 1440 and 390 | no sideways scroll, last row centred | same |
+| Tab really hidden, a walk under way | 0 draws in 1.5 s, the walk paused, then finishes, then 0 draws | nothing draws, no jump |
+| Hydration and shader warnings in StrictMode, 7 pages | none | none |
+
+**Also proved:** buying end to end by mouse and by real taps, in day, night and auto, in RTL, in reduced motion, with no WebGL, and through a lost and restored context. Swipe sideways walks, swipe down steps back, and a swipe in the panel only scrolls it. Back, Esc in its order, browser back and deep links, with focus returning to the right shoe at every size. 40 tabs stay in the dialog. One failed picture: slab, caption and link stay, with no broken image. With no JavaScript the wall and all ten links are there, at both sizes and in both system themes. A section between other content scrolls past normally, and focus brings it fully into view.
+
+**Screens looked at:** `.review/p4/*.png`. The screenshots found more than the tests did: the walking button pushed off at 320, the neighbour under the buttons at 753, the pill's pointed ends at 3440, the ghost through the phone's sheet and bag, the flat shelf through a sole, and the heading off on its own at 3440. Each now has a check, where it can have one.
+
+**A false pass, caught:** the first hidden-tab and idle results counted nothing (lesson 58). The figures above are from the corrected counter.
+
+**Not verified:** a real phone or tablet: touch is Chrome's emulation, with real touch events. Safari and Firefox: not on this laptop. A real screen reader: axe and the DOM's order only. Persian text uses a system font, because Archivo has no Persian: a Persian store passes its own through `--font-floodlit-*`.
+
+**Not here yet:** the worker, texture management and all budgets (P5). Demos, importer, listing, and the fault table (P6). Model names are still drafts until each is searched (P6).
+
 ## P3: buying (2026-11-05)
 
 **Preflight** ran before P2 for this stack. **`search_lessons`:** no error text came up in this phase. A surprise: `next build` stopped once with a security nudge. I pinned `next@16.4.3`, the version UpFork's own site uses, and did not run the command it offered.

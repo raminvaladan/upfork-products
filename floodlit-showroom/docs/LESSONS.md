@@ -234,3 +234,111 @@ The brief began as real photographs only. During this phase Ramin allowed AI-gen
 
 - **Happened:** the store's logo sat right on "Back to the wall", and its Bag button sat on the drawer's close button. Each was fine alone. `detailTop` existed for this and the demo did not pass it.
 - **Do:** give the component its host's header height, and look at a screenshot of the whole page, not only at what tests can read. All 31 checks passed with this in plain view.
+
+### 41. A poster that must match the canvas with no script: make the shoes' plane 1:1 with CSS pixels (kind: design)
+
+- **First attempt:** cards placed by projecting through the camera in React. They were hidden until the first effect, so the server's markup had no wall at all, and no JavaScript meant no shoes.
+- **Why:** the rest camera sat at an arbitrary distance, so canvas positions needed the camera's maths, which CSS cannot run.
+- **Do:** put the rest camera at `z = focal + SHOE_Z`, so the plane the shoes stand on is exactly 1:1 with CSS pixels. Then the same layout, written in `cqw` and `calc`, lands on the same pixels. A short window steps back with `scale(1/step)` around the plane's centre, which is the same maths. **Measured with edge correlation on 7 views: largest offset 1 px against the 2 px allowed.**
+
+### 42. A white dot at the slab's corner: MSAA sampled outside the face (kind: my-mistake)
+
+- **Happened:** one bright white pixel at a slab corner, only with MSAA. The fragment's interpolated position fell outside the face, so `edge` went negative and `exp(-edge / k)` exploded, and `pow(1 - ndv, 4)` got a negative base.
+- **Do:** clamp anything interpolated before an exponential or a `pow` in a face shader: `edge = max(edge, 0.)`, `pow(max(x, 0.), 4.)`. Sampling at the pixel's centre is not promised under MSAA.
+
+### 43. Padding on the sticky stage's parent pushed the whole stage down (kind: my-mistake)
+
+- **First attempt:** `padding-top: detailTop` on the tall phone body, to clear the store's header. The sticky stage is that body's first child, so it started 72 px down. The sheet landed 72 px low and the buy button ran off the bottom of the phone. The canvas also left a dark band under the header.
+- **Do:** give the margin to the shoes' plane, not to the parent of the sticky part. Found by the check that the pill is on screen, and by the band in the screenshot.
+
+### 44. Read how far down the wall we are from the two boxes, not from `scrollY` (kind: design)
+
+- **Considered:** `-bodyTop`, then clamping for a section lower on a page, for the sticky stage's release at the end, and for the header's offset.
+- **Do:** `stage.top - plane.top`. That is exactly how far the page has carried the shoes past the stage, in every case, with no clamps.
+
+### 45. L-KBV5 read and still missed: a picture that fails before hydration never fires `onError` (kind: my-mistake)
+
+- **Happened:** I had read the lesson, wrote `onError`, and the proof showed a visible broken image. The server sent the `<img>`, it failed before React woke, and React never heard.
+- **Do:** also check `img.complete && img.naturalWidth === 0` on mount. A real failed image in the test is what caught it.
+
+### 46. Playwright keeps every page visible, whatever you do (kind: tools)
+
+- **First attempt:** a back tab in headless Chrome stayed `visible`. So did a headed Chrome in a new context, a minimised window, focus emulation switched off through CDP, and the backgrounding flags removed.
+- **Then:** driving installed Chrome by hand over `--remote-debugging-port`, a window placed off the screen was hidden from the start, because Windows' occlusion check counts it as covered. `--disable-features=CalculateNativeWinOcclusion` fixed that.
+- **Do:** for a real hidden tab, skip Playwright: `PUT /json/new` opens a tab over yours and `/json/activate/<id>` brings it back. `scripts/stills/hidden.mjs`.
+
+### 47. A long gap should pause a walk, not jump it (kind: design)
+
+- **Happened:** walks are timed against the clock, so after a hidden tab, or any long stall, the first frame back would be at the end.
+- **Do:** when a frame arrives over 120 ms late, push the walk's start forward by the gap. It carries on from where it was. The same line makes a stalled frame stretch the walk rather than teleport it.
+
+### 48. Real pixels found what axe never could (kind: tools)
+
+- **Happened:** axe was clean, and the first real measure failed 39 of 69 states. By day, captions were 3.2 to 4.4:1 beside the slab's shadow. Control borders were 2.5:1 by day and 2.6 at night. View labels on the glow were 4.0 to 4.4 at night.
+- **Why:** axe cannot see a canvas behind text. It reads the CSS background.
+- **Do:** make the text transparent, photograph the page as it is, and compare every pixel behind each line with the text's colour; the worst 1% decides. Clip each rectangle by any scrolling parent, or text hidden under the bag's footer reads as 1.00:1. A hidden label's rectangle must be clipped too.
+
+### 49. Text under a sweep must read on both ends of the sweep (kind: design)
+
+- **Found by reasoning, before any test:** the pill swept the shoe's colour over the room's ink, and its text used the colour's ink. For a dark colour at night that is pale text on a pale pill until the sweep arrives, for 300 ms.
+- **Do:** while adding, set the base to the opposite of the text's ink. The text then reads on the base and on the colour, so it reads on every blend between them, at every moment, with no second copy of the label.
+
+### 50. A shoe's colour may be close to the wall behind it (kind: design)
+
+- **Happened:** a selected size tile, outlined in the shoe's colour, measured 1.01:1 against the day wall for the lagoon shoe, and 1.14 for the black one.
+- **Do:** a selected tile's ring is the room's own ink. The fill keeps the shoe's colour.
+
+### 51. Glass again: the sheet showed the next row (kind: design)
+
+- **Happened:** lesson 38 again. The phone's sheet used the bag's 94% glass, and a faint shoe from the row below showed through it.
+- **Do:** solid. The bag can be glass because the world dims behind it; the sheet sits on a lit room.
+
+### 52. A tablet held upright is a phone for this view (kind: design)
+
+- **First attempt:** the rule said under 700 px is a phone, so at 753×1000 the panel sat beside a small shoe, with a neighbour from the row below under the walking buttons. Every check passed.
+- **Do:** stack whenever the room is too narrow or upright: under 700, or under 1100 and taller than 1.1 of its width. It matters more than it sounds: 753 px is the tablet frame on UpFork's own preview.
+
+### 53. Check that things are on screen, not only that the page does not scroll (kind: my-mistake)
+
+- **Happened:** at 320 px the four view labels pushed the "next" button out of its row. The body clips, so no sideways scroll appeared and that check passed. I only saw it in a screenshot, and then a later test timed out trying to click it.
+- **Do:** add a check for each control that must be there: its rectangle against the width.
+
+### 54. A stretched viewBox turns a pill's round ends into points (kind: my-mistake)
+
+- **Happened:** the pill's outline used `viewBox` with `preserveAspectRatio="none"`, with the radius in viewBox units. Fine at 411 px, pointed at 1020 px on 3440 wide.
+- **Do:** no viewBox: `<rect width="100%" height="100%" rx="27">` in an svg inset by half the stroke, with `overflow: visible`. This is still an SVG stroke, as the brief asks.
+
+### 55. `left` and `inset-inline-start` together lose in RTL (kind: my-mistake)
+
+- **Found on review, before running:** the card had both. In LTR they are one property and the later wins. In RTL the second is `right`, and over-constrained, `right` wins.
+- **Do:** place by `left` alone, with the column already mirrored by the markup.
+
+### 56. A dialog in a sticky stage, not `position: fixed` (kind: design)
+
+- **Considered:** a fixed overlay on phones. `.fl-root` is a size container, and containment may make it the containing block for fixed children, depending on the browser's version. I did not test which.
+- **Do:** the focus view and the bag live inside the sticky stage, which is already the window's height. No fixed element at all, so the host's containers cannot change it.
+
+### 57. Mirror a flat shelf by the shoe's own baseline (kind: my-mistake)
+
+- **First attempt:** the no-WebGL view drew its shelf at 73% of the stage. It cut straight through the sole of a shoe, because each picture stands at a different height in its frame.
+- **Do:** put the picture and its shelf in one frame with the picture's aspect, and set the shelf's `top` from `baseline`.
+
+### 58. A count of nothing passes: the draw counter was fitted after the engine had bound its own (kind: my-mistake)
+
+- **Happened:** "hidden: nothing draws: 0 draws" passed three times, and so did "idle: zero draws". Then a check that the walk really was under way said 0 as well. The engine binds `gl.drawArrays` once when it starts, so a counter put on the prototype after load never ran. Those passes meant nothing.
+- **Do:** fit the counter before the page's own code, with an init script, and always prove it can count: the same test must see draws while something moves, before it believes a zero.
+
+### 59. A title that fits its width can still touch a tall shoe (kind: my-mistake)
+
+- **Happened:** the title's height rule allowed for the top 14% of the picture, which is empty on a low shoe. On the high-top, the title's line box sat over the collar. It looked close in the screenshot, and only a check against the picture's own alpha gave a number: 86 samples.
+- **Do:** test against the shoe's real opaque pixels, all ten shoes at all ten sizes, through the room's own maths. Now 0 everywhere, and the title's size follows each shoe's height.
+
+### 61. `next dev` writes an `AGENTS.md` into the project (kind: tools)
+
+- **Happened:** one run of `next dev` for the hydration check left a new `AGENTS.md` in the product's folder, addressed to coding assistants. It says it comes back whenever `next dev` runs. It would have shipped with the product on a careless `git add .`.
+- **Do:** this folder ignores it. Stage explicit paths, and look at what `git status` shows after any tool you did not write has run.
+
+### 60. `next dev` on 127.0.0.1 never hydrates here; on localhost it does (kind: tools)
+
+- **Happened:** the hydration check sat waiting for the room for two minutes on `http://127.0.0.1:6814`. The production build had always been fine on that address, so nothing pointed at the address. `search_lessons` with the symptom found nothing that fits.
+- **Do:** drive `next dev` through `localhost`. I did not read out why; changing the host alone fixed it, so I record the symptom and the fix, not a cause.

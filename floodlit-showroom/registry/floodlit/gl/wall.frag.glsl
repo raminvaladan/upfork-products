@@ -41,6 +41,7 @@ uniform vec3 uTorchColor;
 uniform float uTorchPower;
 uniform vec2 uPanelFade;
 uniform vec2 uViewport;
+uniform float uFlip;
 
 uniform int uCount;
 uniform vec4 uShoeRect[MAX_SHOES]; // padded shadow quad on the shoe's plane: x0, y0, x1, y1
@@ -49,9 +50,14 @@ uniform vec4 uStrip[MAX_SHOES];    // x0, x1, y, z
 uniform vec4 uLed[MAX_SHOES];      // linear colour, level
 uniform vec3 uSlab[MAX_SHOES];     // x0, x1, y of the top face
 
+float panelKeep(float x) {
+  return uPanelFade.x < uPanelFade.y ? 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, x) : smoothstep(uPanelFade.y, uPanelFade.x, x);
+}
+
 float shadowAt(int i, vec2 q, float lod) {
   vec4 r = uShoeRect[i];
   vec2 uv = (q - r.xy) / (r.zw - r.xy);
+  if (uFlip > 0.5) uv.x = 1.0 - uv.x;
   if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) return 0.0;
   return textureLod(uShadows, vec3(uv, float(i)), lod).r;
 }
@@ -89,7 +95,7 @@ void main() {
   float torchVis = 1.0;
   float ao = 1.0;
   float screenX = gl_FragCoord.x / uViewport.x;
-  float panelGone = 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, screenX);
+  float panelGone = panelKeep(screenX);
   for (int i = 0; i < uCount; i++) {
     // The shoe, standing clear of the wall, shades the key light.
     vec2 q = P + toKey.xy * (uShoeZ / toKey.z);

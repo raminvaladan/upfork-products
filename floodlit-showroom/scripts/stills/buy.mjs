@@ -44,7 +44,7 @@ try {
   });
 
   await page.goto(`http://127.0.0.1:${PORT}/`);
-  await page.waitForSelector('.fl-root[data-gl="ready"]', { timeout: 60000 });
+  await page.waitForSelector('.fl-body[data-gl="ready"]', { timeout: 60000 });
   await page.waitForTimeout(700);
   await page.screenshot({ path: path.join(out, "1-rest.png") });
 
@@ -60,7 +60,7 @@ try {
     document.addEventListener("click", () => { window.__clickAt = performance.now(); }, { capture: true, once: true });
     new MutationObserver(() => {
       if (window.__panelAt === null && document.querySelector(".fl-focus[data-show]")) window.__panelAt = performance.now();
-    }).observe(document.querySelector(".fl-root"), { subtree: true, childList: true, attributes: true, attributeFilter: ["data-show"] });
+    }).observe(document.querySelector(".fl-body"), { subtree: true, childList: true, attributes: true, attributeFilter: ["data-show"] });
   });
   await link.locator(".fl-card").click();
   await page.waitForTimeout(1900);
@@ -142,7 +142,7 @@ try {
   await page.goBack();
   await page.waitForTimeout(1200);
   await page.goto(`http://127.0.0.1:${PORT}/?shoe=lagoon-low`);
-  await page.waitForSelector('.fl-root[data-gl="ready"]');
+  await page.waitForSelector('.fl-body[data-gl="ready"]');
   await page.waitForTimeout(400);
   check("deep link opens in focus", (await page.locator(".fl-focus[data-show]").count()) === 1);
   await page.screenshot({ path: path.join(out, "10-deep-link.png") });
@@ -159,8 +159,8 @@ try {
   check("layout shift", cls <= 0.01, cls.toFixed(4));
 
   // A rejected promise.
-  await page.goto(`http://127.0.0.1:${PORT}/lab`);
-  await page.waitForSelector('.fl-root[data-gl="ready"]');
+  await page.goto(`http://127.0.0.1:${PORT}/lab?fail=1`);
+  await page.waitForSelector('.fl-body[data-gl="ready"]');
   await page.waitForTimeout(500);
   await page.locator(".fl-link").nth(1).locator(".fl-card").click();
   await page.waitForTimeout(1600);

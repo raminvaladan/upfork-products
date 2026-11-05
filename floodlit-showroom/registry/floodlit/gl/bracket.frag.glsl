@@ -20,6 +20,10 @@ uniform vec2 uPanelFade;
 uniform float uPanelAmount;
 uniform vec2 uViewport;
 
+float panelKeep(float x) {
+  return uPanelFade.x < uPanelFade.y ? 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, x) : smoothstep(uPanelFade.y, uPanelFade.x, x);
+}
+
 void main() {
   vec3 toKey = uKeyPos - vWorld;
   float d2 = dot(toKey, toKey);
@@ -28,6 +32,6 @@ void main() {
   float s2 = dot(toStrip, toStrip) + 60.0;
   vec3 glow = uLedColor * uLedLevel * uStripPower * 0.04 / (1.0 + s2 * 0.002);
   float fade = 1.0;
-  if (uPanelAmount > 0.0) fade = mix(1.0, 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, gl_FragCoord.x / uViewport.x), uPanelAmount);
+  if (uPanelAmount > 0.0) fade = mix(1.0, panelKeep(gl_FragCoord.x / uViewport.x), uPanelAmount);
   outColor = vec4(uSteel * (uAmbient + uKeyColor * uKeyPower * nl / d2 + glow), 1.0) * fade;
 }

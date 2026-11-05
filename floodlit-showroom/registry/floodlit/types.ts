@@ -64,6 +64,8 @@ export type BagLine = {
 };
 
 export type FloodlitLabels = {
+  /** Names the whole component for screen readers. */
+  room: string;
   backToWall: string;
   hint: string;
   hintTouch: string;

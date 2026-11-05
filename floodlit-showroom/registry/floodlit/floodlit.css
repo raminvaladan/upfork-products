@@ -4,30 +4,114 @@
   --fl-font-text: var(--font-floodlit-text, "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif);
   --fl-wall: #141316;
   --fl-ink: #f3f1ec;
-  --fl-muted: #b5b2ac;
-  --fl-line: rgb(243 241 236 / 0.34);
+  --fl-muted: #c8c5bf;
+  --fl-line: rgb(243 241 236 / 0.46);
   --fl-tile: rgb(243 241 236 / 0.08);
   --fl-glass: rgb(22 21 25 / 0.94);
+  --fl-sheet: #18171b;
   --fl-glass-edge: rgb(243 241 236 / 0.14);
   --fl-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  container: fl / inline-size;
   position: relative;
   width: 100%;
-  height: 100svh;
-  min-height: 520px;
-  overflow: clip;
   background: var(--fl-wall);
   color: var(--fl-ink);
   font-family: var(--fl-font-text);
   isolation: isolate;
   transition: background-color 0.7s ease, color 0.7s ease;
 }
+/* The same maths as layout.ts, in CSS, so the server's markup lands exactly where the room will draw. A container
+   cannot query itself (L-WN64), so everything hangs off .fl-body, its child. */
+.fl-body {
+  --cols: var(--n-lg);
+  --rows: var(--rows-lg);
+  --edge: max(16px, 4cqw);
+  --gap: max(10px, 1.2cqw);
+  --w: min(calc((100cqw - 2 * var(--edge) - var(--gap) * (var(--cols) - 1)) / var(--cols)), 340px);
+  --left: calc((100cqw - (var(--w) * var(--cols) + var(--gap) * (var(--cols) - 1))) / 2);
+  --head: max(96px, calc(var(--w) * 0.62));
+  --pitch: calc(var(--w) * 1.24 + 8px);
+  --first: calc(var(--head) + var(--w) * 0.62);
+  --H: calc(var(--first) + (var(--rows) - 1) * var(--pitch) + 8px + var(--w) * 0.34);
+  position: relative;
+  height: 100svh;
+  min-height: 520px;
+  overflow: clip;
+}
+.fl-slot {
+  --col: var(--c-lg);
+  --row: var(--r-lg);
+  --off: var(--o-lg);
+}
+@container fl (max-width: 1099.98px) {
+  .fl-body {
+    --cols: var(--n-md);
+    --rows: var(--rows-md);
+  }
+  .fl-slot {
+    --col: var(--c-md);
+    --row: var(--r-md);
+    --off: var(--o-md);
+  }
+}
+@container fl (max-width: 699.98px) {
+  .fl-body {
+    --cols: var(--n-sm);
+    --rows: var(--rows-sm);
+    height: auto;
+    min-height: 100svh;
+  }
+  .fl-slot {
+    --col: var(--c-sm);
+    --row: var(--r-sm);
+    --off: var(--o-sm);
+  }
+}
+@media (scripting: none) {
+  .fl-body {
+    height: auto;
+    min-height: max(var(--H), 100svh);
+  }
+}
+.fl-stick {
+  position: absolute;
+  inset: 0;
+}
+@container fl (max-width: 699.98px) {
+  .fl-stick {
+    position: sticky;
+    inset: auto;
+    top: 0;
+    height: 100svh;
+    margin-bottom: -100svh;
+  }
+}
+/* Above the shoes' links while a dialog is open. */
+.fl-body[data-focus] .fl-stick,
+.fl-body[data-bag] .fl-stick {
+  z-index: 4;
+}
+@media (prefers-color-scheme: light) {
+  html:not(.dark) .fl-root[data-fl-theme="auto"] {
+    --fl-wall: #dedad1;
+    --fl-ink: #17161a;
+    --fl-muted: #34322f;
+    --fl-line: rgb(23 22 26 / 0.6);
+    --fl-tile: rgb(23 22 26 / 0.07);
+    --fl-glass: rgb(233 229 221 / 0.95);
+    --fl-sheet: #e9e5dd;
+    --fl-glass-edge: rgb(23 22 26 / 0.14);
+  }
+}
+html.light .fl-root[data-fl-theme="auto"],
 .fl-root[data-fl-theme="day"] {
   --fl-wall: #dedad1;
   --fl-ink: #17161a;
-  --fl-muted: #55534e;
-  --fl-line: rgb(23 22 26 / 0.42);
+  --fl-muted: #34322f;
+  --fl-line: rgb(23 22 26 / 0.6);
   --fl-tile: rgb(23 22 26 / 0.07);
   --fl-glass: rgb(233 229 221 / 0.95);
+  --fl-sheet: #e9e5dd;
   --fl-glass-edge: rgb(23 22 26 / 0.14);
 }
 .fl-root *,
@@ -45,29 +129,51 @@
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-.fl-root[data-gl="ready"] .fl-canvas {
+.fl-body[data-gl="ready"] .fl-canvas {
   opacity: 1;
 }
 
 /* The heading, the links and the captions step away as the camera walks in. */
-.fl-heading,
-.fl-wall,
-.fl-hint {
+.fl-plane {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: calc(var(--fl-detail-top, 0px) + (100% - var(--fl-detail-top, 0px) - var(--H)) / 2);
+  height: var(--H);
+  transform: scale(calc(1 / var(--fl-step, 1)));
   transition: opacity 0.22s ease;
-}
-.fl-root[data-focus] .fl-heading,
-.fl-root[data-focus] .fl-wall,
-.fl-root[data-focus] .fl-hint {
-  opacity: 0;
   pointer-events: none;
+}
+.fl-body[data-focus] .fl-plane {
+  opacity: 0;
+}
+@container fl (max-width: 699.98px) {
+  .fl-plane {
+    position: relative;
+    top: 0;
+    margin-top: var(--fl-detail-top, 0px);
+    transform: none;
+  }
+  .fl-caption {
+    flex-direction: column;
+    gap: 1px;
+  }
+}
+@media (scripting: none) {
+  .fl-plane {
+    position: relative;
+    top: 0;
+    margin-top: var(--fl-detail-top, 0px);
+    transform: none;
+  }
 }
 
 .fl-heading {
   position: absolute;
   z-index: 2;
-  inset-inline-start: max(16px, 4%);
-  top: calc(var(--fl-detail-top, 0px) + clamp(16px, 7vh, 96px));
-  pointer-events: none;
+  inset-inline-start: max(var(--edge), var(--left));
+  top: calc(var(--head) * 0.1);
 }
 .fl-eyebrow {
   margin: 0 0 8px;
@@ -81,7 +187,7 @@
   font-family: var(--fl-font-display);
   font-weight: 620;
   font-stretch: 112%;
-  font-size: clamp(30px, 3.1vw, 58px);
+  font-size: clamp(28px, 3.1cqw, 58px);
   line-height: 1.08;
   letter-spacing: -0.018em;
 }
@@ -89,11 +195,9 @@
 .fl-wall {
   position: absolute;
   inset: 0;
-  z-index: 3;
   margin: 0;
   padding: 0;
   list-style: none;
-  pointer-events: none;
 }
 .fl-link {
   color: inherit;
@@ -103,21 +207,58 @@
 .fl-card {
   position: absolute;
   display: block;
+  left: calc(var(--left) + (var(--col) + var(--off)) * (var(--w) + var(--gap)));
+  top: calc(var(--first) + var(--row) * var(--pitch) - var(--w) / var(--aspect) * var(--baseline));
+  width: var(--w);
+  height: calc(var(--w) / var(--aspect));
   pointer-events: auto;
   cursor: pointer;
+}
+.fl-shelf {
+  position: absolute;
+  left: calc(var(--left) + (var(--col) + var(--off)) * (var(--w) + var(--gap)) + var(--w) * 0.015);
+  top: calc(var(--first) + var(--row) * var(--pitch));
+  width: calc(var(--w) * 0.97);
+  height: 8px;
+  border-radius: 1px;
+  background: var(--fl-tile);
+  border: 1px solid var(--fl-line);
+  transition: opacity 0.3s ease, box-shadow 0.18s ease;
+}
+.fl-body[data-gl="ready"] .fl-shelf {
+  opacity: 0;
+}
+.fl-body[data-gl="none"] .fl-link:hover .fl-shelf,
+.fl-body[data-gl="none"] .fl-link:focus-visible .fl-shelf {
+  background: var(--led);
+  box-shadow: 0 8px 26px var(--led);
 }
 .fl-poster {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  /* With scripts off a failed picture can still only show its name, never as broken text over the wall. */
+  color: transparent;
   transition: opacity 0.3s ease;
 }
-.fl-root[data-gl="ready"] .fl-poster {
+.fl-poster[data-error] {
+  visibility: hidden;
+}
+.fl-body[data-gl="ready"] .fl-poster {
   opacity: 0.001;
+}
+[dir="rtl"] .fl-poster {
+  transform: scaleX(-1);
 }
 .fl-caption {
   position: absolute;
+  /* The slab's front edge stands forward of the shoes' plane, so it lands a little further from the middle: about
+     12.6 px at the row's ends, at any width where the focal length follows the width. */
+  --p: calc((var(--col) + var(--off) + 0.5) / var(--cols) * 2 - 1);
+  left: calc(var(--left) + (var(--col) + var(--off)) * (var(--w) + var(--gap)) + var(--w) * 0.015 + var(--p) * 12.6px + 2px);
+  top: calc(var(--first) + var(--row) * var(--pitch) + 8px + 14px);
+  width: calc(var(--w) * 0.97 - 4px);
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -149,7 +290,7 @@
   z-index: 2;
   left: 0;
   right: 0;
-  bottom: clamp(10px, 3vh, 28px);
+  bottom: 0;
   margin: 0;
   text-align: center;
   font-size: 14px;
@@ -158,6 +299,11 @@
 }
 .fl-hint-touch {
   display: none;
+}
+@media (scripting: none) {
+  .fl-hint {
+    display: none;
+  }
 }
 @media (pointer: coarse) {
   .fl-hint-fine {
@@ -203,10 +349,10 @@
 .fl-focus {
   transition: opacity 0.32s ease;
 }
-.fl-root[data-bag] .fl-focus {
+.fl-body[data-bag] .fl-focus {
   opacity: 0.32;
 }
-.fl-root[data-bag] .fl-panel {
+.fl-body[data-bag] .fl-panel {
   opacity: 0;
   transition: opacity 0.2s ease;
   pointer-events: none;
@@ -248,6 +394,11 @@
   line-height: 1.02;
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+.fl-title[data-wrap] {
+  white-space: normal;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
 }
 .fl-title-mark {
   display: inline-block;
@@ -316,7 +467,8 @@
   bottom: 0;
   inset-inline-end: 0;
   width: var(--fl-panel-w, 34%);
-  padding: clamp(14px, 4vh, 44px) max(16px, 3.4%) clamp(14px, 3vh, 28px) 28px;
+  padding-block: clamp(14px, 4vh, 44px) clamp(14px, 3vh, 28px);
+  padding-inline: 28px max(16px, 3.4%, calc(var(--fl-panel-w, 34%) - 508px));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -404,9 +556,11 @@
 .fl-tile:hover:not([data-out]):not([data-on]) {
   border-color: var(--fl-ink);
 }
+/* The ring is the room's own ink: a shoe's colour may be close to the wall behind it. */
 .fl-tile[data-on] {
   background: var(--fl-led);
-  border-color: var(--fl-led);
+  border-color: var(--fl-ink);
+  box-shadow: inset 0 0 0 1px var(--fl-ink);
   color: var(--fl-led-ink);
   font-weight: 650;
 }
@@ -455,11 +609,13 @@
   cursor: pointer;
   transform: translateZ(0);
 }
+/* The svg is pulled in by half the stroke, so the whole line stays inside the button at any width. */
 .fl-pill-line {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0.75px;
+  width: calc(100% - 1.5px);
+  height: calc(100% - 1.5px);
+  overflow: visible;
   fill: none;
   stroke: var(--fl-line);
   stroke-width: 1.5;
@@ -482,9 +638,11 @@
 .fl-pill[data-state="another"] .fl-pill-line {
   stroke: transparent;
 }
+/* The text must read on the shoe's colour, on what that colour sweeps over, and so on every blend between the two. */
 .fl-pill[data-state="adding"] {
-  background: var(--fl-ink);
+  background: var(--fl-pill-base);
   color: var(--fl-pill-ink);
+  transition: background-color 0.14s linear, color 0.14s linear;
 }
 .fl-pill[data-state="adding"] .fl-pill-sweep {
   transform: translate3d(8%, 0, 0);
@@ -786,4 +944,201 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* No WebGL, or a lost context: the poster wall stays, and buying still works with a plain slide-in. */
+.fl-flat {
+  position: absolute;
+  inset-inline-start: 0;
+  top: var(--fl-detail-top, 0px);
+  bottom: 0;
+  inset-inline-end: var(--fl-panel-w, 34%);
+  container-type: size;
+  display: grid;
+  place-items: center;
+  animation: fl-slide 0.32s var(--fl-ease) both;
+}
+.fl-flat-frame {
+  position: relative;
+  width: min(78cqw, calc(62cqh * var(--aspect)));
+  aspect-ratio: var(--aspect);
+}
+.fl-flat img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+[dir="rtl"] .fl-flat img {
+  transform: scaleX(-1);
+}
+.fl-flat-shelf {
+  position: absolute;
+  left: 1.5%;
+  right: 1.5%;
+  top: calc(var(--baseline) * 100%);
+  height: 8px;
+  border-radius: 2px;
+  background: var(--fl-led);
+  box-shadow: 0 10px 34px var(--fl-led);
+}
+.fl-body[data-gl="none"] .fl-plane,
+.fl-body[data-gl="none"] .fl-canvas {
+  transition: none;
+}
+@keyframes fl-slide {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(18px * var(--fl-travel, 1)), 0, 0);
+  }
+}
+
+/* Stacked, on a phone or a tablet held upright: the shoe above, the panel as a sheet below, the button held above the
+   safe area. The sheet is solid: anything see-through here shows the next row of shoes. */
+.fl-body[data-stack] .fl-stage-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  inset-inline: var(--edge);
+  top: calc(var(--fl-detail-top, 0px) + 4px);
+}
+.fl-body[data-stack] .fl-back {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  margin: 0;
+  justify-content: center;
+}
+.fl-body[data-stack] .fl-back-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fl-body[data-stack] .fl-title {
+  margin: 0;
+  min-width: 0;
+}
+.fl-body[data-stack] .fl-stage-foot {
+  top: calc(max(50%, 100% - 440px) - 50px);
+  bottom: auto;
+  inset-inline: var(--edge);
+  gap: 6px;
+}
+.fl-body[data-stack] .fl-views {
+  gap: 2px;
+  min-width: 0;
+}
+.fl-body[data-stack] .fl-view {
+  padding: 0 clamp(5px, 2cqw, 14px);
+}
+.fl-body[data-stack] .fl-panel {
+  top: max(50%, calc(100% - 440px));
+  bottom: 0;
+  width: 100%;
+  overscroll-behavior: contain;
+  justify-content: flex-start;
+  padding: 16px var(--edge) 0;
+  background: var(--fl-sheet);
+  border-top: 1px solid var(--fl-glass-edge);
+  border-radius: 18px 18px 0 0;
+}
+.fl-body[data-stack] .fl-buy {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--fl-sheet) 14px);
+  order: 9;
+}
+.fl-body[data-stack] .fl-reserved {
+  min-height: 24px;
+}
+.fl-body[data-stack] .fl-flat {
+  inset: calc(var(--fl-detail-top, 0px) + 48px) 0 auto;
+  height: calc(max(50%, 100% - 440px) - var(--fl-detail-top, 0px) - 100px);
+}
+/* A short phone keeps what buying needs on one sheet. */
+@media (max-height: 700px) {
+  .fl-body[data-stack] .fl-desc {
+    display: none;
+  }
+  .fl-body[data-stack] .fl-panel {
+    gap: 6px;
+    padding-top: 10px;
+  }
+  .fl-body[data-stack] .fl-tile {
+    min-height: 40px;
+  }
+  .fl-body[data-stack] .fl-pill {
+    margin-top: 2px;
+  }
+  .fl-body[data-stack] .fl-reserved {
+    min-height: 18px;
+    margin-top: 2px;
+  }
+}
+@container fl (max-width: 699.98px) {
+  .fl-canvas {
+    touch-action: pan-y;
+  }
+  .fl-bag-panel {
+    width: 100%;
+  }
+  .fl-plane {
+    margin-bottom: 52px;
+  }
+  .fl-hint {
+    top: 100%;
+    bottom: auto;
+    padding-top: 22px;
+  }
+}
+
+/* Reduced motion: nothing travels. Things simply appear or fade. */
+@media (prefers-reduced-motion: reduce) {
+  .fl-rise,
+  .fl-back {
+    transform: none;
+  }
+  .fl-focus[data-show] .fl-rise,
+  .fl-focus[data-show] .fl-back {
+    transition: opacity 0.16s linear;
+  }
+  .fl-flat {
+    animation: none;
+  }
+  .fl-bag-panel,
+  [dir="rtl"] .fl-bag-panel {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.18s linear;
+  }
+  .fl-bag[data-open] .fl-bag-panel {
+    opacity: 1;
+    transition: opacity 0.18s linear;
+  }
+  .fl-pill-sweep {
+    display: none;
+  }
+  .fl-pill[data-state="adding"] {
+    background: var(--fl-pill-fill);
+  }
+  .fl-pill-check,
+  .fl-pill-label {
+    transition: none;
+  }
+}
+
+/* At full width there is no room left to see through the bag: solid, or the view under it shows as a ghost. */
+.fl-body[data-stack] .fl-bag-panel {
+  background: var(--fl-sheet);
+  border-inline-start: 0;
+}
+@container fl (max-width: 699.98px) {
+  .fl-bag-panel {
+    background: var(--fl-sheet);
+    border-inline-start: 0;
+  }
 }

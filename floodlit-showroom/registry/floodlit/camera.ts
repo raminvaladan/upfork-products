@@ -18,22 +18,44 @@ export function focalLength(width: number): number {
   return Math.min(1700, Math.max(900, width * 0.9));
 }
 
-export function restPose(layout: WallLayout, width: number, height: number): Pose {
+/** Below this width the wall is taller than the window, and ordinary page scrolling carries the camera down it. */
+export const TALL_WIDTH = 700;
+
+/** Too narrow for a panel beside the shoe, or a tablet held upright: the shoe goes above and the panel below it. */
+export function isStacked(width: number, height: number): boolean {
+  return width < TALL_WIDTH || (width < 1100 && height > width * 1.1);
+}
+
+/**
+ * At rest the shoes' plane is 1:1 with CSS pixels, so a poster laid out by CSS alone lands exactly where the room
+ * draws the same shoe. The wall behind is a little smaller, the slab's edge a little larger, as they should be.
+ */
+export function restPose(layout: WallLayout, width: number, height: number, scrollY = 0, top = 0): Pose {
   const f = focalLength(width);
-  // A short window steps back: the layout never changes by height.
-  const stepBack = Math.max(1, layout.contentHeight / height);
+  if (width < TALL_WIDTH) {
+    return { x: width / 2, y: scrollY + height / 2, z: f + SHOE_Z, pitch: 0, yaw: 0, shiftX: 0, shiftY: 0 };
+  }
+  // A short window steps back: the layout never changes by height. The host's header keeps its own strip on top.
+  const room = Math.max(1, height - top);
+  const stepBack = Math.max(1, layout.contentHeight / room);
   // The camera's eye sits level with the middle of the shelves, so the rows above it are seen from below
   // and the rows below it from above. A lens shift keeps the page itself where it belongs.
   const first = layout.slots[0]?.slab.y ?? 0;
   const last = layout.slots[layout.slots.length - 1]?.slab.y ?? 0;
   const eye = (first + last) / 2;
   const pageCentre = layout.contentHeight / 2;
-  const shiftY = -((eye - pageCentre) / stepBack / height) * 2;
-  return { x: width / 2, y: eye, z: f * stepBack, pitch: 0, yaw: 0, shiftX: 0, shiftY };
+  const screenEye = top + room / 2 + (eye - pageCentre) / stepBack;
+  const shiftY = -((screenEye / height) * 2 - 1);
+  return { x: width / 2, y: eye, z: f * stepBack + SHOE_Z, pitch: 0, yaw: 0, shiftX: 0, shiftY };
 }
 
 /** The share of the view the panel keeps for itself, on the side the shoe is not. */
 export const PANEL_SHARE = 0.34;
+
+/** Where the sheet starts when stacked: half the window, or only what its content needs on a tall one. */
+export function sheetTop(height: number): number {
+  return Math.max(height * 0.5, height - 440);
+}
 
 export type FocusFrame = {
   pose: Pose;
@@ -48,9 +70,30 @@ export type FocusFrame = {
  * somewhat left of centre with room for the panel. The camera stays directly in front of the shoe and a
  * lens shift moves it left, so the shoe is seen head-on, whatever the window's shape.
  */
-export function focusFrame(slot: Slot, width: number, height: number, rtl = false): FocusFrame {
+export function focusFrame(slot: Slot, width: number, height: number, rtl = false, top = 0): FocusFrame {
   const f = focalLength(width);
   const { card } = slot;
+  if (isStacked(width, height)) {
+    // The shoe in the upper part, the panel as a sheet below. Neighbours may show at the sides.
+    // Clear of the host's header and the row with the back button, and above the walking buttons.
+    const visible = card.h * 0.9;
+    // The slab's thickness and its front edge count too: the buttons sit under the slab, not on it.
+    const under = 26;
+    const ceiling = Math.max(height * 0.1, top + 52);
+    const floor = sheetTop(height) - 62;
+    const scale = Math.min((width * 0.9) / card.w, Math.max(height * 0.2, floor - ceiling) / (visible + under));
+    const spare = Math.max(0, floor - ceiling - (visible + under) * scale);
+    const baseY = slot.slab.y;
+    const screenY = ceiling + spare * 0.5 + visible * scale;
+    const z = SHOE_Z + f / scale;
+    const y = baseY - (visible * scale * 0.5) / scale;
+    const screenCamY = screenY - (baseY - y) * scale;
+    return {
+      pose: { x: card.x + card.w / 2, y, z, pitch: 0, yaw: 0, shiftX: 0, shiftY: -((screenCamY / height) * 2 - 1) },
+      panelLeft: 1,
+      panelFade: [2, 3],
+    };
+  }
   const panel = Math.min(Math.max(340, width * PANEL_SHARE), width * 0.5);
   const roomW = width - panel;
   const visibleH = card.h * 0.9;
@@ -72,7 +115,9 @@ export function focusFrame(slot: Slot, width: number, height: number, rtl = fals
     pose: { x: centreX, y, z, pitch: 0, yaw: 0, shiftX, shiftY },
     panelLeft: rtl ? panel / width : roomW / width,
     // Right after this shoe's own slab: a neighbour half faded further out reads as a smudge, not a shoe.
-    panelFade: [(screenX + (card.w / 2) * scale) / width + 0.012, (screenX + (card.w / 2) * scale) / width + 0.05],
+    panelFade: rtl
+      ? [(screenX - (card.w / 2) * scale) / width - 0.012, (screenX - (card.w / 2) * scale) / width - 0.05]
+      : [(screenX + (card.w / 2) * scale) / width + 0.012, (screenX + (card.w / 2) * scale) / width + 0.05],
   };
 }
 

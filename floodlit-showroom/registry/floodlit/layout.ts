@@ -46,7 +46,7 @@ export function columnsFor(width: number, count: number): number {
   return 2;
 }
 
-export function layoutWall(width: number, shoes: readonly ShoeShape[]): WallLayout {
+export function layoutWall(width: number, shoes: readonly ShoeShape[], rtl = false): WallLayout {
   const cols = Math.max(1, columnsFor(width, shoes.length));
   const rows = Math.ceil(shoes.length / cols);
   const edge = Math.max(16, width * 0.04);
@@ -67,7 +67,8 @@ export function layoutWall(width: number, shoes: readonly ShoeShape[]): WallLayo
     const col = index - row * cols;
     // An odd last row is centred, with the wall continuing behind it.
     const rowLeft = left + ((cols - inRow) * (shoeWidth + gap)) / 2;
-    const cardX = rowLeft + col * (shoeWidth + gap);
+    const place = rtl ? inRow - 1 - col : col;
+    const cardX = rowLeft + place * (shoeWidth + gap);
     const cardH = shoeWidth / shoe.aspect;
     const baseY = firstBaseline + row * pitch;
     const slabInset = shoeWidth * 0.015;
@@ -80,7 +81,9 @@ export function layoutWall(width: number, shoes: readonly ShoeShape[]): WallLayo
       card: { x: cardX, y: baseY - cardH * shoe.baseline, w: shoeWidth, h: cardH },
       slab: { x0, x1, y: baseY },
       strip: { x0: x0 + 9, x1: x1 - 9, y: baseY + SLAB.thick / 2, z: SLAB.zBack + SLAB.depth },
-      contact: [cardX + shoe.contact[0] * shoeWidth, cardX + shoe.contact[1] * shoeWidth],
+      contact: rtl
+        ? [cardX + (1 - shoe.contact[1]) * shoeWidth, cardX + (1 - shoe.contact[0]) * shoeWidth]
+        : [cardX + shoe.contact[0] * shoeWidth, cardX + shoe.contact[1] * shoeWidth],
       captionY: baseY + SLAB.thick + 14,
     };
   });

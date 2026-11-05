@@ -38,16 +38,23 @@ uniform float uReflectGain;
 uniform vec2 uPanelFade;
 uniform float uPanelAmount;
 uniform vec2 uViewport;
+uniform float uFlip;
+
+float panelKeep(float x) {
+  return uPanelFade.x < uPanelFade.y ? 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, x) : smoothstep(uPanelFade.y, uPanelFade.x, x);
+}
 
 void main() {
   vec3 V = normalize(uCamera - vWorld);
   vec3 N = vNormal;
   float ndv = abs(dot(N, V));
-  float fresnel = pow(1.0 - ndv, 4.0);
+  float fresnel = pow(max(1.0 - ndv, 0.0), 4.0);
 
   // How far this pixel is from the edge of its face, in world units.
   vec3 dd = min(vWorld - uBoxMin, uBoxMax - vWorld);
   float edge = abs(N.z) > 0.5 ? min(dd.x, dd.y) : (abs(N.y) > 0.5 ? min(dd.x, dd.z) : min(dd.y, dd.z));
+  // With multisampling a sample may sit just outside the face, where this goes negative: that made a white dot.
+  edge = max(edge, 0.0);
   float px = max(fwidth(edge), 1e-3);
   float rim = exp(-edge / max(0.9, px * 1.1));
 
@@ -93,6 +100,7 @@ void main() {
       vec3 R = vec3(I.x, -I.y, I.z);
       vec2 hit = vWorld.xy + R.xy * ((uShoeZ - vWorld.z) / R.z);
       vec2 uv = (hit - uShoeRect.xy) / (uShoeRect.zw - uShoeRect.xy);
+      if (uFlip > 0.5) uv.x = 1.0 - uv.x;
       float up = (uBaselineY - hit.y) / (uShoeRect.w - uShoeRect.y);
       if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0 && up > -0.02) {
         vec4 s = texture(uShoe, uv, 2.0);
@@ -108,6 +116,6 @@ void main() {
   // `shade` darkens what is behind, as a black layer with this alpha does.
   float a = 1.0 - (1.0 - alpha) * (1.0 - shade);
   float fade = 1.0;
-  if (uPanelAmount > 0.0) fade = mix(1.0, 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, gl_FragCoord.x / uViewport.x), uPanelAmount);
+  if (uPanelAmount > 0.0) fade = mix(1.0, panelKeep(gl_FragCoord.x / uViewport.x), uPanelAmount);
   outColor = vec4(rgb, a) * fade;
 }

@@ -21,9 +21,15 @@ uniform vec2 uPanelFade;  // screen share where a neighbour starts to fade and w
 uniform float uPanelAmount;
 uniform float uFadeAll;
 uniform vec2 uViewport;
+uniform float uFlip;
+
+float panelKeep(float x) {
+  return uPanelFade.x < uPanelFade.y ? 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, x) : smoothstep(uPanelFade.y, uPanelFade.x, x);
+}
 
 void main() {
-  vec4 s = texture(uShoe, vFace, uMipBias);
+  vec2 uv = uFlip > 0.5 ? vec2(1.0 - vFace.x, vFace.y) : vFace;
+  vec4 s = texture(uShoe, uv, uMipBias);
   if (s.a < 0.002) discard;
   vec3 albedo = srgbToLinear(clamp(s.rgb / s.a, 0.0, 1.0));
 
@@ -35,7 +41,7 @@ void main() {
   float a = s.a * uFadeAll;
   if (uPanelAmount > 0.0) {
     float x = gl_FragCoord.x / uViewport.x;
-    a *= mix(1.0, 1.0 - smoothstep(uPanelFade.x, uPanelFade.y, x), uPanelAmount);
+    a *= mix(1.0, panelKeep(x), uPanelAmount);
   }
   outColor = vec4(lit * a, a);
 }

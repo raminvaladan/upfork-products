@@ -12,3 +12,4 @@ __pycache__/
 docs/photos-sheet-*.png
 # Stills and the harness that makes them stay on this machine
 .review/
+AGENTS.md

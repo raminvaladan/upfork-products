@@ -22,6 +22,8 @@ export type RoomShoe = {
 };
 
 export type RoomAssets = {
+  /** Right to left: the shoes face the other way. */
+  flip?: boolean;
   shoes: RoomShoe[];
   wall: { albedo: string; normal: string; detail: string };
   noise: string;
@@ -193,6 +195,8 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
   };
   const shoeTextures: WebGLTexture[] = [];
   let shoes: RoomShoe[] = [];
+  let flip = 0;
+  const failedShoes = new Set<number>();
   let leds: (readonly [number, number, number])[] = [];
 
   async function loadBitmap(url: string, options: ImageBitmapOptions): Promise<ImageBitmap> {
@@ -232,6 +236,14 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     bitmap.close();
   }
 
+  function emptyShoe(index: number) {
+    const texture = shoeTextures[index] ?? (shoeTextures[index] = gl!.createTexture()!);
+    gl!.bindTexture(gl!.TEXTURE_2D, texture);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA8, 1, 1, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, new Uint8Array(4));
+    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR);
+    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MAG_FILTER, gl!.LINEAR);
+  }
+
   async function loadShadow(layer: number, shoe: RoomShoe) {
     const response = await fetch(shoe.shadow.file);
     const blob = await response.blob();
@@ -255,6 +267,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
   async function load(assets: RoomAssets) {
     shoes = assets.shoes;
     leds = shoes.map((s) => hexToLinear(s.ledColor));
+    flip = assets.flip ? 1 : 0;
     const raw: ImageBitmapOptions = { premultiplyAlpha: "none", colorSpaceConversion: "none" };
     const [albedo, normal, detail, noise] = await Promise.all([
       loadBitmap(assets.wall.albedo, raw),
@@ -275,19 +288,29 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     gl!.texParameteri(gl!.TEXTURE_2D_ARRAY, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
     gl!.texParameteri(gl!.TEXTURE_2D_ARRAY, gl!.TEXTURE_MAX_LEVEL, 4);
 
+    // One picture failing must not take the others with it: its slab and caption stay, and its link still works.
     await Promise.all(
       shoes.map(async (shoe, i) => {
-        const bitmap = await loadBitmap(shoe.src, { premultiplyAlpha: "premultiply", colorSpaceConversion: "none" });
-        shoeTexture(i, bitmap);
-        await loadShadow(i, shoe);
+        emptyShoe(i);
+        try {
+          const bitmap = await loadBitmap(shoe.src, { premultiplyAlpha: "premultiply", colorSpaceConversion: "none" });
+          shoeTexture(i, bitmap);
+          await loadShadow(i, shoe);
+        } catch {
+          failedShoes.add(i);
+        }
       }),
     );
   }
 
   async function useLarge(index: number) {
     const url = shoes[index]?.large;
-    if (!url) return;
-    shoeTexture(index, await loadBitmap(url, { premultiplyAlpha: "premultiply", colorSpaceConversion: "none" }));
+    if (!url || failedShoes.has(index)) return;
+    try {
+      shoeTexture(index, await loadBitmap(url, { premultiplyAlpha: "premultiply", colorSpaceConversion: "none" }));
+    } catch {
+      // The smaller picture stays. The walk never waits for this one.
+    }
   }
 
   // Render targets, rebuilt only when the size changes.
@@ -408,6 +431,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
       g.uniform1f(p.u.uTorchPower, state.torch.power);
       g.uniform2f(p.u.uPanelFade, state.panelFade[0], state.panelFade[1]);
       g.uniform2f(p.u.uViewport, targetW, targetH);
+      g.uniform1f(p.u.uFlip, flip);
       g.uniform1i(p.u.uCount, n);
       const rects = new Float32Array(n * 4);
       const bases = new Float32Array(n * 3);
@@ -501,6 +525,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
       g.uniform1f(slabP.u.uReflectGain, L.reflectGain * (st.exposure / Math.max(L.shoeExposure, 0.01)));
       g.uniform2f(slabP.u.uPanelFade, state.panelFade[0], state.panelFade[1]);
       g.uniform1f(slabP.u.uPanelAmount, st.panelAmount);
+      g.uniform1f(slabP.u.uFlip, flip);
       g.uniform2f(slabP.u.uViewport, targetW, targetH);
 
       const size: [number, number, number] = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
@@ -537,6 +562,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
         g.uniform2f(p.u.uPanelFade, state.panelFade[0], state.panelFade[1]);
         g.uniform1f(p.u.uPanelAmount, st.panelAmount);
         g.uniform1f(p.u.uFadeAll, st.fade);
+        g.uniform1f(p.u.uFlip, flip);
         g.uniform2f(p.u.uViewport, targetW, targetH);
         g.drawArrays(g.TRIANGLES, 0, 6);
       }

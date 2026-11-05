@@ -1,6 +1,6 @@
 // What the room does over time: one camera pose on a spring, one spring per light and per shelf, and a loop that
 // draws only while something is changing. No DOM and no React state during motion, so it can move to a worker.
-import { focalLength, focusFrame, restPose, type FocusFrame, type Pose } from "./camera";
+import { focalLength, focusFrame, restPose, TALL_WIDTH, type FocusFrame, type Pose } from "./camera";
 import type { Engine, RoomState, ShoeState } from "./engine";
 import { SHOE_Z, SLAB, type WallLayout } from "./layout";
 import { lightingAt, type Lighting } from "./lighting";
@@ -25,6 +25,11 @@ export type RoomOptions = {
   onFrame?: (info: FrameInfo) => void;
   /** The walk has reached the point where the panel may enter: the path is clear of it. */
   onPanelClear?: () => void;
+  /** No walking and no torch. States change at once, and the page crossfades them. Light still answers hover. */
+  reduced?: boolean;
+  rtl?: boolean;
+  /** Height of the host's header over the top of the room. */
+  detailTop?: number;
 };
 
 export type FrameInfo = {
@@ -53,7 +58,11 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function createRoom(engine: Engine, options: RoomOptions = {}) {
   const now = options.now ?? (() => performance.now());
-  const hasTorch = options.torch ?? true;
+  const reduced = options.reduced ?? false;
+  const rtl = options.rtl ?? false;
+  const detailTop = options.detailTop ?? 0;
+  const hasTorch = (options.torch ?? true) && !reduced;
+  let scrollY = 0;
 
   let layout: WallLayout | null = null;
   let cssW = 0;
@@ -205,7 +214,7 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
       shoeStates.push({ level: 0, exposure: lighting.shoeExposure, mipBias: 0, fade: 1, panelAmount: 0 });
     }
     if (first || focused < 0) {
-      goal = toGoal(restPose(next, width, height));
+      goal = toGoal(restPose(next, width, height, scrollY, detailTop));
       if (first) {
         pose.x.x = goal.x;
         pose.y.x = goal.y;
@@ -216,7 +225,7 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
         torchY.x = torchTargetY = goal.y;
       }
     } else {
-      frameInfo = focusFrame(next.slots[focused], width, height);
+      frameInfo = focusFrame(next.slots[focused], width, height, rtl, detailTop);
       panelFade = frameInfo.panelFade;
       goal = toGoal(frameInfo.pose);
     }
@@ -250,21 +259,32 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     focused = index;
     for (const s of shelves) s.levelTarget = 0;
     focusSince = now();
-    frameInfo = focusFrame(slot, cssW, cssH);
+    frameInfo = focusFrame(slot, cssW, cssH, rtl, detailTop);
     panelFade = frameInfo.panelFade;
     const to = toGoal(frameInfo.pose);
     dimTarget = 1;
     shelves[index].level.x = 1;
     shelves[index].level.v = 0;
-    if (instant) {
+    if (instant || reduced) {
+      closer.zoom.x = 1;
+      closerTarget = { zoom: 1, u: 0.5, v: 0.5, omega: 8 };
       pose.x.x = to.x;
       pose.y.x = to.y;
       pose.logD.x = to.logD;
       pose.shiftX.x = to.shiftX;
       pose.shiftY.x = to.shiftY;
+      pose.x.v = pose.y.v = pose.logD.v = pose.shiftX.v = pose.shiftY.v = 0;
       dim.x = 1;
       goal = to;
       path = null;
+      for (let i = 0; i < shelves.length; i++) {
+        const s = shelves[i];
+        const isFocus = i === index;
+        s.exposure.x = isFocus ? 1 : mix(0.3, 0.86, day);
+        s.mip.x = isFocus ? 0 : 1.6;
+        s.amount.x = isFocus ? 0 : 1;
+      }
+      options.onPanelClear?.();
       wake();
       return;
     }
@@ -319,12 +339,32 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     if (!layout || focused < 0) return;
     const index = focused;
     const slot = layout.slots[index];
-    const to = toGoal(restPose(layout, cssW, cssH));
+    const to = toGoal(restPose(layout, cssW, cssH, scrollY, detailTop));
     focused = -1;
     frameInfo = null;
     dimTarget = 0;
     lookTargetX = lookTargetY = 0;
     closerTarget = { zoom: 1, u: 0.5, v: 0.5, omega: 8 };
+    if (reduced) {
+      closer.zoom.x = 1;
+      pose.x.x = to.x;
+      pose.y.x = to.y;
+      pose.logD.x = to.logD;
+      pose.shiftX.x = to.shiftX;
+      pose.shiftY.x = to.shiftY;
+      pose.x.v = pose.y.v = pose.logD.v = pose.shiftX.v = pose.shiftY.v = 0;
+      dim.x = 0;
+      goal = to;
+      path = null;
+      for (const s of shelves) {
+        s.exposure.x = lighting.shoeExposure;
+        s.mip.x = 0;
+        s.amount.x = 0;
+        s.level.x = 0;
+      }
+      wake();
+      return;
+    }
     const cx = slot.card.x + slot.card.w / 2;
     const cy = slot.slab.y - slot.card.h * 0.4;
     shelves[index].levelTarget = 1;
@@ -365,6 +405,20 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     wake();
   }
 
+  /** On a phone the page's own scrolling carries the camera down the wall. Nothing is hijacked. */
+  function setScroll(y: number) {
+    scrollY = y;
+    if (focused >= 0 || !layout || cssW >= TALL_WIDTH) return;
+    const g = toGoal(restPose(layout, cssW, cssH, y, detailTop));
+    if (!path) {
+      goal = g;
+      // The page has already moved: the room moves with it in the same frame, with no spring behind it.
+      pose.y.x = g.y;
+      pose.y.v = 0;
+      wake();
+    }
+  }
+
   /** The strip brightens once: an answer to a click that needs one. */
   function pulse(index: number) {
     if (!shelves[index]) return;
@@ -388,7 +442,7 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
   function focusBox(index: number) {
     if (!layout) return null;
     const slot = layout.slots[index];
-    const frame = focusFrame(slot, cssW, cssH);
+    const frame = focusFrame(slot, cssW, cssH, rtl, detailTop);
     const g = toGoal(frame.pose);
     const [x0, y0] = screenOf(slot.card.x, slot.card.y, g);
     const [x1, y1] = screenOf(slot.card.x + slot.card.w, slot.slab.y, g);
@@ -497,7 +551,10 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
         }
         const lit = isFocus || isHover || s.levelTarget > 0;
         const levelGoal = lit ? 1 : 0;
-        if (levelGoal > s.level.x) underdamped(s.level, levelGoal, 17, 0.84, dt);
+        if (levelGoal > s.level.x) {
+          if (reduced) critical(s.level, levelGoal, 24, dt);
+          else underdamped(s.level, levelGoal, 17, 0.84, dt);
+        }
         else critical(s.level, levelGoal, 11, dt);
         const exposureGoal = isFocus ? 1 : dimTarget > 0 ? mix(0.3, 0.86, day) : isHover ? mix(0.98, 1, day) : L.shoeExposure;
         critical(s.exposure, exposureGoal, 7, dt);
@@ -586,6 +643,12 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
   function step1(t: number) {
     const dtMs = lastT ? t - lastT : 16.7;
     lastT = t;
+    // A hidden tab or a long stall pauses the walk. It carries on from where it was, rather than jumping ahead.
+    if (dtMs > 120) {
+      const paused = dtMs - 16.7;
+      if (path) path.t0 += paused;
+      carry.t0 += paused;
+    }
     const moving = advance(t, dtMs);
     if (moving) {
       forced = false;
@@ -628,6 +691,7 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     },
     /** Something outside changed, such as a larger texture arriving: draw again. */
     wake,
+    setScroll,
     pulse,
     setBag,
     closerLook,

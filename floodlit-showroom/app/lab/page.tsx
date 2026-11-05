@@ -1,25 +1,17 @@
-"use client";
+import Lab from "./lab";
 
-import { useState } from "react";
-import { Floodlit } from "../../registry/floodlit";
-import { varsaShoes } from "../../registry/demos/varsa-data";
-
-/** For proofs only: the first add is rejected, so the pill's error state can be tested. */
-export default function Lab() {
-  const [failed, setFailed] = useState(false);
+/** For proofs only, never shipped: the same component under the conditions the proofs need. */
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const q = await searchParams;
   return (
-    <Floodlit
-      shoes={varsaShoes}
-      theme="dark"
-      eyebrow="The night session"
-      heading="Lab"
-      onAddToBag={async () => {
-        await new Promise((r) => setTimeout(r, 120));
-        if (!failed) {
-          setFailed(true);
-          throw new Error("The shop did not answer. Your size is still chosen.");
-        }
-      }}
+    <Lab
+      count={Number(q.count ?? 10)}
+      theme={q.theme === "light" || q.theme === "auto" ? q.theme : "dark"}
+      rtl={q.rtl === "1"}
+      fail={q.fail === "1"}
+      broken={q.broken === undefined ? -1 : Number(q.broken)}
+      long={q.long === "1"}
+      section={q.section === "1"}
     />
   );
 }

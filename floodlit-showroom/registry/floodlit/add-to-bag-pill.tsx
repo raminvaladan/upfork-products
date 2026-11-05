@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
+import { contrastInk } from "./lighting";
 
 export type PillState = "needs-size" | "ready" | "adding" | "added" | "error" | "another";
 
@@ -26,13 +27,14 @@ export const AddToBagPill = forwardRef<HTMLButtonElement, AddToBagPillProps>(fun
       className="fl-pill"
       data-state={state}
       aria-busy={busy || undefined}
-      style={{ "--fl-pill-fill": color, "--fl-pill-ink": ink } as React.CSSProperties}
+      style={{ "--fl-pill-fill": color, "--fl-pill-ink": ink, "--fl-pill-base": contrastInk(ink) } as React.CSSProperties}
       onClick={() => {
         if (!busy) onClick();
       }}
     >
-      <svg className="fl-pill-line" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 300 56">
-        <rect x="0.75" y="0.75" width="298.5" height="54.5" rx="27.25" ry="27.25" vectorEffect="non-scaling-stroke" />
+      {/* No viewBox: a stretched one turns round ends into points on a wide pill. */}
+      <svg className="fl-pill-line" aria-hidden="true">
+        <rect width="100%" height="100%" rx="27.25" ry="27.25" />
       </svg>
       <span className="fl-pill-sweep" aria-hidden="true" />
       <span className="fl-pill-text">
