@@ -8,24 +8,14 @@
  *
  * The folder holds reel.mjs (the config) and the product's frames from capture.mjs.
  */
-import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { chromium, CHROME, FFMPEG } from "./tools.mjs";
+
 const here = dirname(fileURLToPath(import.meta.url));
-// playwright-core from whichever product has its dependencies installed (Sofreh's, or any other's).
-const { chromium } = (() => {
-  for (const p of ["sofreh", "maple-steakhouse-hero", "velvet-sidebar", "duet-sidebar"]) {
-    try {
-      return createRequire(resolve(here, `../${p}/package.json`))("playwright-core");
-    } catch {}
-  }
-  throw new Error("playwright-core: run pnpm install in one of the products (sofreh, say)");
-})();
-const FFMPEG = "C:/Users/RAMIN/AppData/Local/Programs/Python/Python313/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe";
-const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const FPS = 30;
 
 const dir = resolve(here, process.argv[2]);

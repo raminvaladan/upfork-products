@@ -1,0 +1,18 @@
+TITLE
+Pacewall — a shoe wall for online stores, in React and Tailwind CSS
+
+CAPTION
+Click a shoe, and the shoe itself comes to you. 👟
+
+Pacewall is a wall of sports shoes for online stores, in React and Tailwind CSS. Every shoe stands on its own slim shelf. Shuffle, sort or filter, and the shoes lift off and land in their new places. Click one and that same shoe travels off its shelf into a detail view, you pick a size and add it to the bag, and it travels back to its place. Light and dark themes, phones, keyboard and screen readers, about 20 KB of JavaScript and no animation library. Free and MIT. The pictures in the demo are stand-ins, so bring your own.
+
+💬 Comment PACEWALL and we'll DM you the link.
+
+#react #nextjs #tailwindcss #ecommerce #webanimation #frontend #uidesign #webdev #opensource #upfork
+
+COMMENT KEYWORD
+PACEWALL
+
+DM REPLY
+Here's Pacewall 👟 the free, MIT shoe wall for React and Tailwind CSS. Try it live on the page:
+https://upfork.dev/products/shoe-store-product-grid-react

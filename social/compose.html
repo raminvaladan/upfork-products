@@ -8,10 +8,10 @@
   calls init(config) once, then render(t) per frame and screenshots it.
 -->
 <style>
-@font-face { font-family: News; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 800; font-style: normal; }
-@font-face { font-family: News; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; }
-@font-face { font-family: Geist; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/src/app/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
-@font-face { font-family: GeistMono; src: url("file:///C:/Ramin/irinlayer/irinlayer/frontend/src/app/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: News; src: url("brand/fonts/newsreader-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 800; font-style: normal; }
+@font-face { font-family: News; src: url("brand/fonts/newsreader-latin-opsz-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; }
+@font-face { font-family: Geist; src: url("brand/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: GeistMono; src: url("brand/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0b0c; color: #f0f0f1; font-family: Geist, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -243,7 +243,7 @@ window.render = async (t) => {
   world.style.filter = endIn > 0.01 ? `blur(${(22 * endIn).toFixed(2)}px) brightness(${(1 - 0.55 * endIn).toFixed(3)})` : "none";
   $("#shade").style.background =
     `radial-gradient(110% 70% at 50% ${((cam.ay / OUT_H) * 100).toFixed(1)}%, rgba(11,11,12,0) 45%, rgba(11,11,12,${(0.35 + 0.25 * cam.near).toFixed(3)}) 100%),` +
-    `linear-gradient(rgba(11,11,12,${(0.66 * cam.near).toFixed(3)}) 0%, rgba(11,11,12,0) 34%, rgba(11,11,12,0) 74%, rgba(11,11,12,${(0.5 * cam.near).toFixed(3)}) 100%),` +
+    `linear-gradient(rgba(11,11,12,${((C.topShade?.strength ?? 0.66) * cam.near).toFixed(3)}) 0%, rgba(11,11,12,0) ${C.topShade?.to ?? 34}%, rgba(11,11,12,0) 74%, rgba(11,11,12,${(0.5 * cam.near).toFixed(3)}) 100%),` +
     `rgba(11,11,12,${(0.45 * endIn).toFixed(3)})`;
 
   // the top mark, all along, gone for the end card

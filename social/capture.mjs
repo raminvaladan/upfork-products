@@ -25,22 +25,13 @@
  *
  * Videos and audio play on the virtual clock as well (play() marks them playing; every step seeks them on).
  */
-import { createRequire } from "node:module";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { chromium, CHROME } from "./tools.mjs";
+
 const here = dirname(fileURLToPath(import.meta.url));
-// playwright-core from whichever product has its dependencies installed (Sofreh's, or any other's).
-const { chromium } = (() => {
-  for (const p of ["sofreh", "maple-steakhouse-hero", "velvet-sidebar", "duet-sidebar"]) {
-    try {
-      return createRequire(resolve(here, `../${p}/package.json`))("playwright-core");
-    } catch {}
-  }
-  throw new Error("playwright-core: run pnpm install in one of the products (sofreh, say)");
-})();
-const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const FPS = 30, STEPS = 2, DT = 1 / (FPS * STEPS);
 
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
@@ -110,8 +101,13 @@ const VIRTUAL_TIME = `(() => {
   const tick = (ms) => {
     now += ms;
     for (const a of document.getAnimations()) {
+      if (a.__vtDone) continue;
       if (!a.__vt) { a.__vt = 1; a.pause(); }
       try { a.currentTime = (Number(a.currentTime) || 0) + ms; } catch {}
+      // a paused animation never finishes on its own: one that has run its length is finished by hand, so its
+      // onfinish, its finished promise and transitionend come on our clock (a flight's landing hangs on them, say)
+      const end = a.effect?.getComputedTiming().endTime;
+      if (Number.isFinite(end) && a.currentTime >= end) { a.__vtDone = 1; try { a.finish(); } catch {} }
     }
     for (const v of media()) {
       if (!v.__vtSeen) { v.__vtSeen = 1; if (v.autoplay) v.__vtPlaying = true; realPause.call(v); }
