@@ -50,6 +50,8 @@ const installProbe = () =>
           bottom: rect?.bottom ?? 0,
           x: rect ? rect.left + rect.width / 2 : 0,
           strength: seen * (1 - cover),
+          // The strongest of the stage's own controls: back, previous and next, the views.
+          controls: Math.max(0, ...[...document.querySelectorAll(".pw-back, .pw-nav, .pw-views")].map((el) => Number(getComputedStyle(el).opacity))),
           away: source?.dataset.away === "true",
           open: !!shoe,
           scrollY: window.scrollY,
@@ -103,7 +105,11 @@ function summariseOpen(data, slotRect) {
     if (grown > 0.7) worst = Math.max(worst, f.strength);
   }
   const dts = data.frames.map((f) => f.dt);
+  // While the wall can still be seen, the controls must not sit over it.
+  const overWall = frames.filter((f) => f.strength > 0.02);
   return {
+    controlsOverWall: +Math.max(0, ...overWall.map((f) => f.controls)).toFixed(3),
+    controlsAtEnd: +(frames.at(-1)?.controls ?? 0).toFixed(3),
     firstFrameAfterClickMs: +(frames[0]?.now - data.clickAt).toFixed(1),
     firstMoveAfterClickMs: firstMove ? +(firstMove.now - data.clickAt).toFixed(1) : null,
     travelMs: +(landed.now - frames[0].now).toFixed(0),
@@ -130,7 +136,9 @@ function summariseClose(data) {
     if (grown > 0.7) worst = Math.max(worst, f.strength);
   }
   const dts = data.frames.map((f) => f.dt);
+  const overWall = frames.filter((f) => f.strength > 0.02);
   return {
+    controlsOverWall: +Math.max(0, ...overWall.map((f) => f.controls)).toFixed(3),
     closeMs: +(end.now - start.now).toFixed(0),
     worstWallStrengthWhileLarge: +worst.toFixed(3),
     wallStrengthAtLanding: +end.strength.toFixed(3),
