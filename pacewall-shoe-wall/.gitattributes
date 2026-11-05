@@ -1,3 +1,7 @@
 docs/ export-ignore
 photos-source/ export-ignore
 photos-work/ export-ignore
+LISTING.md export-ignore
+LISTING-description.md export-ignore
+scripts/qa/ export-ignore
+src/app/qa/ export-ignore

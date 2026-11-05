@@ -24,7 +24,7 @@
     "start": "next start -p 6700",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test scripts/qa/unit.test.mjs",
+    "test": "node --experimental-strip-types --test scripts/unit.test.mjs",
     "words": "node scripts/check-words.mjs",
     "size": "node scripts/size.mjs",
     "registry": "node scripts/registry.mjs"

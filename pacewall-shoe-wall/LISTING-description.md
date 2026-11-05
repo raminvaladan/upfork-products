@@ -15,6 +15,6 @@ A wall of sports shoes for an online store, in React and Tailwind CSS. Each shoe
 
 **The wall expects transparent, side-view pictures with the toe to the left, and most shops do not have them.** The project includes `scripts/photos/`, which takes your own photographs through the same steps: cut out, clean the edge, level the sole, export WebP and AVIF, and measure where the sole meets the shelf.
 
-**The shoes in the demos are not part of the MIT licence, and you should replace them.** Of the 17, seven are real photographs under their own stock licences, and ten are AI-generated images. `PHOTOS.md` lists every one. The shop, the shoe names and the prices are invented.
+**The shoes in the demos are not part of the MIT licence, and you should replace them.** Of the 17, seven are real photographs under their own stock licences, and ten are AI-generated images made with Grok and ChatGPT. We have not verified those tools' terms for shipping their images in your product: check them yourself, or replace the pictures. `PHOTOS.md` lists every one. The shop, the shoe names and the prices are invented.
 
 `fromShopifyProducts` maps a Storefront API response to the wall's data. It makes no network calls.

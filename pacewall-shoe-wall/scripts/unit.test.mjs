@@ -1,9 +1,9 @@
 // Plain logic, no browser: the order of the wall and the Shopify mapping.
-//   node --experimental-strip-types --test scripts/qa/unit.test.mjs
+//   node --experimental-strip-types --test scripts/unit.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { generator, hasSize, shuffle, sorted, visibleShoes } from "../../src/components/shoe-wall/engine/order.ts";
-import { fromShopifyProducts } from "../../src/components/shoe-wall/fromShopifyProducts.ts";
+import { generator, hasSize, shuffle, sorted, visibleShoes } from "../src/components/shoe-wall/engine/order.ts";
+import { fromShopifyProducts } from "../src/components/shoe-wall/fromShopifyProducts.ts";
 
 const shoe = (id, over = {}) => ({
   id,

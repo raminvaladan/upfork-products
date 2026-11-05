@@ -6,7 +6,7 @@ No animation library. Light, dark and auto themes. Works in Next.js and Vite.
 
 ## The pictures: read this first
 
-**The shoes in the demos are not yours to keep, and not all of them are real.** Of the 17, seven are real photographs of physical shoes, under their own stock licences. Ten are AI-generated images (Grok and ChatGPT). `PHOTOS.md` lists every one. None of them is covered by this product's MIT licence, and the terms of those two tools for shipping their images have not been verified. Replace them all with your shop's own pictures.
+**The shoes in the demos are not yours to keep, and not all of them are real.** Of the 17, seven are real photographs of physical shoes, under their own stock licences. Ten are AI-generated images (Grok and ChatGPT). `PHOTOS.md` lists every one. None of them is covered by this product's MIT licence. We have not verified those two tools' terms for shipping their images in your product: check them yourself, or replace the pictures. A shop should replace them all with its own in any case.
 
 **The wall expects transparent, side-view pictures with the toe to the left**, and most shops do not have them. A normal product photo on a white card will not stand on a shelf. `scripts/photos/` takes your photographs through the same steps these went through: cut out, clean the edge, level the sole, match the size, export WebP and AVIF, and measure where the sole meets the shelf. See "Your own photographs" below.
 
@@ -109,7 +109,7 @@ pnpm build && pnpm start     # http://localhost:6700
 | `pnpm size` | The component's JavaScript, gzipped, without React |
 | `pnpm registry` | Writes `registry/`, what UpFork lists |
 
-`scripts/qa/` holds the browser proofs: `wall.mjs`, `motion.mjs`, `journey.mjs`, `buy.mjs`, `states.mjs` and `budgets.mjs`. They drive installed Chrome against a production build. Pages: `/` the full store, `/guest` the wall inside a plain page, `/small` a small shop, `/qa` a test bench.
+Pages: `/` the full store, `/guest` the wall inside a plain page, `/small` a small shop.
 
 ## Licence
 

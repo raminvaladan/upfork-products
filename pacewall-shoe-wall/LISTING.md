@@ -1,22 +1,22 @@
 # Pacewall on UpFork
 
-What goes into Admin → New product. Ramin lists it himself, after he has reviewed it. Nothing has been uploaded.
+What goes into Admin → New product. The same values are in `dist/pacewall-listing.md`, and the ZIP is `dist/pacewall-1.0.0.zip`.
 
-**Before listing, for Ramin to settle:** the terms of Grok and ChatGPT for shipping their images in an MIT product are not verified. Ten of the 17 shoes depend on that.
+Title: Pacewall — Sneaker & Shoe Store Product Grid for React and Tailwind CSS
+
+URL name: shoe-store-product-grid-react
+
+Summary: An animated product grid for shoe and sneaker stores in React and Tailwind CSS: shoes stand on slim shelves, shoppers sort and filter by size, and the shoe itself travels into a detail view with sizes and add to bag. No animation library.
 
 Kind: Component
 
-Title: Pacewall: Shoe Wall for Online Stores in React and Tailwind
+Categories, the first shows on the card: Grids & Bento, Galleries, Cards, Dialogs / Modals
 
-URL name: pacewall-shoe-wall-react
+Tags: ecommerce, shoe-store, sneakers, product-grid, shared-element, web-animations, nextjs, tailwind
 
-Summary: A wall of sports shoes on slim shelves for online stores. Rearrange it, filter by size, and take a pair down: the shoe itself travels into a detail view, with sizes and an add-to-bag button, and back to its shelf. React and Tailwind, no animation library.
+Plan: Free
 
-Categories, my suggestion, for you to check: Grids & Bento (first: it shows on the card), Galleries, Cards, Dialogs / Modals
-
-Tags: ecommerce, shoes, product-grid, shared-element, web-animations, nextjs, tailwind, dark-mode
-
-Plan: Free, MIT
+License: MIT
 
 Files: `registry/components/shoe-wall/` is what a shop installs. `registry/components/demo/` is only for the previews.
 

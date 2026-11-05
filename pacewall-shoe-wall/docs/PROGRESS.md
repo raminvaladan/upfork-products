@@ -6,7 +6,7 @@
 
 **The last search round was incomplete.** What ran: Unsplash, Pexels, Pixabay, Burst and Wikimedia, as counted below. What did not: Burst's `/shoes` and `/run` tag pages, because the connection dropped; most of Kaboompics, where I read 27 captions and opened nothing; Openverse, which answered once and was not searched. No new shoe came from that round. Ramin ended it before it finished, so these gaps were not closed and the count of 888 is not a full survey of those sites.
 
-**The rule change.** At about 14:55 Ramin wrote: "ببین وی پی ان افتضاحه چندتا عکس باقیمانده برای همشون سریع پرامپت بنویس بده که بدوم به گروک تا بسازتشون". "Never AI" is lifted only for the files he supplied. I generated none. He made eleven: eight from Grok at 1168×784 and three from ChatGPT at 1536×1024 ("اره png ها خروجی gpt هست"). `PHOTOS.md` labels each one. **The terms of both tools for shipping images in an MIT product are not verified.** That is open for Ramin before any listing.
+**The rule change.** At about 14:55 Ramin wrote: "ببین وی پی ان افتضاحه چندتا عکس باقیمانده برای همشون سریع پرامپت بنویس بده که بدوم به گروک تا بسازتشون". "Never AI" is lifted only for the files he supplied. I generated none. He made eleven: eight from Grok at 1168×784 and three from ChatGPT at 1536×1024 ("اره png ها خروجی gpt هست"). `PHOTOS.md` labels each one. **The terms of both tools for shipping images in an MIT product are not verified.** Ramin approved listing and the public repo knowing that ("اره اوکیه برای لیست شدن آمادش کن در ریپوی عمومی هم منتشرش کن"). Every document now tells the reader to check them or replace the pictures.
 
 **The eleven he supplied, checked by eye at about 250% of a medium slot, on mid-grey, the dark wall and magenta.** No readable mark, letter or device on any of them. All are side views within the angle rule. All backdrop smudges went with the cut-out.
 
@@ -211,7 +211,7 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 
 ## Not met or not verified
 
-1. **The terms of Grok and ChatGPT for shipping their images in an MIT product: not verified.** It has to be settled before listing.
+1. **The terms of Grok and ChatGPT for shipping their images in an MIT product: not verified.** Ramin went ahead knowing that. The README, licence, `PHOTOS.md` and listing say so to the reader.
 2. **Long frames, some INP, layout and paint during a flight:** see the budget table. Measured under load only.
 3. **The posters from the local build have no shoes,** because the poster page cannot load pictures from a local address. The preview itself shows them in a sandboxed frame. On the site the pictures are hosted, and this is unchecked until it is listed.
 4. **Views and zoom are limited by the sources:** views on 5 of the 17 shoes. The rest come from sources too small for a sharp crop.
@@ -220,7 +220,7 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 7. **Works in a Next.js app:** this project is one. **In a host page:** `/guest`. No third-party store was tried.
 8. **AVIF's decode cost:** 0.68× WebP by Pillow. Not measured in Chrome by itself; the traces show image decode off the main thread.
 9. The tips of the lugs on `olive-trail` and the back of the heel on `lagoon-low` are a little less clean at full size than the rest.
-10. **Not on the site, by instruction.** I pushed nothing myself. The repo's `main` is shared, and other sessions push it, so these commits are on `origin/main` of the private repo. Nothing went to the public `upfork-dev/free-components`.
+10. **I pushed nothing myself.** The repo's `main` is shared, and other sessions push it, so these commits are on `origin/main` of the private repo. Nothing went to the public `upfork-dev/free-components`.
 
 ## The acceptance list, with its wording changed where Ramin changed the rule
 
@@ -233,7 +233,7 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 - [x] No edge halo at about 250% on the dark wall, the light wall and magenta, by eye. Not measured with numbers.
 - [x] `pnpm words` passes. Every invented name searched.
 - [x] No invented reviews, ratings, press or people.
-- [ ] **The terms of both image tools for an MIT product: not verified.** New item, for Ramin.
+- [ ] **The terms of both image tools for an MIT product: not verified.** Ramin went ahead knowing that, and the reader is told.
 
 **The wall**
 
