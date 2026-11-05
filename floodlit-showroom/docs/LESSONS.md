@@ -192,6 +192,7 @@ The brief began as real photographs only. During this phase Ramin allowed AI-gen
 
 - **First attempt:** the strip's spring at omega 26, zeta 0.8: 110 ms to 95%, and a 2.7% peak. On light, that reads as a flash, not a lamp coming up.
 - **Do:** omega 17, zeta 0.84: 191 ms and a 1.0% peak.
+- **Not reproduced (2026-11-06, writing the articles):** stepping `underdamped()` from `spring.ts` from rest gives omega 26, zeta 0.8: a 1.52% peak and 95% at 131 ms; omega 17, zeta 0.84: a 0.77% peak and 95% at 213 ms. The figures above came from some other measure that the log does not record, so the article quotes the computed ones and this is not published as a lesson.
 
 ### 33. The still must begin from the frame already on screen (kind: my-mistake)
 
