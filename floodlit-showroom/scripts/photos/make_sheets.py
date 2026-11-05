@@ -26,9 +26,7 @@ AI_CUT = ROOT / "photos-work" / "ai-cut"
 WALLS = ROOT / "photos-work" / "wall"
 DOCS = ROOT / "docs"
 DOCS.mkdir(exist_ok=True)
-# A working list with notes beside each pair, if there is one; otherwise the plain list of the chosen ten.
-_here = Path(__file__).parent
-STATUS = json.loads(((_here / "status.json") if (_here / "status.json").exists() else (_here / "chosen.json")).read_text(encoding="utf8"))
+STATUS = json.loads((Path(__file__).parent / "chosen.json").read_text(encoding="utf8"))
 EXPORT = {r["id"]: r for r in json.loads((ROOT / "photos-work" / "export.json").read_text(encoding="utf8"))}
 
 THEMES = {
