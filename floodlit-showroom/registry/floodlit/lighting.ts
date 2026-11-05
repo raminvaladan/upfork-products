@@ -12,6 +12,15 @@ export function hexToLinear(hex: string): Vec3 {
   return [lin((n >> 16) & 255), lin((n >> 8) & 255), lin(n & 255)];
 }
 
+/** Pill text on a fill of this colour: whichever of ink or paper reads better. */
+export function contrastInk(hex: string): string {
+  const [r, g, b] = hexToLinear(hex);
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const onDark = (lum + 0.05) / (0.0091 + 0.05);
+  const onLight = (0.88 + 0.05) / (lum + 0.05);
+  return onDark >= onLight ? "#17161A" : "#F3F1EC";
+}
+
 export type Lighting = {
   wallBase: Vec3;
   ambient: Vec3;
@@ -25,6 +34,7 @@ export type Lighting = {
   torchZ: number;
   slabShadow: number;
   contrast: number;
+  chroma: number;
   relief: number;
   detailRelief: number;
   stripPower: number;
@@ -57,6 +67,7 @@ export const NIGHT: Lighting = {
   torchZ: 560,
   slabShadow: 0.34,
   contrast: 1.2,
+  chroma: 0.7,
   relief: 0.34,
   detailRelief: 0.1,
   stripPower: 24,
@@ -85,6 +96,7 @@ export const DAY: Lighting = {
   torchZ: 560,
   slabShadow: 0.34,
   contrast: 0.7,
+  chroma: 0.22,
   relief: 0.2,
   detailRelief: 0.06,
   stripPower: 3.6,

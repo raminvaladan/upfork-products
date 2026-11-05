@@ -51,6 +51,8 @@ export type RoomState = {
   mapBias: number;
   /** Close up the fine detail tile takes over from the enlarged maps. */
   detailScale: number;
+  /** The bag is open: 1 is untouched, lower is dimmer, for the whole world, in linear light. */
+  worldDim: number;
   /** World position of the torch, and its strength. Strength 0 means off. */
   torch: { x: number; y: number; power: number };
 };
@@ -387,6 +389,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
       g.uniform2f(p.u.uWallOffset, 0.07, 0.11);
       g.uniform1f(p.u.uDetailScale, 1 / 170);
       g.uniform1f(p.u.uContrast, L.contrast);
+      g.uniform1f(p.u.uChroma, L.chroma);
       g.uniform1f(p.u.uMapBias, state.mapBias);
       g.uniform1f(p.u.uRelief, L.relief * state.reliefScale);
       g.uniform1f(p.u.uDetailRelief, L.detailRelief * state.detailScale);
@@ -566,6 +569,8 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     }
   }
 
+  let worldDim = 1;
+
   function present(source: WebGLTexture) {
     const g = gl!;
     g.bindFramebuffer(g.FRAMEBUFFER, null);
@@ -579,6 +584,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     g.uniform1i(p.u.uScene, 0);
     g.uniform1i(p.u.uNoise, 1);
     g.uniform1f(p.u.uDither, 1.0);
+    g.uniform1f(p.u.uWorldDim, worldDim);
     g.drawArrays(g.TRIANGLES, 0, 3);
   }
 
@@ -599,6 +605,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
     const h = Math.round(cssH * dpr);
     resize(w, h, samplesFor(w, h));
     drawCalls = 0;
+    worldDim = state.worldDim;
     if (stillIndex < 0) {
       renderFrame(layout, cssW, cssH, state, 0, 0);
       present(sceneTex!);
@@ -630,6 +637,7 @@ export function createEngine(canvas: HTMLCanvasElement | OffscreenCanvas) {
   function renderStill(layout: WallLayout, cssW: number, cssH: number, dpr: number, state: RoomState, frames = 16) {
     const g = gl!;
     resize(Math.round(cssW * dpr), Math.round(cssH * dpr), 0);
+    worldDim = state.worldDim;
     for (let i = 0; i < frames; i++) {
       const [jx, jy] = HALTON_16[i % 16];
       renderFrame(layout, cssW, cssH, state, jx, jy);

@@ -50,7 +50,7 @@ async function main() {
   const baseExposure = lighting.shoeExposure;
   const shoes: ShoeState[] = assets.map(() => ({ level: idle, exposure: baseExposure, mipBias: 0, fade: 1, panelAmount: 0 }));
   let pose = restPose(layout, W, H);
-  const state: RoomState = { lighting, pose, shoes, panelFade: [0, 0], ambientScale: 1, keyScale: 1, reliefScale: 1, mapBias: 0, detailScale: 1, torch: { x: 0, y: 0, power: 0 } };
+  const state: RoomState = { lighting, pose, shoes, panelFade: [0, 0], ambientScale: 1, keyScale: 1, reliefScale: 1, mapBias: 0, detailScale: 1, worldDim: 1, torch: { x: 0, y: 0, power: 0 } };
 
   if (mode === "hover") {
     shoes[target].level = 1;
@@ -60,7 +60,7 @@ async function main() {
     pose = frame.pose;
     state.pose = pose;
     // In focus the strip is the key. The wall light steps back, so the wall reads the same at every shelf.
-    state.ambientScale = theme ? 1.24 : 0.74;
+    state.ambientScale = theme ? 1.72 : 0.74;
     state.keyScale = theme ? 0.12 : 0.07;
     state.reliefScale = 1;
     state.mapBias = 1.1;

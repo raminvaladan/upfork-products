@@ -1,0 +1,789 @@
+/* Floodlit. Plain CSS, all tokens under --fl-. Installed files load no fonts: they read the two font tokens. */
+.fl-root {
+  --fl-font-display: var(--font-floodlit-display, "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif);
+  --fl-font-text: var(--font-floodlit-text, "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif);
+  --fl-wall: #141316;
+  --fl-ink: #f3f1ec;
+  --fl-muted: #b5b2ac;
+  --fl-line: rgb(243 241 236 / 0.34);
+  --fl-tile: rgb(243 241 236 / 0.08);
+  --fl-glass: rgb(22 21 25 / 0.94);
+  --fl-glass-edge: rgb(243 241 236 / 0.14);
+  --fl-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 520px;
+  overflow: clip;
+  background: var(--fl-wall);
+  color: var(--fl-ink);
+  font-family: var(--fl-font-text);
+  isolation: isolate;
+  transition: background-color 0.7s ease, color 0.7s ease;
+}
+.fl-root[data-fl-theme="day"] {
+  --fl-wall: #dedad1;
+  --fl-ink: #17161a;
+  --fl-muted: #55534e;
+  --fl-line: rgb(23 22 26 / 0.42);
+  --fl-tile: rgb(23 22 26 / 0.07);
+  --fl-glass: rgb(233 229 221 / 0.95);
+  --fl-glass-edge: rgb(23 22 26 / 0.14);
+}
+.fl-root *,
+.fl-root *::before,
+.fl-root *::after {
+  box-sizing: border-box;
+}
+
+.fl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.fl-root[data-gl="ready"] .fl-canvas {
+  opacity: 1;
+}
+
+/* The heading, the links and the captions step away as the camera walks in. */
+.fl-heading,
+.fl-wall,
+.fl-hint {
+  transition: opacity 0.22s ease;
+}
+.fl-root[data-focus] .fl-heading,
+.fl-root[data-focus] .fl-wall,
+.fl-root[data-focus] .fl-hint {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fl-heading {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: max(16px, 4%);
+  top: calc(var(--fl-detail-top, 0px) + clamp(16px, 7vh, 96px));
+  pointer-events: none;
+}
+.fl-eyebrow {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--fl-muted);
+}
+.fl-h1 {
+  margin: 0;
+  font-family: var(--fl-font-display);
+  font-weight: 620;
+  font-stretch: 112%;
+  font-size: clamp(30px, 3.1vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+}
+
+.fl-wall {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.fl-link {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+.fl-card {
+  position: absolute;
+  display: block;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.fl-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.3s ease;
+}
+.fl-root[data-gl="ready"] .fl-poster {
+  opacity: 0.001;
+}
+.fl-caption {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--fl-muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+.fl-link:hover .fl-caption,
+.fl-link:focus-visible .fl-caption {
+  color: var(--fl-ink);
+}
+.fl-link:focus-visible .fl-caption {
+  outline: 2px solid var(--fl-ink);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.fl-caption-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fl-hint {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: clamp(10px, 3vh, 28px);
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--fl-muted);
+  pointer-events: none;
+}
+.fl-hint-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .fl-hint-fine {
+    display: none;
+  }
+  .fl-hint-touch {
+    display: inline;
+  }
+}
+
+/* Focus: title on one side, buying on the other. The path is clear before any of it enters. */
+.fl-focus {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.fl-stage-top {
+  position: absolute;
+  top: calc(var(--fl-detail-top, 0px) + clamp(12px, 3vh, 28px));
+  inset-inline-start: max(16px, 4%);
+  inset-inline-end: calc(var(--fl-panel-w, 34%) + 24px);
+  pointer-events: none;
+}
+.fl-rise,
+.fl-back {
+  opacity: 0.001;
+  transform: var(--fl-from, translate3d(0, 10px, 0));
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.fl-focus[data-show] .fl-rise,
+.fl-focus[data-show] .fl-back {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.32s ease calc(var(--i, 0) * 60ms), transform 0.42s var(--fl-ease) calc(var(--i, 0) * 60ms);
+}
+/* Walking along, the words slide in the direction of travel. */
+.fl-focus[data-along] .fl-panel,
+.fl-focus[data-along] .fl-title {
+  --fl-from: translate3d(calc(14px * var(--fl-travel, 1)), 0, 0);
+}
+/* When the bag opens the page steps back with the room, so nothing shows through the glass. */
+.fl-focus {
+  transition: opacity 0.32s ease;
+}
+.fl-root[data-bag] .fl-focus {
+  opacity: 0.32;
+}
+.fl-root[data-bag] .fl-panel {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.fl-panel {
+  transition: opacity 0.2s ease;
+}
+.fl-back {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 8px;
+  margin-inline-start: -8px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--fl-ink);
+  font: 500 15px/1 var(--fl-font-text);
+  cursor: pointer;
+}
+.fl-back:hover {
+  background: var(--fl-tile);
+}
+.fl-back svg,
+.fl-icon-button svg,
+.fl-stepper svg {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fl-title {
+  margin: 6px 0 0;
+  font-family: var(--fl-font-display);
+  font-weight: 640;
+  font-stretch: 118%;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.fl-title-mark {
+  display: inline-block;
+  width: 0.34em;
+  height: 0.08em;
+  margin-inline-end: 0.22em;
+  vertical-align: 0.26em;
+  border-radius: 9em;
+  background: var(--fl-led);
+}
+.fl-stage-foot {
+  position: absolute;
+  bottom: clamp(10px, 3vh, 26px);
+  inset-inline-start: max(16px, 4%);
+  inset-inline-end: calc(var(--fl-panel-w, 34%) + 24px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: auto;
+}
+.fl-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--fl-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fl-ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.fl-icon-button:hover {
+  background: var(--fl-tile);
+}
+[dir="rtl"] .fl-stage-foot .fl-icon-button svg {
+  transform: scaleX(-1);
+}
+.fl-views {
+  display: flex;
+  gap: 4px;
+}
+.fl-views-gap {
+  flex: 1;
+}
+.fl-view {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--fl-muted);
+  font: 500 14px/1 var(--fl-font-text);
+  cursor: pointer;
+}
+.fl-view[aria-pressed="true"] {
+  color: var(--fl-ink);
+  background: var(--fl-tile);
+}
+
+.fl-panel {
+  position: absolute;
+  top: var(--fl-detail-top, 0px);
+  bottom: 0;
+  inset-inline-end: 0;
+  width: var(--fl-panel-w, 34%);
+  padding: clamp(14px, 4vh, 44px) max(16px, 3.4%) clamp(14px, 3vh, 28px) 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+.fl-series {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fl-muted);
+}
+.fl-price {
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: clamp(20px, 1.9vw, 26px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.fl-price s {
+  font-size: 0.68em;
+  font-weight: 500;
+  color: var(--fl-muted);
+}
+.fl-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fl-muted);
+}
+.fl-size-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  min-height: 28px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fl-your-size {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--fl-muted);
+}
+.fl-units {
+  display: inline-flex;
+  gap: 2px;
+}
+.fl-units button {
+  min-width: 36px;
+  min-height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fl-muted);
+  font: 500 13px/1 var(--fl-font-text);
+  cursor: pointer;
+}
+.fl-units button[aria-pressed="true"] {
+  color: var(--fl-ink);
+  background: var(--fl-tile);
+}
+
+.fl-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.fl-tile {
+  position: relative;
+  min-height: 42px;
+  padding: 0 2px;
+  border: 1px solid var(--fl-line);
+  border-radius: 8px;
+  background: var(--fl-tile);
+  color: var(--fl-ink);
+  font: 500 14px/1 var(--fl-font-text);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.fl-tile:hover:not([data-out]):not([data-on]) {
+  border-color: var(--fl-ink);
+}
+.fl-tile[data-on] {
+  background: var(--fl-led);
+  border-color: var(--fl-led);
+  color: var(--fl-led-ink);
+  font-weight: 650;
+}
+.fl-tile[data-out] {
+  color: var(--fl-muted);
+  background: transparent;
+  cursor: not-allowed;
+}
+.fl-tile-strike {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--fl-muted);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.fl-tile:focus-visible,
+.fl-back:focus-visible,
+.fl-icon-button:focus-visible,
+.fl-view:focus-visible,
+.fl-units button:focus-visible,
+.fl-pill:focus-visible,
+.fl-text-button:focus-visible,
+.fl-checkout:focus-visible,
+.fl-stepper button:focus-visible,
+.fl-details summary:focus-visible {
+  outline: 2px solid var(--fl-ink);
+  outline-offset: 2px;
+}
+
+/* The pill. Fixed size. The sweep is a transform, and the text swaps in a fixed-height mask. */
+.fl-pill {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: transparent;
+  color: var(--fl-ink);
+  font: 600 15px/1 var(--fl-font-text);
+  cursor: pointer;
+  transform: translateZ(0);
+}
+.fl-pill-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--fl-line);
+  stroke-width: 1.5;
+}
+.fl-pill-sweep {
+  position: absolute;
+  inset: 0;
+  background: var(--fl-pill-fill);
+  transform: translate3d(-104%, 0, 0);
+  border-radius: 28px;
+  /* A soft leading edge: no visible band. */
+  mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+}
+.fl-pill[data-state="ready"],
+.fl-pill[data-state="another"] {
+  background: var(--fl-ink);
+  color: var(--fl-wall);
+}
+.fl-pill[data-state="ready"] .fl-pill-line,
+.fl-pill[data-state="another"] .fl-pill-line {
+  stroke: transparent;
+}
+.fl-pill[data-state="adding"] {
+  background: var(--fl-ink);
+  color: var(--fl-pill-ink);
+}
+.fl-pill[data-state="adding"] .fl-pill-sweep {
+  transform: translate3d(8%, 0, 0);
+  transition: transform 0.56s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+.fl-pill[data-state="added"] {
+  background: var(--fl-pill-fill);
+  color: var(--fl-pill-ink);
+}
+.fl-pill[data-state="error"] .fl-pill-line {
+  stroke: #e0623f;
+}
+.fl-pill-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  height: 56px;
+}
+.fl-pill-label {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 0.16s ease, transform 0.22s var(--fl-ease);
+}
+.fl-pill-label[data-show] {
+  opacity: 1;
+  transform: none;
+}
+.fl-pill-icon {
+  position: absolute;
+  inset-inline-end: 18px;
+  top: 18px;
+  width: 20px;
+  height: 20px;
+}
+.fl-pill-icon svg path {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fl-pill-plus {
+  transition: opacity 0.14s ease;
+}
+.fl-pill-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.36s var(--fl-ease) 0.05s;
+}
+.fl-pill[data-state="added"] .fl-pill-plus,
+.fl-pill[data-state="adding"] .fl-pill-plus,
+.fl-pill[data-state="needs-size"] .fl-pill-plus,
+.fl-pill[data-state="error"] .fl-pill-plus {
+  opacity: 0;
+}
+.fl-pill[data-state="added"] .fl-pill-check {
+  stroke-dashoffset: 0;
+}
+.fl-reserved {
+  min-height: 34px;
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  color: var(--fl-muted);
+}
+.fl-reserved[data-kind="error"] {
+  color: var(--fl-ink);
+}
+.fl-text-button {
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fl-ink);
+  font: 500 14px/1 var(--fl-font-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.fl-details {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fl-muted);
+}
+.fl-details summary {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  color: var(--fl-ink);
+  cursor: pointer;
+  list-style: none;
+}
+.fl-details summary::-webkit-details-marker {
+  display: none;
+}
+.fl-details summary::after {
+  content: "+";
+  margin-inline-start: 8px;
+  color: var(--fl-muted);
+}
+.fl-details[open] summary::after {
+  content: "\2212";
+}
+.fl-details p {
+  margin: 0 0 6px;
+}
+
+/* The bag: glass in the room, not a slab on it. */
+.fl-bag {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  visibility: hidden;
+  transition: visibility 0s linear 0.32s;
+  pointer-events: none;
+}
+.fl-bag[data-open] {
+  visibility: visible;
+  transition-delay: 0s;
+  pointer-events: auto;
+}
+.fl-bag-backdrop {
+  position: absolute;
+  inset: 0;
+}
+.fl-bag-panel {
+  position: absolute;
+  top: var(--fl-detail-top, 0px);
+  bottom: 0;
+  inset-inline-end: 0;
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--fl-glass);
+  border-inline-start: 1px solid var(--fl-glass-edge);
+  backdrop-filter: saturate(1.2);
+  transform: translate3d(104%, 0, 0);
+  transition: transform 0.32s cubic-bezier(0.5, 0, 0.75, 0.3);
+  will-change: transform;
+}
+[dir="rtl"] .fl-bag-panel {
+  transform: translate3d(-104%, 0, 0);
+}
+.fl-bag[data-open] .fl-bag-panel {
+  transform: none;
+  transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.24, 1);
+}
+.fl-bag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--fl-glass-edge);
+}
+.fl-bag-title {
+  margin: 0;
+  font-family: var(--fl-font-display);
+  font-size: 22px;
+  font-weight: 620;
+  font-stretch: 112%;
+}
+.fl-bag-lines {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 20px;
+  overflow-y: auto;
+  list-style: none;
+}
+.fl-bag-line {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--fl-glass-edge);
+}
+.fl-bag-thumb {
+  position: relative;
+  display: block;
+  align-self: start;
+  padding-bottom: 6px;
+}
+.fl-bag-thumb::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--fl-line-led);
+  box-shadow: 0 2px 8px var(--fl-line-led);
+}
+.fl-bag-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.fl-bag-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.fl-bag-size {
+  margin: 2px 0 8px;
+  font-size: 14px;
+  color: var(--fl-muted);
+}
+.fl-bag-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.fl-bag-price {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.fl-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--fl-line);
+  border-radius: 21px;
+}
+.fl-stepper button {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fl-ink);
+  cursor: pointer;
+}
+.fl-stepper span {
+  min-width: 24px;
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.fl-bag-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.fl-bag-empty p {
+  margin: 0;
+}
+.fl-bag-foot {
+  padding: 16px 20px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--fl-glass-edge);
+}
+.fl-bag-subtotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.fl-bag-subtotal strong {
+  font-size: 19px;
+  font-weight: 650;
+}
+.fl-checkout {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--fl-ink);
+  color: var(--fl-wall);
+  font: 600 15px/1 var(--fl-font-text);
+  cursor: pointer;
+}
+.fl-bag-demo {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--fl-muted);
+}
+
+.fl-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

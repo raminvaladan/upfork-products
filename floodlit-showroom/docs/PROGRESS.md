@@ -1,5 +1,19 @@
 # Progress
 
+## P3: buying (2026-11-05)
+
+**Preflight** ran before P2 for this stack. **`search_lessons`:** no error text came up in this phase. A surprise: `next build` stopped once with a security nudge. I pinned `next@16.4.3`, the version UpFork's own site uses, and did not run the command it offered.
+
+**Lessons recorded in this phase:** 7 (numbers 34 to 40): 2 design, 4 my-mistake, 1 tools. Total 40.
+
+**Built:** `registry/floodlit/`: `floodlit.tsx`, `size-tiles.tsx`, `add-to-bag-pill.tsx`, `bag-drawer.tsx`, `shopify.ts`, `types.ts`, `floodlit.css`. `registry/demos/varsa-store.tsx` and its data. `app/` with the demo and a `/lab` page for proofs. The light switch. The world dims and softens in the shader when the bag opens.
+
+**Proof, production build in installed Chrome: `node scripts/stills/buy.mjs`, 31 of 31 pass:** panel enters only once the path is clear (timed in the page from the click); `needs-size` moves focus to the tiles and hints; sold out is `aria-disabled` and does not select; low stock in the reserved line; a double click adds one pair; `adding`, `added`, `Add another`; a rejected promise shows the reason and keeps the size, and trying again works; nothing moves around the pill (exact boxes before and after); size carries to the next shoe with a note; the bag is sliding at 120 ms, not there in one frame; Esc closes bag, then focus; focus returns to the right link; browser back; deep link opens with no walk; layout shift 0.0000; console clean.
+
+**Screens looked at:** `.review/p3/*.png`, rest, hover, focus, added, bag, day. All 31 passed while the logo sat on the back control, so the eye is still the check.
+
+**Not here yet:** phone, swipe, reduced motion, no WebGL, no JavaScript, RTL, contrast measures, axe (P4). Worker and texture crossfade (P5). The names of the models are drafts until each is searched (P6). Views and zoom work in the code, but no test exercises them yet (P4).
+
 ## P2: moving (2026-11-05)
 
 **P1 approval:** Ramin, in this session, in his own words: "Approve, go to P2".

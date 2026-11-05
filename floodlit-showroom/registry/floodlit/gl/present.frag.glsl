@@ -12,6 +12,7 @@ out vec4 outColor;
 uniform sampler2D uScene;
 uniform sampler2D uNoise;
 uniform float uDither;
+uniform float uWorldDim; // the bag is open: the world steps back
 
 vec3 rollOff(vec3 c) {
   const float knee = 0.72;
@@ -20,7 +21,7 @@ vec3 rollOff(vec3 c) {
 }
 
 void main() {
-  vec3 c = rollOff(texture(uScene, vUv).rgb);
+  vec3 c = rollOff(texture(uScene, vUv).rgb * uWorldDim);
   c = linearToSrgb(c);
   float n = texelFetch(uNoise, ivec2(gl_FragCoord.xy) & 63, 0).r - 0.5;
   outColor = vec4(c + n * uDither / 255.0, 1.0);

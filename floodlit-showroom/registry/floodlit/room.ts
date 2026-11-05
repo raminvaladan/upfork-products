@@ -23,6 +23,8 @@ export type RoomOptions = {
   /** Fine pointer: the torch works. Off on touch. */
   torch?: boolean;
   onFrame?: (info: FrameInfo) => void;
+  /** The walk has reached the point where the panel may enter: the path is clear of it. */
+  onPanelClear?: () => void;
 };
 
 export type FrameInfo = {
@@ -45,7 +47,7 @@ type Path = {
   mark?: { u: number; done: boolean; run: () => void };
 };
 
-type ShelfSprings = { level: Spring; exposure: Spring; mip: Spring; amount: Spring; levelTarget: number };
+type ShelfSprings = { level: Spring; exposure: Spring; mip: Spring; amount: Spring; levelTarget: number; pulse: Spring };
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -57,6 +59,8 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
   let cssW = 0;
   let cssH = 0;
   let dpr = 1;
+  const daySpring: Spring = { x: 0, v: 0 };
+  let dayTarget = 0;
   let day = 0;
   let lighting: Lighting = lightingAt(0);
 
@@ -85,6 +89,13 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
   let torchTargetX = 0;
   let torchTargetY = 0;
   let torchTargetOn = 0;
+
+  // The bag: the world dims and softens in the shader, through the same timing as the drawer.
+  const bag: Spring = { x: 0, v: 0 };
+  let bagTarget = 0;
+  // A view or zoom on the focused shoe: how close, and which point of the card stays centred.
+  const closer = { zoom: { x: 1, v: 0 }, u: { x: 0.5, v: 0 }, v: { x: 0.5, v: 0 } };
+  let closerTarget = { zoom: 1, u: 0.5, v: 0.5, omega: 8 };
 
   let shelves: ShelfSprings[] = [];
   const shoeStates: ShoeState[] = [];
@@ -189,6 +200,7 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
         mip: { x: 0, v: 0 },
         amount: { x: 0, v: 0 },
         levelTarget: 0,
+        pulse: { x: 0, v: 0 },
       });
       shoeStates.push({ level: 0, exposure: lighting.shoeExposure, mipBias: 0, fade: 1, panelAmount: 0 });
     }
@@ -212,9 +224,15 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     wake();
   }
 
-  function setTheme(next: number) {
-    day = next;
-    lighting = lightingAt(day);
+  /** Night to day is the room's lights coming up, about 700 ms. The first call just sets it. */
+  function setTheme(next: number, instant = false) {
+    dayTarget = next;
+    if (instant || !layout) {
+      daySpring.x = next;
+      daySpring.v = 0;
+      day = next;
+      lighting = lightingAt(day);
+    }
     wake();
   }
 
@@ -256,16 +274,26 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     }
     const cx = slot.card.x + slot.card.w / 2;
     const cy = slot.slab.y - slot.card.h * 0.4;
-    startPath({ t0: now(), delay: 60, duration: 1230, at: anchoredPath(cx, cy, to, walkEase, -14, 0.012) });
+    closer.zoom.x = 1;
+    closerTarget = { zoom: 1, u: 0.5, v: 0.5, omega: 8 };
+    startPath({
+      t0: now(),
+      delay: 60,
+      duration: 1230,
+      at: anchoredPath(cx, cy, to, walkEase, -14, 0.012),
+      mark: { u: 0.55, done: false, run: () => options.onPanelClear?.() },
+    });
   }
 
   /** On foot along the wall: a pan with a small step back in the middle. */
   function walkAlongTo(to: Goal) {
     const from = currentGoal();
+    closerTarget = { zoom: 1, u: 0.5, v: 0.5, omega: 8 };
     startPath({
       t0: now(),
       delay: 0,
       duration: 700,
+      mark: { u: 0.3, done: false, run: () => options.onPanelClear?.() },
       at: (u) => {
         const e = alongEase(u);
         return {
@@ -296,6 +324,7 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     frameInfo = null;
     dimTarget = 0;
     lookTargetX = lookTargetY = 0;
+    closerTarget = { zoom: 1, u: 0.5, v: 0.5, omega: 8 };
     const cx = slot.card.x + slot.card.w / 2;
     const cy = slot.slab.y - slot.card.h * 0.4;
     shelves[index].levelTarget = 1;
@@ -334,6 +363,36 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     torchTargetOn = 0;
     lookTargetX = lookTargetY = 0;
     wake();
+  }
+
+  /** The strip brightens once: an answer to a click that needs one. */
+  function pulse(index: number) {
+    if (!shelves[index]) return;
+    shelves[index].pulse.x = 1;
+    wake();
+  }
+
+  /** The bag opens or closes: the world steps back with it. */
+  function setBag(open: boolean) {
+    bagTarget = open ? 1 : 0;
+    wake();
+  }
+
+  /** Closer on the shoe in focus: u and v are where on its card, zoom is how close. Zoom 1 is the full view. */
+  function closerLook(zoom: number, u = 0.5, v = 0.5, omega = 7) {
+    closerTarget = { zoom, u, v, omega };
+    wake();
+  }
+
+  /** Where the focused shoe stands on screen at its full view: for placing the title and the views. */
+  function focusBox(index: number) {
+    if (!layout) return null;
+    const slot = layout.slots[index];
+    const frame = focusFrame(slot, cssW, cssH);
+    const g = toGoal(frame.pose);
+    const [x0, y0] = screenOf(slot.card.x, slot.card.y, g);
+    const [x1, y1] = screenOf(slot.card.x + slot.card.w, slot.slab.y, g);
+    return { x0, y0, x1, y1, panelLeft: frame.panelLeft * cssW };
   }
 
   /** The screen rectangle of a shelf, through the present camera: for hit tests and for placing real links. */
@@ -393,6 +452,27 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     critical(dim, wantDim, DIM_OMEGA, dt);
     if (!settled(dim, wantDim, 0.0005, 0.002)) moving = true;
 
+    if (Math.abs(daySpring.x - dayTarget) > 0.0005 || Math.abs(daySpring.v) > 0.002) {
+      critical(daySpring, dayTarget, 8, dt);
+      day = Math.max(0, Math.min(1, daySpring.x));
+      lighting = lightingAt(day);
+      moving = true;
+    }
+
+    critical(bag, bagTarget, bagTarget ? 9 : 11, dt);
+    if (!settled(bag, bagTarget, 0.001, 0.005)) moving = true;
+
+    critical(closer.zoom, closerTarget.zoom, closerTarget.omega, dt);
+    critical(closer.u, closerTarget.u, closerTarget.omega, dt);
+    critical(closer.v, closerTarget.v, closerTarget.omega, dt);
+    if (
+      !settled(closer.zoom, closerTarget.zoom, 0.0006, 0.004) ||
+      !settled(closer.u, closerTarget.u, 0.0004, 0.002) ||
+      !settled(closer.v, closerTarget.v, 0.0004, 0.002)
+    ) {
+      moving = true;
+    }
+
     critical(lookX, lookTargetX, LOOK_OMEGA, dt);
     critical(lookY, lookTargetY, LOOK_OMEGA, dt);
     if (!settled(lookX, lookTargetX, 0.0008, 0.004) || !settled(lookY, lookTargetY, 0.0008, 0.004)) moving = true;
@@ -411,6 +491,10 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
         const s = shelves[i];
         const isFocus = i === focused;
         const isHover = i === hovered && focused < 0;
+        if (s.pulse.x > 0.002) {
+          critical(s.pulse, 0, 5.5, dt);
+          moving = true;
+        }
         const lit = isFocus || isHover || s.levelTarget > 0;
         const levelGoal = lit ? 1 : 0;
         if (levelGoal > s.level.x) underdamped(s.level, levelGoal, 17, 0.84, dt);
@@ -444,6 +528,23 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     const f = focalLength(cssW);
     const k = f / dist;
     const reach = Math.tan((LOOK_DEGREES * Math.PI) / 180) * dist * d;
+
+    // Closer on the shoe: the same card, scaled about a chosen point. The camera comes forward; nothing is enlarged
+    // beyond what the picture holds, because the caller sets the limit per shoe.
+    if (closer.zoom.x > 1.0005 && focused >= 0 && layout) {
+      const card = layout.slots[focused].card;
+      const zoom = closer.zoom.x;
+      const px = card.x + closer.u.x * card.w;
+      const py = card.y + closer.v.x * card.h;
+      const centreX = card.x + card.w / 2;
+      const centreY = layout.slots[focused].slab.y - card.h * 0.42;
+      const [sx, sy] = screenOf(centreX, centreY, g);
+      const dist1 = dist / zoom;
+      const k1 = f / dist1;
+      p.z = SHOE_Z + dist1;
+      p.x = px - (sx - cssW / 2 - (p.shiftX * cssW) / 2) / k1;
+      p.y = py - (sy - cssH / 2 + (p.shiftY * cssH) / 2) / k1;
+    }
     const dx = lookX.x * reach;
     const dy = lookY.x * reach * 0.6;
     p.x += dx;
@@ -454,9 +555,9 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     for (let i = 0; i < shelves.length; i++) {
       const s = shelves[i];
       const st = shoeStates[i];
-      st.level = Math.max(0, s.level.x);
+      st.level = Math.max(0, s.level.x) + s.pulse.x * 0.75;
       st.exposure = s.exposure.x;
-      st.mipBias = Math.max(0, s.mip.x);
+      st.mipBias = Math.max(0, s.mip.x) + bag.x * 2.6;
       st.panelAmount = Math.max(0, Math.min(1, s.amount.x));
       st.fade = 1;
     }
@@ -465,10 +566,11 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
       pose: p,
       shoes: shoeStates,
       panelFade,
-      ambientScale: mix(1, mix(0.74, 1.24, day), d),
+      ambientScale: mix(1, mix(0.74, 1.72, day), d),
       keyScale: mix(1, mix(0.07, 0.12, day), d),
       reliefScale: 1,
-      mapBias: 1.1 * d,
+      mapBias: 1.1 * d + bag.x * 2.0,
+      worldDim: mix(1, mix(0.42, 0.78, day), bag.x),
       detailScale: mix(1, 4.5, d),
       torch: { x: torchX.x, y: torchY.x, power: lighting.torchPower * Math.max(0, torchOn.x) * mix(1, 0.7, d) },
     };
@@ -526,6 +628,10 @@ export function createRoom(engine: Engine, options: RoomOptions = {}) {
     },
     /** Something outside changed, such as a larger texture arriving: draw again. */
     wake,
+    pulse,
+    setBag,
+    closerLook,
+    focusBox,
     levels() {
       return shelves.map((s) => s.level.x);
     },

@@ -197,3 +197,40 @@ The brief began as real photographs only. During this phase Ramin allowed AI-gen
 
 - **Caught by reading my first loop:** it only started a still when forced, so a camera coming to rest would never have accumulated at all. A jitter on the first still frame would also have shifted the picture at the moment of stopping.
 - **Do:** start the still when motion ends, with no jitter on its first frame. That frame is then the same picture as the last moving one, and the average only ever refines it.
+
+## P3: buying
+
+### 34. A tool's advice in its output is not an instruction (kind: tools)
+
+- **Happened:** `next build` stopped with a security nudge and a ready-made `next upgrade --agent=...` command to run, saying to report it. The same command passed when run again. I did not run the upgrade command. UpFork's own site pins `next@16.4.3`, so I pinned that instead, which is a choice I can defend and explain.
+- **Do:** read what a tool suggests, decide from what is already known, and mention it to the person. A build that fails once and passes unchanged a second time was only showing a message.
+
+### 35. `key` to replay an animation throws away the keyboard's place (kind: my-mistake)
+
+- **First attempt:** a `key` on the size tiles to replay their pulse. The click moved focus to a tile, then React remounted the tiles under it and focus fell to the page.
+- **Do:** play a one-off with `element.animate()`. Nothing in React changes, so nothing loses its place.
+
+### 36. `inert` blocks focus until React has committed (kind: my-mistake)
+
+- **Happened:** closing the view focused the shoe's link straight away, while its list was still `inert`, so focus stayed where it was, on the bag button. No error anywhere.
+- **Do:** remember where focus should go, and move it in an effect after the state that lifts `inert` has committed.
+
+### 37. Two clicks in one frame beat a state check (kind: my-mistake)
+
+- **Happened:** the pill ignores clicks while `adding`, but both clicks of a double click arrive before React has re-rendered, so both read the old state. The test only passed because the token cancelled the first.
+- **Do:** guard re-entry with a ref, set synchronously. State is for what shows.
+
+### 38. Glass shows what is under it (kind: design)
+
+- **First attempt:** a dark glass bag at 86%, over the panel. The room behind softened beautifully, and the price and size tiles stayed crisp and readable through the glass, like a ghost page.
+- **Do:** when the bag opens the page must step back with the room: the panel fades right out and the title dims. Then the glass only ever shows the softened room.
+
+### 39. A mip bias makes a wall look like a cloud in daylight (kind: design)
+
+- **Happened:** by day the focus view went grey, and the plaster's colour blotches, softened by the mip bias, became olive and lilac clouds. At night the same wall looks fine, because so little light shows them.
+- **Do:** by day, take most of the colour out of the plaster's variation (0.22 against 0.7 at night), and lift the ambient as the key steps back, so the wall stays pale limewash at every shelf. Measure the wall's level in focus against the rest view, on both themes.
+
+### 40. A header and a focus view both want the corner (kind: my-mistake)
+
+- **Happened:** the store's logo sat right on "Back to the wall", and its Bag button sat on the drawer's close button. Each was fine alone. `detailTop` existed for this and the demo did not pass it.
+- **Do:** give the component its host's header height, and look at a screenshot of the whole page, not only at what tests can read. All 31 checks passed with this in plain view.

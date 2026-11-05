@@ -24,6 +24,7 @@ uniform float uContrast;
 uniform float uRelief;
 uniform float uDetailRelief;
 uniform float uMapBias;
+uniform float uChroma;
 
 uniform vec3 uWallBase;
 uniform vec3 uAmbient;
@@ -61,6 +62,7 @@ void main() {
 
   // Close up the map is enlarged: its pits would read as blurred spots, so they soften into plain variation.
   vec3 ratio = texture(uAlbedo, uv, uMapBias).rgb * 2.0;
+  ratio = mix(vec3(dot(ratio, LUMA)), ratio, uChroma);
   ratio = max(vec3(0.0), 1.0 + (ratio - 1.0) * uContrast);
 
   // Normals are stored with +y up the image, and world y points down.
