@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 
+import { headerLanded } from "./settle"
+
 /** The home page (P4a), in installed Chrome, against the fixture build. Links to routes not built yet answer 404 when hovered: P5a onward build them, and P8 proves none is left. */
 
 const DECIDED = JSON.stringify({ state: { decided: true, preferences: false, analytics: false, marketing: false }, version: 0 })
@@ -56,6 +58,7 @@ const scrollThrough = async (page: Page) => {
     window.scrollTo({ top: 0, behavior: "instant" })
   })
   await page.waitForTimeout(600)
+  await headerLanded(page)
 }
 
 test("metadata and structured data: canonical, hreflang, the book's rating, and an FAQ that matches the page", async ({ request }) => {
@@ -75,6 +78,8 @@ test("metadata and structured data: canonical, hreflang, the book's rating, and 
     expect(html).toContain(faq.mainEntity[0].name)
   }
 })
+
+const showing = async (page: Page) => Number(await page.locator('[data-slide][aria-current="true"]').getAttribute("data-slide"))
 
 test.describe("hero", () => {
   test("the first photo never goes back to its blur: a slow image still paints straight in, while a card's image waits and fades", async ({ page }) => {
@@ -105,22 +110,35 @@ test.describe("hero", () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await visit(page)
     const stage = page.locator("[data-hero-stage]")
-    const first = page.locator('[data-slide="0"]')
-    await expect(first).toHaveAttribute("aria-current", "true")
-    await first.focus()
+    // The clock runs from first paint, and on a loaded machine the page is ready after a slide or two; a whole round is 42 s. Focus holds it, so what's showing can be read from there (LESSONS P5a.24).
+    await page.locator('[data-slide="0"]').focus()
+    const from = await showing(page)
+    const next = page.locator(`[data-slide="${(from + 1) % (await page.locator("[data-slide]").count())}"]`)
+    // Every frame of the fade, from before the key: the fade lasts 1.68 s, and on a loaded machine two checks after the key took longer than that (LESSONS P5a.24).
+    await page.evaluate(() => {
+      const record = window as never as { __fade: number[][] }
+      record.__fade = []
+      const sample = () => {
+        const layers = [...document.querySelectorAll("[data-hero-layer][data-shown]")]
+        if (layers.length === 2) record.__fade.push(layers.map((layer) => Number(getComputedStyle(layer).opacity)))
+        requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    })
     await page.keyboard.press("ArrowRight")
-    await expect(page.locator('[data-slide="1"]')).toHaveAttribute("aria-current", "true")
-    await expect(page.locator('[data-slide="1"]')).toBeFocused()
-    // While the new picture fades in, the old one stays fully opaque under it.
-    await page.waitForFunction(() => document.querySelectorAll("[data-hero-layer][data-shown]").length === 2)
-    const opacities = await page.locator("[data-hero-layer][data-shown]").evaluateAll((layers) => layers.map((layer) => Number(getComputedStyle(layer).opacity)))
-    expect(opacities[0]).toBe(1)
-    expect(opacities[1]).toBeLessThan(1)
+    await expect(next).toHaveAttribute("aria-current", "true")
+    await expect(next).toBeFocused()
+    // While the new picture fades in, the old one stays fully opaque under it, in every frame.
+    const fade = () => page.evaluate(() => (window as never as { __fade: number[][] }).__fade)
+    await expect.poll(async () => (await fade()).length).toBeGreaterThan(0)
+    const frames = await fade()
+    expect(frames.filter(([old]) => old !== 1)).toEqual([])
+    expect(frames.some(([, incoming]) => (incoming as number) < 1)).toBe(true)
     // Afterwards one layer is left, plus the next slide getting ready.
     await page.waitForFunction(() => document.querySelectorAll("[data-hero-layer][data-shown]").length === 1, undefined, { timeout: 8000 })
     await expect(stage).toBeVisible()
     await page.keyboard.press("ArrowLeft")
-    await expect(first).toHaveAttribute("aria-current", "true")
+    await expect(page.locator(`[data-slide="${from}"]`)).toHaveAttribute("aria-current", "true")
     expect(problems).toEqual([])
   })
 
@@ -148,11 +166,44 @@ test.describe("hero", () => {
     await pause.click()
     // The pointer is still on the controls, which hold it by themselves.
     await expect.poll(timerState).toBe("paused")
+    // Read while it's held: the steps above took long enough on a loaded machine for the slides to have moved on from the first (LESSONS P5a.24).
+    const from = await showing(page)
+    const next = (from + 1) % (await page.locator("[data-slide]").count())
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }))
     await page.mouse.move(1300, 300)
     await expect.poll(timerState).toBe("running")
     // It reaches the next slide with no help.
-    await expect(page.locator('[data-slide="1"]')).toHaveAttribute("aria-current", "true", { timeout: 15_000 })
+    await expect(page.locator(`[data-slide="${next}"]`)).toHaveAttribute("aria-current", "true", { timeout: 15_000 })
+  })
+
+  test("a page that wakes after the first slide's time still moves on: the bar's end isn't lost", async ({ page }) => {
+    await fresh(page)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    // The bar runs from first paint in the server's HTML. Hold back the code that listens for its end until well after it.
+    await page.route("**/_next/static/chunks/**", async (route) => {
+      const response = await route.fetch()
+      if ((await response.text()).includes("data-hero-stage")) await new Promise((done) => setTimeout(done, 10_000))
+      await route.fulfill({ response })
+    })
+    await visit(page)
+    await expect(page.locator('[data-slide="1"]')).toHaveAttribute("aria-current", "true", { timeout: 20_000 })
+    await expect(page.locator('[data-hero-layer="1"][data-shown]').first()).toBeAttached({ timeout: 20_000 })
+  })
+
+  test("a slide chosen during a fade arrives, however slowly its picture loads", async ({ page }) => {
+    await fresh(page)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.route(/hero-3\.webp/, async (route) => {
+      await new Promise((done) => setTimeout(done, 4000))
+      await route.continue()
+    })
+    await visit(page)
+    // The pointer stays on the controls, which holds the clock.
+    await page.locator('[data-slide="1"]').click()
+    await page.locator('[data-hero-layer="1"][data-shown]').first().waitFor({ state: "attached", timeout: 20_000 })
+    await page.locator('[data-slide="2"]').click()
+    await expect(page.locator('[data-slide="2"]')).toHaveAttribute("aria-current", "true")
+    await expect(page.locator('[data-hero-layer="2"][data-shown]').first()).toBeAttached({ timeout: 20_000 })
   })
 
   test("the route line mirrors in RTL", async ({ page }) => {

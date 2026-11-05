@@ -11,6 +11,7 @@ import { COMPARE_ROWS, rowDiffers, type CompareTour } from "../../src/lib/site/c
 import { CUTS, observeShifts, readPausedPage, startPausedProxy } from "../../scripts/qa/paused-proxy.mjs"
 
 import { dealSources } from "./discover-deals"
+import { headerLanded } from "./settle"
 
 /**
  * P4c's seven routes, in installed Chrome, against the fixture build. Links to other phases' routes answer 404 on a hover prefetch until those phases: the tests allow exactly that. Every wait is on the page, not a clock.
@@ -1270,16 +1271,25 @@ test.describe("states, links and weight", () => {
   })
 
   test("a first visit on a phone: the consent card arriving moves nothing", async ({ browser }) => {
-    for (const path of ["/plan-a-trip", "/tours/kyoto-autumn-colours"]) {
+    // The last on purpose: the code of the tour page's bar arriving five seconds late, as on a slow phone. A card already in the dock would ride up on it (LESSONS P5a.25).
+    for (const [path, late] of [["/plan-a-trip", false], ["/tours/kyoto-autumn-colours", false], ["/tours/kyoto-autumn-colours", true]] as const) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
       const page = await context.newPage()
+      if (late) {
+        await page.route("**/_next/static/chunks/**", async (route) => {
+          const response = await route.fetch()
+          if ((await response.text()).includes("data-booking-bar")) await new Promise((done) => setTimeout(done, 5000))
+          await route.fulfill({ response })
+        })
+      }
       await page.addInitScript(observeShifts)
       await page.goto(path)
       await expect(page.locator(".dock-consent > *").first()).toBeVisible({ timeout: 30_000 })
+      if (path.startsWith("/tours")) await expect(page.locator("[data-booking-bar]")).toBeVisible()
       await page.waitForTimeout(500)
       const shifts = await page.evaluate(() => (window as never as { __shifts: { value: number; sources: string[] }[] }).__shifts)
       const total = shifts.reduce((sum, shift) => sum + shift.value, 0)
-      expect(total, `${path}: ${shifts.flatMap((shift) => shift.sources).join(", ")}`).toBeLessThan(0.01)
+      expect(total, `${path}${late ? ", its bar late" : ""}: ${shifts.flatMap((shift) => shift.sources).join(", ")}`).toBeLessThan(0.01)
       await context.close()
     }
   })
@@ -1352,6 +1362,7 @@ test.describe("states, links and weight", () => {
           window.scrollTo({ top: 0, behavior: "instant" })
         })
         await page.waitForTimeout(400)
+        await headerLanded(page)
         await axe(page, `${prefix}${path} ${width} ${theme}`)
       }
       await context.close()

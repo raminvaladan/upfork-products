@@ -11,7 +11,7 @@ import { addDays } from "../../src/lib/clock"
 import { BANK_HOLD_WORKING_DAYS, BALANCE_DUE_DAYS, CHILD_AGE_LIMIT, CHILD_PRICE_PCT, DEPOSIT_PCT, HOLD_MINUTES, INFANT_AGE_LIMIT, INFANT_PRICE_PCT, INSTALLMENT_COUNT, INSTALLMENT_MIN_DAYS, TAX_RATE, paymentSchedule, planProblem, priceBooking, refundTiers } from "../../src/lib/pricing"
 import { buildIcs, icsEscape, icsFold } from "../../src/lib/site/booking-docs"
 import { bankHoldUntil, isBookingRef, isGiftRef, nextSteps } from "../../src/lib/site/checkout-success"
-import { ageOn, billingProblems, cleanPassport, contactProblems, emptyTraveler, firstIncomplete, isPersianTyping, kindForAge, moveTraveler, newDraft, partyOf, passportWarning, reconcileTravelers, travelerProblems, type TravelerDraft, type TripFacts } from "../../src/lib/site/checkout"
+import { ageOn, billingProblems, cleanPassport, clearHold, contactProblems, emptyTraveler, firstIncomplete, holdFor, isPersianTyping, kindForAge, moveTraveler, newDraft, partyOf, passportWarning, reconcileTravelers, travelerProblems, type TravelerDraft, type TripFacts } from "../../src/lib/site/checkout"
 import { brandInfo, cardBrand, cardDigits, cardProblems, cardVerdict, DEMO_CARDS, expiryProblem, formatExpiry, groupCardNumber, luhn, previewCardNumber, readExpiry } from "../../src/lib/site/card"
 import { countryName, countryOptions, COUNTRY_CODES, searchCountries } from "../../src/lib/site/countries"
 import { bookingTimeline } from "../../src/lib/site/track"
@@ -288,6 +288,32 @@ test.describe("the rules a traveler is checked against", () => {
     expect(contactProblems({ ...done.contact, email: "nope" }).email?.code).toBe("emailShape")
     expect(contactProblems({ ...done.contact, phone: "۰۹۱۲ ۳۴۵ ۶۷۸۹" }).phone).toBeUndefined()
     expect(billingProblems({ address: "", city: "", postal: "", country: null, name: "", email: "" }, false)).toMatchObject({ country: { code: "billCountry" }, city: { code: "billCity" }, address: { code: "billAddress" } })
+  })
+})
+
+test.describe("the hold's clock", () => {
+  // The same arithmetic as HoldClock in order-summary.tsx, on the same moment to the second as useSecondNow.
+  const shown = (end: number, now: number) => Math.max(0, Math.ceil((end - Math.floor(now / 1000) * 1000) / 1000))
+
+  test("a hold started at .400 of a second reads 15:00, never 15:01, and 0 just as it's over (P5a.27)", () => {
+    const real = Date.now
+    const start = Date.UTC(2026, 10, 5, 12, 0, 0) + 400
+    try {
+      Date.now = () => start
+      clearHold("dep-clock")
+      const end = holdFor("dep-clock")
+      expect(end % 1000, "on a whole second").toBe(0)
+      expect(shown(end, start)).toBe(HOLD_MINUTES * 60)
+      Date.now = () => start + 500
+      expect(holdFor("dep-clock"), "the same start, a moment later").toBe(end)
+      expect(shown(end, start + 500)).toBe(HOLD_MINUTES * 60)
+      expect(shown(end, start + 600), "the next second").toBe(HOLD_MINUTES * 60 - 1)
+      expect(shown(end, end - 1)).toBe(1)
+      expect(shown(end, end)).toBe(0)
+    } finally {
+      Date.now = real
+      clearHold("dep-clock")
+    }
   })
 })
 

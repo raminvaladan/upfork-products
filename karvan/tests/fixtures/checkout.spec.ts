@@ -18,6 +18,8 @@ import { live } from "../../src/lib/mock/runtime"
 import { BALANCE_DUE_DAYS, HOLD_MINUTES } from "../../src/lib/pricing"
 import { bookingHref } from "../../src/lib/site/tour-page"
 
+import { stoppedMoving } from "./settle"
+
 /**
  * /checkout, /checkout/success/<ref> and /checkout/failed (P5a), in installed Chrome, against the fixture build. Links to `/register` and `/account/trips` answer 404 until P5b and P6a, and the link test allows exactly those. Every wait is on the page, not a clock.
  */
@@ -141,17 +143,24 @@ async function confirm(page: Page) {
   return decodeURIComponent(new URL(page.url()).pathname.split("/").at(-1) as string)
 }
 
+/** Opens a themed list and waits for it to stop moving, so the click on an option needs no retry (see `stoppedMoving`). */
+async function openList(page: Page, opener: Locator) {
+  await stoppedMoving(page)
+  await opener.click()
+  await stoppedMoving(page)
+}
+
 const CALENDARS = { en: "en-GB-u-ca-gregory-nu-latn", fa: "fa-IR-u-ca-persian-nu-latn" }
 /** Picks a date through the themed lists and the calendar: year, month, day. */
 async function pickDate(page: Page, field: Locator, iso: string, lang: Lang) {
-  await field.locator("button").first().click()
+  await openList(page, field.locator("button").first())
   const parts = new Intl.DateTimeFormat(CALENDARS[lang], { year: "numeric", month: "numeric", timeZone: "UTC" }).formatToParts(Date.parse(`${iso}T00:00:00Z`))
   const year = Number(parts.find((part) => part.type === "year")?.value)
   const month = Number(parts.find((part) => part.type === "month")?.value)
   const nav = page.locator("[data-date-nav]")
-  await nav.locator("[data-mini-select]").nth(1).locator("button").click()
+  await openList(page, nav.locator("[data-mini-select]").nth(1).locator("button"))
   await page.getByRole("option", { name: formatNumber(lang, year, { useGrouping: false }), exact: true }).click()
-  await nav.locator("[data-mini-select]").nth(0).locator("button").click()
+  await openList(page, nav.locator("[data-mini-select]").nth(0).locator("button"))
   await nav.locator("[data-mini-select]").nth(0).locator('[role="option"]').nth(month - 1).click()
   await page.getByRole("button", { name: formatDay(lang, iso, "long"), exact: true }).click()
 }
@@ -159,13 +168,13 @@ async function pickDate(page: Page, field: Locator, iso: string, lang: Lang) {
 async function fillTraveler(page: Page, index: number, values: { title: string; given: string; family: string; gender: string; birth: string; country: string; passport: string; expiry: string }, lang: Lang = "en") {
   const card = page.locator(`[data-traveler-index="${index}"]`)
   if (!(await card.getAttribute("data-open")?.then((value) => value !== null))) await card.locator("[data-traveler-toggle]").click()
-  await card.locator("[data-mini-select] button").first().click()
+  await openList(page, card.locator("[data-mini-select] button").first())
   await page.getByRole("option", { name: values.title, exact: true }).click()
   await card.locator('input[id$="-givenName"]').fill(values.given)
   await card.locator('input[id$="-familyName"]').fill(values.family)
   await card.locator(".checkout-segment").filter({ hasText: new RegExp(`^${values.gender}$`) }).click()
   await pickDate(page, card.locator('[data-date-field$="-dateOfBirth"]'), values.birth, lang)
-  await card.locator('[data-country-field$="-nationality"] button').first().click()
+  await openList(page, card.locator('[data-country-field$="-nationality"] button').first())
   await page.locator("[data-country-search]").fill(values.country)
   await page.locator('[data-country-list] [role="option"]').first().click()
   await card.locator('input[id$="-passportNumber"]').fill(values.passport)
@@ -751,7 +760,8 @@ test.describe("from the home page to a booking, by each method, in both language
         await page.locator("[data-dock][data-ready]").waitFor({ state: "attached" })
         await page.keyboard.press("/")
         await page.locator("[data-palette] input").fill(lang === "fa" ? "قلب ایران" : "Persian Heartland")
-        await page.locator('[data-palette] [role="option"]').first().click()
+        // The tour's own row: while the index is still loading, the only match is "Ask Karvan", which opens the concierge (LESSONS P5a.24).
+        await page.locator('[data-palette] [role="option"][data-value^="persian-heartland "]').click()
         await page.waitForURL(/\/tours\/persian-heartland/)
         const reserve = page.locator("a[data-reserve]").first()
         await reserve.waitFor({ state: "visible" })

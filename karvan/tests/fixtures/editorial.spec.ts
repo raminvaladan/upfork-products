@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test"
 
 import { matchRoute } from "../../src/config/routes"
 
+import { headerLanded } from "./settle"
+
 /**
  * P4d's 17 routes, in installed Chrome, against the fixture build. A link to a route that's still `planned` answers 404 until its phase, and the link test says exactly which ones. Every wait is on the page.
  *
@@ -99,17 +101,7 @@ const scrollThrough = (page: Page) =>
       await new Promise((done) => setTimeout(done, 30))
     }
     window.scrollTo({ top: 0, behavior: "instant" })
-  }).then(async () => {
-    // The header slides back in after a jump to the top, and halfway through it axe reads the logo as obscured (target-size, 2 px left). That's a moment, not the page: wait until it's on screen and still. On a loaded machine it can sit hidden for longer than a fixed wait before it starts.
-    await page.waitForFunction(
-      () =>
-        new Promise((done) => {
-          const y = () => document.querySelector(".site-header__logo")?.getBoundingClientRect().y
-          const first = y()
-          setTimeout(() => done(first === y() && (first ?? 0) >= 0), 200)
-        }),
-    )
-  })
+  }).then(() => headerLanded(page))
 
 test.describe("every page", () => {
   for (const path of PAGES) {

@@ -197,6 +197,11 @@ export const takeArrival = (ref: string) => {
 
 /** After this long past its end a hold is forgotten: someone coming back tomorrow gets a fresh fifteen minutes, not a stale "time's up". */
 const HOLD_FORGOTTEN_MS = 60 * 60_000
+/**
+ * A hold ends on a whole second. The clock reads the moment to the second, so an end at, say, .400 showed 15:01 for its first second, and the
+ * page would say 00:01 after time was up (docs/LESSONS.md, P5a.27).
+ */
+const holdEndFrom = (now: number) => Math.floor(now / 1000) * 1000 + HOLD_MINUTES * 60_000
 
 type Holds = Record<string, number>
 
@@ -218,14 +223,14 @@ export function holdFor(departureId: string): number {
   const holds = readHolds()
   const live = Object.fromEntries(Object.entries(holds).filter(([, end]) => now - end < HOLD_FORGOTTEN_MS))
   if (typeof live[departureId] === "number") return live[departureId]
-  const end = now + HOLD_MINUTES * 60_000
+  const end = holdEndFrom(now)
   safeStorage.setItem(HOLD_KEY, JSON.stringify({ ...live, [departureId]: end }))
   return end
 }
 
 /** After time ran out and the seats were still there: a new fifteen minutes. */
 export function renewHold(departureId: string): number {
-  const end = nowMs() + HOLD_MINUTES * 60_000
+  const end = holdEndFrom(nowMs())
   safeStorage.setItem(HOLD_KEY, JSON.stringify({ ...readHolds(), [departureId]: end }))
   return end
 }

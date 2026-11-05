@@ -31,17 +31,44 @@ export function useLazyPart<C>(loader: ReturnType<typeof createLoader<C>>, wante
   return wanted ? loaded : undefined
 }
 
+/**
+ * After the load event and a moment's quiet, not a fixed time after the dock wakes: on a slow phone the page's own bar reaches the dock later than that, under a card that's already there, and carries
+ * it up 70 px as the visitor reaches for it (docs/LESSONS.md, P5a.25).
+ */
+function whenSettled(done: () => void) {
+  const later = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 200))
+  const cancel = window.cancelIdleCallback ?? window.clearTimeout
+  let timer = 0
+  let idle = 0
+  const begin = () => {
+    timer = window.setTimeout(() => {
+      idle = later(done, { timeout: 2500 })
+    }, 1200)
+  }
+  if (document.readyState === "complete") begin()
+  else window.addEventListener("load", begin, { once: true })
+  return () => {
+    window.removeEventListener("load", begin)
+    window.clearTimeout(timer)
+    cancel(idle)
+  }
+}
+
 export function ConsentSlot() {
   const decided = useConsentStore((state) => state.decided)
   // Not during the first paint: it waits until the page is settled, and it never moves the page, because the dock floats.
   const [settled, setSettled] = useState(false)
   useEffect(() => {
     const ready = () => setSettled(true)
-    if (useConsentStore.persist.hasHydrated()) {
-      const timer = window.setTimeout(ready, 1200)
-      return () => window.clearTimeout(timer)
+    if (useConsentStore.persist.hasHydrated()) return whenSettled(ready)
+    let stop: (() => void) | undefined
+    const unsubscribe = useConsentStore.persist.onFinishHydration(() => {
+      stop = whenSettled(ready)
+    })
+    return () => {
+      unsubscribe()
+      stop?.()
     }
-    return useConsentStore.persist.onFinishHydration(() => window.setTimeout(ready, 1200))
   }, [])
   const part = useLazyPart(consentLoader, settled && !decided)
   if (!part) return null

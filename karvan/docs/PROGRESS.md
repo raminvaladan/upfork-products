@@ -1448,14 +1448,16 @@ Others used from this project: P4c.32 (`entries`, lint enforces it), P4c.19 and 
 
 | Page | JS | Target | Document | Target | LCP (highest) | CLS (highest) |
 |---|---|---|---|---|---|---|
-| `/checkout` travelers | +71.8 KB | 120 | 21.2 to 23.6 KB | 90 | 676 ms | 0.02397 |
-| `/checkout` extras | +36.9 KB | 120 | 21.2 to 23.7 KB | 90 | 1504 ms | 0.00027 |
-| `/checkout` payment | +77.0 KB | 120 | 21.2 to 23.6 KB | 90 | 516 ms | 0.00891 |
-| `/checkout` review | +58.4 KB | 120 | 21.2 to 23.6 KB | 90 | 704 ms | 0.00891 |
-| success | +53.1 KB | 60 | 20.2 to 21.7 KB | 90 | 656 ms | 0.00095 |
-| failed | +1.3 KB | 25 | 10.9 to 11.9 KB | 60 | 544 ms | 0.00009 |
+| `/checkout` travelers | +72.0 KB | 120 | 21.2 to 23.6 KB | 90 | 560 ms | 0.02397 |
+| `/checkout` extras | +37.1 KB | 120 | 21.2 to 23.7 KB | 90 | 1428 ms | 0.00027 |
+| `/checkout` payment | +77.1 KB | 120 | 21.2 to 23.7 KB | 90 | 440 ms | 0.00891 |
+| `/checkout` review | +58.6 KB | 120 | 21.2 to 23.7 KB | 90 | 324 ms | 0.00891 |
+| success | +53.2 KB | 60 | 20.2 to 21.7 KB | 90 | 436 ms | 0.00000 |
+| failed | +1.4 KB | 25 | 10.9 to 11.9 KB | 60 | 176 ms | 0.00009 |
 
-**The one high LCP is `/fa/checkout` extras at 1440**, and the others there read 304 to 404 ms. Measured on its own: Persian's lead is 18,585 px², a little smaller than the rows' photos at 19,187 and 21,727, so on some loads the browser names a photo that arrives after the step's code. English's lead is 21,567, and it wins. I left it: the words are up by then.
+From the final build. Each page's JS is 0.1 to 0.2 KB more than in the first measurement: the dock's `whenSettled`, which the checkout's own dock carries too. One run earlier, on the build before the hold's fix and with the machine loaded, four readings at 390 came to 3.2 to 3.7 s of LCP, on four different pages. On the final build, with nothing else running, every reading is under 600 ms but one.
+
+**The one high LCP is `/fa/checkout` extras at 1440**, and the others there read 360 to 468 ms. Measured on its own: Persian's lead is 18,585 px², a little smaller than the rows' photos at 19,187 and 21,727, so on some loads the browser names a photo that arrives after the step's code. English's lead is 21,567, and it wins. I left it: the words are up by then.
 
 Every target met, so none is argued with. The book (339 KB raw, about 103 KB gz) isn't fetched to show a step: it comes at confirmation, or when a PDF is pressed. The PDF kit, confetti, phone metadata and each wallet step come on intent, and the test reads the scripts' text to say so.
 
@@ -1468,11 +1470,14 @@ Run on the final code, one run at a time on :6602, on mains.
 | Check | Result |
 |---|---|
 | typecheck, lint, build | clean (`typecheck 0`, `lint 0`, `build 0`) |
-| test:fixtures, the whole suite once | **374 passed, 1 failed** (1.3 h; 36 minutes is usual, with 1,100 of 7,858 MB free). `tests/fixtures/checkout.spec.ts` is P5a's. The failure: "axe, /en 1440 light", P3's test, on a menu P5a didn't touch, timing out. Alone, three runs: 2 passed, 1 failed on a colour read mid-fade. Its waits fixed (P5a.23), then **5 of 5**. The whole suite wasn't run again after that test-only change |
-| test (e2e, plain build) | 46 passed (6.5m) |
-| test:unit | 251 passed (58.7s), 39 of them `checkout.spec.ts` |
-| Axe: every state of the 3 routes x 5 widths x 2 directions x light and dark, with each dialog open and errors showing | 666 runs, 0 serious or critical; 2 of 20 sweeps stopped on the busy machine (a slow load, a slow click). Those two widths again, all four combinations: 284 runs, 0 serious or critical, none stopped |
+| test:fixtures, the whole suite once | **377 passed** (1.1 h, on a fresh fixture build, ending 02:19 on 2026-11-06; 36 minutes is usual). `tests/fixtures/checkout.spec.ts` is P5a's: 14.4 minutes of it. The live map ran and passed this time |
+| The suites before | 375 passed, 1 failed, 1 skipped (1.2 h, ending 00:05 on 2026-11-06): "en: card" clicked the palette's first row while the tour index was still on its way, and got "Ask Karvan" (P5a.24); the test names the tour's own row now. Then `checkout.spec.ts` whole: 72 of 73, the 73rd the hold's clock reading 15:01 (P5a.27), fixed in `checkout.ts`, which is why the whole chain ran again. The skip was the live map, whose tile server didn't answer. Before that, 374 passed, 1 failed (1.3 h): P3's "axe, /en 1440 light" timing out (P5a.23), then 5 of 5 alone. Then 368 passed, 7 failed (2.0 h, 614 of 7,858 MB free, partly on battery): each one is in "Fixed after looking" below (P5a.24 to P5a.26), except the one tour page that hung (Known gaps) |
+| The palette pick, proved | With the tour index held back 5 s, `--repeat-each=3`, in both languages: the old pick lands on "Ask Karvan" 6 of 6, and the tour's own row reaches the tour 6 of 6 |
+| test (e2e, plain build) | 46 passed (10.2m) |
+| test:unit | 252 passed (45.9s), 40 of them `checkout.spec.ts`, with the hold's clock (P5a.27) |
+| Axe: every state of the 3 routes x 5 widths x 2 directions x light and dark, with each dialog open and errors showing | 666 runs, 0 serious or critical; 2 of 20 sweeps stopped on the busy machine (a slow load, a slow click). Those two widths again, all four combinations: 284 runs, 0 serious or critical, none stopped. From the build before the dock and hero fixes (see below) |
 | repeat-each 10: hold's start, hold at zero, seats gone, sticky summary, no confetti while waiting, confetti, what loads when, the card's turn | 80 passed (9.2m) |
+| repeat-each 10, after the fixes | On the final fixture build, the hold's start, the hold at zero, and seats gone while the time ran: 30 passed (3.2m). The consent card on the planner, the tour page, and the tour page with its bar's file held back: 10 of 10. The hero: advancing by itself, waking after the first slide's time, a slide chosen mid-fade, 30 of 30; the crossfade, with every frame of the fade read, 10 of 10. The anchor under both bars: 5 of 5 |
 | tokens | Token guard: 546 files under src/, no raw colours, no physical direction classes. |
 | contrast | 1020 pairs in 12 themes: 0 below their minimum; 0 chart palettes under the colour-vision floor (0.06). |
 | messages | Messages: 3536 keys in en and fa, same keys and arguments. routes namespace: 129 of 129 (P3 fills it). |
@@ -1482,11 +1487,11 @@ Run on the final code, one run at a time on :6602, on mains.
 | Motion | The card's turn in both languages and the cross-fade under reduced motion, a step changing, the phone's summary opening, the hold reaching zero, confetti: 7 bursts of 8 to 10 frames, opened |
 | PDFs | Voucher, invoice, e-ticket and a pending invoice, in both languages: 8 rendered through pdf.js and opened at reading size, and a test reads every label back in Persian |
 | Journeys, in installed Chrome | From `/` by search to the tour, a date, four steps, success, `/track-booking` and overlay rows, once per payment method (6), in both languages: 12 passed. Keyboard-only whole checkout passed |
-| Power | mains throughout (`BatteryStatus` 2) |
+| Power | Mains for every run on the final code (`BatteryStatus` 2, read before each long one). Mains was off from 20:07 to about 20:42 on 2026-11-05, inside the 2.0 h suite, which counts here only as "before". It went off again at 01:05 on 2026-11-06, before the final fixture suite: that run waited, and started at 01:13 after two minutes of steady mains |
 
-**Which sheets are older:** none. All 280 are from the final build. After it, only tests, QA scripts and docs changed.
+**Which sheets are older:** all 280, with the axe runs, the PDFs and the paused-document readings: they're from the build before the dock and hero fixes and the hold's whole-second end. Those fixes don't reach what they read. The QA scripts set consent as decided, so the card never shows, and no checkout page has a hero. The hold's clock now starts at 15:00 where it could show 15:01, which moves no layout: its digits sit in fixed boxes (P4c.4). The weight figures and every test above are from the final build.
 
-**Font swap, on cold loads with the cache off:** `/fa/checkout` travelers at 1440 reads 0.02397 at most, in three of three cold loads, all from the swap: the h1's text goes from 96 to 92 px high, the lead from 556 to 420 px wide, and the stepper's items move. Extras 0.00027, payment 0.00891, success 0.00132, failed 0.00009. English reads 0 on every step. The test allows 0.03 in Persian and 0.005 in English.
+**Font swap, on cold loads with the cache off:** `/fa/checkout` travelers at 1440 reads 0.02397 at most, in three of three cold loads, all from the swap: the h1's text goes from 96 to 92 px high, the lead from 556 to 420 px wide, and the stepper's items move. Extras 0.00027, payment 0.00891, success 0 to 0.00132, failed 0.00009. English reads 0 on every step. The test allows 0.03 in Persian and 0.005 in English.
 
 **The `.ics` wasn't tried in a real calendar.** It's parsed by `ical.js`, and that's all I can say: opening one here would have meant driving Ramin's desktop.
 
@@ -1519,6 +1524,10 @@ Run on the final code, one run at a time on :6602, on mains.
 - **My hold test read a position in the step's last animation frames**, half a pixel off. It waits for the animation now.
 - **`/track-booking`'s old test still counted `mailto:` links.** It now presses the invoice after the itinerary, a second PDF in one tab.
 - **I nearly fixed a thing that wasn't broken:** read small, passports seemed to say "4567 ****". A crop at 4x said otherwise (P5a.10).
+- **The consent card moved 70 px under the thumb** on a tour page, when the page's own bar came after it (P5a.25). P3's dock. One suite in three showed it on a slow run, so it looked like a flake. With that bar's file held back 5 s, it happens every time. The card waits for the load event now.
+- **The hero could stay on its first slide for good**, if the page woke after the bar's 8.4 s, and **a slide chosen during a fade never came** when its picture was slow (P5a.26). P4a's code. Both turned up while I fixed a test that assumed the first slide, and each has a test that fails without the fix.
+- **The fifteen-minute hold read 15:01 for its first second**, nearly every time, and 00:01 after time was up (P5a.27). Its end was stored to the millisecond and read by a clock that counts whole seconds. It ends on a whole second now, with a unit test that fixes the moment at .400 and fails on the old line. The browser test had caught it once, in the run of `checkout.spec.ts` that followed the palette fix.
+- **Six tests read a page that was still moving, or still loading, on a tired machine** (P5a.24). One click landed on nothing after Playwright scrolled the page itself. Two hero tests waited for a slide that had already gone. Two axe sweeps caught the logo mid-slide. And one journey clicked "Ask Karvan" because the tour index hadn't arrived. None of these waits got longer, and no assertion got weaker.
 
 ### Departures from the brief and why
 
@@ -1527,6 +1536,7 @@ Run on the final code, one run at a time on :6602, on mains.
 - **Deals and the wizard don't link to the checkout**: both go to a tour page, whose widget does. The test follows that road.
 - **`.ics` not tried in a real calendar** (above).
 - **`/checkout` is dynamic**, since it reads `searchParams` to re-read the departure (DECISIONS P5a.2).
+- **I changed code from earlier phases**: P3's dock (`dock-parts.tsx`) and P4a's hero (`hero-stage.tsx`), outside this phase's routes. The whole suite has to pass, and each failure was a real fault a visitor could meet, not the test's (P5a.25, P5a.26).
 
 ### Known gaps
 
@@ -1535,6 +1545,10 @@ Run on the final code, one run at a time on :6602, on mains.
 - Older pages (P4) still put "·" before Persian digits in places: `separator(locale)` is there for P8 to sweep. Not touched here, as it's outside this phase.
 - The saved travelers' row from `/api/checkout/me` is the demo's traveler for anyone signed in, until P5b.
 - `.cache/qa/p5a/pdf/ticket-success-card-fa-2.png` is stale, from when the Persian ticket ran to two pages. A removal was refused by a safety check, and it's in a gitignored folder.
+- `src/lib/pdf/itinerary.tsx` (P4b) still puts `ui.alignStart` on three columns: the pattern P5a.21 took out of the documents. Its Persian page wasn't opened here.
+- An Enter in the palette before its tour index arrives asks Karvan instead of opening the tour, because "Ask Karvan" is the one row that always matches (P3, on purpose). On a slow line, a fast typist gets the concierge. For P8 to weigh.
+- In the 2.0 h suite, one tour page stayed blank for 120 s and ended in `ERR_CONNECTION_RESET`. Alone afterwards it passed 5 of 5, and it passed in the final whole suite. Not explained.
+- The live map's test skips when the tile server doesn't answer from this network. It skipped in the 00:05 suite, and ran and passed in the final one.
 
 ### Open questions for Ramin
 
@@ -1604,4 +1618,4 @@ Run on the final code, one run at a time on :6602, on mains.
 
 ### Lessons recorded
 
-P5a.1 to P5a.23 in `docs/LESSONS.md`, 12 of them `kind: design`: a middle dot that reads as zero, exact money, rows not grids, what makes a long form feel short, a card that closes under the hand, a summary that stays honest, a timer that can't lie, a success page worth arriving at, a radio's target, an address in either script, a card preview in RTL, and a PDF a Persian reader believes.
+P5a.1 to P5a.27 in `docs/LESSONS.md`, 15 of them `kind: design`: a middle dot that reads as zero, exact money, rows not grids, what makes a long form feel short, a card that closes under the hand, a summary that stays honest, a timer that can't lie, a success page worth arriving at, a radio's target, an address in either script, a card preview in RTL, a PDF a Persian reader believes, a consent card that waits for the page it floats over, a carousel whose clock started before the page woke, and a countdown whose end sits on the same second as its tick. P5a.24 is for whoever writes the next browser test: Playwright scrolls the page itself on its third retry.

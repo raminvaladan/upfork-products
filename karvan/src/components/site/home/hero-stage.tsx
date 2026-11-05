@@ -38,7 +38,8 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
 
   const prepare = useCallback((slide: number) => {
     setLayers((current) => {
-      if (current.some((layer) => layer.slide === slide && !layer.shown)) return current
+      // A slide someone asked for and is still decoding stays: getting the one after it ready can wait for it (docs/LESSONS.md, P5a.26).
+      if (current.some((layer) => !layer.shown && (layer.slide === slide || layer.slide === wanted.current))) return current
       const key = nextKey.current++
       return [...current.filter((layer) => layer.shown), { key, slide, shown: false }]
     })
@@ -107,6 +108,11 @@ export function HeroStage({ slides, children }: { slides: HeroSlide[]; children:
       window.clearTimeout(cleanup.current)
     }
   }, [prepare])
+
+  // The bar runs from first paint, in the server's HTML. On a slow phone it can finish before the page wakes, and its animationend then told nobody: this slide would stay for good (docs/LESSONS.md, P5a.26).
+  useEffect(() => {
+    if (stage.current?.querySelector(".hero-timer")?.getAnimations()[0]?.playState === "finished") goTo(1 % slides.length)
+  }, [goTo, slides.length])
 
   // Nothing moves where nobody can see it.
   useEffect(() => {

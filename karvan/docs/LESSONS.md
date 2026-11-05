@@ -2731,3 +2731,51 @@ const check = () => (ready() || late() ? resolve() : setTimeout(check, 16))
 - fix: `openMega`, and a wait on the page's finite animations before axe.
 - check: `--repeat-each=5` of that test: 5 of 5.
 - evidence: Both failure messages, in the run logs.
+
+## P5a.24 — Playwright scrolls the page itself on its third retry: a click logged as done landed on nothing, and four other tests read a moving page on a tired laptop
+- kind: tools
+- rule: A click that finds its target moving retries, and those retries call `scrollIntoView` on it, with `block: "end"`, then `"center"`, then `"start"`, which no finger does. In a popover that can flip, the page moves, the popover jumps to the other side of its field, and the click lands on nothing while the log says done. Wait for a list's opening animation before clicking an option. A clock that runs from first paint can't be read as "the first slide" after a slow load: hold it, then read what's showing. And "still for 200 ms" isn't "finished" when frames stall: ask the element for its running animations. And "the first option" is whatever has arrived by then: name the row you mean.
+- applies_to: @playwright/test@>=1.50 <2
+- packages: @playwright/test@1.64.1, @axe-core/playwright@4.14.0
+- assumed: A click only moves the mouse. A carousel is on its first slide when the page is ready. A logo at y >= 0 that hasn't moved for 200 ms has landed.
+- happened: A whole suite took 2.0 hours (36 minutes is usual; other sessions' servers were running, 614 of 7,858 MB free). "fa: bank_transfer" chose the year; the month's option logged "element is not stable" three times, then "click action done", with the list still open, and the test waited out 240 s for a day that never came. Frames from the trace show the page jump 50 px, the list scroll, and the calendar flip from above the field to below it, with the click at y=110 and the option drawn at y=556. Both hero tests waited for a fixed slide that had gone: the page took 12 s to be ready, a slide stays 8.4 s, and a whole round is 42 s against a 30 s wait. Two axe sweeps read the logo as obscured, with `97.4px by 22px` and `101.1px by 6.6px` left, behind a 400 ms wait and behind the position check P4d had added for this very thing. With all of that fixed, the next suite failed once more, in "en: card": the palette's first option was `data-ask-karvan`, the concierge opened, and the test waited 240 s for a tour page. The tour index was still on its way, and "Ask Karvan" is the one row that always matches.
+- why: `scrollOptions` in playwright-core's `coreBundle.js`, picked by `retry % 4`, and "not stable" counts as a retry: a 140 ms fade on a slowed machine used three of them. The carousel's clock doesn't wait for the test. A page that isn't producing frames gives the same position twice. The palette fetches its index only when it opens (DECISIONS P3.2) and keeps "Ask Karvan" in every list on purpose, as a forced row (UpFork L-JEXH).
+- fix: `stoppedMoving` and `headerLanded` in `tests/fixtures/settle.ts`, `showing(page)` in `home.spec.ts`, and the tour's own row by its `data-value` in `checkout.spec.ts`. None of them is a longer wait, and no assertion got weaker: the hero tests still prove the next slide comes, by key and by itself.
+- check: The twelve journeys wait out each list's opening now. In the next whole suite, 11 of 12 passed; the twelfth was the palette's pick. After that fix, all 12 passed in `checkout.spec.ts` run whole (72 of 73 there; the 73rd was the hold's clock, P5a.27). The palette's pick with the index held back 5 s: the old one lands on "Ask Karvan" 6 of 6, and the tour's row reaches the tour 6 of 6. The hero's tests: 40 of 40 with `--repeat-each=10`. The axe sweeps and the anchors: in that whole suite, and the anchor 5 of 5 alone.
+- evidence: The failure messages, traces and screencast frames of that run; lines 21301 to 21319 of `coreBundle.js`.
+
+## P5a.25 — A consent card carried 70 px up by a bar that came after it: one suite in three showed it by chance, and one delayed file shows it every time
+- kind: design
+- rule: What floats in a shared dock should wait for the page's load event and a moment of quiet, not a fixed time after the dock wakes. A page's own bar comes with the page's code, and on a slow phone that code is later than 1.2 seconds. To test a race like this, hold back the one file that carries the late part: slowing everything slows both sides alike.
+- applies_to: next@>=15
+- packages: next@16.4.3
+- assumed: 1.2 seconds after the dock hydrates, the page has settled. The comment beside it said so.
+- happened: On a loaded machine, `/tours/kyoto-autumn-colours` at 390: `DIV.dock-consent y646->576`, 0.02634 against a limit of 0.01. It had passed in every earlier suite, so it looked like a flake. CPU throttling at 6x didn't show it in two full passes. Holding back only the chunk that holds `data-booking-bar` for five seconds gave the same source and the same number, 0.02633588643561465, on the first try.
+- why: The card's timer starts when the layout's dock wakes. The tour page's bar portals into the same column from the page's code, and the column stacks from the bottom, so 70 px of bar lifts whatever is above it, under the visitor's thumb.
+- fix: `whenSettled` in `dock-parts.tsx`: the load event, then 1.2 s, then an idle moment, at most 2.5 s more. Script tags hold the load event back, so the bar is in the dock by then.
+- check: The consent test now runs three ways: the planner, the tour page, and the tour page with its bar's file held back 5 s. The build without the fix fails the third every time (the 0.02634 above); with it, 10 of 10 with `--repeat-each=10`, and every whole suite since.
+- evidence: The test's message before the fix, on the build without it, and the run after.
+
+## P5a.26 — A carousel whose clock is a CSS animation can finish before the page wakes, and a slide someone chose can be replaced by the one after it: both came out of fixing a test that assumed the first slide
+- kind: design
+- rule: An animation that starts in the server's HTML can end before hydration, and its `animationend` then reaches nobody, because React replays clicks, not these. On waking, ask the bar whether it has already finished. And anything that gets the next item ready must not throw out an item someone asked for that's still loading.
+- applies_to: react@>=18
+- packages: react@19.3.1, next@16.4.3
+- assumed: `onAnimationEnd` on the bar is enough, since the bar and its listener are the same element (P4a). And "two photographs in memory at most" could drop any layer that isn't shown yet.
+- happened: With the two hero tests changed to read what's showing (P5a.24), they failed 3 of 20. One: the page ready at 12 s, `animationPlayState` "running", the hero on its first slide for 15 s more; the bar had finished long before, a finished animation still reads "running", and the slide would have stayed for good. Two: a slide chosen during a fade, its indicator lit, and its picture never came while the old one stayed. Holding back the hero's code ten seconds, and holding back one picture four, each fail every time on the build without the fix.
+- why: The bar is in the server's HTML, so its clock runs from first paint, not from hydration. And the cleanup timer of the fade before calls `prepare(next)`, which keeps only shown layers, so the layer still decoding went with them.
+- fix: An effect on waking: when `.hero-timer`'s animation is already `finished`, go to the next slide. And `prepare` returns early while a wanted layer is still waiting.
+- check: The two tests that came out of it ("a page that wakes after the first slide's time still moves on", "a slide chosen during a fade arrives") fail on the build without the fixes and pass 10 of 10 each with them, with "advances by itself" 10 of 10 beside them. All of `home.spec.ts`, 45 of 45, on that build, and the whole suite after.
+- evidence: Those two tests' messages on the build without the fixes, in the run logs, and the trace of the first (`goto` 7.3 s, `data-ready` at 12 s, no change of slide).
+
+## P5a.27 — A fifteen-minute hold that read 15:01: an end stored to the millisecond, read by a clock that counts whole seconds
+- kind: design
+- rule: When a countdown reads "now" to the second (one shared timer, so every clock on the page ticks together), store the end on a whole second too. Otherwise the first second shows one more than was promised, and the last shows 00:01 after time is up. Test it with the moment fixed at a fraction of a second, not with the clock it runs on.
+- applies_to: react@>=18
+- packages: react@19.3.1
+- assumed: `Math.ceil` on the seconds left is the honest way round: it never shows 00:00 while time is left. P5a.14 and its tests were about the end being stored once, not about how it lines up with the tick.
+- happened: In `checkout.spec.ts` run whole, "one start" read 901 seconds against a limit of 900. It had passed 10 of 10 with `--repeat-each=10`, and in three whole suites.
+- why: `holdFor` stored `now + 15 minutes`, at say .400 of a second. `useSecondNow` floors the moment to the second, so the first render read 900.4 seconds left, and `Math.ceil` made it 901: "15:01" for up to a second, nearly every time. The test reads after 1.5 s of the page's clock, and normally a tick has come by then. On the loaded machine it hadn't.
+- fix: `holdEndFrom` in `lib/site/checkout.ts`: the end is the start's whole second plus fifteen minutes, for `holdFor` and `renewHold`. The hold is up to a second shorter than fifteen minutes, never longer, and 00:00 and "time's up" now come on the same tick.
+- check: A unit test, "the hold's clock", with `Date.now` at .400: the end is on a whole second, it reads 900, 900 half a second later, 899 on the next second, 1 a millisecond before the end and 0 on it. With the old end it fails on its first line ("Received: 400"). On the build with the fix, the three hold tests in the browser (one start, at zero, seats gone) passed 30 of 30 with `--repeat-each=10`, and the whole fixture suite 377 of 377.
+- evidence: The message in the run log; the unit test's failure with the old line put back.
