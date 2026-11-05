@@ -76,6 +76,8 @@ const stopSampling = () =>
   });
 
 const report = {};
+const viewsOnly = process.argv.includes("--views");
+const save = () => writeFileSync(join(out, "journey.json"), JSON.stringify(report, null, 1));
 const load = async (path = "/") => {
   await page.goto(base + path, { waitUntil: "networkidle" });
   await page.waitForTimeout(500);
@@ -149,7 +151,7 @@ const slotOf = async (index) => {
 
 // ---------- There and back, twice, so the first open is measured as well as a later one.
 await load();
-for (const [round, index] of [
+for (const [round, index] of viewsOnly ? [] : [
   ["first", 0],
   ["second", 3],
 ]) {
@@ -177,7 +179,7 @@ for (const [round, index] of [
 }
 
 // ---------- Frames around the middle of the journey, for the eye.
-{
+if (!viewsOnly) {
   const { slot, slug, box } = await slotOf(2);
   await startSampling(slug);
   await slot.locator(".pw-link").click({ position: { x: box.width / 2, y: box.height / 2 } });
@@ -192,7 +194,7 @@ for (const [round, index] of [
 }
 
 // ---------- A real link stays a real link.
-{
+if (!viewsOnly) {
   const { slot } = await slotOf(1);
   const [popup] = await Promise.all([
     context.waitForEvent("page", { timeout: 4000 }).catch(() => null),
@@ -204,7 +206,7 @@ for (const [round, index] of [
 }
 
 // ---------- Browser back, reload, deep link.
-{
+if (!viewsOnly) {
   const { slot, slug, box } = await slotOf(1);
   await slot.locator(".pw-link").click({ position: { x: box.width / 2, y: box.height / 2 } });
   await page.waitForTimeout(900);
@@ -242,7 +244,7 @@ for (const [round, index] of [
 }
 
 // ---------- Previous and next.
-{
+if (!viewsOnly) {
   const { slot, box } = await slotOf(0);
   await slot.locator(".pw-link").click({ position: { x: box.width / 2, y: box.height / 2 } });
   await page.waitForTimeout(900);
@@ -278,15 +280,17 @@ for (const dpr of process.argv.includes("--quick") ? [] : [1, 2]) {
   const p = await ctx.newPage();
   await p.goto(base + "/", { waitUntil: "networkidle" });
   await p.waitForTimeout(500);
-  const count = await p.locator(".pw-wall > .pw-slot").count();
   const shoes = [];
-  // Every shoe on a plain screen. On a dense one, one of each size of source is enough.
+  // The five shoes with views, and one of each smaller source. On a dense screen, one of each size.
   // On this 7.7 GB laptop a long run of 2000 px pictures once ended in "Page crashed" with 1 GB free;
   // twelve round trips on their own showed no growth (leak.mjs), so each shoe gets its own page load.
-  for (const i of dpr === 1 ? Array.from({ length: count }, (_, n) => n) : [0, 1, 6]) {
+  const picks = dpr === 1
+    ? ["korrel-court-high", "tarnel-studio-trainer", "brask-court-low", "halder-gym-trainer", "vensa-mesh-runner", "vensa-tempo-runner", "tarnel-everyday-knit"]
+    : ["korrel-court-high", "vensa-tempo-runner", "tarnel-everyday-knit"];
+  for (const i of picks) {
     await p.goto(base + "/", { waitUntil: "networkidle" });
     await p.waitForTimeout(300);
-    const slot = p.locator(".pw-wall > .pw-slot").nth(i);
+    const slot = p.locator(`.pw-wall > .pw-slot[data-slug="${i}"]`);
     await slot.scrollIntoViewIfNeeded();
     await p.waitForTimeout(150);
     const box = await slot.locator(".pw-stage").boundingBox();
@@ -339,13 +343,15 @@ for (const dpr of process.argv.includes("--quick") ? [] : [1, 2]) {
     }
     row.closes = (await p.locator(".pw-detail").count()) === 0;
     shoes.push(row);
+    report[`views-${dpr}x`] = shoes;
+    save();
+    console.error(`${dpr}x ${i} ${row.name} z=${row.zoom.pixelsPerDot} ${row.zoom.zoomed ?? "no zoom"}`);
   }
-  report[`views-${dpr}x`] = shoes;
   await ctx.close();
 }
 
 // ---------- A short window: 1280×630, the height left with toolbars at 125%.
-{
+if (!viewsOnly) {
   await page.setViewportSize({ width: 1280, height: 630 });
   await page.goto(base + "/", { waitUntil: "networkidle" });
   await page.waitForTimeout(400);

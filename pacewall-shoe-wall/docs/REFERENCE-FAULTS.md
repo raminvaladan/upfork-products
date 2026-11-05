@@ -1,0 +1,29 @@
+# The reference's faults, and how each was closed
+
+Each row names a fault from the brief's frame-by-frame reading of the reference video, what the product does instead, and how that was checked. "Script" names a file in `scripts/qa/`. Numbers are from the runs recorded in `docs/PROGRESS.md`.
+
+| # | Fault | Answer | Verified by | State |
+|---|---|---|---|---|
+| R1 | Another company's marks and names throughout | Invented shop and models, and shoes with no mark that can be read | `pnpm words` fails on the banned list. Every name searched (`docs/PROGRESS.md`). Every picture read at about 250% | Closed |
+| R2 | Pictures look computer-generated, and one shoe is named after a model it does not resemble | **Changed by Ramin on 2026-11-05.** Seven of the 17 are real photographs. Ten are AI-generated images he made himself after the photo search stopped at seven, labelled as such in `PHOTOS.md`, the README, the licence and the listing. No shoe is named after a real model | `PHOTOS.md`, one row each. By eye: none is modelled on a named shoe, and he removed the one that sat too close to a known one | **Partly closed.** The brief's "real photographs only" no longer holds, by his decision. The tools' terms for an MIT product are not verified |
+| R3 | One shoe under two names, eight designs filling 17 places, one price | One entry per shoe, no repeats, prices from $96 to $172 | `src/data/shoes.ts`: 17 ids, 17 pictures. `coral-runner` and `blue-runner` are the same model in two colours, which Ramin accepted | Closed |
+| R4 | Name and price only on hover | A ticket under every shelf, always there. At small density the price stays and the name comes on hover or focus | `wall.mjs`, and the screenshots at every size. On touch the small density shows the price only, and the name opens with the shoe | Closed |
+| R5 | The shoe does nothing on hover | It rises 5 px, tilts a fraction about the heel, and its contact shadow answers, in CSS on the compositor | Stylesheet, and the first hover in `budgets.mjs` | Closed |
+| R6 | A lone shoe in a half-empty view, and a last row that stops short | Row pitch from the shoe's own height, a "See all" placard, free shelves at very low contrast | `wall.mjs`: 108 layouts, 9 sizes × 7, 17, 18, 48 shoes × 3 densities, 0 problems | Closed |
+| R7 | Tiny toolbar type, unlabelled icons, a faint selected state | Our own density icons, a sliding underline, labels for assistive tech, 40 and 44 px hit areas, no text under 12 px | axe in `states.mjs`, and arrow keys tested | Closed |
+| R8 | At a density change shoes and shelves fly together and pile up | Shoes lift, shelves change under them, shoes land | `motion.mjs`, per frame | Closed |
+| R9 | Moving shoes chopped by an invisible edge | Nothing that moves has a clipping ancestor. The page guard is `overflow-x: clip` | `motion.mjs` walks every flier's ancestors | Closed |
+| R10 | Shoes pass through shelves and land across the shelf line | Forward off the wall, travel in front, land from above on a critically damped curve | `motion.mjs` samples each shoe per frame and finds none below its line | Closed |
+| R11 | Shuffle is a toy, with no way back | Sort (including by colour), categories, your size, shuffle, original order | `unit.test.mjs`, `motion.mjs` | Closed |
+| R12 | About 270 ms before the shoe moves, then 200 ms to cross | The shoe starts in the click's own frame and travels for 640 ms | `journey.mjs`: first frame 3 to 9 ms after the click. See the note on long frames below | Closed, with the note |
+| R13 | The wall fades in under a still-huge shoe, which then collapses | Mirrored return: the wall arrives as the shoe lands | `journey.mjs`: while the shoe is over 70% of full size the wall shows at most 0.04 of its strength, and 0.99 at landing | Closed |
+| R14 | The shoe floats over a detached oval | The shelf stretches into a long rail, and the shoe stands on it with its own contact shadow | `journey.mjs` at 1280×630: sole and rail on the same pixel | Closed |
+| R15 | A tiny BACK far from everything | A back control with arrow and word, 14 px text and 44 px hit area, plus Esc, browser back, and previous and next | `journey.mjs`: all of them, with focus back on the right shoe | Closed |
+| R16 | Thumbnails small, faint, unlabelled, never used | Labelled views that move a camera over the same picture, 580 ms | `journey.mjs`. **Five shoes only.** The other twelve come from sources too small for a sharp crop and have no views | Closed where the source allows |
+| R17 | A magnifier over empty space, and no zoom ever seen | The zoom cursor is on the shoe's own bounds, and only when zoom is possible. Real zoom, limited to the picture's own pixels | `journey.mjs`: image pixels per screen dot on 1× and 2× | Closed where the source allows |
+| R18 | "Select a size" looks like a live button, the choice is a thin border, no stock states, EU only | Outlined and clearly not ready, filled ink when chosen, a diagonal line when sold out, "Only 2 left", EU, US and UK from the data | `buy.mjs` | Closed |
+| R19 | A second of grey with no sign of progress, a success line that pushes content, no way to add another | A thin sweep along the lower edge, a reserved line, "Add another" after 2.4 s | `buy.mjs`: sequence, timings, positions unchanged, layout shift 0 | Closed |
+| R20 | Small grey-on-grey text | Text at least 4.5:1 and 12 px | axe in `states.mjs` on both themes | Closed |
+| R21 | Phone, dark, keyboard, loading, errors, empties, reduced motion, deep links never shown | All built | `states.mjs` covers each | Closed |
+
+**Note on long frames.** The brief's budget is no frame of 50 ms or more. On this laptop, with two other builds running on 7.7 GB of memory, the click frame of an open, a shuffle or a density change runs longer than that. `docs/PROGRESS.md` has the numbers. The flight itself runs on the compositor, so what shows is a late start, not a stutter. I could not measure on a quiet machine.

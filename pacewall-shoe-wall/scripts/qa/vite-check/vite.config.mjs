@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.resolve(here, "../../..");
 
-export default {
+const config = {
   root: here,
   publicDir: path.join(project, "public"),
   esbuild: { jsx: "automatic" },
@@ -14,3 +14,5 @@ export default {
   build: { outDir: process.env.VITE_OUT ?? path.join(project, ".next/vite-check"), emptyOutDir: true },
   preview: { port: 6703, strictPort: true },
 };
+
+export default config;

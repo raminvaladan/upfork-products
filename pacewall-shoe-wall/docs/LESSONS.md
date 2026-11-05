@@ -150,6 +150,7 @@ What I did not know before building this, written down as it happened, first att
 - **The rule change:** Ramin lifted "real only" for the shoes still missing, at about 14:55, and wrote his own images from 11 prompts. All 11 were there by 15:24, one of them a remake. That is half an hour for what two and a half hours had not found.
 - **What it bought:** colours and kinds the search never reached. Neon, cobalt, purple; two trail shoes; three basketball and tennis shoes. The category filter and the colour sort have real work to do for the first time.
 - **What it cost:** 1168 and 1536 px sources, so no 2000 px export and little zoom. A sentence in every document had to change: nothing may say all of them are real. The tools' terms for an MIT product are unverified. Reference fault R2 is now only partly closed.
+- **Afterwards:** Ramin looked at the sheet and removed one (08): no mark, but it read classic and sat close to a known tennis shoe. A remake or a removal costs almost nothing, which is a real gain over hunting for photographs. The wall is 17.
 - **Do:** the moment a rule's real cost is measured (about 1,400 more images for 11 more shoes), put that number in front of the person who owns the rule. I had reported it, and that report is what let him decide.
 
 ### 27. A graph cut gives a white midsole to a light grey backdrop (kind: my-mistake)
@@ -171,3 +172,82 @@ What I did not know before building this, written down as it happened, first att
 
 - **Happened:** "Skarn" sounded like a plain geology word for a trail shoe. It is a model name of a well-known maker from 1997. "Fenlo" sits close to a budget trail label. Both went; Tolvern, Telso and Ostrin found nothing near them.
 - **Do:** search `<name> <kind of shoe> footwear` before writing the name anywhere.
+
+## P3: the detail view
+
+### 31. Reading and animating in turn made a 178 ms click (kind: my-mistake)
+
+- **First attempt:** one loop over the wall's parts: read a position, start its animation, read the next. Each read after an `animate()` made the browser recalculate styles.
+- **Found by:** a Chrome trace (`scripts/qa/trace-open.mjs`). The click's handler took 178 ms, with long layout and style phases inside it.
+- **Do:** read every position first, write everything after. With the two changes below, the handler came down to 75 ms under the same trace.
+
+### 32. Locking the page's scroll with overflow lays out the whole page (kind: design)
+
+- **First attempt:** `overflow: hidden` on `<html>` plus `scrollbar-gutter: stable`, in the click's own frame. Nothing shifted, and the frame paid for a full layout.
+- **Do:** stop the scroll's events (`wheel`, `touchmove`, the scroll keys) outside the areas that scroll, with `overscroll-behavior: contain` on those. The scrollbar stays where it is, so nothing can shift, and no layout happens at all.
+
+### 33. `inert` restyles everything under it (kind: design)
+
+- **Happened:** setting `inert` on the wall at the moment of the click added a style pass over all of it.
+- **Do:** set it after the landing. Until then the dialog's focus trap holds the keyboard and its backdrop holds the pointer.
+
+### 34. What cannot be seen yet need not be in the first frame (kind: design)
+
+- **Learned:** the panel is invisible for its first 260 ms, and its layout was half of what was left of the click. Mounting it one frame later moves that work off the click, and by then the flight is on the compositor and does not wait for the page.
+
+### 35. A probe that reads positions per frame measures itself (kind: tools)
+
+- **Happened:** `journey.mjs` reads every slot's computed style in each frame, which is right for proving where things are and wrong for frame times. It reported worst frames of 333 ms where a sampler that only reads timestamps saw 83 ms. Headless Chrome also composites in software: the GPU thread alone showed a 338 ms task.
+- **Do:** two tools. One proves positions, and does not report timing. `budgets.mjs` reads only frame times, in a real window with real GPU compositing, parked off the screen so it takes nobody's desk.
+
+### 36. "Page crashed" was the laptop, not the page (kind: tools)
+
+- **Happened:** a long run through 2000 px pictures ended in `page.waitForTimeout: Page crashed`. `search_lessons` had nothing on it. Free memory was 1 GB of 7.7, with two other builds running.
+- **Do:** test the leak before believing it. Twelve round trips in `leak.mjs` showed the heap steady at 5.2 MB and the node count steady at 628. Then give each case its own page load.
+
+### 37. A zoom limit has to know the screen (kind: design)
+
+- **First attempt:** a floor of 1.3× whatever the source. On a 960 px shoe that went past its own pixels.
+- **Do:** one image pixel per screen dot on a plain screen, and 1.5 per CSS pixel on a dense one, which is still crisp, with no floor. Below 1.15× the zoom is not offered and the cursor does not promise it. Views get the same rule, so a shoe from a small source has none rather than a soft crop.
+
+### 38. A one-line `for` swallowed an `else` (kind: my-mistake)
+
+- **Happened:** `if (reduced) for (...) if (...) x(); else y();` binds the `else` to the inner `if`. The type checker and the linter both passed it, and I saw it in the output of a grep.
+- **Do:** braces on any statement with more than one level.
+
+## P4: size and bag
+
+### 39. A reserved line grew by 2 px, and layout shift said 0 (kind: my-mistake)
+
+- **Happened:** the line under the button had a `min-height` of 26 px. An inline button with its own padding made it 28 px when "View bag" appeared, and moved the link below it. The browser's layout-shift score still read 0, because 2 px of a small element rounds away.
+- **Do:** compare the positions themselves before and after each state. Give the inline button no padding, and set the line's height from its own line height.
+
+### 40. The button's state followed the shopper to the next shoe (kind: my-mistake)
+
+- **Happened:** "In your bag" stayed on after moving to the next shoe, because size and button survive the move.
+- **Do:** key the button by the shoe. The chosen size is remembered one level up, where it belongs.
+
+## P5: everything else
+
+### 41. A hand-written link name fails when it differs from the words on screen (kind: my-mistake)
+
+- **Happened:** `aria-label="Name, $139, was $169"` over a ticket reading "$169 $139". axe: `label-content-name-mismatch`, serious, on the sale shoes. In Persian it failed on all 17.
+- **Do:** let the content be the name. Show the ticket to assistive tech, with hidden words for "New" and "was". This also keeps the name right in any language.
+
+### 42. A picture that fails before hydration never reaches `onError` (kind: my-mistake)
+
+- **Happened:** blocking one image left a broken icon and its alt text on the wall. The check for a picture that loaded before hydration existed, and the check for one that failed did not. L-KBV5 warned of the look, not this timing.
+- **Do:** in the same layout effect, `complete` with `naturalWidth` 0 means it failed. Hide its contact shadow too, or a shadow sits on the shelf with nothing above it.
+
+## P6: finish
+
+### 43. A preview's frame has no origin, and `pushState` throws there (kind: my-mistake)
+
+- **Assumed:** the address is always writable, because it was on every page I had tried.
+- **Learned:** the site shows previews in a frame with only `allow-scripts`. There the origin is null, and rewriting the address with a different query throws. A click would have opened nothing. `search_lessons` had no entry for this exact case.
+- **Do:** wrap every address write, and go back only if a push really happened. Test in a real `sandbox` frame (`frames.mjs`), not only on the page. `window.alert` is silently ignored there too, so the demo's size guide became a `<dialog>`.
+
+### 44. A theme switch's first effect fought the page that frames it (kind: my-mistake)
+
+- **Happened:** the demo's switch started on "system" and set the theme on mount. In a frame asked for dark, on a laptop set to light, it took the dark away. `guest` and `small-shop` have no switch, and only they came out right, which is how it showed.
+- **Do:** start with no choice at all. Inside a frame, leave the theme to the frame until someone presses the switch.
