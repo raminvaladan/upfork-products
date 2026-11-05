@@ -134,6 +134,7 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 | Layout shift, whole journey | 0 |
 | Deep link, reload, Esc, browser back and forward, previous and next, Ctrl+click | all work, focus back on the right shoe, every time |
 | 1280×630 | the whole shoe fits, sole and rail on the same pixel |
+| Back, previous and next, and the views while the wall can be seen | **Found by the session filming the reel, after my report:** they sat at full strength over the wall. Fixed in 03a4ce3. Strongest of them over the wall now: 0, on two opens and two closes |
 
 **Sharpness (`journey.mjs`), in image pixels per screen dot.** Views: 1.25 on a plain screen, 0.75 on a 2× screen, which is 1.5 per CSS pixel. Zoom: 1.0 to 1.19 on a plain screen, 0.75 on a 2× screen. The 960 px shoes have no zoom on a 2× screen, and their cursor does not offer it. The zoom cursor is on the shoe's own bounds and not on the stage. Esc closes the zoom first and the dialog second. Seven shoes were measured on the plain screen and three on the 2× one, after a run of all of them hit the time limit on this busy laptop. I looked at the crops by eye: Toe, Laces and Heel on four of the five shoes with views, and zoom on the others.
 
@@ -267,7 +268,7 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 - [x] Works inside a host page (`/guest`), a Next.js app (this one) and a plain Vite app.
 - [x] Importer clean, preview builds, code scan has one note about `localStorage`.
 - [x] R1 to R21 in `docs/REFERENCE-FAULTS.md`: 19 closed, R16 and R17 closed where the source allows, R2 partly closed by Ramin's decision.
-- [x] `docs/LESSONS.md` has real entries from each phase: 46 in all. P0 22, P1 5, P2 3, P3 8, P4 2, P5 2, P6 3, and 1 after the finish.
+- [x] `docs/LESSONS.md` has real entries from each phase: 47 in all. P0 22, P1 5, P2 3, P3 8, P4 2, P5 2, P6 3, and 2 after the finish.
 
 ## Publishing, after Ramin approved it
 
@@ -275,7 +276,7 @@ Ramin's words: "اره اوکیه برای لیست شدن آمادش کن در 
 
 | Check | Result |
 |---|---|
-| The ZIP, `dist/pacewall-1.0.0.zip`, `git archive` of 47355e7 with LF line endings | 163 files, 5,004,039 bytes, 0 CR in text files. No `docs/`, `LISTING*`, `scripts/qa`, `src/app/qa` |
+| The ZIP, `dist/pacewall-1.0.0.zip`, `git archive` of 03a4ce3 with LF line endings | 163 files, 5,004,289 bytes, 0 CR in text files, sha256 9c831f2b. No `docs/`, `LISTING*`, `scripts/qa`, `src/app/qa` |
 | Unpacked, through `planImport` | 17 files, 6 demo files, 3 demos, 84 assets, no warnings |
 | Unpacked, through `builder/scan.mjs` and `builder/build.mjs` | one note about `localStorage`; builds, 405 KB, posters taken |
 | `free-components/pacewall`, a fresh copy outside the repo, installed from the public registry | `pnpm build` and `pnpm start` work. In installed Chrome: 17 shoes, 17 loaded, 0 hidden, shuffle, a shoe opens with `?shoe=`, add to bag, close, `/guest` 12, `/small` 7, console clean |
