@@ -16,7 +16,9 @@
 
 **New checks:** `scripts/qa/site-frame.mjs` (the site's preview as a computer shows it: a desktop window, the built preview in a sandboxed frame at 390 and 768, the preview's policy, real scrollbars, and a resize in mid-walk) and `scripts/qa/motion-sweep.mjs` with `sweep_sheet.py` (seven phone and tablet sizes, mouse and touch, stills from the middle of every move). `import-check.mjs --prepare` writes the build folder without running the builder (lesson 72).
 
-**Lessons recorded:** 9 (numbers 73 to 81). Total 81.
+**Lessons recorded:** 10 (numbers 73 to 82). Total 82.
+
+**ZIP remade** from 6fc7667: sha256 `8e89e1e0461781cfcbe6bf1a643084f3f457d87ce51242e6a93d7286864fb5f7`, 105 files, no CR. On its own copy: importer no warnings, scan ok, builder ok, 8 of 8 sandboxed frames, 34 of 34 in the site-like frame, 67 of 67 in the motion sweep. Regression on the working tree: everywhere 335 of 337 in one run at 96% load, the two failures (panel zone, widest day views) 16 of 16 on a re-run; buying 31 of 31; hidden tab 7 of 7; hydration 21 of 21; Vite host 4 of 4. The public copy, fresh from `free-components/floodlit`: installs, type-checks, builds, and passes 7 of 7.
 
 **Not tested:** a real phone, a real tablet, Safari, Firefox, a real Android pull-to-refresh. Frame times still not measured on a quiet machine: the laptop ran at about 80% load with under 1 GB free throughout.
 
