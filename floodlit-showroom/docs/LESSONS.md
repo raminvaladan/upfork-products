@@ -448,3 +448,8 @@ Ramin, on the site's product page with the live preview set to its phone width, 
 
 - **Happened:** the first version of lesson 75's safety net was a plain 1.8 s `setTimeout`. In a hidden tab the room stops drawing and its walk pauses, but the page's timers still run, so the net brought the panel in while the walk stood still halfway. The old hidden-tab check caught it: "the panel came in while hidden".
 - **Do:** a fallback for something that pauses must pause too: `whileVisible(ms, then)` counts only while `document.visibilityState` is not `hidden`, and starts again on return. The hidden-tab check then passed 7 of 7, its paused-walk case included.
+
+### 82. `core.eol=lf` alone still put CR into the ZIP (kind: tools)
+
+- **Happened:** `git -c core.eol=lf archive` on this laptop gave 57 files with CR in them. `core.autocrlf` is on here, and it wins over `core.eol`, so the archive was written with Windows line endings.
+- **Do:** `git -c core.autocrlf=false -c core.eol=lf archive`, then count CR in every text file of the ZIP before handing it over: 0.
