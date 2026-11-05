@@ -204,7 +204,7 @@ Installed Chrome on a production build, on this laptop: 7.7 GB of memory, with K
 | `planImport`, the site's own code | 17 files, 6 demo files, 3 demos, each laid out by its `@upfork` comment, no Styles, 84 assets of 4.78 MB, no warnings. Largest file 35.7 KB, total 205 KB |
 | `builder/build.mjs`, real | builds, 404 KB, all four posters taken, with `PREVIEW_CACHE_DIR` outside the builder |
 | `builder/scan.mjs`, a job that really lists 23 files and 3 demos | 1 finding: a note that it reads `localStorage`, which is the density choice, inside try/catch |
-| Sandboxed frames at 1280, 1100, 960, 753, 390, in both themes, all three demos | 0 sideways scroll, console clean, opens and closes; the address cannot be written there and the view works without it |
+| Sandboxed frames at 1280, 1100, 960, 753, 390, in both themes, all three demos | 0 sideways scroll, console clean, opens and closes. A later check: `pushState` does not throw there, so the guard around it is only a precaution, and its comment in `ShoeWall.tsx` overstates it. `localStorage` does throw, and is caught |
 | `pnpm words` | clean |
 | Names | Kinra, Ondel, Vensa, Halder, Tarnel, Brask, Korrel, Pacewall, Telso, Tolvern, Ostrin searched: no footwear brand or model has them. Kinra's nearest is Kinera, Telso's Telic, Ostrin's a big maker's Oztral: none the same word. Rejected: Noctra, Skarn, Fenlo |
 
@@ -282,3 +282,7 @@ Ramin's words: "اره اوکیه برای لیست شدن آمادش کن در 
 | `free-components/pacewall`, a fresh copy outside the repo, installed from the public registry | `pnpm build` and `pnpm start` work. In installed Chrome: 17 shoes, 17 loaded, 0 hidden, shuffle, a shoe opens with `?shoe=`, add to bag, close, `/guest` 12, `/small` 7, console clean |
 
 Not committed or pushed in `free-components`, and `upfork-products` not pushed, by instruction: the supervising session checks and pushes both.
+
+## Articles
+
+Two drafts on the site, saved with `problems` empty and not published: the flight engine (18 lessons) and the cut-out pipeline (14 lessons). Lesson 41 stayed out, because L-FTSH already says it. Lesson 43 stayed out, because a check while writing showed it was false. Lesson 14 and any how-to on removing a mark stayed out, by instruction.

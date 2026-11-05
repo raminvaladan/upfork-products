@@ -241,11 +241,11 @@ What I did not know before building this, written down as it happened, first att
 
 ## P6: finish
 
-### 43. A preview's frame has no origin, and `pushState` throws there (kind: my-mistake)
+### 43. I wrote that a sandboxed frame refuses `pushState`, and I had not seen it (kind: my-mistake)
 
-- **Assumed:** the address is always writable, because it was on every page I had tried.
-- **Learned:** the site shows previews in a frame with only `allow-scripts`. There the origin is null, and rewriting the address with a different query throws. A click would have opened nothing. `search_lessons` had no entry for this exact case.
-- **Do:** wrap every address write, and go back only if a push really happened. Test in a real `sandbox` frame (`frames.mjs`), not only on the page. `window.alert` is silently ignored there too, so the demo's size guide became a `<dialog>`.
+- **Assumed:** a frame with only `allow-scripts` has a null origin, so rewriting the address with a different query would throw, and I guarded every address write and wrote that down as fact.
+- **What a check showed, when I went to quote the error for an article:** it does not throw. Chrome 156, a frame with `sandbox="allow-scripts"`, `self.origin` reads `"null"`, both from a `src` and from `srcdoc`: `history.pushState(null, "", url)` and `replaceState` with a new query both succeed. What does throw there is `localStorage`: `SecurityError: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.` The density choice is already inside try/catch.
+- **Do:** read the error before you record it as a lesson. The guard is harmless and stays, but the comment above it in `ShoeWall.tsx` says more than is true, and my frames test had only ever run with the guard in place, so it could not have shown this.
 
 ### 44. A theme switch's first effect fought the page that frames it (kind: my-mistake)
 
