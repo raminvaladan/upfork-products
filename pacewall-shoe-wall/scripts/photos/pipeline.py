@@ -395,13 +395,23 @@ def process(shoe: dict) -> dict:
     target = MASTER_SOLE_PX * shoe.get("scale", 1.0)
     factor = min(target / sole_len, 1.0)  # never above the source: no invented detail
 
-    pad = int(MARGIN * sole_len)
-    top, left = max(0, y0 - pad), max(0, x0 - pad)
-    bottom, right = min(rgba.shape[0], y1 + pad + 1), min(rgba.shape[1], x1 + pad + 1)
-    rgba = rgba[top:bottom, left:right]
+    # Tight to the shoe first, then pad on a canvas whose width follows the full sole length.
+    # Every photo then has the same proportions: draw them at one width and the soles match,
+    # and a high-top with a `scale` below 1 comes out smaller by exactly that.
+    rgba = rgba[y0 : y1 + 1, x0 : x1 + 1]
     if factor < 1:
         size = (round(rgba.shape[1] * factor), round(rgba.shape[0] * factor))
         rgba = np.asarray(Image.fromarray(rgba).resize(size, Image.LANCZOS))
+    full_sole = rgba.shape[1] / shoe.get("scale", 1.0)
+    canvas_w = round(full_sole * (1 + 2 * MARGIN))
+    pad_x = canvas_w - rgba.shape[1]
+    pad_y = round(MARGIN * full_sole)
+    rgba = np.pad(
+        rgba,
+        ((pad_y, pad_y), (pad_x // 2, pad_x - pad_x // 2), (0, 0)),
+        mode="constant",
+        constant_values=0,
+    )
 
     final_rgb = rgba[..., :3]
     final_alpha = rgba[..., 3].astype(np.float32) / 255
