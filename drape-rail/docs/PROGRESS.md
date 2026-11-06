@@ -165,7 +165,7 @@ Ramin made 33 pictures before his image tool's limit, which the supervising sess
 **Stills:** the full-size files are in `.review/p1/`. The overview sheets are `docs/p1-sheet-desktop.png` and `docs/p1-sheet-phone.png`.
 
 - **Desktop**, 1440×900 at 1× and 2×, both themes: rest, a queued piece hovered, the detail, the tray, and the tray with a piece chosen. Rest also at 1.5×.
-- **Phone**, 390×844 at 1× and 3×, both themes: rest, detail, size guide, tray, tray with a piece chosen, and bag. Rest also at 320×568.
+- **Phone**, 390×844 at 1× and 3×, both themes: rest, detail (plus the detail scrolled), size guide, tray, tray with a piece chosen, and bag. Rest also at 320×568. Each phone still is the screen as a shopper sees it, not a full-page capture, which would draw the sticky pill over the name and price.
 - No still shows horizontal overflow or console errors. The first 320 px still had 27 px of overflow; below 384 px the bar now takes two rows.
 
 **The scene as drawn:**
