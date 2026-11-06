@@ -1,5 +1,7 @@
 # Shot list (draft for Ramin's P0 decision)
 
+> **Superseded on 2026-11-06.** Ramin chose to make the pictures himself with AI and changed the garments to current youth pieces. The shared prompt file the supervising session wrote, `prompt/component/clothing-image-prompts.txt` (97 pictures for Drape and Swivel), replaces the garments and accessories below. The set-up rules (mid-grey backdrop, one light above, in front and slightly left, one hanger) carried over. This draft is kept as the record of the first proposal.
+
 What Drape's rail and tray need, written so that one set of pictures can also serve Swivel, the mobile sibling. Nothing here is decided: the pieces, colours and counts are a proposal for Ramin to change. The names are working labels, not the names that will ship (§5 asks for an invented word plus the garment, searched first).
 
 ## Rules for the whole set

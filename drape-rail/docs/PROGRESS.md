@@ -2,6 +2,17 @@
 
 ## P0: photographs, wall and tray (2026-11-06, stopped at the gate)
 
+### Ramin's decision on the source (relayed by the supervising session, 2026-11-06)
+
+In his words: "هر چندتا عکسی که لازم داری رو پرامپتش رو بنویس مثل پرامپتی که برای کفشها نوشتی تا بسازمشون و در مسیری که میگی قرارشون بدم" and "پرامپت هم برای لباس های مد روز بنویس لباسای زیبا و امروزی جوان پسند".
+
+- He makes the pictures himself with AI. The supervising session wrote the one shared prompt file, `prompt/component/clothing-image-prompts.txt`: 97 pictures for Drape and Swivel, saved to `C:\Ramin\irinlayer\Temp\garments\` as `gNN-front/-back/-side/-worn/-close` (g01–g14), `-side90` for g05, g09, g13, second colourways `g01b` (ice blue) and `g05b` (washed black), and `aNN-top/-close` (a01–a07).
+- The garments are now current youth pieces (cropped puffer, varsity, boxy leather, oversized denim, oversized hoodie, half-zip fleece, technical shell, knit polo, striped boxy shirt, cropped mohair cardigan, satin slip dress, cropped bomber, baggy jeans, parachute cargos); the accessories a bucket hat, a chunky chain, a sling bag, a plain cap, sunglasses, rings and a beanie. `docs/SHOT-LIST.md` is superseded.
+- Drape's copy, piece names and heading move to young, trend-led shoppers: new lines are proposed at P1, each name searched. P1 checks that the atelier look flatters these pieces.
+- Still open with Ramin: the wall, the tray and the product name.
+- Until the pictures arrive: the photo pipeline may be built and tested on stand-in images; no P1 and no component code.
+
+
 **Lessons read first:** `preflight` with the task sentence (10 lessons: L-X0AC, L-ZD37, L-N221, L-VHAN, L-H8MN, L-PTR0, L-NK3G, L-GATW, L-G4HZ, L-AJE7); `get_lesson` L-46AG, L-1ZTV, L-1D5M, L-9VVE, L-7GKR. A topic search for garments on hangers in stock photos found nothing (total 0; L-46AG and L-6MDG as near). There is no `package.json` yet, so the second `preflight` comes at P1. Floodlit's P0 and P1 notes in the shared notes folder were read, and Swivel's `IMAGE-PLAN.md` and `PROGRESS.md`.
 
 **`search_lessons` on surprises:** the exact text of Python's `certificate has expired` error (total 0).
