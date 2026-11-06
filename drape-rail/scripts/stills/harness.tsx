@@ -25,7 +25,7 @@ const STATES: Record<string, HanglineStill> = {
 document.documentElement.dataset.theme = theme;
 (window as unknown as { __HL_REVIEW__: boolean }).__HL_REVIEW__ = true;
 const root = createRoot(document.getElementById("root")!);
-root.render(<Store theme={theme} still={STATES[state] ?? STATES.rest} />);
+root.render(<Store theme={theme} still={state === "live" ? undefined : (STATES[state] ?? STATES.rest)} failAdds={q.get("fail") === "1"} />);
 
 async function settle() {
   await document.fonts.ready;

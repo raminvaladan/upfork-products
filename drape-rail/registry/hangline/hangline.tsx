@@ -1,42 +1,93 @@
 "use client";
 
-// Hangline: a clothing rail for fashion stores.
+// Hangline: a clothing rail for fashion stores. One room, two stations: the rail, and a tray of accessories
+// beside it. The header never moves; the room pans between the stations.
+
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { AddToBagPill, BagDrawer, Price, SizeGuide, SizeTiles, Swatches } from "./buy";
+import { DetailPanel, type View } from "./detail";
+import { BagIcon, Chevron } from "./icons";
 import { defaultFormatPrice, defaultLabels } from "./labels";
 import { modeFor, roomGeometry, type Mode, type RoomGeometry } from "./layout";
 import { RailMotion } from "./motion";
-import { Room, type RoomHandle } from "./room";
-import type { Accessory, BagLine, Colourway, HanglineLabels, HanglineProps, Garment, Size } from "./types";
+import { lampAt, Room, type RoomHandle } from "./room";
+import { Sheet, SheetHandle, trapTab, usePageLock } from "./sheets";
+import { AccessoryPanel, Tray, TrayIntro } from "./tray";
+import type { Accessory, BagLine, Colourway, Garment, HanglineLabels, HanglineProps } from "./types";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 type Fmt = (amount: number, currency: string) => string;
+type Phase = "rail" | "opening" | "open" | "closing";
+type Category = "clothing" | "accessories";
+
+const OPEN_MS = 640; // the queue steps aside and the panel widens
+const CLOSE_MS = 560;
+const PAN_MS = 820;
 
 const prefersReduced = () =>
   typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const isReview = () => typeof window !== "undefined" && !!(window as unknown as { __HL_REVIEW__?: boolean }).__HL_REVIEW__;
 
+function lineKey(slug: string, colour?: string, size?: string) {
+  return [slug, colour ?? "", size ?? ""].join("|");
+}
+
+function decodeFirst(src?: string): Promise<void> {
+  if (!src || typeof Image === "undefined") return Promise.resolve();
+  const im = new Image();
+  im.src = src;
+  return Promise.race([im.decode().catch(() => undefined), new Promise<void>((r) => setTimeout(r, 900))]);
+}
+
 export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }) {
   const { garments, accessories = [], theme = "auto", accent = "#7A2632", still, wheel = "page" } = props;
   const labels: HanglineLabels = { ...defaultLabels, ...props.labels };
   const fmt: Fmt = props.formatPrice ?? defaultFormatPrice;
+  const syncParam = props.syncUrl ? (typeof props.syncUrl === "object" ? props.syncUrl.param : "piece") : null;
+
   const rootRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<RoomHandle>(null);
   const engineRef = useRef<RailMotion | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const accRef = useRef<HTMLElement>(null);
+  const liveRef = useRef<HTMLParagraphElement>(null);
+  const [reduced] = useState(prefersReduced);
+
+  // where the component starts: a still for review, a deep link, or the host's choice
+  const initial = useMemo(() => {
+    let slug: string | null = props.openSlug ?? props.defaultOpenSlug ?? null;
+    if (!slug && syncParam && typeof window !== "undefined") slug = new URLSearchParams(window.location.search).get(syncParam);
+    const gi = slug ? garments.findIndex((g) => g.slug === slug) : -1;
+    const ai = slug ? accessories.findIndex((a) => a.slug === slug) : -1;
+    return { gi, ai };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const startIndex = Math.max(0, Math.min(garments.length - 1, still?.index ?? (initial.gi >= 0 ? initial.gi : 0)));
+
   const [width, setWidth] = useState<number | null>(null);
   const [scene, setScene] = useState<{ w: number; h: number } | null>(null);
-  const startIndex = Math.max(0, Math.min(garments.length - 1, still?.index ?? 0));
   const [shown, setShown] = useState(startIndex);
-  const [open] = useState(!!still?.open);
-  const [view] = useState(still?.view ?? "worn");
-  const [category] = useState(still?.category ?? "clothing");
-  const [chosen] = useState<number | null>(still?.chosen ?? null);
-  const [sizeGuide] = useState(!!still?.sizeGuide);
-  const [bagOpen] = useState(!!still?.bag);
+  const [phase, setPhase] = useState<Phase>(still?.open || initial.gi >= 0 ? "open" : "rail");
+  const [view, setView] = useState<View>(still?.view ?? "worn");
+  const [zoom, setZoom] = useState(false);
+  const [category, setCategoryState] = useState<Category>(props.category ?? still?.category ?? (initial.ai >= 0 ? "accessories" : "clothing"));
+  const [chosen, setChosen] = useState<number | null>(still?.chosen ?? (initial.ai >= 0 ? initial.ai : null));
+  const [accPhase, setAccPhase] = useState<Phase>(still?.chosen != null || initial.ai >= 0 ? "open" : "rail");
+  const [guide, setGuide] = useState(!!still?.sizeGuide);
+  const [unit, setUnit] = useState<"cm" | "in">("cm");
+  const [bagOpen, setBagOpen] = useState(!!still?.bag);
   const [sizes, setSizes] = useState<Record<string, string | null>>(() => (still?.size ? { [garments[startIndex].id]: still.size } : {}));
   const [colours, setColours] = useState<Record<string, number>>({});
+  const [variants, setVariants] = useState<Record<string, string | null>>({});
+  const [ownBag, setOwnBag] = useState<BagLine[]>(() => (still?.bag ? demoBag(garments, accessories) : []));
+  const [ownSaved, setOwnSaved] = useState<string[]>([]);
+  const bag = props.bag ?? ownBag;
+  const saved = props.saved ?? ownSaved;
+  const pushed = useRef(false);
+  const category$ = props.category ?? category;
 
   useIsoLayoutEffect(() => {
     const el = rootRef.current;
@@ -53,16 +104,17 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     ro.observe(el);
     if (sceneRef.current) ro.observe(sceneRef.current);
     return () => ro.disconnect();
-  }, [category]);
+  }, []);
 
   const mode: Mode = width == null ? "wide" : modeFor(width);
+  const phone = mode === "phone";
   const g = useMemo(() => (scene && scene.w > 0 ? roomBox(scene.w, scene.h, mode) : null), [scene, mode]);
 
   // the rail's motion: one engine for the component's life
   useEffect(() => {
     const m = new RailMotion(startIndex, {
       count: garments.length,
-      reduced: prefersReduced(),
+      reduced,
       onFrame: (mm) => roomRef.current?.paint(mm),
       onIndex: (i) => setShown(i),
     });
@@ -73,6 +125,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
         m.hoverTarget[i] = 1;
       }
     }
+    if (phase === "open") m.setAside(true, true);
     engineRef.current = m;
     if (isReview()) (window as unknown as { __hl: RailMotion }).__hl = m;
     roomRef.current?.paint(m);
@@ -80,7 +133,6 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [garments.length]);
 
-  // paint once whenever the room is laid out again
   useIsoLayoutEffect(() => {
     if (g && engineRef.current) roomRef.current?.paint(engineRef.current);
   }, [g, colours]);
@@ -88,57 +140,327 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
   const colourOf = useCallback((gm: Garment) => gm.colourways[Math.min(colours[gm.id] ?? 0, gm.colourways.length - 1)], [colours]);
   const garment = garments[shown];
   const cw = colourOf(garment);
-  const size = sizes[garment.id] ?? null;
   const setSizeFor = useCallback((id: string, s: string) => setSizes((o) => ({ ...o, [id]: s })), []);
   const setColourFor = useCallback((id: string, i: number) => setColours((o) => ({ ...o, [id]: i })), []);
-  const setSize = useCallback((s: string) => setSizeFor(garment.id, s), [garment.id, setSizeFor]);
-  const setColour = useCallback((i: number) => setColourFor(garment.id, i), [garment.id, setColourFor]);
-  const [reduced] = useState(prefersReduced);
-  const bagLines: BagLine[] = useMemo(() => demoBag(garments, accessories, bagOpen), [garments, accessories, bagOpen]);
 
-  const go = useCallback((n: number) => engineRef.current?.go(n), []);
-  const onPiecePointer = useCallback((i: number | null) => {
-    const m = engineRef.current;
-    if (!m || m.dragging) return;
-    // only queued pieces answer the pointer; the front piece is already in front
-    m.setHover(i != null && i - m.target > 0.6 ? i : null);
+  const announce = useCallback((text: string) => {
+    const el = liveRef.current;
+    if (!el) return;
+    el.textContent = "";
+    window.setTimeout(() => (el.textContent = text), 30);
   }, []);
-  const dragged = useRef(false);
-  const onPieceClick = useCallback((i: number, e: React.MouseEvent) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // let the browser open the link
-    e.preventDefault();
-    if (dragged.current) return;
-    const m = engineRef.current;
-    if (!m) return;
-    if (i !== Math.round(m.target)) {
+  useEffect(() => {
+    if (phase !== "rail" || category$ !== "clothing") return;
+    const gm = garments[shown];
+    announce(labels.live(shown + 1, garments.length, gm.name, fmt(gm.price, gm.currency)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown]);
+
+  // ------------------------------------------------------------ the bag
+  const setBag = useCallback(
+    (next: BagLine[]) => {
+      if (!props.bag) setOwnBag(next);
+      props.onBagChange?.(next);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [props.bag, props.onBagChange],
+  );
+  const bagRef = useRef(bag);
+  bagRef.current = bag;
+  const addLine = useCallback(
+    async (item: Garment | Accessory, kind: "garment" | "accessory", colour: Colourway | null, size: string) => {
+      const acc = kind === "accessory" ? (item as Accessory) : null;
+      const sizeObj = colour ? (colour.sizes.find((s) => s.label === size) ?? { label: size, stock: 1 }) : (acc?.variants?.options.find((s) => s.label === size) ?? { label: size, stock: 1 });
+      if (props.onAddToBag) await props.onAddToBag(item, { colour: colour?.name, size: sizeObj });
+      else await new Promise((r) => setTimeout(r, 380)); // the demo's own bag: a short wait, as a real one has
+      const lineSize = acc && !acc.variants ? undefined : size;
+      const key = lineKey(item.slug, colour?.name, lineSize);
+      const lines = bagRef.current;
+      const found = lines.find((l) => l.key === key);
+      const thumb = colour ? colour.photo : acc!.photo;
+      const next = found
+        ? lines.map((l) => (l.key === key ? { ...l, quantity: l.quantity + 1 } : l))
+        : [...lines, { key, kind, slug: item.slug, name: item.name, price: item.price, currency: item.currency, colour: colour?.name, size: lineSize, quantity: 1, thumb: { src: thumb.src, width: thumb.width, height: thumb.height } }];
+      setBag(next);
+      announce(`${item.name}: ${labels.inYourBag}`);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [props.onAddToBag, setBag, announce],
+  );
+  const inBag = (slug: string, colour?: string, size?: string | null) => bag.some((l) => l.key === lineKey(slug, colour, size ?? undefined));
+  const toggleSaved = (slug: string) => {
+    const next = saved.includes(slug) ? saved.filter((s) => s !== slug) : [...saved, slug];
+    if (!props.saved) setOwnSaved(next);
+    props.onSavedChange?.(next);
+  };
+
+  // ------------------------------------------------------------ opening and closing a piece
+  const timer = useRef(0);
+  const setUrl = useCallback(
+    (slug: string | null) => {
+      if (!syncParam || typeof window === "undefined") return;
+      const u = new URL(window.location.href);
+      if (slug) {
+        u.searchParams.set(syncParam, slug);
+        window.history.pushState({ ...(window.history.state ?? {}), hangline: slug }, "", u);
+        pushed.current = true;
+      } else {
+        u.searchParams.delete(syncParam);
+        window.history.replaceState(window.history.state, "", u);
+      }
+    },
+    [syncParam],
+  );
+
+  const openPiece = useCallback(
+    (fromUrl = false) => {
+      const m = engineRef.current;
+      if (!m || phase === "open" || phase === "opening") return;
+      const i = m.clamp(Math.round(m.target));
+      if (i !== Math.round(m.pos)) m.goTo(i);
       m.setHover(null);
-      m.goTo(i);
-    }
-  }, []);
+      m.setAside(true);
+      setZoom(false);
+      setView("worn");
+      setPhase(reduced ? "open" : "opening");
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setPhase("open"), reduced ? 0 : OPEN_MS);
+      props.onOpenChange?.(garments[i].slug);
+      if (!fromUrl) setUrl(garments[i].slug);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [phase, reduced, setUrl],
+  );
 
-  useRailInput(sceneRef, engineRef, dragged, g, wheel, category === "clothing" && !open);
+  const closePiece = useCallback(
+    (fromUrl = false) => {
+      const m = engineRef.current;
+      if (!m || phase === "rail" || phase === "closing") return;
+      setZoom(false);
+      setGuide(false);
+      m.setAside(false);
+      setPhase(reduced ? "rail" : "closing");
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => {
+        setPhase("rail");
+        rootRef.current?.querySelector<HTMLElement>(`.hl-piece[data-i="${Math.round(m.target)}"]`)?.focus({ preventScroll: true });
+      }, reduced ? 0 : CLOSE_MS);
+      props.onOpenChange?.(null);
+      if (!fromUrl) {
+        if (pushed.current && syncParam) {
+          pushed.current = false;
+          window.history.back();
+        } else setUrl(null);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [phase, reduced, setUrl, syncParam],
+  );
 
+  // focus moves into the detail when it opens; its first control is its way back
+  useEffect(() => {
+    if (phase === "opening") detailRef.current?.querySelector<HTMLElement>(".hl-back")?.focus({ preventScroll: true });
+  }, [phase]);
+
+  // ------------------------------------------------------------ the tray
+  const accTimer = useRef(0);
+  const choose = useCallback(
+    async (i: number | null, fromUrl = false) => {
+      if (i == null) {
+        if (chosen == null) return;
+        setAccPhase(reduced ? "rail" : "closing");
+        window.clearTimeout(accTimer.current);
+        const was = chosen;
+        accTimer.current = window.setTimeout(() => {
+          setChosen(null);
+          setAccPhase("rail");
+          rootRef.current?.querySelectorAll<HTMLElement>(".hl-tray-link")[was]?.focus({ preventScroll: true });
+        }, reduced ? 0 : 420);
+        if (!fromUrl) {
+          if (pushed.current && syncParam) {
+            pushed.current = false;
+            window.history.back();
+          } else setUrl(null);
+        }
+        return;
+      }
+      const a = accessories[i];
+      await decodeFirst(a.gallery[0]?.src ?? a.photo.src); // the panel enters with its picture decoded
+      const was = chosen;
+      setChosen(i);
+      if (was == null) {
+        setAccPhase(reduced ? "open" : "opening");
+        window.clearTimeout(accTimer.current);
+        accTimer.current = window.setTimeout(() => setAccPhase("open"), reduced ? 0 : 560);
+        if (!fromUrl) setUrl(a.slug);
+      } else if (syncParam && !fromUrl) {
+        const u = new URL(window.location.href);
+        u.searchParams.set(syncParam, a.slug);
+        window.history.replaceState(window.history.state, "", u);
+      }
+    },
+    [accessories, chosen, reduced, setUrl, syncParam],
+  );
+
+  useEffect(() => {
+    if (accPhase === "opening") accRef.current?.querySelector<HTMLElement>(".hl-back")?.focus({ preventScroll: true });
+  }, [accPhase]);
+
+  const setCategory = useCallback(
+    (c: Category) => {
+      if (c === category$) return;
+      if (c === "accessories" && phase !== "rail") closePiece();
+      if (c === "clothing" && chosen != null) {
+        setChosen(null);
+        setAccPhase("rail");
+      }
+      setCategoryState(c);
+      props.onCategoryChange?.(c);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [category$, phase, chosen, closePiece],
+  );
+
+  const wearWith = useCallback(
+    (a: Accessory) => {
+      const i = accessories.findIndex((x) => x.id === a.id);
+      setCategory("accessories");
+      window.setTimeout(() => choose(i), reduced ? 0 : PAN_MS * 0.6);
+    },
+    [accessories, choose, reduced, setCategory],
+  );
+
+  // browser back and forward: the URL says what is open (L-ZPDX: our own state, synced here)
+  useEffect(() => {
+    if (!syncParam) return;
+    const onPop = () => {
+      pushed.current = false;
+      const slug = new URLSearchParams(window.location.search).get(syncParam);
+      const gi = slug ? garments.findIndex((x) => x.slug === slug) : -1;
+      const ai = slug ? accessories.findIndex((x) => x.slug === slug) : -1;
+      if (gi >= 0) {
+        engineRef.current?.goTo(gi);
+        if (category$ !== "clothing") setCategory("clothing");
+        openPiece(true);
+      } else if (ai >= 0) {
+        if (category$ !== "accessories") setCategory("accessories");
+        choose(ai, true);
+      } else {
+        if (phase !== "rail") closePiece(true);
+        if (chosen != null) choose(null, true);
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [syncParam, garments, accessories, category$, phase, chosen, openPiece, closePiece, choose, setCategory]);
+
+  // the host can drive the open piece too
+  useEffect(() => {
+    if (props.openSlug === undefined) return;
+    const gi = props.openSlug ? garments.findIndex((x) => x.slug === props.openSlug) : -1;
+    if (gi >= 0 && phase === "rail") {
+      engineRef.current?.goTo(gi);
+      openPiece(true);
+    } else if (gi < 0 && phase !== "rail") closePiece(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.openSlug]);
+
+  // ------------------------------------------------------------ the rail's input
+  const go = useCallback((n: number) => engineRef.current?.go(n), []);
+  const onPiecePointer = useCallback(
+    (i: number | null) => {
+      const m = engineRef.current;
+      if (!m || m.dragging || phase !== "rail") return;
+      m.setHover(i != null && i - m.target > 0.6 ? i : null);
+    },
+    [phase],
+  );
+  const dragged = useRef(false);
+  const onPieceClick = useCallback(
+    (i: number, e: React.MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // the browser opens the link
+      e.preventDefault();
+      if (dragged.current) return;
+      const m = engineRef.current;
+      if (!m || phase !== "rail") return;
+      if (i === Math.round(m.target)) openPiece();
+      else {
+        m.setHover(null);
+        m.goTo(i);
+      }
+    },
+    [phase, openPiece],
+  );
+  useRailInput(sceneRef, engineRef, dragged, g, wheel, category$ === "clothing" && phase === "rail");
+
+  // a click on the bare wall closes the piece
+  const onSceneClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (phase !== "open") return;
+      if ((e.target as HTMLElement).closest(".hl-piece")) return;
+      closePiece();
+    },
+    [phase, closePiece],
+  );
+
+  // keys: arrows move the rail (or the tray's choice); Esc closes the innermost thing first
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.defaultPrevented) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      const rtl = props.dir === "rtl";
-      if (e.key === "ArrowRight") {
-        go(rtl ? -1 : 1);
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const step = (e.key === "ArrowRight" ? 1 : -1) * (props.dir === "rtl" ? -1 : 1);
+      if (category$ === "clothing" && phase === "rail") {
+        go(step);
         e.preventDefault();
-      } else if (e.key === "ArrowLeft") {
-        go(rtl ? 1 : -1);
+      } else if (category$ === "accessories" && chosen != null) {
+        choose((chosen + step + accessories.length) % accessories.length);
         e.preventDefault();
       }
     },
-    [go, props.dir],
+    [props.dir, phase, chosen, category$, go, choose, accessories.length],
   );
 
+  // Esc closes the innermost thing first: zoom, size guide, bag, then the piece or the tray's panel. It listens
+  // on the document while something is open: a click on a picture leaves focus on the page's body, and the
+  // component's own key handler would never hear it.
+  const escape = useRef<() => boolean>(() => false);
+  escape.current = () => {
+    if (zoom) setZoom(false);
+    else if (guide) setGuide(false);
+    else if (bagOpen) setBagOpen(false);
+    else if (phase === "open" || phase === "opening") closePiece();
+    else if (chosen != null) choose(null);
+    else return false;
+    return true;
+  };
+  const somethingOpen = zoom || guide || bagOpen || phase === "open" || phase === "opening" || chosen != null;
+  useEffect(() => {
+    if (!somethingOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (escape.current()) e.preventDefault();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [somethingOpen]);
+
+  usePageLock(phone && (phase === "open" || phase === "opening"));
+
+  // ------------------------------------------------------------ render
+  const lamp = g ? lampAt(g) : { x: 0, y: 0 };
   const style = {
     "--hl-accent": accent,
+    "--hl-pan-ms": `${reduced ? 0 : PAN_MS}ms`,
     ...(props.wall?.src ? { "--hl-wall-src": `url(${props.wall.src})` } : {}),
+    ...(props.detailTop != null ? { "--hl-detail-top": `${props.detailTop}px` } : {}),
   } as CSSProperties;
+  const railPanel = phase === "rail" || phase === "closing" || phase === "opening";
+  const detail = phase !== "rail";
+  const a = chosen != null ? accessories[chosen] : null;
+  const gSize = sizes[garment.id] ?? (cw.sizes.length === 1 ? cw.sizes[0].label : null);
+  const aSize = a ? (a.variants ? (variants[a.id] ?? null) : null) : null;
 
   return (
     <div
@@ -147,57 +469,124 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
       data-mode={mode}
       data-narrow={width != null && width < 384 ? true : undefined}
       data-theme={theme}
-      data-open={open || undefined}
-      data-category={category}
+      data-phase={phase}
+      data-open={phase === "opening" || phase === "open" || undefined}
+      data-category={category$}
       data-bag={bagOpen || undefined}
+      data-reduced={reduced || undefined}
       dir={props.dir}
       style={style}
       onKeyDown={onKeyDown}
     >
-      <TopBar storeName={props.storeName} category={category} labels={labels} bagCount={bagLines.reduce((n, l) => n + l.quantity, 0)} extra={props.barExtra} />
+      <TopBar storeName={props.storeName} category={category$} setCategory={setCategory} labels={labels} bagCount={bag.reduce((n, l) => n + l.quantity, 0)} onBag={() => setBagOpen(true)} extra={props.barExtra} />
       <div className="hl-body">
-        {category === "clothing" ? (
-          <>
-            <section ref={sceneRef} className="hl-scene" aria-roledescription="carousel" aria-label={labels.rail}>
-              {g ? (
-                <Room
-                  g={g}
-                  garments={garments}
-                  colourOf={colourOf}
-                  colourKey={JSON.stringify(colours)}
-                  fmt={fmt}
-                  handle={roomRef}
-                  onPiecePointer={onPiecePointer}
-                  onPieceClick={onPieceClick}
-                />
-              ) : null}
-            </section>
-            {open ? (
-              <DetailPanel garment={garment} cw={cw} colour={colours[garment.id] ?? 0} setColour={setColour} view={view} labels={labels} fmt={fmt} accessories={accessories} size={size} setSize={setSize} mode={mode} />
-            ) : (
-              <RailPanel
-                garments={garments}
-                index={shown}
-                colourOf={colourOf}
-                colours={colours}
-                setColourFor={setColourFor}
-                sizes={sizes}
-                setSizeFor={setSizeFor}
-                labels={labels}
-                fmt={fmt}
-                heading={props.heading}
-                eyebrow={props.eyebrow}
-                onStep={go}
-                reduced={reduced}
-              />
-            )}
-          </>
-        ) : (
-          <TrayStation accessories={accessories} chosen={chosen} labels={labels} fmt={fmt} tray={props.tray} mode={mode} />
-        )}
+        <div className="hl-wallbg" aria-hidden="true" style={{ "--lx": `${lamp.x}px`, "--ly": `${lamp.y}px` } as CSSProperties}>
+          <div className="hl-wall-relief" />
+          <div className="hl-wall-light" />
+          <div className="hl-wall-lamp" />
+        </div>
+        <div className="hl-station hl-station-rail" inert={category$ !== "clothing" ? true : undefined}>
+          <section ref={sceneRef} className="hl-scene" aria-roledescription="carousel" aria-label={labels.rail} tabIndex={-1} onClick={onSceneClick} onPointerDown={(e) => !(e.target as HTMLElement).closest("a, button") && sceneRef.current?.focus({ preventScroll: true })}>
+            {g ? <Room g={g} garments={garments} colourOf={colourOf} colourKey={JSON.stringify(colours)} fmt={fmt} handle={roomRef} onPiecePointer={onPiecePointer} onPieceClick={onPieceClick} /> : null}
+          </section>
+          {railPanel ? (
+            <RailPanel
+              garments={garments}
+              index={shown}
+              colourOf={colourOf}
+              colours={colours}
+              setColourFor={setColourFor}
+              sizes={sizes}
+              setSizeFor={setSizeFor}
+              labels={labels}
+              fmt={fmt}
+              heading={props.heading}
+              eyebrow={props.eyebrow}
+              onStep={go}
+              onOpen={() => openPiece()}
+              reduced={reduced}
+              leaving={phase === "opening"}
+              entering={phase === "closing"}
+              inBag={(gm, c, s) => inBag(gm.slug, c.name, s)}
+              onAdd={(gm, c, s) => addLine(gm, "garment", c, s)}
+            />
+          ) : null}
+          {detail ? (
+            <DetailPanel
+              panelRef={detailRef}
+              garment={garment}
+              cw={cw}
+              colour={colours[garment.id] ?? 0}
+              setColour={(i) => setColourFor(garment.id, i)}
+              view={view}
+              setView={setView}
+              labels={labels}
+              fmt={fmt}
+              accessories={accessories}
+              size={sizes[garment.id] ?? null}
+              setSize={(s) => setSizeFor(garment.id, s)}
+              inBag={inBag(garment.slug, cw.name, gSize)}
+              onAdd={() => addLine(garment, "garment", cw, gSize as string)}
+              saved={saved.includes(garment.slug)}
+              onSave={() => toggleSaved(garment.slug)}
+              onGuide={() => setGuide(true)}
+              onClose={() => closePiece()}
+              onWearWith={wearWith}
+              zoom={zoom}
+              setZoom={setZoom}
+              phase={phase}
+              phone={phone}
+              reduced={reduced}
+              handle={phone ? <SheetHandle onClose={() => closePiece()} /> : null}
+              onKeyDown={(e) => phone && trapTab(e, detailRef.current)}
+            />
+          ) : null}
+        </div>
+        <div className="hl-station hl-station-tray" data-chosen={a ? true : undefined} data-acc-phase={accPhase} inert={category$ !== "accessories" ? true : undefined}>
+          <section className="hl-tray-scene" aria-label={labels.accessories} onClick={(e) => a && !(e.target as HTMLElement).closest(".hl-tray-link") && choose(null)}>
+            <Tray accessories={accessories} chosen={chosen} onChoose={(i) => choose(i)} labels={labels} fmt={fmt} tray={props.tray} />
+          </section>
+          {a ? (
+            <AccessoryPanel
+              panelRef={accRef}
+              a={a}
+              index={chosen!}
+              total={accessories.length}
+              labels={labels}
+              fmt={fmt}
+              variant={aSize}
+              setVariant={(v) => setVariants((o) => ({ ...o, [a.id]: v }))}
+              inBag={inBag(a.slug, undefined, a.variants ? aSize : undefined)}
+              onAdd={() => addLine(a, "accessory", null, a.variants ? (aSize as string) : "one")}
+              saved={saved.includes(a.slug)}
+              onSave={() => toggleSaved(a.slug)}
+              onClose={() => choose(null)}
+              phase={accPhase}
+              phone={phone}
+              handle={phone ? <SheetHandle onClose={() => choose(null)} /> : null}
+              onKeyDown={(e) => phone && trapTab(e, accRef.current)}
+            />
+          ) : (
+            <TrayIntro labels={labels} heading="Finish the look." line="Hats, chains and small bags, laid out on the table beside the rail. Pick one up to see it close." />
+          )}
+        </div>
       </div>
-      {sizeGuide && garment.sizeChart ? <SizeGuideSheet garment={garment} labels={labels} mode={mode} /> : null}
-      {bagOpen ? <BagSheet lines={bagLines} labels={labels} fmt={fmt} mode={mode} /> : null}
+      {garment.sizeChart ? (
+        <Sheet open={guide} onClose={() => setGuide(false)} label={labels.sizeGuide} kind="guide" phone={phone} closeLabel={labels.close}>
+          <SizeGuide garment={garment} chart={garment.sizeChart} labels={labels} unit={unit} setUnit={setUnit} />
+        </Sheet>
+      ) : null}
+      <Sheet open={bagOpen} onClose={() => setBagOpen(false)} label={labels.yourBag} kind="bag" phone={phone} closeLabel={labels.close}>
+        <BagDrawer
+          lines={bag}
+          labels={labels}
+          fmt={fmt}
+          onQty={(key, q) => setBag(bag.map((l) => (l.key === key ? { ...l, quantity: q } : l)))}
+          onRemove={(key) => setBag(bag.filter((l) => l.key !== key))}
+          onCheckout={props.onCheckout}
+        />
+      </Sheet>
+      <p ref={liveRef} className="hl-sr" aria-live="polite" />
     </div>
   );
 }
@@ -209,6 +598,164 @@ function roomBox(w: number, h: number, mode: Mode): RoomGeometry {
   if (mode === "stacked") return roomGeometry(w, h * 0.6, mode, w, h);
   return roomGeometry(w, h, mode, w, h);
 }
+
+// ---------------------------------------------------------------- top bar
+
+function TopBar({ storeName, category, setCategory, labels, bagCount, onBag, extra }: {
+  storeName?: ReactNode; category: Category; setCategory: (c: Category) => void; labels: HanglineLabels; bagCount: number; onBag: () => void; extra?: ReactNode;
+}) {
+  const navRef = useRef<HTMLElement>(null);
+  const [line, setLine] = useState<{ x: number; w: number } | null>(null);
+  useIsoLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const place = () => {
+      const btn = nav.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (btn) setLine({ x: btn.offsetLeft, w: btn.offsetWidth });
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [category]);
+  return (
+    <header className="hl-bar">
+      <div className="hl-bar-store">{storeName}</div>
+      <nav ref={navRef} className="hl-switch" aria-label="Category">
+        <button type="button" aria-pressed={category === "clothing"} className="hl-switch-item" onClick={() => setCategory("clothing")}>
+          {labels.clothing}
+        </button>
+        <button type="button" aria-pressed={category === "accessories"} className="hl-switch-item" onClick={() => setCategory("accessories")}>
+          {labels.accessories}
+        </button>
+        <span className="hl-switch-line" aria-hidden="true" style={line ? { transform: `translateX(${line.x}px)`, width: line.w } : { opacity: 0 }} />
+      </nav>
+      <div className="hl-bar-end">
+        {extra}
+        <button type="button" className="hl-bag-button" onClick={onBag}>
+          <BagIcon />
+          <span>{labels.yourBag}</span>
+          {bagCount > 0 ? (
+            <span className="hl-bag-count">
+              <span className="hl-sr">, </span>
+              {bagCount}
+            </span>
+          ) : null}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+// ---------------------------------------------------------------- the rail's panel
+
+function RailPanel({ garments, index, colourOf, colours, setColourFor, sizes, setSizeFor, labels, fmt, heading, eyebrow, onStep, onOpen, reduced, leaving, entering, inBag, onAdd }: {
+  garments: Garment[]; index: number; colourOf: (g: Garment) => Colourway; colours: Record<string, number>;
+  setColourFor: (id: string, i: number) => void; sizes: Record<string, string | null>; setSizeFor: (id: string, s: string) => void;
+  labels: HanglineLabels; fmt: Fmt; heading?: ReactNode; eyebrow?: ReactNode; onStep: (n: number) => void; onOpen: () => void; reduced: boolean;
+  leaving: boolean; entering: boolean; inBag: (g: Garment, c: Colourway, size: string | null) => boolean; onAdd: (g: Garment, c: Colourway, size: string) => Promise<void>;
+}) {
+  // The words change when the move passes its middle: the old ones go up and out in 120 ms, the new ones come
+  // up in 180 ms. The block keeps its size (fixed in the styles), so nothing reflows while it changes.
+  const [displayed, setDisplayed] = useState(index);
+  const want = useRef(index);
+  want.current = index;
+  const swapRef = useRef<HTMLDivElement>(null);
+  const numRef = useRef<HTMLSpanElement>(null);
+  const busy = useRef(false);
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (index === displayed || busy.current) return;
+    const el = swapRef.current;
+    if (!el || reduced || typeof el.animate !== "function") {
+      setDisplayed(index);
+      return;
+    }
+    busy.current = true;
+    const up = index > displayed ? 1 : -1;
+    const out = el.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-10 * up}px)`, opacity: 0 }], { duration: 120, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+    numRef.current?.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-8 * up}px)`, opacity: 0 }], { duration: 120, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+    out.onfinish = () => {
+      setDisplayed(want.current);
+      requestAnimationFrame(() => {
+        el.animate([{ transform: `translateY(${12 * up}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 180, easing: "cubic-bezier(0,0,.2,1)" });
+        numRef.current?.getAnimations().forEach((x) => x.cancel());
+        numRef.current?.animate([{ transform: `translateY(${10 * up}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 180, easing: "cubic-bezier(0,0,.2,1)" });
+        out.cancel();
+        busy.current = false;
+        setTick((t) => t + 1);
+      });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, displayed]);
+  const garment = garments[displayed];
+  const cw = colourOf(garment);
+  const total = garments.length;
+  const size = sizes[garment.id] ?? (cw.sizes.length === 1 ? cw.sizes[0].label : null);
+  const sizesRef = useRef<HTMLDivElement>(null);
+  return (
+    <aside className="hl-panel hl-rail-panel" aria-label={garment.name} data-leaving={leaving || undefined} data-entering={entering || undefined}>
+      {eyebrow || heading ? (
+        <div className="hl-intro">
+          {eyebrow ? <p className="hl-eyebrow">{eyebrow}</p> : null}
+          {heading ? <h2 className="hl-heading">{heading}</h2> : null}
+        </div>
+      ) : null}
+      <div className="hl-piece-text">
+        {total > 1 ? (
+          <div className="hl-counter-row">
+            <p className="hl-counter" aria-hidden="true">
+              <span ref={numRef} className="hl-num hl-roll">{labels.counter(displayed + 1, total)}</span>
+            </p>
+            <div className="hl-arrows">
+              <button type="button" className="hl-arrow" aria-label={labels.previous} aria-disabled={index === 0 || undefined} onClick={() => index > 0 && onStep(-1)}>
+                <Chevron dir={-1} />
+              </button>
+              <button type="button" className="hl-arrow" aria-label={labels.next} aria-disabled={index === total - 1 || undefined} onClick={() => index < total - 1 && onStep(1)}>
+                <Chevron dir={1} />
+              </button>
+            </div>
+          </div>
+        ) : null}
+        <div ref={swapRef} className="hl-swap">
+          <h3 className="hl-name">{garment.name}</h3>
+          <Price amount={garment.price} compareAt={garment.compareAtPrice} currency={garment.currency} fmt={fmt} />
+          <Swatches garment={garment} colour={colours[garment.id] ?? 0} setColour={(i) => setColourFor(garment.id, i)} labels={labels} />
+          {garment.description ? <p className="hl-line hl-line-wide">{garment.description}</p> : null}
+          <div ref={sizesRef}>
+            <SizeTiles key={`${garment.id}-${colours[garment.id] ?? 0}`} sizes={cw.sizes} value={sizes[garment.id] ?? null} onChange={(v) => setSizeFor(garment.id, v)} labels={labels} />
+          </div>
+        </div>
+        <div className="hl-actions">
+          <AddToBagPill
+            key={`${garment.id}-${colours[garment.id] ?? 0}`}
+            size={size}
+            inBag={inBag(garment, cw, size)}
+            labels={labels}
+            onAdd={() => onAdd(garment, cw, size as string)}
+            onNeedSize={() => sizesRef.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus()}
+          />
+          <a
+            className="hl-see"
+            href={garment.href}
+            onClick={(e) => {
+              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              onOpen();
+            }}
+          >
+            {labels.seePiece}
+            <Chevron dir={1} small />
+          </a>
+        </div>
+        {garment.description ? <p className="hl-line hl-line-phone">{garment.description}</p> : null}
+      </div>
+      <p className="hl-demo-line">{labels.demoLine}</p>
+    </aside>
+  );
+}
+
+// ---------------------------------------------------------------- input
 
 /** Drag and swipe with flick momentum, the horizontal wheel or trackpad, and the vertical wheel when the
  * host asks for it. Touch scrolls the page vertically: the axis is decided in the first 10 px (L-MSWM: the
@@ -278,8 +825,7 @@ function useRailInput(
       const stale = e.timeStamp - last.t > 60; // the finger stopped before it lifted: no flick
       const vpx = !stale && last.t > first.t ? ((last.x - first.x) / (last.t - first.t)) * 1000 : 0;
       m.release((-dirOf() * vpx) / perStep);
-      // the click that follows a drag must not choose a piece
-      window.setTimeout(() => (dragged.current = false), 0);
+      window.setTimeout(() => (dragged.current = false), 0); // the click after a drag chooses nothing
     };
     let wheelTimer = 0;
     let wheelPos: number | null = null;
@@ -320,474 +866,22 @@ function useRailInput(
   }, [sceneRef, engineRef, dragged, g, wheel, active]);
 }
 
-// ---------------------------------------------------------------- top bar
-
-function TopBar({ storeName, category, labels, bagCount, extra }: {
-  storeName?: ReactNode; category: "clothing" | "accessories"; labels: HanglineLabels; bagCount: number; extra?: ReactNode;
-}) {
-  return (
-    <header className="hl-bar">
-      <div className="hl-bar-store">{storeName}</div>
-      <nav className="hl-switch" aria-label="Category">
-        <button type="button" aria-pressed={category === "clothing"} className="hl-switch-item">{labels.clothing}</button>
-        <button type="button" aria-pressed={category === "accessories"} className="hl-switch-item">{labels.accessories}</button>
-        <span className="hl-switch-line" data-at={category} aria-hidden="true" />
-      </nav>
-      <div className="hl-bar-end">
-        {extra}
-        <button type="button" className="hl-bag-button">
-          <BagIcon />
-          <span>{labels.yourBag}</span>
-          {bagCount > 0 ? <span className="hl-bag-count">{bagCount}</span> : null}
-        </button>
-      </div>
-    </header>
-  );
-}
-
-function BagIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-      <path d="M3.5 6.5h11l-.8 9h-9.4z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-      <path d="M6.5 6.5V5a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-    </svg>
-  );
-}
-
-// ---------------------------------------------------------------- panels
-
-function Price({ amount, compareAt, currency, fmt }: { amount: number; compareAt?: number; currency: string; fmt: Fmt }) {
-  return (
-    <p className="hl-price">
-      {compareAt ? <s className="hl-price-was">{fmt(compareAt, currency)}</s> : null}
-      <span>{fmt(amount, currency)}</span>
-    </p>
-  );
-}
-
-function Swatches({ garment, colour, setColour, labels }: { garment: Garment; colour: number; setColour: (i: number) => void; labels: HanglineLabels }) {
-  if (garment.colourways.length < 1) return null;
-  return (
-    <div className="hl-swatches" role="radiogroup" aria-label={labels.colour}>
-      {garment.colourways.map((c, i) => (
-        <button
-          key={c.name}
-          type="button"
-          role="radio"
-          aria-checked={i === colour}
-          className="hl-swatch"
-          onClick={() => setColour(i)}
-        >
-          <span className="hl-swatch-dot" style={{ background: c.swatch }} />
-          <span className="hl-swatch-name">{c.name}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function SizeTiles({ sizes, value, onChange, labels }: { sizes: Size[]; value: string | null; onChange: (s: string) => void; labels: HanglineLabels }) {
-  const only = sizes.length === 1 ? sizes[0].label : null;
-  const current = value ?? only;
-  return (
-    <div className="hl-sizes" role="radiogroup" aria-label={labels.size}>
-      {sizes.map((s) => (
-        <button
-          key={s.label}
-          type="button"
-          role="radio"
-          aria-checked={current === s.label}
-          aria-disabled={s.stock === 0 || undefined}
-          className="hl-size"
-          data-out={s.stock === 0 || undefined}
-          onClick={() => s.stock > 0 && onChange(s.label)}
-        >
-          <span>{s.label}</span>
-          {s.stock === 0 ? <span className="hl-sr">, {labels.soldOut}</span> : null}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function AddToBagPill({ size, labels, state = "idle" }: { size: string | null; labels: HanglineLabels; state?: "idle" | "adding" | "added" | "failed" }) {
-  const ready = !!size;
-  return (
-    <button type="button" className="hl-pill" data-ready={ready || undefined} data-state={state} aria-disabled={!ready || undefined}>
-      <span className="hl-pill-label">{state === "added" ? labels.inYourBag : ready ? labels.addToBag : labels.chooseSize}</span>
-    </button>
-  );
-}
-
-function RailPanel({ garments, index, colourOf, colours, setColourFor, sizes, setSizeFor, labels, fmt, heading, eyebrow, onStep, reduced }: {
-  garments: Garment[]; index: number; colourOf: (g: Garment) => Colourway; colours: Record<string, number>;
-  setColourFor: (id: string, i: number) => void; sizes: Record<string, string | null>; setSizeFor: (id: string, s: string) => void;
-  labels: HanglineLabels; fmt: Fmt; heading?: ReactNode; eyebrow?: ReactNode; onStep: (n: number) => void; reduced: boolean;
-}) {
-  // The words change when the move passes its middle: the old ones go up and out in 120 ms, the new ones come
-  // up in 180 ms. The block keeps its size (fixed in the styles), so nothing reflows while it changes.
-  const [displayed, setDisplayed] = useState(index);
-  const want = useRef(index);
-  want.current = index;
-  const swapRef = useRef<HTMLDivElement>(null);
-  const numRef = useRef<HTMLSpanElement>(null);
-  const busy = useRef(false);
-  useEffect(() => {
-    if (index === displayed || busy.current) return;
-    const el = swapRef.current;
-    if (!el || reduced || typeof el.animate !== "function") {
-      setDisplayed(index);
-      return;
-    }
-    busy.current = true;
-    const up = index > displayed ? 1 : -1;
-    const out = el.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-10 * up}px)`, opacity: 0 }], { duration: 120, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
-    numRef.current?.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-8 * up}px)`, opacity: 0 }], { duration: 120, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
-    out.onfinish = () => {
-      setDisplayed(want.current);
-      requestAnimationFrame(() => {
-        el.animate([{ transform: `translateY(${12 * up}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 180, easing: "cubic-bezier(0,0,.2,1)" });
-        numRef.current?.getAnimations().forEach((x) => x.cancel());
-        numRef.current?.animate([{ transform: `translateY(${10 * up}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 180, easing: "cubic-bezier(0,0,.2,1)" });
-        out.cancel();
-        busy.current = false;
-        if (want.current !== displayedRef.current) setTick((t) => t + 1);
-      });
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, displayed]);
-  const displayedRef = useRef(displayed);
-  displayedRef.current = displayed;
-  const [, setTick] = useState(0);
-  const garment = garments[displayed];
-  const cw = colourOf(garment);
-  const total = garments.length;
-  return (
-    <aside className="hl-panel" aria-label={garment.name}>
-      {eyebrow || heading ? (
-        <div className="hl-intro">
-          {eyebrow ? <p className="hl-eyebrow">{eyebrow}</p> : null}
-          {heading ? <h2 className="hl-heading">{heading}</h2> : null}
-        </div>
-      ) : null}
-      <div className="hl-piece-text">
-        {total > 1 ? (
-          <div className="hl-counter-row">
-            <p className="hl-counter" aria-hidden="true">
-              <span ref={numRef} className="hl-num hl-roll">{labels.counter(displayed + 1, total)}</span>
-            </p>
-            <div className="hl-arrows">
-              <button type="button" className="hl-arrow" aria-label={labels.previous} disabled={index === 0} onClick={() => onStep(-1)}>
-                <Chevron dir={-1} />
-              </button>
-              <button type="button" className="hl-arrow" aria-label={labels.next} disabled={index === total - 1} onClick={() => onStep(1)}>
-                <Chevron dir={1} />
-              </button>
-            </div>
-          </div>
-        ) : null}
-        <div ref={swapRef} className="hl-swap">
-          <h3 className="hl-name">{garment.name}</h3>
-          <Price amount={garment.price} compareAt={garment.compareAtPrice} currency={garment.currency} fmt={fmt} />
-          <Swatches garment={garment} colour={colours[garment.id] ?? 0} setColour={(i) => setColourFor(garment.id, i)} labels={labels} />
-          {garment.description ? <p className="hl-line hl-line-wide">{garment.description}</p> : null}
-          <SizeTiles key={garment.id} sizes={cw.sizes} value={sizes[garment.id] ?? null} onChange={(v) => setSizeFor(garment.id, v)} labels={labels} />
-        </div>
-        <div className="hl-actions">
-          <AddToBagPill key={garment.id} size={sizes[garment.id] ?? (cw.sizes.length === 1 ? cw.sizes[0].label : null)} labels={labels} />
-          <a className="hl-see" href={garment.href}>
-            {labels.seePiece}
-            <Chevron dir={1} small />
-          </a>
-        </div>
-        {garment.description ? <p className="hl-line hl-line-phone">{garment.description}</p> : null}
-      </div>
-      <p className="hl-demo-line">{labels.demoLine}</p>
-    </aside>
-  );
-}
-
-function Chevron({ dir, small }: { dir: 1 | -1; small?: boolean }) {
-  const s = small ? 12 : 16;
-  return (
-    <svg width={s} height={s} viewBox="0 0 16 16" aria-hidden="true" focusable="false" className="hl-chevron">
-      <path d={dir === 1 ? "M6 3.5 10.5 8 6 12.5" : "M10 3.5 5.5 8 10 12.5"} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function DetailPanel({ garment, cw, colour, setColour, view, labels, fmt, accessories, size, setSize, mode }: {
-  garment: Garment; cw: Colourway; colour: number; setColour: (i: number) => void; view: "worn" | "back" | "detail";
-  labels: HanglineLabels; fmt: Fmt; accessories: Accessory[]; size: string | null; setSize: (s: string) => void; mode: Mode;
-}) {
-  const tabs = cw.gallery.map((gi) => ({ gi, label: gi.kind === "worn" ? labels.worn : gi.kind === "back" ? labels.back : labels.upClose }));
-  const active = tabs.find((t) => t.gi.kind === view) ?? tabs[0];
-  const wear = (garment.wearWith ?? []).map((id) => accessories.find((a) => a.id === id || a.slug === id)).filter(Boolean).slice(0, 3) as Accessory[];
-  return (
-    <div className="hl-detail" role="dialog" aria-modal="false" aria-label={garment.name}>
-      {mode === "phone" ? <span className="hl-handle" aria-hidden="true" /> : null}
-      <div className="hl-detail-top">
-        <button type="button" className="hl-back">
-          <Chevron dir={-1} small />
-          {labels.backToRail}
-        </button>
-      </div>
-      <div className="hl-detail-grid">
-        <figure className="hl-gallery">
-          <div className="hl-gallery-frame" data-kind={active?.gi.kind}>
-            {active ? (
-              <img src={active.gi.src} srcSet={active.gi.srcSet} sizes="(min-width: 1100px) 30vw, 90vw" width={active.gi.width} height={active.gi.height} alt={active.gi.alt} />
-            ) : null}
-          </div>
-          <div className="hl-tabs" role="tablist" aria-label="Views">
-            {tabs.map((t) => (
-              <button key={t.gi.kind} type="button" role="tab" aria-selected={t === active} className="hl-tab">
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </figure>
-        <div className="hl-detail-info">
-          <h3 className="hl-name">{garment.name}</h3>
-          <Price amount={garment.price} compareAt={garment.compareAtPrice} currency={garment.currency} fmt={fmt} />
-          {garment.description ? <p className="hl-line">{garment.description}</p> : null}
-          <Swatches garment={garment} colour={colour} setColour={setColour} labels={labels} />
-          <div className="hl-size-head">
-            <span className="hl-label">{labels.size}</span>
-            {garment.sizeChart ? <button type="button" className="hl-link">{labels.sizeGuide}</button> : null}
-          </div>
-          <SizeTiles sizes={cw.sizes} value={size} onChange={setSize} labels={labels} />
-          <div className="hl-actions">
-            <AddToBagPill size={size} labels={labels} />
-            <button type="button" className="hl-save" aria-pressed="false" aria-label={labels.save}>
-              <Heart />
-            </button>
-          </div>
-          <dl className="hl-facts">
-            {garment.material ? (<><dt>{labels.material}</dt><dd>{garment.material}</dd></>) : null}
-            {garment.care ? (<><dt>{labels.care}</dt><dd>{garment.care}</dd></>) : null}
-          </dl>
-          {wear.length ? (
-            <div className="hl-wear">
-              <p className="hl-label">{labels.wearItWith}</p>
-              <ul>
-                {wear.map((a) => (
-                  <li key={a.id}>
-                    <a href={a.href} className="hl-wear-item">
-                      <span className="hl-wear-thumb"><img src={a.photo.src} alt="" width={a.photo.width} height={a.photo.height} /></span>
-                      <span className="hl-wear-name">{a.name}</span>
-                      <span className="hl-wear-price">{fmt(a.price, a.currency)}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Heart() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-      <path d="M9 15.2s-5.8-3.5-5.8-7.6A3.1 3.1 0 0 1 9 5.8a3.1 3.1 0 0 1 5.8 1.8c0 4.1-5.8 7.6-5.8 7.6z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-// ---------------------------------------------------------------- tray
-
-function TrayStation({ accessories, chosen, labels, fmt, tray, mode }: {
-  accessories: Accessory[]; chosen: number | null; labels: HanglineLabels; fmt: Fmt; tray?: { src: string }; mode: Mode;
-}) {
-  const a = chosen != null ? accessories[chosen] : null;
-  const [variant, setVariant] = useState<string | null>(null);
-  return (
-    <>
-      <section className="hl-tray-scene" data-chosen={a ? true : undefined} aria-label={labels.accessories}>
-        <div className="hl-tray-wrap">
-          <div className="hl-tray" style={tray ? ({ "--hl-tray-src": `url(${tray.src})` } as CSSProperties) : undefined}>
-            <div className="hl-tray-light" aria-hidden="true" />
-            {accessories.map((x, i) => (
-              <a
-                key={x.id}
-                href={x.href}
-                className="hl-tray-piece"
-                data-chosen={i === chosen || undefined}
-                data-dim={a && i !== chosen ? true : undefined}
-                style={{ left: `${x.place.x * 100}%`, top: `${x.place.y * 100}%`, "--px": `${x.place.x * 100}%`, "--py": `${x.place.y * 100}%`, "--rot": `${x.place.rotation}deg` } as CSSProperties}
-                aria-label={`${x.name}, ${fmt(x.price, x.currency)}`}
-              >
-                <img className="hl-tray-shadow" src={x.photo.shadow} alt="" aria-hidden="true" />
-                <img className="hl-tray-img" src={x.photo.src} srcSet={x.photo.srcSet} sizes="20vw" width={x.photo.width} height={x.photo.height} alt={x.photo.alt} />
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-      {a ? (
-        <aside className="hl-panel hl-acc-panel" role="dialog" aria-label={a.name}>
-          {mode === "phone" ? <span className="hl-handle" aria-hidden="true" /> : null}
-          <div className="hl-acc-top">
-            <p className="hl-counter"><span className="hl-num">{labels.counter((chosen ?? 0) + 1, accessories.length)}</span></p>
-            <button type="button" className="hl-back">{labels.close}<CloseIcon /></button>
-          </div>
-          <h3 className="hl-name">{a.name}</h3>
-          <Price amount={a.price} compareAt={a.compareAtPrice} currency={a.currency} fmt={fmt} />
-          {a.description ? <p className="hl-line">{a.description}</p> : null}
-          <div className="hl-acc-gallery">
-            {a.gallery.map((gi, i) => (
-              <span key={i} className="hl-acc-thumb" data-active={i === 0 || undefined}>
-                <img src={gi.src} srcSet={gi.srcSet} sizes="200px" width={gi.width} height={gi.height} alt={gi.alt} />
-              </span>
-            ))}
-          </div>
-          {a.variants ? (
-            <>
-              <p className="hl-label">{a.variants.label}</p>
-              <SizeTiles sizes={a.variants.options} value={variant} onChange={setVariant} labels={labels} />
-            </>
-          ) : null}
-          <div className="hl-actions">
-            <AddToBagPill size={a.variants ? variant : "one"} labels={labels} />
-            <button type="button" className="hl-save" aria-pressed="false" aria-label={labels.save}><Heart /></button>
-          </div>
-          <p className="hl-demo-line">{labels.demoLine}</p>
-        </aside>
-      ) : (
-        <aside className="hl-panel hl-tray-intro">
-          <div className="hl-intro">
-            <p className="hl-eyebrow">{labels.accessories}</p>
-            <h2 className="hl-heading">Finish the look.</h2>
-          </div>
-          <p className="hl-line">Hats, chains and small bags, laid out on the table beside the rail. Pick one up to see it close.</p>
-          <p className="hl-demo-line">{labels.demoLine}</p>
-        </aside>
-      )}
-    </>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
-      <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-// ---------------------------------------------------------------- sheets
-
-export function SizeGuide({ garment, labels }: { garment: Garment; labels: HanglineLabels }) {
-  const c = garment.sizeChart!;
-  const cols = (["chest", "waist", "length", "sleeve"] as const).filter((k) => c.rows.some((r) => r[k] != null));
-  const names: Record<string, string> = { chest: "Chest", waist: "Waist", length: "Length", sleeve: "Sleeve" };
-  return (
-    <>
-      <div className="hl-sheet-head">
-        <h3 className="hl-sheet-title">{labels.sizeGuide}</h3>
-        <div className="hl-units" role="radiogroup" aria-label="Units">
-          <button type="button" role="radio" aria-checked={c.unit === "cm"}>cm</button>
-          <button type="button" role="radio" aria-checked={c.unit === "in"}>in</button>
-        </div>
-      </div>
-      <p className="hl-line">{garment.name}. Garment measurements, laid flat and doubled.</p>
-      <table className="hl-table">
-        <thead>
-          <tr>
-            <th scope="col">{labels.size}</th>
-            {cols.map((k) => <th key={k} scope="col">{names[k]}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {c.rows.map((r) => (
-            <tr key={r.size}>
-              <th scope="row">{r.size}</th>
-              {cols.map((k) => <td key={k} className="hl-num">{r[k] ?? "–"}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {c.fitNote ? <p className="hl-fit">{c.fitNote}</p> : null}
-    </>
-  );
-}
-
-function SizeGuideSheet({ garment, labels, mode }: { garment: Garment; labels: HanglineLabels; mode: Mode }) {
-  return (
-    <div className="hl-overlay" data-kind="guide">
-      <div className="hl-scrim" />
-      <div className="hl-sheet" role="dialog" aria-modal="true" aria-label={labels.sizeGuide}>
-        {mode === "phone" ? <span className="hl-handle" aria-hidden="true" /> : null}
-        <button type="button" className="hl-sheet-close" aria-label={labels.close}><CloseIcon /></button>
-        <SizeGuide garment={garment} labels={labels} />
-      </div>
-    </div>
-  );
-}
-
-export function BagDrawer({ lines, labels, fmt }: { lines: BagLine[]; labels: HanglineLabels; fmt: Fmt }) {
-  const subtotal = lines.reduce((n, l) => n + l.price * l.quantity, 0);
-  const currency = lines[0]?.currency ?? "EUR";
-  return (
-    <>
-      <div className="hl-sheet-head">
-        <h3 className="hl-sheet-title">{labels.yourBag}</h3>
-      </div>
-      {lines.length === 0 ? <p className="hl-line">{labels.bagEmpty}</p> : (
-        <ul className="hl-lines">
-          {lines.map((l) => (
-            <li key={l.key} className="hl-bag-line">
-              <span className="hl-bag-thumb"><img src={l.thumb.src} alt="" width={l.thumb.width} height={l.thumb.height} /></span>
-              <span className="hl-bag-text">
-                <span className="hl-bag-name">{l.name}</span>
-                <span className="hl-bag-meta">{[l.colour, l.size].filter(Boolean).join(" · ")}</span>
-                <span className="hl-qty" role="group" aria-label={labels.quantity}>
-                  <button type="button" aria-label="One less">−</button>
-                  <span className="hl-num">{l.quantity}</span>
-                  <button type="button" aria-label="One more">+</button>
-                </span>
-              </span>
-              <span className="hl-bag-right">
-                <span className="hl-num">{fmt(l.price * l.quantity, l.currency)}</span>
-                <button type="button" className="hl-link">{labels.remove}</button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="hl-bag-foot">
-        <p className="hl-subtotal"><span>{labels.subtotal}</span><span className="hl-num">{fmt(subtotal, currency)}</span></p>
-        <button type="button" className="hl-pill" data-ready><span className="hl-pill-label">{labels.checkout}</span></button>
-        <p className="hl-demo-line">{labels.demoLine}</p>
-      </div>
-    </>
-  );
-}
-
-function BagSheet({ lines, labels, fmt, mode }: { lines: BagLine[]; labels: HanglineLabels; fmt: Fmt; mode: Mode }) {
-  return (
-    <div className="hl-overlay" data-kind="bag">
-      <div className="hl-scrim" />
-      <div className="hl-sheet hl-bag-sheet" role="dialog" aria-modal="true" aria-label={labels.yourBag}>
-        {mode === "phone" ? <span className="hl-handle" aria-hidden="true" /> : null}
-        <button type="button" className="hl-sheet-close" aria-label={labels.close}><CloseIcon /></button>
-        <BagDrawer lines={lines} labels={labels} fmt={fmt} />
-      </div>
-    </div>
-  );
-}
-
-function demoBag(garments: Garment[], accessories: Accessory[], on: boolean): BagLine[] {
-  if (!on) return [];
+/** A bag with a few lines in it, for the review still of the bag. */
+function demoBag(garments: Garment[], accessories: Accessory[]): BagLine[] {
   const out: BagLine[] = [];
-  const g0 = garments[0];
-  const g2 = garments[2];
-  if (g0) out.push({ key: "a", kind: "garment", slug: g0.slug, name: g0.name, price: g0.price, currency: g0.currency, colour: g0.colourways[0].name, size: "S", quantity: 1, thumb: g0.colourways[0].photo });
-  if (g2) out.push({ key: "b", kind: "garment", slug: g2.slug, name: g2.name, price: g2.price, currency: g2.currency, colour: g2.colourways[0].name, size: "M", quantity: 1, thumb: g2.colourways[0].photo });
+  const t = (p: { src: string; width: number; height: number }) => ({ src: p.src, width: p.width, height: p.height });
+  for (const [gm, size] of [[garments[0], "S"], [garments[2], "M"]] as const) {
+    if (!gm) continue;
+    const c = gm.colourways[0];
+    out.push({ key: lineKey(gm.slug, c.name, size), kind: "garment", slug: gm.slug, name: gm.name, price: gm.price, currency: gm.currency, colour: c.name, size, quantity: 1, thumb: t(c.photo) });
+  }
   const a = accessories[1];
-  if (a) out.push({ key: "c", kind: "accessory", slug: a.slug, name: a.name, price: a.price, currency: a.currency, size: a.variants?.options[0]?.label, quantity: 1, thumb: a.photo });
+  if (a) {
+    const v = a.variants?.options[0]?.label;
+    out.push({ key: lineKey(a.slug, undefined, v), kind: "accessory", slug: a.slug, name: a.name, price: a.price, currency: a.currency, size: v, quantity: 1, thumb: t(a.photo) });
+  }
   return out;
 }
+
+export { AddToBagPill, BagDrawer, SizeGuide, SizeTiles } from "./buy";
+export { fromShopifyProducts } from "./shopify";

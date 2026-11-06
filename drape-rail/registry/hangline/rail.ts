@@ -29,13 +29,21 @@ export function exitT(g: RoomGeometry): number {
   return (g.railStart.x - g.armRoot.x) / Math.cos(a);
 }
 
-/** shift: extra room along the rail in front of this piece (a hovered piece ahead of it parts the line). */
-export function pose(g: RoomGeometry, u: number, shift = 0): Pose {
-  if (u >= 1) {
-    return { at: railPoint(g, g.firstGap + g.gap * (u - 1) + shift), turn: QUEUE_TURN, visible: u <= g.visible + 0.25, onArm: false };
-  }
+/** shift: extra room along the rail in front of this piece (a hovered piece ahead of it parts the line).
+ * aside 0..1: while a piece is open, the rest of the rail slides along the rail to the front left, behind the
+ * front piece and out through the frame's left edge, as one train, fully opaque (V10). It goes left, not
+ * right: the panel takes the right of the room, and nothing may cross it. */
+export function pose(g: RoomGeometry, u: number, shift = 0, aside = 0): Pose {
   if (u >= 0.5) {
-    return { at: railPoint(g, g.firstGap * ((u - 0.5) / 0.5) + shift), turn: QUEUE_TURN, visible: true, onArm: false };
+    let t = u >= 1 ? g.firstGap + g.gap * (u - 1) + shift : g.firstGap * ((u - 0.5) / 0.5) + shift;
+    let visible = u <= g.visible + 0.25;
+    if (aside > 0) {
+      const far = g.firstGap + g.gap * (g.visible + 0.25);
+      const end = exitT(g) * 1.08;
+      t -= aside * (far - end);
+      if (t <= end + 0.5) visible = false;
+    }
+    return { at: railPoint(g, t), turn: QUEUE_TURN, visible, onArm: false };
   }
   if (u >= 0) {
     const a = u / 0.5; // 1 at the root, 0 at the front

@@ -308,3 +308,83 @@ The supervising session put the eight decisions to Ramin. His words: "اره م�
 - Dark theme: step, chain and flick were run as well, with 0 problems.
 
 **Not yet:** reduced motion (P5 replaces the move with a 160 ms crossfade between opaque states), RTL (P5), and the phone's swipe in touch emulation (P5).
+
+
+## P3: up close and buying (2026-11-06)
+
+**Lessons read:** L-ZPDX (keep the open piece in our own state, and sync it on `popstate`), L-VVST (the scroll lock on a phone keeps the scrollbar's gutter), L-KEX9 (a sheet enters with its content), L-NK3G and L-G4HZ (decode before showing).
+
+**Built:**
+
+- **Files:** `detail.tsx` (gallery, zoom, buying), `buy.tsx` (price, swatches, size tiles, the pill, the size guide, the bag's lines), `sheets.tsx` (sheets with focus inside and the page lock), `icons.tsx`, `shopify.ts` (`fromShopifyProducts`, a plain mapper with no network calls). `hangline.tsx` is now one state machine for the rail, the detail, the tray and the sheets.
+- **Opening** ("See the piece", a click on the front piece, or Enter on it):
+  - the queue steps aside along the rail as one opaque train, to the left behind the front piece (LESSONS 33);
+  - the rail panel's words go;
+  - the detail, laid out at its final size, is revealed by a clip from the rail panel's own edge, and its parts rise in order;
+  - the gallery never fades (LESSONS 36);
+  - focus moves to "Back to the rail".
+- **Closing:** "Back to the rail", Esc, browser back, or a click on the bare wall. Focus returns to the piece.
+- **URL:** with `syncUrl` (the demo has it), opening pushes `?piece=slug` and closing goes back, so a deep link opens the piece directly. `openSlug`, `defaultOpenSlug` and `onOpenChange` let a host drive it.
+- **Gallery:**
+  - every picture is decoded before it is shown;
+  - Worn, Back and Up close slide in their direction (280 ms), and a colour change crossfades;
+  - a click on the close-up zooms it 2.4×, following the pointer; on touch, a pinch zooms it (proved on touch in P5).
+- **Colour:** the front piece crossfades between the two aligned, opaque pictures, the old one staying opaque underneath; the gallery follows.
+- **Sizes:** tiles with stock. A sold-out tile is struck through, still focusable, and says why when chosen ("M: sold out in this colour."). Arrow keys move within the tiles and the swatches without moving the rail.
+- **Size guide:** a sheet with a cm/in switch and a fit note.
+- **Pill:**
+  - "Choose a size" (which moves focus to the tiles), then "Add to bag";
+  - adding, shown only after 140 ms so a quick add never flickers;
+  - a drawn check and "In your bag";
+  - on failure, "Could not add it. Try again", with the size kept.
+  - `onAddToBag` may return a promise; without it, the component's own bag waits 380 ms.
+- **Bag:** a sheet from the right (from the bottom on a phone), with the room behind stepping back by a 2D scale. Lines have their cut-outs, colour and size, quantity, remove, the subtotal, a checkout button that calls `onCheckout`, and the demo line. `bag`, `onBagChange`, `saved` and `onSavedChange` let a host own them.
+- **Wear it with:** two or three accessories; a click pans to the tray with that piece chosen (P4).
+- **Esc:** closes zoom, then the size guide, then the bag, then the detail or the tray's panel (LESSONS 34).
+- **Live region:** a polite region says "3 of 14, Name, price" as the rail moves, and "Name: In your bag" after an add.
+
+**Proof:** `node scripts/stills/flows.mjs`, real clicks and keys in installed Chrome, each step asserted. 35 of 35 checks pass in the light theme and 35 of 35 in the dark.
+
+- Opening:
+  - the detail is a dialog;
+  - the URL names the piece;
+  - focus is on Back;
+  - only the front piece is still drawn.
+- Gallery:
+  - Back shows the back;
+  - the close-up zooms;
+  - Esc closes the zoom first.
+- Buying:
+  - the colour crossfades to the ice picture;
+  - M explains that it is sold out;
+  - S gives "Add to bag", then "Adding" at 150 ms, then "In your bag";
+  - the bag count is 1.
+- Size guide:
+  - the sheet opens;
+  - inches give 41 for 104 cm;
+  - Esc closes the guide first.
+- Closing:
+  - Esc closes the detail;
+  - the URL is clean again;
+  - focus returns to the piece;
+  - browser back closes the detail.
+- Bag:
+  - one line;
+  - quantity 2 gives a subtotal of €298;
+  - remove leaves it empty.
+- Tray:
+  - "Wear it with" lands on the tray, chosen, and the category switches;
+  - → chooses the next piece;
+  - the chosen piece stays lifted;
+  - Esc closes its panel;
+  - the pan goes back to the rail.
+- A deep link opens the piece. A rejected add shows the message and keeps the size. The console stays clean.
+- During opening, closing and both pans, the checks run inside the page on every animation frame (30 to 94 frames per window): every garment and accessory layer is opaque, and nothing crosses the header.
+
+**Filmstrips:** `.review/p3/filmstrip-{light,dark}-{open,close,wear-with-pan,pan-back}.jpg`, cut from the run's video by timestamp (LESSONS 37). A slow-motion capture of the pan (`.review/pan/`) shows it smooth and one-way.
+
+**Noted for P6:**
+
+- In a fresh browser, the first 3D page stalls for 1.3 to 4.7 s before its first smooth frame (GPU warm-up).
+- The open click's frame takes 67 to 83 ms.
+- While a video records, the pan to the tray ran at about 19 to 30 animation frames a second.

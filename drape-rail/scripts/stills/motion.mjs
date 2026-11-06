@@ -101,7 +101,7 @@ try {
           const offRail = Math.abs(dx * Math.sin(rad) + dz * Math.cos(rad));
           if (offY > 0.02 || (!onArm && offRail > 0.02)) bad.push(`hook off: piece ${p.i} y ${offY.toFixed(3)} rail ${offRail.toFixed(3)}`);
           // 2. opacity of the garment's layers and everything above them
-          for (let n = el.querySelector(".hl-photo img"); n && n !== document.body; n = n.parentElement) {
+          for (let n = el.querySelector(".hl-photo img:first-child"); n && n !== document.body; n = n.parentElement) {
             const o = Number(getComputedStyle(n).opacity);
             if (o < 1) bad.push(`see-through: piece ${p.i} ${n.className || n.tagName} ${o}`);
           }

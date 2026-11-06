@@ -227,3 +227,45 @@ What I did not know before building this, written down as it happened, first att
 - **Do:** the review page sets `__HL_REVIEW__`, and the engine is exposed as `window.__hl`. The proof script stops its animation frames (`manual = true`), then for each frame calls `frame(1/60)`, which advances and paints, reads its checks from the DOM and takes a screenshot.
 - **Why this way:** real-time capture lets a slow screenshot stretch the motion. In virtual time every run gives the same 60 fps frames, and every frame is checked, not a sample.
 - **Evidence:** `scripts/stills/motion.mjs`. Two runs gave identical `frames.json`.
+
+
+## P3: up close and buying (2026-11-06)
+
+### 33. The queue steps aside to the left, behind the front piece: to the right it would cross the panel (kind: design)
+
+- **The brief's picture:** the queue slides back along the rail and out of frame at the right.
+- **Here:** the wall runs under the panel (LESSONS 22), so the frame's right edge is the far side of the panel. A queue leaving to the right would pass under the detail's text and controls, which V3 forbids.
+- **Do:** the queue slides the other way along the same rail, as one opaque train, behind the front piece and out through the frame's left edge. The rail line stays, and the panel has the right of the room to itself. One number (`aside`, a spring of about half a second) drives it, in the same paint as the rail.
+- **Evidence:** the flows check "only the front piece is drawn" after opening, and `.review/p3/filmstrip-*-open.jpg`.
+
+### 34. Esc never arrived after a click on a picture: listen on the document while something is open (kind: my-mistake)
+
+- **Happened:** a click on the zoomable close-up (a plain div) left focus on the page's body. The component's own `onKeyDown` never heard Esc, so the zoom stayed and the flows test failed.
+- **Do:** while anything is open (zoom, size guide, bag, detail, the tray's panel), a document listener handles Esc and closes the innermost first. Arrow keys stay on the component, which takes focus when the rail is pressed, so a host page's arrows are never taken.
+- **Evidence:** `scripts/stills/flows.mjs`, "Esc: closes the zoom first, the detail stays".
+
+### 35. The small shadow masks loaded before the photographs and showed as dark smudges (kind: my-mistake)
+
+- **Happened:** in the first frames after load, the room showed blurred dark garment shapes: the near and far masks, about 10 KB each, decoded long before the 60 to 100 KB photographs.
+- **Do:** a piece, its contact shadow and its wall shadows are drawn only once its photograph's `decode()` resolves (not `onLoad`, which a cached picture can miss before hydration, L-NK3G). The front piece and the first four in the queue get `fetchpriority="high"`, the rest `"low"`.
+- **Evidence:** the flow video's first frames, before and after.
+
+### 36. A gallery picture that fades in with its plate is a ghost over the wall (kind: design)
+
+- **Happened:** the detail's parts rose into place with a fade. The gallery's plate fading in let the wall show through the worn photograph for a quarter of a second, the reference's fault V12 in a new form.
+- **Do:** text may fade, but the gallery never does. It rises 18 px, opaque on its opaque plate, inside the panel's clip reveal, and on closing the clip takes it away whole.
+- **Evidence:** `.review/p3/filmstrip-light-open.jpg`, before and after.
+
+### 37. Filming a 3D page: captures block it, video drops frames, and a fresh browser warms up first (kind: tools)
+
+- **Captures:** back-to-back `Page.captureScreenshot` calls took about 110 ms each on this laptop's Iris Plus. They also held the page to about 30 animation frames a second, so the filmstrip measured the camera, not the component.
+- **Video:** Playwright's `recordVideo` does not block, but it drops frames under load. Frames placed by their count drift from the real time; they must be placed by their own timestamps (`CAP_PROP_POS_MSEC`). Even then, single video frames can show odd in-between states. A slow-motion capture of the same pan (16 frames at a tenth of the speed, through DevTools' `Animation.setPlaybackRate`) showed it smooth and one-way.
+- **Warm-up:** the first 3D page in a fresh browser stalled for 1.3 to 4.7 s (shaders and first raster). A second page did not stall.
+- **Do:** run the checks inside the page on every animation frame, with nothing capturing. Film the run as a video for the eye. Load the page once, untimed, before any timing.
+- **Evidence:** `.review/probe3.mjs`, `probe4.mjs`, `probe6.mjs`; `scripts/stills/flows.mjs`.
+
+### 38. Playwright will not click a size tile that is aria-disabled, which is focusable on purpose (kind: tools)
+
+- **Happened:** the sold-out tile is `aria-disabled="true"`, still focusable, and explains itself when chosen, as the brief asks. Playwright's actionability checks count `aria-disabled` as disabled, and the click waited until its timeout.
+- **Do:** keep the product as it is. In the test, click that tile with `{ force: true }`.
+- **Evidence:** `flows.mjs`, "sold out: M explains itself".

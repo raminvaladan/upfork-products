@@ -19,7 +19,7 @@ export function PullCord({ dark, onToggle }: { dark: boolean; onToggle?: () => v
   );
 }
 
-export default function Store({ theme = "light", still }: { theme?: "light" | "dark" | "auto"; still?: HanglineStill }) {
+export default function Store({ theme = "light", still, failAdds }: { theme?: "light" | "dark" | "auto"; still?: HanglineStill; failAdds?: boolean }) {
   return (
     <div className="ell-page" data-theme={theme}>
       <Hangline
@@ -32,6 +32,8 @@ export default function Store({ theme = "light", still }: { theme?: "light" | "d
         wall={{ src: "/hangline/room/wall-relief.webp" }}
         tray={{ src: "/hangline/room/tray.webp" }}
         wheel="rail"
+        syncUrl
+        onAddToBag={failAdds ? () => new Promise<void>((_, no) => setTimeout(() => no(new Error("demo failure")), 400)) : undefined}
         still={still}
         barExtra={<PullCord dark={theme === "dark"} />}
       />

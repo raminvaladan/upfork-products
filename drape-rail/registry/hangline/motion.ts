@@ -33,6 +33,10 @@ export class RailMotion {
   hoverVel: Float32Array;
   hoverTarget: Float32Array;
   dragging = false;
+  /** 0..1: the rest of the rail steps aside along the rail while a piece is open */
+  aside = 0;
+  asideVel = 0;
+  asideTarget = 0;
   private omega: number;
   private raf = 0;
   private last = 0;
@@ -104,6 +108,17 @@ export class RailMotion {
     this.wake();
   }
 
+  setAside(on: boolean, instant = false) {
+    this.asideTarget = on ? 1 : 0;
+    if (instant || this.reduced) {
+      this.aside = this.asideTarget;
+      this.asideVel = 0;
+      this.opts.onFrame(this);
+      return;
+    }
+    this.wake();
+  }
+
   setHover(i: number | null) {
     this.hoverTarget.fill(0);
     if (i != null && i >= 0 && i < this.count) this.hoverTarget[i] = 1;
@@ -129,7 +144,10 @@ export class RailMotion {
 
   private tick = (now: number) => {
     this.raf = 0;
-    const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 1 / 60;
+    // review only: a filmstrip may slow the springs together with the page's CSS animations
+    const scale = typeof window !== "undefined" ? ((window as unknown as { __hlTimeScale?: number }).__hlTimeScale ?? 1) : 1;
+    // a long frame is cut to 50 ms so a stalled tab does not leap; a slowed review keeps CSS and springs in step
+    const dt = (this.last ? Math.min(scale < 1 ? 1 : 0.05, (now - this.last) / 1000) : 1 / 60) * scale;
     this.last = now;
     const busy = this.advance(dt);
     this.opts.onFrame(this);
@@ -174,6 +192,24 @@ export class RailMotion {
         const ha = HOVER_OMEGA * HOVER_OMEGA * (this.hoverTarget[i] - this.hover[i]) - 2 * HOVER_OMEGA * hv;
         this.hoverVel[i] = hv + ha * h;
         this.hover[i] += this.hoverVel[i] * h;
+      }
+    }
+    // the queue stepping aside: a spring that lands in about half a second
+    {
+      const w = 9.5;
+      let x = this.aside;
+      let v = this.asideVel;
+      for (let s = 0; s < steps; s++) {
+        const a = w * w * (this.asideTarget - x) - 2 * w * v;
+        v += a * h;
+        x += v * h;
+      }
+      this.aside = x;
+      this.asideVel = v;
+      if (Math.abs(this.asideTarget - x) > 0.0008 || Math.abs(v) > 0.002) busy = true;
+      else {
+        this.aside = this.asideTarget;
+        this.asideVel = 0;
       }
     }
     // keep about half a second of acceleration history

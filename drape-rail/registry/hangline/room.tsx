@@ -1,9 +1,10 @@
 "use client";
 
-// The room: wall, rail, arm and every piece, rendered once. Motion never renders React: paint() writes the
+// The room: rail, arm, every piece and their shadows on the wall, rendered once. The wall's own surface
+// (tone, relief, light) is one flat layer behind both stations, so the pan between rail and tray has no seam. Motion never renders React: paint() writes the
 // transforms of every piece and its shadows straight to the DOM, from the rail's motion and the geometry.
 
-import { memo, useCallback, useEffect, useImperativeHandle, useRef, type CSSProperties, type Ref } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import { Hook, HOOK_STEM_OFFSET } from "./hook";
 import { onWall, project, QUEUE_TURN, RAIL_ANGLE, scaleAt, type RoomGeometry, type Vec3 } from "./layout";
 import type { RailMotion } from "./motion";
@@ -48,10 +49,15 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   const tagPrice = useRef<HTMLSpanElement>(null);
   const shown = useRef<boolean[]>([]);
   const tagFor = useRef<number>(-1);
+  // A piece, its contact shadow and its wall shadows are drawn only once its photograph is decoded: while the
+  // page loaded, the small shadow masks arrived first and showed as dark smudges where the pieces would be.
+  const ready = useRef<boolean[]>([]);
+  const lastMotion = useRef<RailMotion | null>(null);
   const wall = wallBox(g);
 
   const paint = useCallback(
     (m: RailMotion) => {
+      lastMotion.current = m;
       const painted: PaintedPiece[] = [];
       // the line parts behind a hovered piece: each piece moves back by the hover of every piece ahead of it
       let ahead = 0;
@@ -60,7 +66,7 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
       for (let i = 0; i < garments.length; i++) {
         const u = i - m.pos;
         const hv = u > 0.6 ? m.hover[i] : 0;
-        const p = pose(g, u, ahead * HOVER_ROOM * g.H);
+        const p = pose(g, u, ahead * HOVER_ROOM * g.H, m.aside);
         ahead += hv;
         if (hv > tagHover) {
           tagHover = hv;
@@ -69,7 +75,7 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
         const turn = p.turn + HOVER_TURN * hv;
         const swing = m.swingOf(i);
         const el = pieceEls.current[i];
-        const vis = p.visible;
+        const vis = p.visible && !!ready.current[i];
         if (el) {
           if (shown.current[i] !== vis) {
             el.style.visibility = vis ? "" : "hidden";
@@ -119,15 +125,20 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   );
 
   useImperativeHandle(handle, () => ({ paint }), [paint]);
+  const onReady = useCallback(
+    (i: number) => {
+      if (ready.current[i]) return;
+      ready.current[i] = true;
+      if (lastMotion.current) paint(lastMotion.current);
+    },
+    [paint],
+  );
 
   return (
     <>
       <div className="hl-stage" style={{ perspective: `${g.P}px`, perspectiveOrigin: `${g.ox}px ${g.oy}px` }}>
         <div className="hl-world">
           <div className="hl-wall" style={{ left: wall.x0, top: wall.y0, width: wall.x1 - wall.x0, height: wall.y1 - wall.y0, transform: `translateZ(${g.wallZ}px)` }}>
-            <div className="hl-wall-relief" />
-            <div className="hl-wall-light" style={{ "--lx": `${((g.W * 0.05 - wall.x0) / (wall.x1 - wall.x0)) * 100}%`, "--ly": `${((-g.H * 0.2 - wall.y0) / (wall.y1 - wall.y0)) * 100}%` } as CSSProperties} />
-            <WallLamp g={g} wall={wall} />
             <RailShadows g={g} wall={wall} />
             {garments.map((gm, i) => {
               const cw = colourOf(gm);
@@ -150,6 +161,8 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
               elRef={(el) => { pieceEls.current[i] = el; }}
               tintRef={(el) => { tintEls.current[i] = el; }}
               contactRef={(el) => { contactEls.current[i] = el; }}
+              onReady={onReady}
+              priority={i < 5 ? "high" : "low"}
               onPointer={onPiecePointer}
               onClick={onPieceClick}
             />
@@ -214,9 +227,10 @@ function paintShadow(g: RoomGeometry, wall: WallBox, gm: Garment, cw: Colourway,
   void gm;
 }
 
-function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onPointer, onClick }: {
+function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onReady, priority, onPointer, onClick }: {
   g: RoomGeometry; garment: Garment; cw: Colourway; i: number;
   elRef: (el: HTMLAnchorElement | null) => void; tintRef: (el: HTMLSpanElement | null) => void; contactRef: (el: HTMLImageElement | null) => void;
+  onReady: (i: number) => void; priority: "high" | "low";
   onPointer: (i: number | null) => void; onClick: (i: number, e: React.MouseEvent) => void;
 }) {
   const { w, h } = pieceSize(g, cw);
@@ -246,11 +260,76 @@ function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onPointer, onCli
         style={{ left: left - pad * w, top: top - pad * w, width: w * (1 + 2 * pad), height: h + 2 * pad * w, transform: `translate3d(${0.05 * w}px, ${0.015 * h}px, ${-0.07 * w}px)` }}
       />
       <span className="hl-photo" style={{ left, top, width: w, height: h }} onPointerEnter={() => onPointer(i)} onPointerLeave={() => onPointer(null)}>
-        <img src={ph.src} srcSet={ph.srcSet} sizes={`${Math.round(w)}px`} width={ph.width} height={ph.height} alt={ph.alt} draggable={false} decoding="async" />
+        <PhotoLayers ph={ph} w={w} onReady={() => onReady(i)} priority={priority} />
         <span ref={tintRef} className="hl-tint" aria-hidden="true" style={{ WebkitMaskImage: `url(${ph.src})`, maskImage: `url(${ph.src})` } as CSSProperties} />
       </span>
       <Hook height={g.hookH} id={`h-${garment.id}`} />
     </a>
+  );
+}
+
+/** A colour change is a crossfade between two opaque, aligned pictures: the new one is decoded first, then
+ * fades in on top of the old one, which stays fully opaque underneath until it is covered. */
+function PhotoLayers({ ph, w, onReady, priority }: { ph: Colourway["photo"]; w: number; onReady: () => void; priority: "high" | "low" }) {
+  const first = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const el = first.current;
+    if (!el) return;
+    let live = true;
+    // decode() rather than the load event: a picture already in the cache before hydration never fires onLoad
+    // (L-NK3G), and a decoded picture never shows half drawn (L-G4HZ)
+    el.decode()
+      .catch(() => undefined)
+      .then(() => live && onReady());
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [layers, setLayers] = useState<{ src: string; srcSet?: string; alt: string; fade?: boolean }[]>([{ src: ph.src, srcSet: ph.srcSet, alt: ph.alt }]);
+  const sizes = `${Math.round(w)}px`;
+  useEffect(() => {
+    if (layers[layers.length - 1].src === ph.src) return;
+    let live = true;
+    const im = new Image();
+    im.sizes = sizes;
+    if (ph.srcSet) im.srcset = ph.srcSet;
+    im.src = ph.src;
+    let t = 0;
+    im.decode()
+      .catch(() => undefined)
+      .then(() => {
+        if (!live) return;
+        setLayers((l) => [l[l.length - 1], { src: ph.src, srcSet: ph.srcSet, alt: ph.alt, fade: true }]);
+        t = window.setTimeout(() => live && setLayers((l) => l.slice(-1)), 320);
+      });
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ph.src]);
+  return (
+    <>
+      {layers.map((l, k) => (
+        <img
+          key={l.src}
+          ref={k === 0 ? first : undefined}
+          className="hl-photo-img"
+          fetchPriority={priority}
+          data-fade={l.fade || undefined}
+          src={l.src}
+          srcSet={l.srcSet}
+          sizes={sizes}
+          width={ph.width}
+          height={ph.height}
+          alt={k === layers.length - 1 ? l.alt : ""}
+          aria-hidden={k === layers.length - 1 ? undefined : true}
+          draggable={false}
+          decoding="async"
+        />
+      ))}
+    </>
   );
 }
 
@@ -273,9 +352,9 @@ function RailBars({ g }: { g: RoomGeometry }) {
   );
 }
 
-function WallLamp({ g, wall }: { g: RoomGeometry; wall: WallBox }) {
-  const lamp = onWall(g, { x: g.front.x, y: g.front.y + 0.3 * g.H, z: g.front.z });
-  return <div className="hl-wall-lamp" style={{ "--lx": `${((lamp.x - wall.x0) / (wall.x1 - wall.x0)) * 100}%`, "--ly": `${((lamp.y - wall.y0) / (wall.y1 - wall.y0)) * 100}%` } as CSSProperties} />;
+/** Where the evening lamp's pool sits, in the scene's own pixels: on the wall behind the front piece. */
+export function lampAt(g: RoomGeometry) {
+  return project(g, onWall(g, { x: g.front.x, y: g.front.y + 0.3 * g.H, z: g.front.z }));
 }
 
 function RailShadows({ g, wall }: { g: RoomGeometry; wall: WallBox }) {

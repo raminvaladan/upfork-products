@@ -187,8 +187,6 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 60fr 40fr;
 }
 
 .hl-scene {
@@ -210,10 +208,6 @@
   display: inline-block;
 }
 
-.hl-scene + .hl-panel,
-.hl-scene + .hl-detail {
-  grid-column: 2;
-}
 
 .hl-tray-scene {
   position: relative;
@@ -242,8 +236,9 @@
 }
 
 /* the wall */
+/* the 3D wall plane only carries the shadows; the wall's surface is the flat layer behind both stations */
 .hl-wall {
-  background: var(--hl-wall);
+  background: transparent;
   transform-style: flat;
 }
 
@@ -643,13 +638,13 @@
 
 /* ------------------------------------------------------------ detail */
 
-.hl[data-open] .hl-body {
-  grid-template-columns: 40fr 60fr;
-}
-
 .hl-detail {
-  position: relative;
+  position: absolute;
   z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 60%;
   min-width: 0;
   padding: 22px 40px 24px 8px;
   overflow: hidden;
@@ -871,53 +866,7 @@
   pointer-events: none;
 }
 
-.hl-tray-piece {
-  position: absolute;
-  width: 24%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%) rotate(var(--rot));
-  transition: transform 0.3s ease, opacity 0.3s ease;
-}
 
-.hl-tray-piece > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.hl-tray-shadow {
-  inset: -18% !important;
-  width: 136% !important;
-  height: 136% !important;
-  transform: translate(3%, 4%);
-  opacity: 0.55;
-}
-
-.hl-tray-piece[data-chosen] {
-  transform: translate(-50%, -50%) rotate(var(--rot)) scale(1.06);
-}
-
-.hl-tray-piece[data-chosen] .hl-tray-shadow {
-  transform: translate(7%, 10%) scale(1.04);
-  opacity: 0.4;
-  filter: blur(4px);
-}
-
-.hl-tray-piece[data-chosen]::after {
-  content: "";
-  position: absolute;
-  inset: -6%;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--hl-accent), 0 0 0 5px rgba(255, 255, 255, 0.5);
-  opacity: 0.85;
-}
-
-/* dimmed by light, never by opacity: a piece is never see-through */
-.hl-tray-piece[data-dim] .hl-tray-img {
-  filter: brightness(0.84) saturate(0.8);
-}
 
 .hl-acc-top {
   display: flex;
@@ -1147,10 +1096,7 @@
 
 /* ------------------------------------------------------------ stacked (700-1099) */
 
-.hl[data-mode="stacked"] .hl-body {
-  grid-template-columns: 1fr;
-  grid-template-rows: 60fr 40fr;
-}
+
 
 /* ------------------------------------------------------------ phone (< 700) */
 
@@ -1446,4 +1392,792 @@
     height: 44svh;
     min-height: 220px;
   }
+}
+
+/* ============================================================ stations: one room, the rail and the tray */
+
+.hl-station {
+  position: absolute;
+  inset: 0;
+  transition: transform var(--hl-pan-ms, 820ms) cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: auto;
+}
+
+.hl-station-tray {
+  transform: translate3d(100%, 0, 0);
+}
+
+.hl[data-category="accessories"] .hl-station-rail {
+  transform: translate3d(-100%, 0, 0);
+}
+
+.hl[data-category="accessories"] .hl-station-tray {
+  transform: none;
+}
+
+.hl[dir="rtl"] .hl-station-tray {
+  transform: translate3d(-100%, 0, 0);
+}
+
+.hl[dir="rtl"][data-category="accessories"] .hl-station-rail {
+  transform: translate3d(100%, 0, 0);
+}
+
+.hl[dir="rtl"][data-category="accessories"] .hl-station-tray {
+  transform: none;
+}
+
+/* the wall's surface: one flat layer behind both stations, wider than the room, and slower than them in the
+   pan, so the move between rail and tray has depth and no seam */
+.hl-wallbg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 140%;
+  background: var(--hl-wall);
+  transition: transform var(--hl-pan-ms, 820ms) cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+}
+
+.hl[data-category="accessories"] .hl-wallbg {
+  transform: translate3d(-28.6%, 0, 0);
+}
+
+.hl[dir="rtl"] .hl-wallbg {
+  left: auto;
+  right: 0;
+}
+
+.hl[dir="rtl"][data-category="accessories"] .hl-wallbg {
+  transform: translate3d(28.6%, 0, 0);
+}
+
+.hl-wallbg > div {
+  position: absolute;
+  inset: 0;
+}
+
+.hl-wallbg .hl-wall-light {
+  background: radial-gradient(ellipse 60% 75% at 4% -12%, rgba(255, 250, 240, 0.55), rgba(255, 250, 240, 0) 70%),
+    linear-gradient(100deg, rgba(0, 0, 0, 0) 40%, rgba(60, 50, 40, 0.06) 100%);
+}
+
+.hl[data-theme="dark"] .hl-wallbg .hl-wall-lamp,
+:where(.dark) .hl[data-theme="auto"] .hl-wallbg .hl-wall-lamp {
+  opacity: 1;
+  background: radial-gradient(ellipse 26% 42% at var(--lx) var(--ly), rgba(255, 190, 120, 0.2), rgba(255, 190, 120, 0.08) 50%, rgba(255, 190, 120, 0) 100%),
+    radial-gradient(ellipse 48% 70% at var(--lx) var(--ly), rgba(255, 200, 140, 0.06), rgba(255, 200, 140, 0) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0.16) 55%, rgba(0, 0, 0, 0.08) 100%);
+}
+
+/* ============================================================ the rail's panel and the detail, side by side */
+
+.hl-rail-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40%;
+}
+
+.hl-rail-panel[data-leaving] {
+  animation: hl-fade-out 0.14s ease-in both;
+  pointer-events: none;
+}
+
+.hl-rail-panel[data-entering] {
+  animation: hl-rise-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) 0.26s both;
+}
+
+/* the detail is laid out at its final size before anything moves (V11): it is revealed by a clip from the
+   rail panel's own edge, and its parts rise in order */
+.hl-detail[data-phase="opening"] {
+  animation: hl-reveal 0.52s cubic-bezier(0.2, 0.7, 0.2, 1) 0.02s both;
+}
+
+.hl-detail[data-phase="opening"] .hl-rise {
+  animation: hl-rise-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(0.1s + var(--d, 0) * 0.06s);
+}
+
+/* the gallery's picture never fades in: it is opaque on its opaque plate, and rises with it (V12) */
+.hl-detail[data-phase="opening"] .hl-rise-solid {
+  animation-name: hl-rise-solid;
+}
+
+@keyframes hl-rise-solid {
+  from {
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.hl-detail[data-phase="closing"] {
+  animation: hl-conceal 0.4s cubic-bezier(0.5, 0, 0.75, 0) 0.08s both;
+  pointer-events: none;
+}
+
+.hl-detail[data-phase="closing"] .hl-rise {
+  animation: hl-fade-out 0.16s ease-in both;
+}
+
+@keyframes hl-reveal {
+  from {
+    clip-path: inset(0 0 0 33.4%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes hl-conceal {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 33.4%);
+  }
+}
+
+@keyframes hl-rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hl-fade-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+/* ------------------------------------------------------------ gallery */
+
+.hl-gallery-frame {
+  position: relative;
+}
+
+.hl-g-img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hl-gallery-frame[data-kind="back"] .hl-g-img {
+  bottom: 6%;
+}
+
+.hl-gallery-frame[data-kind="detail"] .hl-g-img,
+.hl-gallery-frame[data-kind="colour"] .hl-g-img {
+  inset: 0;
+  left: 0;
+  translate: none;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+
+.hl-g-img[data-in="next"] {
+  animation: hl-g-in-next 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hl-g-img[data-in="prev"] {
+  animation: hl-g-in-prev 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hl-g-img[data-in="fade"] {
+  animation: hl-g-fade 0.26s ease-out both;
+}
+
+.hl-g-img[data-out="next"] {
+  animation: hl-g-out-next 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hl-g-img[data-out="prev"] {
+  animation: hl-g-out-prev 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes hl-g-in-next {
+  from {
+    transform: translate3d(70%, 0, 0);
+  }
+}
+
+@keyframes hl-g-in-prev {
+  from {
+    transform: translate3d(-70%, 0, 0);
+  }
+}
+
+@keyframes hl-g-out-next {
+  to {
+    transform: translate3d(-70%, 0, 0);
+  }
+}
+
+@keyframes hl-g-out-prev {
+  to {
+    transform: translate3d(70%, 0, 0);
+  }
+}
+
+@keyframes hl-g-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.hl-gallery-frame[data-can-zoom] {
+  cursor: zoom-in;
+}
+
+.hl-gallery-frame[data-zoom] {
+  cursor: zoom-out;
+}
+
+/* the colour crossfade on the rail: the new picture fades in over the old one, which stays opaque */
+.hl-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hl-photo-img[data-fade] {
+  animation: hl-g-fade 0.26s ease-out both;
+}
+
+/* ------------------------------------------------------------ buying details */
+
+.hl-sizes {
+  margin-bottom: 6px;
+}
+
+.hl-size-note {
+  min-height: 18px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--hl-muted);
+}
+
+.hl-size:focus-visible,
+.hl-swatch:focus-visible,
+.hl-pill:focus-visible,
+.hl-arrow:focus-visible,
+.hl-back:focus-visible,
+.hl-tab:focus-visible,
+.hl-save:focus-visible,
+.hl-link:focus-visible,
+.hl-see:focus-visible,
+.hl-bag-button:focus-visible,
+.hl-switch-item:focus-visible,
+.hl-sheet-close:focus-visible,
+.hl-units button:focus-visible,
+.hl-qty button:focus-visible,
+.hl-tray-link:focus-visible,
+.hl-acc-thumb:focus-visible,
+.hl-wear-item:focus-visible {
+  outline: 2px solid var(--hl-accent);
+  outline-offset: 3px;
+}
+
+.hl-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.24s ease, color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.hl-pill[data-ready][data-done] {
+  background: transparent !important;
+  color: var(--hl-ink);
+  box-shadow: inset 0 0 0 1.5px var(--hl-accent);
+}
+
+.hl-pill[data-state="failed"] {
+  background: transparent !important;
+  color: var(--hl-ink);
+  box-shadow: inset 0 0 0 1.5px var(--hl-accent);
+}
+
+.hl-check {
+  color: var(--hl-accent);
+}
+
+.hl-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hl-draw 0.36s ease-out 0.05s forwards;
+}
+
+@keyframes hl-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hl-pill-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.hl-pill-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: hl-dot 0.9s ease-in-out infinite;
+}
+
+.hl-pill-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.hl-pill-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes hl-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.hl-arrow[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ------------------------------------------------------------ sheets: never in one frame */
+
+.hl-overlay .hl-scrim {
+  opacity: 0;
+  transition: opacity 0.34s ease;
+}
+
+.hl-overlay[data-shown] .hl-scrim {
+  opacity: 1;
+}
+
+.hl-overlay .hl-sheet {
+  transform: translate3d(100%, 0, 0);
+  transition: transform 0.4s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.hl[dir="rtl"] .hl-overlay .hl-sheet {
+  right: auto;
+  left: 0;
+  transform: translate3d(-100%, 0, 0);
+}
+
+.hl-overlay[data-shown] .hl-sheet {
+  transform: none;
+}
+
+.hl-sheet-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hl-line-strong) transparent;
+  overscroll-behavior: contain;
+}
+
+.hl-body {
+  transition: transform 0.4s cubic-bezier(0.2, 0.75, 0.2, 1);
+  transform-origin: 30% 50%;
+}
+
+/* the room steps back while the bag is open (a 2D scale only: a filter here would flatten the 3D rail) */
+.hl[data-bag] .hl-body {
+  transform: scale(0.985);
+}
+
+/* ------------------------------------------------------------ the tray */
+
+.hl-tray-list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hl-tray-piece {
+  position: absolute;
+  width: 24%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(var(--rot));
+}
+
+.hl-tray-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 50%;
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hl-tray-link > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.hl-tray-shadow {
+  inset: -18% !important;
+  width: 136% !important;
+  height: 136% !important;
+  transform: translate(3%, 4%);
+  opacity: 0.55;
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.32s ease, filter 0.32s ease;
+}
+
+.hl-tray-img {
+  transition: filter 0.3s ease;
+}
+
+/* lifted: a little larger, the shadow further, softer and lighter, as if the piece rose off the oak */
+.hl-tray-piece[data-hover] .hl-tray-link,
+.hl-tray-piece[data-chosen] .hl-tray-link {
+  transform: scale(1.04);
+}
+
+.hl-tray-piece[data-hover] .hl-tray-shadow,
+.hl-tray-piece[data-chosen] .hl-tray-shadow {
+  transform: translate(7%, 10%) scale(1.04);
+  opacity: 0.4;
+  filter: blur(4px);
+}
+
+.hl-tray-piece[data-chosen] .hl-tray-link::after {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--hl-accent), 0 0 0 5px rgba(255, 255, 255, 0.45);
+  animation: hl-g-fade 0.3s ease-out both;
+}
+
+/* dimmed by light, never by opacity: a piece is never see-through (LESSONS 23) */
+.hl-tray-piece[data-dim] .hl-tray-img {
+  filter: brightness(0.84) saturate(0.8);
+}
+
+.hl-tray-tag {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 11px 8px;
+  border-radius: 10px;
+  background: var(--hl-surface);
+  box-shadow: 0 1px 0 var(--hl-line), 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translate(-50%, 4.5vw);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: hl-rise-in 0.2s ease-out both;
+}
+
+.hl-station-tray .hl-tray-wrap {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hl-station-tray[data-chosen] .hl-tray-wrap {
+  transform: translate(-3%, 2.5%) scale(0.96);
+}
+
+.hl-tray-scene {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+}
+
+.hl-tray-intro,
+.hl-acc-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40%;
+}
+
+.hl-acc-panel[data-phase="opening"] {
+  animation: hl-acc-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hl-acc-panel[data-phase="closing"] {
+  animation: hl-acc-out 0.36s cubic-bezier(0.5, 0, 0.75, 0) both;
+  pointer-events: none;
+}
+
+@keyframes hl-acc-in {
+  from {
+    transform: translate3d(48px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes hl-acc-out {
+  to {
+    transform: translate3d(48px, 0, 0);
+    opacity: 0;
+  }
+}
+
+.hl-acc-gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+  max-width: 420px;
+}
+
+.hl-acc-main {
+  aspect-ratio: 1.25;
+  border-radius: 14px;
+  background: var(--hl-plate);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.hl-acc-main img {
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+}
+
+.hl-acc-main[data-kind="detail"] img:not(:first-child),
+.hl-acc-main img[src*="-close-"] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hl-acc-main img:not([data-ready]) {
+  visibility: hidden;
+}
+
+.hl-acc-thumbs {
+  display: flex;
+  gap: 8px;
+}
+
+.hl-acc-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--hl-plate);
+  box-shadow: inset 0 0 0 1px var(--hl-line);
+}
+
+.hl-acc-thumb[aria-selected="true"] {
+  box-shadow: inset 0 0 0 2px var(--hl-ink);
+}
+
+.hl-acc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hl-acc-thumb:first-child img {
+  object-fit: contain;
+  padding: 6px;
+}
+
+/* ============================================================ stacked (700-1099): scene above, panel below */
+
+.hl[data-mode="stacked"] .hl-rail-panel,
+.hl[data-mode="stacked"] .hl-tray-intro,
+.hl[data-mode="stacked"] .hl-acc-panel {
+  top: 60%;
+  width: 100%;
+  padding: 18px 32px 20px;
+}
+
+.hl[data-mode="stacked"] .hl-detail {
+  top: 0;
+  width: 58%;
+}
+
+.hl[data-mode="stacked"] .hl-tray-scene {
+  width: 100%;
+  bottom: 40%;
+}
+
+/* ============================================================ phone: the stations are pages in the flow */
+
+.hl[data-mode="phone"] .hl-body {
+  display: grid;
+}
+
+.hl[data-mode="phone"] .hl-station {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.hl[data-mode="phone"] .hl-rail-panel,
+.hl[data-mode="phone"] .hl-tray-intro {
+  position: relative;
+  width: auto;
+  inset: auto;
+}
+
+.hl[data-mode="phone"] .hl-tray-scene {
+  position: relative;
+  width: auto;
+  inset: auto;
+}
+
+.hl[data-mode="phone"] .hl-detail {
+  width: auto;
+  bottom: auto;
+}
+
+.hl[data-mode="phone"] .hl-detail[data-phase="opening"] {
+  animation: hl-sheet-up 0.46s cubic-bezier(0.2, 0.75, 0.2, 1) 0.04s both;
+}
+
+.hl[data-mode="phone"] .hl-detail[data-phase="opening"] .hl-rise,
+.hl[data-mode="phone"] .hl-detail[data-phase="closing"] .hl-rise {
+  animation: none;
+}
+
+.hl[data-mode="phone"] .hl-detail[data-phase="closing"] {
+  animation: hl-sheet-down 0.38s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.hl[data-mode="phone"] .hl-acc-panel {
+  width: auto;
+  top: auto;
+}
+
+.hl[data-mode="phone"] .hl-acc-panel[data-phase="opening"] {
+  animation: hl-sheet-up 0.42s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+.hl[data-mode="phone"] .hl-acc-panel[data-phase="closing"] {
+  animation: hl-sheet-down 0.34s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.hl[data-mode="phone"] .hl-overlay .hl-sheet {
+  transform: translate3d(0, 100%, 0);
+}
+
+.hl[data-mode="phone"] .hl-overlay[data-shown] .hl-sheet {
+  transform: none;
+}
+
+@keyframes hl-sheet-up {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes hl-sheet-down {
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+.hl-handle-zone {
+  display: block;
+  margin: -6px -16px 2px;
+  padding: 8px 0 6px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.hl-handle-zone .hl-handle {
+  margin: 0 auto;
+}
+
+.hl[data-mode="phone"] .hl-tray-tag {
+  transform: translate(-50%, 15vw);
+}
+
+/* ============================================================ reduced motion: 160 ms crossfades, no travel */
+
+.hl[data-reduced] *,
+.hl[data-reduced] *::before,
+.hl[data-reduced] *::after {
+  animation-duration: 0.16s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.16s !important;
+  transition-delay: 0s !important;
+}
+
+.hl[data-reduced] .hl-station,
+.hl[data-reduced] .hl-wallbg {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-g-img[data-in="next"],
+  .hl-g-img[data-in="prev"] {
+    animation-name: hl-g-fade;
+  }
+
+  .hl-g-img[data-out] {
+    animation: none;
+    visibility: hidden;
+  }
+}
+
+/* the gallery's column keeps the frame's height through its rise wrapper */
+.hl-detail-grid > .hl-rise {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hl-detail-grid > .hl-rise > .hl-gallery {
+  flex: 1;
+}
+
+.hl-acc-panel {
+  justify-content: flex-start;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hl-line-strong) transparent;
+  padding-bottom: 64px;
+}
+
+.hl-acc-main {
+  aspect-ratio: 1.6;
+}
+
+/* closing, the picture does not fade either: the panel's clip takes it away whole */
+.hl-detail[data-phase="closing"] .hl-rise-solid {
+  animation: none;
 }
