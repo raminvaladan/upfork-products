@@ -141,6 +141,31 @@ From `preflight` (read with `get_lesson`) and from `meridian/docs/LESSONS.md` (s
 - **cmdk:** Ctrl+K can't close it (2.5); a `forceMount` item vanishes with its group (3.3).
 - **Git Bash paths:** L-ATP1.
 
+## Time (Ramin, 2026-11-06: a phase took a whole day, and that's too long)
+
+Measured on P5a: 17.6 h of session, 2.3 h of it the model working. Building was done by about 13:00; the other ~13 h were
+the whole fixture suite run again and again (1 to 2 h each, on a laptop other builds were loading), because each run found
+1 to 7 failures, mostly in older phases' tests, each fix changed "the final code", and the whole chain started over. These
+rules keep every proof and stop that loop. **Aim to finish a phase in about 8 hours.**
+
+1. **The whole fixture suite runs once per phase, at the end.** While you work, run your own spec and the specs of any file
+   you changed. Take the final contact sheets, frames, axe and PDFs from the final build *before* the whole-suite run, so a
+   sheet that shows something wrong is fixed before it, not after.
+2. **A failure in that run, in a test your phase didn't write:** run that test alone with `--repeat-each=5`.
+   - Passes 5 of 5 alone and your diff doesn't touch its code: it's timing or load, not your fault. Write it under Known
+     gaps in PROGRESS with the test's name and both results, and **don't re-run the whole suite** for it.
+   - Fails alone: if your diff caused it, fix it (rule 3). If it's an older phase's own fault, as P5a found in P3's dock and
+     P4a's hero, record it with its evidence for P8 instead of fixing it now, unless a visitor of your phase's pages meets it
+     on every load.
+3. **After a fix late in the phase:** re-run your own spec, the failing test with `--repeat-each=5`, and the specs that
+   cover the file you changed, plus `typecheck`, `lint`, `build`, `test:unit` and e2e. Not the whole fixture suite again.
+4. **The orchestrator's own run of everything on your final commit is the second whole run.** A real failure there comes
+   back to you; a 5-of-5 timing one goes to P8 like rule 2. So the whole suite passes on the final code, proven once by you
+   and once independently, without seven runs in between.
+5. Before the whole run, check the laptop: on mains (`BatteryStatus` 2) and not loaded (if CPU stays near 100% from another
+   build, say so in PROGRESS beside the run's time). Note each stage's start and end time in PROGRESS: building, sheets,
+   whole run, finish.
+
 ## Finish of a phase
 
 1. `pnpm typecheck && pnpm lint && pnpm build`: zero errors. Your routes (or `/design-system` sections) visited with
