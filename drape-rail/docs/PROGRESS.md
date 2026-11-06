@@ -641,4 +641,38 @@ The ZIP, importer, scan and build were run again after those fixes (`LISTING.md`
 - [ ] **V1–V22:** 21 closed in `docs/REFERENCE-FAULTS.md`. **V9 is open in the demo's data:** 10 places are stand-ins until their pictures exist.
 - [x] **Lessons:** `docs/LESSONS.md` has real entries from every phase (P0–P7).
 
+## When new pictures land: the switch, proved on a copy (2026-11-07)
+
+The source pictures and the scripts were copied to a scratch folder, with one test picture added as `g05-front.jpg` (g03's front, only to prove the switch). `pipeline.py` and `export.py` were then run there with `HANGLINE_PHOTOS` pointing at the copy: 243 s, exit 0.
+- **The slot switched:** g05 left its stand-in (the Lofta puffer) and became its own planned piece, "Hoben oversized hoodie", €79, with its own picture (`g05-front-722.webp`). It shows only the colour that has a picture (Sage); "Washed black" waits for `g05b-front`. Stand-ins went from 10 to 9, and `garments.ts` stayed at 60,087 characters.
+- **Nothing else changed** except the slugs of the puffer's other stand-ins (g08, g11, g14), which renumber by one. A deep link to a stand-in therefore changes when its pictures arrive.
+- **This repository was not touched.**
+
+So when Ramin's pictures land in `C:\Ramin\irinlayer\Temp\garments` under their planned names (`gNN-front`, `gNNb-front`, `-back`, `-worn`, `-close`; `aNN-top`, `-close`), one command does it:
+
+    photos-work/.venv/Scripts/python.exe scripts/photos/pipeline.py && photos-work/.venv/Scripts/python.exe scripts/photos/export.py
+
+Then check them at full resolution, run `scripts/stills/everywhere.mjs` and `flows.mjs`, and remake the ZIP (`LISTING.md`). The five enlarged fronts had not arrived by 2026-11-07 01:40: the files in the source folder are the ones of 2026-11-06, 14:57 to 16:09.
+
+## For Ramin: choices made without asking, each easy to undo
+
+- **The listing:**
+  - title "Hangline — 3D Clothing Rail for Fashion Stores in React, with Sizes, Bag and an Accessory Tray";
+  - URL name `clothing-rail-fashion-store-react` (404 on 2026-11-07);
+  - categories Carousels, Heroes and Galleries, with Galleries last so the card shows it;
+  - the tags (`LISTING.md`).
+- **The wall's relief** is 1600 px (193 KB) instead of 2400 (518 KB). On screen it differs by at most 4 levels in 255.
+- **The tray's pictures** load when the shopper heads for the tray, or once a piece's detail has opened. The pan waits up to 700 ms for them.
+- **On tablets and short laptop windows** (700–1099 px), the band under the scene scrolls itself. A two-column band would show more at once without scrolling, but it changes the look, so it is your call.
+- **The open piece on a phone** is a card that scrolls itself. At rest it looks as you approved it.
+- **The store demo is `default.tsx`**, so the preview and the card open on it.
+- **Left as it is:** `@fontsource-variable/fraunces` is still in `devDependencies`, unused since P1. Removing it needs a fresh install, so it waits for your word.
+
+**Not met, or not checked:**
+- LCP on a phone with a 4x slower CPU (about 2.3 s at P6);
+- one long frame on choosing an accessory in 1 of 3 passes;
+- no real phone;
+- the P6 figures were not measured again after P7 on a quiet machine. The CPU stood at 94–100% from other work, and runs on it gave phone figures of 2 to 10 s that say nothing;
+- V9: 10 of 14 places are stand-ins.
+
 **Lessons:** 67 in all (seven in P7: 61–67).
