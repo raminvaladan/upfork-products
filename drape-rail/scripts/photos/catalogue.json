@@ -1,0 +1,752 @@
+{
+  "_note": "The demo's planned catalogue, one entry per slot. A slot whose front picture exists in the source folder uses its own pictures and its own entry here; a slot without one is a stand-in that shows the pictures and takes every field but its id from standIn (decided 2026-11-06 for the whole set, the same in Swivel). Names are P1 proposals, each searched on 2026-11-06 (docs/PROGRESS.md, P1).",
+  "currency": "EUR",
+  "garments": [
+    {
+      "id": "g01",
+      "slug": "lofta-cropped-puffer",
+      "name": "Lofta cropped puffer",
+      "price": 149,
+      "standIn": null,
+      "description": "Waist-length and boxy, with wide baffles and a stand collar that zips right up.",
+      "material": "Glossy recycled nylon shell, recycled polyester fill.",
+      "care": "Machine wash cold, tumble dry low with two clean tennis balls.",
+      "colourways": [
+        {
+          "photo": "g01",
+          "name": "Butter",
+          "swatch": "#E9D98A"
+        },
+        {
+          "photo": "g01b",
+          "name": "Ice",
+          "swatch": "#AFCBE4"
+        }
+      ],
+      "sizes": {
+        "XS": 3,
+        "S": 6,
+        "M": 0,
+        "L": 4,
+        "XL": 2
+      },
+      "chart": "jacket-boxy",
+      "wearWith": [
+        "a04",
+        "a07"
+      ]
+    },
+    {
+      "id": "g02",
+      "slug": "brecken-varsity-jacket",
+      "name": "Brecken varsity jacket",
+      "price": 189,
+      "standIn": null,
+      "description": "Felted wool body, smooth cream sleeves and striped ribbing, closed with plain snaps.",
+      "material": "Wool blend body, polyurethane-coated cotton sleeves, rib-knit trims.",
+      "care": "Dry clean only.",
+      "colourways": [
+        {
+          "photo": "g02",
+          "name": "Forest and cream",
+          "swatch": "#1E3B2E"
+        }
+      ],
+      "sizes": {
+        "XS": 2,
+        "S": 5,
+        "M": 7,
+        "L": 0,
+        "XL": 1
+      },
+      "chart": "jacket-regular",
+      "wearWith": [
+        "a04",
+        "a02"
+      ]
+    },
+    {
+      "id": "g03",
+      "slug": "dunmo-boxy-leather-jacket",
+      "name": "Dunmo boxy leather jacket",
+      "price": 249,
+      "standIn": null,
+      "description": "A short, square cut in soft leather, with a wide collar and two flap pockets.",
+      "material": "Lamb leather, cotton lining.",
+      "care": "Specialist leather clean only.",
+      "colourways": [
+        {
+          "photo": "g03",
+          "name": "Chocolate",
+          "swatch": "#4A3226"
+        }
+      ],
+      "sizes": {
+        "XS": 1,
+        "S": 3,
+        "M": 4,
+        "L": 2,
+        "XL": 0
+      },
+      "chart": "jacket-boxy",
+      "wearWith": [
+        "a02",
+        "a03"
+      ]
+    },
+    {
+      "id": "g04",
+      "slug": "fadel-oversized-denim-jacket",
+      "name": "Fadel oversized denim jacket",
+      "price": 119,
+      "standIn": null,
+      "description": "Light vintage wash, cut big through the body with a dropped shoulder.",
+      "material": "100% cotton denim, 12 oz.",
+      "care": "Machine wash cold, inside out.",
+      "colourways": [
+        {
+          "photo": "g04",
+          "name": "Light vintage",
+          "swatch": "#9DB9D6"
+        }
+      ],
+      "sizes": {
+        "XS": 4,
+        "S": 0,
+        "M": 6,
+        "L": 5,
+        "XL": 3
+      },
+      "chart": "jacket-oversized",
+      "wearWith": [
+        "a01",
+        "a03"
+      ]
+    },
+    {
+      "id": "g05",
+      "slug": "hoben-oversized-hoodie",
+      "name": "Hoben oversized hoodie",
+      "price": 79,
+      "standIn": "g01",
+      "description": "Heavy brushed-back fleece, a deep hood and a roomy kangaroo pocket.",
+      "material": "Organic cotton fleece, 480 g/m².",
+      "care": "Machine wash cold, dry flat.",
+      "colourways": [
+        {
+          "photo": "g05",
+          "name": "Sage",
+          "swatch": "#A9B49A"
+        },
+        {
+          "photo": "g05b",
+          "name": "Washed black",
+          "swatch": "#2B2A29"
+        }
+      ],
+      "sizes": {
+        "XS": 4,
+        "S": 8,
+        "M": 9,
+        "L": 6,
+        "XL": 3
+      },
+      "chart": "jacket-oversized",
+      "wearWith": [
+        "a07",
+        "a04"
+      ],
+      "standInColourDefault": 1
+    },
+    {
+      "id": "g06",
+      "slug": "pilka-half-zip-fleece",
+      "name": "Pilka half-zip fleece",
+      "price": 89,
+      "standIn": "g02",
+      "description": "Deep-pile fleece with a short zip and a contrast chest pocket.",
+      "material": "Recycled polyester pile.",
+      "care": "Machine wash cold.",
+      "colourways": [
+        {
+          "photo": "g06",
+          "name": "Oat",
+          "swatch": "#D9CDB6"
+        }
+      ],
+      "sizes": {
+        "XS": 2,
+        "S": 5,
+        "M": 5,
+        "L": 4,
+        "XL": 2
+      },
+      "chart": "jacket-regular",
+      "wearWith": [
+        "a01"
+      ]
+    },
+    {
+      "id": "g07",
+      "slug": "vorrel-shell-jacket",
+      "name": "Vorrel shell jacket",
+      "price": 159,
+      "standIn": "g03",
+      "description": "A light three-layer shell with taped seams and a peaked hood.",
+      "material": "Recycled nylon three-layer shell.",
+      "care": "Machine wash cold, reproof now and then.",
+      "colourways": [
+        {
+          "photo": "g07",
+          "name": "Slate",
+          "swatch": "#5A6470"
+        }
+      ],
+      "sizes": {
+        "XS": 1,
+        "S": 4,
+        "M": 6,
+        "L": 4,
+        "XL": 2
+      },
+      "chart": "jacket-regular",
+      "wearWith": [
+        "a03",
+        "a04"
+      ]
+    },
+    {
+      "id": "g08",
+      "slug": "ribbo-knit-polo",
+      "name": "Ribbo knit polo",
+      "price": 69,
+      "standIn": "g01",
+      "description": "A short-sleeved knit polo with an open collar and a ribbed hem.",
+      "material": "Cotton and cashmere knit.",
+      "care": "Hand wash cold, dry flat.",
+      "colourways": [
+        {
+          "photo": "g08",
+          "name": "Butter",
+          "swatch": "#EAD9A0"
+        }
+      ],
+      "sizes": {
+        "XS": 3,
+        "S": 6,
+        "M": 6,
+        "L": 3,
+        "XL": 1
+      },
+      "chart": "top-regular",
+      "wearWith": [
+        "a02",
+        "a05"
+      ]
+    },
+    {
+      "id": "g09",
+      "slug": "stripa-boxy-shirt",
+      "name": "Stripa boxy shirt",
+      "price": 59,
+      "standIn": "g04",
+      "description": "A short, square shirt in a crisp bold stripe.",
+      "material": "Cotton poplin.",
+      "care": "Machine wash 30°.",
+      "colourways": [
+        {
+          "photo": "g09",
+          "name": "Blue stripe",
+          "swatch": "#5B7FB4"
+        }
+      ],
+      "sizes": {
+        "XS": 3,
+        "S": 6,
+        "M": 7,
+        "L": 5,
+        "XL": 2
+      },
+      "chart": "top-regular",
+      "wearWith": [
+        "a05",
+        "a06"
+      ]
+    },
+    {
+      "id": "g10",
+      "slug": "ombrel-mohair-cardigan",
+      "name": "Ombrel mohair cardigan",
+      "price": 99,
+      "standIn": "g02",
+      "description": "Cropped and airy, with a halo of mohair and big round buttons.",
+      "material": "Mohair, wool and polyamide.",
+      "care": "Hand wash cold, dry flat.",
+      "colourways": [
+        {
+          "photo": "g10",
+          "name": "Lilac",
+          "swatch": "#C5B4D6"
+        }
+      ],
+      "sizes": {
+        "XS": 2,
+        "S": 4,
+        "M": 4,
+        "L": 2,
+        "XL": 0
+      },
+      "chart": "top-regular",
+      "wearWith": [
+        "a06"
+      ]
+    },
+    {
+      "id": "g11",
+      "slug": "lustra-satin-slip-dress",
+      "name": "Lustra satin slip dress",
+      "price": 89,
+      "standIn": "g01",
+      "description": "A bias-cut midi slip on thin straps, with a soft sheen.",
+      "material": "Recycled polyester satin.",
+      "care": "Hand wash cold.",
+      "colourways": [
+        {
+          "photo": "g11",
+          "name": "Champagne",
+          "swatch": "#D8C3A0"
+        }
+      ],
+      "sizes": {
+        "XS": 3,
+        "S": 5,
+        "M": 4,
+        "L": 2
+      },
+      "chart": "dress",
+      "wearWith": [
+        "a06",
+        "a05"
+      ],
+      "standInColourDefault": 1
+    },
+    {
+      "id": "g12",
+      "slug": "kestro-cropped-bomber",
+      "name": "Kestro cropped bomber",
+      "price": 129,
+      "standIn": "g03",
+      "description": "A short bomber in matt nylon with rib-knit collar, cuffs and hem.",
+      "material": "Nylon twill, recycled fill.",
+      "care": "Machine wash cold.",
+      "colourways": [
+        {
+          "photo": "g12",
+          "name": "Olive",
+          "swatch": "#5F6440"
+        }
+      ],
+      "sizes": {
+        "XS": 2,
+        "S": 5,
+        "M": 5,
+        "L": 3,
+        "XL": 2
+      },
+      "chart": "jacket-boxy",
+      "wearWith": [
+        "a04",
+        "a03"
+      ]
+    },
+    {
+      "id": "g13",
+      "slug": "dravo-baggy-jeans",
+      "name": "Dravo baggy jeans",
+      "price": 89,
+      "standIn": "g04",
+      "description": "Low and loose through the leg, in a mid-blue wash.",
+      "material": "100% cotton denim.",
+      "care": "Machine wash cold, inside out.",
+      "colourways": [
+        {
+          "photo": "g13",
+          "name": "Mid blue",
+          "swatch": "#4F6E95"
+        }
+      ],
+      "sizes": {
+        "26": 2,
+        "28": 5,
+        "30": 6,
+        "32": 5,
+        "34": 2
+      },
+      "chart": "trousers",
+      "wearWith": [
+        "a02",
+        "a07"
+      ]
+    },
+    {
+      "id": "g14",
+      "slug": "zemmo-parachute-cargos",
+      "name": "Zemmo parachute cargos",
+      "price": 79,
+      "standIn": "g01",
+      "description": "Light crinkled nylon, toggles at the hem and deep cargo pockets.",
+      "material": "Crinkle nylon.",
+      "care": "Machine wash cold.",
+      "colourways": [
+        {
+          "photo": "g14",
+          "name": "Stone",
+          "swatch": "#BDB4A2"
+        }
+      ],
+      "sizes": {
+        "XS": 3,
+        "S": 5,
+        "M": 5,
+        "L": 3,
+        "XL": 1
+      },
+      "chart": "trousers",
+      "wearWith": [
+        "a03"
+      ]
+    }
+  ],
+  "accessories": [
+    {
+      "id": "a01",
+      "slug": "pellow-bucket-hat",
+      "name": "Pellow bucket hat",
+      "price": 35,
+      "standIn": null,
+      "description": "Soft wide-wale corduroy with a stitched brim.",
+      "variants": {
+        "label": "Size",
+        "options": {
+          "S/M": 6,
+          "M/L": 4
+        }
+      },
+      "place": {
+        "x": 0.2,
+        "y": 0.3,
+        "rotation": -8
+      }
+    },
+    {
+      "id": "a02",
+      "slug": "linko-chunky-chain",
+      "name": "Linko chunky chain",
+      "price": 45,
+      "standIn": null,
+      "description": "Heavy curb links in polished steel, with a plain clasp.",
+      "variants": {
+        "label": "Length",
+        "options": {
+          "45 cm": 5,
+          "50 cm": 3
+        }
+      },
+      "place": {
+        "x": 0.5,
+        "y": 0.28,
+        "rotation": 4
+      }
+    },
+    {
+      "id": "a03",
+      "slug": "juxa-sling-bag",
+      "name": "Juxa sling bag",
+      "price": 49,
+      "standIn": null,
+      "description": "A small nylon crossbody with one zip pocket and an adjustable strap.",
+      "variants": null,
+      "place": {
+        "x": 0.8,
+        "y": 0.32,
+        "rotation": 6
+      }
+    },
+    {
+      "id": "a04",
+      "slug": "brimo-washed-cap",
+      "name": "Brimo washed cap",
+      "price": 29,
+      "standIn": null,
+      "description": "Washed cotton twill with a curved brim and a plain back strap.",
+      "variants": null,
+      "place": {
+        "x": 0.22,
+        "y": 0.74,
+        "rotation": 10
+      }
+    },
+    {
+      "id": "a05",
+      "slug": "tolva-sunglasses",
+      "name": "Tolva sunglasses",
+      "price": 39,
+      "standIn": "a03",
+      "description": "Small oval frames in tortoiseshell acetate.",
+      "variants": null,
+      "place": {
+        "x": 0.5,
+        "y": 0.72,
+        "rotation": -4
+      }
+    },
+    {
+      "id": "a06",
+      "slug": "torvik-chunky-rings",
+      "name": "Torvik chunky rings",
+      "price": 29,
+      "standIn": "a01",
+      "description": "Three plain, heavy bands in polished steel.",
+      "variants": {
+        "label": "Size",
+        "options": {
+          "52": 3,
+          "56": 4,
+          "60": 2
+        }
+      },
+      "place": {
+        "x": 0.78,
+        "y": 0.76,
+        "rotation": 12
+      }
+    },
+    {
+      "id": "a07",
+      "slug": "kipi-ribbed-beanie",
+      "name": "Kipi ribbed beanie",
+      "price": 25,
+      "standIn": "a02",
+      "description": "A deep rib knit in cherry red, with a turn-up cuff.",
+      "variants": null,
+      "place": {
+        "x": 0.36,
+        "y": 0.52,
+        "rotation": 0
+      }
+    }
+  ],
+  "charts": {
+    "jacket-boxy": {
+      "unit": "cm",
+      "fitNote": "Boxy and short: take your usual size, or one down for a closer fit.",
+      "rows": [
+        [
+          "XS",
+          104,
+          52,
+          60
+        ],
+        [
+          "S",
+          110,
+          54,
+          61
+        ],
+        [
+          "M",
+          116,
+          56,
+          62
+        ],
+        [
+          "L",
+          122,
+          58,
+          63
+        ],
+        [
+          "XL",
+          128,
+          60,
+          64
+        ]
+      ]
+    },
+    "jacket-regular": {
+      "unit": "cm",
+      "fitNote": "True to size, with room for a hoodie underneath.",
+      "rows": [
+        [
+          "XS",
+          100,
+          64,
+          61
+        ],
+        [
+          "S",
+          106,
+          66,
+          62
+        ],
+        [
+          "M",
+          112,
+          68,
+          63
+        ],
+        [
+          "L",
+          118,
+          70,
+          64
+        ],
+        [
+          "XL",
+          124,
+          72,
+          65
+        ]
+      ]
+    },
+    "jacket-oversized": {
+      "unit": "cm",
+      "fitNote": "Cut big on purpose: size down one for a regular fit.",
+      "rows": [
+        [
+          "XS",
+          116,
+          66,
+          56
+        ],
+        [
+          "S",
+          122,
+          68,
+          57
+        ],
+        [
+          "M",
+          128,
+          70,
+          58
+        ],
+        [
+          "L",
+          134,
+          72,
+          59
+        ],
+        [
+          "XL",
+          140,
+          74,
+          60
+        ]
+      ]
+    },
+    "top-regular": {
+      "unit": "cm",
+      "fitNote": "True to size.",
+      "rows": [
+        [
+          "XS",
+          98,
+          60,
+          20
+        ],
+        [
+          "S",
+          104,
+          62,
+          21
+        ],
+        [
+          "M",
+          110,
+          64,
+          22
+        ],
+        [
+          "L",
+          116,
+          66,
+          23
+        ],
+        [
+          "XL",
+          122,
+          68,
+          24
+        ]
+      ]
+    },
+    "dress": {
+      "unit": "cm",
+      "fitNote": "Bias cut, so it follows the body: take your usual size.",
+      "rows": [
+        [
+          "XS",
+          80,
+          112,
+          null
+        ],
+        [
+          "S",
+          86,
+          114,
+          null
+        ],
+        [
+          "M",
+          92,
+          116,
+          null
+        ],
+        [
+          "L",
+          98,
+          118,
+          null
+        ]
+      ]
+    },
+    "trousers": {
+      "unit": "cm",
+      "fitNote": "Low on the hip and loose in the leg.",
+      "waist": true,
+      "rows": [
+        [
+          "26",
+          68,
+          104,
+          null
+        ],
+        [
+          "28",
+          72,
+          105,
+          null
+        ],
+        [
+          "30",
+          77,
+          106,
+          null
+        ],
+        [
+          "32",
+          82,
+          107,
+          null
+        ],
+        [
+          "34",
+          87,
+          108,
+          null
+        ]
+      ]
+    }
+  }
+}

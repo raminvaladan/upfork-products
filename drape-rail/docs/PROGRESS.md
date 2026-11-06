@@ -92,3 +92,146 @@ No garment or accessory pictures exist yet, so the sheets the brief names (`phot
 3. **The wall:** B, plaster_grey_04 (recommended), or A, Floodlit's painted plaster.
 4. **The tray:** silver_oak_veneer_01 (recommended) or washed_grey_oak_veneer.
 5. **The names:** keep "Drape" though it is taken in this market, or another (Hangline found nothing); "Ellund" for the store.
+
+
+## P0, second part: Ramin's pictures through the pipeline (2026-11-06)
+
+Ramin made 33 pictures before his image tool's limit, which the supervising session relayed in his words: "تعدادی که تونستم تولید کنم رو گذاشتم تو این مسیر جایگاه ها رو نگه داری عکسها رو تکراری بزار خودت یه جور میدیریتش کن". The source folder `C:\Ramin\irinlayer\Temp\garments\` is only read.
+
+**What exists:** g01, g01b, g02, g03 and g04 have front, back, side, worn and close-up. a01 to a04 have a view from above and a close-up. Nothing exists yet for g05 to g14, g05b, any side90, or a05 to a07.
+
+**Measured** (`scripts/photos/inspect_set.py`, `photos-work/inspect/inspect.json`):
+
+- **Sizes:** most are 784×1168. g01-side, g01b-side, g02-side and g02-back are 832×1248. Some close-ups are 1024×1024. The two a01 files are 4096×4096 PNGs.
+- **Tool:** 31 files carry a C2PA manifest that names xAI and marks the content `trainedAlgorithmicMedia`. The two a01 PNGs have no manifest.
+- **Backdrops:** L 43 (g04-front) to L 71, where #8C8C8C would be L 58.6. All are mid greys except a01's, which is a warm light grey (#BEB8B6).
+
+**The pipeline** (`scripts/photos/`, run with the venv in `photos-work/.venv`, LESSONS 11):
+
+- `pipeline.py` makes the cut-out:
+  - two keys against a fitted backdrop, with a signed rule in LAB (L-5MHR);
+  - holes filled by texture;
+  - a soft edge solved in a 2 px band and clamped both ways against the material inside;
+  - the hook point, with the photo's own hook removed above it.
+  Per-file limits and retouches are in `set.json`.
+- `export.py` does the rest:
+  - registers every colourway and every back onto its front, with the hook locked;
+  - moves each back's colour onto its front's;
+  - cuts one canvas per garment, with the hook point at the top centre;
+  - writes 480 px and the source's own width as WebP and AVIF, with lqip;
+  - makes the near and far shadow masks;
+  - writes `src/data/garments.ts` and `accessories.ts`, stand-ins included.
+- `surfaces.py` makes the wall's relief (plaster_grey_04, one tile stretched) and the tray (silver_oak_veneer_01 at 2k).
+- `make_sheets.py` makes `docs/photos-sheet-day.png` and `-night.png`.
+
+**Colourway check** (`photos-work/export-report.json`): g01b-front registers onto g01-front at scale 1.008, IoU 0.958. At 1600 px wide the hook point is off by 0.0 px and the shoulder line by 2.0 px, which is one source pixel.
+
+**Slots:** every planned slot is kept: 14 garments and 7 accessories. 10 garments and 3 accessories are stand-ins (`standIn` in the data), on the supervisor's map. When a slot's own pictures land, one command switches it to them and to its planned data; the command is in `PHOTOS.md`.
+
+### Misses, by file name (for Ramin)
+
+1. `g01-back.jpg`: a deeper yellow than the front (b* 51 against 35); the export matches it to the front. It is also a matte ripstop, where the front is a glossy nylon, so up close it reads as another fabric, and no colour match can fix that.
+2. `g01-front.jpg`: two small marks show at front size, a pale spot on the left sleeve and a brown mark at the hem. They can be cloned away from the same panel as a listed retouch, if Ramin agrees. Nothing has been done to them yet.
+3. `g01b-worn.jpg`: the bottom of a chin shows at the top edge. Cropped by 30 px; done.
+4. `g01-worn.jpg`, `g04-worn.jpg`: no person, just a hollow garment with no neck and no hands. `g01b`, `g02` and `g03-worn` show a person, so the worn views do not match each other.
+5. `g02-worn.jpg`: a pale light streak on the backdrop, top left. The cut-out removes it; no action needed.
+6. `g04-front.jpg`: the backdrop is darker and vignetted (L 43), and the jacket is about 10 L darker than its back. The back was matched down to it. On the rail, the front reads right.
+7. `g04-side.jpg`: turned about 45°, not 65 to 70°. This matters for Swivel only; Drape does not use side views.
+8. `g01-close.jpg`, `g01b-close.jpg`: small dark specks. `g03-close.jpg`: small pale specks.
+9. `a02-close.jpg`: the chain covers only about half the frame, on the grey backdrop, so it does not match the gallery's one plate tone (V19). It cannot be cut out cleanly (LESSONS 19). It should fill the frame with the links.
+10. `a01-top.png`, `a01-close.png`: on a warm light grey, not mid grey. Fine after the cut-out.
+11. `a02`, `a03` and `a04-top.jpg`: portrait, not square. Fine after trimming.
+12. **Resolution, every garment:**
+    - The hanger photos are 784 to 832 px wide; their canvases are 722 to 798 px. There is no 960 or 1600 px file.
+    - On the desktop layout at 2×, the front piece is drawn at 1.30 device px per source px, so it is visibly soft (`docs/p1-sharpness.png`). On the phone at 3× the ratio is 1.08.
+    - Upscaling (an AI upscale, labelled in `PHOTOS.md`) or making the pictures again larger is Ramin's call. Nothing was upscaled.
+
+## P1: the scene, still (2026-11-06, stopped at the gate)
+
+**Lessons read:** `preflight` with `package.json` returned L-2R25, L-SB37, L-X0AC, L-ZD37, L-RYNX, L-5BVH, L-P0AF, L-FTSH, L-N221 and L-PTR0. For the cut-outs I also read L-5MHR, L-9VVE, L-7GKR and L-1D5M. `search_lessons` on CSS 3D raster scale found none that fits (total 0).
+
+**Built:**
+
+- `registry/drape/`:
+  - `drape.tsx`;
+  - `layout.ts`: one camera, the rail, the face-out arm, the wall;
+  - `hook.tsx`, `labels.ts`;
+  - `types.ts`: the §14 API;
+  - `drape.css`: `--dr-` tokens, day and evening, and the wide, stacked and phone layouts.
+- `registry/demos/store.tsx`: the Ellund store.
+- `app/`: the Next app behind `drape-review` (:6900) and `drape` (:6901), both added to `irinlayer/.claude/launch.json`.
+- `scripts/stills/`: a plain esbuild bundle shot in installed Chrome. Each still is a fixed state, with no motion.
+
+**Stills:** the full-size files are in `.review/p1/`. The overview sheets are `docs/p1-sheet-desktop.png` and `docs/p1-sheet-phone.png`.
+
+- **Desktop**, 1440×900 at 1× and 2×, both themes: rest, a queued piece hovered, the detail, the tray, and the tray with a piece chosen. Rest also at 1.5×.
+- **Phone**, 390×844 at 1× and 3×, both themes: rest, detail, size guide, tray, tray with a piece chosen, and bag. Rest also at 320×568.
+- No still shows horizontal overflow or console errors. The first 320 px still had 27 px of overflow; below 384 px the bar now takes two rows.
+
+**The scene as drawn:**
+
+- A steel rail runs from off-frame at the left to a wall bracket at the back right, 30° from the wall. 11 pieces queue on it, each turned 70° on its hook.
+- The front piece hangs at the end of a short face-out arm and faces you.
+- Every hook's curl rests on the rail's top edge, or the arm's, by construction.
+- One light: soft shadows fall on the wall from every piece and from the rail, with a contact shadow between neighbours.
+- Evening: one warm lamp behind the front piece, and the queue dimmer.
+
+**CSS 3D or WebGL:** CSS 3D holds the bar in these stills:
+
+- The hooks are on the rail.
+- Edges are clean at 1×, 1.5× and 2×, and the text is real text.
+- The front piece sits at z = 0, at scale 1, so its layout size is its largest on-screen size. Queued pieces are only ever scaled down.
+- The only softness comes from the sources' resolution (Misses, 12), and WebGL would not change that.
+
+Recommendation: stay with CSS 3D.
+
+**Words:** all proposed, all English and original.
+
+- Store: Ellund.
+- Eyebrow: "New in, picked to wear now."
+- Heading: "Fresh on the rail."
+- Tray heading: "Finish the look."
+- Tray line: "Hats, chains and small bags, laid out on the table beside the rail. Pick one up to see it close."
+
+**Names, searched 2026-11-06:** a web search for each name with its product type. This is not a trademark search.
+
+| Piece | Name | Earlier proposals, and why they changed |
+|---|---|---|
+| g01 cropped puffer | Lofta | Sorbe: a Sorbe Ltd. trademark for women's jackets |
+| g02 varsity | Brecken | |
+| g03 boxy leather | Dunmo | |
+| g04 oversized denim | Fadel | |
+| g05 oversized hoodie | Hoben | Mossel: a UK filing for "Mossael" in clothing |
+| g06 half-zip fleece | Pilka | |
+| g07 shell jacket | Vorrel | Veyra (a Jinsun jacket), Tarnel (Barbour's Tarnett jacket) |
+| g08 knit polo | Ribbo | |
+| g09 boxy shirt | Stripa | |
+| g10 mohair cardigan | Ombrel | Fuzzle (Fuzzi knitwear), Nimbo (Nimbus cardigans), Wispen (a Wisp cardigan) |
+| g11 slip dress | Lustra | |
+| g12 cropped bomber | Kestro | |
+| g13 baggy jeans | Dravo | |
+| g14 parachute cargos | Zemmo | Parro (By Parra cargos), Driftel (Drifter trousers), Strayde (Straye), Quillo (QILO pants) |
+| a01 bucket hat | Pellow | Corda (Cordera's and Qorda bucket hats), Ridgo (Ridge hats) |
+| a02 chunky chain | Linko | |
+| a03 sling bag | Juxa | Slingo (a game), Kerro (a Kerry crossbody), Tavvy (Taavi and Tavik sling bags) |
+| a04 washed cap | Brimo | |
+| a05 sunglasses | Tolva | Ovalo (Jacquemus' Ovalo sunglasses) |
+| a06 chunky rings | Torvik | Trio: a common word |
+| a07 ribbed beanie | Kipi | Cherri (Cherry Los Angeles beanies) |
+
+**Not done at P1, on purpose:** motion, every interaction, the production build and the server checks, the import, and the listing. These are P2 to P7.
+
+### Lessons
+
+`docs/LESSONS.md` has 26 entries. P0's second part added 11 to 19, including one withdrawn attempt. P1 added 20 to 26.
+
+### What Ramin decides at this gate
+
+1. **The look:** the desktop and phone stills.
+2. **Resolution:** accept the softness at desktop 2×, upscale with AI (labelled as such), or make the pictures again larger.
+3. **The misses above.** Remake `g01-back` (matte against gloss)? Make the worn views match, with a person in all or in none? Clone the two marks off `g01-front`?
+4. **The wall:** B, plaster_grey_04, as shown, or A. **The tray:** silver_oak_veneer_01, as shown, or washed grey oak.
+5. **The product's name:** Drape is taken (see P0); Hangline found nothing. **The store's name:** Ellund.
+6. **The piece names and the lines above.**
+7. **CSS 3D** (recommended) **or WebGL.**
+8. **The face-out arm** that holds the front piece: a design choice, shown in every still.

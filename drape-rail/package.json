@@ -1,0 +1,31 @@
+{
+  "name": "drape",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A clothing rail for fashion stores in React and CSS 3D: garments hang on a steel rail in true perspective, the piece in front faces you, and sizes, add to bag, an accessory tray and the bag live beside it.",
+  "keywords": ["ecommerce", "fashion", "clothing-store", "product-gallery", "css-3d", "react", "nextjs", "component"],
+  "scripts": {
+    "dev": "next dev -p 6901",
+    "build": "next build",
+    "start": "next start -p 6900",
+    "stills": "node scripts/stills/run.mjs"
+  },
+  "dependencies": {
+    "next": "16.4.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@fontsource/instrument-serif": "^5.2.0",
+    "@fontsource-variable/hanken-grotesk": "^5.2.0",
+    "@fontsource-variable/fraunces": "^5.2.0",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "axe-core": "^4.14.0",
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.55.0",
+    "typescript": "^5"
+  },
+  "license": "MIT"
+}

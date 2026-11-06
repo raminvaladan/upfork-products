@@ -1,0 +1,40 @@
+"use client";
+// @upfork layout=fullscreen background=light
+
+// Ellund: the full store page. A top bar with the store's name, the category switch, the bag and a pull-cord
+// for the lights; the rail and its panel below it, one screen tall.
+import Drape from "@/registry/drape/drape";
+import type { DrapeStill } from "@/registry/drape/types";
+import { accessories } from "@/src/data/accessories";
+import { garments } from "@/src/data/garments";
+
+export function PullCord({ dark, onToggle }: { dark: boolean; onToggle?: () => void }) {
+  return (
+    <button type="button" className="ell-cord" aria-pressed={dark} aria-label={dark ? "Lights on" : "Lights off"} onClick={onToggle}>
+      <svg width="22" height="40" viewBox="0 0 22 40" aria-hidden="true" focusable="false">
+        <line x1="11" y1="0" x2="11" y2="27" stroke="currentColor" strokeWidth="1.2" />
+        <path d="M11 27c2.6 0 4 1.7 4 4.2 0 2.9-1.8 5.3-4 5.3s-4-2.4-4-5.3C7 28.7 8.4 27 11 27z" fill="currentColor" />
+      </svg>
+    </button>
+  );
+}
+
+export default function Store({ theme = "light", still }: { theme?: "light" | "dark" | "auto"; still?: DrapeStill }) {
+  return (
+    <div className="ell-page" data-theme={theme}>
+      <Drape
+        garments={garments}
+        accessories={accessories}
+        theme={theme}
+        storeName="Ellund"
+        eyebrow="New in, picked to wear now."
+        heading="Fresh on the rail."
+        wall={{ src: "/drape/room/wall-relief.webp" }}
+        tray={{ src: "/drape/room/tray.webp" }}
+        wheel="rail"
+        still={still}
+        barExtra={<PullCord dark={theme === "dark"} />}
+      />
+    </div>
+  );
+}

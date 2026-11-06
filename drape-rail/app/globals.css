@@ -1,0 +1,33 @@
+:root {
+  --dr-display: "Instrument Serif", Georgia, serif;
+  --dr-text: "Hanken Grotesk Variable", "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #ece8e1;
+}
+
+.ell-page {
+  height: 100%;
+}
+
+.ell-cord {
+  display: grid;
+  place-items: start center;
+  width: 44px;
+  height: 44px;
+  margin-top: -6px;
+  color: var(--dr-muted);
+}
+
+@media (max-width: 699px) {
+  html,
+  body,
+  .ell-page {
+    height: auto;
+    min-height: 100%;
+  }
+}

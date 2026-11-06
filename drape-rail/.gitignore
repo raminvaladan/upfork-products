@@ -13,3 +13,10 @@ docs/photos-sheet-*.png
 docs/sourcing-sheet-*.png
 # Stills and the harness that makes them stay on this machine
 .review/
+
+# P1 review sheets, made from .review/p1
+docs/p1-*.png
+
+# TypeScript and Next build state
+tsconfig.tsbuildinfo
+next-env.d.ts

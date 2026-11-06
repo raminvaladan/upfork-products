@@ -76,3 +76,112 @@ What I did not know before building this, written down as it happened, first att
 - **Why:** one garment straight on with its back, worn and close-up is the format a shop shoots for its own product pages. Those shoots carry the shop's brand and are not given away; what photographers give away is the atmosphere of a rail.
 - **Do:** for a product page set (several views of the same piece, one light), plan from the start on images made for the product, and measure the free supply only to show the owner the number.
 - **Evidence:** `docs/PROGRESS.md` (P0, the count), `docs/sourcing-sheet-garments.png`.
+
+## P0, second part: the pipeline on Ramin's pictures (2026-11-06)
+
+### 11. Pillow on this machine cannot write AVIF; a private Pillow 13 can (kind: tools)
+
+- **Assumed:** Pacewall's and Floodlit's export scripts call `image.save(..., "AVIF")`, so the machine's Python would write AVIF.
+- **Happened:** the global Python 3.13 has Pillow 11.1.0, and `features.check("avif")` gives `Unknown feature 'avif'`. There is no `avifenc`, `cwebp` or `ffmpeg` on the PATH either.
+- **Do:** a venv in `photos-work/.venv` (gitignored) with `pillow>=11.3`: it installed Pillow 13.0.0 with AVIF built in, and nothing global changed. Every `scripts/photos/` command runs with `photos-work/.venv/Scripts/python.exe`.
+- **Evidence:** `13.0.0 True` from the venv's Python, 2026-11-06.
+
+### 12. Projected alpha on noise pixels, then blurred, drew a dark fuzz round a pale collar (kind: my-mistake)
+
+- **First attempt:** in the edge band, alpha was the projection of each pixel between the backdrop and the material just inside, then a 3×3 Gaussian.
+- **Happened:** on the evening wall the yellow puffer's collar had a dark fuzz three pixels wide. The pixels there were the backdrop exactly (L 70 to 73 against 70), but the projection gave each 1 to 10%, and the blur spread them by another pixel.
+- **Do:** a pixel within 7 RGB levels of the fitted backdrop is backdrop, whatever the projection says. Smooth the outline only inwards (`min(alpha, blur(alpha))`), so it loses its stair steps without growing a fringe. Clamp the edge colour both ways against the material inside: brighter would be a halo on the evening wall, and darker a line on the day wall.
+- **Evidence:** `photos-work/check/_edges.jpg` before and after. The column through the collar went from alpha 3, 14, 25, 82 over backdrop pixels to 0.
+
+### 13. Which holes to fill: by size left highlights open, by mean filled the inside of a chain (kind: my-mistake)
+
+- **First attempt:** fill holes in the key under 400 px only, because the gap between a hanging sleeve and the body is backdrop.
+- **Happened:** big highlights on the leather of `g03-worn` and on the nylon of `g01b-worn` stayed as holes, since their lightness landed on the backdrop's.
+- **Second attempt:** fill a hole if its lightness or colour differs from the backdrop by more than 2.5 on the median. That filled the inside of the chain loop (`a02-top`) and of the sling bag's strap (`a03-top`), because a soft shadow inside a ring shifts the mean.
+- **Do:** fill by texture. Take what is left after a 3 px blur: a backdrop seen through a ring is smooth (median below 0.9), and material is not. Also fill a hole that is clearly tinted (median chroma above 4), or one under 400 px.
+- **Evidence:** `photos-work/check/_sheet3.jpg`, three runs.
+
+### 14. One pass with the final limits took a vignette's corners for the piece (kind: my-mistake)
+
+- **Happened:** the worn photos have strong vignettes, and the accessories have soft baked shadows. The first key took the dark corners and the shadows as part of the piece. That kept them out of the backdrop refit, so the refit could not follow them either.
+- **Do:** key twice. The first pass uses strict limits (12 lighter, 25 darker, 10 colour) to find only the core of the piece. The backdrop is refitted through everything away from that core, with its holes filled, and the final key uses the real limits. An accessory with a baked shadow also takes a higher darker limit (22 to 32): a shadow only darkens and has no colour (L-5MHR).
+- **Evidence:** `set.json` and `_sheet3.jpg`: the corner blobs of `g02-worn`, `g04-worn` and the hat's, bag's and cap's shadows are gone.
+
+### 15. The backdrop cannot be the grey card: every picture came back with its own grey (kind: design)
+
+- **Assumed:** with every prompt asking for #8C8C8C (L about 58.6), the backdrop could serve as a grey card to even out exposure across the set.
+- **Happened:** the backdrops measure L 43 (`g04-front`, also vignetted) to L 71 (`g01b-front`), and the garments do not follow them. The light denim front is about 10 L darker than its own back, while the puffers sit on the lightest backdrops without looking over-exposed.
+- **Do:** match within a garment, not to the backdrop. Each back's colour is moved onto its front's (mean and spread in LAB inside the garment). The fronts stay as made, because the rail shows them side by side, and they read as one light. `g01-back` went from b* 51.4 to 34.3 (front 34.9), and `g04-back` from L 68.0 to 57.5 (front 57.6).
+- **Evidence:** `photos-work/export-report.json`, "colour".
+
+### 16. A colourway pair needs its hook locked, not just its silhouette overlaid (kind: design)
+
+- **First attempt:** register each extra colour onto the first by the scale and shift that best overlay the two silhouettes (IoU, phase correlation).
+- **Happened:** `g01b-front` on `g01-front` overlaid at IoU 0.958, but the hook points were still 2 px apart at source size, about 4 px at 1600: the swap would make the piece hop on its hook. The search range of ±6% was also too narrow for a back: `g01b-back` is 8% smaller than its front and hit the range's edge.
+- **Do:** search 0.85 to 1.15, then shift so the hook points coincide to a fraction of a pixel (where the apex's alpha crosses one half). After that, the hook differs by 0.0 px at 1600 and the shoulder line by 2.0 px, which is one source pixel.
+- **Evidence:** `export-report.json`, "pairs".
+
+### 17. Shaded denim on a dark backdrop keys out ragged unless the colour limit drops (kind: tools)
+
+- **Happened:** `g04-front` has the darkest backdrop (L 43). Its sleeve's shaded inner edge is as dark as that backdrop, and about 4 in chroma, so a chroma limit of 6 cut it out ragged (L-S3AR's case, in blue).
+- **Do:** for that file, a chroma limit of 3.5. The backdrop's JPEG colour noise stays under 2, and the sleeve's edge is whole.
+- **Evidence:** `photos-work/check/_g04gap.png`, before and after.
+
+### 18. The source decides the sizes: there is no 1600 px garment in this set (kind: design)
+
+- **Happened:** the hanger photos are 784 to 832 px wide. Cut to one canvas per garment, they are 722 to 786 px wide, so the export makes 480 px and the source's own width, and never 960 or 1600. The brief's 1600 px for a colourway check is measured by scaling the residual, not by making a 1600 px file.
+- **Do:** the export never resamples up: a smaller source gets fewer sizes. Whether the front piece is sharp enough at its drawn size is measured at P1, on full-size stills at 2× (desktop) and 3× (phone), and put in front of Ramin with the numbers. Upscaling or regenerating is his call.
+- **Evidence:** `export-report.json`, "sizes".
+
+### 19. A metal macro on grey does not key: the chain's own shadow and its dark reflections go with it (kind: my-mistake)
+
+- **Tried:** cutting `a02-close` out of its backdrop, so it would sit on the one plate tone of the gallery (V19), with the backdrop fitted on the top and bottom bands, since the chain runs off both sides.
+- **Happened:** the soft shadow under the links stayed as part of the piece, and the dark reflections inside the polished links went with the backdrop, leaving holes.
+- **Do:** none at P0. A macro must fill its frame with the piece, as the garment close-ups do. That close-up goes to Ramin as a miss: the links cover only about half the frame, on the grey. The cut is withdrawn, and `pipeline.py` keeps the `cut` and `border` settings for a close-up that can be cut.
+- **Evidence:** `photos-work/check/a02-close.jpg` at the time, removed with the setting.
+
+## P1: the scene, still (2026-11-06)
+
+### 20. A face-out arm drawn as one vertical strip reads as a wire (kind: design)
+
+- **First attempt:** the arm that holds the front piece out from the rail was one thin plane along z (`rotateY(90deg)`), like the rail.
+- **Happened:** it pointed almost at the camera, so on screen it was a hair-thin diagonal line from the hook down to the rail, and the front piece seemed to hang from a wire.
+- **Do:** give a bar running towards the camera a second face, its underside (`rotateX(-90deg)` at the bar's bottom edge, which the camera sees because it is below the rail), and an end cap. At 2× it reads as a steel tube.
+- **Evidence:** `.review/try/_z1.png` before, `_z3.png` after.
+
+### 21. A wall shadow from a light along the view hides behind the piece that casts it (kind: design)
+
+- **Happened:** with the light travelling mostly into the wall (x 0.11, y 0.15 per unit of depth), the front piece's shadow landed almost straight behind it. Perspective then shrank the shadow towards the vanishing point, so it hid entirely behind the jacket. The rest still showed no shadow under the one piece that needs it most (V6).
+- **Do:** a steeper light (x 0.3, y 0.2): the front piece's soft shadow falls down and to the right on the wall, and the queue's stay tight, because they hang close to the wall.
+- **Evidence:** `1440x900-light-rest@2x.png`, before and after.
+
+### 22. A panel on a flat colour beside a textured, lit wall is a seam (kind: design)
+
+- **First attempt:** the scene (wall, light, relief) was the left 60%, and the panel sat on the flat wall colour beside it.
+- **Happened:** in the evening theme the textured wall stopped in a straight vertical line where the panel began: a box edge of the kind the bar forbids.
+- **Do:** the scene covers the whole body, and the rail and pieces are placed in the room's own share of it (`roomBox`): the panel sits on the same wall. On the phone the card below the scene is a designed edge: a rounded top, lifted over the scene by 16 px.
+- **Evidence:** `.review/try/1440x900-dark-rest@1x.png`, first and second versions.
+
+### 23. Dimming the other tray pieces by opacity made them see-through (kind: my-mistake)
+
+- **Happened:** with one accessory chosen, the others took `opacity: 0.72`, and the oak grain showed through the black sling bag.
+- **Do:** dim by light, never by opacity: `filter: brightness(0.84) saturate(0.8)` on the image. "No garment is ever see-through" holds for every product image.
+- **Evidence:** `1440x900-light-tray-chosen@1x.png`, first and second versions.
+
+### 24. An img with width and height attributes, max sizes and no auto height sits mid-frame (kind: tools)
+
+- **Happened:** the worn photo in the gallery frame should stand on the frame's floor, but it floated with 40 px of plate under the jeans. Its `height` attribute (1073) was clamped by `max-height: 100%`, its width by `max-width: 100%`, and `object-fit: contain` centred the picture inside that box.
+- **Do:** `width: auto; height: auto` with the max sizes, so the box is the picture, and the frame's `align-items: flex-end` puts it on the floor.
+- **Evidence:** `1440x900-light-detail@1x.png`.
+
+### 25. A sticky pill on the phone covered the size tiles on the first screen (kind: my-mistake)
+
+- **Happened:** the card's order was name, price, colours, description, sizes, pill. The pill is `position: sticky; bottom: 0`, so it stuck to the viewport's bottom and covered the size row, which was still below the fold.
+- **Do:** on the phone, the first screen holds everything buying needs, in order: counter, name, price, colours, sizes, pill. The description moves below (`order: 10`), and then the sticky pill sits at its own place at rest.
+- **Evidence:** `.review/probe.mjs`: sizes at y 778 under the pill at 772 before; all in view after (`390x844-light-rest@1x.png`).
+
+### 26. Invented names collide more often than not in fashion: 16 of the first 21 were taken or too close (kind: design)
+
+- **Happened:** a web search for each proposed name found, among others, a Sorbe Ltd. trademark for women's jackets, Jinsun's "Veyra" jacket, Jacquemus' "Ovalo" sunglasses, By Parra's cargos for "Parro", Cherry Los Angeles beanies for "Cherri", Cordera's bucket hat for "Corda", and Taavi and Tavik sling bags for "Tavvy".
+- **Do:** search every name against its own product type ("name" + the garment), not just the name. Expect two or three rounds. The 21 names that passed are in `docs/PROGRESS.md` (P1).
+- **Evidence:** the searches of 2026-11-06, listed there.
