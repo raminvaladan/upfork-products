@@ -121,10 +121,35 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
   card's words against what the code does, a newsletter that says it sent a link and doesn't, "the price on the page is the price
   you pay" beside 8% taxes, the invented press and prizes, five phrases, and the Hafez line in About's Persian. Also one word for a
   deposit (the footer says «پیش‌پرداخت», the articles «بیعانه»), and the Isfahan desk, a second office P4d added (DECISIONS P4d.5).
+- From P5a: CLS up to about 0.024 on `/fa/checkout` at 1440, the Persian font swap again. LCP is under 600 ms everywhere but
+  `/fa/checkout` extras at 1440 (1428 ms), where a row's photo can outrank the step's Persian lead. Older pages still put "·"
+  before Persian digits: sweep them with `separator(locale)`. `src/lib/pdf/itinerary.tsx` (P4b) keeps `ui.alignStart` on three
+  columns, the pattern P5a.21 took out of the booking documents; its Persian page was never opened. An Enter in the palette before
+  the tour index arrives asks Karvan instead of opening the tour (P3 made "Ask Karvan" always match): weigh it. In a 2-hour suite
+  one tour page stayed blank for 120 s and ended in `ERR_CONNECTION_RESET`; alone it passed 5 of 5, unexplained. The `.ics` was
+  parsed by a test but never opened in a real calendar. P5a's screenshots, axe and PDFs are from the build before its last dock,
+  hero and timer fixes; P8's final sheets replace them, and `.cache/qa/p5a/pdf/ticket-success-card-fa-2.png` is a stale page.
+- At the review, from P5a: the secure badge's words ("Your details stay in this tab", no seal claimed); eight promises it invented
+  (USDT's 30 minutes, lead traveler 18 or over, three installments only at 90 days or more, a night before or after at $85, a gift
+  card sent on its date, "your coordinator writes within a working day", payment by phone on the failed page, "the seats went back
+  on sale"); four phrases («جاهایتان قطعی است», «پرداخت‌شده», «نوشته‌هایتان سر جایش است», «واچر»); the e-ticket's two-row refund
+  table on a free-cancellation tour. The two nights are new extras (seed 25 → 27). P5a also changed P3's dock (`dock-parts.tsx`)
+  and P4a's hero (`hero-stage.tsx`), both for faults a visitor could meet (LESSONS P5a.25, P5a.26).
+- Seen by the orchestrator re-running P5a on 48e39ea (2026-11-06, 02:28 to 04:18 Iran): every check, 252 unit, 377 fixtures,
+  all 306 sitemap URLs, the three hold tests 15 of 15 and the four hero tests 20 of 20 with `--repeat-each=5`. The first e2e run
+  read 45 of 46 in 15.3 min with Floodlit building on the same laptop: `tests/e2e/design-system.spec.ts` "the language switch
+  keeps the route" stayed on `/design-system` for 15 s after the click on «فارسی». Alone it passed 8 of 8, and a second whole run
+  passed 46 of 46 in 5.5 min. P1's `LocaleSwitcher`, untouched since P2b, so not P5a's; the cause under load isn't established.
+  Also checked: the sample IBAN (mod 97 gives 80) and USDT address (base58check) both fail, PayPal's step explains and imitates
+  nothing, no PCI badge, `noindex` on all three checkout routes, and no `/checkout` 404 allowance left in older specs.
 
 ## Notes for later phases (from the orchestrator)
 
-- **P5a (from P4d):** the gift calendar's test reads back that a day was picked, not which, so L-VHAN (a picked day a day early
+- **P5b and P6a (from P5a):** read P5a's Handover in `docs/PROGRESS.md` first. `tests/fixtures/checkout.spec.ts` allows exactly two
+  404s, `/register` (P5b) and `/account/trips/<ref>` (P6a): the phase that builds each route removes its allowance. P5b answers
+  `loadCurrentCustomer(role)` from a real session and claims the guests' `customers` rows (matched by e-mail) on sign-up.
+
+- **P5a (from P4d, done: `deliverOn` asserted in Tehran, Kiritimati and Los Angeles; `/checkout?gift=draft` answers 200):** the gift calendar's test reads back that a day was picked, not which, so L-VHAN (a picked day a day early
   east of UTC) isn't proven on it. `deliverOn` reaches your review step: test the exact day there. Flip the `/checkout?gift=draft`
   allowance in `tests/fixtures/editorial.spec.ts` when the route is real.
 
