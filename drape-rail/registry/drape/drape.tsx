@@ -423,7 +423,7 @@ function HoverTag({ g, p, fmt }: { g: RoomGeometry; p: PieceDraw; fmt: Fmt }) {
   const { h } = pieceSize(g, p.cw);
   const hem = project(g, { x: p.at.x, y: p.at.y + g.hookH + h * (1 - p.cw.photo.hook[1]) * 0.98, z: p.at.z });
   return (
-    <div className="dr-tag" style={{ left: hem.x + 0.012 * g.W, top: hem.y + 16 }} role="status">
+    <div className="dr-tag" style={{ left: hem.x + 0.07 * g.W, top: hem.y + 18 }} role="status">
       <span className="dr-tag-name">{p.garment.name}</span>
       <span className="dr-tag-price">{fmt(p.garment.price, p.garment.currency)}</span>
     </div>

@@ -1398,3 +1398,19 @@
 .dr[data-narrow] .dr-switch-item {
   height: 42px;
 }
+
+/* The pill bar is a bar: full width, a hairline on top, so what scrolls under it reads as passing under */
+.dr[data-mode="phone"] .dr-piece-text > .dr-actions {
+  margin: 0 -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+  box-shadow: 0 -1px 0 var(--dr-line);
+}
+
+/* short phones keep the name, price and colours above the pill bar on the first screen */
+@media (max-height: 700px) {
+  .dr[data-mode="phone"] .dr-scene {
+    height: 44svh;
+    min-height: 220px;
+  }
+}

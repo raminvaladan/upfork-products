@@ -54,9 +54,16 @@ try {
       const [theme, state, index] = job.spec.split(":");
       await page.goto(`http://127.0.0.1:${port}/?theme=${theme}&state=${state}&index=${index ?? 0}`);
       await page.waitForFunction("window.__done", null, { timeout: 60000 });
-      const full = job.phone && ["rest", "detail"].includes(state);
+      // Phone stills show the screen as a shopper sees it. A full-page capture would draw the sticky pill
+      // in the middle of the page, over the name and price, which no phone ever shows. The detail sheet
+      // gets a second still, scrolled by most of a screen.
       const name = `${job.width}x${job.height}-${theme}-${state}${index ? `-${index}` : ""}@${dpr}x.png`;
-      await page.screenshot({ path: path.join(out, name), fullPage: full });
+      await page.screenshot({ path: path.join(out, name) });
+      if (job.phone && state === "detail") {
+        await page.evaluate((h) => window.scrollTo(0, h * 0.8), job.height);
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        await page.screenshot({ path: path.join(out, name.replace("-detail@", "-detail-scrolled@")) });
+      }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       console.log(name, overflow > 0 ? `HORIZONTAL OVERFLOW ${overflow}px` : "", logs.length ? `logs: ${logs.join(" | ")}` : "");
       if (logs.length || overflow > 0) failed++;
