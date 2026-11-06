@@ -4,6 +4,8 @@
 // beside it. The header never moves; the room pans between the stations.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+// the component brings its own styles: a stylesheet nothing imports is left out by UpFork's importer (P7)
+import "./hangline.css";
 import { AddToBagPill, BagDrawer, Price, SizeGuide, SizeTiles, Swatches } from "./buy";
 import { DetailPanel, type View } from "./detail";
 import { BagIcon, Chevron } from "./icons";
@@ -67,15 +69,18 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     };
   }, []);
 
-  // where the component starts: a still for review, a deep link, or the host's choice
+  // where the component starts: a still for review, or the host's choice. The address bar is read after
+  // hydration (below): the server, prerendering the page, cannot see it, and the first render on the client
+  // must be the server's (a deep link failed hydration in StrictMode, P7, LESSONS 65).
   const initial = useMemo(() => {
-    let slug: string | null = props.openSlug ?? props.defaultOpenSlug ?? null;
-    if (!slug && syncParam && typeof window !== "undefined") slug = new URLSearchParams(window.location.search).get(syncParam);
+    const slug: string | null = props.openSlug ?? props.defaultOpenSlug ?? null;
     const gi = slug ? garments.findIndex((g) => g.slug === slug) : -1;
     const ai = slug ? accessories.findIndex((a) => a.slug === slug) : -1;
     return { gi, ai };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // a deep link (?piece=slug), applied once, after hydration and before the first paint
+  const urlStart = useRef<number | null>(null);
   const startIndex = Math.max(0, Math.min(garments.length - 1, still?.index ?? (initial.gi >= 0 ? initial.gi : 0)));
 
   const [width, setWidth] = useState<number | null>(null);
@@ -140,9 +145,28 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     if (scene && scene.layout !== layoutKey) measureRef.current();
   }, [scene, layoutKey]);
 
+  useIsoLayoutEffect(() => {
+    if (still || props.openSlug || props.defaultOpenSlug || !syncParam) return;
+    const slug = new URLSearchParams(window.location.search).get(syncParam);
+    if (!slug) return;
+    const gi = garments.findIndex((x) => x.slug === slug);
+    const ai = accessories.findIndex((x) => x.slug === slug);
+    if (gi >= 0) {
+      urlStart.current = gi;
+      engineRef.current?.goTo(gi);
+      setShown(gi);
+      setPhase("open");
+    } else if (ai >= 0 && props.category == null) {
+      setCategoryState("accessories");
+      setChosen(ai);
+      setAccPhase("open");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // the rail's motion: one engine for the component's life
   useEffect(() => {
-    const m = new RailMotion(startIndex, {
+    const m = new RailMotion(urlStart.current ?? startIndex, {
       count: garments.length,
       reduced,
       onFrame: (mm) => roomRef.current?.paint(mm),
@@ -156,7 +180,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
         m.hoverTarget[i] = 1;
       }
     }
-    if (phase === "open") m.setAside(true, true);
+    if (phase === "open" || urlStart.current != null) m.setAside(true, true);
     engineRef.current = m;
     if (isReview()) (window as unknown as { __hl: RailMotion }).__hl = m;
     roomRef.current?.paint(m);

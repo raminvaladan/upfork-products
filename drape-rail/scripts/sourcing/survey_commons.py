@@ -1,7 +1,7 @@
 """Sourcing survey on Wikimedia Commons: how many garments on hangers exist, at what size.
 
 Not part of the photo pipeline, and not shipped to shops: it measures the supply of
-real photographs for Drape's P0, so the number can be put in front of the product's
+real photographs for Hangline's P0, so the number can be put in front of the product's
 owner (L-1ZTV). Commons answers from this network without a VPN; the stock sites do not.
 
     python scripts/sourcing/survey_commons.py            # writes photos-work/commons/
@@ -24,7 +24,7 @@ import urllib.request
 from pathlib import Path
 
 API = "https://commons.wikimedia.org/w/api.php"
-UA = "UpForkDrapeSurvey/0.2 (https://upfork.dev; sourcing survey for a product demo)"
+UA = "UpForkHanglineSurvey/0.2 (https://upfork.dev; sourcing survey for a product demo)"
 ROOT = Path(__file__).resolve().parents[2]
 # Python on this Windows machine builds the chain from the system store and fails with
 # "certificate has expired" on Commons, which curl accepts: use certifi's bundle (LESSONS 2).
@@ -35,7 +35,7 @@ except ImportError:
     CTX = ssl.create_default_context()
 OUT = ROOT / "photos-work" / "commons"
 
-# What Drape needs on a hanger, straight on: outerwear, shirts, knitwear, trousers, a dress.
+# What Hangline needs on a hanger, straight on: outerwear, shirts, knitwear, trousers, a dress.
 QUERIES = [
     "shirt on hanger",
     "shirt hanging on hanger white background",

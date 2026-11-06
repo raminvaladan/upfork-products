@@ -41,6 +41,42 @@ async function open(q, opts = {}) {
 }
 
 // what must stay inside the screen in every state
+// the controls of the view on top for a state, each scrolled into view, then hit at its centre
+const reachCheck = (state) => {
+  const top = { rest: ".hl-rail-panel, .hl-bar", detail: ".hl-detail", "tray-chosen": ".hl-acc-panel", bag: ".hl-overlay[data-shown] .hl-sheet", guide: ".hl-overlay[data-shown] .hl-sheet" }[state];
+  const lost = [];
+  const scope = [...document.querySelectorAll(top)];
+  const controls = scope.flatMap((s) => [...s.querySelectorAll("button, a[href], [role='radio'], [role='tab']")]);
+  for (const el of controls) {
+    if (el.closest("[inert], .hl-sr") || !el.checkVisibility({ visibilityProperty: true }) || el.offsetWidth === 0) continue;
+    const at = () => {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const hit = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight ? document.elementFromPoint(x, y) : null;
+      return { ok: !!hit && (hit === el || el.contains(hit)), hit };
+    };
+    el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    let seen = at();
+    // as a person would: every position of the nearest scroll box (and then of the page) until it shows
+    const boxes = [];
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 1) { boxes.push(p); break; }
+    }
+    boxes.push(document.scrollingElement);
+    for (const box of boxes) {
+      for (let t = 0; !seen.ok && t <= box.scrollHeight - box.clientHeight + 16; t += 16) {
+        box.scrollTop = t;
+        seen = at();
+      }
+      if (seen.ok) break;
+    }
+    if (!seen.ok) lost.push(`${(el.getAttribute("aria-label") || el.textContent || el.className).trim().slice(0, 20)} ${seen.hit ? "under " + String(seen.hit.className?.baseVal ?? seen.hit.className).slice(0, 24) : "off screen"}`);
+  }
+  scrollTo(0, 0);
+  return lost;
+};
+
 const layoutCheck = () => {
   const vw = document.documentElement.clientWidth;
   const bad = [];
@@ -75,6 +111,10 @@ try {
         const bad = await page.evaluate(layoutCheck);
         if (state === "rest") await page.screenshot({ path: path.join(out, `size-${w}x${h}-rest.png`) });
         ok(`size ${w}x${h} ${state}: nothing out of the screen, no sideways scroll`, bad.length === 0 && errors.length === 0, [...bad, ...errors].slice(0, 2).join("; "));
+        // P7: every control of the topmost view can be reached (scrolled to, inside its panel or the page) and
+        // is then the topmost thing at its own centre. The stacked layout's pill once sat below the window.
+        const lost = await page.evaluate(reachCheck, state);
+        ok(`size ${w}x${h} ${state}: every control can be reached`, lost.length === 0, lost.slice(0, 3).join("; "));
         await ctx.close();
       }
     }

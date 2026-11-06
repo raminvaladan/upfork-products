@@ -419,3 +419,56 @@ What I did not know before building this, written down as it happened, first att
 - **Happened:** the underline under Clothing and Accessories slid with `transform` and `width` transitions. The width ran layout on every frame of the pan, and the layer Chrome made only for the move pulled a 1440 × 837 px area into it.
 - **Do:** one transform, `translateX(x) scaleX(width)` on a 1 px line, with `will-change: transform` from the start. The old `data-at` rules, which nothing set any more, are gone.
 - **Evidence:** `.review/probe16.mjs`, "pan".
+
+## P7: finish (2026-11-06)
+
+### 61. On a tablet the pill sat below the window, and the check only looked sideways (kind: my-mistake)
+
+- **Happened:** in the stacked layout (700 to 1099 px wide) the panel under the scene is 40% of the room, 282 px on a 1024 × 768 window. The piece's words, sizes and pill are taller. Centred in a box that clipped, they spilled both ways: the counter and the arrows went behind the scene, where the stage took their clicks, and the pill went below the window, with no scroll to reach it. On a 1024 × 768 laptop or a 768 × 1024 tablet nobody could buy. P5's "nothing out of the screen" check measured only sideways overflow, so it passed.
+- **Do:**
+  - The band scrolls itself: `justify-content: safe center` and `overflow-y: auto`, with the thin indicator the other panels use.
+  - Its words block keeps one height there (21.2em, the tallest piece measures 21.1em), so nothing under it moves between pieces.
+  - The check now reaches every control of the view on top, at every size, the way a person would: it scrolls the control into view, tries each position of its scroll box, and requires the control to be the topmost thing at its own centre.
+- **Evidence:** `scripts/stills/everywhere.mjs`, "every control can be reached", 140 of 140; `.review/p7/stacked-1024.png` before.
+
+### 62. The phone card relied on the page's scroll, which the page lock stops (kind: my-mistake)
+
+- **Happened:** an open piece on a phone is a card from the bottom, laid out to scroll with the page. Since P5 the page behind it is locked while it is open (lesson 41), so the card's colours, sizes and pill sat below the screen: no swipe and no wheel moved them. Every earlier check missed it. The stills are not locked. The P5 touch test scrolled the window with the detail closed. The flows run at 1440 px.
+- **Do:**
+  - The card is `position: fixed` from under the top bar (26svh down) to the screen's bottom, and scrolls itself (`overflow-y: auto; overscroll-behavior: contain`). It sits at z-index 9, below the size guide and the bag.
+  - On a phone, the stations drop P6's `will-change: transform`: a hinted transform makes the station the box a fixed child is placed in.
+  - The card's grid takes its own height (`flex: none`). With the card now given a height, `flex: 1` had squeezed the gallery and the words on top of each other.
+- **Evidence:** `.review/probe29.mjs` (one swipe moves the colours from 701 to 364 px); `scripts/stills/vite-host.mjs`, "the piece goes in the bag" at 390 by touch.
+
+### 63. The bag's lines ran under its footer on a short screen (kind: my-mistake)
+
+- **Happened:** on 320 × 568 and on a landscape phone, the bag's list (`flex: 1; min-height: 0`) had no overflow rule, so its lines were drawn under the subtotal and the checkout pill.
+- **Do:** the list scrolls between the title and the footer.
+- **Evidence:** `.review/p7/bag-844.png`; the reach check on "bag" at every size.
+
+### 64. Text that never moves, measured: layout boxes summed up the chain, with 1 px of rounding allowed (kind: tools)
+
+- **Do:** `scripts/stills/reflow.mjs` watches every animation frame of every move and compares the layout box of each visible text and control from one frame to the next. Text that changes while it is out of sight, and elements that arrive or leave, do not count.
+- **Pitfall 1:** `offsetLeft/Top` are relative to the `offsetParent`, which changes while a parent animates. At first every step looked like a 300 px jump. Summing the offsets up the chain gives the position against the page, and transforms are not in it.
+- **Pitfall 2:** each level of that chain is rounded to a whole pixel, so a chain that changes can flip the sum by 1. Every height above the sizes stayed exactly the same while their summed top went from 605 to 606 and back. A move of 1 px or less is that rounding.
+- **Evidence:** `.review/probe33.mjs`; `reflow.mjs`, 24 of 24 at 1440 and 390.
+
+### 65. A deep link failed hydration: the server prerenders the page without its query string (kind: my-mistake)
+
+- **Happened:** in the dev build, in StrictMode, `/?piece=…` raised "Hydration failed because the server rendered HTML didn't match the client". The first client render read `window.location` and started open; the prerendered page could not see the query, and started on the rail.
+- **Do:** the start state comes from props alone, the same on the server and the client. A layout effect then reads the address once, after hydration and before the first paint, and opens the piece (or the accessory). The engine, created in a passive effect, takes its start from a ref the layout effect sets.
+- **Evidence:** `scripts/stills/hydration.mjs`, 12 of 12 (the store, a phone, deep links, a short window, a tablet); `vite-host.mjs`, "a deep link opens its piece".
+
+### 66. UpFork's importer takes what `registry/` imports and nothing else: the stylesheet, the data and the demo's page were left behind (kind: tools)
+
+- **Happened:** the first run of the site's own `planImport` took the component's 14 code files and left out everything the preview needed:
+  - `hangline.css`, "a stylesheet nothing imports": the Next app's layout imported it, not the component;
+  - the demo data in `src/data/` ("outside registry/"), and with it every garment and accessory picture ("the code doesn't use it: no import, path or url() names it");
+  - the demo page's styles and fonts, which lived in `app/globals.css`, `app/layout.tsx` and the review harness.
+- **Then:** with the data moved in, `garments.ts` was 106,711 characters, over the 100,000 a file may have. 35,000 of them were tiny base64 previews (`lqip`) the component never uses.
+- **Do:**
+  - The component imports its own stylesheet.
+  - The demo store lives beside it in `registry/ellund/` (data, page styles), and its demos import it relatively, with their own `@fontsource` fonts.
+  - The export lays its JSON out compactly (whatever fits in 100 characters on one line) and leaves the previews out: 62,465 characters.
+  - Run the importer on a clean copy (the ZIP unpacked). On the working folder it hashes every still and video under `.review/`, and timed out.
+- **Evidence:** `scripts/import-check.mjs`: 18 files, 3 demos, 78 assets (5.41 MB), no warnings; the code scan ok with no findings.

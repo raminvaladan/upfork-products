@@ -61,7 +61,7 @@ def sheet(theme: str) -> Image.Image:
     img = Image.new("RGB", (W, 3400), t["wall"])
     d = ImageDraw.Draw(img)
     y = 40
-    d.text((60, y), f"Drape, P0 photographs on the {'day' if theme == 'day' else 'evening'} wall", fill=t["ink"], font=font(44, True))
+    d.text((60, y), f"Hangline, P0 photographs on the {'day' if theme == 'day' else 'evening'} wall", fill=t["ink"], font=font(44, True))
     y += 64
     d.text((60, y), "Ramin's AI pictures (Grok, C2PA-marked), cut out, the photo's own hook removed above the hook point (orange tick), "
            "backs colour-matched to their fronts. Drawn at 1x of the planned 1440 x 900 layout.", fill=t["muted"], font=font(22))

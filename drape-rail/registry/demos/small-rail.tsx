@@ -1,9 +1,12 @@
 "use client";
-// @upfork layout=fullscreen background=light
+// @upfork layout=full-page background=plain
 
 // A small rail of eight pieces, with no tray: the shortest useful Hangline.
-import Hangline from "@/registry/hangline/hangline";
-import { garments } from "@/src/data/garments";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource-variable/hanken-grotesk";
+import "../ellund/ellund.css";
+import Hangline from "../hangline/hangline";
+import { garments } from "../ellund/garments";
 
 export default function SmallRail({ theme = "light" }: { theme?: "light" | "dark" | "auto" }) {
   return (

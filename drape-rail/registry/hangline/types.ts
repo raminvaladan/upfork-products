@@ -13,7 +13,6 @@ export type HangerPhoto = {
   /** Blurred alpha masks, for a piece near the wall and one pulled out from it. pad: how far (share of the
    * photo's width) each mask reaches beyond the photo on every side. */
   shadow: { near: string; far: string; pad?: number };
-  lqip?: string;
   /** The garment's silhouette as the points of a CSS polygon() in percentages of the photo
    * ("12.5% 0%, 88% 0%, ..."). Only this shape answers the pointer, so a piece waiting beside the front one
    * can be hovered and clicked through the front photo's clear margin. Without it, the whole photo answers. */
@@ -28,7 +27,6 @@ export type GalleryImage = {
   width: number;
   height: number;
   alt: string;
-  lqip?: string;
 };
 
 export type Size = { label: string; stock: number; variantId?: string };
@@ -66,7 +64,7 @@ export type Accessory = {
   price: number;
   compareAtPrice?: number;
   currency: string;
-  photo: { src: string; srcSet?: string; width: number; height: number; shadow: string; alt: string; lqip?: string };
+  photo: { src: string; srcSet?: string; width: number; height: number; shadow: string; alt: string };
   /** On the tray: x and y 0..1 of its centre, rotation in degrees. */
   place: { x: number; y: number; rotation: number };
   gallery: GalleryImage[];
@@ -129,7 +127,7 @@ export type HanglineLabels = {
 export type HanglineProps = {
   garments: Garment[];
   accessories?: Accessory[];
-  wall?: { src: string; relief?: string };
+  wall?: { src: string };
   tray?: { src: string };
   theme?: "auto" | "light" | "dark";
   accent?: string;

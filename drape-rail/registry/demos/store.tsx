@@ -1,12 +1,15 @@
 "use client";
-// @upfork layout=fullscreen background=light
+// @upfork layout=full-page background=plain
 
 // Ellund: the full store page. A top bar with the store's name, the category switch, the bag and a pull-cord
 // for the lights; the rail and its panel below it, one screen tall.
-import Hangline from "@/registry/hangline/hangline";
-import type { HanglineStill } from "@/registry/hangline/types";
-import { accessories } from "@/src/data/accessories";
-import { garments } from "@/src/data/garments";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource-variable/hanken-grotesk";
+import "../ellund/ellund.css";
+import Hangline from "../hangline/hangline";
+import type { HanglineStill } from "../hangline/types";
+import { accessories } from "../ellund/accessories";
+import { garments } from "../ellund/garments";
 
 export function PullCord({ dark, onToggle }: { dark: boolean; onToggle?: () => void }) {
   return (

@@ -20,3 +20,6 @@ docs/p1-*.png
 # TypeScript and Next build state
 tsconfig.tsbuildinfo
 next-env.d.ts
+
+# The listing ZIP lives here but is made from a commit, never committed (its sha256 is in LISTING.md)
+drape-rail.zip

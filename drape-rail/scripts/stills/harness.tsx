@@ -4,7 +4,6 @@ import InAPage from "../../registry/demos/in-a-page";
 import SmallRail from "../../registry/demos/small-rail";
 import Store from "../../registry/demos/store";
 import type { HanglineStill } from "../../registry/hangline/types";
-import "../../registry/hangline/hangline.css";
 
 const q = new URLSearchParams(location.search);
 const theme = q.get("theme") === "dark" ? "dark" : "light";

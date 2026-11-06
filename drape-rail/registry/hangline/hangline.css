@@ -1018,6 +1018,11 @@
   list-style: none;
   flex: 1;
   min-height: 0;
+  /* on a short screen the lines scroll between the title and the footer; they ran under the footer (P7) */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hl-line-strong) transparent;
 }
 
 .hl-bag-line {
@@ -1274,16 +1279,22 @@
   display: block;
 }
 
+/* The open piece is a card from the bottom of the screen, over the top of the scene. It scrolls itself: the
+   page behind is locked while it is open (LESSONS 41), and a card that relied on the page's scroll left its
+   colours, sizes and pill below the screen, out of reach (P7, LESSONS 62). */
 .hl[data-mode="phone"] .hl-detail {
-  position: absolute;
-  inset: 0 0 auto 0;
-  min-height: calc(100svh - var(--hl-bar-h));
+  position: fixed;
+  inset: calc(var(--hl-bar-h) + 26svh) 0 0 0;
+  /* above the scene and the tray's panel (8), below the size guide and the bag (10) */
+  z-index: 9;
   padding: 10px 16px 24px;
   background: var(--hl-surface);
   border-radius: 18px 18px 0 0;
   box-shadow: 0 -10px 40px -10px rgba(0, 0, 0, 0.25);
-  top: 26svh;
-  overflow: visible;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hl-line-strong) transparent;
 }
 
 .hl[data-mode="phone"] .hl-detail-top {
@@ -1294,6 +1305,8 @@
 .hl[data-mode="phone"] .hl-detail-grid {
   grid-template-columns: 1fr;
   gap: 18px;
+  /* its own height: the card, which now has one, scrolls; flex: 1 squeezed the rows into it */
+  flex: none;
 }
 
 .hl[data-mode="phone"] .hl-gallery-frame {
@@ -2073,6 +2086,21 @@
   top: 60%;
   width: 100%;
   padding: 18px 32px 20px;
+  /* The band under the scene is 40% of the room: 282 px on a 1024 x 768 window, less than the piece's
+     words, sizes and pill. Centred in a box that clips, they spilled both ways: the counter and the arrows
+     went behind the scene and the pill below the window, out of reach (P7). The band now scrolls itself,
+     from its top, with the quiet indicator the other panels have. */
+  justify-content: safe center;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hl-line-strong) transparent;
+  overscroll-behavior: contain;
+}
+
+/* one height for every piece, so nothing below it moves when the words change: here, where the band is
+   twice as wide and the words wrap less, that is 21.2em (the tallest piece measures 21.1em) */
+.hl[data-mode="stacked"] .hl-swap {
+  min-height: 21.2em;
 }
 
 .hl[data-mode="stacked"] .hl-detail {
@@ -2096,6 +2124,8 @@
   inset: auto;
   grid-area: 1 / 1;
   min-width: 0;
+  /* no hint here: a hinted transform makes the station the box that the fixed card is placed in */
+  will-change: auto;
 }
 
 .hl[data-mode="phone"] .hl-rail-panel,
@@ -2113,7 +2143,6 @@
 
 .hl[data-mode="phone"] .hl-detail {
   width: auto;
-  bottom: auto;
 }
 
 .hl[data-mode="phone"] .hl-detail[data-phase="opening"] {

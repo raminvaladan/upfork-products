@@ -1,4 +1,4 @@
-"""P0 sourcing sheet for the wall and the tray: each candidate as it is, and toned to Drape's room.
+"""P0 sourcing sheet for the wall and the tray: each candidate as it is, and toned to Hangline's room.
 
 Not shipped. The wall is shown toned to the day wall (#ECE8E1) and the evening wall (#1C1B19)
 with its own variation kept at low contrast and a soft window light from the upper left,
@@ -96,5 +96,5 @@ def sheet(names: list[str], title: str, out: Path, tone: bool) -> None:
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    sheet(WALLS, "Wall candidates (Poly Haven, CC0 scans): as scanned, then toned to Drape's room", OUT / "sourcing-sheet-wall.png", True)
+    sheet(WALLS, "Wall candidates (Poly Haven, CC0 scans): as scanned, then toned to Hangline's room", OUT / "sourcing-sheet-wall.png", True)
     grid(TRAYS, "Tray candidates (Poly Haven, CC0 scans), as scanned", OUT / "sourcing-sheet-tray.png")

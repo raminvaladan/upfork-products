@@ -2,7 +2,7 @@
 
 The wall is taken as 3 m wide on a 1440 px window and each scan tiled at its real size
 (Poly Haven's `dimensions`), so a repeat shows if there is one. The variation is kept at
-about 4% around Drape's wall tone, with the window light (day) or one lamp (evening), and a
+about 4% around Hangline's wall tone, with the window light (day) or one lamp (evening), and a
 plain line where the rail will run, for scale.
 
     python scripts/sourcing/wall_room.py

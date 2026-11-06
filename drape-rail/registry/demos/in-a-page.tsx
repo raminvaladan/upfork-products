@@ -1,11 +1,14 @@
 "use client";
-// @upfork layout=fullscreen background=light
+// @upfork layout=full-page background=plain
 
 // Hangline as one section of an ordinary page: about one screen tall, the page scrolls past it, the vertical
 // wheel stays the page's, and a piece opens below the page's own header.
-import Hangline from "@/registry/hangline/hangline";
-import { accessories } from "@/src/data/accessories";
-import { garments } from "@/src/data/garments";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource-variable/hanken-grotesk";
+import "../ellund/ellund.css";
+import Hangline from "../hangline/hangline";
+import { accessories } from "../ellund/accessories";
+import { garments } from "../ellund/garments";
 
 const HEADER = 64;
 

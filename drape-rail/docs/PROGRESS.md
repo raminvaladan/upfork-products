@@ -543,3 +543,48 @@ Two faults turned up and are fixed (lesson 59): on a narrow screen the component
 - **Real phones and a quiet machine:** none were available.
 
 **Lessons:** 60 in all (eleven in P6: 50–60).
+
+## P7: finish (2026-11-06 to 07)
+
+**Lessons read:** preflight with `package.json` (L-2R25, L-SB37, L-X0AC, L-ZD37, L-RYNX, L-P0AF, L-FTSH, L-N221, L-PTR0, L-AA01). From §16:
+- L-ATP1 (Git Bash rewrites path-like arguments): the scripts take none.
+- L-X6NA and L-PJSV (React Compiler lint): there is no ESLint in this project, so they do not apply.
+- L-NWEE, L-GATW and L-5TKJ (shadcn, `cn`, Tailwind scanning docs): no Tailwind or shadcn here.
+- Floodlit's `scripts/qa/import-check.mjs`, `vite-host.mjs`, `stills/hydration.mjs` and `check-words.mjs` were read and adapted.
+
+**Four faults found on the way, all fixed** (lessons 61–63, 65):
+- **Stacked layout (700–1099 px):** on a 1024 × 768 laptop or a 768 × 1024 tablet, the pill sat below the window and the arrows behind the scene, so nobody could buy. The band under the scene now scrolls itself.
+- **The phone card:** an open piece's colours, sizes and pill sat below the screen, because the card relied on the page's scroll, which the P5 lock stops. It now scrolls itself.
+- **The bag on short screens:** its lines ran under the footer. The list now scrolls.
+- **Deep links:** `?piece=` failed hydration in StrictMode. The address is now applied after hydration, before the first paint.
+
+The P5 checks had missed the first three: a new check now reaches every control at every size (lesson 61).
+
+**Built:**
+- `scripts/check-words.mjs`: the §5 banned words, and the importer's words in `package.json`. 64 files, none found. Four lines of this file had used two of the banned phrases in plain English (a picture of a garment's back, and "unlike" the reference), and were reworded.
+- `scripts/stills/reflow.mjs`: V11 measured (lesson 64).
+- `scripts/stills/hydration.mjs`: the dev build in StrictMode.
+- `scripts/stills/vite-host.mjs`: Hangline copied into a plain Vite app.
+- `scripts/stills/nojs.mjs` (P6) and `scripts/import-check.mjs`.
+- **For the importer (lesson 66):**
+  - the component imports its own stylesheet;
+  - the demo store moved into `registry/ellund/` (data, page styles), and the demos import it relatively, with their own fonts;
+  - the export writes compact JSON with no previews (`garments.ts` 106,711 → 62,465 characters);
+  - the demos say `layout=full-page background=plain`, values the importer reads (they said `fullscreen` and `light`, which it does not).
+- **Docs:** `README.md`, `LICENSE` (MIT, with a third-party line for the pictures), `PHOTOS.md` (status, the wall and tray as shipped), `docs/REFERENCE-FAULTS.md` (V1–V22), and the root README's row.
+- **Small:** the unused `wall.relief` and `lqip` fields left the types. The old working name left the scripts (`HANGLINE_PHOTOS`).
+
+**Checked:**
+- `everywhere.mjs` 195 of 195:
+  - every control of the view on top can be reached at 14 sizes × 5 states;
+  - touch, right to left, reduced motion, keyboard, a section, the preview frame;
+  - axe on 24 states.
+- `flows.mjs` 41 of 41 in light and in dark.
+- `motion.mjs` 7 filmstrips, 0 problems.
+- `reflow.mjs` 24 of 24.
+- `hydration.mjs` 12 of 12.
+- `vite-host.mjs` 12 of 12: at 1440 and 390 a step, an open piece in the address, a piece into the bag by touch on the phone, a deep link, and a clean console.
+- `nojs.mjs` 8 of 8 on the production build.
+- Contrast 22 states, 0 failures.
+
+**Lessons:** 66 in all (six in P7: 61–66).

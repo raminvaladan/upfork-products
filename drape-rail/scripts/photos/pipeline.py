@@ -1,8 +1,8 @@
-"""Drape's photo pipeline, step 1: cut out every hanger photograph that exists, find its hook point, measure it.
+"""Hangline's photo pipeline, step 1: cut out every hanger photograph that exists, find its hook point, measure it.
 
     python scripts/photos/pipeline.py                 # every hanger photo found in the source folder
     python scripts/photos/pipeline.py g01-front       # one file
-    DRAPE_PHOTOS=D:/other python scripts/photos/pipeline.py
+    HANGLINE_PHOTOS=D:/other python scripts/photos/pipeline.py
 
 The source folder (default C:/Ramin/irinlayer/Temp/garments) is only read. Output, all in photos-work/:
   cut/<name>.png        RGBA at source size, the photo's own hook removed above the hook point
@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import cutout as C  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = Path(os.environ.get("DRAPE_PHOTOS", "C:/Ramin/irinlayer/Temp/garments"))
+SRC = Path(os.environ.get("HANGLINE_PHOTOS", "C:/Ramin/irinlayer/Temp/garments"))
 WORK = ROOT / "photos-work"
 CUT, CHECK = WORK / "cut", WORK / "check"
 for d in (CUT, CHECK):

@@ -16,7 +16,7 @@ What it does:
   - sizes 480, 960 and 1600 px wide, never wider than the source: a smaller source gets fewer sizes and
     the largest is the source's own width. WebP and AVIF, and a small lqip.
   - shadow masks: the alpha blurred at two strengths, black, a quarter size, with a margin.
-  - src/data/garments.ts and src/data/accessories.ts, with stand-ins resolved by file presence.
+  - registry/ellund/garments.ts and accessories.ts, with stand-ins resolved by file presence.
 """
 
 from __future__ import annotations
@@ -37,12 +37,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 import cutout as C  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = Path(os.environ.get("DRAPE_PHOTOS", "C:/Ramin/irinlayer/Temp/garments"))
+SRC = Path(os.environ.get("HANGLINE_PHOTOS", "C:/Ramin/irinlayer/Temp/garments"))
 WORK = ROOT / "photos-work"
 CUT = WORK / "cut"
 ALIGNED = WORK / "aligned"
 PUBLIC = ROOT / "public" / "hangline"
-DATA = ROOT / "src" / "data"
+DATA = ROOT / "registry" / "ellund"  # the demo store's data, beside the component, so the importer brings it
 for d in (ALIGNED, PUBLIC / "garments", PUBLIC / "accessories", DATA):
     d.mkdir(parents=True, exist_ok=True)
 HERE = Path(__file__).parent
@@ -381,8 +381,17 @@ def accessory_photos(aid: str) -> dict:
 # ---------------------------------------------------------------- data modules
 
 
-def ts(value) -> str:
-    return json.dumps(value, indent=2, ensure_ascii=False)
+def ts(value, level: int = 0) -> str:
+    """JSON laid out for reading: whatever fits in 100 characters stays on one line, the rest is indented.
+    Plain indent=2 made garments.ts 106,711 characters, over the 100,000 a file may have on UpFork (P7)."""
+    flat = json.dumps(value, ensure_ascii=False, separators=(", ", ": "))
+    if len(flat) <= 100 or not isinstance(value, (dict, list)) or not value:
+        return flat
+    pad = "  " * (level + 1)
+    if isinstance(value, dict):
+        items = [f"{pad}{json.dumps(k, ensure_ascii=False)}: {ts(v, level + 1)}" for k, v in value.items()]
+        return "{\n" + ",\n".join(items) + "\n" + "  " * level + "}"
+    return "[\n" + ",\n".join(pad + ts(v, level + 1) for v in value) + "\n" + "  " * level + "]"
 
 
 def sizes_list(sizes: dict) -> list[dict]:
@@ -493,12 +502,19 @@ def main() -> None:
     header = ("// Written by scripts/photos/export.py from scripts/photos/catalogue.json and the pictures found in the\n"
               "// source folder. Do not edit by hand: change the catalogue or the pictures and run the pipeline again.\n"
               "// A piece with standIn shows another slot's pictures and data until its own pictures exist.\n")
+    # The tiny previews (lqip) stay out of the modules: the component draws a picture only once it is decoded,
+    # never a blurred stand-in (LESSONS 35, 36), and they were 35,000 of garments.ts's characters (P7).
+    def bare(v):
+        if isinstance(v, dict):
+            return {k: bare(x) for k, x in v.items() if k != "lqip"}
+        return [bare(x) for x in v] if isinstance(v, list) else v
+
     (DATA / "garments.ts").write_text(
-        header + 'import type { Garment } from "@/registry/hangline/types";\n\n'
-        f"export const garments: (Garment & {{ standIn?: string }})[] = {ts(out)};\n", encoding="utf8")
+        header + 'import type { Garment } from "../hangline/types";\n\n'
+        f"export const garments: (Garment & {{ standIn?: string }})[] = {ts(bare(out))};\n", encoding="utf8")
     (DATA / "accessories.ts").write_text(
-        header + 'import type { Accessory } from "@/registry/hangline/types";\n\n'
-        f"export const accessories: (Accessory & {{ standIn?: string }})[] = {ts(acc_out)};\n", encoding="utf8")
+        header + 'import type { Accessory } from "../hangline/types";\n\n'
+        f"export const accessories: (Accessory & {{ standIn?: string }})[] = {ts(bare(acc_out))};\n", encoding="utf8")
     (WORK / "export-report.json").write_text(json.dumps(REPORT, indent=1), encoding="utf8")
     print(json.dumps(REPORT["pairs"], indent=1))
     print(json.dumps(REPORT["colour"], indent=1))

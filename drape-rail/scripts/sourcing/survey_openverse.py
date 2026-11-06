@@ -25,7 +25,7 @@ try:
 except ImportError:
     CTX = ssl.create_default_context()
 
-UA = "UpForkDrapeSurvey/0.2 (https://upfork.dev; sourcing survey for a product demo)"
+UA = "UpForkHanglineSurvey/0.2 (https://upfork.dev; sourcing survey for a product demo)"
 API = "https://api.openverse.org/v1/images/"
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "photos-work" / "openverse"
