@@ -1,0 +1,22 @@
+{
+  "_note": "Ramin's slot plan (2026-11-06, relayed by the supervisor, the same in Swivel and Drape). Every planned slot stays. A slot is real when its gNN-front picture is in the folder; otherwise it is a stand-in that shows the look below and takes all of its catalogue data except the id from the look's source, marked standIn. Resolved from the folder each time build_set.py runs, so new pictures switch a slot with no code change. Swivel has no accessories (Drape's a01-a07 are not used here).",
+  "rail": ["g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11", "g12", "g13", "g14"],
+  "colourways": { "g01": ["g01", "g01b"], "g05": ["g05", "g05b"] },
+  "looks": {
+    "A": { "source": "g01", "colourways": ["g01", "g01b"] },
+    "B": { "source": "g01", "colourways": ["g01b", "g01"] },
+    "C": { "source": "g02", "colourways": ["g02"] },
+    "D": { "source": "g03", "colourways": ["g03"] },
+    "E": { "source": "g04", "colourways": ["g04"] }
+  },
+  "stand_in": {
+    "g05": "B", "g06": "C", "g07": "D", "g08": "A", "g09": "E",
+    "g10": "C", "g11": "B", "g12": "D", "g13": "E", "g14": "A"
+  },
+  "hold": {
+    "g04-back": "a longer cut without the front's waistband: another jacket, not a colour drift (match.py cannot fix it); left out of the gallery until remade"
+  },
+  "crop": {
+    "g01b-worn": { "top": 0.03, "why": "the chin shows at the top edge; the prompt asks for a crop below the chin" }
+  }
+}

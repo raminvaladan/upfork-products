@@ -90,3 +90,19 @@ Present: g01–g04 and g01b (front, back, side, worn, close each) and Drape's a0
 - **Scripts changed:** `pipeline.py` (hole rule, `palette`, `colour_de`), `seethrough.py` (`specks`, proven on planted faults), `pairs.py` and `check_incoming.py` (colour by `colour_de`; Remake against Usable; size floors from the phone's sizes).
 
 **Lessons: 17 entries in `LESSONS.md`** (9 design, 5 tools, 3 my-mistake).
+
+## P0 closed by Ramin's decision (2026-11-06, relayed by the supervisor)
+
+Ramin, verbatim: «ببین عکسها زیاد بود به محدودیت خوردم C:\Ramin\irinlayer\Temp\garments تعدادی که تونستم تولید کنم رو گذاشتم تو این مسیر جایگاه ها رو نگه داری عکسها رو تکراری بزار خودت یه جور میدیریتش کن». He hit his image tool's limit; keep every slot, repeat the pictures he made.
+
+- **Slot plan** (the supervisor's, the same in Drape): all 14 rail slots stay. Real: g01 (with colourway g01b), g02, g03, g04. Stand-ins show a look and take all their catalogue data except the id from its source, marked `standIn`: g05 B, g06 C, g07 D, g08 A, g09 E, g10 C, g11 B, g12 D, g13 E, g14 A (A = g01 yellow first, B = g01 blue first, C = g02, D = g03, E = g04). No two identical looks are neighbours, the puffer colours never touch, the nearest repeat is 4 places away. Slot g05 carries g01's two colourways, blue first, so g05b has no stand-in of its own. Swivel has no accessories. Written in `scripts/photos/slots.json`.
+- **One command**, from `mobile-kit/work/swivel-rail/scripts/photos/`: `python -I build_set.py`. It resolves every slot from the folder each run: a slot whose `gNN-front` picture is present is real, so Ramin's next batch switches its slots with no code change (tested by adding g05/g05b/g09 fronts to the file list: those became real, g13 stayed a stand-in). It stops on the V10 gate and on a slot with nothing to show.
+- **Colour drift fixed in the masters, not remade** (LESSONS 18): g01-back, g01b-back, g04-side, each ΔE ≤ 0.3 after. **On hold:** g04-back (another cut); g04 shows Front, Side, Worn, Up close.
+- **Crops:** g01b-worn loses its top 3% (the chin); close-ups are cut to a centred square. Nothing is enlarged.
+- **Sheets (the P0 gate's deliverable):** `review/photos-sheet-light.png` and `-dark.png`: every real set's side at rail size, front at detail size, front + side pair, back, worn and close-up.
+- **Sides as made:** no side90 was made, so the angle question is settled by what exists. g04-side is turned less than the rest: both chest pockets show, so about 45°, where g01, g01b and g02 show only their front edge (about 70° or more) and g03 one pocket (about 60°). It is 0.52 of its front's width, the others 0.38–0.46.
+- **Known gap in the demo data, not in the component (V3):** a range of fourteen reads as five looks until Ramin's next batch; the variety check in acceptance waits for real pictures.
+- **Resolution:** under the 1200 px bar of L-1D5M (784×1168, some 832×1248). Enough for 2× files; the 3× question is measured at P1 (LESSONS 17, correction).
+- **Detail scale is a placeholder:** `garments.json` uses 3 px/cm at 1×. §4 sets the sizes from the largest size the front is drawn at in the detail, so P1 sets it from the detail layout and reruns `build_set.py`.
+
+**Lessons: 18 entries in `LESSONS.md`** (10 design, 5 tools, 3 my-mistake).
