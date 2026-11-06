@@ -55,3 +55,24 @@ None yet. (At P1 the kit's `tsconfig.json` will need `work` excluded, once TypeS
 ### search_lessons
 
 Run after the two surprises, not at the moment they happened, which missed the brief's order (my mistake). "certificate verify failed: certificate has expired (_ssl.c:1018)": total 0. "You are making too many requests to the API Wikimedia Commons": total 0, three partial hits, none the same problem. "garment on hanger front and side view photographs turn": L-1ZTV only, already read.
+
+## P0 decision (2026-11-06, relayed by the supervisor)
+
+Ramin makes the pictures himself with AI, as trendy youth clothes: one prompt file for Swivel and Drape, `prompt/component/clothing-image-prompts.txt` (97 pictures, written by the supervisor), saved to `C:\Ramin\irinlayer\Temp\garments\`. Near-profile sides (65–70°, front to the left) for all 14, plus side90 for g05, g09, g13 so he can choose the angle at P1. Mid grey #8C8C8C. Still open with him: the store's name and the product's.
+
+## While waiting for the pictures: the pipeline on stand-ins
+
+No P1 and no component code, as the supervisor said. Scripts in `scripts/photos/` (README there).
+
+- **Stand-ins:** 15 synthetic pictures (`standins.py`), including the hard cases and planted faults.
+- **Cut-out:** all 15 keyed, the hook found in all 15, levelled to 0.01–0.04° residual.
+- **V10 gate:** 0 deep see-through pixels in all 15 masters (`seethrough.py`).
+- **Pairs:** good pairs pass (shoulder ≤ 0.6 px at 2×, widths 0.49–0.80 of the front, ΔE ≤ 1.3, true colourway IoU 0.998); the planted bad pair (10.1 px, ΔE 10.2) and the drifted colourway (IoU 0.916) fail, as they must.
+- **Sizes:** detail@2x 8–35 KB, rail@2x 6–21 KB (synthetic; real photos will be heavier, budget 120 KB).
+- **Incoming check:** on a test folder with planted faults it reported each by file name: cut off, wrong shape, low resolution, colour changed between views, a typo, strong vignettes; mild ones as notes.
+- **Not solved, on purpose:** where a gap between a sleeve and the body closes to under a pixel, a hair-thin seam stays; both attempts to un-mix it made fabric see-through (LESSONS 9). To be looked at on the real pictures.
+- **Not available:** PyMatting (not installed; `files.pythonhosted.org` timed out), so no closed-form matting; the known-backdrop estimate replaces it.
+
+**Lessons: 14 entries in `LESSONS.md`** (7 design, 5 tools, 2 my-mistake).
+
+**Folder:** `C:\Ramin\irinlayer\Temp\garments\` exists and was empty at the time of this entry.

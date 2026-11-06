@@ -1,4 +1,10 @@
-# Swivel: the garment set, a draft for P0
+# Swivel: the garment set
+
+**Superseded on 2026-11-06 by Ramin's decision.** He makes the pictures himself with AI, from one prompt file for Swivel and Drape written by the supervisor: `C:\Ramin\irinlayer\prompt\component\clothing-image-prompts.txt` (97 pictures). He changed the garments to current youth pieces (g01–g14: cropped puffer, varsity, boxy leather, oversized denim, oversized hoodie, half-zip fleece, technical shell, knit polo, striped boxy shirt, cropped mohair cardigan, satin slip dress, cropped bomber, baggy jeans, parachute cargos; second colourways g01b ice blue and g05b washed black). Every garment has a near-profile side view (65–70°, front to the image's left); g05, g09 and g13 also have a full profile (`-side90`) so he can choose the angle at P1. Background mid grey #8C8C8C. Trousers hang full length from a wooden clip hanger. Pictures arrive in `C:\Ramin\irinlayer\Temp\garments\` as `gNN-front|back|side|worn|close` (and `-side90`). Swivel picks its 10–15 garments from the 14 at P1.
+
+The draft below is kept as it was put to him at the P0 stop.
+
+---
 
 A draft for Ramin's decision, not a prompt file. If he chooses to supply images, `prompt/component/swivel-image-prompts.txt` is written from this (or the supervisor merges it with Drape's into one job). Names of pieces come at P1, each searched first.
 

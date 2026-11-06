@@ -1,0 +1,27 @@
+{
+  "_note": "Nominal lengths in cm from the hanger's top (the hook point) to the hem, as each piece hangs, size M. The prompts make every picture fill 85% of its height, so a picture's own pixels carry no real size; these lengths give the rail its real differences. Ramin may correct any of them. Stand-ins (s*) are for testing only.",
+  "scale": { "detail_px_per_cm_1x": 3.0, "rail_px_per_cm_2x": 4.8, "max_kb_2x": 120 },
+  "garments": {
+    "g01": { "length": 52, "kind": "cropped puffer jacket", "hanger": "top" },
+    "g02": { "length": 66, "kind": "varsity jacket", "hanger": "top" },
+    "g03": { "length": 55, "kind": "boxy leather jacket", "hanger": "top" },
+    "g04": { "length": 70, "kind": "oversized denim jacket", "hanger": "top" },
+    "g05": { "length": 74, "kind": "oversized hoodie", "hanger": "top" },
+    "g06": { "length": 68, "kind": "half-zip fleece", "hanger": "top" },
+    "g07": { "length": 72, "kind": "technical shell jacket", "hanger": "top" },
+    "g08": { "length": 64, "kind": "knit polo", "hanger": "top" },
+    "g09": { "length": 76, "kind": "boxy striped shirt", "hanger": "top" },
+    "g10": { "length": 48, "kind": "cropped mohair cardigan", "hanger": "top" },
+    "g11": { "length": 118, "kind": "satin slip dress", "hanger": "top" },
+    "g12": { "length": 54, "kind": "cropped bomber jacket", "hanger": "top" },
+    "g13": { "length": 108, "kind": "baggy jeans", "hanger": "trousers" },
+    "g14": { "length": 106, "kind": "parachute cargo trousers", "hanger": "trousers" },
+    "sA": { "length": 74, "kind": "stand-in hoodie", "hanger": "top" },
+    "sB": { "length": 52, "kind": "stand-in puffer", "hanger": "top" },
+    "sC": { "length": 66, "kind": "stand-in jacket", "hanger": "top" },
+    "sD": { "length": 48, "kind": "stand-in cardigan", "hanger": "top" },
+    "sE": { "length": 118, "kind": "stand-in slip dress", "hanger": "top" },
+    "sF": { "length": 106, "kind": "stand-in cargos", "hanger": "trousers" },
+    "sG": { "length": 74, "kind": "stand-in bad pair", "hanger": "top" }
+  }
+}
