@@ -24,6 +24,7 @@ type Category = "clothing" | "accessories";
 const OPEN_MS = 640; // the queue steps aside and the panel widens
 const CLOSE_MS = 560;
 const PAN_MS = 820;
+const TRAY_WAIT_MS = 700; // the longest the pan waits for the tray's pictures on a slow connection
 
 const prefersReduced = () =>
   typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -79,7 +80,9 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
 
   const [width, setWidth] = useState<number | null>(null);
   const [height, setHeight] = useState<number | null>(null);
-  const [scene, setScene] = useState<{ w: number; h: number } | null>(null);
+  // the scene's box, with the layout it was measured in (the root's data-mode and data-short at the time)
+  const [scene, setScene] = useState<{ w: number; h: number; layout: string } | null>(null);
+  const measureRef = useRef<() => void>(() => undefined);
   const [shown, setShown] = useState(startIndex);
   const [phase, setPhase] = useState<Phase>(still?.open || initial.gi >= 0 ? "open" : "rail");
   const [view, setView] = useState<View>(still?.view ?? "worn");
@@ -110,9 +113,11 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
       setHeight(Math.min(rr.height || window.innerHeight, window.innerHeight));
       if (sceneRef.current) {
         const r = sceneRef.current.getBoundingClientRect();
-        setScene((old) => (old && Math.abs(old.w - r.width) < 0.5 && Math.abs(old.h - r.height) < 0.5 ? old : { w: r.width, h: r.height }));
+        const layout = `${el.dataset.mode}|${el.dataset.short ?? ""}`;
+        setScene((old) => (old && old.layout === layout && Math.abs(old.w - r.width) < 0.5 && Math.abs(old.h - r.height) < 0.5 ? old : { w: r.width, h: r.height, layout }));
       }
     };
+    measureRef.current = measure;
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -125,7 +130,15 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
   const mode: Mode = width == null ? "wide" : landscape ? "wide" : modeFor(width);
   const short = mode === "wide" && height != null && height < 720;
   const phone = mode === "phone";
-  const g = useMemo(() => (scene && scene.w > 0 ? roomBox(scene.w, scene.h, mode) : null), [scene, mode]);
+  // The room is laid out only from a scene measured in the layout it will be drawn in. The first measurement
+  // of a phone is made in the server's wide layout: drawing the room from it cost a whole render of every
+  // piece, thrown away a moment later (P6: about 330 ms with a 4x slower CPU). Instead the scene is measured
+  // again as soon as the measured mode is in the page, before it paints.
+  const layoutKey = `${mode}|${short ? "true" : ""}`;
+  const g = useMemo(() => (scene && scene.w > 0 && scene.layout === layoutKey ? roomBox(scene.w, scene.h, mode) : null), [scene, mode, layoutKey]);
+  useIsoLayoutEffect(() => {
+    if (scene && scene.layout !== layoutKey) measureRef.current();
+  }, [scene, layoutKey]);
 
   // the rail's motion: one engine for the component's life
   useEffect(() => {
@@ -328,7 +341,62 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     if (accPhase === "opening") accRef.current?.querySelector<HTMLElement>(".hl-back")?.focus({ preventScroll: true });
   }, [accPhase]);
 
+  // The tray's pictures are not part of the first view (P6): they load when the shopper heads for the tray
+  // (hover, focus or touch on the switch, or a piece's detail, where "wear it with" leads there). The pan
+  // waits until they are decoded, at most TRAY_WAIT_MS, so the tray arrives whole, never drawn in pieces.
+  const [trayWanted, setTrayWanted] = useState(false);
+  const trayOn = trayWanted || category$ === "accessories";
+  const trayReady = useRef(false);
+  const trayWait = useRef<{ go: () => void; timer: number } | null>(null);
+  const [pendingCategory, setPendingCategory] = useState<Category | null>(null);
+  const wantTray = useCallback(() => setTrayWanted(true), []);
+  const onTrayReady = useCallback(() => {
+    trayReady.current = true;
+    const w = trayWait.current;
+    if (!w) return;
+    window.clearTimeout(w.timer);
+    w.go();
+  }, []);
+  useEffect(() => {
+    // once the detail has opened, and the browser is idle: the tray's first raster stays out of the opening
+    if (phase !== "open" || trayWanted) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (!w.requestIdleCallback) {
+      const t = window.setTimeout(() => setTrayWanted(true), 400);
+      return () => window.clearTimeout(t);
+    }
+    const id = w.requestIdleCallback(() => setTrayWanted(true), { timeout: 2000 });
+    return () => w.cancelIdleCallback?.(id);
+  }, [phase, trayWanted]);
+  useEffect(() => () => window.clearTimeout(trayWait.current?.timer), []);
+  const switchRef = useRef<(c: Category) => void>(() => undefined);
+
   const setCategory = useCallback(
+    (c: Category) => {
+      if (trayWait.current && c !== "accessories") {
+        window.clearTimeout(trayWait.current.timer);
+        trayWait.current = null;
+        setPendingCategory(null);
+      }
+      if (c === category$) return;
+      if (c === "accessories" && accessories.length && !trayReady.current) {
+        setTrayWanted(true);
+        setPendingCategory("accessories");
+        if (trayWait.current) return;
+        const go = () => {
+          trayWait.current = null;
+          setPendingCategory(null);
+          switchRef.current("accessories");
+        };
+        trayWait.current = { go, timer: window.setTimeout(go, TRAY_WAIT_MS) };
+        return;
+      }
+      switchRef.current(c);
+    },
+    [category$, accessories.length],
+  );
+
+  const switchCategory = useCallback(
     (c: Category) => {
       if (c === category$) return;
       if (c === "accessories" && phase !== "rail") closePiece();
@@ -343,14 +411,29 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [category$, phase, chosen, closePiece, reduced, dip],
   );
+  switchRef.current = switchCategory;
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
 
   const wearWith = useCallback(
     (a: Accessory) => {
       const i = accessories.findIndex((x) => x.id === a.id);
+      // the piece is chosen part way through the pan, which may wait for the tray's pictures first
+      const then = () => window.setTimeout(() => chooseRef.current(i), reduced ? 0 : PAN_MS * 0.6);
+      const waiting = !trayReady.current && accessories.length > 0;
       setCategory("accessories");
-      window.setTimeout(() => choose(i), reduced ? 0 : PAN_MS * 0.6);
+      if (waiting && trayWait.current) {
+        const go = trayWait.current.go;
+        trayWait.current.go = () => {
+          go();
+          then();
+        };
+        const w = trayWait.current;
+        window.clearTimeout(w.timer);
+        w.timer = window.setTimeout(w.go, TRAY_WAIT_MS);
+      } else then();
     },
-    [accessories, choose, reduced, setCategory],
+    [accessories, reduced, setCategory],
   );
 
   // browser back and forward: the URL says what is open (L-ZPDX: our own state, synced here)
@@ -491,6 +574,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
       ref={rootRef}
       className={["hl", props.className].filter(Boolean).join(" ")}
       data-mode={mode}
+      data-unmeasured={width == null ? true : undefined}
       data-narrow={width != null && width < 384 ? true : undefined}
       data-short={short || undefined}
       data-theme={theme}
@@ -503,7 +587,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
       style={style}
       onKeyDown={onKeyDown}
     >
-      <TopBar storeName={props.storeName} category={category$} setCategory={setCategory} labels={labels} bagCount={bag.reduce((n, l) => n + l.quantity, 0)} onBag={() => setBagOpen(true)} extra={props.barExtra} />
+      <TopBar storeName={props.storeName} category={pendingCategory ?? category$} setCategory={setCategory} onIntent={wantTray} labels={labels} bagCount={bag.reduce((n, l) => n + l.quantity, 0)} onBag={() => setBagOpen(true)} extra={props.barExtra} />
       <div className="hl-body">
         <div className="hl-wallbg" aria-hidden="true" style={{ "--lx": `${lamp.x}px`, "--ly": `${lamp.y}px` } as CSSProperties}>
           <div className="hl-wall-relief" />
@@ -570,7 +654,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
         </div>
         <div className="hl-station hl-station-tray" data-chosen={a ? true : undefined} data-acc-phase={accPhase} inert={category$ !== "accessories" ? true : undefined}>
           <section className="hl-tray-scene" aria-label={labels.accessories} onClick={(e) => a && !(e.target as HTMLElement).closest(".hl-tray-link") && choose(null)}>
-            <Tray accessories={accessories} chosen={chosen} onChoose={(i) => choose(i)} labels={labels} fmt={fmt} tray={props.tray} />
+            {trayOn ? <Tray accessories={accessories} chosen={chosen} onChoose={(i) => choose(i)} labels={labels} fmt={fmt} tray={props.tray} onReady={onTrayReady} /> : null}
           </section>
           {a ? (
             <AccessoryPanel
@@ -650,8 +734,8 @@ function roomBox(w: number, h: number, mode: Mode): RoomGeometry {
 
 // ---------------------------------------------------------------- top bar
 
-function TopBar({ storeName, category, setCategory, labels, bagCount, onBag, extra }: {
-  storeName?: ReactNode; category: Category; setCategory: (c: Category) => void; labels: HanglineLabels; bagCount: number; onBag: () => void; extra?: ReactNode;
+function TopBar({ storeName, category, setCategory, onIntent, labels, bagCount, onBag, extra }: {
+  storeName?: ReactNode; category: Category; setCategory: (c: Category) => void; onIntent: () => void; labels: HanglineLabels; bagCount: number; onBag: () => void; extra?: ReactNode;
 }) {
   const navRef = useRef<HTMLElement>(null);
   const [line, setLine] = useState<{ x: number; w: number } | null>(null);
@@ -674,10 +758,10 @@ function TopBar({ storeName, category, setCategory, labels, bagCount, onBag, ext
         <button type="button" aria-pressed={category === "clothing"} className="hl-switch-item" onClick={() => setCategory("clothing")}>
           {labels.clothing}
         </button>
-        <button type="button" aria-pressed={category === "accessories"} className="hl-switch-item" onClick={() => setCategory("accessories")}>
+        <button type="button" aria-pressed={category === "accessories"} className="hl-switch-item" onPointerEnter={onIntent} onPointerDown={onIntent} onFocus={onIntent} onClick={() => setCategory("accessories")}>
           {labels.accessories}
         </button>
-        <span className="hl-switch-line" aria-hidden="true" style={line ? { transform: `translateX(${line.x}px)`, width: line.w } : { opacity: 0 }} />
+        <span className="hl-switch-line" aria-hidden="true" style={line ? { transform: `translateX(${line.x}px) scaleX(${line.w})` } : { opacity: 0 }} />
       </nav>
       <div className="hl-bar-end">
         {extra}

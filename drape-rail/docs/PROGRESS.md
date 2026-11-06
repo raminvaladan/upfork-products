@@ -32,14 +32,14 @@ In his words: "هر چندتا عکسی که لازم داری رو پرامپت
 
 ### The count: real garments on hangers
 
-**What Drape needs** (`docs/SHOT-LIST.md`): 12 to 16 garments, each straight on, on one kind of hanger, with one light and one camera height for the set, plus a back view, a worn photo and a close-up of the same garment, and two or three aligned second colourways.
+**What Drape needs** (`docs/SHOT-LIST.md`): 12 to 16 garments, each straight on, on one kind of hanger, with one light and one camera height for the set, plus a picture of the back, a worn photo and a close-up of the same garment, and two or three aligned second colourways.
 
 **Wikimedia Commons** (`scripts/sourcing/survey_commons.py`, 16 searches and 4 categories):
 
 - 303 distinct image files; 254 with the long side at 1400 px or more.
 - Judged by eye on contact sheets: most are empty hangers, museum objects on stands, shops, uniforms with insignia, and landscapes that a search for "hanger" pulls in.
 - **5 pass the first cut** (one garment, on a hanger, straight on, a plain ground): a black T-shirt (CC BY-SA 4.0), a white T-shirt (CC BY 2.0, 1356 px wide), a samue jacket (CC0), a burgundy waistcoat (CC BY-SA 3.0), and dark trousers on a metal trouser hanger (CC BY-SA 3.0, 1537×1567).
-- **Each is from a different photographer**, with a different hanger, light and ground. None has a back view, a worn photo or a close-up of the same garment.
+- **Each is from a different photographer**, with a different hanger, light and ground. None has a picture of the back, a worn photo or a close-up of the same garment.
 - **Opened at 1400 px or more** (L-1D5M, `docs/sourcing-sheet-garments.png`): the trousers' hanger bar carries printed words and marks, and the samue jacket a maker's label at the neck. **3 remain:** the two T-shirts and the waistcoat. The black T-shirt's file is called "Clean blank shirt hanger" and has a window blind's shadow across a seamless ground: it may be a mock-up rather than a photograph of a shirt (not verified).
 - The one real series found is a museum's army greatcoat (front, side, back, details), on a stand, not a hanger, and with regimental insignia: out.
 
@@ -50,7 +50,7 @@ In his words: "هر چندتا عکسی که لازم داری رو پرامپت
 - The other 39 (rawpixel 23, StockSnap 9, museums 7) judged by eye: mostly rails of shirts edge-on, shops and museum pieces on stands.
 - **1 passes the first cut:** a pink coat on a hanger, straight on, on a plain warm ground (rawpixel, CC0, 4320×6480). Its full size is on rawpixel, which answers 403 here, so it has not been opened at 1400 px. A red T-shirt with a drinks brand's logo is out.
 
-**Together:** about 290 large free photographs judged, **4 usable single garments, each from a different shoot, 0 matched series, and 0 garments with a back view, a worn photo or a close-up.** Drape needs 12 to 16 that match, each with all four. On this supply, real photographs cannot make the set.
+**Together:** about 290 large free photographs judged, **4 usable single garments, each from a different shoot, 0 matched series, and 0 garments with a picture of the back, a worn photo or a close-up.** Drape needs 12 to 16 that match, each with all four. On this supply, real photographs cannot make the set.
 
 **Not reachable without the VPN:** Pexels, Unsplash, Pixabay, Burst. Pacewall and Floodlit found their best shoe series on Pexels and Burst, so this count is not the whole supply. On their measured rate (Pacewall: 7 usable of 888 seen) and the stricter rule here (four views of the same garment, not one), the chance of a matched 12-piece series there is very low, but it has not been looked at.
 
@@ -71,7 +71,7 @@ In his words: "هر چندتا عکسی که لازم داری رو پرامپت
 | Hangline (an alternative) | nothing found as a brand, app or template (a Framer template "Hemline" exists) |
 | Railroom (an alternative) | nothing found as such; "Rails" is a large clothing brand, close in sound |
 
-Also found: 21st.dev lists a "Product Rail Gallery", a fashion store hero with garment photos hanging on a rail that turn towards the shopper on hover. Drape must look clearly unlike it as well as unlike the reference.
+Also found: 21st.dev lists a "Product Rail Gallery", a fashion store hero with garment photos hanging on a rail that turn towards the shopper on hover. Drape must look clearly different from it, and from the reference.
 
 ### Swivel
 
@@ -472,3 +472,74 @@ The supervising session put the eight decisions to Ramin. His words: "اره م�
 - **Real phones:** none were used. Touch is emulated through DevTools (CDP touch events with timestamps).
 
 **Lessons:** 49 in all (ten in P5: 40–49).
+
+## P6: performance (2026-11-06)
+
+**Lessons read:** preflight with `package.json`. Of its hits:
+- **Applied:** L-JWFC (judge only a production build), L-P0AF (installed Chrome with the GPU, the renderer logged every run), L-AA01 (prove a counter counts: the idle count is taken only after the same counter has counted a step's frames), L-RYNX (size the component by what it imports), L-H8MN (what cannot be seen yet stays out of the click's frame: the tray now mounts after the detail has opened, when the browser is idle) and L-5XZP (stable server markup, lesson 59).
+
+**How it was measured:**
+- **The build:** `pnpm build` and `next start` on :6900 (the `drape-review` entry). The script is `scripts/stills/perf.mjs`.
+- **Browser:** installed Chrome 156, headless, on this laptop's Intel Iris Plus through ANGLE/D3D11 (named in every report).
+- **Network:** DevTools' fast 4G (9 Mbit/s × 0.9 down, 1.5 × 0.9 up, 165 ms), with a new browser context, so an empty cache, for every load.
+- **Moves:**
+  - Measured warm: the warm-up page runs every move once, untimed, then three passes run in fresh contexts.
+  - Cold: `--cold` measures the first use separately (lesson 53).
+  - Each interaction is timed by Event Timing, its longest event, as INP counts it. Frames are timed by an animation-frame sampler that does not count itself, alongside Long Animation Frames.
+- **Not a quiet machine:** the CPU stood at about 51% load with none of these tests running (other sessions share this laptop). Single long frames that come and go between passes are reported as they are.
+
+**The budgets (§14):**
+
+| What | Budget | Measured | |
+|---|---|---|---|
+| Component JavaScript, gzip, without React | ≤ 25 KB | 19.9 KB (57.2 KB minified; CSS adds 7.4 KB gzip) | met |
+| Images for the first view at 1440×900 | ≤ 900 KB | 583 KB (was 1,495 KB) | met |
+| LCP on fast 4G, 1440×900 | ≤ 2.2 s | 956–1,136 ms over 5 runs (the front garment is drawn at 1,159–1,217 ms) | met |
+| LCP on fast 4G, 390×844 at DPR 3 | ≤ 2.2 s | 948–1,008 ms (garment at 1,079–1,257 ms) | met |
+| The same phone with a 4x slower CPU (Lighthouse's mobile setting, beyond the brief) | ≤ 2.2 s | 2,236–2,548 ms, median 2,320 (garment at 2,819–3,146 ms) | **not met** |
+| CLS | ≤ 0.01 | 0.0002 at 1440, 0 on the phone (was 0.0004–0.001) | met |
+| INP for a rail step, a swatch, a size | ≤ 100 ms | steps 32–56, swatch 40, size 24 ms (worst of 3 passes) | met |
+| INP for everything else | (no budget) | drag 48, open 72, close 48, pans 40–56, choose 40 ms | |
+| Frame time p95 during rail moves, opening and the pan | ≤ 17.5 ms | 16.8–17.0 ms in every move of every pass | met |
+| Long frames ≥ 50 ms during any move | 0 | 0 in 2 of 3 passes; 1 in the third (choosing an accessory, 133 ms, with no script in the frame) | **not met every time** |
+| Animation frames while idle | 0 | 0 in 3 s, and 0 running animations, after the counter counted 93 during a step | met |
+
+**First use in a fresh browser (`--cold`):**
+- Most moves stay under 50 ms.
+- The first drag had a 450 ms frame (the hover tag's first draw).
+- The first opening, the first pan and the first choice had frames of 50 to 183 ms.
+- No script runs in those frames. It is the GPU compiling the shaders it needs the first time (lesson 53). A visitor's Chrome keeps its shader cache across sites and sessions, so this is the worst case.
+
+**What changed to get there:**
+- **Bytes:**
+  - The wall relief went from 2400 to 1600 px (518 → 193 KB, lesson 56).
+  - The tint's mask reuses the file the picture chose, not the largest one (lesson 54).
+  - The tray's pictures load on intent, and the pan waits for them to decode (lesson 55).
+  - The room is laid out only from a scene measured in its own layout, so a phone no longer asks for the wide layout's pictures too (815 → 627 KB, lesson 58).
+- **GPU:**
+  - The tints and wall shadows have their own layers: about ten times fewer rasters during moves (lesson 50).
+  - Both stations are hinted, so the rail's 130 layers stay alive while the tray is shown (lesson 51).
+  - The tray's lift, blur, dimming and set-back run on the compositor (lesson 52).
+  - The switch's underline moves by one transform (lesson 60).
+- **Tried and taken out:** a preload of the wall made the phone slower (lesson 57).
+- **First paint:** `data-unmeasured` gives a phone its top bar's layout before hydration (lesson 59).
+
+**No JavaScript (left from P5), on the production build:** `node scripts/stills/nojs.mjs` passes 8 of 8 at 1440 and 390 px:
+- the plain list shows all 14 pieces, each with its link, picture and price;
+- no control that needs scripts is shown;
+- there is no sideways scroll.
+
+Two faults turned up and are fixed (lesson 59): on a narrow screen the component had collapsed to its 56 px top bar, and the panel showed swatches, sizes and the pill.
+
+**Regression after the changes:**
+- `flows.mjs` 41 of 41 in light and in dark.
+- `everywhere.mjs` 125 of 125.
+- `motion.mjs`: 7 filmstrips, 0 problems.
+- Contrast: 22 states, 0 failures, lowest 5.23:1.
+
+**Not met, or not measured, said plainly:**
+- **LCP on a phone with a 4x slower CPU:** about 2.3 s, over the 2.2 s line. The room is laid out in the browser, after hydration (about 0.57 s of script and 0.44 s of the room's render at that speed). The fix would be a server-rendered rest view of the rail, which is a larger change than P6. It is left as a follow-up for Ramin to weigh.
+- **One long frame on choosing an accessory**, in 1 of 3 warm passes, on a loaded machine. The cause found so far (the tray's raster at its new scale) is fixed. What is left has no script in it.
+- **Real phones and a quiet machine:** none were available.
+
+**Lessons:** 60 in all (eleven in P6: 50–60).

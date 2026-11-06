@@ -25,11 +25,13 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 def wall() -> None:
     g = np.asarray(Image.open(SRC / "ph-plaster_grey_04-2k.jpg").convert("L")).astype(np.float32)
-    g = cv2.resize(g, (2400, 1500), interpolation=cv2.INTER_AREA)  # one tile, stretched to the wall's shape
+    # one tile, stretched to the wall's shape. 1600 px, not 2400: the scan is 2048 px, so more was an upscale,
+    # and the wall is the first view's largest picture (P6: 518 KB at 2400 and q78; here 1600 at q66)
+    g = cv2.resize(g, (1600, 1000), interpolation=cv2.INTER_AREA)
     g = (g - g.mean()) / (g.std() + 1e-6)
     g = np.clip(g, -2.6, 2.6)
     relief = 128 + 16 * g
-    Image.fromarray(np.clip(relief, 0, 255).astype(np.uint8)).save(OUT / "wall-relief.webp", "WEBP", quality=78, method=6)
+    Image.fromarray(np.clip(relief, 0, 255).astype(np.uint8)).save(OUT / "wall-relief.webp", "WEBP", quality=66, method=6)
 
 
 def tray() -> None:

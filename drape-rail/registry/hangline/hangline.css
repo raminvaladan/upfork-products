@@ -143,14 +143,13 @@
   bottom: -1px;
   left: 0;
   height: 2px;
-  width: 58px;
+  width: 1px;
   background: var(--hl-ink);
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.hl-switch-line[data-at="accessories"] {
-  transform: translateX(86px);
-  width: 86px;
+  transform-origin: 0 50%;
+  /* one transform (place and width as scaleX), on its own layer from the start: a width transition ran
+     layout on every frame, and a layer made only for the move pulled the room into it (P6) */
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
 }
 
 .hl-bar-end {
@@ -288,6 +287,7 @@
   opacity: calc(var(--hl-shadow) * var(--hl-k, 1));
   pointer-events: none;
   user-select: none;
+  will-change: transform, opacity;
 }
 
 .hl-wall-shadow[data-far] {
@@ -353,6 +353,9 @@
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   pointer-events: none;
+  /* its opacity changes every frame of a move: on its own layer that is the compositor's job, not a new
+     raster of the piece's photo (P6: about ten times fewer GPU rasters, LESSONS 50) */
+  will-change: opacity;
 }
 
 .hl[data-theme="dark"] .hl-piece:not([data-front]) .hl-tint,
@@ -1126,15 +1129,6 @@
   height: var(--hl-bar-h);
 }
 
-.hl[data-mode="phone"] .hl-switch-line {
-  width: 52px;
-}
-
-.hl[data-mode="phone"] .hl-switch-line[data-at="accessories"] {
-  transform: translateX(70px);
-  width: 78px;
-}
-
 .hl[data-mode="phone"] .hl-bag-button span:not(.hl-bag-count) {
   position: absolute;
   width: 1px;
@@ -1146,6 +1140,48 @@
 .hl[data-mode="phone"] .hl-bag-button {
   min-width: 44px;
   justify-content: center;
+}
+
+/* Before the component has measured itself (the server's markup, and until hydration) it renders as wide.
+   On a narrow screen the top bar takes its phone layout from the first paint all the same, so nothing in it
+   moves when the measured mode arrives (L-5XZP). */
+@media (max-width: 699px) {
+  .hl[data-unmeasured] {
+    --hl-bar-h: 56px;
+  }
+
+  .hl[data-unmeasured] .hl-bar {
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .hl[data-unmeasured] .hl-bar-store {
+    font-size: 24px;
+  }
+
+  .hl[data-unmeasured] .hl-switch {
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .hl[data-unmeasured] .hl-switch-item {
+    font-size: 14px;
+    height: var(--hl-bar-h);
+  }
+
+  .hl[data-unmeasured] .hl-bag-button span:not(.hl-bag-count) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .hl[data-unmeasured] .hl-bag-button {
+    min-width: 44px;
+    justify-content: center;
+  }
 }
 
 .hl[data-mode="phone"] .hl-body {
@@ -1400,7 +1436,10 @@
   position: absolute;
   inset: 0;
   transition: transform var(--hl-pan-ms, 820ms) cubic-bezier(0.65, 0, 0.35, 1);
-  will-change: auto;
+  /* Chrome keeps the layers of a station that waits off screen only while its transform is hinted: without
+     it, the rail's hundred layers were freed while the tray was shown and rastered again on the way back,
+     and the tray, mounted on intent, could not be rastered before its pan (P6, LESSONS 51) */
+  will-change: transform;
 }
 
 .hl-station-tray {
@@ -1829,12 +1868,18 @@
   transform: translate(-50%, -50%) rotate(var(--rot));
 }
 
+/* until its picture is decoded (the tray loads on intent, P6) */
+.hl-tray-piece:not([data-ready]) {
+  visibility: hidden;
+}
+
 .hl-tray-link {
   position: absolute;
   inset: 0;
   display: block;
   border-radius: 50%;
   transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
 }
 
 .hl-tray-link > img {
@@ -1853,10 +1898,14 @@
   transform: translate(3%, 4%);
   opacity: 0.55;
   transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.32s ease, filter 0.32s ease;
+  will-change: transform, opacity, filter;
 }
 
+/* the lift, the shadow's blur and the dimming run on the compositor: without their own layers, each frame of
+   choosing repainted the whole tray, oak surface and all (P6: 80 to 150 ms frames, LESSONS 51) */
 .hl-tray-img {
   transition: filter 0.3s ease;
+  will-change: filter;
 }
 
 /* lifted: a little larger, the shadow further, softer and lighter, as if the piece rose off the oak */
@@ -1904,6 +1953,9 @@
 
 .hl-station-tray .hl-tray-wrap {
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* the tray sets back to 0.96 when a piece is chosen: hinted, its layer keeps the raster it has, instead of
+     a new raster of the oak surface at the end of the move (P6: 50 to 133 ms frames, LESSONS 52) */
+  will-change: transform;
 }
 
 .hl-station-tray[data-chosen] .hl-tray-wrap {
@@ -2302,6 +2354,8 @@
     list-style: none;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    /* snapping aligns to the box's edge, not its padding, unless told */
+    scroll-padding-inline: 32px;
   }
 
   .hl[data-mode="wide"] .hl-fallback {
@@ -2334,6 +2388,46 @@
   .hl-fallback-price {
     font-variant-numeric: tabular-nums;
     color: var(--hl-muted);
+  }
+
+  /* every control of the room needs scripts: the list carries the pieces and their links instead (P6) */
+  .hl-counter-row,
+  .hl-swap,
+  .hl-rail-panel .hl-actions,
+  .hl-switch,
+  .hl-bar-end,
+  .hl-station-tray {
+    display: none;
+  }
+}
+
+/* without scripts the component never measures itself, so a narrow screen keeps the server's wide layout,
+   whose parts are placed absolutely: in a page that lets it grow (height: auto) it was 56 px tall, the top
+   bar alone. Here it flows instead: the list, then the words (P6). */
+@media (scripting: none) and (max-width: 699px) {
+  .hl {
+    height: auto;
+  }
+
+  .hl-body,
+  .hl-station,
+  .hl-scene {
+    position: static;
+    height: auto;
+    overflow: visible;
+    transform: none;
+  }
+
+  .hl-fallback {
+    position: static;
+    padding: 24px 16px;
+    scroll-padding-inline: 16px;
+  }
+
+  .hl[data-unmeasured] .hl-panel {
+    position: static;
+    width: auto;
+    padding: 8px 16px 32px;
   }
 }
 

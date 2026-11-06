@@ -244,6 +244,15 @@ function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onReady, priorit
   const left = HOOK_STEM_OFFSET * g.hookH - ph.hook[0] * w;
   const top = g.hookH - ph.hook[1] * h;
   const pad = ph.shadow.pad ?? 0.18;
+  // the tint is masked by the very file the picture chose from its srcset, so no second, larger copy loads
+  const tintEl = useRef<HTMLSpanElement | null>(null);
+  const setMask = useCallback((url: string) => {
+    const t = tintEl.current;
+    if (!t) return;
+    const v = `url("${url}")`;
+    t.style.setProperty("-webkit-mask-image", v);
+    t.style.setProperty("mask-image", v);
+  }, []);
   return (
     <a
       ref={elRef}
@@ -266,8 +275,15 @@ function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onReady, priorit
         style={{ left: left - pad * w, top: top - pad * w, width: w * (1 + 2 * pad), height: h + 2 * pad * w, transform: `translate3d(${0.05 * w}px, ${0.015 * h}px, ${-0.07 * w}px)` }}
       />
       <span className="hl-photo" data-hit={ph.outline ? "" : undefined} style={{ left, top, width: w, height: h }} onPointerEnter={() => onPointer(i)} onPointerLeave={() => onPointer(null)}>
-        <PhotoLayers ph={ph} w={w} onReady={() => onReady(i)} priority={priority} />
-        <span ref={tintRef} className="hl-tint" aria-hidden="true" style={{ WebkitMaskImage: `url(${ph.src})`, maskImage: `url(${ph.src})` } as CSSProperties} />
+        <PhotoLayers ph={ph} w={w} onReady={() => onReady(i)} onSrc={setMask} priority={priority} />
+        <span
+          ref={(el) => {
+            tintEl.current = el;
+            tintRef(el);
+          }}
+          className="hl-tint"
+          aria-hidden="true"
+        />
         {ph.outline ? <span className="hl-hit" aria-hidden="true" style={{ clipPath: `polygon(${ph.outline})` }} /> : null}
       </span>
       <Hook height={g.hookH} id={`h-${garment.id}`} />
@@ -277,7 +293,7 @@ function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onReady, priorit
 
 /** A colour change is a crossfade between two opaque, aligned pictures: the new one is decoded first, then
  * fades in on top of the old one, which stays fully opaque underneath until it is covered. */
-function PhotoLayers({ ph, w, onReady, priority }: { ph: Colourway["photo"]; w: number; onReady: () => void; priority: "high" | "low" }) {
+function PhotoLayers({ ph, w, onReady, onSrc, priority }: { ph: Colourway["photo"]; w: number; onReady: () => void; onSrc: (url: string) => void; priority: "high" | "low" }) {
   const first = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const el = first.current;
@@ -287,7 +303,11 @@ function PhotoLayers({ ph, w, onReady, priority }: { ph: Colourway["photo"]; w: 
     // (L-NK3G), and a decoded picture never shows half drawn (L-G4HZ)
     el.decode()
       .catch(() => undefined)
-      .then(() => live && onReady());
+      .then(() => {
+        if (!live) return;
+        onSrc(el.currentSrc || el.src);
+        onReady();
+      });
     return () => {
       live = false;
     };
@@ -307,6 +327,7 @@ function PhotoLayers({ ph, w, onReady, priority }: { ph: Colourway["photo"]; w: 
       .catch(() => undefined)
       .then(() => {
         if (!live) return;
+        onSrc(im.currentSrc || ph.src);
         setLayers((l) => [l[l.length - 1], { src: ph.src, srcSet: ph.srcSet, alt: ph.alt, fade: true }]);
         t = window.setTimeout(() => live && setLayers((l) => l.slice(-1)), 320);
       });

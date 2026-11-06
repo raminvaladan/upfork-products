@@ -11,18 +11,45 @@ import type { Accessory, GalleryImage, HanglineLabels } from "./types";
 
 type Fmt = (amount: number, currency: string) => string;
 
-export function Tray({ accessories, chosen, onChoose, labels, fmt, tray, trayRef }: {
+export function Tray({ accessories, chosen, onChoose, labels, fmt, tray, trayRef, onReady }: {
   accessories: Accessory[]; chosen: number | null; onChoose: (i: number) => void; labels: HanglineLabels; fmt: Fmt;
-  tray?: { src: string }; trayRef?: React.Ref<HTMLDivElement>;
+  tray?: { src: string }; trayRef?: React.Ref<HTMLDivElement>; onReady?: () => void;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  // every picture of the tray, and its surface, decoded before the tray is shown whole (onReady); a piece
+  // whose picture is late stays out of sight until it is decoded, never drawn half way down
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const root = list.current;
+    if (!root) return;
+    let live = true;
+    const imgs = [...root.querySelectorAll<HTMLImageElement>("img")];
+    const each = imgs.map((im) =>
+      im
+        .decode()
+        .catch(() => undefined)
+        .then(() => {
+          if (live && im.classList.contains("hl-tray-img")) im.closest("li")?.setAttribute("data-ready", "");
+        }),
+    );
+    if (tray) {
+      const s = new Image();
+      s.src = tray.src;
+      each.push(s.decode().catch(() => undefined));
+    }
+    Promise.all(each).then(() => live && onReady?.());
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const tagFor = hover ?? null;
   const a = tagFor != null ? accessories[tagFor] : null;
   return (
     <div className="hl-tray-wrap">
       <div ref={trayRef} className="hl-tray" style={tray ? ({ "--hl-tray-src": `url(${tray.src})` } as CSSProperties) : undefined}>
         <div className="hl-tray-light" aria-hidden="true" />
-        <ul className="hl-tray-list" aria-label={labels.accessories}>
+        <ul ref={list} className="hl-tray-list" aria-label={labels.accessories}>
           {accessories.map((x, i) => (
             <li
               key={x.id}

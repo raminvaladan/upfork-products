@@ -340,3 +340,82 @@ What I did not know before building this, written down as it happened, first att
 - **Happened:** the stills harness waited for every `<img>` to decode. The no-script fallback list's pictures are `loading="lazy"` and hidden, so they never load, and `__done` never came.
 - **Do:** wait for the pictures that will load (not `loading="lazy"`, or in view).
 - **Evidence:** `scripts/stills/harness.tsx`.
+
+## P6: performance (2026-11-06)
+
+### 50. A per-frame opacity on a child of a moving 3D piece re-rasters the piece: give it its own layer (kind: not-in-docs)
+
+- **Happened:** during the rail's moves the GPU ran about 3,180 raster jobs (1.0 to 1.3 s of GPU time) for only some 230 paints. Each queued piece's tint (the wall-coloured veil that sets it back by light) changes its opacity every frame. As part of the piece's layer, every change meant a new raster of the piece, photo and all.
+- **Do:** `will-change: opacity` on the tint, and `will-change: transform, opacity` on the wall shadows, which also change every frame. In an A/B on the same moves this cut raster jobs to about 336 and GPU raster to 120 to 180 ms. The hint on the pieces themselves added nothing and can pin a layer's raster scale, so it is left off. The front piece is as sharp as before (Laplacian variance 576 against 443 for a piece that travelled from the queue).
+- **Evidence:** `.review/probe14.mjs`, variants A to E; `.review/p6/ab-front3-A-vs-D.png`.
+
+### 51. Chrome frees a station that waits off screen: hint its transform to keep its layers (kind: not-in-docs)
+
+- **Happened:** while the tray was shown, the page had 5 layers instead of 130. The rail station sat wholly off screen with a static transform, outside the area Chrome keeps painted, so its layers were freed. The pan back created and rastered 69 layers again, among them a 2805 × 1629 px wall plane, with frames up to 100 ms. The other way round, the tray could not be rastered before its pan.
+- **Do:** `will-change: transform` on both stations. Chrome then keeps an away station's layers, and rasters a station that is about to come in ahead of time. The pan back went from 69 new layers to 18 repainted ones, and its longest frame from 83 to 17 ms (warm).
+- **Evidence:** `.review/probe16.mjs` (LayerTree paint counts per move), before and after.
+
+### 52. Filter and blur transitions on parts without their own layer repaint the whole tray (kind: my-mistake)
+
+- **Happened:** choosing an accessory lifts it, blurs and moves its shadow, and dims the other six with `filter: brightness() saturate()`, all as 0.3 s transitions. None had a layer of its own, so every frame repainted the tray, oak surface and all: frames of 80 to 150 ms.
+- **Do:** `will-change: transform` on each link, `will-change: transform, opacity, filter` on the shadows and `will-change: filter` on the pictures. The compositor runs the transitions.
+- **Then:** one long frame (50 to 133 ms) was left in about half the runs. The tray sets back to `scale(0.96)` as a piece is chosen, and at the end of that transition Chrome rastered the tray layer again at its new scale, oak surface included. `will-change: transform` on the tray's wrapper keeps the raster it has. The same choice measured 4 of 4 clean, against 2 long frames in 4 without the hint, and the look is unchanged.
+- **Evidence:** `scripts/stills/perf.mjs`, "choose an accessory"; `.review/probe22.mjs`.
+
+### 53. A fresh browser compiles the GPU's shaders on first use: warm up every move, and report cold apart (kind: tools)
+
+- **Happened:** the drag's first frame took 83 to 333 ms in some runs and 17 ms in others. With no CPU task over 25 ms, the trace showed the GPU process busy for up to 130 ms. The same drag in three fresh pages of one browser measured 83, 17 and 17 ms, and 17 ms every time with the hover tag hidden. The first time the tag's text and blurred shadow are drawn, the GPU compiles their shaders, and the warm-up page had never shown the tag.
+- **Do:** the warm-up page runs the whole move set once, untimed, and then each budget is measured in a fresh context. `--cold` skips that warm-up and gives the first-use cost, reported beside the warm numbers. A visitor's Chrome keeps its shader cache across sites and sessions, so cold is the worst case, not the common one.
+- **Evidence:** `.review/probe17.mjs`; `.review/p6/perf-warm.log` and `perf-cold.log`.
+
+### 54. The tint's mask loaded each photo a second time, at full size; DevTools' cache switch doubled it again (kind: my-mistake)
+
+- **Happened:** every garment front was fetched twice in the first view. The `<img>` chose its file from the srcset, and the tint's CSS mask named `photo.src`, the largest file. The measurement also had the cache turned off, which keeps a page from sharing even one in-flight download between two uses of the same file.
+- **Do:** the mask is set from the decoded picture's `currentSrc`, the file the browser already chose, written straight onto the tint before the piece is first drawn. A first visit is measured in a new browser context, whose cache starts empty, never with the cache turned off.
+- **Evidence:** `.review/p6/perf.json`, `images`: 30 requests and 1,495 KB before, 583 KB after all the P6 changes.
+
+### 55. The tray's pictures were in the first view's bytes: load them on intent, and pan only once they are decoded (kind: design)
+
+- **Happened:** the tray is off screen until the shopper asks for it, yet its seven pictures, their shadows and the 1800 px oak surface (about 216 KB) loaded with the rail.
+- **Do:**
+  - The tray mounts when the shopper heads for it: hover, focus or touch on the Accessories switch, or a piece's detail, where "wear it with" leads to the tray.
+  - The pan waits until every tray picture and the surface are decoded, at most 700 ms, so the tray never arrives half drawn (L-KEX9).
+  - The switch shows the press at once.
+  - A piece whose picture is later than the wait stays hidden until it is decoded.
+- **Evidence:** `hangline.tsx`, `setCategory` and `trayWait`; `tray.tsx`, `onReady`. The flows' pan checks, opaque on every frame, pass.
+
+### 56. The wall relief at 2400 px was an upscale of a 2048 px scan (kind: my-mistake)
+
+- **Happened:** the relief was the first view's largest file (518 KB) and its LCP element. The scan it comes from is 2048 px wide, so 2400 px only added bytes.
+- **Do:** 1600 × 1000 at WebP quality 66: 193 KB. Laid over the wall with soft-light, the screen differs by at most 4 levels in 255 (mean 0.3) at DPR 2.
+- **Evidence:** `.review/p6/wall-old-vs-new.png`; `scripts/photos/surfaces.py`.
+
+### 57. A preload of the LCP background made the phone slower: it competed with the scripts (kind: tools)
+
+- **Tried:** React's `preload()` for the wall, which is a CSS background the browser finds only once the stylesheet has applied.
+- **Happened:** at 1440 px nothing changed. On a phone with a 4x slower CPU, LCP went from 1.9 to 2.4 s to 2.3 to 3.2 s. On a phone the LCP lands when the room is drawn after hydration, and a high-priority wall took bandwidth from the scripts.
+- **Do:** no preload. Measure an LCP change on the slowest profile before keeping it.
+- **Evidence:** the two `perf.mjs --only load --runs 5` runs, before and after.
+
+### 58. A phone's first measurement is made in the server's wide layout: lay out the room only from a scene measured in its own layout (kind: my-mistake)
+
+- **Happened:** on a phone with a 4x slower CPU, two full renders of the room took 342 and 319 ms. The first was drawn from the scene's size in the wide layout, the only one the server can render. It was thrown away as soon as the phone layout applied, and it also requested pictures at the wide layout's sizes.
+- **Do:** the scene's size is stored with the layout it was measured in (the root's `data-mode` and `data-short`). The room is laid out only when that matches the current layout, and a layout effect measures again as soon as the new mode is in the page, before it paints. The phone then does one room render, and its first-view pictures fell from 815 to 627 KB.
+- **Evidence:** `.review/probe19.mjs` (trace of the phone load); `hangline.tsx`, `layoutKey`.
+
+### 59. The server's markup is the wide layout: a phone showed the wide top bar, and without scripts it showed nothing (kind: my-mistake)
+
+- **Happened, with scripts:** until hydration, a phone showed the top bar in its wide layout: "Your bag" wrapped, and the lamp crowded the switch.
+- **Happened, without scripts:**
+  - At 390 px the component was 56 px tall, the bar alone. The demo page lets it grow with its content on narrow screens, but the never-measured wide layout places its parts absolutely.
+  - At 1440 px the panel still showed swatches, sizes, the pill and the switch, none of which work without scripts.
+- **Do:**
+  - Until it has measured itself, the root carries `data-unmeasured`. Under `@media (max-width: 699px)` that gives the top bar its phone layout from the first paint, so nothing in it moves when the measured mode arrives (L-5XZP). The phone's layout shift went from 0.0004–0.001 to 0.
+  - Without scripts, a narrow screen flows (the list, then the words), and every control that needs scripts is hidden.
+- **Evidence:** `.review/probe18.mjs` (the phone load as stills); `scripts/stills/nojs.mjs`.
+
+### 60. The switch's underline animated its width: layout on every frame (kind: my-mistake)
+
+- **Happened:** the underline under Clothing and Accessories slid with `transform` and `width` transitions. The width ran layout on every frame of the pan, and the layer Chrome made only for the move pulled a 1440 × 837 px area into it.
+- **Do:** one transform, `translateX(x) scaleX(width)` on a 1 px line, with `will-change: transform` from the start. The old `data-at` rules, which nothing set any more, are gone.
+- **Evidence:** `.review/probe16.mjs`, "pan".
