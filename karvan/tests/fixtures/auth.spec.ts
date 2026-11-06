@@ -371,7 +371,7 @@ test.describe("getting back in", () => {
     await expect(page.locator('[data-form-alert="error"]')).toBeVisible()
     await page.locator("#login-password").fill(STRONG)
     await page.locator("[data-sign-in]").click()
-    await page.waitForURL((url) => url.pathname === "/")
+    await page.waitForURL((url) => url.pathname === "/account")
     expect(await role(page)).toBe("traveler")
     expect(urls.filter((url) => url.includes(STRONG) || url.includes("omid.karimi"))).toEqual([])
     expect(await storageDump(page)).not.toContain(STRONG)
@@ -526,6 +526,7 @@ test.describe("guards", () => {
     await page.waitForURL(/\/login\?next=%2Fonboarding$/)
   })
 
+  // The safe default is `LANDING.traveler`, My Karvan's overview since P6a.
   test("every refused next lands on the safe default after signing in", async ({ page }) => {
     await prepare(page)
     // Any request for the other site is answered here and written down, so a way out shows as what it is, not as a DNS error.
@@ -556,7 +557,7 @@ test.describe("guards", () => {
       await ready(page, "login")
       await page.locator('[data-demo-chip="traveler"]').click()
       await page.locator("[data-sign-in]").click()
-      await page.waitForURL((url) => url.pathname === "/", { timeout: 30_000 })
+      await page.waitForURL((url) => url.pathname === "/account", { timeout: 30_000 })
       // Where each one landed, in the run's log: the proof either way (LESSONS P5b.14).
       // eslint-disable-next-line no-console
       console.log(`next ${evil} -> ${page.url()}${left.length > 0 ? ` (asked the other site for ${left.join(", ")})` : ""}`)

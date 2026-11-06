@@ -23,6 +23,15 @@ export function PillTabs<Id extends string>({ tabs, value, onChange, label, idPr
       if (tab) setPill({ x: tab.offsetLeft, width: tab.offsetWidth })
     }
     measure()
+    // A strip wider than its box (a trip's seven tabs on a phone) shows the chosen tab, also when the address opened it. The strip
+    // scrolls sideways by itself; `scrollIntoView` would also move the page to the strip, which can be a screen below (LESSONS P6a.11).
+    const chosen = element.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (chosen && element.scrollWidth > element.clientWidth) {
+      const box = element.getBoundingClientRect()
+      const at = chosen.getBoundingClientRect()
+      if (at.right > box.right) element.scrollLeft += at.right - box.right
+      else if (at.left < box.left) element.scrollLeft -= box.left - at.left
+    }
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     for (const tab of element.querySelectorAll("[role=tab]")) observer.observe(tab)

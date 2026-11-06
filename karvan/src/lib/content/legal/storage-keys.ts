@@ -24,6 +24,15 @@ export const storageKeys: StorageKey[] = [
     personal: false,
   },
   {
+    key: "karvan-account-rail",
+    where: "local",
+    holds: {
+      en: "Whether you folded My Karvan's side menu down to its icons.",
+      fa: "اینکه منوی کنار «کاروان من» را تا اندازهٔ آیکون‌ها جمع کرده‌اید یا نه.",
+    },
+    personal: false,
+  },
+  {
     key: "karvan-wishlist",
     where: "local",
     holds: {

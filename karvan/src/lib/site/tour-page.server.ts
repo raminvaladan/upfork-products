@@ -143,6 +143,18 @@ export const pdfResource = async (slug: string, locale: Locale): Promise<Itinera
   }
 }
 
+/** What a booked trip's page needs of its tour (§9.3, P6a): the days, the stays, the dates it could move to, the extras, and the facts a traveler packs by. The same public data as the tour page, on intent. */
+export type TripResource = Pick<TourPageData, "id" | "slug" | "title" | "place" | "country" | "countryCode" | "startCity" | "endCity" | "days" | "ageMin" | "photos" | "itinerary" | "stays" | "departures" | "extras" | "booking"> & {
+  know: Pick<TourPageData["know"], "visa" | "packing" | "climate" | "climatePlace" | "timezone" | "health">
+}
+
+export const tripResource = async (slug: string, locale: Locale): Promise<TripResource | null> => {
+  const page = await getTourPage(slug, locale)
+  if (!page) return null
+  const { id, title, place, country, countryCode, startCity, endCity, days, ageMin, itinerary, stays, departures, extras, booking, know } = page
+  return { id, slug: page.slug, title, place, country, countryCode, startCity, endCity, days, ageMin, photos: page.photos.slice(0, 4), itinerary, stays, departures, extras, booking, know: { visa: know.visa, packing: know.packing, climate: know.climate, climatePlace: know.climatePlace, timezone: know.timezone, health: know.health } }
+}
+
 /** One row of /compare. */
 export const compareResource = async (slug: string, locale: Locale): Promise<CompareTour | null> => {
   const detail = await toursApi.detail(slug)

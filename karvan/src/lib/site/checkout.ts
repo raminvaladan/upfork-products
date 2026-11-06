@@ -286,7 +286,8 @@ export const kindForAge = (age: number): TravelerKind => (age <= INFANT_AGE_LIMI
 
 /** The lead signs for the booking, so an adult in the ordinary sense, not only in fare. */
 export const LEAD_MIN_AGE = 18
-const EXPIRY_WARN_MONTHS = 6
+/** A passport should stay valid this many months after you come home: the common rule, and what the checkout warns by. Not every country asks it (DECISIONS P6a.9). */
+export const EXPIRY_WARN_MONTHS = 6
 
 const ARABIC_SCRIPT = /\p{Script=Arabic}/u
 const LATIN_NAME = /^[\p{Script=Latin}\s'’.-]+$/u

@@ -229,3 +229,66 @@ export function refundTiers(freeCancellation: boolean): RefundTier[] {
   const edges = freeCancellation ? [FREE_CANCELLATION_DAYS, 0] : [BALANCE_DUE_DAYS, 30, 0]
   return edges.map((fromDays, index) => ({ fromDays, toDays: index === 0 ? null : (edges[index - 1] as number) - 1, refundPct: refundPct(fromDays, freeCancellation) }))
 }
+
+// ---- A booked trip changed (P6a): one way to re-price it, so the preview and the booking can't disagree ------------------------------
+
+export type RequoteChange = { unitPriceCents?: number; adults?: number; children?: number; infants?: number; addExtras?: QuoteExtra[] }
+
+/**
+ * A booking's own lines read back into `quote`, one thing changed, and priced again: a new date's seat price, a traveler more, an extra.
+ * Children and infants follow the seat price as they always do; a coupon's discount stays the amount it was when booked (DECISIONS
+ * P6a.10), and taxes follow the new subtotal. With no change it gives back the booking's own total, to the cent (a unit test holds it).
+ */
+export function requote(lines: readonly BookingLine[], units: Readonly<Record<string, "per_person" | "per_booking">>, change: RequoteChange = {}): Quote {
+  const find = (kind: BookingLine["kind"]) => lines.find((item) => item.kind === kind)
+  const adult = find("adult")
+  const single = find("single_supplement")
+  const discount = find("discount")
+  const seatsBefore = lines.filter((item) => item.kind === "adult" || item.kind === "child" || item.kind === "infant").reduce((sum, item) => sum + item.quantity, 0)
+  const extras: QuoteExtra[] = lines
+    .filter((item) => item.kind === "extra" && item.extraId !== null)
+    .map((item) => ({ id: item.extraId as string, name: item.label, priceCents: item.unitCents, unit: units[item.extraId as string] ?? (item.quantity === seatsBefore && seatsBefore > 1 ? "per_person" : "per_booking") }))
+  const code = discount ? discount.label.en.replace(/^Coupon /, "") : ""
+  return quote({
+    unitPriceCents: change.unitPriceCents ?? adult?.unitCents ?? 0,
+    singleSupplementCents: single?.unitCents ?? 0,
+    adults: change.adults ?? adult?.quantity ?? 1,
+    children: change.children ?? find("child")?.quantity ?? 0,
+    infants: change.infants ?? find("infant")?.quantity ?? 0,
+    singleRooms: single?.quantity ?? 0,
+    extras: [...extras, ...(change.addExtras ?? [])],
+    coupon: discount ? { code, kind: "fixed", value: -discount.amountCents, minSpendCents: 0 } : null,
+  })
+}
+
+/**
+ * The schedule after a booked price changes. Parts already paid stay as they were. A dearer trip puts the difference on the last part
+ * still open, or due today when nothing is open; a cheaper one takes it off the open parts, last first; and if what's been paid is now
+ * more than the price, the schedule becomes the price paid at once and the rest is a refund. The parts always add up to the new total.
+ */
+export function amendSchedule(schedule: readonly ScheduleItem[], paidCents: number, totalCents: number, today: ISODate): { schedule: ScheduleItem[]; refundCents: number } {
+  if (paidCents >= totalCents) return { schedule: [{ kind: "full", dueDate: (schedule[0] as ScheduleItem).dueDate, amountCents: totalCents }], refundCents: paidCents - totalCents }
+  let covered = 0
+  const kept: ScheduleItem[] = []
+  const open: ScheduleItem[] = []
+  for (const item of schedule) {
+    if (open.length === 0 && covered + item.amountCents <= paidCents) {
+      covered += item.amountCents
+      kept.push(item)
+    } else open.push({ ...item })
+  }
+  const rest = totalCents - covered
+  if (open.length === 0) return { schedule: [...kept, { kind: "balance", dueDate: today, amountCents: rest }], refundCents: 0 }
+  // The open parts must now sum to `rest`: give the change to the last, and if a cut empties it, carry the rest to the one before.
+  while (open.length > 0) {
+    const others = open.slice(0, -1).reduce((sum, item) => sum + item.amountCents, 0)
+    const last = open[open.length - 1] as ScheduleItem
+    if (rest - others > 0) {
+      last.amountCents = rest - others
+      break
+    }
+    open.pop()
+  }
+  const dated = open.map((item) => (item.dueDate < today ? { ...item, dueDate: today } : item))
+  return { schedule: [...kept, ...dated], refundCents: 0 }
+}

@@ -5,7 +5,7 @@ import { chargedAmount, chargedUnits, RATES } from "@/lib/currency"
 import { byId, type CollectionName, type Db, type RowOf } from "@/lib/mock/db"
 import { SARA_ID } from "@/lib/mock/ids"
 import { codeOf } from "@/lib/mock/rng"
-import { couponProblem, paymentSchedule, quote, refundPct, type PaymentPlan, type QuoteExtra } from "@/lib/pricing"
+import { amendSchedule, couponProblem, paymentSchedule, quote, refundPct, requote, type PaymentPlan, type Quote, type QuoteExtra, type RequoteChange } from "@/lib/pricing"
 import type { Extra, TourCore } from "@/lib/schemas/catalog"
 import type { Booking, GiftCard, Invoice, Lead, Payment, PaymentMethod, Refund, Review, ScheduleItem } from "@/lib/schemas/commerce"
 import type { DisplayCurrency } from "@/lib/schemas/common"
@@ -562,6 +562,129 @@ export function cancelBooking(db: Db, bookingId: string, reason: Refund["reason"
     collectionOf(draft, "audit").created[event.id] = event
   })
   return { booking: { ...booking, status: "cancelled", cancelledAt: now }, refund }
+}
+
+// ---- My Karvan (P6a): a traveler changing their own trip --------------------------------------------------------------------
+
+/** A booking the session's customer may change: theirs, and neither cancelled nor over. Anyone else's reads as not found, as on the page. */
+function ownChangeable(db: Db, bookingId: string, customerId: string) {
+  const booking = byId(db.bookings, bookingId)
+  if (!booking || booking.customerId !== customerId) throw new ApiError("not_found", `booking ${bookingId}`)
+  if (booking.status === "cancelled" || booking.status === "completed") throw new ApiError("invalid", "This trip can't be changed")
+  return booking
+}
+
+export const extraUnits = (db: Pick<Db, "extras">) => Object.fromEntries(db.extras.map((extra) => [extra.id, extra.unit])) as Record<string, Extra["unit"]>
+
+/** A new price on a booking: the lines, the total, the schedule by `amendSchedule`, the status by what's paid, and a refund when what's paid is now more than the price. */
+function applyPrice(db: Db, booking: Booking, priced: Quote, patch: Partial<Booking>): { booking: Booking; refund: Refund | null } {
+  const money = bookingMoney(db, booking)
+  const { schedule, refundCents } = amendSchedule(booking.schedule, money.paidCents, priced.totalCents, demoToday())
+  const paidUp = money.paidCents >= priced.totalCents
+  const status: Booking["status"] = booking.status === "deposit_paid" || booking.status === "fully_paid" ? (paidUp ? "fully_paid" : "deposit_paid") : booking.status
+  const paymentRow = db.payments.find((payment) => payment.bookingId === booking.id && payment.status === "succeeded")
+  const refund: Refund | null =
+    refundCents > 0 && paymentRow
+      ? { id: `rfd-${freshId("v")}`, bookingId: booking.id, customerId: booking.customerId, paymentId: paymentRow.id, amountCents: refundCents, status: "pending", reason: { en: "The new dates cost less", fa: "تاریخ تازه ارزان‌تر است" }, requestedAt: nowInstant(), processedAt: null, processedBy: null }
+      : null
+  const next: Booking = { ...booking, ...patch, lines: priced.lines, totalCents: priced.totalCents, schedule, status }
+  updateOverlay((draft) => {
+    const bookings = collectionOf(draft, "bookings")
+    bookings.patched[booking.id] = { ...bookings.patched[booking.id], ...patch, lines: priced.lines, totalCents: priced.totalCents, schedule, status }
+    if (refund) collectionOf(draft, "refunds").created[refund.id] = refund
+    const event = audit("booking.edited", "booking", booking.id, booking.customerId)
+    collectionOf(draft, "audit").created[event.id] = event
+  })
+  return { booking: next, refund }
+}
+
+/** An extra added from a trip's Add-ons tab, at the catalogue's price, through `requote`: the same sum the tab previewed. */
+export function addBookingExtra(db: Db, bookingId: string, customerId: string, extraId: string) {
+  const booking = ownChangeable(db, bookingId, customerId)
+  const tour = byId(db.tours, booking.tourId) as TourCore
+  const extra = byId(db.extras, extraId)
+  if (!extra || !offeredExtraIds(tour).includes(extraId)) throw new ApiError("invalid", "This tour doesn't offer that")
+  if (booking.lines.some((line) => line.extraId === extraId)) throw new ApiError("invalid", "Already on this trip")
+  const added: QuoteExtra = { id: extra.id, name: extra.name, priceCents: extra.priceCents, unit: extra.unit }
+  return applyPrice(db, booking, requote(booking.lines, extraUnits(db), { addExtras: [added] }), {})
+}
+
+export type TravelerInput = Pick<Traveler, "name" | "kind" | "relationship" | "gender" | "dateOfBirth" | "nationality" | "passport" | "dietary" | "medicalFlag" | "accessibilityFlag"> & { id?: string; save: boolean }
+
+/**
+ * A traveler saved from a trip's Travelers tab. An existing row of this customer is edited in place. A new one names a seat already paid
+ * for, or, with every seat named, adds a seat at the fare of their age, re-priced by `requote`: the change the tab previewed.
+ */
+export function saveBookingTraveler(db: Db, bookingId: string, customerId: string, input: TravelerInput) {
+  const booking = ownChangeable(db, bookingId, customerId)
+  const { id, save, ...fields } = input
+  if (id) {
+    const row = byId(db.travelers, id)
+    if (!row || row.customerId !== customerId || !booking.travelerIds.includes(id)) throw new ApiError("not_found", `traveler ${id}`)
+    return { traveler: updateRecord(db, "travelers", id, fields), booking, refund: null }
+  }
+  const traveler: Traveler = { ...fields, id: `trv-${freshId("v")}`, customerId, ...(save ? {} : { bookingOnly: true }) }
+  const seats = booking.adults + booking.children + booking.infants
+  createRecord("travelers", traveler)
+  const travelerIds = [...booking.travelerIds, traveler.id]
+  if (booking.travelerIds.length < seats) {
+    updateRecord(db, "bookings", booking.id, { travelerIds })
+    return { traveler, booking: { ...booking, travelerIds }, refund: null }
+  }
+  const party = { adults: booking.adults + (fields.kind === "adult" ? 1 : 0), children: booking.children + (fields.kind === "child" ? 1 : 0), infants: booking.infants + (fields.kind === "infant" ? 1 : 0) }
+  return { traveler, ...applyPrice(db, booking, requote(booking.lines, extraUnits(db), party), { travelerIds, ...party }) }
+}
+
+/** Another date of the same tour, at its own price, re-priced by `requote`: the fare difference the Manage tab showed. */
+export function moveBookingDates(db: Db, bookingId: string, customerId: string, departureId: string) {
+  const booking = ownChangeable(db, bookingId, customerId)
+  const departure = departureById(db, departureId)
+  const seats = booking.adults + booking.children + booking.infants
+  if (!departure || departure.tourId !== booking.tourId || departure.cancelled || departure.startDate <= demoToday() || departure.id === booking.departureId) throw new ApiError("invalid", "That date can't be booked")
+  if (departure.seatsLeft < seats) throw new ApiError("invalid", "Not enough seats on that date")
+  const change: RequoteChange = { unitPriceCents: departure.salePriceCents ?? departure.priceCents }
+  return applyPrice(db, booking, requote(booking.lines, extraUnits(db), change), { departureId: departure.id, startDate: departure.startDate, endDate: departure.endDate })
+}
+
+/** The first message about a trip: a thread with the trip's own coordinator, in the reader's language. Later ones go through `sendThreadMessage`. */
+export function startBookingThread(db: Db, bookingId: string, customerId: string, input: { subject: string; body: string; language: "en" | "fa"; topic: Thread["topic"] }): Thread {
+  const booking = byId(db.bookings, bookingId)
+  if (!booking || booking.customerId !== customerId) throw new ApiError("not_found", `booking ${bookingId}`)
+  const highest = db.threads.reduce((top, thread) => Math.max(top, Number(thread.id.slice(4))), 0)
+  const thread: Thread = {
+    id: `TCK-${String(highest + 1).padStart(4, "0")}`,
+    customerId,
+    bookingId,
+    language: input.language,
+    subject: input.subject,
+    topic: input.topic,
+    priority: "normal",
+    status: "open",
+    assigneeId: booking.assigneeId,
+    satisfaction: null,
+    unreadByStaff: true,
+    unreadByCustomer: false,
+    messages: [{ id: `msg-${freshId("v")}`, from: "customer", staffId: null, body: input.body, createdAt: nowInstant() }],
+  }
+  return createRecord("threads", thread)
+}
+
+/** Cancelling and paying from My Karvan: the console's own rules, after checking the trip is the session's. */
+export function cancelOwnBooking(db: Db, bookingId: string, customerId: string, reason: Refund["reason"]) {
+  ownChangeable(db, bookingId, customerId)
+  return cancelBooking(db, bookingId, reason)
+}
+
+export function payOwnBooking(db: Db, bookingId: string, customerId: string, amountCents: number, method: PaymentMethod) {
+  ownChangeable(db, bookingId, customerId)
+  return recordPayment(db, bookingId, amountCents, method)
+}
+
+/** A reply in a trip's own thread, only if the thread is the session's. */
+export function replyOwnThread(db: Db, threadId: string, customerId: string, body: string) {
+  const thread = byId(db.threads, threadId)
+  if (!thread || thread.customerId !== customerId) throw new ApiError("not_found", `thread ${threadId}`)
+  return sendThreadMessage(db, threadId, "customer", body)
 }
 
 export function setBookingStatus(db: Db, bookingId: string, status: Booking["status"]) {

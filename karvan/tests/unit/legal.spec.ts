@@ -42,7 +42,7 @@ test.describe("the legal pages against the code", () => {
       for (const match of text.matchAll(/["'`](karvan[-:][a-z-]+)["'`]/g)) found.add(match[1] as string)
     }
     // Events, a slot name and form field names, not storage.
-    const notStorage = /^(karvan:(loading|loaded|load-failed|network-changed|open-booking)|karvan-image|karvan-ref|karvan-who)$/
+    const notStorage = /^(karvan:(loading|loaded|load-failed|network-changed|open-booking|account-rail)|karvan-image|karvan-ref|karvan-who)$/
     const written = [...found].filter((key) => !notStorage.test(key)).sort()
     expect(storageKeys.map((row) => row.key).sort()).toEqual(written)
   })

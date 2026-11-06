@@ -4229,6 +4229,13 @@
    "note": "The marks are the property of their owners and appear only where the brief calls for them: card brands at checkout, store badges, social sign-in and social links."
   },
   {
+   "name": "Country outlines: Natural Earth 1:110m, through world-atlas 2.0.2",
+   "what": "The travel map in My Karvan, as SVG paths in public/maps/world.json made by scripts/build-world-map.mjs.",
+   "licence": "Public domain (Natural Earth); world-atlas's packaging, ISC",
+   "licenceUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+   "url": "https://github.com/topojson/world-atlas"
+  },
+  {
    "name": "Illustrations, textures and the Karvan mark",
    "what": "Drawn for this template in code (suitcase, compass, passport, map pin, boarding pass, tent, camel caravan, the girih and topographic textures).",
    "licence": "MIT, with the rest of the template",

@@ -1830,3 +1830,180 @@ The orchestrator ran `safeNext` on `de5163b` and found paths that pass the first
 The whole fixture suite wasn't run again: the orchestrator's run on this commit is the whole run (BUILD-RULES "Time" 3).
 
 **Open, for the orchestrator or P8:** that earlier-day test failed in both of P5b's e2e runs (two workers), on two different pages, and passed 5 of 5 alone each time. It passed in P5a's run. I can't say P5b has nothing to do with it: the shell's header and session code is on every page. The two sources are above.
+
+## P6a — My Karvan I: the account shell, overview, My Trips and a trip's page (2026-11-06 and 07)
+
+The three routes of PLAN's P6a, both languages, all `built`: `/account`, `/account/trips`, `/account/trips/[ref]`, with the app shell every `/account/*` page sits in. P6b's pages (wishlist, payments, rewards, reviews, travelers, messages, notifications, settings) are linked and answer 404 until P6b.
+
+### Time (BUILD-RULES "Time")
+
+| Stage | Start | End |
+|---|---|---|
+| Reading, preflight | 19:19 | 19:35 |
+| Building: the data layer, the shell, the overview, My Trips, the trip page and its seven tabs, two PDFs, the strings, the unit tests | 19:35 | 20:24 |
+| First three builds, their sheets and weights, the fixes they showed | 20:24 | 21:15 |
+| Own spec on a fixture build (20 of 24 passed) | 21:15 | 21:44 |
+| **Stopped: the app restarted and the run's tasks were lost** (the laptop didn't reboot; nothing was lost on disk) | 21:44 | 23:20 |
+| The four failures: three test fixes on the same fixture build (3 passed), a fixture rebuild for the file inputs' names (the search button's name left), one more for that, own spec whole: 24 of 24 | 23:20 | 23:39 |
+| Repeat runs of the new timer, observer and position tests: 39 of 40, the typing line's fix, 10 of 10 | 23:39 | 23:49 |
+| Two plain builds and their weight runs, with the tier card's and the weather's shifts fixed between them: the final build | 23:49 | 23:59 |
+| On the build of 23:59: checks, unit tests, typecheck, lint, then the sheets and axe of every state, two runs at a time (0.2 to 0.5 GB free of 7.8; the first sheet run died at 00:28 and was resumed) | 00:00 | 01:09 |
+| The tab strip seen on those sheets (00:58): the fix, its test and lesson, the final build | 00:58 | 01:12 |
+| On the final build: where strips overflow, sheets and axe at 390 and 768, motion, paused documents, typecheck, lint, e2e | 01:12 | 01:44 |
+| P4c's earlier-day test alone, `--repeat-each=5`, and what moves | 01:44 | 01:52 |
+| The whole fixture suite, once, on mains: 427 of 429 | 01:52 | 03:04 |
+| The two failures: my countdown test fixed and 5 of 5 alone; P4a's home axe test 5 of 5 failed alone, and why | 03:04 | 03:11 |
+| PROGRESS, the commit and the push | 03:11 | 03:25 |
+
+### What was built
+
+- **My Karvan's own shell** (§9, row 34; `components/account/shell.tsx`, `(account)/layout.tsx`). No marketing header or footer. A sidebar of the brief's ten places that folds to icons on a button from 1280 px and remembers it (`karvan-account-rail`, read by the boot script before the first paint, so neither a reload nor reading the session moves anything), an icon rail from 768 to 1279 with each name on hover and keyboard focus, and under 768 the phone's tab bar: Home, Trips, Saved, Messages and More, which opens the other six, the tier card, language and currency and "Book a new trip" in a sheet (DECISIONS P6a.4, P6a.5). The bar is the site dock's own `BottomTabs`, now shared, sitting in the focused dock with the consent card and the Demo Navigator's pill, with the home indicator's inset under it. The top bar has search (the site's palette), currency and language, notifications and the avatar's menu (the site's own popovers: sign-out through the store), and "Book a new trip". The tier card's ring, tier and points come from the reward rows (`rewardStanding`), the numbers P6b's rewards page reads, with the referral shortcut. `RouteGuard needs="traveler"` wraps the shell.
+- **Whose rows** (DECISIONS P6a.1). `useAccount` reads the session, then `/api/account/me` (the demo traveler's seeded rows, a static file like `/api/checkout/me`) or nothing for an account made here, lays the overlay on with the book's own `applyCollection`, and keeps only the session customer's rows; it re-reads whenever the overlay changes. An admin gets the staff notice (P6a.2). Public facts come from `/api/account/<locale>/catalog` and `/api/tours/<locale>/<slug>/trip`. Writes go through the book on the press.
+- **Overview** (§9.1, row 35). The next trip's hero: photograph, title, dates and route, status, a live countdown to day one at 09:00 the operator's time (`Countdown` and `useSecondNow`, a whole hour so the last tick lands on it, days, hours and minutes so it doesn't pull the eye), typical weather for that month and place labelled as averages and not a forecast (P6a.7), and quick actions: itinerary, documents, pay balance with the amount, message coordinator. The readiness checklist with its ring, seven items computed from the booking and its traveler rows, each a link to the tab that fixes it (P6a.6). Four stat tiles with sparklines of how each number grew, trip by trip. Passport stamps (the brand's own `Stamp`, one per completed trip) beside the travel map, an SVG of Natural Earth's countries with the visited ones filled and the next trip's outlined (P6a.8). A recommendations rail "Because you saved …" from the hearts and the wishlist boards, or the onboarding styles (`pickTours`), price drops comparing each saved tour's best price with its regular one, recent activity from the rows themselves, and the referral card. No trip ahead and no trips at all are both designed pages.
+- **My Trips** (§9.2, row 36). Upcoming, Past, Cancelled and Requests with counts; search, status and year filters and three sorts, all in the address (`useUrlFilters`), so Back and a reload keep them. Equal-height trip cards, clickable anywhere, each with its status, dates, the travelers' faces (seats not yet named are counted), a payment bar and its next action as a real link: pay with the amount, see how to pay a transfer, name travelers, itinerary, documents, write a review, follow a refund, book it again. One trip alone is a wide row. Requests are the custom-trip leads with the customer's e-mail, with the lead's stage as a five-step bar (P6a.16). Every empty tab is illustrated with "Explore tours", and a search with no match clears in one press.
+- **A trip** (§9.3, row 37). P5a's boarding pass (ref, route, dates, travelers, lead, total, the QR to `/track-booking`) and P4c's status line, the same `bookingTimeline` through `timelineOf`, drawn down the card on a phone and across it from 1024 px; a cancelled trip gets its own panel instead. Seven tabs in one tablist (arrows, Home and End, reading order in Persian), each in the address, each tab's code a chunk of its own fetched on hover, focus or press. A dot on the tab whose action is waiting.
+  - **Itinerary**: the days on the trip's own dates, each with its places, meals and overnight stay, and "Add to calendar" per day (`buildIcs`, a UID per day); the route drawn by the tour page's `RouteStill`; where you meet; where you sleep, night by night; what to pack.
+  - **Documents**: e-tickets, voucher, invoice, and two new ones, a visa support letter and an insurance certificate, each a PDF made on the press by P5a's kit, in the reader's language. A document waits until it has something true to say. The offline line says only that a downloaded PDF is a file on the device.
+  - **Travelers**: the `travelers` rows, edited in place with the checkout's own fields and `travelerProblems`; passports checked against the trip's dates with the rule written on the tab (P6a.9); adding a traveler names a paid seat at no cost, or adds a seat at the fare of their age with the exact price change shown before anything is saved (`requote`, P6a.10).
+  - **Payments**: the schedule from `booking.schedule` in exact parts, the balance's countdown to the end of its due day, "Pay now" with P5a's card form, demo cards, verdicts and `recordPayment` (P6a.12), receipts with the charged currency, the invoice, refunds with their status.
+  - **Add-ons**: the tour's real extras, each priced for this party with taxes by `requote`, the button saying the exact amount; one insurance per booking.
+  - **Messages**: the thread with the trip's coordinator, the first message starting it; files kept in the browser with a 5 MB limit; the typing line, then "Delivered, replies within one working day" (P6a.11, P6a.15).
+  - **Manage**: change dates with each date's fare difference and what it does to the payments; request a change through the coordinator; and the cancel flow, reason, then the sum with the tiers and today marked, then the confirmation, then what happened, refund by `cancelQuote` = `refundPct` (P6a.13, P6a.14). The booking moves to Cancelled through the overlay; the card keeps its "done" (LESSONS P5b.11).
+  - **After a trip**: "How was …?" with overall and four category stars, a few prompted words, who you travelled with, and photos that stay in the browser; it writes the `reviews` row P6b's reviews page reads, and its thanks stays on screen.
+- **Status**: an unknown or someone else's reference gets the same 200 page and words; a malformed one a server 404 (P6a.3). Every account page is `noindex` in its metadata and in the registry.
+
+### Weight, on `next start`, in installed Chrome
+
+`npx tsx scripts/qa/account.mts weight 289.2`, signed in as the demo traveler. Gzipped, on top of the shell's 289.2 KB (P5a's figure), warmed, both languages, 390 and 1440. JS is the same in all four readings; the document is English to Persian; LCP and CLS are the highest of the four. The laptop was on mains with CPU near 100% from the Hangline and Turnrail sessions' builds and tests (read at 23:56), so LCP is the noisiest column.
+
+| Page | JS | Target | Document | Target | LCP (highest) | CLS (highest) |
+|---|---|---|---|---|---|---|
+| `/account` | +59.6 KB | 90 | 24.0 to 26.5 KB | 70 | 904 ms (one run read 7,988 under load) | 0.00004 (the weather label's placeholder, Known gaps) |
+| `/account/trips` | +49.7 KB | 70 | 24.8 to 27.4 KB | 60 | 632 ms | 0.00004 (the Persian font swap) |
+| `/account/trips/TRV-W4CA9N`, first tab | +63.9 KB | 90 | 27.2 to 30.2 KB | 70 | 1,696 ms | 0.00001 |
+
+Every JavaScript and document target met. **Not on the first measurement:** the trip page was +91.5 KB, over by 1.5, because importing the boarding pass and the status line from their pages' files brought the checkout success page and its tour cards along (LESSONS P6a.3); the overview carried the password strength code for one function (P6a.2). CLS at 390 on the overview was 0.0148, the weather chips' second row and their label's second line arriving; held now (`min-height`), and the weather sits beside the countdown so its width can't move it. Each tab after the first loads its own code on intent (the keyboard test reads the scripts arriving). The pages' data, not JavaScript: `/api/account/me` 67.5 KB (9.6 gzipped), the catalog 24.8 KB (5.6), a tour's `trip` file 12.0 KB (4.2), sent uncompressed by `next start` (LESSONS P6a.9); the world map's file 31.4 KB gzipped, a screen before the map.
+
+**Measured design checks.** Folding the sidebar at 1440, the first icon's x was the same pixel on every frame (28.0 in English, 1392.0 in Persian) while the sidebar went from 264 to 76 px. In Persian at 390 each tab is 77.6 px wide and its word takes 19 to 33 px (DECISIONS P6a.4).
+
+### Checks
+
+Run on the final code, one run at a time on :6602 except where two QA runs shared it, on mains. Other sessions' builds and tests (Hangline, Turnrail) kept the CPU near 100% and the free memory between 0.2 and 0.5 GB of 7.8 the whole time.
+
+| Check | Result |
+|---|---|
+| typecheck, lint, build | clean: `typecheck 0` and `lint 0` after the last change (01:35); the final build `build 0` (01:09 to 01:12) |
+| test:unit | 276 passed (2.0m), 12 of them `tests/unit/account.spec.ts`: another customer's rows never reach the account, the mutations refuse another's booking, re-pricing every booking in the book with no change gives its own total to the cent, a changed schedule adds up and turns an overpayment into a refund, the preview's total is the booking's, the cancel calculator against `cancelBooking` on each tier of both policies, the phases and next actions and status line from the rows, the overview's counts, the fold's key in the storage notice. Run on the code before the tab-strip change, which no unit test reaches |
+| tokens | Token guard: 640 files under src/, no raw colours, no physical direction classes |
+| contrast | 1020 pairs in 12 themes: 0 below their minimum; 0 chart palettes under the colour-vision floor (0.06) |
+| messages | 4399 keys in en and fa, same keys and arguments; routes namespace 129 of 129 |
+| seed:check, images:check | "All volumes match", "Every number agrees"; `images: ok` (284 of 284 slots). The first `images:check` (00:03) failed: I had edited `docs/CREDITS.md` by hand for the map's credit; `scripts/images/credits-write.ts` writes it the generator's way now |
+| `tests/fixtures/account.spec.ts`, on fixture builds | First run 20 of 24 (21:36, the four in "Fixed after looking"); after the fixes 24 of 24 (8.1m, 23:39). Its 25th test, the tab strip, was written at 01:01 and first ran in the whole suite below |
+| repeat-each 10, on the fixture build, the new timer, observer and position tests: the overview's countdown, the fold remembered, the trip cards' equal heights, the attachment and typing line | 39 of 40 (5.8m, three workers): the typing line under load (LESSONS P6a.10). After the fix, that test alone 10 of 10 (3.0m) |
+| test:fixtures, the whole suite once | **427 passed, 2 failed** of 429 (1.2h, on a fresh fixture build, 01:52 to 03:04, on mains, CPU about 25%); `account.spec.ts`'s new tab-strip test passed in it, and so did `shell.spec.ts`'s weight test (the shell's first load under its 42,500 B). The two: **my overview countdown test** expected 22 days at 01:34 operator time, when the page rightly shows 23 until 09:00 (LESSONS P6a.13); fixed, alone `--repeat-each=5` on the same build: 5 of 5. **P4a's `home.spec.ts` "axe and no sideways scroll on / at 390"**: 2.41:1 on the press marquee's 4th wordmark, against the app band's back phone, which the band clips (LESSONS P6a.14); alone `--repeat-each=5`: 5 of 5 failed, the same reading. P6a changes nothing on the home; recorded for P8 (Known gaps) |
+| test (e2e, plain build) | 45 passed, 1 failed (8.0m, two workers): P4c's `earlier-day.spec.ts` "with the browser on the next day, at 1440" on `/deals`, 0.040 against 0.01. Alone, `--repeat-each=5`: **5 of 5 failed** (four on `/deals`, one on `/`), so not load. The cause is P4c's (LESSONS P6a.12, Known gaps): the browser re-sorts the deals by its own day. Every other e2e test passed, `tests/e2e`'s check that the plain build has no Demo Navigator among them |
+| Axe: every state, every width, both directions, light and dark, errors showing | On the build before the tab-strip fix (23:59): 24 states x 5 widths x 2 directions x 2 themes, 480 runs, **0 serious or critical**. On the final build, the 15 states with a tab strip at 390 and 768, where the fix acts: 120 runs, **0**. The 24 states: the overview (signed in, folded, a first-time traveler, the account menu or More open, an admin), My Trips' four tabs and a search with no match, all seven trip tabs, adding a traveler with every error showing, the pay dialog with its errors, the cancel flow's three steps, a past trip's review prompt, and a reference that isn't hers |
+| Sheets | 120 sheets (24 states x 390/768/1366/1440/1600, each light and dark in both languages, `prefers-reduced-transparency: no-preference` emulated, tall pages by `mouse.wheel`) on the build before the fix, and the 48 at 390 and 768 again on the final build. The first sheet run died at 00:28 on a screenshot timeout with 275 MB free; its problem list was lost with it, so the script now prints each problem as it finds it, and `scan` read the ten states it had covered again (sideways scroll and console errors, 100 loads). All: **no console errors, no sideways scroll**. Opened: the overview at 390 and 1440, My Trips' Past at 768, the itinerary at 1440, adding a traveler with its errors at 768, payments at 390 before and after the fix |
+| Where a tab strip is wider than its box (`.cache/p6a-strip.mts`, final build) | A trip's seven tabs: 483 px wider at 390 in English, 379 in Persian, 187 and 83 at 768; My Trips' four: 120 and 91 at 390. None at 1366, 1440 or 1600, so the sheets there are what the final build draws. The chosen tab in view in every case, `scrollY` 0 |
+| Motion (final build) | Opened: the sidebar folding and unfolding at 1440 in each language, a frame every 40 ms (12 frames each: folding, then unfolding; the icons hold their place, as measured in "Weight"), a tab changing (8 frames: the pill slides, one frame of the panel's own skeleton, then the payments), the cancel confirmation (8 frames: reason, a reason chosen, the sum, the button pending, the result) |
+| Paused document (`scripts/qa/paused-document.mjs`, `QA_ACCOUNT=cus-sara-ahmadi`, final build) | 7 pages (the overview, My Trips, a trip, a trip at `?tab=payments`, and the first three in Persian) x 2 cuts x 390 and 1440: 28 readings, **all 0.0000** |
+| Weight, LCP, CLS | See "Weight" (the build before the fix; the fix adds a few lines to a component every page already loads) |
+| Power | Mains (`BatteryStatus` 2) at 23:56, 01:14, 01:35 and before the whole suite |
+
+### Fixed after looking, or after a test
+
+- **The overview scrolled sideways by 116 px at 390**: the price-drop list was a grid with no column minimum, so a long tour name's `truncate` sized the column to the whole name. Every grid in the account pages has a shrinkable column now, in CSS and in classes (BUILD-RULES' base column).
+- **The boarding pass beside the eight steps squeezed the trip's name into four lines** at 1440: the steps run across under the pass now (LESSONS P6a.4).
+- **One trip alone sat in a third of the row**: a lone card is a wide row (photo beside the words).
+- **Empty states drew their illustration across the whole card**: the illustration's own `w-full` utility outranked my layered class; capped with a utility.
+- **The staff view's tier card waited for ever** (no points to read): an admin gets no tier card.
+- **A second insurance level was offered on an insured trip**: one insurance per booking (DECISIONS P6a.19).
+- **The review's stars ran left to right in Persian**: they follow the page's direction now.
+- **Two weight traps** (LESSONS P6a.2, P6a.3) and **three small shifts** (the weather chips' rows and label, the tier card's lines) found by the weight runs; see "Weight".
+- **The four failures of the spec's first run** (LESSONS P6a.5 to P6a.8), and one of forty repeat runs (P6a.10).
+- **Two axe findings**: the hidden file inputs had no name (P6a.8), and the top bar's search button was named "Search" while it showed "Search tours, places and help".
+- **On a phone, a trip opened at `?tab=payments` showed Itinerary, Documents and Travelers in its tab strip, and no tab chosen** (LESSONS P6a.11, design), found on the sheets of what I'd meant as the final build. The overview's "Pay balance" and every card's next action open such addresses. `PillTabs` now scrolls its own strip to the chosen tab whenever the choice changes, the address's included, without moving the page; a new test holds it. Measured on the final build, a strip is wider than its box only at 390 (a trip's tabs and My Trips' tabs) and 768 (a trip's), so those two widths were shot and checked again (Checks).
+- **My overview countdown test failed in the whole run**: it expected the day count after 09:00 operator time and ran at 01:34 (LESSONS P6a.13). It now computes from the countdown's own instant.
+- **A unit test read my window event `karvan:account-rail` as a storage key**: the legal test's list of event names has it now.
+- **`images:check` failed on the credits file I'd edited by hand**: `scripts/images/credits-write.ts` writes it the generator's way without fetching a photograph.
+
+### Departures from the brief and why
+
+- **The account pages read the traveler's own file, not the book** (DECISIONS P6a.1), against P2a's plan to load the book on mount: the book alone is more than any of these pages' budgets. P2a's `accountApi` in `lib/api/people.ts` stays for the console and the site's shell data.
+- **"Visa applied" isn't a readiness item**: the book has no visa field, and the item would claim what nobody checked; the visa letter is in Documents (DECISIONS P6a.6).
+- **The weather chips are climate normals, said as such**, not a forecast (P6a.7).
+- **Pay now is card only** (DECISIONS P6a.12); **attachments and review photos stay in the browser** (DECISIONS P6a.11).
+- **I changed code from earlier phases**, all extensions listed in the Handover: P2a's overlay and selectors (moved, not changed), P3's dock tab bar, focused dock, header buttons, boot script and storage-key test, P4a's `PillTabs` (it keeps the chosen tab in view now), P4c's timeline and its CSS, P5a's boarding pass, document kit, calendar file and checkout field export, P5b's preferences (split) and the two sign-in tests whose landing moved to `/account`.
+
+### Known gaps
+
+- **`next start` sends the force-static API files uncompressed** (LESSONS P6a.9): the account's two files, every tour's `trip` file, and P3's tour index and panel strings. A proxy in front compresses them; P8 can move them into `public/`.
+- **Avatars' addresses carry the seed's readable ids** (`/api/avatar/cus-sara-ahmadi.svg`), which spell the invented person's name (LESSONS P6a.7). P8 could hash the seed.
+- **The overview's CLS at 1440 is 0.00004**: the weather label's placeholder is a 12 px bar in a 16 px line, so the chips under it move 4 px when the climate arrives. Found in the weight run of the build of 23:59; the tab strip's rebuild at 01:09 could have taken the one-line fix too and didn't. For P6b: the placeholder a full line high.
+- **The guard still runs in the browser** (P5b's gap): an account page's HTML reaches a guest, with nothing private in it: every row is fetched after the session is read.
+- **The demo traveler has no custom-trip request in the seed**, so her Requests tab is the designed empty state until she sends one from `/plan-a-trip` with her e-mail.
+- **Cancelling and paying change the overlay only**: the console (P7b) will see them as it sees the checkout's bookings.
+- **For P8: P4c's earlier-day test fails on this day** (LESSONS P6a.12). "With the browser on the next day, at 1440" failed in e2e and 5 of 5 alone: on `/deals` the browser re-sorts the server's cards by its own day's sales (`dealsFor`), so a row slides one place, CLS 0.040; once in five on `/` a block moved from y 847 to 381 (0.046), unexplained, like P5b's two failures of the same test at 390. P6a changes nothing on `/deals` or in its data.
+- **For P8: P4a's home axe test fails at 390 on this build** (LESSONS P6a.14): the app band's back phone has a box 190 px below the band that clips it, over the press marquee, and axe takes it as the background of the wordmark passing there (2.41:1). On screen nothing overlaps (`.cache/qa/p6a/press-overlap-390.png`). Keeping `.app-devices` inside the band's box at 390 would end it.
+- **The test helpers `pickDate` and `openList` are copied from `checkout.spec.ts`** into `account.spec.ts` rather than shared; P8 can move both into a test kit.
+
+### Lessons used (preflight)
+
+`preflight` on 2026-11-06 with this phase's sentence and package.json's versions returned L-X0AC, L-ZD37, L-VHAN, L-YA1K, L-GATW, L-X4GZ, L-GPEG, L-EMF2, L-PBXW, L-TF5T. `search_lessons` for a sidebar that remembers its fold, a bottom tab bar's safe area, and `next start` not compressing route handlers' JSON found nothing that fits (L-TGAH came up near the first).
+
+| Lesson | What it says | Held here? |
+|---|---|---|
+| L-ZD37 | Every visible Link prefetched its dynamic route | **Yes.** Every link on the account pages is `IntentLink` |
+| L-TGAH | shadcn's SidebarInset is a `<main>` | Not met: the shell is our own, with one `main#main-content` |
+| L-PBXW | A view animating out reads cleared context | **Yes, in spirit**: the cancel card and the review prompt keep their own "done" once the trip changes under them (P5b.11) |
+| L-VHAN, L-YA1K, L-GATW, L-X4GZ, L-GPEG, L-EMF2, L-X0AC, L-TF5T | nuqs dates, Recharts, `cn`, vaul, ESLint, pnpm, memo, a recording's ready check | Not relevant to this phase |
+| P5a.27 (ours) | A countdown's end on a whole second | **Yes.** The trip's countdown aims at 09:00 and the balance's at the end of the due day: whole hours |
+| P5b.11 (ours) | A success that clears the state its page draws flashes the empty state | **Yes**, designed in: the cancel card stays in place while the others step aside, and the review prompt is set "leaving" before its row is written; the frames of the cancel flow show it |
+| P5b.14 (ours) | `next` checked as typed, then resolved | **Yes.** The account pages never read `next`; the guard builds it with `loginHref` |
+| P4d.7 (ours) | `noindex` in two places | **Yes.** Metadata and the registry's Account group |
+| P4a.12, P5a.4 (ours) | A grid that leaves a hole; design for one item first | **Yes, after a look**: the side cards are one column under 1024 and three above, and one trip is a row |
+| P4d's `2lh` (ours) | Hold a line count that changes at the swap | **Yes**, for the weather label on a phone |
+| P2a.5, P5b.13 (ours) | A helper beside heavy code brings the heavy code | **Not at first**: P6a.2 is the same trap through `preferences.ts` |
+
+### Open questions for Ramin
+
+New promises the pages make, each true of the demo and each a real policy on a live site:
+1. **"Give $100, get $100"** (the referral card and the sidebar's shortcut): the friend gets $100 off a first trip and the traveler $100 once the friend has travelled. The brief's figure; P6b's rewards page will carry the details.
+2. **Tier names and thresholds**: Explorer from 0, Voyager from 5,000 points ever earned, Nomad Elite from 15,000 (P2a's `REWARD_TIERS`; the brief's example said "660 to Nomad Elite", the seed gives the demo traveler 5,976 points and "9,024 to Nomad Elite"). In Persian «کاوشگر»، «رهنورد»، «کوچ‌نشین ویژه».
+3. **Changing dates costs only the fare difference**: no change fee, any later date of the same tour with seats (DECISIONS P6a.13). Real operators often charge a fee or close changes near departure.
+4. **A coupon's discount stays the amount it was** when a booked trip is re-priced (P6a.10).
+5. **Adding a traveler** to a full booking adds a seat at the fare of their age, priced now (P6a.10).
+6. **The coordinator "usually replies within one working day"** (P2a.11's desk promise, now on every trip's Messages tab), and a refund is "reviewed within 2 working days, shown by banks 5 to 10 working days after" (P2a.11's).
+7. **The passport rule**: six months' validity after the trip ends, said on the Travelers tab as the common rule, not every country's (P6a.9).
+8. **The meeting time and the guide's number come with the trip pack, two weeks before** (P2a.11's trip pack, new wording on the Itinerary tab).
+9. **Attachments and review photos stay in the browser** and the composers say so; a live site needs storage for them (P6a.11).
+10. **The visa support letter** says the trip is paid or partly paid and that accommodation is arranged for every night; it says it isn't a visa. **The insurance certificate** repeats the extra's own description of the cover and says the insurer's wording is what applies. Both are new documents.
+11. **One insurance per booking**: with a level on the trip, the other levels say "Your trip already has insurance" rather than offering a second.
+
+Phrases I'd like a second Persian ear on: «پسندها» for the phone's Wishlist tab (the sidebar says «علاقه‌مندی‌ها», too long for a fifth of a phone); «کوچ‌نشین ویژه» for Nomad Elite (P2a's); «آمادگی سفر» for Trip readiness; «هوای معمول {place} در {month}: میانگین سال‌ها، نه پیش‌بینی»; «سفرم را نگه می‌دارم» for "Keep my trip"; «به افسر محترم کنسولی» opening the visa letter.
+
+### Handover
+
+**P6b (the other account pages).**
+- **Joining the shell:** a page under `src/app/[locale]/(account)/account/…` sits in `AccountShell` and behind `RouteGuard needs="traveler"` with nothing to add. Its place in the sidebar, the phone's "More" sheet and the tab bar is already a row of `ACCOUNT_NAV` (`components/account/nav.ts`): if a new page needs a row, add it there and its word under `account.shell.nav`. A page's top is `AccountPageHead`; its door is `AccountGate` (skeleton in the page's own shape, the staff notice for an admin, a retry if the file can't be read); empty states are `EmptyState` (an illustration, a sentence, a way on). Wrap a page in `<div className="account-page">`. Metadata through `accountMetadata(locale, page)` (`lib/account/meta.server.ts`, add a key under `account.meta`); the registry rows already say `noindex`.
+- **Reading the traveler's rows:** `useAccount()` in `lib/account/use-account.ts` gives `{ kind: "ready", rows, customerId }` with `rows: AccountRows` (`lib/account/rows.ts`): customer, travelers, bookings, payments, refunds, invoices, threads, reviews, reward rows, collections, notifications and requests, all the session customer's own, overlay applied. Never read an id from the address and trust it: find it in `rows`. Trips with their money, tour, travelers, payments, thread and coordinator: `tripsOf(rows, catalog, today)` with `useTripCatalog()`. Money: `bookingMoney(rows, booking)` and points: `rewardStanding(rows.rewards)`, both from `lib/mock/selectors/money.ts`, the console's own. Show money with `useAccountMoney()` (`components/account/parts.tsx`).
+- **What I wrote that you'll want:** `bookingsApi.saveTraveler` (edit or add a `travelers` row, with `save: false` for `bookingOnly`), `bookingsApi.payOwn`, `cancelOwn`, `message` (start a trip's thread with its coordinator) and `reply` (a thread of the session's): each refuses another customer's booking or thread as not found. The review prompt writes `reviews` rows through `reviewsApi.submit` with `bookingId`, `customerId`, scores and `travelerType`, and an empty `photoIds` (photos stay in the browser): P6b's reviews page reads those rows; its edit and delete are yours.
+- **Allowances to remove:** `tests/fixtures/account.spec.ts`'s `P6B_ALLOWED` lists exactly `/account/wishlist`, `/account/payments`, `/account/rewards`, `/account/reviews`, `/account/travelers`, `/account/messages`, `/account/notifications` and `/account/settings`, the P6b pages these pages link to. The test fails if one of them answers 200 while still listed, so take each out as you build it. The rewards page should keep the tier card's numbers: both read `rewardStanding`.
+- **Words to reuse:** `account.status` (the six booking statuses), `account.trip.travelers.diet` (dietary needs), `account.shell.nav`.
+
+**P7a (the console).** `RouteGuard needs="admin"` in `(admin)/layout.tsx`; `LANDING.admin` when the dashboard is built. An admin in My Karvan sees the staff notice, whose "Open the console" links to `/admin` (DECISIONS P6a.2). The shell pattern is reusable: `components/account/shell.tsx` (a sidebar folded by an attribute the boot script sets, `karvan-account-rail`), and `PopoverButton` and `Badge` are now exported from `header-utilities.tsx`. `BottomTabs` (`components/site/dock/bottom-tabs.tsx`) takes any five tabs, links or a button that opens something. A booking's status line is `Timeline` (`components/site/track/timeline.tsx`) over `bookingTimeline`; the boarding pass is `BoardingPass` (`components/site/checkout/boarding-pass.tsx`).
+
+**P7b and P7e (admin bookings and money).** A traveler's changes write through the overlay: `addBookingExtra`, `saveBookingTraveler` (a seat more re-priced), `moveBookingDates` (`departureId`, dates and price move together), each re-priced by `requote` with the schedule from `amendSchedule`, and audited as `booking.edited`; a date that costs less than what's been paid leaves a pending refund ("The new dates cost less"). `cancelOwnBooking` is `cancelBooking`. Threads started from a trip have the booking's `assigneeId` and topic `booking` or `change`.
+
+**P8.**
+- The QA script is `npx tsx scripts/qa/account.mts matrix|scan|motion|axe|weight [state…]` (`QA_WIDTHS=1440,390` for fewer widths; `scan` is sideways scroll and console errors without pictures). It prints each problem the moment it finds one. The two weight traps (LESSONS P6a.2, P6a.3) were found by listing each chunk the page loads with its size and first module, not by the total.
+- The travel map's file is `public/maps/world.json`, made by `scripts/build-world-map.mjs` from `world-atlas@2.0.2`'s `countries-110m.json` (credits in `docs/CREDITS.md`).
+- Known gaps above, each with where it lives.
+
+**What I extended (reuse these, don't copy them):** `applyCollection` moved to `lib/mock/apply.ts`; `bookingMoney`, `ledger`, `REWARD_TIERS` and the new `rewardStanding` moved to `lib/mock/selectors/money.ts` (`core.ts` re-exports them); `nextDueOf` and `pendingOf` are exported from `lib/api/bookings.ts`; `requote` and `amendSchedule` are new in `lib/pricing.ts`; `IcsEvent` gained `uid`; `DocumentKind` gained `visa` and `insurance` and `downloadBookingDocument` makes both; `EXPIRY_WARN_MONTHS` is exported; `BottomTabs` came out of `dock.tsx` and takes its tabs; `FocusedDock` takes `tabs`; `PopoverButton` and `Badge` are exported; `BoardingPass` and `Timeline` have files of their own; `PillTabs` keeps the chosen tab in view in a strip that scrolls (every page that uses it gains that); `pickTours`, `readPreferences` and the budget and pace tables moved to `lib/auth/picks.ts` (`preferences.ts` re-exports them); `EmptyState` takes `heading`; the tour resource route answers `trip`; the track timeline's CSS moved from `discover.css` to `sections.css`; `STORE_KEYS.accountRail` and the boot script read it.
+
+**What B11's app mockup can capture now (P8):** the overview with the next trip's hero, countdown and readiness ring; My Trips' cards; a trip's boarding pass with its status line and its Itinerary, Payments and Manage tabs; and on a phone the tab bar with "More". The demo traveler (`cus-sara-ahmadi`) has a trip 23 days ahead with a balance due in 10, which shows every part.
+
+### Lessons recorded
+
+P6a.1 to P6a.14 in `docs/LESSONS.md`, the moment each was understood: the world map's lines across the antimeridian (P6a.1, not in docs); 16.8 KB of password code on the overview through a helper's file (P6a.2) and the success page riding along with the boarding pass (P6a.3), both found by listing the page's chunks; a boarding pass beside an eight-step line squeezing the title, the steps run across under it (P6a.4, design); a test reading storage before a simulated-latency write (P6a.5); a refund test that chose its tour by name (P6a.6); ids spelt from a person's name reaching every avatar's address (P6a.7, design); an `sr-only` file input with no name (P6a.8); `next start` sending force-static route handlers uncompressed (P6a.9, not in docs); a 2.6-second state that a loaded machine never polled (P6a.10); a phone's tab strip that didn't show the tab the address chose (P6a.11, design); and, for P8, P4c's deals re-sorting in a browser a day ahead (P6a.12, design); a countdown test that assumed the evening (P6a.13); axe reading a clipped phone behind a moving wordmark on P4a's home (P6a.14). Four of the fourteen are `kind: design`.

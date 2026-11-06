@@ -1,25 +1,12 @@
-import type { Overlay, OverlayCollection } from "@/lib/api/overlay-store"
+import type { Overlay } from "@/lib/api/overlay-store"
 import { buildDeparture } from "@/lib/mock/gen/departures"
 import type { Departure } from "@/lib/schemas/catalog"
 import type { Booking } from "@/lib/schemas/commerce"
 
+import { applyCollection } from "./apply"
 import { byId, type CollectionName, type Db } from "./db"
 
 /** The seed with the visitor's changes on it, as a new Db. The seed itself is never touched, so "Reset" is just dropping them. */
-
-function applyCollection<T extends { id: string }>(rows: readonly T[], change: OverlayCollection): T[] {
-  const removed = new Set(change.removed)
-  const kept = rows.filter((row) => !removed.has(row.id) && !(row.id in change.created))
-  const patched = kept.map((row) => {
-    const patch = change.patched[row.id]
-    return patch ? ({ ...row, ...patch } as T) : row
-  })
-  const created = Object.values(change.created).map((row) => {
-    const patch = change.patched[row.id]
-    return (patch ? { ...row, ...patch } : row) as unknown as T
-  })
-  return [...patched, ...created.filter((row) => !removed.has(row.id))]
-}
 
 /** "dep_07_20270305" back into a departure: a booking saved days ago can point at one the seed no longer lists (DECISIONS P2a.2). */
 function restoreDeparture(db: Db, id: string): Departure | null {

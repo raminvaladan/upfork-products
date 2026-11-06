@@ -1,7 +1,8 @@
-import type { CheckoutInput, NewBooking, NewReview } from "@/lib/mock/mutations"
+import type { CheckoutInput, NewBooking, NewReview, TravelerInput } from "@/lib/mock/mutations"
 import type { BookingMoney } from "@/lib/mock/selectors/core"
 import type { Booking, Payment, PaymentMethod, Refund, Review } from "@/lib/schemas/commerce"
 import type { LocalizedText } from "@/lib/schemas/common"
+import type { Thread } from "@/lib/schemas/content"
 import type { Invoice } from "@/lib/schemas/commerce"
 import { READY_DAYS, BRIEFING_DAYS, whoMatches, type TrackSample, type TrackView } from "@/lib/site/track"
 import { addDays } from "@/lib/clock"
@@ -12,8 +13,8 @@ import { paginate, service, withBook, type ListQuery, type Page } from "./client
 
 export type BookingView = Booking & { money: BookingMoney; seats: number }
 
-/** When the next part falls due: a balance, or whichever installment hasn't been covered yet. */
-const nextDueOf = (schedule: Booking["schedule"], paidCents: number) => {
+/** When the next part falls due: a balance, or whichever installment hasn't been covered yet. My Karvan reads the same (P6a). */
+export const nextDueOf = (schedule: Booking["schedule"], paidCents: number) => {
   let covered = 0
   for (const item of schedule) {
     covered += item.amountCents
@@ -23,7 +24,7 @@ const nextDueOf = (schedule: Booking["schedule"], paidCents: number) => {
 }
 
 /** A method still waiting for the money to arrive, so a page can say which. */
-const pendingOf = (payments: readonly Payment[]) => {
+export const pendingOf = (payments: readonly Payment[]) => {
   const waiting = payments.find((payment) => payment.status === "pending")
   return waiting?.method === "bank_transfer" || waiting?.method === "usdt" ? { method: waiting.method, cents: waiting.amountCents } : null
 }
@@ -125,6 +126,14 @@ export const bookingsApi = service("bookings", {
   addNote: (ref: string, staffId: string, body: LocalizedText) => withBook("bookings.addNote", (book) => book.mutations.addBookingNote(book.live(), ref, staffId, body)),
   recordPayment: (ref: string, amountCents: number, method: PaymentMethod) =>
     withBook("bookings.recordPayment", (book) => book.mutations.recordPayment(book.live(), ref, amountCents, method)),
+  // A traveler's own trip, from My Karvan (P6a). Each takes the session's customer and refuses a booking that isn't theirs as not found.
+  addExtra: (ref: string, customerId: string, extraId: string) => withBook("bookings.addExtra", (book) => book.mutations.addBookingExtra(book.live(), ref, customerId, extraId)),
+  saveTraveler: (ref: string, customerId: string, input: TravelerInput) => withBook("bookings.saveTraveler", (book) => book.mutations.saveBookingTraveler(book.live(), ref, customerId, input)),
+  changeDates: (ref: string, customerId: string, departureId: string) => withBook("bookings.changeDates", (book) => book.mutations.moveBookingDates(book.live(), ref, customerId, departureId)),
+  cancelOwn: (ref: string, customerId: string, reason: LocalizedText) => withBook("bookings.cancelOwn", (book) => book.mutations.cancelOwnBooking(book.live(), ref, customerId, reason)),
+  payOwn: (ref: string, customerId: string, amountCents: number, method: PaymentMethod) => withBook("bookings.payOwn", (book) => book.mutations.payOwnBooking(book.live(), ref, customerId, amountCents, method)),
+  message: (ref: string, customerId: string, input: { subject: string; body: string; language: "en" | "fa"; topic: Thread["topic"] }) => withBook("bookings.message", (book) => book.mutations.startBookingThread(book.live(), ref, customerId, input)),
+  reply: (threadId: string, customerId: string, body: string) => withBook("bookings.reply", (book) => book.mutations.replyOwnThread(book.live(), threadId, customerId, body)),
 })
 
 export const financeApi = service("finance", {

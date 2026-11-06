@@ -5,16 +5,15 @@ import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useRef, type ComponentType } from "react"
 
 import { scrollToTop } from "@/components/motion/smooth-scroll"
-import { IntentLink } from "@/components/site/intent-link"
 import { createLoader, LazyIntl } from "@/components/site/lazy"
 import { openPanel, preloadPanel } from "@/components/site/panels/open"
 import { siteConfig } from "@/config/site"
 import { usePathname } from "@/lib/i18n/navigation"
 import type { Locale } from "@/lib/i18n/locales"
-import { cn } from "@/lib/utils"
 import { useCompareStore } from "@/stores/shell"
 import { useShellUi } from "@/stores/shell-ui"
 
+import { BottomTabs } from "./bottom-tabs"
 import { ConsentSlot, DemoPill, useDockMeasure, useLazyPart } from "./dock-parts"
 
 const trayLoader = createLoader("dock", () => import("./compare-tray").then((module) => module.CompareTray as ComponentType))
@@ -109,26 +108,10 @@ const TABS = [
 ] as const
 
 /** For signed-in visitors on a phone (§7.1). The boot script's `data-role` shows it, so it's there from the first paint or not at all. */
-function BottomTabs() {
+function SiteTabs() {
   const t = useTranslations("shell.tabs")
   const pathname = usePathname()
-  return (
-    <nav aria-label={t("label")} className="when-member glass border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] shadow-none! md:hidden!">
-      <ul className="grid grid-cols-5">
-        {TABS.map(({ id, href, Icon, match }) => {
-          const current = match(pathname)
-          return (
-            <li key={id}>
-              <IntentLink href={href} aria-current={current ? "page" : undefined} className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium transition-colors duration-150", current ? "text-primary-text" : "text-muted-foreground")}>
-                <Icon aria-hidden="true" className="size-5" />
-                {t(id)}
-              </IntentLink>
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
-  )
+  return <BottomTabs label={t("label")} className="when-member" tabs={TABS.map(({ id, href, Icon, match }) => ({ id, href, Icon, label: t(id), current: match(pathname) }))} />
 }
 
 /**
@@ -153,7 +136,7 @@ export function Dock() {
         {/* A page's own bar (the tour page's booking bar), portalled in: it stacks here and lands on nothing. */}
         <div id="dock-page-bar" className="dock-bar empty:hidden" />
         <div className="dock-tabs">
-          <BottomTabs />
+          <SiteTabs />
         </div>
       </div>
       <div ref={corners} className="dock-corners">

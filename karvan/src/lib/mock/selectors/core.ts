@@ -1,9 +1,10 @@
 import { dayOfInstant, diffDays, type ISODate } from "@/lib/clock"
 import { byId, type Db } from "@/lib/mock/db"
 import { effectivePrice } from "@/lib/mock/gen/departures"
+import { bookingMoney, ledger, REWARD_TIERS, type RewardTierId } from "./money"
 import { commissionOf } from "@/lib/mock/gen/relations"
 import type { Departure, TourCore } from "@/lib/schemas/catalog"
-import type { Booking, Coupon, GiftCard, Invoice, Payment, Refund, Review } from "@/lib/schemas/commerce"
+import type { Booking, Coupon, GiftCard, Invoice, Review } from "@/lib/schemas/commerce"
 import type { Customer } from "@/lib/schemas/people"
 
 /**
@@ -118,67 +119,9 @@ const upcomingByTour = memo((db) => {
 
 export const departuresForTour = (db: Db, tourId: string) => upcomingByTour(db).get(tourId) ?? []
 
-// ---- The ledger: the one place money is counted --------------------------------------------------------------------
+// ---- The ledger: the one place money is counted, in money.ts so My Karvan shares it without the book (P6a) -------------
 
-export type LedgerEntry = {
-  id: string
-  /** The operator's day it landed. */
-  date: ISODate
-  kind: "payment" | "refund"
-  bookingId: string
-  customerId: string
-  /** Positive in, negative out. */
-  amountCents: number
-  method: Payment["method"] | null
-  source: Payment | Refund
-}
-
-/** Money that really moved: payments that succeeded and refunds that went out, oldest first. */
-export const ledger = memo((db): LedgerEntry[] => {
-  const entries: LedgerEntry[] = []
-  for (const payment of db.payments) {
-    if (payment.status !== "succeeded") continue
-    entries.push({ id: payment.id, date: dayOfInstant(payment.createdAt), kind: "payment", bookingId: payment.bookingId, customerId: payment.customerId, amountCents: payment.amountCents, method: payment.method, source: payment })
-  }
-  for (const refund of db.refunds) {
-    if (refund.status !== "completed" || !refund.processedAt) continue
-    entries.push({ id: refund.id, date: dayOfInstant(refund.processedAt), kind: "refund", bookingId: refund.bookingId, customerId: refund.customerId, amountCents: -refund.amountCents, method: null, source: refund })
-  }
-  return entries.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
-})
-
-const ledgerByBooking = memo((db) => {
-  const totals = new Map<string, { paid: number; refunded: number }>()
-  for (const entry of ledger(db)) {
-    const row = totals.get(entry.bookingId) ?? { paid: 0, refunded: 0 }
-    if (entry.kind === "payment") row.paid += entry.amountCents
-    else row.refunded -= entry.amountCents
-    totals.set(entry.bookingId, row)
-  }
-  return totals
-})
-
-export type BookingMoney = {
-  paidCents: number
-  refundedCents: number
-  /** What the booking still owes; a cancelled booking owes nothing. */
-  dueCents: number
-  /** What stayed with the company. */
-  netCents: number
-  paymentStatus: "unpaid" | "partial" | "paid" | "refunded" | "partly_refunded"
-  /** 0 to 1, for the progress bars. */
-  progress: number
-}
-
-export function bookingMoney(db: Db, booking: Booking): BookingMoney {
-  const { paid, refunded } = ledgerByBooking(db).get(booking.id) ?? { paid: 0, refunded: 0 }
-  const dueCents = booking.status === "cancelled" ? 0 : Math.max(0, booking.totalCents - paid)
-  let paymentStatus: BookingMoney["paymentStatus"]
-  if (refunded > 0) paymentStatus = refunded >= paid ? "refunded" : "partly_refunded"
-  else if (paid === 0) paymentStatus = "unpaid"
-  else paymentStatus = paid >= booking.totalCents ? "paid" : "partial"
-  return { paidCents: paid, refundedCents: refunded, dueCents, netCents: paid - refunded, paymentStatus, progress: booking.totalCents === 0 ? 1 : Math.min(1, paid / booking.totalCents) }
-}
+export { bookingMoney, ledger, REWARD_TIERS, rewardStanding, type BookingMoney, type LedgerEntry, type RewardTierId } from "./money"
 
 export type DayRange = { from: ISODate; to: ISODate }
 export const inRange = (day: ISODate, range: DayRange) => day >= range.from && day <= range.to
@@ -317,15 +260,6 @@ const tourStatsTable = memo((db) => {
 export const tourStats = (db: Db, tourId: string) => tourStatsTable(db).get(tourId) as TourStats
 
 // ---- Customers ------------------------------------------------------------------------------------------------------
-
-/** §9.6's tiers, by points ever earned. */
-export const REWARD_TIERS = [
-  { id: "explorer", name: { en: "Explorer", fa: "کاوشگر" }, min: 0 },
-  { id: "voyager", name: { en: "Voyager", fa: "رهنورد" }, min: 5_000 },
-  { id: "nomad_elite", name: { en: "Nomad Elite", fa: "کوچ‌نشین ویژه" }, min: 15_000 },
-] as const
-
-export type RewardTierId = (typeof REWARD_TIERS)[number]["id"]
 
 export type CustomerView = Customer & {
   /** Net, from the ledger. */

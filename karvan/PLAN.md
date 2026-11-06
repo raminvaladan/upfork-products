@@ -386,26 +386,26 @@ Routes
 ## P6a — My Karvan I (§9 shell, §9.1–9.3, rows 34–37)
 
 Routes
-- [ ] `/account` · `account.overview` — key page
-- [ ] `/account/trips` · `account.trips`
-- [ ] `/account/trips/[ref]` · `account.trips.detail` — key page, dynamic
+- [x] `/account` · `account.overview` — key page
+- [x] `/account/trips` · `account.trips`
+- [x] `/account/trips/[ref]` · `account.trips.detail` — key page, dynamic
 
-- [ ] Account shell (row 34): own sidebar (collapsible to icons; bottom tab bar on mobile) — Overview, My Trips, Wishlist, Payments, Rewards, Reviews, Travelers & Documents, Messages, Notifications, Settings; top bar with search, currency/language, notifications, "Book a new trip", avatar menu; sidebar footer tier card ("Voyager · 2,340 pts · 660 to Nomad Elite" with progress ring) and referral shortcut; **no marketing header or footer**
-- [ ] Overview (§9.1): next-trip hero card (photo, name, dates, live countdown, mock weather chips, status pill, quick actions View itinerary / Documents / Pay balance / Message coordinator) (row 35)
-- [ ] Trip-readiness checklist with progress ring: passport valid, visa applied, insurance added, balance paid (due date), documents uploaded, dietary info sent, packing list
-- [ ] Stat tiles with sparklines: trips taken, countries visited, nights traveled, reward points
-- [ ] Passport stamps & travel map: world map with visited countries filled + a grid of stylised stamps per completed trip
-- [ ] Recommendations rail ("Because you saved Kyoto …"), price-drop alerts from the wishlist, recent-activity feed, referral card ("Give $100, get $100")
-- [ ] My Trips (§9.2, row 36): tabs Upcoming · Past · Cancelled · Requests (custom trip requests with proposal status); trip cards (photo, title, dates, traveler avatars, status, payment bar, next-action CTA); filters, sort (soonest departure, recently booked, price), search; illustrated empty state
-- [ ] Trip detail header (§9.3, row 37): boarding-pass summary (ref, route, dates, travelers, QR) + timestamped status timeline
-- [ ] Tab Itinerary (day timeline + map, hotel and meeting-point details, add to calendar per day)
-- [ ] Tab Documents (e-tickets with QR, vouchers, invoice, visa support letter, insurance policy; download PDF; offline-ready badge)
-- [ ] Tab Travelers (edit details, passport-expiry warnings, add traveler with price-change preview)
-- [ ] Tab Payments (schedule: deposit paid, balance due with countdown; "Pay now" dialog; receipts; refunds)
-- [ ] Tab Add-ons (upsell extras)
-- [ ] Tab Messages (thread with the assigned coordinator, attachments, mock typing indicator)
-- [ ] Tab Manage (change dates with fare-difference calculator, request changes, **cancel flow** with refund calculator from policy tiers + reason + confirmation)
-- [ ] Post-trip "Write a review" prompt with star categories and photo upload
+- [x] Account shell (row 34): own sidebar (collapsible to icons; bottom tab bar on mobile) — Overview, My Trips, Wishlist, Payments, Rewards, Reviews, Travelers & Documents, Messages, Notifications, Settings; top bar with search, currency/language, notifications, "Book a new trip", avatar menu; sidebar footer tier card ("Voyager · 2,340 pts · 660 to Nomad Elite" with progress ring) and referral shortcut; **no marketing header or footer**
+- [x] Overview (§9.1): next-trip hero card (photo, name, dates, live countdown, mock weather chips, status pill, quick actions View itinerary / Documents / Pay balance / Message coordinator) (row 35)
+- [x] Trip-readiness checklist with progress ring: passport valid, visa applied, insurance added, balance paid (due date), documents uploaded, dietary info sent, packing list
+- [x] Stat tiles with sparklines: trips taken, countries visited, nights traveled, reward points
+- [x] Passport stamps & travel map: world map with visited countries filled + a grid of stylised stamps per completed trip
+- [x] Recommendations rail ("Because you saved Kyoto …"), price-drop alerts from the wishlist, recent-activity feed, referral card ("Give $100, get $100")
+- [x] My Trips (§9.2, row 36): tabs Upcoming · Past · Cancelled · Requests (custom trip requests with proposal status); trip cards (photo, title, dates, traveler avatars, status, payment bar, next-action CTA); filters, sort (soonest departure, recently booked, price), search; illustrated empty state
+- [x] Trip detail header (§9.3, row 37): boarding-pass summary (ref, route, dates, travelers, QR) + timestamped status timeline
+- [x] Tab Itinerary (day timeline + map, hotel and meeting-point details, add to calendar per day)
+- [x] Tab Documents (e-tickets with QR, vouchers, invoice, visa support letter, insurance policy; download PDF; offline-ready badge)
+- [x] Tab Travelers (edit details, passport-expiry warnings, add traveler with price-change preview)
+- [x] Tab Payments (schedule: deposit paid, balance due with countdown; "Pay now" dialog; receipts; refunds)
+- [x] Tab Add-ons (upsell extras)
+- [x] Tab Messages (thread with the assigned coordinator, attachments, mock typing indicator)
+- [x] Tab Manage (change dates with fare-difference calculator, request changes, **cancel flow** with refund calculator from policy tiers + reason + confirmation)
+- [x] Post-trip "Write a review" prompt with star categories and photo upload
 
 ---
 

@@ -4,7 +4,8 @@
  *
  *   node scripts/qa/paused-document.mjs [path...]     MSYS_NO_PATHCONV=1 in Git Bash
  *
- * Prints each layout shift's sources, at 390 and 1440. Exits 1 if any page moves more than a font swap does.
+ * Prints each layout shift's sources, at 390 and 1440. Exits 1 if any page moves more than a font swap does. `QA_ACCOUNT=cus-…` signs the
+ * browser in as that traveler first, for My Karvan's pages (P6a).
  */
 import { chromium } from "@playwright/test"
 
@@ -23,6 +24,12 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const context = await browser.newContext({ viewport: { width, height } })
   const page = await context.newPage()
   await page.addInitScript(observeShifts)
+  if (process.env.QA_ACCOUNT) {
+    await page.addInitScript((account) => {
+      localStorage.setItem("karvan-role", JSON.stringify({ state: { role: "traveler", account, until: Date.now() + 86_400_000 }, version: 0 }))
+      localStorage.setItem("karvan-consent", JSON.stringify({ state: { decided: true, preferences: false, analytics: false, marketing: false }, version: 0 }))
+    }, process.env.QA_ACCOUNT)
+  }
   for (const path of PAGES) {
     for (const cut of CUTS) {
       const { total, sources } = await readPausedPage(page, { port: PORT, path, cut })

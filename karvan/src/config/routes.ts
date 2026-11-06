@@ -249,9 +249,9 @@ export const ROUTES: readonly Route[] = Object.freeze([
   auth({ id: "auth.onboarding", path: "/onboarding", phase: "P5b", access: "traveler", status: "built" }),
 
   // ---- Account: "My Karvan" (brief §9) ---------------------------------------------------------------------
-  account({ id: "account.overview", path: "/account", phase: "P6a", key: true }),
-  account({ id: "account.trips", path: "/account/trips", phase: "P6a" }),
-  account({ id: "account.trips.detail", path: "/account/trips/[ref]", phase: "P6a", key: true, example: { ref: "TRV-W4CA9N" } }),
+  account({ id: "account.overview", path: "/account", phase: "P6a", key: true, status: "built" }),
+  account({ id: "account.trips", path: "/account/trips", phase: "P6a", status: "built" }),
+  account({ id: "account.trips.detail", path: "/account/trips/[ref]", phase: "P6a", key: true, status: "built", example: { ref: "TRV-W4CA9N" } }),
   account({ id: "account.wishlist", path: "/account/wishlist", phase: "P6b" }),
   account({ id: "account.wishlist.collection", path: "/account/wishlist/[collection]", phase: "P6b", example: { collection: "col-sara-japan" } }),
   account({ id: "account.payments", path: "/account/payments", phase: "P6b" }),

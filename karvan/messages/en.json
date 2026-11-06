@@ -4581,7 +4581,22 @@
     "tierLast": "Under {days} days before: {pct}% back",
     "partyAdults": "Adults: {count}",
     "partyChildren": "children: {count}",
-    "partyInfants": "infants: {count}"
+    "partyInfants": "infants: {count}",
+    "visaTitle": "Visa support letter",
+    "visaTo": "To the consular officer",
+    "visaBody": "{company} confirms that the travelers named below hold booking {ref} for the tour «{title}», from {start} to {end}, starting in {from} and ending in {to}. Accommodation is arranged for every night of the tour.",
+    "visaPaidFull": "The trip is paid in full.",
+    "visaPaidPart": "The first payment for the trip has been received.",
+    "visaNotVisa": "This letter supports a visa application. It is not a visa, and it doesn't promise that one will be granted.",
+    "visaSigned": "For {company}",
+    "nationality": "Nationality",
+    "born": "Born",
+    "insuranceTitle": "Travel insurance certificate",
+    "insuranceLevel": "Cover",
+    "insurancePeriod": "Period of cover",
+    "insuranceWhat": "What it covers",
+    "insuranceNote": "This certificate summarises the cover on booking {ref}. The insurer's full policy wording is what applies.",
+    "insuranceClaim": "To make a claim, write to your coordinator with the booking reference."
   },
   "auth": {
     "meta": {
@@ -5004,6 +5019,701 @@
       "tripLink": "Open My trips",
       "tripWaiting": "My trips opens again once you're online.",
       "honest": "This site doesn't save pages for offline use yet, so only what you downloaded works without a connection."
+    }
+  },
+  "account": {
+    "meta": {
+      "overview": {
+        "title": "My Karvan",
+        "description": "Your next trip, what it still needs, and everywhere you've been."
+      },
+      "trips": {
+        "title": "My trips",
+        "description": "Every trip you've booked with us: what's ahead, what's done, and what's waiting on you."
+      },
+      "trip": {
+        "title": "Your trip",
+        "description": "Days, documents, travelers, payments and changes for one trip."
+      }
+    },
+    "shell": {
+      "home": "Karvan home page",
+      "navLabel": "My Karvan",
+      "nav": {
+        "overview": "Overview",
+        "trips": "My trips",
+        "wishlist": "Wishlist",
+        "payments": "Payments",
+        "rewards": "Rewards",
+        "reviews": "Reviews",
+        "travelers": "Travelers & documents",
+        "messages": "Messages",
+        "notifications": "Notifications",
+        "settings": "Settings"
+      },
+      "fold": "Fold the menu",
+      "unfold": "Unfold the menu",
+      "search": "Search tours, places and help",
+      "book": "Book a new trip",
+      "accountOf": "Account menu for {name}",
+      "tabsLabel": "My Karvan on this phone",
+      "tabs": {
+        "overview": "Home",
+        "trips": "Trips",
+        "wishlist": "Saved",
+        "messages": "Messages",
+        "more": "More"
+      },
+      "moreTitle": "More of My Karvan",
+      "moreBody": "The rest of your account, your tier, and the language and currency.",
+      "tier": {
+        "summary": "{tier}, {points} points, {left} more to {next}",
+        "summaryTop": "{tier}, {points} points, the highest tier",
+        "loading": "Reading your points",
+        "points": "{points} points",
+        "toNext": "{left} to {next}",
+        "top": "You're at the highest tier.",
+        "refer": "Invite a friend"
+      }
+    },
+    "staff": {
+      "title": "You're signed in as staff",
+      "body": "My Karvan is a traveler's own space, so it shows no customer's trips to a staff account. Bookings live in the operations console; to see this area as a traveler does, switch to the demo traveler.",
+      "console": "Open the console",
+      "asTraveler": "View as the demo traveler"
+    },
+    "failed": {
+      "title": "We couldn't load your trips",
+      "body": "Nothing is lost. Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "status": {
+      "pending": "Waiting for payment",
+      "confirmed": "Confirmed",
+      "deposit_paid": "Deposit paid",
+      "fully_paid": "Paid in full",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "overview": {
+      "hello": "Hello, {name}",
+      "helloAnon": "Hello",
+      "leadNext": "{title} starts in {days} {count, plural, one {day} other {days}}. Here's what's left before you go.",
+      "leadUnderway": "{title} is under way. Everything for the road is below.",
+      "leadNone": "No trip on the calendar right now. Here's where you've been, and some ideas for next.",
+      "leadFirst": "Welcome to My Karvan: your trips, documents and payments will live here.",
+      "first": {
+        "title": "Your first trip starts here",
+        "body": "Book a tour and it appears here with its countdown, its documents and a checklist of what's left. Or tell a designer what you have in mind.",
+        "explore": "Explore tours",
+        "plan": "Plan a custom trip",
+        "preferences": "Set your travel style"
+      },
+      "hero": {
+        "eyebrow": "Your next trip",
+        "route": "{from} to {to}",
+        "underway": "You're on your way",
+        "countdownLabel": "Until day one",
+        "countdownAria": "Time until {title} begins",
+        "weatherLabel": "Typical {month} in {place}: averages, not a forecast",
+        "high": "Highs {value}°C",
+        "low": "Lows {value}°C",
+        "rain": "{value} mm rain",
+        "actions": {
+          "itinerary": "View itinerary",
+          "documents": "Documents",
+          "pay": "Pay balance, {amount}",
+          "message": "Message coordinator"
+        }
+      },
+      "ready": {
+        "title": "Trip readiness",
+        "ringValue": "{done}/{total}",
+        "allDone": "Everything's in place. Have a wonderful trip.",
+        "lead": "{left} things left before you go",
+        "srDone": " (done)",
+        "srTodo": " (still to do)",
+        "passports": {
+          "title": "Passports valid",
+          "done": "Every passport lasts six months past your return",
+          "todo": "Check each traveler's passport",
+          "short": "{count, plural, one {# passport runs short} other {# passports run short}}"
+        },
+        "named": {
+          "title": "Every traveler named",
+          "done": "Names and passports are on file",
+          "todo": "Add each traveler's details",
+          "missing": "{count, plural, one {# seat still needs a name} other {# seats still need names}}"
+        },
+        "dietary": {
+          "title": "Dietary needs on file",
+          "done": "On file",
+          "todo": "Sent with each traveler's details",
+          "some": "{count, plural, one {# traveler has a need on file} other {# travelers have needs on file}}",
+          "none": "No needs on file: tell us if that's wrong"
+        },
+        "insurance": {
+          "title": "Travel insurance",
+          "done": "On this booking",
+          "todo": "Not added yet"
+        },
+        "balance": {
+          "title": "Balance paid",
+          "done": "Paid in full",
+          "todo": "Still to pay",
+          "due": "Due {date}"
+        },
+        "documents": {
+          "title": "Voucher and tickets",
+          "done": "Ready to download",
+          "todo": "Ready once the first payment is in"
+        },
+        "packing": {
+          "title": "Packing list",
+          "done": "Your trip pack is in",
+          "todo": "Comes with your trip pack",
+          "due": "Comes with your trip pack on {date}"
+        }
+      },
+      "stats": {
+        "label": "Your travels in numbers",
+        "trips": {
+          "label": "Trips taken",
+          "note": "{count, plural, =0 {None yet} one {One so far} other {Grew trip by trip}}"
+        },
+        "countries": {
+          "label": "Countries visited",
+          "note": "{count, plural, =0 {None yet} one {After one trip} other {After {count} trips}}"
+        },
+        "nights": {
+          "label": "Nights away",
+          "note": "{count, plural, =0 {None yet} one {On one trip} other {Across {count} trips}}"
+        },
+        "points": {
+          "label": "Reward points",
+          "note": "{count, plural, =0 {None yet} one {From one reward} other {From {count} rewards and spends}}"
+        }
+      },
+      "nothingAhead": {
+        "title": "Where to next?",
+        "body": "Nothing's booked right now. Find a tour, or let a designer plan one around you.",
+        "bodyLast": "Your last trip was {title}. Find the next one, or let a designer plan one around you.",
+        "explore": "Explore tours",
+        "plan": "Plan a custom trip"
+      },
+      "travels": {
+        "title": "Passport stamps",
+        "lead": "{countries} {count, plural, one {country} other {countries}} so far, one stamp for each trip.",
+        "mapLabel": "World map with the countries you've visited filled in: {list}"
+      },
+      "stamps": {
+        "label": "A stamp for each completed trip",
+        "ring": "{city} · {date}"
+      },
+      "picks": {
+        "because": "Because you saved {title}",
+        "forYou": "Picked for your travel style",
+        "popular": "Loved by other travelers",
+        "becauseLead": "Tours with the same style, none you've booked or saved.",
+        "lead": "Tours you haven't booked or saved yet.",
+        "all": "All tours"
+      },
+      "drops": {
+        "title": "Price drops",
+        "action": "Open your wishlist",
+        "nothingSaved": "Save a tour with the heart and we'll show it here when its price comes down.",
+        "none": "None of your {count, plural, one {saved tour is} other {# saved tours are}} below its regular price today. We compare each one's best price with its regular price.",
+        "was": "was {was}",
+        "now": "now {now}"
+      },
+      "activity": {
+        "title": "Recent activity",
+        "action": "All notifications",
+        "none": "Nothing yet.",
+        "booked": "You booked {title}",
+        "paid": "You paid {amount} for {title}",
+        "refund": {
+          "pending": "A refund of {amount} for {title} is being reviewed",
+          "completed": "{amount} was refunded for {title}",
+          "rejected": "A refund for {title} was declined"
+        },
+        "reviewed": "You reviewed {title}",
+        "points": "+{points} points: {label}",
+        "reply": "Your coordinator replied about {title}"
+      },
+      "referral": {
+        "title": "Give $100, get $100",
+        "figure": "$100 + $100",
+        "body": "Invite a friend: they get $100 off their first trip, and you get $100 toward your next once they've travelled.",
+        "action": "Invite a friend"
+      }
+    },
+    "trips": {
+      "title": "My trips",
+      "lead": "Every trip you've booked, with what each one needs next.",
+      "book": "Book a new trip",
+      "tabsLabel": "Trips by when",
+      "tabs": {
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "cancelled": "Cancelled",
+        "requests": "Requests"
+      },
+      "search": {
+        "label": "Search your trips",
+        "placeholder": "A place, a name or TRV-…",
+        "clear": "Clear the search"
+      },
+      "filters": {
+        "status": "Filter by status",
+        "statusPrefix": "Status:",
+        "all": "Any status",
+        "statuses": {
+          "pending": "Waiting for payment",
+          "confirmed": "Confirmed",
+          "deposit_paid": "Deposit paid",
+          "fully_paid": "Paid in full",
+          "completed": "Completed",
+          "cancelled": "Cancelled"
+        },
+        "year": "Filter by year",
+        "yearPrefix": "Year:",
+        "allYears": "Any year"
+      },
+      "sort": {
+        "label": "Sort trips",
+        "prefix": "Sort:",
+        "soonest": "Soonest first",
+        "booked": "Recently booked",
+        "price": "Price, highest first"
+      },
+      "countShown": "{count, plural, =0 {No trips shown} one {One trip shown} other {# trips shown}}",
+      "countRequests": "{count, plural, =0 {No requests} one {One request} other {# requests}}",
+      "card": {
+        "travelers": "{count, plural, one {# traveler} other {# travelers}}",
+        "unnamed": "{count, plural, one {# seat to name} other {# seats to name}}",
+        "paid": "{paid} of {total} paid",
+        "left": "{amount} to pay",
+        "paidUp": "Paid in full",
+        "refunded": "{amount} refunded",
+        "paidShare": "{pct}% paid",
+        "actions": {
+          "awaiting": "See how to pay",
+          "pay": "Pay {amount}",
+          "name": "Name your travelers",
+          "itinerary": "View itinerary",
+          "documents": "Get your documents",
+          "review": "Write a review",
+          "refund": "Follow your refund",
+          "rebook": "Book it again"
+        }
+      },
+      "requests": {
+        "stage": {
+          "new": "Received",
+          "contacted": "A designer replied",
+          "proposal": "Proposal sent",
+          "negotiation": "Fine-tuning",
+          "won": "Booked",
+          "lost": "Closed"
+        },
+        "note": {
+          "new": "A designer reads every request and replies within one working day.",
+          "contacted": "Your designer is drafting a first idea.",
+          "proposal": "A proposal is waiting for you: reply with what you'd change.",
+          "negotiation": "You're shaping the details together.",
+          "won": "This request became a booking."
+        },
+        "lostNote": "This request was closed. Start a new one any time.",
+        "sent": "Sent {date}",
+        "travelers": "{count, plural, one {# traveler} other {# travelers}}",
+        "stepsLabel": "Where this request is",
+        "action": "Message your designer"
+      },
+      "empty": {
+        "upcoming": {
+          "title": "Nothing booked yet",
+          "body": "Your next adventure will show up here, with its countdown and everything it needs."
+        },
+        "past": {
+          "title": "No trips behind you yet",
+          "body": "Once you've travelled with us, your trips, stamps and reviews live here."
+        },
+        "cancelled": {
+          "title": "No cancelled trips",
+          "body": "If you ever cancel, the trip and its refund are tracked here."
+        },
+        "requests": {
+          "title": "No custom requests",
+          "body": "Tell a designer where you'd like to go and how you like to travel: the request and its proposals appear here.",
+          "action": "Plan a custom trip"
+        },
+        "noMatch": {
+          "title": "No trips match",
+          "body": "Try fewer words, another status or another year.",
+          "action": "Clear the filters"
+        },
+        "explore": "Explore tours"
+      }
+    },
+    "trip": {
+      "back": "My trips",
+      "eyebrow": "Your trip",
+      "h1": "{title}, booking {ref}",
+      "steps": "Where your booking is",
+      "tabsLabel": "This trip",
+      "tabs": {
+        "itinerary": "Itinerary",
+        "documents": "Documents",
+        "travelers": "Travelers",
+        "payments": "Payments",
+        "addons": "Add-ons",
+        "messages": "Messages",
+        "manage": "Manage"
+      },
+      "tabNeedsYou": "needs you",
+      "missing": {
+        "title": "We can't find that trip in your account",
+        "body": "It may be a reference typed wrong, or a booking made with another e-mail. Bookings made as a guest can be found with Track a booking.",
+        "trips": "See my trips",
+        "track": "Track a booking"
+      },
+      "cancelled": {
+        "title": "Cancelled on {date}",
+        "refund": {
+          "pending": "A refund of {amount} is being reviewed. Banks usually show it 5 to 10 working days after we send it.",
+          "completed": "{amount} was refunded.",
+          "rejected": "The refund was declined. Your coordinator can explain why.",
+          "none": "Under the policy for this date, nothing was due back.",
+          "nothingPaid": "Nothing had been paid, so nothing is owed back."
+        }
+      },
+      "itinerary": {
+        "failed": "We couldn't load this trip's days. Check your connection and reload.",
+        "daysLabel": "Day by day",
+        "dayOf": "Day {day} · {date}",
+        "eventTitle": "Day {day}: {title}",
+        "calendar": "Add to calendar",
+        "calendarSaved": "Added",
+        "stops": "Places",
+        "mealsLabel": "Meals",
+        "meals": {
+          "breakfast": "breakfast",
+          "lunch": "lunch",
+          "dinner": "dinner",
+          "none": "Meals on your own"
+        },
+        "overnight": "Overnight",
+        "noStay": "No overnight stay",
+        "mapLabel": "The route of this trip",
+        "meetTitle": "Where you meet",
+        "meetPlace": "{place}, {city}",
+        "meetNote": "On {date}. The meeting time and your guide's number come with the trip pack, two weeks before you leave.",
+        "staysTitle": "Where you sleep",
+        "stayNights": "{place}, {from} to {to}",
+        "packTitle": "What to pack"
+      },
+      "documents": {
+        "offlineTitle": "Keep them offline:",
+        "offlineBody": "each PDF you download is a file on your device and opens without a connection. This page itself needs one.",
+        "download": "Download PDF",
+        "making": "Making the PDF…",
+        "failed": "We couldn't make the PDF. Try again.",
+        "waitPayment": "Ready once the first payment is in.",
+        "noInsurance": "No travel insurance on this booking.",
+        "cancelled": "Not issued for a cancelled trip.",
+        "addInsurance": "Add insurance",
+        "notYet": "Not yet",
+        "ticket": {
+          "title": "E-tickets",
+          "body": "One for each traveler, with the QR your guide scans."
+        },
+        "voucher": {
+          "title": "Travel voucher",
+          "body": "Show it, or its code, when you meet your guide."
+        },
+        "invoice": {
+          "title": "Invoice",
+          "body": "Every line of the price, and what's been paid."
+        },
+        "visa": {
+          "title": "Visa support letter",
+          "body": "Confirms your booking and dates for a visa application."
+        },
+        "insurance": {
+          "title": "Insurance certificate",
+          "body": "Who is covered, when, and at which level."
+        }
+      },
+      "travelers": {
+        "rule": "We check passports against this trip's dates: many countries ask for {months} months' validity after you come home. Your destination's own rule may differ.",
+        "lead": "Lead traveler",
+        "edit": "Edit",
+        "editOf": "Edit {name}",
+        "noDiet": "None",
+        "dietary": "Dietary needs",
+        "diet": {
+          "vegetarian": "Vegetarian",
+          "vegan": "Vegan",
+          "halal": "Halal",
+          "kosher": "Kosher",
+          "gluten_free": "Gluten-free",
+          "nut_allergy": "Nut allergy",
+          "lactose_free": "Lactose-free"
+        },
+        "passport": {
+          "ok": "Valid for this trip",
+          "short": "Runs short",
+          "expired": "Expired"
+        },
+        "passportKeep": "Leave it empty to keep {masked}. Only the last four digits stay on your booking.",
+        "passportRule": "This passport runs out before {until}, six months after you're back on {end}. Many countries ask for that, so renew it before you go.",
+        "editTitle": "Edit {name}",
+        "addTitle": "Add a traveler",
+        "missing": "{count, plural, one {# seat on this booking still needs a name.} other {# seats on this booking still need names.}}",
+        "addLead": "Someone else coming along? Add them and see the price first.",
+        "name": "Name a traveler",
+        "addOne": "Add a traveler",
+        "previewFills": "This names a seat you've already paid for: the price doesn't change.",
+        "previewWait": "Pick a date of birth to see what this traveler adds to the price.",
+        "previewAdds": "A seat more at the {kind} fare adds {amount}, taxes included.",
+        "previewNow": "Price now",
+        "previewAfter": "New price",
+        "previewDue": "The {amount} joins the payment due on {date}.",
+        "saveToMine": "Also save to my travelers",
+        "save": "Save changes",
+        "add": "Add traveler",
+        "addFor": "Add traveler for {amount}",
+        "cancel": "Cancel",
+        "saved": "Traveler saved.",
+        "added": "Traveler added.",
+        "saveFailed": "We couldn't save that. Try again."
+      },
+      "payments": {
+        "scheduleTitle": "Payment schedule",
+        "total": "Trip price {amount}",
+        "parts": {
+          "deposit": "Deposit",
+          "balance": "Balance",
+          "full": "Full payment",
+          "installment": "Payment {n}"
+        },
+        "paidPart": "Paid",
+        "dueOn": "Due {date}",
+        "paidOf": "{paid} of {total} paid",
+        "left": "{amount} to pay",
+        "allPaid": "Paid in full",
+        "receiptsTitle": "Receipts",
+        "invoice": "Invoice",
+        "making": "Making…",
+        "docFailed": "Try again",
+        "noReceipts": "No payment has gone through yet.",
+        "kinds": {
+          "deposit": "Deposit",
+          "balance": "Balance",
+          "full": "Full payment",
+          "installment": "Installment"
+        },
+        "charged": "Charged {amount}",
+        "refundsTitle": "Refunds",
+        "refund": {
+          "pending": "Being reviewed",
+          "completed": "Refunded",
+          "rejected": "Declined"
+        },
+        "refundAsked": "Asked for on {date}",
+        "refundNote": "We review a refund within 2 working days; banks usually show it 5 to 10 working days after that.",
+        "waitingTitle": "Waiting for your payment",
+        "waiting": {
+          "bank_transfer": "Your transfer hasn't reached us yet. It usually takes 1 to 3 working days.",
+          "usdt": "Your USDT hasn't reached us yet. It usually arrives within minutes."
+        },
+        "dueTitle": "Still to pay",
+        "doneTitle": "All paid",
+        "dueBy": "Due by {date}",
+        "countdownAria": "Time until the payment due on {date}",
+        "dueToday": "Due today",
+        "cancelledNote": "This trip is cancelled: nothing more is due.",
+        "doneNote": "Nothing more is due on this trip.",
+        "payNow": "Pay now",
+        "currencyNote": "Booked in {currency}. Amounts here are in the currency you chose to see prices in.",
+        "pay": {
+          "title": "Pay now",
+          "lead": "For {title}. Your card stays on this page: only its brand and last four digits are kept.",
+          "howMuch": "How much",
+          "choice": {
+            "next": "The next payment",
+            "all": "Everything still due"
+          },
+          "submit": "Pay {amount}",
+          "done": "Paid {amount}. Thank you.",
+          "errors": {
+            "declined": "Your bank declined this card. Try another card.",
+            "funds": "This card doesn't have enough funds. Try another card.",
+            "failed": "The payment didn't go through. Try again."
+          }
+        }
+      },
+      "addons": {
+        "lead": "Real extras for this tour. Each price is for your party, taxes included, exactly what your booking will add.",
+        "closed": "Extras can be added while a trip is still ahead.",
+        "failed": "We couldn't load this tour's extras. Check your connection and reload.",
+        "types": {
+          "insurance": "Insurance",
+          "transfer": "Transfer",
+          "activity": "Activity",
+          "upgrade": "Upgrade",
+          "night": "Extra night"
+        },
+        "units": {
+          "per_person": "per traveler",
+          "per_booking": "for the booking"
+        },
+        "priceNote": "Priced {unit}: adds {amount} to the payment due on {date}.",
+        "onTrip": "On your trip",
+        "add": "Add for {amount}",
+        "added": "Added to your trip: {amount}.",
+        "addFailed": "We couldn't add that. Try again.",
+        "covered": "Your trip already has insurance"
+      },
+      "messages": {
+        "newTitle": "Write to your coordinator",
+        "listLabel": "Messages about this trip",
+        "empty": "No messages yet. {name} looks after this trip: ask anything.",
+        "team": "The Karvan team",
+        "typing": "{name} is typing",
+        "delivered": "Delivered. {name} usually replies within one working day.",
+        "label": "Your message",
+        "placeholder": "Ask about the days, the stays, a change…",
+        "attach": "Attach",
+        "attachNote": "Photos or PDFs, up to {limit} MB each. They stay in this browser and aren't sent anywhere.",
+        "size": "{size} MB",
+        "remove": "Remove {name}",
+        "send": "Send",
+        "tooBig": "{name} is {size} MB. Files can be up to {limit} MB.",
+        "tooMany": "Up to {count} files a message.",
+        "filesOnly": "{count, plural, one {Attached one file.} other {Attached # files.}}",
+        "subject": "Trip {ref}: {title}",
+        "failed": "We couldn't send that. Try again.",
+        "coordinatorNote": "Your coordinator looks after this trip from booking to home: dates, rooms, diets, documents and anything that changes.",
+        "noCoordinator": "The Karvan team answers messages about this trip."
+      },
+      "manage": {
+        "closed": {
+          "past": "This trip is over: nothing more to change. Something wrong? Write in Messages.",
+          "cancelled": "This trip is cancelled. Its refund is in Payments."
+        },
+        "dates": {
+          "title": "Change dates",
+          "lead": "Now {dates}. Pick another date of this tour and see the difference first.",
+          "legend": "Other dates",
+          "none": "No other date of this tour has enough seats right now.",
+          "seats": "{count, plural, one {# seat left} other {# seats left}}",
+          "same": "Same price",
+          "more": "+{amount}",
+          "less": "−{amount}",
+          "now": "Price now",
+          "after": "Price on the new date",
+          "difference": "Fare difference",
+          "dueNote": "The difference joins the payment due on {date}.",
+          "refundNote": "You've paid more than the new price: {amount} comes back as a refund.",
+          "sameNote": "No payment changes.",
+          "confirm": "Move to {dates}",
+          "moved": "Moved to {dates}.",
+          "failed": "We couldn't move the dates. That date may have just filled."
+        },
+        "request": {
+          "title": "Request a change",
+          "lead": "Anything else: rooms, diets, a pickup. {name} replies in Messages.",
+          "topicLabel": "What it's about",
+          "topics": {
+            "room": "Rooms",
+            "diet": "Diet",
+            "pickup": "Pickup",
+            "access": "Access needs",
+            "other": "Something else"
+          },
+          "label": "What would you like to change?",
+          "placeholder": "Tell us what you'd like, and for whom.",
+          "send": "Send request",
+          "sent": "Sent to your coordinator.",
+          "see": "See the conversation",
+          "subject": "Change request for {ref}",
+          "failed": "We couldn't send that. Try again."
+        },
+        "cancel": {
+          "title": "Cancel this trip",
+          "confirmTitle": "Confirm the cancellation",
+          "tiersLabel": "What comes back, by how long before departure",
+          "noRefund": "Nothing back",
+          "pct": "{pct}% back",
+          "tierFrom": "{days} days or more before ({date} or earlier)",
+          "tierBetween": "{from} to {to} days before",
+          "tierLast": "Under {days} days before",
+          "youAreHere": "Today: {days} days before",
+          "paid": "Paid so far",
+          "kept": "Kept under the policy",
+          "back": "Back to you ({pct}%)",
+          "rule": "Worked out for today, {days} days before departure, with the same rule as the tour page, the booking conditions and your e-ticket.",
+          "start": "Cancel this trip",
+          "reasonLegend": "Why are you cancelling?",
+          "reasons": {
+            "plans": "My plans changed",
+            "health": "Health or family",
+            "work": "Work",
+            "price": "Found something else",
+            "other": "Another reason"
+          },
+          "reasonError": "Choose a reason to carry on.",
+          "noteLabel": "Anything we should know?",
+          "optional": "(optional)",
+          "notePlaceholder": "A few words help us look after you.",
+          "next": "Continue",
+          "keep": "Keep my trip",
+          "confirmBody": "{title} will be cancelled now, for every traveler, and {amount} will be refunded to how you paid.",
+          "confirmNothing": "{title} will be cancelled now, for every traveler. Under the policy, nothing comes back.",
+          "confirm": "Yes, cancel the trip",
+          "failed": "We couldn't cancel it. Try again.",
+          "doneTitle": "Your trip is cancelled",
+          "doneRefund": "We're refunding {amount}. We review it within 2 working days, and banks usually show it 5 to 10 working days after that.",
+          "doneNoRefund": "Nothing was due back under the policy for today.",
+          "seeCancelled": "See cancelled trips",
+          "rebook": "Choose new dates"
+        }
+      },
+      "review": {
+        "title": "How was {title}?",
+        "lead": "Your words help other travelers choose, and your guide reads every one.",
+        "overall": "Overall",
+        "scores": {
+          "guide": "Guide",
+          "accommodation": "Stays",
+          "value": "Value",
+          "itinerary": "The days"
+        },
+        "starsOf": "{count, plural, one {# star} other {# stars}}",
+        "needStars": "Give an overall rating.",
+        "needScores": "Rate each of the four.",
+        "bodyLabel": "What should the next traveler know?",
+        "bodyPlaceholder": "A moment you'll remember, and anything you'd do differently.",
+        "bodyHint": "At least {n} characters.",
+        "typeLabel": "Who did you travel with?",
+        "types": {
+          "couple": "As a couple",
+          "family": "With family",
+          "friends": "With friends",
+          "solo": "On my own"
+        },
+        "needType": "Choose one.",
+        "photos": "Add photos",
+        "photosNote": "Up to {n}. They stay in this browser and aren't published with the review.",
+        "photoTooBig": "{name} is over 8 MB.",
+        "removePhoto": "Remove {name}",
+        "send": "Publish review",
+        "failed": "We couldn't publish it. Try again.",
+        "thanksTitle": "Thank you",
+        "thanksBody": "Your review is published on the tour page, and it's in your reviews."
+      }
     }
   }
 }

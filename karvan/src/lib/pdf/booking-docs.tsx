@@ -4,6 +4,8 @@ import { QRCodeSVG } from "qrcode.react"
 
 import { siteConfig } from "@/config/site"
 import { bookingsApi } from "@/lib/api/bookings"
+import { extrasApi } from "@/lib/api/catalog"
+import { demoToday } from "@/lib/clock"
 import { exactMoney, exactPartsText, exactShares } from "@/lib/currency"
 import { formatDay, formatDayRange, formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
@@ -300,14 +302,109 @@ function TicketDocument({ data, s, locale, qr }: { data: Detail; s: Strings; loc
   )
 }
 
+/** The travelers as a visa officer reads them: name, nationality, date of birth and the passport's last four, never more (P6a). */
+function PassportTable({ ui, data, s, locale }: { ui: Kit; data: Detail; s: Strings; locale: Locale }) {
+  return (
+    <View style={{ marginBottom: 14 }}>
+      <ui.H2>{s.travelersTitle}</ui.H2>
+      {data.travelers.map((person) => (
+        <View key={person.id} wrap={false} style={{ ...ui.row, justifyContent: "space-between", alignItems: "center", gap: 8, borderBottomWidth: 0.5, borderBottomColor: INK.line, paddingVertical: 4.5 }}>
+          <View style={{ flex: 1.4 }}>
+            <Latin bold end={ui.rtl}>{person.name.en}</Latin>
+          </View>
+          <View style={{ flex: 1 }}>
+            <ui.P size={8.5}>{`${s.nationality}: ${countryName(locale, person.nationality)}`}</ui.P>
+          </View>
+          <View style={{ flex: 1 }}>
+            <ui.P size={8.5}>{`${s.born}: ${formatDay(locale, person.dateOfBirth)}`}</ui.P>
+          </View>
+          <View style={{ ...ui.row, gap: 4, alignItems: "center" }}>
+            <ui.P muted size={8}>{s.passportShort}</ui.P>
+            <Latin size={8.5}>{person.passport.masked.replace(/•/g, "*")}</Latin>
+          </View>
+        </View>
+      ))}
+    </View>
+  )
+}
+
+/** A visa support letter (§9.3, new in P6a): who, which trip, when, and plainly that it isn't a visa. */
+function VisaLetterDocument({ data, s, locale }: { data: Detail; s: Strings; locale: Locale }) {
+  const ui = kit(locale)
+  const { booking, tour, assignee, money: bookingMoney } = data
+  const company = siteConfig.company.legalName[locale]
+  return (
+    <Document title={`${s.visaTitle} ${booking.id}`} author={siteConfig.company.legalName.en}>
+      <KarvanPage locale={locale} footer={fill(s.footer, { name: company, licence: siteConfig.company.licence })}>
+        <Head ui={ui} locale={locale} title={s.visaTitle} reference={booking.id} sub={fill(s.issuedOn, { date: formatDay(locale, demoToday()) })} />
+        <View style={{ gap: 6, marginBottom: 14 }}>
+          <ui.H3>{s.visaTo}</ui.H3>
+          <ui.P>{fill(s.visaBody, { company, ref: booking.id, title: tour?.title[locale] ?? "", start: formatDay(locale, booking.startDate, "long"), end: formatDay(locale, booking.endDate, "long"), from: tour?.startCity[locale] ?? "", to: tour?.endCity[locale] ?? "" })}</ui.P>
+          <ui.P>{bookingMoney.dueCents === 0 ? s.visaPaidFull : s.visaPaidPart}</ui.P>
+        </View>
+        <PassportTable ui={ui} data={data} s={s} locale={locale} />
+        <View style={{ gap: 3, padding: 10, backgroundColor: INK.soft, borderRadius: 6, marginBottom: 14 }}>
+          <ui.P size={9}>{s.visaNotVisa}</ui.P>
+        </View>
+        <View style={{ gap: 2 }}>
+          <ui.P muted size={8.5}>{fill(s.visaSigned, { company })}</ui.P>
+          <ui.P>{assignee?.name[locale] ?? company}</ui.P>
+          {assignee ? <ui.P muted size={8.5}>{assignee.title[locale]}</ui.P> : null}
+          <Latin size={8.5} end={ui.rtl}>{`${assignee?.email ?? siteConfig.company.email}  ·  ${siteConfig.company.phone}`}</Latin>
+          <ui.P muted size={8.5}>{siteConfig.company.address[locale]}</ui.P>
+        </View>
+      </KarvanPage>
+    </Document>
+  )
+}
+
+/** The insurance on a booking as a certificate (§9.3, new in P6a): the level bought, who's covered, when, and the cover in the extra's own words. */
+function InsuranceDocument({ data, s, locale, extra }: { data: Detail; s: Strings; locale: Locale; extra: { name: string; description: string } }) {
+  const ui = kit(locale)
+  const { booking, tour } = data
+  const company = siteConfig.company.legalName[locale]
+  return (
+    <Document title={`${s.insuranceTitle} ${booking.id}`} author={siteConfig.company.legalName.en}>
+      <KarvanPage locale={locale} footer={fill(s.footer, { name: company, licence: siteConfig.company.licence })}>
+        <Head ui={ui} locale={locale} title={s.insuranceTitle} reference={`${booking.id}-INS`} sub={fill(s.issuedOn, { date: formatDay(locale, booking.createdAt.slice(0, 10)) })} />
+        <Facts
+          ui={ui}
+          items={[
+            { label: s.insuranceLevel, value: extra.name },
+            { label: s.insurancePeriod, value: formatDayRange(locale, booking.startDate, booking.endDate) },
+            { label: s.trip, value: tour?.title[locale] ?? "" },
+            { label: s.booking, value: booking.id, latin: true },
+          ]}
+        />
+        <View style={{ marginBottom: 14, gap: 4 }}>
+          <ui.H2>{s.insuranceWhat}</ui.H2>
+          <ui.P>{extra.description}</ui.P>
+        </View>
+        <PassportTable ui={ui} data={data} s={s} locale={locale} />
+        <View style={{ gap: 3, padding: 10, backgroundColor: INK.soft, borderRadius: 6 }}>
+          <ui.P size={9}>{fill(s.insuranceNote, { ref: booking.id })}</ui.P>
+          <ui.P muted size={8.5}>{s.insuranceClaim}</ui.P>
+        </View>
+      </KarvanPage>
+    </Document>
+  )
+}
+
 /** The whole cost of a document sits behind this call. It reads the book, the strings and the fonts now, and not before. */
-export async function downloadBookingDocument(reference: string, kind: "voucher" | "invoice" | "ticket", locale: Locale) {
+export async function downloadBookingDocument(reference: string, kind: "voucher" | "invoice" | "ticket" | "visa" | "insurance", locale: Locale) {
   const [data, strings] = await Promise.all([bookingsApi.detail(reference), fetch(`/api/shell/${locale}/documents`).then((response) => (response.ok ? (response.json() as Promise<{ documents: Strings }>) : Promise.reject(new Error(String(response.status)))))])
   if (!data) throw new Error(`no booking ${reference}`)
   const s = strings.documents
   const trackUrl = `${window.location.origin}${locale === "fa" ? "/fa" : ""}/track-booking?ref=${reference}`
-  const qr = await qrPath(trackUrl)
   if (kind === "invoice") return downloadPdf(<InvoiceDocument data={data} s={s} locale={locale} />, `karvan-invoice-${data.invoice?.id ?? reference}.pdf`)
+  if (kind === "visa") return downloadPdf(<VisaLetterDocument data={data} s={s} locale={locale} />, `karvan-visa-letter-${reference}.pdf`)
+  if (kind === "insurance") {
+    const line = data.booking.lines.find((item) => item.kind === "extra" && item.extraId?.startsWith("ext-insurance-"))
+    const extra = line?.extraId ? (await extrasApi.list()).items.find((item) => item.id === line.extraId) : undefined
+    if (!line || !extra) throw new Error(`no insurance on ${reference}`)
+    return downloadPdf(<InsuranceDocument data={data} s={s} locale={locale} extra={{ name: extra.name[locale], description: extra.description[locale] }} />, `karvan-insurance-${reference}.pdf`)
+  }
+  const qr = await qrPath(trackUrl)
   if (kind === "ticket") return downloadPdf(<TicketDocument data={data} s={s} locale={locale} qr={qr} />, `karvan-ticket-${reference}.pdf`)
   const photo = data.tour ? await photoForPdf(data.tour.photoIds[0] as string, 1080, 16 / 5) : null
   return downloadPdf(<VoucherDocument data={data} s={s} locale={locale} photo={photo} qr={qr} />, `karvan-voucher-${reference}.pdf`)

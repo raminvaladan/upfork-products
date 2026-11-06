@@ -21,7 +21,7 @@ import { bookingHref } from "../../src/lib/site/tour-page"
 import { stoppedMoving } from "./settle"
 
 /**
- * /checkout, /checkout/success/<ref> and /checkout/failed (P5a), in installed Chrome, against the fixture build. Links to `/account/trips` answer 404 until P6a, and the link test allows exactly that; `/register` is P5b's and answers 200. Every wait is on the page, not a clock.
+ * /checkout, /checkout/success/<ref> and /checkout/failed (P5a), in installed Chrome, against the fixture build. Links to `/account/trips` and `/register` answer 200 (P6a and P5b built them), and the link test allows no 404. Every wait is on the page, not a clock.
  */
 
 const DECIDED = JSON.stringify({ state: { decided: true, preferences: false, analytics: false, marketing: false }, version: 0 })
@@ -1457,7 +1457,7 @@ test.describe("the success page", () => {
     expect(calls[0]?.url).toContain("/track-booking?ref=")
   })
 
-  test("a guest is asked to make an account with nothing in the address; the rail is chosen for a reason and its cards are real; only P6a's links wait", async ({ page }) => {
+  test("a guest is asked to make an account with nothing in the address; the rail is chosen for a reason and its cards are real; every link answers", async ({ page }) => {
     await fresh(page)
     await seedDraft(page)
     const date = await far()
@@ -1473,7 +1473,7 @@ test.describe("the success page", () => {
     for (const href of links) {
       if (!href.startsWith("/")) continue
       const response = await page.request.get(href)
-      if (response.status() >= 400 && !/^(\/fa)?\/account/.test(href)) bad.push(`${href} ${response.status()}`)
+      if (response.status() >= 400) bad.push(`${href} ${response.status()}`)
     }
     expect(bad).toEqual([])
   })

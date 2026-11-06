@@ -32,6 +32,8 @@ export const STORE_KEYS = {
   consent: "karvan-consent",
   announce: "karvan-announce",
   searches: "karvan-searches",
+  /** My Karvan's sidebar folded to icons: "1", or nothing (P6a). Not a zustand store, so the boot script reads it as a plain string. */
+  accountRail: "karvan-account-rail",
 } as const
 
 /** The browser chrome colour (<meta name="theme-color">), which can't read CSS variables: Firouzeh's background. */
@@ -51,4 +53,4 @@ export const themeBootScript = `(function(){try{var d=document.documentElement,g
   STORE_KEYS.role,
 )});if(r.role&&r.role!=="guest"&&!(r.until&&r.until<=Date.now()))d.setAttribute("data-role",r.role);var a=g(${JSON.stringify(
   STORE_KEYS.announce,
-)}).dismissed;if(a)d.setAttribute("data-announce-dismissed",a)}catch(e){}})();`
+)}).dismissed;if(a)d.setAttribute("data-announce-dismissed",a);if(localStorage.getItem(${JSON.stringify(STORE_KEYS.accountRail)})==="1")d.setAttribute("data-account-rail","")}catch(e){}})();`

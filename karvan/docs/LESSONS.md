@@ -2963,3 +2963,178 @@ const typed = (form.elements.namedItem("password") as HTMLInputElement).value
 - fix: `safeNext` runs the same check (`ONE_SLASH`) again on the path it returns, after resolving and after the locale is off, and gives null otherwise; `finishSignIn` passes `next` through `safeNext` once more, the one place a sign-in leaves from. Everything accepted before still is (`/tours/../deals` → `/deals`, `/fa/tours/./kyoto?x=1` → `/tours/kyoto?x=1`, `/fa` → `/`).
 - check: `tests/unit/auth.spec.ts` with ten such values, each null and each giving a plain `/login`; the refused-next fixture test with four of them and the host answered by the test, which also fails if any request reaches the other host.
 - evidence: `.cache/qa/p5b/safe-next-before-fix.txt` and `.cache/qa/p5b/refused-next-before-fix.log` (before); the test runs after, in PROGRESS.
+
+## P6a.1 — A world map from world-atlas's TopoJSON drew two lines straight across the world: Russia's and Fiji's rings cross 180°
+- kind: not-in-docs
+- rule: If a plate carrée world map from Natural Earth / world-atlas shows hairlines across the whole width, a ring crosses the antimeridian. Detect a step of more than 180° in a ring and add 360° to its negative longitudes, so it runs off the right edge instead.
+- applies_to: other: world-atlas@2 (Natural Earth 1:110m countries) drawn as SVG paths without d3-geo
+- packages: world-atlas@2.0.2 (countries-110m.json, read as data by scripts/build-world-map.mjs)
+- assumed: Natural Earth is cut at the antimeridian, so projecting each ring's points straight onto x = (lon + 180) × k is safe.
+- happened: The first PNG of the map (1400 px wide) had a pale horizontal line across the full width at about 62°N and another at about 55°S. Every country was otherwise right.
+- why: Some rings in countries-110m.json run from 179.x° to −179.x° within one ring (Russia's Chukotka, Fiji), so the path's next point is drawn 999 units to the left. d3-geo clips these for you; drawing the paths yourself, nothing does.
+- fix: In `ring()`, if any two neighbouring points differ by more than 180° of longitude, every negative longitude in that ring gets +360°: the piece past 180° falls outside the viewBox and is clipped by the SVG, and nothing crosses the map.
+- check: `node scripts/build-world-map.mjs …countries-110m.json`, the paths rendered to PNG with sharp at 1000 px: no line at any latitude, Russia's east ends at the right edge, Fiji is off the map (two specks lost at this scale).
+- evidence: `.cache/qa/p6a/world-after-unwrap.png`; the file is 110,517 bytes, 32,051 gzipped, for 177 countries and Antarctica left out.
+- snippet:
+  ```js
+  // before: points.map(project)
+  const crosses = points.some(([lon], i) => i > 0 && Math.abs(lon - points[i - 1][0]) > 180)
+  return points.map(([lon, lat]) => project([crosses && lon < 0 ? lon + 360 : lon, lat]))
+  ```
+
+## P6a.2 — My Karvan's overview carried 16.8 KB of password-strength and PBKDF2 code, for a function that ranks tours
+- kind: my-mistake
+- rule: Before a page imports a helper from a module that also writes, list the page's chunks and look for that module's neighbours. A read path and a write path in one file travel together: split the read side into its own light file and re-export it.
+- applies_to: next-app-router, other: a shared helper file whose other exports import heavy code
+- packages: next@16.4.3 (Turbopack)
+- assumed: `pickTours` and `readPreferences` are a few lines over the tour index; importing them from `lib/auth/preferences.ts` costs those lines.
+- happened: Listing the overview's scripts on `next start` (a session in storage, every script's text searched for marks): one chunk of 16.8 KB gzipped held both the strength meter's word lists (`unleet`, `qwerty`) and the PBKDF2 code. Nothing on the overview hashes a password.
+- why: `preferences.ts` also holds `savePreferences`, which imports `patchCustomer` from `lib/auth/accounts.ts`, which imports the hashing and the password rules. The bundler keeps a module's imports when any of its exports is used.
+- fix: The read side (`BUDGETS`, `readPreferences`, `pickTours`) moved to `lib/auth/picks.ts`, which imports only the overlay's reader; `preferences.ts` re-exports it, so onboarding and the home are unchanged. The overview imports `picks.ts`.
+- check: The same listing on the rebuilt build: no chunk carries the strength or PBKDF2 marks any more, and the overview's scripts came to 337.6 KB gzipped in all against 342.2 before (the rest of that chunk was shared code that stays).
+- evidence: `.cache/p6a-marks.mts /account`, before: `16.8 KB 2zdqnw7dp58li.js strength,pbkdf2,query`, 29 scripts, 342.2 KB; after: no such line, 29 scripts, 337.6 KB.
+
+## P6a.3 — The trip page took the whole checkout success page, tour cards and all, to draw one boarding pass
+- kind: my-mistake
+- rule: When you reuse one component from another page's file, check the chunks: a page component file brings its imports along. Move the reused piece into a file of its own that both import.
+- applies_to: next-app-router, other: reusing a component exported from another page's component file
+- packages: next@16.4.3 (Turbopack)
+- assumed: Exporting `BoardingPass` from `success-page.tsx` and `Timeline` from `track-status.tsx` reuses only those two functions.
+- happened: The trip page's first tab came to +91.5 KB of JavaScript over the shell against a target of 90. Its scripts, beside My Trips', held a 16.8 KB chunk with the success page's share button and document buttons, and a 10.9 KB chunk of `TourCard` from its upsell rail.
+- why: Each module is kept whole when any export is used, with everything it imports; the success page imports the tour cards, the rail and the document kit's buttons.
+- fix: `BoardingPass` moved to `components/site/checkout/boarding-pass.tsx` (with the success page's own lazy QR) and `Timeline` to `components/site/track/timeline.tsx`; the success page, `/track-booking` and the trip page import them from there.
+- check: `npx tsx scripts/qa/account.mts weight 289.2` on the rebuilt build: the trip page's first tab went from +91.5 KB to +63.9 KB of JavaScript over the shell, in both languages and at both widths; the success page's own weight test is in the whole fixture run.
+- evidence: the two `weight` runs' lines for `/account/trips/TRV-W4CA9N` (PROGRESS, P6a, "Weight"), and the chunk listing that named the success page's marks (`navigator.share`, `checkout-doc`, `TourCard`) in a script the trip page loaded and My Trips didn't.
+
+## P6a.4 — A boarding pass beside an eight-step status line squeezed the trip's name into four lines; the steps read better across, under the pass
+- kind: design
+- rule: When a page's header is a ticket (photo, facts, a QR stub) and a status line, don't put them side by side below about 1600 px: the ticket's middle column is what's left over and the title breaks into four lines. Run the steps across under the ticket from 1024 px, down the card on a phone.
+- applies_to: other: a header made of a boarding pass and a multi-step status line, in an app shell with a sidebar
+- packages: next@16.4.3, the checkout's `BoardingPass` and P4c's `Timeline`
+- assumed: A 22rem column for the eight steps beside the pass, as on `/track-booking`, where the page is one column of 720 px and the line goes under the pass anyway.
+- happened: At 1440 inside the shell (a 264 px sidebar), the pass's words had about 240 px between the 16rem photo and the 12rem stub: "Istanbul and Cappadocia: From the Bosphorus to the Fairy Chimneys" took four lines, the facts wrapped in pairs, and the steps' column was a tall strip beside a short pass.
+- why: A ticket has two fixed parts (photo, stub) and gives the rest to its words, so every pixel taken by a neighbouring column comes out of the title.
+- fix: The pass takes the full width; the status line is its own card under it, `grid-template-columns: repeat(8, minmax(0, 1fr))` from 64rem with each step's dot on top and the connecting line drawn across (`.account-trip-steps`), and the same vertical list below that.
+- check: The itinerary sheet at 1440, before and after: the title on one line, the facts in one row of four, eight steps in one row, and the tabs above the fold; the same in Persian, steps running right to left.
+- evidence: `.cache/qa/p6a/before-header-payments-1440.jpg` and `.cache/qa/p6a/after-header-itinerary-1440.jpg`.
+
+## P6a.5 — A test read the stored booking right after "Move to these dates" and found nothing: "not empty" was already true before the write
+- kind: my-mistake
+- rule: After a press that writes through a simulated (or real) network, wait for the page to show the new value, captured as "different from what it was", never for a condition that was already true. Then read storage.
+- applies_to: @playwright/test@>=1.40, other: an app whose writes pass a simulated latency before they land
+- packages: @playwright/test@1.64.1
+- assumed: `await expect(dates).not.toHaveText("")` after the click waits for the move to finish.
+- happened: `TypeError: Cannot read properties of undefined (reading 'bookings')`: the overlay had no `bookings` collection yet when the test read it.
+- why: The boarding pass's dates were never empty, so the assertion passed at once; the mutation was still inside `withBook`'s 150 to 600 ms simulated wait.
+- fix: Read the dates' text before the press and wait for `not.toHaveText(was)`.
+- check: `-g "change dates|each tier|blocked storage"` on the same fixture build: 3 passed (50.6 s), the stored patch's `departureId` and total equal to what the card showed.
+- evidence: `.cache/p6a-fix1.log`, failure 1.
+
+## P6a.6 — A refund-per-tier test chose its tour by name, and that tour has free cancellation: 75 days out gave 100%, not 90%
+- kind: my-mistake
+- rule: Choose a test's record by the property the test is about (here `freeCancellation === false` and a date inside each tier's window), found from the data, not by a name you remember.
+- applies_to: other: tests over seeded data whose records differ in policy
+- packages: @playwright/test@1.64.1
+- assumed: `persian-heartland`, the tour the checkout's tests book, has the 90/50/0 tiers.
+- happened: `Expected: "90" Received: "100"` on the cancel card's `data-refund-pct`, with a refund of the whole deposit.
+- why: That tour has free cancellation (100% to 7 days before, nothing after), so its tiers aren't the three the test was about. The card was right; the test was wrong.
+- fix: The test finds a tour without free cancellation that has a date with two seats in each window (60 days and more, 31 to 58, 2 to 28) and books one in each, then checks the card against `refundPct` and that each window really is 90, 50 and 0.
+- check: The same run: the three windows read 90, 50 and 0, and each stored refund equals `Math.round(paid × pct / 100)` (none for 0).
+- evidence: `.cache/p6a-fix1.log`, failure 2.
+
+## P6a.7 — "No personal data in any address" failed on every avatar: the seed spells ids from the invented person's name, and the avatar's address is its id
+- kind: design
+- rule: If records' ids are made from names (`cus-sara-ahmadi`, `trv-sara-kaveh`), they end up in addresses wherever an id is used as a key (an avatar's `src`, a link). Make ids opaque, or hash the id before it becomes a URL.
+- applies_to: other: seeded demo data with readable ids, avatars served by id
+- packages: next@16.4.3, @dicebear/core@10.7.0 (through /api/avatar/[seed])
+- assumed: Only typed values (e-mail, names, card numbers) could reach an address, and the pages never put those there.
+- happened: The check found `http://localhost:6602/api/avatar/cus-sara-ahmadi.svg`, twice per page: the header's and the shell's avatar (P3's pattern), and the trip cards ask for `trv-sara-kaveh.svg` the same way.
+- why: P2a's seed gives the demo people readable ids, and every avatar since P3 is drawn from the record's id as its seed.
+- fix: None in P6a: the person is invented and the id is the seed's. The test now leaves `/api/avatar/` out and still refuses an e-mail, a name, a card's digits or a passport number anywhere else; P8 should hash the seed in the avatar's address (Known gaps).
+- check: The same run: blocked storage goes to sign-in with no error, Persian digits throughout the payments tab, and no typed data in any address.
+- evidence: `.cache/p6a-fix1.log`, failure 3.
+
+
+## P6a.8 — A file input hidden with `sr-only` behind an "Attach" button failed axe's `label` rule, serious
+- kind: my-mistake
+- rule: A visually hidden `<input type="file">` opened by a visible button is still in the accessibility tree and the tab order. Name it (`aria-label`, the button's words) and take it out of the tab order (`tabIndex={-1}`); the button is what people reach.
+- applies_to: other: custom file pickers, @axe-core/playwright@4
+- packages: @axe-core/playwright@4.14.0
+- assumed: `className="sr-only"` plus a labelled button beside it is enough.
+- happened: `messages 390 en: label #trip-attach … Element does not have an implicit (wrapped) <label> … aria-label attribute does not exist or is empty`.
+- why: `sr-only` only hides the box; the input stays focusable and nameless. The review's photo input had the same fault.
+- fix: Both inputs got `tabIndex={-1}` and the button's own words as `aria-label`.
+- check: The axe test on the rebuilt fixture build: those inputs pass at 390 and 1440 in both languages. It then found the top bar's search button named "Search" while it shows "Search tours, places and help" (`label-content-name-mismatch`, a rule P4a already wrote down); named by its own words, the whole spec passed, 24 of 24.
+- evidence: `.cache/p6a-fix1.log`, failure 4.
+
+## P6a.9 — `next start` gzips every page but sends `force-static` route handlers' JSON uncompressed: 67.5 KB where 9.6 KB would do
+- kind: not-in-docs
+- rule: If a "static file" served by an App Router route handler (`export const dynamic = "force-static"`) looks heavy on the wire, check its `Content-Encoding`: `next start` sends a cache HIT of it without one, while pages get gzip. Measure with `Accept-Encoding: gzip`; compress in front (nginx, a CDN) or emit the file into `public/`.
+- applies_to: next@16.4 (next start, route handlers with dynamic = "force-static")
+- packages: next@16.4.3
+- assumed: `next start`'s compression covers everything it serves, as it does the documents (P5b's and P6a's document figures are gzipped).
+- happened: With `Accept-Encoding: gzip, br`, `/fa/account` and `/account/trips` came back `Content-Encoding: gzip`; `/api/account/en/catalog` and P3's `/api/shell/en/index` came back with `x-nextjs-cache: HIT` and no encoding at all. Bytes on the wire against the same body gzipped: `/api/account/me` 67,501 against 9,609; the catalog 24,848 against 5,624; a tour's `trip` file 11,964 against 4,200; P3's tour index 22,682 against 6,857. `public/maps/world.json`, a real static file, was compressed: 31,357 of 110,517.
+- why: Not established. The cached route-handler response is written out without passing the compression the page responses get.
+- fix: None in P6a: a deployment normally has a compressing proxy in front (UpFork's demos sit behind nginx and Cloudflare), and the fixture and QA runs are the only uncompressed readers. Recorded for P8 (Known gaps), which can move these files into `public/` at build time or check them behind the real proxy. The account pages' "data" column in PROGRESS is the uncompressed figure.
+- check: `curl -s -D - -o /dev/null -H "Accept-Encoding: gzip, br" http://localhost:6602/<path>` for each path above, and `curl -s <path> | gzip -9 | wc -c` for the gzipped size.
+- evidence: The two curl runs' output, copied into PROGRESS, P6a, "Weight".
+
+## P6a.10 — A 2.6-second "typing" state passed nine runs in ten: on a loaded machine Playwright never polled while it was there
+- kind: tools
+- rule: To prove a state that lasts a moment (a typing line, a toast, a flash), install a MutationObserver before the action that sets a flag when the element appears, and assert the flag after the lasting state. Don't `toBeVisible()` a transient: it races the CPU.
+- applies_to: @playwright/test@>=1.40
+- packages: @playwright/test@1.64.1
+- assumed: `await expect(locator).toBeVisible()` right after the press catches something on screen for 2.6 s.
+- happened: With `--repeat-each=10 --workers=3`, CPU near 100% from other builds: one run failed `locator('[data-typing]') … element(s) not found` for 30 s, while its page snapshot showed the message sent and "Delivered. Parisa Karimi usually replies within one working day.", the state that follows the typing line.
+- why: The line was shown and taken away between two of Playwright's checks; under load those checks were further apart than the state lasted.
+- fix: The test observes the DOM from before the press (`window.__typing = true` when `[data-typing]` appears), waits for "Delivered", then asserts the flag.
+- check: The same test with `--repeat-each=10 --workers=3` on the same fixture build: 10 passed (3.0 m).
+- evidence: `.cache/p6a-repeat.log` (39 passed, 1 failed, before) and `.cache/p6a-repeat2.log` (10 passed, after).
+
+## P6a.11 — A trip opened at `?tab=payments` on a phone showed Itinerary, Documents and Travelers in the tab strip, and no tab chosen
+- kind: design
+- rule: A tab strip that scrolls sideways must bring the chosen tab into its own view whenever the choice comes from outside a press (the address, a link, a reload). Scroll the strip itself (`scrollLeft` by the difference of the two boxes); `scrollIntoView` also scrolls the page to the strip, which on a phone is a screen down.
+- applies_to: any horizontally scrolling tablist (here the shared `PillTabs`)
+- packages: react@19.3.1
+- assumed: The arrow keys already scrolled the strip (`scrollIntoView` in the key handler), so a deep link would too.
+- happened: The final build's sheets at 390: the payments tab's panel under a strip showing the first three of seven tabs, with the pill out of sight on the right in English and half cut on the left in Persian. The overview's "Pay balance" and the trip cards' next actions open exactly these addresses.
+- why: Only the keyboard path scrolled. A tab chosen by the address is chosen at the first render, with no press to follow.
+- fix: `PillTabs` measures the chosen tab after each change of value and moves the strip's `scrollLeft` until it is inside, in either direction; the page itself doesn't move.
+- check: `tests/fixtures/account.spec.ts`, "on a phone, a tab opened from the address is in view in its strip": payments and manage, English and Persian, at 390, the tab's box inside the strip's and `scrollY` 0.
+- evidence: `.cache/qa/p6a/before-tab-strip-payments-390.jpg` (the build before the fix: the strip's first three tabs) and `payments-390.jpg` from the final build.
+
+## P6a.12 — A server-rendered list sorted by what's on sale "today" re-sorts in a browser a day ahead: the deals grid's cards slide one place (CLS 0.040)
+- kind: design
+- rule: A list whose order depends on the day must not re-sort under the reader after hydration. Either keep the server's order and mark what changed (a sale that ended says so in its card), or sort only on a press. Test it on the day a listed item's date passes, not only on an ordinary day.
+- applies_to: any server-rendered list ordered by a date-dependent value, here P4c's `dealsFor(tours, kind, today)` (`src/lib/site/deals.ts`)
+- packages: next@16.4.3, react@19.3.1
+- assumed: P4c's earlier-day test passing in P5a's and P5b's runs at 1440 meant `/deals` holds with the browser a day ahead.
+- happened: On P6a's final build (rendered on operator day 2026-11-07), P4c's `earlier-day.spec.ts` "with the browser on the next day, at 1440" failed 5 of 5 alone: four times on `/deals`, CLS 0.040, once on `/` (a DIV from y 847 to 381, 0.046). On `/deals` the server's first card, "Queenstown to Sydney", went last in the browser, the other three cards of the row each moved 349 px left, and the banner's clock narrowed from 510 to 424 px.
+- why: The browser runs `dealsFor` with its own day; on 2026-11-08 the first card's sale is a different departure, and the list is sorted by the sale, so the order changes after the server's HTML is on screen. On a day when no listed card's sale changes, nothing should move, which is probably why it passed in P5a's and P5b's runs (not checked on those days).
+- fix: None in P6a; P6a doesn't touch the deals page or its data (no change under `components/site/deals` or `lib/site/deals*`). Recorded for P8 in PROGRESS, P6a, Known gaps.
+- check: `.cache/p6a-deals-shift.mts 2026-11-08 1440` against the plain build: the server's and the browser's card order, and each shift's source with its rectangles.
+- evidence: `.cache/qa/p6a/deals-next-day-shift.txt`, `.cache/p6a-earlier-day.log` (5 failed alone), `.cache/p6a-e2e.log` (45 passed, 1 failed).
+
+## P6a.13 — A countdown test expected "22 days" and the page said 23: the test was written in the evening and run after midnight, before 09:00
+- kind: tools
+- rule: A test of a countdown to a time of day computes what it expects from the same instant and the same clock as the page (`instantOn(day, hour) - Date.now()`), never from the day's difference minus one. A day count to 09:00 changes at 09:00, not at midnight.
+- applies_to: any test of a live countdown, here the overview's (`Countdown` to `instantOn(startDate, 9)`)
+- packages: @playwright/test@1.64.1
+- assumed: "The trip starts in 23 days, so the countdown shows 22 and some hours", true from 09:00 operator time onwards, when I wrote and first ran the test (21:36 and 23:39).
+- happened: In the whole fixture suite at 02:04 (01:34 operator time on 2026-11-07, the fixture build's day), `[data-unit='days']` read "23days" for 30 s against an expected "22". The page was right: 23 days and 7.4 hours to 09:00 on day one.
+- why: The expectation was `diffDays(today, start) - 1`, which holds only after 09:00.
+- fix: The test takes `Math.floor((Date.parse(instantOn(start, 9)) - Date.now()) / 86_400_000)`, the countdown's own sum, and still checks the trip is 23 days out.
+- check: The test alone on the same fixture build, `--repeat-each=5`, before 09:00 operator time.
+- evidence: `.cache/qa/p6a/whole-run-countdown-error-context.md` (the whole run's failure) and `.cache/p6a-countdown-fix.log` (after the fix).
+
+## P6a.14 — axe read a clipped, decorative phone as the background of a press wordmark sliding past: 2.41:1 that nobody can see
+- kind: tools
+- rule: Keep a decorative element's box inside the box of the parent that clips it. axe's colour-contrast check can take an element hidden by an ancestor's `overflow: hidden` (with rounded corners) as the background of text that passes over its box, so a reading against a moving marquee depends on where the marquee is at that instant.
+- applies_to: @axe-core/playwright@4.14 with a marquee or any moving text near a clipped decoration; here P4a's home, `.app-band` and its `.app-phone-back`
+- packages: @axe-core/playwright@4.14.0
+- assumed: An element that `overflow: hidden` hides isn't anyone's background.
+- happened: In P6a's whole fixture run, P4a's `home.spec.ts` "axe and no sideways scroll on / at 390" failed, and alone 5 of 5: `color-contrast` on the press marquee's 4th wordmark, `#5b6670` on `#222c37`, 2.41, with axe naming the back phone's ticket card (`home-sections-c.tsx:391`) as what's behind it. At 390 the back phone's box runs from y 13988 to 14450 and the band clips at 14260; the press marquee sits at 14364 to 14403. A screenshot shows the band's rounded bottom with nothing over the marquee. Without Playwright's "Desktop Chrome" device the wordmark was elsewhere at that moment and axe found nothing.
+- why: The phone's box, clipped but present, overlaps where the wordmark is; which wordmark is there depends on the marquee's time. It passed in P5b's whole run.
+- fix: None in P6a, which doesn't touch the home (no change under `components/site/home` or in `home.css`). For P8: keep `.app-devices` inside the band's box at 390 (or clip the phones themselves), so no box reaches the next section.
+- check: `.cache/p6a-press.mts` (axe on the home at 390 with the test's device, printing the related node) and `.cache/p6a-press-shot.mts` (the boxes and a screenshot).
+- evidence: `.cache/qa/p6a/whole-run-home-axe-error-context.md`, `.cache/qa/p6a/home-axe-alone.log` (5 failed), `.cache/qa/p6a/press-overlap-390.png`.

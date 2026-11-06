@@ -51,7 +51,8 @@ export function icsFold(line: string) {
 
 const icsDay = (day: ISODate) => day.replace(/-/g, "")
 
-export type IcsEvent = { ref: string; title: string; description: string; location: string; start: ISODate; end: ISODate; url: string; stamp: string }
+/** `uid` tells one booking's events apart (a trip page offers each day on its own, P6a); it defaults to the reference. */
+export type IcsEvent = { ref: string; title: string; description: string; location: string; start: ISODate; end: ISODate; url: string; stamp: string; uid?: string }
 
 /**
  * One booking as a whole-day event. DTEND is exclusive, so a trip ending on the 18th says the 19th, and the calendar draws the trip's real length. The UID comes from the reference, so importing it twice updates one event. The stamp is passed in: this file doesn't read a clock.
@@ -64,7 +65,7 @@ export function buildIcs(event: IcsEvent) {
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${event.ref}@${ICS_DOMAIN}`,
+    `UID:${event.uid ?? event.ref}@${ICS_DOMAIN}`,
     `DTSTAMP:${event.stamp.replace(/[-:]/g, "").replace(/\.\d+/, "")}`,
     `DTSTART;VALUE=DATE:${icsDay(event.start)}`,
     `DTEND;VALUE=DATE:${icsDay(addDays(event.end, 1))}`,

@@ -16,7 +16,8 @@ import { cn } from "@/lib/utils"
 import { useCompareStore, useRoleStore, useWishlistStore } from "@/stores/shell"
 import { useShellUi, type PopoverName } from "@/stores/shell-ui"
 
-function Badge({ count, label }: { count: number; label: string }) {
+/** A count on a header button, read out as a sentence. My Karvan's top bar uses it too. */
+export function Badge({ count, label }: { count: number; label: string }) {
   const locale = useLocale() as Locale
   if (count === 0) return null
   return (
@@ -27,7 +28,8 @@ function Badge({ count, label }: { count: number; label: string }) {
   )
 }
 
-function PopoverButton({ name, label, className, children }: { name: PopoverName; label: string; className?: string; children: ReactNode }) {
+/** A header button that opens one of the utility popovers on its first press, loading it on approach. My Karvan's top bar reuses it (P6a). */
+export function PopoverButton({ name, label, className, children }: { name: PopoverName; label: string; className?: string; children: ReactNode }) {
   const locale = useLocale() as Locale
   const open = useShellUi((state) => state.popover?.name === name)
   return (

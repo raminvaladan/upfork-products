@@ -1,6 +1,6 @@
 "use client"
 
-import { CalendarPlus, Download, FileText, LoaderCircle, Receipt, Ticket } from "lucide-react"
+import { CalendarPlus, Download, FileText, LoaderCircle, Receipt, ShieldCheck, Stamp, Ticket } from "lucide-react"
 import { useLocale } from "next-intl"
 import { useState } from "react"
 
@@ -10,9 +10,10 @@ import { buildIcs, saveFile } from "@/lib/site/booking-docs"
 import type { Locale } from "@/lib/i18n/locales"
 import { cn } from "@/lib/utils"
 
-export type DocumentKind = "voucher" | "invoice" | "ticket"
+/** The visa letter and the insurance certificate are a trip page's (P6a); the first three are the success page's and `/track-booking`'s too. */
+export type DocumentKind = "voucher" | "invoice" | "ticket" | "visa" | "insurance"
 
-const ICONS = { voucher: FileText, invoice: Receipt, ticket: Ticket }
+const ICONS = { voucher: FileText, invoice: Receipt, ticket: Ticket, visa: Stamp, insurance: ShieldCheck }
 
 /**
  * A PDF on a click, and only on a click: this file holds a button, and the kit, the fonts and the book's rows all arrive when it's pressed. Used on the success page and on `/track-booking`, so both give the same document.
