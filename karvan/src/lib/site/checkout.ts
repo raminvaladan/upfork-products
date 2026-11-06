@@ -384,7 +384,7 @@ export function firstIncomplete(draft: CheckoutDraft, trip: TripFacts): "travele
 // ---- Who's asking -----------------------------------------------------------------------------------------------------
 
 /**
- * Who the demo says is signed in, in one small function: P5b replaces its body with the real session, and P6a reads the same answer. A guest is null. Only a traveler role has a customer record behind it; an admin booking here is booking as a guest.
+ * Who's signed in, from the session (`useRoleStore`, P5b). A guest is null. Only a traveler has a customer record behind them; an admin booking here books as a guest.
  */
 export const isSignedInRole = (role: string) => role === "traveler"
 
@@ -400,15 +400,23 @@ export function splitName(name: string) {
 export const fillFromSaved = (person: TravelerDraft, saved: SavedTraveler): TravelerDraft => ({ ...person, ...splitName(saved.name), savedId: saved.id, gender: saved.gender, title: person.title ?? (saved.gender === "female" ? "ms" : "mr"), dateOfBirth: saved.dateOfBirth, nationality: saved.nationality, passportExpiry: saved.passportExpiry, passportNumber: "", dietary: saved.dietary, accessibility: saved.accessibility })
 
 /**
- * Who's signed in, behind one small function. Today that's the demo's role and a file with its traveler; P5b replaces the role, and P6a reads the same answer. What this browser has saved since comes from the overlay, without the book. Null for a guest, or if the file can't be read: then the form is simply empty.
+ * The signed-in traveler, answered from the session and only for that session's person (P5b). The book's demo traveler comes from `/api/checkout/me`, a static file a real backend would answer from its session cookie; an account made in this browser comes from the overlay, its customer row and the travelers saved since. Null for a guest, an admin, or a file that can't be read: then the form is simply empty. P6a reads the same answer.
  */
-export async function loadCurrentCustomer(role: string): Promise<CurrentCustomer | null> {
-  if (!isSignedInRole(role)) return null
+export async function loadCurrentCustomer(session: { role: string; account: string | null }): Promise<CurrentCustomer | null> {
+  if (!isSignedInRole(session.role) || !session.account) return null
   try {
-    const response = await fetch("/api/checkout/me")
-    if (!response.ok) return null
-    const me = (await response.json()) as CurrentCustomer
     const { readOverlay } = await import("@/lib/api/overlay-store")
+    const { SARA_ID } = await import("@/lib/mock/ids")
+    let me: CurrentCustomer
+    if (session.account === SARA_ID) {
+      const response = await fetch("/api/checkout/me")
+      if (!response.ok) return null
+      me = (await response.json()) as CurrentCustomer
+    } else {
+      const row = readOverlay().collections.customers?.created[session.account] as { id: string; name: { en: string }; email: string; phone: string; countryCode: string } | undefined
+      if (!row) return null
+      me = { id: row.id, ...splitName(row.name.en), email: row.email, phone: row.phone, country: row.countryCode, saved: [] }
+    }
     const rows = Object.values(readOverlay().collections.travelers?.created ?? {}) as unknown as (Omit<SavedTraveler, "name" | "passportExpiry" | "masked" | "accessibility"> & { customerId: string; name: { en: string }; passport: { masked: string; expiry: ISODate }; accessibilityFlag: boolean; bookingOnly?: boolean })[]
     const mine = rows.filter((row) => row.customerId === me.id && !row.bookingOnly).map((row) => ({ id: row.id, name: row.name.en, kind: row.kind, gender: row.gender, dateOfBirth: row.dateOfBirth, nationality: row.nationality, passportExpiry: row.passport.expiry, masked: row.passport.masked, dietary: row.dietary, accessibility: row.accessibilityFlag }))
     return { ...me, saved: [...me.saved, ...mine] }

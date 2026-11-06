@@ -350,36 +350,36 @@ Routes
 ## P5b — Auth + system (§8.16, §8.17, rows 32–33)
 
 Routes
-- [ ] `/login` · `auth.login`
-- [ ] `/register` · `auth.register`
-- [ ] `/forgot-password` · `auth.forgot-password`
-- [ ] `/reset-password` · `auth.reset-password`
-- [ ] `/verify-email` · `auth.verify-email`
-- [ ] `/two-factor` · `auth.two-factor`
-- [ ] `/magic-link` · `auth.magic-link`
-- [ ] `/onboarding` · `auth.onboarding`
-- [ ] `/404` · `system.not-found` — boundary, answers 404
-- [ ] `/500` · `system.error` — boundary, preview
-- [ ] `/maintenance` · `system.maintenance`
-- [ ] `/coming-soon` · `system.coming-soon`
-- [ ] `/offline` · `system.offline`
-- [ ] `/manifest.webmanifest` · `system.manifest` — handler
-- [ ] `/api/og` · `system.og` — handler
+- [x] `/login` · `auth.login`
+- [x] `/register` · `auth.register`
+- [x] `/forgot-password` · `auth.forgot-password`
+- [x] `/reset-password` · `auth.reset-password`
+- [x] `/verify-email` · `auth.verify-email`
+- [x] `/two-factor` · `auth.two-factor`
+- [x] `/magic-link` · `auth.magic-link`
+- [x] `/onboarding` · `auth.onboarding`
+- [x] `/404` · `system.not-found` — boundary, answers 404
+- [x] `/500` · `system.error` — boundary, preview
+- [x] `/maintenance` · `system.maintenance`
+- [x] `/coming-soon` · `system.coming-soon`
+- [x] `/offline` · `system.offline`
+- [x] `/manifest.webmanifest` · `system.manifest` — handler
+- [x] `/api/og` · `system.og` — handler
 
-- [ ] Auth layout: left 55 % full-bleed photo with location chip + rotating traveler quote + logo; right form panel with "← Back to site"; on mobile the photo becomes a short header; a distinct photo and quote per page (row 32)
-- [ ] Login: email/password with show/hide, remember me, Google / Apple / Facebook buttons, "Email me a sign-in link" → `/magic-link`, demo-credentials chip (Traveler / Admin) that autofills
-- [ ] Register: name, email, password with strength meter + rules checklist, country, marketing opt-in, terms, social sign-up; success → verify email
-- [ ] Forgot password, reset password
-- [ ] Verify email: resend with cooldown timer, open-mail-app buttons
-- [ ] Two-factor: 6-digit OTP inputs with paste support and auto-submit, "use recovery code", "trust this device"
-- [ ] Magic link / OTP
-- [ ] Onboarding, 3 steps: travel interests → typical budget & pace → home airport + currency/language → personalised home
-- [ ] All auth forms: zod validation, inline errors, loading states, success toasts; no SaaS copy ("free trial")
-- [ ] Role handling: guest / traveler / admin session, route guards for `/account` and `/admin`, demo autofill
-- [ ] 404 (row 33): desert-dunes photo, huge serif "404", "This road leads nowhere — yet", search box, popular-destination chips, home button, girih pattern
-- [ ] 500 / `error.tsx` + `global-error.tsx`: friendly message, retry, status link, error id in mono
-- [ ] Maintenance (illustration + countdown + email notify), Coming soon (launch countdown + newsletter), Offline (lighthouse illustration, cached-itinerary link)
-- [ ] Dynamic OG image route (`next/og`: route title + hero photo + logo); PWA manifest + maskable icons + offline fallback (§14)
+- [x] Auth layout: left 55 % full-bleed photo with location chip + rotating traveler quote + logo; right form panel with "← Back to site"; on mobile the photo becomes a short header; a distinct photo and quote per page (row 32)
+- [x] Login: email/password with show/hide, remember me, Google / Apple / Facebook buttons, "Email me a sign-in link" → `/magic-link`, demo-credentials chip (Traveler / Admin) that autofills
+- [x] Register: name, email, password with strength meter + rules checklist, country, marketing opt-in, terms, social sign-up; success → verify email
+- [x] Forgot password, reset password
+- [x] Verify email: resend with cooldown timer, open-mail-app buttons
+- [x] Two-factor: 6-digit OTP inputs with paste support and auto-submit, "use recovery code", "trust this device"
+- [x] Magic link / OTP
+- [x] Onboarding, 3 steps: travel interests → typical budget & pace → home airport + currency/language → personalised home
+- [x] All auth forms: zod validation, inline errors, loading states, success toasts; no SaaS copy ("free trial")
+- [x] Role handling: guest / traveler / admin session, route guards for `/account` and `/admin`, demo autofill
+- [x] 404 (row 33): desert-dunes photo, huge serif "404", "This road leads nowhere — yet", search box, popular-destination chips, home button (the girih pattern went to maintenance and offline, which have no photograph: DECISIONS P5b.10)
+- [x] 500 / `error.tsx` + `global-error.tsx`: friendly message, retry, status link, error id in mono
+- [x] Maintenance (illustration + countdown + email notify), Coming soon (launch countdown + newsletter), Offline (lighthouse illustration, cached-itinerary link)
+- [x] Dynamic OG image route (`next/og`: route title + hero photo + logo); PWA manifest + maskable icons; offline page without a service worker (DECISIONS P5b.14)
 
 ---
 
@@ -710,8 +710,8 @@ the Demo Navigator (P3), `/design-system` (P1) and `docs/`.
 | [x] | 29 | Reviews carousel → reviews module | P4b |
 | [x] | 30 | Included / Excluded table → two-column checklist + optional extras | P4b |
 | [x] | 31 | Info & policy accordions → know-before-you-go with climate chart + cancellation timeline | P4b |
-| [ ] | 32 | Auth split screens → distinct photo per page, quotes, social + magic link, demo autofill, OTP, onboarding | P5b |
-| [ ] | 33 | 404 page → editorial 404 + 500, maintenance, coming soon, offline | P5b |
+| [x] | 32 | Auth split screens → distinct photo per page, quotes, social + magic link, demo autofill, OTP, onboarding | P5b |
+| [x] | 33 | 404 page → editorial 404 + 500, maintenance, coming soon, offline | P5b |
 | [ ] | 34 | User profile card + menu inside the marketing layout → dedicated account shell, tier card, mobile tabs | P6a |
 | [ ] | 35 | User stat cards → next-trip countdown hero + readiness checklist + stat tiles | P6a |
 | [ ] | 36 | Recent bookings table → trip cards with status, payment progress, next action | P6a |

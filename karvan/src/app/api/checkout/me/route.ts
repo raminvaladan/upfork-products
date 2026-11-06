@@ -2,7 +2,7 @@ import { customersApi, DEMO_TRAVELER_ID } from "@/lib/api/people"
 import { splitName, type CurrentCustomer } from "@/lib/site/checkout"
 
 /**
- * The signed-in demo traveler, as a file: the checkout prefills from this without the book. P5b answers this from a real session, and only for that session. Names as a passport prints them, and a passport only as the book keeps it: masked, with its expiry.
+ * The demo traveler, as a file: the checkout prefills from this without the book. `loadCurrentCustomer` asks for it only when the session is that traveler's (P5b); an account made in the browser is answered from the overlay instead, and a real backend answers this route from its session cookie. Names as a passport prints them, and a passport only as the book keeps it: masked, with its expiry.
  */
 export const dynamic = "force-static"
 export const revalidate = 86_400

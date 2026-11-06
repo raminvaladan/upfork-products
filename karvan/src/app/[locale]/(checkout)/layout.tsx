@@ -6,6 +6,7 @@ import { RouteProgress, ShellEffects } from "@/components/site/shell-effects"
 import type { Locale } from "@/lib/i18n/locales"
 import { pickMessages } from "@/lib/i18n/messages"
 
+import "@/styles/forms.css"
 import "@/styles/checkout.css"
 
 /**

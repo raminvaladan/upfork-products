@@ -17,8 +17,8 @@ export function focusField(id: string) {
 }
 
 /** A problem, beside its field, in words that say what to do. Values are ready to print: a number passes through `formatNumber` first. */
-export function FieldError({ id, problem }: { id: string; problem: FieldProblem | undefined }) {
-  const t = useTranslations("checkout.errors")
+export function FieldError({ id, problem, scope = "checkout.errors" }: { id: string; problem: FieldProblem | undefined; scope?: "checkout.errors" | "auth.errors" }) {
+  const t = useTranslations(scope as "checkout.errors")
   if (!problem) return null
   return (
     <p id={id} className="checkout-error" data-field-error={problem.code}>
@@ -59,9 +59,11 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onC
   ltr?: boolean
   optional?: string
   className?: string
+  /** Where the problem's code is worded: the checkout's messages, or the sign-in pages'. */
+  errorScope?: "checkout.errors" | "auth.errors"
 }
 
-export function TextField({ id, label, value, onValue, problem, hint, warning, ltr, optional, className, ...rest }: TextFieldProps) {
+export function TextField({ id, label, value, onValue, problem, hint, warning, ltr, optional, className, errorScope, ...rest }: TextFieldProps) {
   const errorId = `${id}-error`
   const hintId = `${id}-hint`
   const describedBy = [problem ? errorId : null, hint ? hintId : null, warning ? `${id}-warning` : null].filter(Boolean).join(" ") || undefined
@@ -76,7 +78,7 @@ export function TextField({ id, label, value, onValue, problem, hint, warning, l
           {hint}
         </p>
       ) : null}
-      <FieldError id={errorId} problem={problem} />
+      <FieldError id={errorId} problem={problem} scope={errorScope} />
       {warning ? <FieldWarning id={`${id}-warning`}>{warning}</FieldWarning> : null}
     </div>
   )

@@ -11,6 +11,7 @@ import { useCurrency } from "@/components/site/use-money"
 import { buttonVariants } from "@/components/ui/button"
 import { formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
+import { usePathname } from "@/lib/i18n/navigation"
 import { cn } from "@/lib/utils"
 import { useCompareStore, useRoleStore, useWishlistStore } from "@/stores/shell"
 import { useShellUi, type PopoverName } from "@/stores/shell-ui"
@@ -56,7 +57,14 @@ export function HeaderUtilities() {
   const setTrayOpen = useCompareStore((state) => state.setTrayOpen)
   const role = useRoleStore((state) => state.role)
   const { people } = useShellData()
-  const member = role === "admin" ? people.admin : people.traveler
+  const account = useRoleStore((state) => state.account)
+  // Someone who signed up here (a "cus-v" customer) has their own avatar, drawn from their customer id, which is its seed; the demo's two
+  // people come with the shell's data. From the session alone, so the overlay's reader stays out of every page's first load.
+  const member = role === "admin" ? people.admin : account?.startsWith("cus-v") ? { seed: account } : people.traveler
+  // Signing in comes back here (P5b): the page's own path rides along as `next`. Built here, not with `loginHref`, whose checks are for
+  // an address someone else wrote: they'd sit in every page's first load, and the sign-in page checks `next` anyway.
+  const pathname = usePathname()
+  const signIn = pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`
 
   return (
     <div className="ms-auto flex shrink-0 items-center gap-0.5">
@@ -103,7 +111,7 @@ export function HeaderUtilities() {
         <img src={`/api/avatar/${encodeURIComponent(member.seed)}.svg`} alt="" width={30} height={30} loading="lazy" className="size-7.5 rounded-full bg-muted" />
       </PopoverButton>
 
-      <IntentLink href="/login" className="when-guest header-control px-3 max-xl:hidden">
+      <IntentLink href={signIn} className="when-guest header-control px-3 max-xl:hidden" data-header-sign-in="">
         {t("signIn")}
       </IntentLink>
 

@@ -16,6 +16,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { siteConfig } from "@/config/site"
 import type { Locale } from "@/lib/i18n/locales"
 import { toursHref } from "@/lib/site/tour-links"
+import { usePathname } from "@/lib/i18n/navigation"
 import { cn } from "@/lib/utils"
 
 import { LocaleCurrency } from "./locale-currency"
@@ -33,6 +34,7 @@ export function MobileMenu({ open, onOpenChange }: PanelProps) {
   const { destinations, regions, styles, tours, trending } = useShellData()
   const money = useMoney()
   const close = () => onOpenChange(false)
+  const pathname = usePathname()
   const popular = trending.flatMap((slug) => destinations.find((item) => item.slug === slug) ?? [])
 
   return (
@@ -184,7 +186,7 @@ export function MobileMenu({ open, onOpenChange }: PanelProps) {
 
           {/* The two things most people came here for, at the edge a thumb reaches first. */}
           <div className="grid shrink-0 grid-cols-2 gap-2 border-t bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            <IntentLink href="/login" onClick={close} className={cn(buttonVariants({ variant: "outline" }), "when-guest w-full")}>
+            <IntentLink href={pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`} onClick={close} className={cn(buttonVariants({ variant: "outline" }), "when-guest w-full")}>
               {t("signIn")}
             </IntentLink>
             <IntentLink href="/account" onClick={close} className={cn(buttonVariants({ variant: "outline" }), "when-member w-full")}>

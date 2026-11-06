@@ -1,11 +1,13 @@
 import type { Metadata } from "next"
-import { getTranslations, setRequestLocale } from "next-intl/server"
+import { NextIntlClientProvider } from "next-intl"
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server"
 
 import { DestinationExplorer } from "@/components/site/home/destination-explorer"
 import { HomeHero } from "@/components/site/home/home-hero"
 import { DealsBento, DiscoveryStrip, SectionHeading } from "@/components/site/home/home-sections-a"
 import { HowItWorks, SignatureExperience, TravelStyles, WhyKarvan } from "@/components/site/home/home-sections-b"
 import { AppCta, FaqSection, JournalPreview, OffersCoupons, PressMarquee, ReviewWall } from "@/components/site/home/home-sections-c"
+import { ForYou } from "@/components/site/home/for-you"
 import { TourRail } from "@/components/site/home/tour-rail"
 import { RecentlyViewedRail } from "@/components/site/recently-viewed-rail"
 import { IntentLink } from "@/components/site/intent-link"
@@ -15,6 +17,7 @@ import { siteConfig } from "@/config/site"
 import { toUtcMs } from "@/lib/clock"
 import type { Locale } from "@/lib/i18n/locales"
 import { JsonLd } from "@/lib/seo/json-ld"
+import { ogImage } from "@/lib/seo/page-meta"
 import { getHomeData } from "@/lib/site/home-data.server"
 import { getShellData } from "@/lib/site/shell-data.server"
 
@@ -35,8 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
     title: { absolute: title },
     description: t("description"),
     alternates: { canonical: locale === "fa" ? "/fa" : "/", languages: { en: "/", fa: "/fa", "x-default": "/" } },
-    // P5b's OG route will replace this picture.
-    openGraph: { title, description: t("description"), type: "website", siteName: name, locale: locale === "fa" ? "fa_IR" : "en_US", images: [{ url: "/images/heroes/hero-1.webp", width: 2400, height: 1600 }] },
+    openGraph: { title, description: t("description"), type: "website", siteName: name, locale: locale === "fa" ? "fa_IR" : "en_US", images: [{ url: ogImage(siteConfig.tagline[locale], locale), width: 1200, height: 630 }] },
   }
 }
 
@@ -45,7 +47,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale: raw } = await params
   const locale = raw as Locale
   setRequestLocale(locale)
-  const [data, shell, t] = await Promise.all([getHomeData(locale), getShellData(locale), getTranslations("home")])
+  const [data, shell, t, messages] = await Promise.all([getHomeData(locale), getShellData(locale), getTranslations("home"), getMessages()])
+  const forYouMessages = messages.home.forYou
   const url = new URL(locale === "fa" ? "/fa" : "/", siteConfig.url).toString()
   return (
     <>
@@ -60,7 +63,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       />
       <HomeHero data={data} />
       <DiscoveryStrip data={data.discovery} styles={shell.styles} />
-      <div className="container-marketing empty:hidden has-[[data-recent-rail]]:pt-10">
+      <div className="container-marketing flex flex-col gap-10 empty:hidden has-[[data-recent-rail]]:pt-10 has-[[data-for-you]]:pt-10">
+        {/* Its own few strings: the band is a client part, and the home's other words are drawn on the server. */}
+        <NextIntlClientProvider messages={{ home: { forYou: forYouMessages } }}>
+          <ForYou />
+        </NextIntlClientProvider>
         <RecentlyViewedRail />
       </div>
       <DealsBento tiles={data.dealTiles} today={data.today} />

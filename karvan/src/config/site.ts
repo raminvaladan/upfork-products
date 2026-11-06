@@ -64,6 +64,8 @@ export const siteConfig = {
   },
   links: {
     get: process.env.NEXT_PUBLIC_LANDING_URL || "https://upfork.dev/products/nextjs-travel-agency-booking-template",
+    /** A real status page, if the site has one: the error page links to it. Null shows no status link rather than an invented one. */
+    status: (process.env.NEXT_PUBLIC_STATUS_URL || null) as string | null,
   },
   demoMode: process.env.NEXT_PUBLIC_DEMO_MODE === "true",
 } as const

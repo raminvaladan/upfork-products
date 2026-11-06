@@ -10,8 +10,9 @@ import { cn } from "@/lib/utils"
  *   suitcase   no trips yet            compass   lost, or choosing where     passport     documents, sign-in
  *   map-pin    a place, a search       boarding-pass   a booking             tent         stays, camps
  *   camel-caravan   the Silk Road mood: a hero for a page with nothing else to say
+ *   lighthouse      offline: still standing, waiting for the signal (P5b)
  */
-export const ILLUSTRATIONS = ["suitcase", "compass", "passport", "map-pin", "boarding-pass", "tent", "camel-caravan"] as const
+export const ILLUSTRATIONS = ["suitcase", "compass", "passport", "map-pin", "boarding-pass", "tent", "camel-caravan", "lighthouse"] as const
 export type IllustrationName = (typeof ILLUSTRATIONS)[number]
 
 const INK = "stroke-foreground"
@@ -31,6 +32,22 @@ function Motifs({ route, spark }: { route: string; spark: readonly [number, numb
 const Ground = ({ cx = 120, rx = 80 }: { cx?: number; rx?: number }) => <ellipse cx={cx} cy={162} rx={rx} ry={8} className="fill-muted" stroke="none" />
 
 const PICTURES: Record<IllustrationName, () => ReactElement> = {
+  lighthouse: () => (
+    <>
+      <Motifs route="M22 60 C 48 40, 70 70, 92 52" spark={[204, 46]} />
+      <Ground rx={70} />
+      {/* The beam, soft: two wedges of the accent, low opacity, from the lamp to the edges. */}
+      <path d="M120 52 L 214 30 L 214 64 Z M120 52 L 26 30 L 26 64 Z" className="fill-accent" stroke="none" fillOpacity={0.18} />
+      <path d="M102 156 L 108 72 H 132 L 138 156 Z" className={cn("fill-card", INK)} />
+      <path d="M105.5 120 H 134.5 M107 96 H 133" className="stroke-primary-text" strokeWidth={6} strokeOpacity={0.55} />
+      <rect x={104} y={60} width={32} height={12} rx={3} className={cn("fill-primary-soft", LINE)} />
+      <rect x={110} y={42} width={20} height={18} rx={3} className="fill-highlight stroke-highlight-text" />
+      <path d="M106 42 L 120 30 L 134 42 Z" className={cn("fill-primary-soft", LINE)} />
+      <circle cx={120} cy={51} r={3.2} className="fill-accent" stroke="none" />
+      <path d="M116 156 V 140 a4 4 0 0 1 8 0 V 156" className={cn("fill-muted", INK)} />
+      <path d="M60 158 C 72 150, 84 150, 96 158 M144 158 C 156 150, 168 150, 180 158" fill="none" className="stroke-muted-foreground" strokeOpacity={0.5} />
+    </>
+  ),
   suitcase: () => (
     <>
       <Motifs route="M24 50 C 56 22, 92 56, 128 30 S 196 16, 218 38" spark={[200, 70]} />

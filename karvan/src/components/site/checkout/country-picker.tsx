@@ -27,6 +27,7 @@ export function CountryPicker({
   compact,
   onIntent,
   optional,
+  errorScope,
 }: {
   id: string
   label: string
@@ -40,6 +41,8 @@ export function CountryPicker({
   compact?: boolean
   onIntent?: () => void
   optional?: string
+  /** Where the problem's code is worded: the checkout's messages, or the sign-in pages' (P5b). */
+  errorScope?: "checkout.errors" | "auth.errors"
 }) {
   const t = useTranslations("checkout.country")
   const locale = useLocale() as Locale
@@ -163,7 +166,7 @@ export function CountryPicker({
           </ul>
         </PopoverContent>
       </Popover>
-      {compact ? null : <FieldError id={`${id}-error`} problem={problem} />}
+      {compact ? null : <FieldError id={`${id}-error`} problem={problem} scope={errorScope} />}
     </div>
   )
 }

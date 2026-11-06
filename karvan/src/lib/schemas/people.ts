@@ -25,6 +25,10 @@ export const customer = z.object({
     styles: z.array(travelStyle),
     /** Hand-written note of the kind a designer keeps, in the customer's language, or null. */
     note: localizedText.nullable(),
+    /** From onboarding (P5b): a trip's budget per person in dollars, how full the days are, and the city flown from (`VISITOR_CITIES`). */
+    budget: z.enum(["under-1500", "1500-3000", "3000-5000", "5000-plus"]).optional(),
+    pace: z.enum(["slow", "balanced", "full"]).optional(),
+    homeCity: z.string().optional(),
   }),
   referredBy: z.string().nullable(),
   source: channel,

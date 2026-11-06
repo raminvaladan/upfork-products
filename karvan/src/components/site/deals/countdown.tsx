@@ -29,12 +29,13 @@ function Digits({ text, pair }: { text: string; pair: boolean }) {
  * A countdown to a real moment in the book. On the server, and during hydration, the digits are dashes, so there is no hydration error however late the page is served. Each unit is a box of a fixed width and the words under it never change, so a tick moves nothing but the digits, and there's no roll or
  * fade: reduced motion gets exactly what everyone gets. A Persian pair puts each digit in half the box, against the middle: `tabular-nums` reads as letterspaced, and proportional digits centred together jump 3 px on every tick (docs/LESSONS.md, P4c.4). At zero it says something, in `ended`, and the boxes stay so nothing collapses.
  */
-export function Countdown({ to, label, ended, className, units: shown }: { to: string; label: string; ended: ReactNode; className?: string; units?: readonly ("days" | "hours" | "minutes" | "seconds")[] }) {
+export function Countdown({ to, label, ended, className, units: shown }: { to: string | null; label: string; ended: ReactNode; className?: string; units?: readonly ("days" | "hours" | "minutes" | "seconds")[] }) {
   const t = useTranslations("deals.ui.countdown")
   const locale = useLocale() as Locale
   const now = useSecondNow()
-  const target = Date.parse(to)
-  const left = now === null ? null : Math.max(0, target - now)
+  // No moment yet (one worked out on the visitor's clock after waking): dashes, as during hydration.
+  const target = to === null ? null : Date.parse(to)
+  const left = now === null || target === null ? null : Math.max(0, target - now)
   const over = left === 0
   const seconds = left === null ? null : Math.floor(left / SECOND)
   const units = [

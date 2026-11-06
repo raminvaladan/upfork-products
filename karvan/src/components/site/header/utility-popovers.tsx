@@ -4,6 +4,7 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { Heart, Play, Settings, ShieldCheck, Luggage, Sparkles, X, LogOut } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import dynamic from "next/dynamic"
+import { toast } from "sonner"
 
 import { BrandMark } from "@/components/icons/marks"
 import { KarvanImage } from "@/components/media/karvan-image"
@@ -16,7 +17,8 @@ import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDays } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
-import { useRouter } from "@/lib/i18n/navigation"
+import { guardFor } from "@/lib/auth/guard"
+import { usePathname, useRouter } from "@/lib/i18n/navigation"
 import { cn } from "@/lib/utils"
 import { useRoleStore, useWishlistStore } from "@/stores/shell"
 import type { PopoverName } from "@/stores/shell-ui"
@@ -158,8 +160,9 @@ function AppPanel() {
 function AccountPanel({ onClose }: { onClose: () => void }) {
   const t = useTranslations("popovers.account")
   const role = useRoleStore((state) => state.role)
-  const setRole = useRoleStore((state) => state.setRole)
+  const signOut = useRoleStore((state) => state.signOut)
   const router = useRouter()
+  const pathname = usePathname()
   const { people } = useShellData()
   const links = [
     { href: "/account/trips", label: t("trips"), Icon: Luggage },
@@ -185,11 +188,13 @@ function AccountPanel({ onClose }: { onClose: () => void }) {
       <button
         type="button"
         onClick={() => {
-          setRole("guest")
-          document.documentElement.removeAttribute("data-role")
+          // The session store takes data-role off <html> itself (P5b). A private page can't stay on screen; a public one can.
+          signOut()
           onClose()
-          router.push("/")
+          toast.success(t("signedOut"))
+          if (guardFor(pathname)) router.push("/")
         }}
+        data-sign-out=""
         className="mt-1 flex min-h-11 items-center gap-2.5 rounded-control border-t px-2 pt-1 text-start text-sm transition-colors duration-150 hover:bg-muted"
       >
         <LogOut aria-hidden="true" className="size-4 text-muted-foreground" />

@@ -5,8 +5,10 @@ import { createJSONStorage, persist } from "zustand/middleware"
 
 import type { DemoRole } from "@/config/routes"
 import { STORE_KEYS } from "@/config/theme"
+import { DEMO_PEOPLE } from "@/lib/auth/demo-people"
 import { safeStorage } from "@/lib/safe-storage"
 import type { DisplayCurrency } from "@/lib/schemas/common"
+import { nowMs } from "@/lib/clock"
 
 /**
  * What the site keeps for a visitor: ids and choices, never a copy of a record. Cards come from the tour index on intent
@@ -18,11 +20,58 @@ import type { DisplayCurrency } from "@/lib/schemas/common"
 
 const storage = createJSONStorage(() => safeStorage)
 
-/** The role the demo is signed in as, until P5b's real auth. The boot script reads it too, so the header never jumps. */
-type RoleState = { role: DemoRole; setRole: (role: DemoRole) => void }
+/**
+ * The session: who's signed in, as which role, and until when (DECISIONS P5b.1). One store for the whole site: the sign-in pages,
+ * the account menu's sign-out and the Demo Navigator's role switch all write here, and the boot script reads the same key before the
+ * first paint, so the header never jumps. `account` is a customer id for a traveler and a staff id for an admin. `until` is when the
+ * session ends: 30 days with "Keep me signed in", 12 hours without. An ended session reads as a guest everywhere, the boot script
+ * included. Nothing secret is in it: no password, no token, no e-mail.
+ */
+export type Session = { role: DemoRole; account: string | null; until: number | null }
+type RoleState = Session & {
+  /** The Demo Navigator's switch: a role, as the demo's own person for it. */
+  setRole: (role: DemoRole) => void
+  signIn: (session: { role: Exclude<DemoRole, "guest">; account: string; remember: boolean }) => void
+  signOut: () => void
+}
+export const SESSION_DAYS = 30
+export const SESSION_HOURS_SHORT = 12
+const GUEST: Session = { role: "guest", account: null, until: null }
+const ended = (session: Partial<Session>) => typeof session.until === "number" && session.until <= nowMs()
 export const useRoleStore = create<RoleState>()(
-  persist((set) => ({ role: "guest", setRole: (role) => set({ role }) }), { name: STORE_KEYS.role, storage, skipHydration: true }),
+  persist(
+    (set) => ({
+      ...GUEST,
+      setRole: (role) => set(role === "guest" ? GUEST : { role, account: DEMO_PEOPLE[role], until: nowMs() + SESSION_DAYS * 86_400_000 }),
+      signIn: ({ role, account, remember }) => set({ role, account, until: nowMs() + (remember ? SESSION_DAYS * 86_400_000 : SESSION_HOURS_SHORT * 3_600_000) }),
+      signOut: () => set(GUEST),
+    }),
+    {
+      name: STORE_KEYS.role,
+      storage,
+      skipHydration: true,
+      partialize: ({ role, account, until }) => ({ role, account, until }),
+      // A session that has ended, or an older demo's `{ role }` with no person, reads as what it now is.
+      merge: (stored, current) => {
+        const saved = (stored ?? {}) as Partial<Session>
+        if (!saved.role || saved.role === "guest" || ended(saved)) return { ...current, ...GUEST }
+        return { ...current, role: saved.role, account: saved.account ?? DEMO_PEOPLE[saved.role], until: saved.until ?? null }
+      },
+    },
+  ),
 )
+
+if (typeof window !== "undefined") {
+  // The page follows the store: `data-role` on <html> picks the header's buttons, and another tab signing in or out is read at once.
+  useRoleStore.subscribe((state, previous) => {
+    if (state.role === previous.role) return
+    if (state.role === "guest") document.documentElement.removeAttribute("data-role")
+    else document.documentElement.setAttribute("data-role", state.role)
+  })
+  window.addEventListener("storage", (event) => {
+    if (event.key === STORE_KEYS.role) void useRoleStore.persist.rehydrate()
+  })
+}
 
 /** Tours by id, destinations by slug (§12 row 7's save on a Destination Card). */
 type WishlistState = { ids: string[]; places: string[]; toggle: (id: string) => boolean; remove: (id: string) => void; togglePlace: (slug: string) => void; removePlace: (slug: string) => void }

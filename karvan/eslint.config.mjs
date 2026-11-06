@@ -87,6 +87,25 @@ export default defineConfig([
     },
   },
   {
+    // Code that reaches the browser: zod only as zod/mini, the schema files only for their types (DECISIONS P5b.16, LESSONS P2a.5, P5b.13).
+    files: ["src/components/**/*.{ts,tsx}", "src/app/**/*.{ts,tsx}", "src/features/**/*.{ts,tsx}", "src/lib/auth/**/*.{ts,tsx}", "src/lib/site/**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [{ name: "zod", message: "In code that reaches the browser, use zod/mini (DECISIONS P5b.16): zod's classic API can't be tree-shaken." }],
+          patterns: [
+            {
+              group: ["@/lib/schemas/*", "!@/lib/schemas/vocabulary"],
+              allowTypeImports: true,
+              message: "This would ship zod in the client's bundle: import type, or take the list from @/lib/schemas/vocabulary.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // The book is the same on every run, in every zone (DECISIONS P2a.2).
     files: ["src/lib/mock/gen/**/*.ts", "src/lib/mock/rng.ts", "src/lib/mock/db.ts"],
     rules: {

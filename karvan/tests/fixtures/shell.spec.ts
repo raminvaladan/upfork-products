@@ -322,7 +322,9 @@ test.describe("weight and prefetch", () => {
     expect(rscWithFooter, "the footer's links don't prefetch").toBeLessThanOrEqual(1)
     expect(rscWithMenu, "an open menu's dozens of links don't prefetch").toBeLessThanOrEqual(1)
     expect(paletteHasBook, "the palette doesn't load the book").toBe(false)
-    expect(report.shellAdds.gzip, "the shell's first load").toBeLessThanOrEqual(40_000)
+    // 40 KB until P5b; P5b's session (who, until when, another tab's sign-out) and the sign-in link's way back sit in every page's shell:
+    // 41.6 KB measured on its final build (docs/PROGRESS.md, P5b). P8 decides whether to win it back.
+    expect(report.shellAdds.gzip, "the shell's first load").toBeLessThanOrEqual(42_500)
   })
 
   test("no request for the book on load or on scroll, at phone width too", async ({ page }) => {

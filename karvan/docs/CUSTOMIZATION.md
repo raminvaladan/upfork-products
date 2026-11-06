@@ -17,6 +17,18 @@ social links and the "Get Karvan" link. Change it there and everything follows.
 
 `siteConfig.payment` holds a USDT address and an IBAN that are **samples and fail their own checksums**, so nobody's money can reach a real account by accident. Replace both. The card form, PayPal and the wallets are demos with no provider behind them: connect yours in `components/site/checkout`, at `bookingsApi.checkout`. `lib/site/checkout.ts`'s `holdFor` is where a real backend reserves seats, and `loadCurrentCustomer` is where a real session goes.
 
+## Before real people sign in
+
+Sign-in is a demo that runs in the browser (DECISIONS P5b). Before real accounts:
+
+- **Move the session to your server.** `useRoleStore` in `stores/shell.ts` is the one place the site asks who's signed in; give it your session (an httpOnly cookie, read by `src/proxy.ts`, which can then guard `/account` and `/admin` before a page is sent) and keep `data-role` on `<html>` from the boot script, so the header still never jumps.
+- **Hash on the server.** `lib/auth/hash.ts` is PBKDF2 in the browser so the demo never keeps a password as text; a real site uses Argon2id or bcrypt on its server. `lib/auth/accounts.ts` is where `register`, `passwordMatches` and `setPassword` call your API.
+- **Remove the demo accounts and their chip:** `DEMO_ACCOUNTS` in `lib/auth/accounts.ts`, the chips in `components/auth/login-form.tsx`, `DEMO_RECOVERY` in `lib/auth/tokens.ts`.
+- **Send the e-mails.** Each `DemoInbox` marks where your mailer sends the link or code; `issueToken` and `consumeToken` move to your server.
+- **Social sign-in** opens our own step in `components/auth/social.tsx`: replace it with your OAuth provider's redirect.
+- `NEXT_PUBLIC_STATUS_URL` adds a status link to the error page; `NEXT_PUBLIC_MAINTENANCE_UNTIL` and `NEXT_PUBLIC_LAUNCH_AT` (ISO moments) set the maintenance and coming-soon countdowns.
+- **Offline:** there's no service worker. To make `/offline` the page shown when a navigation fails, add one that serves it on a failed navigation, and test with Playwright's `serviceWorkers: "block"` off.
+
 ## Colours
 
 Components use semantic tokens only (`bg-primary`, `text-muted-foreground`), and `pnpm check:tokens` fails on a raw colour.

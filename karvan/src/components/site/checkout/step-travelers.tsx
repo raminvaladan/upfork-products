@@ -276,18 +276,20 @@ function PartyFold() {
 /** Hand-over for P5b and P6a: the signed-in answer, and prefilling the lead from it, sit here and in `loadCurrentCustomer`. */
 function useCurrentCustomer() {
   const role = useRoleStore((state) => state.role)
+  const account = useRoleStore((state) => state.account)
   const [customer, setCustomer] = useState<CurrentCustomer | null>(null)
   useEffect(() => {
     if (!isSignedInRole(role)) return
     let cancelled = false
-    void loadCurrentCustomer(role).then((me) => {
+    void loadCurrentCustomer({ role, account }).then((me) => {
       if (!cancelled) setCustomer(me)
     })
     return () => {
       cancelled = true
     }
-  }, [role])
-  return isSignedInRole(role) ? customer : null
+  }, [role, account])
+  // Whoever is signed in now: a stale answer for someone who has since signed out or switched is never shown.
+  return isSignedInRole(role) && customer?.id === account ? customer : null
 }
 
 export function ContactFields({ attempted }: { attempted: boolean }) {

@@ -141,6 +141,8 @@ export async function getTourIndex(locale: Locale): Promise<TourIndex> {
       rating: card.rating,
       reviews: card.reviewCount,
       photoId: card.photoIds[0] as string,
+      styles: card.styles,
+      level: card.activityLevel,
     })),
     help: help.articles.map((article) => ({ category: article.category, slug: article.slug, title: article.title[locale] })),
     journal: journal.map((post) => ({ slug: post.slug, title: post.title[locale] })),

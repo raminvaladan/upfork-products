@@ -620,3 +620,29 @@ html[data-font-persian="system"][lang^="fa"] {
   background-color: var(--primary-text);
 }
 }
+
+/* RouteGuard (P5b): the body shows for the role the boot script wrote before the first paint; for anyone else the wait shows until the
+   session has been read and the guard has answered, so a private page never flashes for a guest. */
+.guard-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 70svh;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+[data-guard-wait] {
+  display: none;
+}
+html:not([data-role="traveler"], [data-role="admin"]) [data-guard="traveler"]:not([data-guard-state="open"]) > [data-guard-body],
+html:not([data-role="admin"]) [data-guard="admin"]:not([data-guard-state="open"]) > [data-guard-body],
+[data-guard][data-guard-state="leaving"] > [data-guard-body] {
+  display: none;
+}
+html:not([data-role="traveler"], [data-role="admin"]) [data-guard="traveler"]:not([data-guard-state="open"]) > [data-guard-wait],
+html:not([data-role="admin"]) [data-guard="admin"]:not([data-guard-state="open"]) > [data-guard-wait],
+[data-guard][data-guard-state="leaving"] > [data-guard-wait] {
+  display: flex;
+}

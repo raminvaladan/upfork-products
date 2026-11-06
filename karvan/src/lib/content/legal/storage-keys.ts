@@ -18,8 +18,8 @@ export const storageKeys: StorageKey[] = [
     key: "karvan-role",
     where: "local",
     holds: {
-      en: "Which role the demo is showing you as: guest, traveler or admin.",
-      fa: "نقشی که دمو شما را با آن نشان می‌دهد: مهمان، مسافر یا مدیر.",
+      en: "Whether you're signed in: as a traveler or staff, which account, and until when. 30 days if you ticked \"Keep me signed in\", 12 hours if not; a sign-out clears it. No password, code or e-mail is in it.",
+      fa: "اینکه وارد شده‌اید یا نه: با حساب مسافر یا کارکنان، کدام حساب، و تا کی. اگر «مرا به خاطر بسپار» را زده باشید ۳۰ روز، وگرنه ۱۲ ساعت؛ با خروج پاک می‌شود. هیچ رمز، کد یا ایمیلی در آن نیست.",
     },
     personal: false,
   },
@@ -144,8 +144,8 @@ export const storageKeys: StorageKey[] = [
     key: "karvan:demo-data",
     where: "local",
     holds: {
-      en: "What you did in the demo, on top of its sample data: forms you filled in, bookings, reviews and messages.",
-      fa: "کارهایی که در دمو کرده‌اید، روی داده‌های نمونه: فرم‌هایی که پر کرده‌اید، رزروها، نظرها و پیام‌ها.",
+      en: "What you did in the demo, on top of its sample data: forms you filled in, bookings, reviews and messages, and an account you created: its e-mail and a salted hash of its password, never the password itself, and the travel preferences you chose.",
+      fa: "کارهایی که در دمو کرده‌اید، روی داده‌های نمونه: فرم‌هایی که پر کرده‌اید، رزروها، نظرها و پیام‌ها، و حسابی که ساخته‌اید: ایمیلش و هش نمک‌زدهٔ رمزش، نه خود رمز، و سلیقه‌های سفری که انتخاب کرده‌اید.",
     },
     personal: true,
   },
@@ -218,6 +218,42 @@ export const storageKeys: StorageKey[] = [
     holds: {
       en: "The gift card you were composing, with the recipient's name and e-mail and your message, until you reach checkout.",
       fa: "کارت هدیه‌ای که می‌نوشتید، با نام و ایمیل گیرنده و پیامتان، تا وقتی به مرحلهٔ پرداخت برسید.",
+    },
+    personal: true,
+  },
+  {
+    key: "karvan-auth-tokens",
+    where: "local",
+    holds: {
+      en: "A fingerprint of each sign-in link and code the demo has issued, with when it ends and whether it was used, so each works once: 15 minutes for a sign-in link or a confirmation code, 30 for a reset link, 5 for a two-step code. Entries go a day after they end. Never the link or code itself.",
+      fa: "اثر انگشتی از هر پیوند و کد ورودی که دمو ساخته، با زمان پایانش و اینکه به کار رفته یا نه، تا هر کدام فقط یک بار کار کند: ۱۵ دقیقه برای پیوند ورود یا کد تأیید، ۳۰ دقیقه برای پیوند تغییر رمز، ۵ دقیقه برای کد دومرحله‌ای. هر مورد یک روز پس از پایانش پاک می‌شود. خود پیوند یا کد هرگز.",
+    },
+    personal: false,
+  },
+  {
+    key: "karvan-auth-cooldown",
+    where: "local",
+    holds: {
+      en: "When you may ask for another code or link: one moment per kind, a minute after the last request, so a reload or another tab shows the same wait.",
+      fa: "زمانی که می‌توانید دوباره کد یا پیوند بخواهید: یک لحظه برای هر نوع، یک دقیقه پس از آخرین درخواست، تا بارگذاری دوباره یا زبانهٔ دیگر همان انتظار را نشان دهد.",
+    },
+    personal: false,
+  },
+  {
+    key: "karvan-trusted-device",
+    where: "local",
+    holds: {
+      en: "The accounts you ticked \"Trust this device\" for, and when each trust ends: 30 days without asking for a two-step code here.",
+      fa: "حساب‌هایی که برایشان «به این دستگاه اعتماد کن» را زده‌اید، و پایان هر اعتماد: ۳۰ روز که اینجا کد دومرحله‌ای خواسته نمی‌شود.",
+    },
+    personal: false,
+  },
+  {
+    key: "karvan-auth-flow",
+    where: "session",
+    holds: {
+      en: "The sign-in you're in the middle of, in this tab only: the e-mail you typed, a sign-in waiting for its code, the demo inbox's links and codes, what you've typed on the sign-up form (never the password) and your onboarding answers until you save them.",
+      fa: "ورودی که در میانه‌اش هستید، فقط در همین زبانه: ایمیلی که نوشته‌اید، ورودی که منتظر کد است، پیوندها و کدهای صندوق دمو، آنچه در فرم ثبت‌نام نوشته‌اید (هرگز رمز) و پاسخ‌های آماده‌سازی تا وقتی ذخیره‌شان کنید.",
     },
     personal: true,
   },

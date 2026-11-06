@@ -82,6 +82,9 @@ export type TourIndexItem = {
   rating: number
   reviews: number
   photoId: string
+  /** For the home's "Picked for you" after onboarding (P5b): the tour's styles and how active its days are, 1 to 5. */
+  styles: string[]
+  level: number
 }
 
 export type TourIndex = {

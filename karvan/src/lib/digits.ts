@@ -36,4 +36,7 @@ export const normalizeName = (text: string) =>
     .trim()
 
 /** Plain enough to catch a typo and never to turn someone away: anything@anything.anything, after trimming. */
-export const isEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toLatinDigits(text).trim())
+/** What someone typed, read the same on any keyboard: Persian or Arabic digits are digits, and ي/ك are ی/ک. */
+export const readTyped = (text: string) => toLatinDigits(text).replace(/ي/g, "ی").replace(/ك/g, "ک")
+
+export const isEmail =(text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toLatinDigits(text).trim())

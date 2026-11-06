@@ -1,0 +1,351 @@
+/* System pages (P5b): the 404, the error page, maintenance, coming soon, offline. Two shapes: a photograph with words on its reading edge
+   (404, coming soon), and a calm page on the page's own colour with a drawing (500, maintenance, offline), which needs nothing from the network. */
+@layer components {
+  /* ---- On a photograph ---- */
+  .system-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 100svh;
+    overflow: hidden;
+    background-color: var(--night);
+    color: var(--night-foreground);
+  }
+  /* Dark only where the words are: from the reading edge and at the foot, so the dunes stay bright on the far side (LESSONS P4a.8). A
+     gradient of the night colour, not a mask: over a photograph's smooth sky a masked layer showed bands every 30 px or so, the same
+     curve as a gradient didn't (LESSONS P5b.10). The night colour is the same in both themes, so nothing here can seam with the page. */
+  .system-hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--night) 80.0%, transparent) 0%,
+        color-mix(in oklab, var(--night) 80.0%, transparent) 18%,
+        color-mix(in oklab, var(--night) 79.2%, transparent) 22.4%,
+        color-mix(in oklab, var(--night) 77.0%, transparent) 26.8%,
+        color-mix(in oklab, var(--night) 73.3%, transparent) 31.1%,
+        color-mix(in oklab, var(--night) 68.3%, transparent) 35.5%,
+        color-mix(in oklab, var(--night) 62.2%, transparent) 39.9%,
+        color-mix(in oklab, var(--night) 55.3%, transparent) 44.3%,
+        color-mix(in oklab, var(--night) 47.8%, transparent) 48.6%,
+        color-mix(in oklab, var(--night) 40.0%, transparent) 53.0%,
+        color-mix(in oklab, var(--night) 32.2%, transparent) 57.4%,
+        color-mix(in oklab, var(--night) 24.7%, transparent) 61.8%,
+        color-mix(in oklab, var(--night) 17.8%, transparent) 66.1%,
+        color-mix(in oklab, var(--night) 11.7%, transparent) 70.5%,
+        color-mix(in oklab, var(--night) 6.7%, transparent) 74.9%,
+        color-mix(in oklab, var(--night) 3.0%, transparent) 79.3%,
+        color-mix(in oklab, var(--night) 0.8%, transparent) 83.6%,
+        color-mix(in oklab, var(--night) 0.0%, transparent) 88.0%
+      ),
+      linear-gradient(
+        to top,
+        color-mix(in oklab, var(--night) 60.0%, transparent) 0.0%,
+        color-mix(in oklab, var(--night) 57.7%, transparent) 5.3%,
+        color-mix(in oklab, var(--night) 51.2%, transparent) 10.5%,
+        color-mix(in oklab, var(--night) 41.5%, transparent) 15.8%,
+        color-mix(in oklab, var(--night) 30.0%, transparent) 21.0%,
+        color-mix(in oklab, var(--night) 18.5%, transparent) 26.3%,
+        color-mix(in oklab, var(--night) 8.8%, transparent) 31.5%,
+        color-mix(in oklab, var(--night) 2.3%, transparent) 36.8%,
+        color-mix(in oklab, var(--night) 0.0%, transparent) 42.0%
+      );
+  }
+  [dir="rtl"] .system-hero-scrim {
+    background-image:
+      linear-gradient(
+        to left,
+        color-mix(in oklab, var(--night) 80.0%, transparent) 0%,
+        color-mix(in oklab, var(--night) 80.0%, transparent) 18%,
+        color-mix(in oklab, var(--night) 79.2%, transparent) 22.4%,
+        color-mix(in oklab, var(--night) 77.0%, transparent) 26.8%,
+        color-mix(in oklab, var(--night) 73.3%, transparent) 31.1%,
+        color-mix(in oklab, var(--night) 68.3%, transparent) 35.5%,
+        color-mix(in oklab, var(--night) 62.2%, transparent) 39.9%,
+        color-mix(in oklab, var(--night) 55.3%, transparent) 44.3%,
+        color-mix(in oklab, var(--night) 47.8%, transparent) 48.6%,
+        color-mix(in oklab, var(--night) 40.0%, transparent) 53.0%,
+        color-mix(in oklab, var(--night) 32.2%, transparent) 57.4%,
+        color-mix(in oklab, var(--night) 24.7%, transparent) 61.8%,
+        color-mix(in oklab, var(--night) 17.8%, transparent) 66.1%,
+        color-mix(in oklab, var(--night) 11.7%, transparent) 70.5%,
+        color-mix(in oklab, var(--night) 6.7%, transparent) 74.9%,
+        color-mix(in oklab, var(--night) 3.0%, transparent) 79.3%,
+        color-mix(in oklab, var(--night) 0.8%, transparent) 83.6%,
+        color-mix(in oklab, var(--night) 0.0%, transparent) 88.0%
+      ),
+      linear-gradient(
+        to top,
+        color-mix(in oklab, var(--night) 60.0%, transparent) 0.0%,
+        color-mix(in oklab, var(--night) 57.7%, transparent) 5.3%,
+        color-mix(in oklab, var(--night) 51.2%, transparent) 10.5%,
+        color-mix(in oklab, var(--night) 41.5%, transparent) 15.8%,
+        color-mix(in oklab, var(--night) 30.0%, transparent) 21.0%,
+        color-mix(in oklab, var(--night) 18.5%, transparent) 26.3%,
+        color-mix(in oklab, var(--night) 8.8%, transparent) 31.5%,
+        color-mix(in oklab, var(--night) 2.3%, transparent) 36.8%,
+        color-mix(in oklab, var(--night) 0.0%, transparent) 42.0%
+      );
+  }
+  /* A phone shows the words over the whole picture: the scrim covers it all, still eased at the top. */
+  @media (max-width: 47.99rem) {
+    .system-hero-scrim,
+    [dir="rtl"] .system-hero-scrim {
+      background-image: linear-gradient(to top, color-mix(in oklab, var(--night) 74.0%, transparent) 0%, color-mix(in oklab, var(--night) 68.0%, transparent) 55%, color-mix(in oklab, var(--night) 41.0%, transparent) 80%, color-mix(in oklab, var(--night) 22.0%, transparent) 100%);
+    }
+  }
+  .system-hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding-block: 1.5rem 5.5rem;
+  }
+  .system-hero-logo {
+    align-self: flex-start;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+  .system-hero-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 38rem;
+  }
+  .system-code {
+    font-family: var(--font-display);
+    font-size: clamp(7rem, 26vw, 15rem);
+    line-height: 0.82;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+  }
+  .system-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.6vw, 3.25rem);
+    font-weight: var(--display-weight, 400);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  :lang(fa) .system-hero-title {
+    line-height: 1.5;
+  }
+  .system-hero-lead {
+    max-width: 34rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: color-mix(in oklab, var(--night-foreground) 86%, transparent);
+  }
+  .system-overline {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+  .system-overline-night {
+    color: var(--night-primary);
+  }
+  .system-search {
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+    max-width: 32rem;
+    padding: 0.375rem;
+    border: 1px solid color-mix(in oklab, var(--night-foreground) 22%, transparent);
+    border-radius: var(--radius-control);
+    background-color: color-mix(in oklab, var(--night) 55%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .system-search {
+      background-color: var(--night-card);
+      backdrop-filter: none;
+    }
+  }
+  .system-search-icon {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 1rem;
+    transform: translateY(-50%);
+    color: color-mix(in oklab, var(--night-foreground) 70%, transparent);
+    pointer-events: none;
+  }
+  .system-search-input {
+    flex: 1;
+    min-width: 0;
+    height: 2.75rem;
+    padding-inline: 2.25rem 0.75rem;
+    border-radius: calc(var(--radius-control) - 0.25rem);
+    background: transparent;
+    color: var(--night-foreground);
+    font-size: 1rem;
+  }
+  .system-search-input::placeholder {
+    color: color-mix(in oklab, var(--night-foreground) 62%, transparent);
+  }
+  .system-search-input:focus-visible {
+    outline: 2px solid var(--night-primary);
+    outline-offset: 2px;
+  }
+  .system-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid color-mix(in oklab, var(--night-foreground) 28%, transparent);
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--night) 40%, transparent);
+    font-size: 0.875rem;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .system-chip:hover {
+    border-color: var(--night-foreground);
+    background-color: color-mix(in oklab, var(--night) 60%, transparent);
+  }
+  .system-chip:focus-visible,
+  .system-hero-logo:focus-visible,
+  .system-ghost:focus-visible {
+    outline: 2px solid var(--night-primary);
+    outline-offset: 2px;
+  }
+  .system-ghost {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* ---- Calm pages ---- */
+  .system-calm {
+    display: flex;
+    min-height: 100svh;
+    background-color: var(--background);
+  }
+  .system-calm-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 1.5rem var(--gutter, 1rem) 3rem;
+  }
+  .system-calm-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 36rem;
+  }
+  .system-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 2rem;
+    flex: 1;
+  }
+  .system-art {
+    width: min(100%, 22rem);
+    justify-self: center;
+  }
+  @media (min-width: 56rem) {
+    .system-split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 4rem;
+    }
+    .system-art {
+      width: 100%;
+      max-width: 28rem;
+    }
+  }
+  /* ---- The error page: words on the page's colour, the misty road beside them ---- */
+  .system-error {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100svh;
+    background-color: var(--background);
+  }
+  .system-error-photo {
+    position: relative;
+    height: 13rem;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, black 0%, black 45%, rgb(0 0 0 / 0.7) 65%, rgb(0 0 0 / 0.35) 82%, rgb(0 0 0 / 0.1) 93%, transparent 100%);
+  }
+  .system-error-inner {
+    justify-content: center;
+  }
+  @media (min-width: 64rem) {
+    .system-error {
+      grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    }
+    .system-error-photo {
+      order: 2;
+      position: sticky;
+      inset-block-start: 0;
+      height: 100svh;
+      mask-image: linear-gradient(to left, black 0%, black 50%, rgb(0 0 0 / 0.78) 64%, rgb(0 0 0 / 0.5) 76%, rgb(0 0 0 / 0.24) 87%, rgb(0 0 0 / 0.07) 95%, transparent 100%);
+    }
+    [dir="rtl"] .system-error-photo {
+      mask-image: linear-gradient(to right, black 0%, black 50%, rgb(0 0 0 / 0.78) 64%, rgb(0 0 0 / 0.5) 76%, rgb(0 0 0 / 0.24) 87%, rgb(0 0 0 / 0.07) 95%, transparent 100%);
+    }
+    .system-error-inner {
+      padding-inline: clamp(2rem, 6vw, 6rem);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .system-countdown-night .countdown-unit {
+      background-color: var(--night-card);
+      backdrop-filter: none;
+    }
+  }
+  .system-id {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-control);
+    background-color: var(--muted);
+  }
+  .system-card {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    background-color: var(--card);
+  }
+  .system-connection {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    padding: 0.375rem 0.875rem;
+    border-radius: 999px;
+    background-color: var(--warning-soft);
+    color: var(--warning-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .system-connection[data-online] {
+    background-color: var(--success-soft);
+    color: var(--success-text);
+  }
+  .system-countdown-night .countdown-unit {
+    background-color: color-mix(in oklab, var(--night) 55%, transparent);
+    color: var(--night-foreground);
+    backdrop-filter: blur(10px);
+  }
+  .system-countdown-night .countdown-name {
+    color: color-mix(in oklab, var(--night-foreground) 72%, transparent);
+  }
+}

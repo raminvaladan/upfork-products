@@ -49,6 +49,6 @@ export const themeBootScript = `(function(){try{var d=document.documentElement,g
   DEFAULT_PRESET,
 )};if(m==="dark"||(m!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))d.classList.add("dark");d.setAttribute("data-preset",p);if(s.radius&&s.radius!=="default")d.setAttribute("data-radius",s.radius);if(s.density==="compact")d.setAttribute("data-density","compact");if(s.fontLatin&&s.fontLatin!=="serif")d.setAttribute("data-font-latin",s.fontLatin);if(s.fontPersian&&s.fontPersian!=="vazirmatn")d.setAttribute("data-font-persian",s.fontPersian);var r=g(${JSON.stringify(
   STORE_KEYS.role,
-)}).role;if(r)d.setAttribute("data-role",r);var a=g(${JSON.stringify(
+)});if(r.role&&r.role!=="guest"&&!(r.until&&r.until<=Date.now()))d.setAttribute("data-role",r.role);var a=g(${JSON.stringify(
   STORE_KEYS.announce,
 )}).dismissed;if(a)d.setAttribute("data-announce-dismissed",a)}catch(e){}})();`

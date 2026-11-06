@@ -27,11 +27,6 @@ import { useThemeStore } from "@/stores/theme"
 
 const ROLES: DemoRole[] = ["guest", "traveler", "admin"]
 const GROUP_KEYS: Record<RouteGroup, "site" | "booking" | "auth" | "account" | "admin" | "system"> = { Site: "site", Booking: "booking", Auth: "auth", Account: "account", Admin: "admin", System: "system" }
-/** `role` as it reaches <html>, so the header changes at once and the boot script agrees on the next load. */
-const applyRole = (role: DemoRole) => {
-  if (role === "guest") document.documentElement.removeAttribute("data-role")
-  else document.documentElement.setAttribute("data-role", role)
-}
 
 function Segmented<T extends string>({ label, options, value, onChange, optionLabel }: { label: string; options: readonly T[]; value: T; onChange: (next: T) => void; optionLabel: (option: T) => string }) {
   return (
@@ -100,10 +95,8 @@ export function DemoNavigator({ open, onOpenChange }: PanelProps) {
                 options={ROLES}
                 value={role}
                 optionLabel={(option) => t(`roles.${option}`)}
-                onChange={(next) => {
-                  setRole(next)
-                  applyRole(next)
-                }}
+                // The session store moves <html>'s data-role itself, so the header changes at once and the boot script agrees on the next load.
+                onChange={(next) => setRole(next)}
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -155,6 +148,10 @@ export function DemoNavigator({ open, onOpenChange }: PanelProps) {
                 }}
               />
             </label>
+            {/* The page a thrown error lands on, shown without throwing (DECISIONS B8, P5b). */}
+            <IntentLink href="/500" onClick={() => onOpenChange(false)} className="-mt-2 self-start text-[0.8125rem] text-primary-text underline-offset-4 hover:underline" data-demo-error-page="">
+              {t("errorPage")}
+            </IntentLink>
             <div className="flex flex-col gap-2">
               {persistent ? null : (
                 <p role="status" data-demo-not-persistent="" className="flex items-start gap-2 rounded-control bg-warning-soft p-2.5 text-xs leading-snug text-warning-text">

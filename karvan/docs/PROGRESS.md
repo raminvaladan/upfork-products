@@ -1619,3 +1619,183 @@ Run on the final code, one run at a time on :6602, on mains.
 ### Lessons recorded
 
 P5a.1 to P5a.27 in `docs/LESSONS.md`, 15 of them `kind: design`: a middle dot that reads as zero, exact money, rows not grids, what makes a long form feel short, a card that closes under the hand, a summary that stays honest, a timer that can't lie, a success page worth arriving at, a radio's target, an address in either script, a card preview in RTL, a PDF a Persian reader believes, a consent card that waits for the page it floats over, a carousel whose clock started before the page woke, and a countdown whose end sits on the same second as its tick. P5a.24 is for whoever writes the next browser test: Playwright scrolls the page itself on its third retry.
+
+## P5b — Sign-in, onboarding, roles, system pages (2026-11-06)
+
+The 15 routes of PLAN's P5b, both languages, all `built`: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/two-factor`, `/magic-link`, `/onboarding`, `/404` (any unknown address), `/500`, `/maintenance`, `/coming-soon`, `/offline`, `/manifest.webmanifest`, `/api/og`.
+
+### Time (BUILD-RULES "Time")
+
+| Stage | Start | End |
+|---|---|---|
+| Reading, preflight, building | 09:47 | 10:53 |
+| Own spec and the specs of changed files, on fixture builds | 10:55 | 12:21 |
+| Final build, sheets, frames, axe, weights: five builds, each after something the proofs found | 12:23 | 14:25 |
+| The whole fixture suite, once | 14:26 | 15:48 |
+| Finish: docs, commit, push | 15:55 | 15:57 |
+
+About 6.3 hours in all, against the 8 aimed for: 3.5 of them proving it (fixture runs, five final builds and their proofs, the whole suite).
+
+### What was built
+
+- **One session, P3's role store finished** (DECISIONS P5b.1). `useRoleStore` holds `{ role, account, until }`; sign-in, sign-out and the Demo Navigator's switch all write it; the store moves `data-role` on `<html>` itself and another tab follows through the `storage` event; the boot script skips an ended session, so a reload keeps the header as it was and never jumps. "Keep me signed in" is 30 days, unticked 12 hours, and the hint says so.
+- **Accounts with no password kept** (P5b.2, P5b.3). A registered account is a row in the overlay's `accounts` collection: e-mail, customer, salt and PBKDF2-SHA-256 hash (Web Crypto, or the same in JavaScript where `crypto.subtle` is missing: LESSONS P5b.2). Password fields are uncontrolled, so the password is never in the page's HTML (P5b.4). The demo's Traveler and Admin are the book's Sara and Daniel; the chip fills `travel-demo-2026` and `staff-demo-2026`. Persian digits and ي/ك are read the same at sign-up and sign-in.
+- **The steps a real site has.** Password → a confirmed address (`/verify-email`, a six-digit code) → the second step for staff (`/two-factor`, unless the device is trusted for 30 days) → a session. Every link and code a real site would e-mail is shown in a dashed, titled **demo inbox**, with one sentence saying a real site would e-mail it; each is single-use, the latest of a kind replaces the others, and expires (magic link 15 min, reset 30, verify 15, two-factor 5). Only fingerprints are stored. An address nobody uses gets the same page, and the inbox says a real site would send nothing.
+- **Sign-in** (`/login`): e-mail, password with show and hide, keep me signed in, the demo chips that fill both fields and put focus on Sign in, "E-mail me a sign-in link instead", Google, Apple and Facebook as our own buttons with each brand's sign-in colours on its mark, each opening our own step that says what a live site would do and signs in as the demo traveler (P5b.5). A wrong password says so once, empties the password and focuses it, and keeps the e-mail.
+- **Register**: name, e-mail, password with the strength meter and three rules about guessing (LESSONS P5b.3), country through the checkout's `CountryPicker`, a newsletter box and the terms, both unticked; terms and privacy open in a new tab and the typed fields (never the password) wait in this tab anyway. One press shows every problem, the password's included (P5b.5), and focus goes to the first. The rules are `zod/mini` (P5b.16). An address already used says how to sign in or reset. A guest's checkout customer with the same e-mail becomes the account's, with its bookings, and verifying says so.
+- **Verify e-mail**: six boxes that send themselves, a resend whose minute is one stored end (survives a reload and a second tab, ends on a whole second: P5a.27), links to Gmail, Outlook, Yahoo Mail and Proton Mail's own inboxes.
+- **Two-factor**: `input-otp`, six boxes left to right inside RTL, a pasted code read with its spaces or in Persian digits, sent once, a wrong code that empties the boxes and says so, five wrong tries spend a code, a recovery code instead (the demo prints the next unused one), "trust this device".
+- **Magic link / OTP**: a link and a code; the link spends itself on arrival and leaves the address at once; used, expired and replaced links each have their own sentence and a way on.
+- **Forgot and reset**: the reset link is checked before the form shows and spent only when the new password is saved; the shared demo accounts say their passwords stay; the old password stops working; sign-in opens with the address filled in from this tab.
+- **Onboarding** (`/onboarding`, a traveler's): interests (the book's eight styles with their tour counts), budget and pace, home airport (`VISITOR_CITIES` gained IATA codes), currency and language. The step is in the address, Back and Forward walk it, a reload stays; every step can be skipped. Saving writes the customer's own preferences through the overlay and the home shows **"Picked for you"**: the traveler's name, what they chose, and up to eight tours ranked by style, budget and pace, in the chosen currency (P5b.9).
+- **Guards** (P5b.8): `GUARDS` in `lib/auth/guard.ts`, `RouteGuard` in `components/auth/route-guard.tsx`; a guest goes to `/login?next=…` and comes back; a traveler at the console gets "This part is for the Karvan team" with a way on; `safeNext` refuses every way of naming another site, encoded or not. The 404 runs the same guard for the private prefixes that aren't built yet.
+- **The split screen** (`AuthShell`): 55 % photograph, full-bleed and held while the form scrolls, with the logo, the place (true for every photograph: P5b.10) and three of the book's own reviews that turn every eight seconds, softly, and not while the form has focus, the pointer rests on them, or under reduced motion; dots and a pause button. On a phone a 30svh band. RTL mirrors it. `noindex` on every page, in metadata and the registry.
+- **404**: a real 404 in both languages for any unknown address (`[...rest]` → `notFound()`, no `loading.tsx` above it): the dunes, a huge serif 404 («۴۰۴» in Persian), "This road leads nowhere — yet", a search that is a plain GET to `/tours?q=` and works without a script, the five most reviewed places, home and help.
+- **500**: `error.tsx`, `global-error.tsx` and the `/500` preview share the design: a sentence that blames nobody, Try again, home, contact and help, an id in mono with copy, the misty road faded into the page by a mask. The Demo Navigator links to `/500` beside its error switch.
+- **Maintenance** (compass, a countdown to the hour, a notify form), **coming soon** (sailing photograph, a launch countdown, the footer's newsletter), **offline** (a new lighthouse drawing in the illustration set, the connection noticed both ways, and an honest line: no service worker, so only downloaded PDFs work offline: P5b.14).
+- **`/manifest.webmanifest`** from `siteConfig` with P1's icons, maskable ones too, and `translations.fa`; **`/api/og`**: the title on `hero-1` with the logo and the photograph's credit, Persian drawn word by word (LESSONS P5b.1). `pageMeta` now uses it for any page without a picture of its own, and the home too.
+
+### Weight, on `next start`, in installed Chrome
+
+`npx tsx scripts/qa/auth.mts weight 289.2`. Gzipped, on top of the shell's 289.2 KB (P5a's figure), warmed, both languages, 390 and 1440, from the final build. JS is the same in all four readings; the document is English to Persian; LCP and CLS are the highest of the four.
+
+| Page | JS | Target | Document | Target | LCP (highest) | CLS (highest) |
+|---|---|---|---|---|---|---|
+| `/login` | +43.1 KB | 70 | 18.3 to 20.5 KB | 60 | 236 ms | 0.00035 |
+| `/register` | +62.6 KB | 70 | 18.9 to 21.6 KB | 60 | 156 ms | 0.00014 |
+| `/forgot-password` | +43.0 KB | 70 | 16.3 to 18.5 KB | 60 | 156 ms | 0.00046 |
+| `/reset-password` | +43.0 KB | 70 | 15.5 to 17.6 KB | 60 | 120 ms | 0.00394 |
+| `/verify-email` | +30.1 KB | 70 | 15.5 to 17.5 KB | 60 | 144 ms | 0.00376 |
+| `/two-factor` | +29.8 KB | 70 | 15.4 to 17.6 KB | 60 | 124 ms | 0.00419 |
+| `/magic-link` | +45.6 KB | 70 | 16.3 to 18.5 KB | 60 | 144 ms | 0.00036 |
+| `/onboarding` | +33.6 KB | 80 | 17.9 to 20.0 KB | 60 | 168 ms | 0.00016 |
+| 404 (`/no-such-road`) | −13.8 KB | 25 | 7.4 to 7.9 KB | 50 | 352 ms | 0.00516 |
+| `/500` | +7.5 KB | 25 | 10.7 to 11.6 KB | 50 | 204 ms | 0.00050 |
+| `/maintenance` | +10.5 KB | 25 | 10.8 to 11.8 KB | 50 | 144 ms | 0.00030 |
+| `/coming-soon` | +12.2 KB | 25 | 10.9 to 11.9 KB | 50 | 192 ms | 0.00048 |
+| `/offline` | +10.5 KB | 25 | 10.9 to 11.9 KB | 50 | 188 ms | 0.00018 |
+
+Every target met, on the final build. **Not on the first final build:** login +78.2, register +90.8, maintenance and offline +43.6, forgot and reset +57.2, magic link +59.8. All of zod's classic API rode on every form page, and on the status pages through one helper (LESSONS P5b.13, a repeat of P2a.5). The forms moved to `zod/mini` and the helper to `lib/digits.ts`. Google, Apple and Facebook's step now loads on the first hover, focus or press, and the sign-in marks left the file holding every brand's paths. `node scripts/qa/page-chunks.mjs` lists what each page carries of its own (`.cache/qa/p5b/chunks.txt`). The 404 is below the shell because it's a focused page with the logo and not the site's header.
+
+**The CLS figures are hydration, not fonts:** reset, verify and two-factor at 1440 move their heading by 97 px when the page learns there's nothing waiting in this tab and draws the short "nothing waiting" state in place of the form's 320 px stand-in (the form is centred in its column). A visitor who arrives from a real step gets the form, which is taller than the stand-in. The 404's 0.00516 is the Persian font swap.
+
+**The home, `node scripts/qa/home-weight.mjs`:** JS 362.6 KB in both languages, CLS 0 in English and 0.00093 in Persian (the font swap P4a recorded), LCP 444 to 620 ms warm. **The Persian document is 101.0 KB against P4a's 100** (P4a left it at 99.3). Measured on the final build's HTML: "Picked for you"'s strings cost 255 B gz, the OG image's links 202 B, the error page's strings in `common` about 250 B. That's 0.7 KB from P5b. The rest came between P4a and P5b, and I didn't measure it (Known gaps). One earlier home run, on a busy machine, read 0.03712 once at 1440 in English, from the hero's words at 611 ms. It didn't come back in six readings on the final build.
+
+### Checks
+
+Run on the final code, one run at a time on :6602, on mains.
+
+| Check | Result |
+|---|---|
+| typecheck, lint, build | clean: `typecheck 0` and `lint 0` after the last change (14:30), `build 0` (the final build, ending 13:25) |
+| test:fixtures, the whole suite once | **404 passed** (1.3 h, on a fresh fixture build, 14:26 to 15:48, on mains), none failed or skipped; `auth.spec.ts`'s 27 among them. The shell's first load: 41,643 B gz against the new 42,500 |
+| `tests/fixtures/auth.spec.ts` (27 tests), on fixture builds through the day | Nine runs while building, each failure in "Fixed after looking" below. The last whole run: 26 of 27, the resend's first reading 59 where the test wanted 60 (the repeat runs below). The button now draws its whole second at once, and the test takes 59 or 60 |
+| repeat-each 10, on the fixture build: each demo role's sign-in with nothing moving, a code sending itself once, a magic link spent and expired on Playwright's clock, the resend's minute across a reload and a second tab, the quote's turn and holds | 49 of 50 (5.2m): the one was the resend's first reading, 59 for 60. After the fix, the resend alone 10 of 10 (1.9m) |
+| The specs I touched | `checkout.spec.ts` prefill and the guest's account link, `discover.spec.ts`'s countdown, `shell.spec.ts`: passed on the fixture build. `shell.spec.ts`'s weight test failed at 42,070 B against 40,000 and then at 41,647: its budget is 42,500 now, with the reason beside it (Departures) |
+| test (e2e, plain build) | 45 passed, 1 failed (5.7m): P4c's `earlier-day.spec.ts` "with the browser on the next day, at 390" read 0.0106 against 0.01 on `/fa/tours/kyoto-autumn-colours`, a block moving 56 px up as the page took the browser's day. Alone, `--repeat-each=5`: 5 of 5 (2.4m). On that page P5b changed only the header's sign-in link and the recently-viewed rail's list |
+| test:unit | 264 passed (42.0s), 12 of them `auth.spec.ts` (`safeNext`, the guards, the strength meter, tokens, hashing) |
+| Axe: every state at 390 and 1440, both directions, light and dark, errors showing | 176 runs (22 states x 2 widths x 2 directions x 2 themes): 0 serious or critical in 21 states. **The home with "Picked for you" read 4**: the "All deals" link under the band at 4.46 and 4.40:1 while it faded in (one token, two colours, so a blend), and at 1440 the hero's first search tab, already scrolled 62 px above the window, against the header's logo, slid up out of sight. With the band centred and finite animations waited for (`auth.mts` now does both), the link's readings went; the tab's stay at 1440 in three of four runs: two targets nobody can see or tap. Left (Known gaps) |
+| tokens | Token guard: 602 files under src/, no raw colours, no physical direction classes |
+| contrast | 1020 pairs in 12 themes: 0 below their minimum; 0 chart palettes under the colour-vision floor (0.06) |
+| messages | 3873 keys in en and fa, same keys and arguments. routes namespace: 129 of 129 |
+| seed:check, images:check --bundle | ok ("Every number agrees"; `images: ok`) |
+| Words on the photographs (`auth.mts scrim`, the brightest 5% behind each block) | 82 readings, all at least 4.89 but one: register's quote at 1440 in English, 3.90, which is 24 px text, so 3:1 applies |
+| Paused document (`scripts/qa/paused-document.mjs`, 14 pages: login, `/fa/register`, forgot, reset, `/fa/verify-email`, two-factor, magic link in both languages, the 404 in both, 500, maintenance, `/fa/coming-soon`, offline) | 56 readings, highest 0.0036 (the hydration above). Before the rows fix every sign-in page read 0.12 to 0.28 at 390 (LESSONS P5b.12) |
+| Sheets | 110 sheets: 22 states (every sign-in page and its problems, sent and used links, the three onboarding steps, the home with "Picked for you", the guard's refusal, 404, 500, maintenance, coming soon, offline) x 390/768/1366/1440/1600, each light and dark in both languages, `prefers-reduced-transparency: no-preference` emulated (BUILD-RULES), tall pages scrolled by `mouse.wheel`. "no console errors, no sideways scroll". Opened on this build: forgot and two-factor at 390 (the band holds 240 px, the demo line sits at the foot), onboarding's first step at 768, register at 1440, the home band at 1440, where one Persian frame caught the cards' photos still on their blur placeholders. The other sheets were opened on the builds before, and this build's changes don't reach what they show but the phone rows |
+| Motion | Six or more frames each, opened: the quote's turn (12 frames, a soft cross-fade), an OTP typed in Persian digits sending itself (the boxes, then "Signing you in…", then the home with its toast: LESSONS P5b.11), an onboarding step changing |
+| OG and manifest | `/api/og` in both languages opened at full size (`.cache/qa/p5b/og-en.png`, `og-fa.png`): the Persian title joined, right to left, wrapped by words; the manifest's icons all 200 |
+| Power | Mains for every run on the final code (`BatteryStatus` 2, read before the final build and again before the whole suite) |
+
+### Fixed after looking, or after a test
+
+- **The place chip sat under the Demo Navigator's pill** at the photograph's foot, at 1440 in both directions: on a wide screen it moved to the photograph's top corner, opposite the logo; on a phone it stays at the band's foot, where no pill floats.
+- **The password's eye was on the left in Persian**: my `[dir="rtl"]` override of `inset-inline-end` didn't hold in the built CSS (I didn't trace why). The field is always left to right, so the eye is on the physical right in both.
+- **The country list's button had no field styling on the register form**: `.checkout-select-button` lived in `checkout.css`; it moved to `forms.css` with the rest of the field styles.
+- **Coming soon's sky showed vertical bands** through a masked dark layer: the scrim is a gradient of the night colour now, on the same eased curve (LESSONS P5b.10, crops in `.cache/qa/p5b/scrim-*.png`).
+- **The error page was a column of words on an empty page**: the misty road from P2b's `system-500`, faded into the page by a mask, beside words centred in their half.
+- **Maintenance's hint read at body size**: the status pages' layout now loads `forms.css`.
+- **The coming-soon countdown's boxes were pale chips on the dark photograph**: night glass with light digits, solid under reduced transparency.
+- **The OG image**: the Persian title came out letter by letter, unjoined where it wrapped and in the wrong order (LESSONS P5b.1), and the scrim behind the title was never drawn (P5b.9).
+- **The designed error page cost every page 18.7 KB of first load** (P5b.8): `ErrorView` and the 404's guard load lazily, behind fallbacks drawn the same.
+- **The frames of an OTP sending itself showed "no sign-in is waiting"** for a moment before the home arrived: two-factor and verify draw "Signing you in…" as they leave (P5b.11).
+- **On a phone the photograph's band grew to 474 px while the form was still arriving**, then jumped to 240: 0.12 to 0.28 of layout shift on every sign-in page in the paused-document run. The grid's rows are `auto 1fr` now (P5b.12), and every reading at 390 is 0.
+- **The form pages and the status pages were over their weight**, by 8 to 21 KB: zod's classic API, partly through one helper (P5b.13, a repeat of P2a.5). `zod/mini`, the helper moved, a lazy social step, and ESLint now guards the folders P2a.5's rule didn't reach.
+- **The resend wait's end was rounded up**, which P5a.27 found reads a second long; caught by reading that lesson, it's on the whole second at or before now. Its first reading could still be 59 for a moment: the button draws the whole second at once.
+- **A weak password went unmentioned beside an empty country** (LESSONS P5b.5), **the magic link forgot `next`** (P5b.6), **the terms box couldn't be clicked or focused by its id** (P5b.7).
+- **"Keep me signed in" in Persian** first read «مرا واردشده نگه دار»; it's the usual «مرا به خاطر بسپار» now, with the hint saying what it does.
+
+### Departures from the brief and why
+
+- **No cookie, no server-side guard.** The legal pages promise no cookies and a test holds the code to it, so the session is in localStorage and the guard runs in the browser, hiding a private page's body until it has answered (P5b.1, P5b.8). `docs/CUSTOMIZATION.md` says where a real session goes.
+- **No service worker**, so `/offline` says what's true instead of promising a cached itinerary (P5b.14).
+- **Two of P2b's auth photographs swapped** for library ones whose place is known (P5b.10).
+- **`shell.spec.ts`'s first-load budget is 42.5 KB, from 40.** P5b's session (who, until when, another tab's sign-out) and the sign-in link's way back sit in every page's shell: 41.6 KB on the fixture build. I couldn't build the commit before P5b for a measured before (Turbopack can't resolve a second checkout's junctioned `node_modules`), so the 1.6 KB is against the test's old line. P8 decides whether to win it back.
+- **I changed code from earlier phases**: P3's role store, boot script, header sign-in links, account menu and Demo Navigator (one session); P5a's `loadCurrentCustomer`, `FieldError`, `TextField`, `CountryPicker` (an error scope) and the move of the field styles to `forms.css`; P4c's `Countdown` (takes `null`); P3's `RecentlyViewedRail` (its card list is now `TourMiniList`, shared, with `separator(locale)` in place of " · "); the tour index (styles and level); `VISITOR_CITIES` (airports); the illustration set (lighthouse); the token and message checkers (brand colours on the sign-in marks and the OG route; brand names in Persian strings); `icons/marks` (the sign-in marks in their own file); ESLint (no classic zod and no value import from a schema file in `components`, `app`, `features`, `lib/auth`, `lib/site`).
+
+### Known gaps
+
+- **`public/og/photo.jpg` is a crop of `hero-1`** (CC BY-SA 4.0, credited on the image). `pnpm images:placeholders` doesn't swap it yet, so a buyer who removes the photographs keeps this one until P8 teaches the script about it, or they replace the file.
+- **No service worker**, so nothing works offline but what a visitor downloaded (DECISIONS P5b.14).
+- **The guard runs in the browser.** A private page's HTML is still sent to a guest and hidden by CSS until the guard sends them to sign in: nothing private is in it (the demo's pages are mock data), but a real site guards on its server (`docs/CUSTOMIZATION.md`).
+- **"Keep me signed in" can't end at the browser's close** without a cookie: unticked is 12 hours, and the hint says so.
+- **Signing in to an unbuilt private page lands on its 404**: `/account/*` and `/admin/*` stay 404 until P6a and P7a, and the default landing is the home until then (`LANDING`).
+- **A registered account's two-step sign-in can't be turned on yet** (P6b's security page).
+- **`/manifest.webmanifest` serves one language**: the Persian names ride in `translations`, which only some browsers read.
+- **The label beside a checkbox points at Base UI's hidden input** (LESSONS P5b.7): a click on the words works through the browser's own label handling, tested on the register form (a click on the newsletter line ticks its box).
+- **The Persian home's document is 101.0 KB**, 1.0 over P4a's target: P5b's share is about 0.7 KB ("Picked for you"'s strings, the OG links, the error page's strings in `common`), the rest came between P4a and P5b. Nothing tests the number; P8's weight pass is the place.
+- **Reset, verify and two-factor move their heading by 97 px at 1440** when there's nothing waiting in the tab (CLS 0.0032 to 0.0042, under the 0.01 limit), and `/500`'s copy button slides sideways at 390 when the error's id arrives (0.0013).
+- **Axe's target-size on the home with "Picked for you" at 1440**: the hero's first search tab, scrolled above the window, against the header's logo, slid out of sight. I left it: neither can be seen or tapped there, and it belongs to P4a's hero and P3's header.
+- **Register's quote in English at 1440 is 3.90:1** against the brightest 5% of Antelope Canyon behind it. It's 24 px, so AA's 3:1 holds, but it's the lowest reading of the 82.
+
+### Open questions for Ramin
+
+1. **The demo accounts' passwords are public**: `travel-demo-2026` and `staff-demo-2026`, filled by the chip and printed on the reset page for a shared account. Fine for a demo, or would you rather the chip sign in without showing a password at all?
+2. **Staff always get the second step**, travelers never until P6b lets them turn it on. Right for the demo?
+3. **New promises, each invented for a page to say:**
+   - Marketing e-mails: "up to two e-mails a month, unsubscribe in one click".
+   - Maintenance: "your trips and payments are safe, nothing you saved is lost", "the travel desk's phone and WhatsApp work as usual", "one e-mail when the site is back, and nothing else".
+   - Links and codes: 15 minutes for a sign-in link or a confirmation code, 30 for a reset link, 5 for a two-step code; a minute between resends; 30 days of trust for a device; "Keep me signed in" 30 days, otherwise 12 hours.
+   - Onboarding: "We never ask for your location" (true of the code).
+4. **The OG image carries `hero-1`, CC BY-SA 4.0**, with its credit printed small in the corner. A social card travels further than the site's credits page; `pnpm images:placeholders` doesn't swap it yet. Keep the photograph there, or a plain branded card?
+5. **No service worker**: `/offline` is a designed page that says nothing is saved for offline use. Add one in P8, or leave offline to the buyer?
+6. **Phrases I doubted on reading the Persian aloud:** «مرا به خاطر بسپار» for "Keep me signed in" (the usual Persian, though it says "remember me"; the hint under it says what the box really does), «صندوق دمو» (demo inbox), «داریم سایت را سروسامان می‌دهیم» (maintenance title), «این جاده به جایی نمی‌رسد؛ فعلاً» (the 404 line, which loses the dash's timing), «برگزیده برای شما» on the home band.
+7. **The sign-in pages' places**: four of P2b's six auth photographs kept, two swapped for library ones with a known place (Arashiyama's bamboo, the desert outside Dubai), and Ha Long Bay and Kirkjufell for magic link and onboarding.
+
+### Lessons used (preflight)
+
+`preflight` on 2026-11-06 with this phase's sentence and package.json's versions returned L-X0AC, L-ZD37, L-VHAN, L-PF6D, L-MS62, L-KQTH, L-GATW, L-KFMB, L-PBXW, L-CFZP. `search_lessons` for `next/og` and Persian, satori, `ImageResponse` fonts, `input-otp` paste, a manifest, an open redirect in `next`: nothing in the index; L-PTR0 read whole for the 404's status.
+
+| Lesson | What it says | Held here? |
+|---|---|---|
+| L-PTR0 | `loading.tsx` turns `notFound()` into a 200 | **Yes.** No `loading.tsx` sits above `[...rest]`; `/no-such-road`, `/fa/no-such-road`, `/404`, `/fa/404` and `/tours/no-such-tour` all answer 404 in the spec |
+| L-ZD37 | Every visible Link prefetched its dynamic route | **Yes.** Every link on the new pages is `IntentLink` |
+| L-CFZP | A persisted zustand store crashes on the server | Not met: the session persists through `safeStorage`, which checks for `window` on every call |
+| L-KQTH | A custom input must spread FormControl's props | Not met: these forms aren't on shadcn's Form; ids and `aria-describedby` are explicit |
+| L-PF6D, L-MS62, L-GATW, L-KFMB, L-PBXW, L-VHAN, L-X0AC | react-table, shadcn's sidebar, `cn`, buyers' components, motion's exit, nuqs dates, memo | Not relevant to this phase |
+| P5a.27 (ours) | A countdown's end belongs on a whole second, at or before | **Yes, after a slip**: I first rounded the end up; reading the lesson again caught it, it's `Math.floor` now, and the resend test starts at .400 of a second |
+| P2a.5 (ours) | A value import from a zod file ships all of zod | **No, at first.** I put a helper beside the sign-in schemas and the status pages imported it: P5b.13. Its ESLint guard now covers `components`, `app`, `features`, `lib/auth` and `lib/site` |
+| P4d.7 (ours) | `noindex` in two places | **Yes.** Metadata and the registry both, and the spec checks the meta tag and the sitemap |
+| P5a.24 (ours) | Playwright scrolls on its third retry | **Yes.** Lists are opened through `stoppedMoving` before a click |
+| P5a.25, P3.1, P3.2, P4a.8 (ours) | Floating cards wait for the page; light words on photographs need a measured scrim; masks, not painted fades | Applied: the place chip moved off the dock's corner, every scrim is measured (`auth.mts scrim`), and coming soon's is a gradient of the night colour (LESSONS P5b.10) |
+
+### Handover
+
+**P6a (My Karvan) and P6b.**
+- **Who's signed in:** `useRoleStore` from `stores/shell.ts`: `role` ("guest" | "traveler" | "admin"), `account` (a customer id for a traveler: `cus-sara-ahmadi` for the demo, `cus-v…` for an account made here; a staff id for an admin) and `until`. `signIn({ role, account, remember })`, `signOut()`, `setRole(role)` (the Demo Navigator's). Read it with selectors; `useSessionReady()` in `components/auth/route-guard.tsx` says when the stored session has been read.
+- **The guard:** put `<RouteGuard needs="traveler">{children}</RouteGuard>` in `(account)/layout.tsx` (and `needs="admin"` in P7a's `(admin)/layout.tsx`). `tests/unit/auth.spec.ts` fails if such a layout exists without it. A guest goes to `/login?next=<path+query>` and comes back; the body is hidden by CSS from the boot script's `data-role` until the guard has answered, so nothing private flashes. A new private prefix is one row in `GUARDS` (`lib/auth/guard.ts`); the unit test fails until every registry route whose access isn't public is under one.
+- **Where sign-in lands:** `LANDING` in `lib/auth/guard.ts` says "/" for both roles. When `account.overview` is `built`, set `traveler: "/account"` (P6a); `admin.dashboard` → `admin: "/admin"` (P7a). The unit test fails until you do.
+- **The customer:** `loadCurrentCustomer({ role, account })` in `lib/site/checkout.ts` answers for the session's own person only: the demo traveler from `/api/checkout/me`, an account made here from the overlay (its `customers` row and saved travelers). Use the same for the overview's name and the travelers tab. `sessionPerson(account)` in `lib/auth/person.ts` gives a name and avatar seed from the overlay alone, for the header.
+- **Claimed bookings:** signing up with an e-mail a guest used at checkout makes that guest's `cus-v…` customer the account's (`register` in `lib/auth/accounts.ts`), so `bookings` with that `customerId` are the traveler's trips from the first sign-in. `accountByCustomer(id)` finds the account row.
+- **Onboarding's answers:** `customer.preferences` gained optional `budget` (`under-1500` | `1500-3000` | `3000-5000` | `5000-plus`), `pace` (`slow` | `balanced` | `full`) and `homeCity` (a `VISITOR_CITIES` id); `currency` and `locale` are the customer's own. `readPreferences(customer)` and `savePreferences(customer, prefs)` in `lib/auth/preferences.ts` read and write them through the overlay; `pickTours` ranks the tour index by them. The home's `ForYou` (`components/site/home/for-you.tsx`) reads them; P6b's Preferences page edits the same fields.
+- **Security settings (P6b):** the strength meter is `StrengthMeter` (`components/auth/strength-meter.tsx`) over `passwordStrength` and `acceptable` (`lib/auth/strength.ts`); `newPasswordProblem` (`lib/auth/forms.ts`) is the rule. `PasswordField` keeps the password out of React's state. `setPassword(accountId, password)` re-salts and re-hashes. Two-step sign-in is `twoFactor` on the account row; `OtpField` (`components/auth/otp-field.tsx`) is the six boxes, `issueToken`/`consumeToken`/`peekToken` in `lib/auth/tokens.ts` the codes, `trustDevice`/`isTrusted` the 30-day trust. Turning 2FA on for a traveler is P6b's: set the flag and `continueSignIn` asks for the code from then on.
+- **Forms:** rules in `zod/mini` (DECISIONS P5b.16), problems as codes under `auth.errors`, `problemsOf` for one per field in the form's order. ESLint fails a classic `zod` import in `components`, `app`, `features`, `lib/auth` and `lib/site`. Text helpers (`readTyped`, `isEmail`, `toLatinDigits`) are in `lib/digits.ts`: import them from there, never from a schema file.
+
+**P7a (console).** `RouteGuard needs="admin"` in the layout, `LANDING.admin` when the dashboard is built, and the staff session is `account: "stf-daniel-rezaei"`. The console's sign-out is `signOut()` from the store; the account menu's shows how (toast, and home if the page was private).
+
+**P8.** The OG image route takes any title; pages without their own picture already use it through `pageMeta`. `public/og/photo.jpg` is a crop of `hero-1` that `pnpm images:placeholders` doesn't swap yet (Known gaps). The QA script is `npx tsx scripts/qa/auth.mts matrix|motion|axe|weight|og|scrim`; `node scripts/qa/page-chunks.mjs <paths>` lists what each page carries beyond the shell and which libraries are in it. The Persian home's document is 1.0 KB over its target (Known gaps), and the shell's budget in `shell.spec.ts` rose 2.5 KB (Departures).
+
+**What I extended (reuse these, don't copy them):** `FieldError`, `TextField` and `CountryPicker` take `errorScope`; field styles are `styles/forms.css`; `Countdown` takes `to: null` (dashes); `TourMiniList` came out of `RecentlyViewedRail`; `SignInMark` in `components/icons/marks/sign-in.tsx`, whose two paths `BrandMark`'s table also uses; the `lighthouse` illustration; `VisitorCity.airport`; `TourIndexItem.styles` and `.level`; `siteConfig.links.status`; `ogImage(title, locale)` in `lib/seo/page-meta.ts`; `rtlWords` in `lib/og/rtl.ts` for any Persian drawn by `next/og`.
+
+### Lessons recorded
+
+P5b.1 to P5b.13 in `docs/LESSONS.md`: `next/og` and Persian (P5b.1, not in docs: shaped letters measured unshaped, words left to right, the ZWNJ, Latin marks; presentation forms and a `row-reverse` row fix all four); `crypto.subtle` missing on the LAN review server and a PBKDF2 five times faster (P5b.2, tools); a meter that counts character classes calls `Password1!` strong (P5b.3, design); React writes a controlled input's value into its attribute, so a controlled password is in the page's HTML (P5b.4, not in docs); a zod refinement that never ran beside an empty field (P5b.5); a mount effect that read the server snapshot (P5b.6); Base UI's checkbox gives its id to a hidden input in the window's corner (P5b.7, not in docs); `error.tsx` and the 404's client parts in every page's first load (P5b.8, not in docs); `next/og` draws nothing placed with `inset` (P5b.9, not in docs); a masked dark layer that bands over a sunset where a gradient of the dark colour doesn't (P5b.10, design); a step's success that clears the state its own page draws (P5b.11, design); a grid's auto rows sharing a short page's spare height with a band of fixed height (P5b.12, design); zod in the browser through one helper, P2a.5 again, and its guard widened (P5b.13, my-mistake). Four of the thirteen are `kind: design`.

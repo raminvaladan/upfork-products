@@ -101,7 +101,7 @@ export function StepReview() {
       const { bookingsApi } = await import("@/lib/api/bookings")
       const lead = draft.travelers[0]
       const search = window.location.search.replace(/^\?/, "")
-      const me = await loadCurrentCustomer(useRoleStore.getState().role)
+      const me = await loadCurrentCustomer(useRoleStore.getState())
       const booking = await bookingsApi.checkout({
         draftId: draft.id,
         customerId: me?.id ?? null,

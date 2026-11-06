@@ -21,12 +21,18 @@ const allowedColour = (rel) =>
   rel.startsWith("src/styles/themes/") ||
   // Paper has no theme: a PDF prints in one palette, whatever the visitor has on screen.
   rel.startsWith("src/lib/pdf/") ||
+  // Nor does a social card: the OG picture is drawn in one palette on the photograph (P5b).
+  rel === "src/app/api/og/route.tsx" ||
+  rel === "src/app/manifest.ts" ||
   // A map paints in strings it can parse, resolved from the tokens at runtime (UpFork L-W0AP).
   rel === "src/components/maps/karvan-map.tsx" ||
   rel === "src/lib/contrast.ts" ||
   rel === "src/lib/colors.ts" ||
   rel === "src/config/theme.ts" ||
-  rel === "src/components/ui/chart.tsx"
+  rel === "src/components/ui/chart.tsx" ||
+  // The sign-in buttons' marks in each brand's own colours, which their guidelines set (P5b).
+  rel === "src/components/icons/marks/index.tsx" ||
+  rel === "src/components/icons/marks/sign-in.tsx"
 // A tooltip arrow on data-[side=left] really is on the left. Base UI's physical sides stay physical.
 const allowedPhysical = (rel) => rel === "src/components/ui/tooltip.tsx" || rel === "src/components/ui/popover.tsx"
 

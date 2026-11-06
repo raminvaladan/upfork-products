@@ -2779,3 +2779,175 @@ const check = () => (ready() || late() ? resolve() : setTimeout(check, 16))
 - fix: `holdEndFrom` in `lib/site/checkout.ts`: the end is the start's whole second plus fifteen minutes, for `holdFor` and `renewHold`. The hold is up to a second shorter than fifteen minutes, never longer, and 00:00 and "time's up" now come on the same tick.
 - check: A unit test, "the hold's clock", with `Date.now` at .400: the end is on a whole second, it reads 900, 900 half a second later, 899 on the next second, 1 a millisecond before the end and 0 on it. With the old end it fails on its first line ("Received: 400"). On the build with the fix, the three hold tests in the browser (one start, at zero, seats gone) passed 30 of 30 with `--repeat-each=10`, and the whole fixture suite 377 of 377.
 - evidence: The message in the run log; the unit test's failure with the old line put back.
+
+## P5b.1 — `next/og` joins Persian letters but measures every word unjoined, lays words left to right and splits a word at a ZWNJ
+- kind: not-in-docs
+- rule: If Persian in an `ImageResponse` has gaps after words, words in the wrong order or a broken «می‌»: pre-shape to presentation forms, reverse each word yourself, one text node per word in a `row-reverse` row.
+- applies_to: next@>=15 <17 (next/og, its bundled satori), other: Persian or Arabic text in an OG image
+- packages: next@16.4.3, @fontsource-variable/vazirmatn's TTF from public/fonts/pdf (Vazirmatn-Bold.ttf, as P5a's PDFs use)
+- assumed: The brief warned that letters might not join. I expected either joined, right-to-left text, or isolated letters.
+- happened: Letters joined, and each word read right to left inside itself, but "پاییز در کیوتو، سفری آرام" came out as «آرام سفری کیوتو، در پاییز»: the words ran left to right. Joined words had gaps after them that grew with their letters, «شده‌اند» came out «اندشده» (the halves either side of the ZWNJ in the wrong order), and a Latin colon or "!" at a word's end sat on its right.
+- why: Measured with fontkit on the same font: «کیوتو» is 4,281 units wide shaped and 7,047 as its isolated letters, so the box the renderer lays out is 65% wider than what it draws, and the slack lands after the word. Its bidi handles letters inside a run only. Presentation forms (U+FB50 to U+FEFF), which Vazirmatn maps, need no shaping, so their measure is their drawing, but the renderer draws them left to right.
+- fix: `src/lib/og/rtl.ts`: `shapePersian` gives each letter its contextual presentation form (lam-alef as one glyph), drops the ZWNJ once it has done its job, and `rtlWord` reverses each Arabic-script character while keeping a run of digits or Latin as it is, so a trailing ":" or "." lands on the left. `/api/og` puts each word in its own `div` (one text node, `paddingLeft` for the gap, `flexShrink: 0`) in a `row-reverse` row that wraps. Two text nodes in one word lost every gap on the line, so marks stay inside the word's string. On the route, `flex-wrap` on a `row-reverse` row put the title's first word alone on the second line, so lines are broken by length first (about half an em a letter in Vazirmatn's bold) and each line is its own `row-reverse` row.
+- check: Seven renders opened at full size, from the raw sentence to the fix (`og-fa-raw.png` to `og-fa-shaped5.png` in the session's scratchpad), and a zoomed probe of where a mark lands; then `/api/og?locale=fa` on the build, opened. `tests/unit/auth.spec.ts` checks the forms (سلام → FEB3 FEFC FEE1), a trailing «،» and «۱۴۰۵» kept in order.
+- evidence: «پاییز در کیوتو، سفری آرام در ۱۲ روز» reads right on one line with even gaps; before, «۱۲» once came out «۲۱» when digits were reversed with the letters.
+- snippet:
+```tsx
+// before: one string, the renderer's own layout
+<div style={{ display: "flex", direction: "rtl" }}>{title}</div>
+// after: shaped, reversed per word, laid out right to left by flex
+<div style={{ display: "flex", flexDirection: "row-reverse", flexWrap: "wrap" }}>
+  {rtlWords(title).map((word, i) => <div key={i} style={{ display: "flex", flexShrink: 0, paddingLeft: 18 }}>{word}</div>)}
+</div>
+```
+
+## P5b.2 — `crypto.subtle` is undefined on the LAN review server, so a demo that hashes passwords in the browser needs its own PBKDF2
+- kind: tools
+- rule: If a demo hashes in the browser and is reviewed at http://192.168.x.x, `crypto.subtle` is undefined there (not a secure context). Ship a JS PBKDF2 fallback; precompute the HMAC pads, or it's 5x slower.
+- applies_to: other: Web Crypto in a browser on a plain-HTTP LAN address
+- packages: Chrome (installed), Node 22.23.1 for the measurements
+- assumed: Web Crypto is everywhere a modern browser is, so `crypto.subtle.deriveBits` is enough for the register form.
+- happened: `subtle` exists only in a secure context: `https://` or `localhost`. P8's review server is `pnpm start:lan` on port 6600, which Ramin opens by its LAN address from another device: plain HTTP, so registering would have thrown there. `crypto.getRandomValues` works in any context, so salts and tokens were never the problem.
+- fix: `src/lib/auth/hash.ts`: SHA-256 (its constants worked out from the primes' roots, not typed), HMAC and PBKDF2 in plain JavaScript, used only when `subtle` is missing. A first version called the HMAC each round: 2,041 ms for 100,000 rounds in Node 22 here. Working out the inner and outer pads' states once and hashing the one fixed block per round with nothing allocated: 411 ms.
+- check: `tests/unit/auth.spec.ts` compares the JavaScript PBKDF2 and Web Crypto's with Node's `pbkdf2Sync` for four passwords (one Persian, one over 64 bytes) and 1 to 2,000 rounds, and SHA-256 of "abc" with its published digest.
+- evidence: 2,041 ms before, 411 ms after, the same 32 bytes as `pbkdf2Sync` both times.
+
+## P5b.3 — A strength meter that counts character classes calls `Password1!` strong; one that looks for what's guessed first calls it weak
+- kind: design
+- rule: If a password meter ticks "upper, lower, digit, symbol", `Password1!` passes all four. Score guesses instead: known word, its decoration, keys in a row, years, the user's name; cap a dressed-up word at weak.
+- applies_to: other: password strength meters and rules checklists on sign-up and reset forms
+- packages: none (own estimator, `src/lib/auth/strength.ts`, about 4 KB; zxcvbn is about 400 KB)
+- assumed: The brief's "rules checklist" meant the usual four rules beside a meter, and a meter could be any entropy count.
+- happened: Under the usual rules `Password1!` ticks every box and a bits-per-character count gives it about 65 bits, "strong", while it is one of the first thousand guesses in any list. The rules and the meter agreed with each other and both lied.
+- why: An attacker doesn't guess characters, they guess patterns: a common word, a capital first, a number and a "!" at the end. A class count rewards exactly the decoration attackers try first.
+- fix: The estimator finds the cheapest pattern for each run: a word from a ranked list (common passwords, common words, Persian names and places typed in Latin, the site's own name), with ×2 for a first capital, ×150 for a year, ×8 for one end mark; keys in a row; repeats; the person's own name and e-mail. A run with a vowel counts as a word from a list of its length, so long random letters aren't overrated. One known word with only digits and marks around it is never better than "weak". The checklist became three rules about guessing: 10 characters, not a dressed-up word, not your name or e-mail. The bars change colour, never width, and the warning line keeps its height.
+- check: `tests/unit/auth.spec.ts`: `Password1!`, `P@ssw0rd2024`, `Summer2026!`, `Tehran1404!`, `Karvan2026`, `qwerty123`, `iloveyou`, twelve a's and «۱۲۳۴۵۶۷۸» all score 1 or less and are refused; `saffron-kite-harbor-lamp`, `correct horse battery staple` and `x7#kQ9!mZ2vB` pass. In the browser test the register form refuses `Password1!` with the "decorated" sentence and accepts the passphrase at score 4.
+- evidence: `Password1!` 10^3.6 guesses (score 1, "A known word with a capital and a number or symbol added is still easy to guess"); `saffron-kite-harbor-lamp` 10^19 (score 4).
+
+## P5b.4 — React writes a controlled input's typed value into its `value` attribute, so a controlled password field puts the password in the page's HTML
+- kind: not-in-docs
+- rule: If a password field has `value={state}`, every keystroke lands in its `value` attribute, readable by `outerHTML`, a DOM snapshot or a CSS `input[value^=…]` selector. Leave password inputs uncontrolled and read them on submit.
+- applies_to: react-dom@>=16 <20, other: password and one-time-code fields
+- packages: react@19.3.1, react-dom@19.3.1, next@16.4.3
+- assumed: A controlled input keeps what's typed in React's state and the DOM property; the attribute is only the initial value, as in plain HTML.
+- happened: On `/login`, after typing into the e-mail field (controlled) and the password field (uncontrolled): `getAttribute("value")` read "typed@example.com" for the e-mail and `null` for the password; `outerHTML` held the e-mail and not the password; `document.querySelector('input[value^="typ"]')` matched the e-mail field.
+- why: React keeps a controlled input's `value` attribute in step with its value ("value attribute syncing"), a long-standing behaviour behind a flag (`disableInputAttributeSyncing`) that stable builds still leave off. The attribute is what serialisers, test snapshots and attribute selectors see.
+- fix: `PasswordField` in `components/auth/kit.tsx` has no `value` prop: the form reads `form.elements.namedItem("password").value` on submit, and `onInput` hands the text to the strength meter only. Show and hide switches `type` and keeps the caret.
+- check: A probe script against the build (results above), and in `tests/fixtures/auth.spec.ts` "Persian digits and a capitalised address sign in…": `page.content()` after typing the password doesn't contain it. The register test also looks for the password in every request, both storages and the overlay, and finds it in none.
+- evidence: `{"emailAttr":"typed@example.com","passwordAttr":null,"htmlHasEmail":true,"htmlHasPassword":false,"cssMatches":true}`
+- snippet:
+```tsx
+// before: the password is in the attribute after each keystroke
+<Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+// after: uncontrolled; read on submit
+<Input type="password" name="password" onInput={(e) => meter(e.currentTarget.value)} />
+const typed = (form.elements.namedItem("password") as HTMLInputElement).value
+```
+
+## P5b.5 — A zod `superRefine` on the form's object never ran while another field was empty, so a weak password went unmentioned until the country was chosen
+- kind: my-mistake
+- rule: If a field's check needs other fields (a password against the name and e-mail), don't put it in an object-level refine: zod skips it while any field fails. Check it on its own and merge its problem into the rest.
+- applies_to: zod@>=4 <5
+- packages: zod@4.6.7
+- assumed: `registerSchema.superRefine(…)` adds the password's problem to the others, so one press shows every field's problem and focus goes to the first.
+- happened: The register test typed `Password1!`, left the country empty and pressed Create account. Focus went to the country, and the password said nothing: `expect(locator('#register-password')).toBeFocused()` received "inactive" for 30 s.
+- why: An object's refinements run only after its own shape has parsed. With `country` and `terms` failing, the refinement that judges the password never ran, so a person would fix the country, press again, and only then hear the password is weak: two rounds for one form.
+- fix: `newPasswordProblem(password, { name, email })` in `lib/auth/forms.ts`, called beside the schema, its problem merged into zod's in the form's order (`ORDER`); the same for the reset form (`resetProblems`). One press shows the password's problem, the country's and the terms' together, and focus goes to the first in reading order.
+- check: The register test in `tests/fixtures/auth.spec.ts` on the rebuilt fixture build: after one press, `#register-password` is focused and `#register-password-error` shows "This is easy to guess…", with the country and terms errors on screen too.
+- evidence: The first run's failure message, quoted above; passing after the change.
+
+## P5b.6 — A mount effect that used a `useSyncExternalStore` value got the server snapshot: the magic link signed in and forgot where it was going
+- kind: my-mistake
+- rule: If a value comes from `useSyncExternalStore` with a server snapshot, an effect that runs on mount sees the hydration render's value, which is the server's. Read the source directly in that effect.
+- applies_to: react@>=18 <20
+- packages: react@19.3.1, next@16.4.3
+- assumed: `useNext()` (the address's `?next=`, read through `useSyncExternalStore` with `null` on the server) is the client's value by the time an effect runs.
+- happened: Opening `/magic-link?token=…&next=%2Fabout` spent the token and signed in, then went to `/`: the test's `waitForURL(/\/about$/)` timed out, its log reading "navigated to …/magic-link?next=%2Fabout", then "navigated to http://localhost:6602/".
+- why: During hydration React renders with `getServerSnapshot` so the HTML matches, and re-renders with the client snapshot afterwards. The `useEffect(…, [])` that handles the token belongs to the hydration render, so the `next` it closed over was the server's `null`. Handlers that run on a press later see the client value, which is why sign-in and register were right.
+- fix: The arrival path reads `safeNext(new URLSearchParams(location.search).get("next"))` itself, inside the effect (`components/auth/magic-link.tsx`).
+- check: The magic link test in `tests/fixtures/auth.spec.ts` lands on `/about` on the rebuilt fixture build.
+- evidence: The navigation log quoted above.
+
+## P5b.7 — Base UI's Checkbox gives its `id` to a hidden 1 px input pinned at the top-left of the window, not to the box people see
+- kind: not-in-docs
+- rule: If `<Checkbox id="x">` (Base UI) won't take a click or focus by `#x`, the id is on its hidden `<input>` (fixed, 1 px, top-left). Target the `role="checkbox"` span: a data attribute on the Root lands there.
+- applies_to: @base-ui/react@>=1.0 <2
+- packages: @base-ui/react@1.9.0 (through shadcn's `checkbox.tsx`)
+- assumed: `id` on the Root is the box's id, like any other control, so `document.getElementById(id).focus()` after an error and Playwright's `locator("#id").click()` reach the box.
+- happened: The register test timed out at 2.0 min with the terms unticked. A probe found `#register-terms` is `<input tabindex="-1" type="checkbox" aria-hidden="true" style="…position:fixed;top:0;left:0;width:1px;height:1px">`, and the click waited out 30 s because "`<div class="auth-photo-content">` … subtree intercepts pointer events": the input sat under the photograph in the window's corner. The visible box is a `<span role="checkbox" id="base-ui-…">` with a generated id.
+- why: The Root renders a span for the box and a visually hidden native input for forms and labels; `id` goes to the input so `<label htmlFor>` works natively. Focusing the input after an error moves focus to something nobody can see.
+- fix: `CheckRow` puts `data-check-row={id}` on the Root (it lands on the span); `focusFirst` looks for `[role='checkbox']` first and skips `aria-hidden` inputs; the form's focus target for the terms is the row's wrapper (`register-terms-field`); tests click `[data-check-row="register-terms"]` and read `aria-checked`.
+- check: The register, claim and two-factor tests in `tests/fixtures/auth.spec.ts` on the rebuilt fixture build; after an unticked submit, focus is on the visible box.
+- evidence: The probe's printout and the click's call log, quoted above.
+
+## P5b.8 — `error.tsx` and the client parts of `not-found.tsx` ride in every page's first load: a designed error page cost every page 18.7 KB
+- kind: not-in-docs
+- rule: If a blank page's JS grows when you design the error or 404 page, it's because their client components load with every page. Keep `error.tsx` light and `React.lazy` the designed view; lazy-load any heavy client part of `not-found.tsx`.
+- applies_to: next@>=15 <17 (App Router)
+- packages: next@16.4.3 (Turbopack build), react@19.3.1
+- assumed: The error page's code loads when an error happens, and the 404's client parts when a 404 is shown.
+- happened: `shell.spec.ts`'s weight test measures `/fixtures/blank` and `/fixtures/shell`. With the designed `ErrorView` (photograph, logo, copy button, toasts) imported by `error.tsx`, and `RouteGuard` imported by the 404's `GuardedNotFound`, the blank page read 292,696 bytes of gzipped JS. Making both `React.lazy` behind a `Suspense` (a plain sentence and Try again as the error's fallback; the guard's own hiding markup as the 404's) brought it to 273,952: 18,744 bytes less, on every page, the shell's page by the same amount.
+- why: A segment's `error.tsx` is a client component the layout renders as its error boundary, so it's in the segment's bundle before any error; the 404's element is part of the segment's tree too, and its client components are referenced with it.
+- fix: `app/[locale]/error.tsx` lazy-loads `ErrorView` (its id helpers moved to the tiny `components/system/error-id.ts`); `GuardedNotFound` lazy-loads `RouteGuard` only for a private prefix.
+- check: The `SHELL_WEIGHT` line of `tests/fixtures/shell.spec.ts` on two fixture builds, before and after: `"blank":{"gzip":292696}` then `"blank":{"gzip":273952}`. `/500` and the guard tests in `tests/fixtures/auth.spec.ts` still pass.
+- evidence: The two `SHELL_WEIGHT` lines.
+
+## P5b.9 — In `next/og`, an overlay placed with `inset: 0` has no size: the scrim behind the title was never drawn
+- kind: not-in-docs
+- rule: If a full-size overlay in an `ImageResponse` doesn't show, give it `top`, `left`, `width` and `height`: the renderer doesn't size an absolute box from `inset`.
+- applies_to: next@>=15 <17 (next/og, its bundled satori)
+- packages: next@16.4.3
+- assumed: `position: absolute; inset: 0` fills the parent, as in a browser.
+- happened: The first OG images, opened from the build, showed white serif and Persian titles straight on the bright sky of `hero-1`: the dark gradient meant to sit under them wasn't there at all, and the column meant to put the title at the bottom had its title near the top.
+- why: The renderer's layout reads the longhand offsets; with `inset` alone the box kept no width or height, so its background had nothing to fill and `justify-content: space-between` had no height to spread over.
+- fix: One `fill` style, `{ position: "absolute", top: 0, left: 0, width: 1200, height: 630 }`, on the photograph, the scrim and the content column in `src/app/api/og/route.tsx`.
+- check: `/api/og` rendered in both languages and opened: the gradient darkens the reading side, the title sits above the tagline at the foot, white text reads on it.
+- evidence: `.cache/qa/p5b/og-en.png` and `og-fa.png` from the build before the fix, against the same route rendered after it.
+
+## P5b.10 — A dark scrim drawn as a masked layer banded over a smooth sunset sky; the same curve as a gradient of the dark colour didn't
+- kind: design
+- rule: If a scrim over a photograph's smooth sky shows vertical bands, check it isn't a solid layer under `mask-image`: a gradient of the scrim colour with the same stops draws smoothly. Masks stay for fades into the page.
+- applies_to: other: CSS scrims over photographs in Chrome (mask-image vs background gradient)
+- packages: Chrome (installed, through Playwright 1.64.1)
+- assumed: The house rule (fades are masks, never gradients in the background colour) applies to every scrim, and more stops would smooth any banding.
+- happened: On `/fa/coming-soon` at 1440, the sunset sky behind the title showed vertical bands about 30 px apart through a nine-stop masked night layer. A sixteen-step cosine mask left them a little finer and still visible. With the scrim hidden the sky is smooth, so the bands were the scrim's.
+- why: Not established; the masked layer is composited through an alpha mask, and the same curve painted as the layer's own gradient isn't. The house rule exists because a gradient in the page's colour seams on the other theme; a scrim over a photograph is the night colour in both themes, so it can't.
+- fix: `.system-hero-scrim` is a `background-image` of `color-mix(in oklab, var(--night) …%, transparent)` stops along the same cosine curve, from the reading edge and at the foot (`src/styles/system.css`).
+- check: Crops of the same 500 x 300 sky at 1440, opened at full size: `.cache/qa/p5b/scrim-mask-9-stops.png` and `scrim-mask-17-stops.png` banded, `scrim-gradient-17-stops.png` smooth, `scrim-none.png` the sky alone.
+- evidence: The four crops.
+
+## P5b.11 — The frames after an OTP sent itself showed "no sign-in is waiting" for a moment: the success cleared the state the page was drawing
+- kind: design
+- rule: If a step's success clears the state its own page renders from (a pending sign-in, a draft), set a "leaving" state first and draw that, or the page flashes its empty or error state before the next one arrives.
+- applies_to: other: multi-step sign-in flows driven by a client store and a router navigation
+- packages: next@16.4.3, react@19.3.1
+- assumed: `router.replace()` after a successful code moves the visitor on before anything re-renders.
+- happened: Six frames through the Persian two-factor step typing a real code, 150 ms apart: on the sixth digit the form vanished and the page read «در این زبانه ورودی منتظر کد نیست…» ("there's no sign-in waiting for a code in this tab"), with its Sign in button, until the home page arrived. No test saw it: each waits for the next URL.
+- why: `finishSignIn` removes `pending` from this tab's flow, the flow's subscribers re-render at once, and the navigation's new page comes a frame or more later.
+- fix: `TwoFactor` and `VerifyEmail` set `leaving` before they finish, and draw a calm "Signing you in…" status meanwhile.
+- check: The same frames, taken again on the rebuilt final build: `.cache/qa/p5b/motion-otp-before-leaving-fix.jpg` against `motion-otp.jpg`.
+- evidence: The two contact sheets.
+
+## P5b.12 — On a phone the sign-in photo band grew to twice its height while the form was still arriving, then jumped back
+- kind: design
+- rule: A one-column grid with `min-height: 100svh` and auto rows hands a short page's spare height to every row: give the rows their intent (`grid-template-rows: auto 1fr`, header first, content takes the rest) so a band of fixed height can't grow while the content below it is still empty.
+- applies_to: next-app-router, css
+- packages: next@16.4.3
+- assumed: `.auth-photo { height: clamp(11rem, 30svh, 15rem) }` fixes the band's height, so nothing below it can move.
+- happened: `scripts/qa/paused-document.mjs` at 390 × 844, document held just inside `<main>`: `DIV.auth-panel y474->240` on every sign-in page, a shift of 0.12 to 0.28 (limit 0.01). At 1440 nothing moved. Every finished page looked right, so no sheet showed it.
+- why: The band keeps its own height, but its grid row doesn't: rows of `auto` stretch to fill the container's minimum height, so with an empty `<main>` the first row took half the 470 px left over and the form started at 474. The form's content arriving used up the spare height and the row shrank back.
+- fix: `.auth-root { grid-template-rows: auto 1fr }` below 64rem, `none` above it (one row, where both columns are the window's height anyway).
+- check: The same paused-document run on the rebuilt final build.
+- evidence: `.cache/qa/p5b/paused-before-rows-fix.log` and `.cache/qa/p5b/paused.log`.
+
+## P5b.13 — The maintenance and offline pages carried all of zod, for one helper that cleans typed text: P2a.5 again, from a file its guard didn't cover
+- kind: my-mistake
+- rule: A helper imported from a schema file brings the whole validation library with it. Keep helpers that pages share out of files that import a library, list each page's own chunks with the libraries in each before guessing, and in the browser use `zod/mini`. A lesson's guard covers the folders it names: when a new folder starts importing the library, widen the guard in the same change.
+- applies_to: next-app-router, zod
+- packages: next@16.4.3, zod@4.6.7
+- assumed: zod is in the browser only where a form validates; the status pages' notify form only cleans its e-mail. P2a.5 said exactly this about the schema files, and I didn't read it again before putting `readTyped` beside the sign-in schemas.
+- happened: The final build's weights over the shell (gz): maintenance and offline +43.6 KB against a 25 KB target, login +78.2 and register +90.8 against 70. The status pages' only route to zod was `readTyped`, a two-line helper in `lib/auth/forms.ts` beside the schemas. P2a.5's ESLint rule watches `lib/mock`, `lib/api`, `lib/*` and `stores`, not `lib/auth` or `components`.
+- why: A module import brings the module's own imports: `forms.ts` imported `zod`, and zod's classic API (methods on every schema) can't be tree-shaken, so one helper cost the whole library.
+- fix: `readTyped` moved to `lib/digits.ts`; the schemas use `zod/mini` (the same rules as functions: `z.string().check(z.minLength(1, "emailRequired"))`, `z.pipe(z.string(), z.transform(…))`), with the same messages, checked case by case (DECISIONS P5b.16). ESLint now fails a classic `zod` import, or a value import from a schema file, in `components`, `app`, `features`, `lib/auth` and `lib/site`: a probe file with both imports gave two errors. Also, Google, Apple and Facebook's step became a lazy `social-step.tsx` that loads on the first hover, focus or press, and the sign-in marks left the file of every brand's paths (`icons/marks/sign-in.tsx`).
+- check: The same weight run on the final build: maintenance and offline +10.5, forgot and reset +43.0, login +43.1, register +62.6. The first two changes went into one build together, so I can't say how much each saved.
+- evidence: `.cache/qa/p5b/chunks.txt` from `node scripts/qa/page-chunks.mjs` (each page's chunks beyond `/checkout/failed`'s, with the libraries found in each: zod is only on the form pages now); the weight table in PROGRESS.

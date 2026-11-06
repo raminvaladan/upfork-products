@@ -1,0 +1,596 @@
+/* The sign-in pages and onboarding (P5b). Colours are the page's tokens, so every preset and both modes follow; the photograph's words are
+   night tokens on a scrim, the same in both modes, because the photograph is. */
+@layer components {
+  .auth-root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* The band takes its own height and the form the rest: with auto rows the spare height of a short form went to both rows, so the
+       band grew while the form was still arriving and jumped back when it came (LESSONS P5b.12). */
+    grid-template-rows: auto 1fr;
+    min-height: 100svh;
+    background-color: var(--background);
+  }
+
+  /* ---- The photograph: a short band on a phone, 55% of a wide screen and the window's full height, held while the form scrolls. ---- */
+  .auth-photo {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: clamp(11rem, 30svh, 15rem);
+    color: var(--night-foreground);
+  }
+  .auth-photo-top,
+  .auth-photo-foot {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .auth-photo-top {
+    inset-block-start: 0;
+    height: 9rem;
+    opacity: 0.55;
+    transform: scaleY(-1);
+  }
+  .auth-photo-foot {
+    inset-block-end: 0;
+    height: 70%;
+  }
+  .auth-photo-content {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem;
+  }
+  .auth-logo {
+    align-self: flex-start;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border-radius: var(--radius-control);
+  }
+  .auth-photo-foot-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .auth-place {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.3125rem 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--night-foreground) 28%, transparent);
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--night) 42%, transparent);
+    font-size: 0.75rem;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .auth-place {
+      background-color: color-mix(in oklab, var(--night) 78%, transparent);
+      backdrop-filter: none;
+    }
+  }
+
+  /* On a phone the band carries the logo and the place; travelers' words wait for a screen with room for them. */
+  .auth-quotes {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .auth-root {
+      grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+      grid-template-rows: none;
+    }
+    .auth-photo {
+      position: sticky;
+      inset-block-start: 0;
+      height: 100svh;
+    }
+    .auth-photo-content {
+      padding: 2rem 2.5rem 2.25rem;
+    }
+    .auth-place {
+      position: absolute;
+      inset-block-start: 2.375rem;
+      inset-inline-end: 2.5rem;
+    }
+    .auth-quotes {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-width: 34rem;
+    }
+  }
+
+  /* ---- The words: every quote in one cell, so the tallest sets the height from the first paint and a change moves nothing. ---- */
+  .auth-quote-stack {
+    display: grid;
+  }
+  .auth-quote {
+    grid-area: 1 / 1;
+    margin: 0;
+    opacity: 0;
+    transform: translateY(0.375rem);
+    visibility: hidden;
+    transition:
+      opacity 900ms var(--ease-karvan, ease),
+      transform 900ms var(--ease-karvan, ease),
+      visibility 0s linear 900ms;
+  }
+  .auth-quote[data-shown] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+      opacity 900ms var(--ease-karvan, ease) 120ms,
+      transform 900ms var(--ease-karvan, ease) 120ms,
+      visibility 0s;
+  }
+  .auth-quote blockquote {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.32;
+    letter-spacing: var(--display-tracking, 0);
+    text-wrap: pretty;
+  }
+  .auth-quote blockquote p::before {
+    content: open-quote;
+  }
+  .auth-quote blockquote p::after {
+    content: close-quote;
+  }
+  :lang(fa) .auth-quote blockquote {
+    font-size: 1.3125rem;
+    line-height: 1.8;
+  }
+  .auth-quote figcaption {
+    margin-block-start: 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .auth-quote-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    margin-inline-start: -0.75rem;
+  }
+  .auth-quote-dot,
+  .auth-quote-pause {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: inherit;
+  }
+  .auth-quote-dot span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--night-foreground) 45%, transparent);
+    transition:
+      background-color 300ms ease,
+      transform 300ms ease;
+  }
+  .auth-quote-dot[aria-current] span {
+    background-color: var(--night-foreground);
+    transform: scale(1.25);
+  }
+  .auth-quote-pause {
+    opacity: 0.8;
+  }
+  .auth-quote-dot:focus-visible,
+  .auth-quote-pause:focus-visible,
+  .auth-logo:focus-visible {
+    outline: 2px solid var(--night-foreground);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .auth-quote,
+    .auth-quote[data-shown] {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* ---- The form's side ---- */
+  .auth-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1rem 1rem 1.5rem;
+  }
+  .auth-panel-top {
+    display: flex;
+    justify-content: flex-start;
+  }
+  .auth-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    margin-inline-start: -0.5rem;
+    border-radius: var(--radius-control);
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    transition: color 150ms ease;
+  }
+  .auth-back:hover {
+    color: var(--foreground);
+  }
+  .auth-main {
+    flex: 1;
+    width: 100%;
+    max-width: 27rem;
+    margin-inline: auto;
+    padding-block: 1.25rem 2rem;
+    outline: none;
+  }
+  .auth-main-wide {
+    max-width: 36rem;
+  }
+  .auth-demo-line {
+    max-width: 27rem;
+    margin-inline: auto;
+    font-size: 0.75rem;
+    line-height: 1.55;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+  @media (min-width: 40rem) {
+    .auth-panel {
+      padding: 1.5rem 2rem 2rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .auth-panel {
+      padding: 2rem clamp(2rem, 4.5vw, 5rem);
+    }
+    .auth-main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: 2.5rem;
+    }
+  }
+
+  /* ---- Parts of the forms ---- */
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  /* The password reads left to right in either language, so its eye is on the right in both: a physical side, on purpose. */
+  .auth-reveal {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    color: var(--muted-foreground);
+    border-radius: var(--radius-control);
+    transition: color 150ms ease;
+  }
+  .auth-reveal:hover {
+    color: var(--foreground);
+  }
+  .auth-reveal:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .auth-done {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--radius-control);
+    background-color: var(--success-soft, var(--muted));
+    color: var(--success-text, var(--foreground));
+  }
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+  .auth-divider::before,
+  .auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: var(--border);
+  }
+  .auth-social {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .auth-social-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 2.875rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .auth-social-button:hover {
+    border-color: var(--input-strong);
+    background-color: var(--muted);
+  }
+  .auth-social-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .auth-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px dashed var(--input-strong);
+    border-radius: var(--radius-base);
+    background-color: var(--muted);
+  }
+  .auth-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--card);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .auth-chip:hover {
+    border-color: var(--primary);
+  }
+  .auth-chip[aria-pressed="true"] {
+    border-color: var(--primary);
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+
+  /* ---- Strength: bars that change colour, never width, and words in boxes that don't move ---- */
+  .auth-strength {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin-block-start: 0.5rem;
+  }
+  .auth-strength-bars {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+  .auth-strength-bars span {
+    height: 0.25rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    transition: background-color 250ms ease;
+  }
+  .auth-strength[data-strength="0"] .auth-strength-bars span[data-on],
+  .auth-strength[data-strength="1"] .auth-strength-bars span[data-on] {
+    background-color: var(--destructive);
+  }
+  .auth-strength[data-strength="2"] .auth-strength-bars span[data-on] {
+    background-color: var(--warning, var(--accent));
+  }
+  .auth-strength[data-strength="3"] .auth-strength-bars span[data-on],
+  .auth-strength[data-strength="4"] .auth-strength-bars span[data-on] {
+    background-color: var(--success);
+  }
+  .auth-strength[data-strength="0"] .auth-strength-bars span:first-child {
+    background-color: var(--destructive);
+  }
+  .auth-strength-word {
+    min-width: 6.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: end;
+  }
+  .auth-strength-why {
+    min-height: 2.25em;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted-foreground);
+  }
+  .auth-rules {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+  .auth-rules li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .auth-rules li svg {
+    flex-shrink: 0;
+  }
+  .auth-rules li[data-met] {
+    color: var(--success-text, var(--foreground));
+  }
+
+  /* ---- The demo's inbox: dashed, tinted and titled, so it never passes for the page itself or for a mail client ---- */
+  .auth-inbox {
+    padding: 0.875rem 1rem 1rem;
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius-base);
+    background-color: var(--accent-soft);
+  }
+  .auth-inbox-link {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius-control);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .auth-inbox-link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .auth-inbox-code {
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  /* ---- Six boxes for a code. Left to right in every language; a wrong code shakes nothing, it says so. ---- */
+  .auth-otp-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .auth-otp-slot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3.5rem;
+    border: 1px solid var(--input-strong);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    font-family: var(--font-mono);
+    font-size: 1.375rem;
+    font-weight: 600;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+  .auth-otp-slot[data-active] {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 30%, transparent);
+  }
+  .auth-otp-invalid .auth-otp-slot {
+    border-color: var(--destructive);
+  }
+  .auth-otp-gap {
+    width: 0.5rem;
+  }
+  .auth-otp-caret {
+    position: absolute;
+    width: 1px;
+    height: 1.5rem;
+    background-color: var(--foreground);
+    animation: auth-caret 1s steps(1) infinite;
+  }
+  @keyframes auth-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 23rem) {
+    .auth-otp-slot {
+      width: 2.625rem;
+      height: 3.125rem;
+    }
+  }
+
+  /* ---- Onboarding ---- */
+  .onboard-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.375rem;
+    margin-block-end: 1.5rem;
+  }
+  .onboard-steps span {
+    height: 0.25rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    transition: background-color 400ms ease;
+  }
+  .onboard-steps span[data-done] {
+    background-color: var(--primary);
+  }
+  .onboard-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .onboard-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3.25rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    font-size: 0.875rem;
+    text-align: start;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .onboard-option:hover {
+    border-color: var(--input-strong);
+  }
+  .onboard-option[aria-pressed="true"],
+  .onboard-option[aria-checked="true"] {
+    border-color: var(--primary);
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+  .onboard-option:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .onboard-option small {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+  .onboard-option[aria-checked="true"] small,
+  .onboard-option[aria-pressed="true"] small {
+    color: inherit;
+  }
+  .onboard-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .onboard-step {
+    animation: onboard-in 420ms var(--ease-karvan, ease) both;
+  }
+  @keyframes onboard-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .onboard-step {
+      animation: none;
+    }
+  }
+}

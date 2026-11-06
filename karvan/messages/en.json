@@ -1,12 +1,6 @@
 {
   "common": {
     "openDesignSystem": "Open the design system",
-    "notFoundTitle": "This road doesn't go anywhere",
-    "notFoundBody": "The page you were looking for has moved, or never existed.",
-    "backHome": "Back to the start",
-    "errorTitle": "Something went wrong",
-    "errorBody": "It isn't you. Try again, and if it keeps happening we'd like to hear about it.",
-    "retry": "Try again",
     "ui": {
       "close": "Close",
       "openList": "Show the options",
@@ -21,6 +15,20 @@
       "nextPage": "Go to the next page",
       "previousSlide": "Previous slide",
       "nextSlide": "Next slide"
+    },
+    "error": {
+      "overline": "Something broke on our side",
+      "title": "This page didn't load as it should",
+      "body": "It isn't anything you did. Try again; if it happens twice, send us the code below and we'll find what went wrong.",
+      "retry": "Try again",
+      "home": "Back to the start",
+      "idLabel": "The code to give support:",
+      "copy": "Copy the code",
+      "copied": "Code copied",
+      "copyFailed": "This browser wouldn't copy it. Select it and copy it yourself.",
+      "contact": "Write to the travel desk",
+      "help": "Help centre",
+      "status": "Service status"
     }
   },
   "routes": {
@@ -978,7 +986,8 @@
         "map-pin": "A place",
         "boarding-pass": "A booking",
         "tent": "Stays and camps",
-        "camel-caravan": "Nothing else to say"
+        "camel-caravan": "Nothing else to say",
+        "lighthouse": "Offline, waiting"
       },
       "avatarsTitle": "People",
       "avatarsNote": "Avatars are drawn on the server from a seed, in one tasteful style: no real person's photograph is ever attached to an invented name. Initials show while one loads.",
@@ -1236,7 +1245,8 @@
       "rewards": "Rewards",
       "settings": "Settings",
       "admin": "Operations console",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "signedOut": "You're signed out."
     },
     "notifications": {
       "title": "{count, plural, =0 {No unread notifications} one {# unread} other {# unread}}",
@@ -1412,7 +1422,8 @@
       "system": "System"
     },
     "needsRole": "Needs another role",
-    "noRoutes": "No page by that name."
+    "noRoutes": "No page by that name.",
+    "errorPage": "See the page an error lands on"
   },
   "customizer": {
     "title": "Customize",
@@ -1828,6 +1839,25 @@
     },
     "meta": {
       "description": "Small-group and private trips in 26 countries, planned by people who have walked every route. Search by place, month or budget, compare, and book with a quarter down."
+    },
+    "forYou": {
+      "overline": "Picked for you",
+      "title": "{name}, these fit what you told us",
+      "change": "Change what I like",
+      "listLabel": "Tours picked for you",
+      "upTo": "up to {amount}",
+      "over": "{amount} and up",
+      "pace": {
+        "slow": "slow days",
+        "balanced": "a balanced pace",
+        "full": "full days"
+      },
+      "from": "from {city}",
+      "loosened": {
+        "budget": "Few tours fit everything, so some sit outside your budget.",
+        "pace": "Few tours fit everything, so some move at another pace.",
+        "budget-pace": "Few tours fit everything, so these are the closest to your interests."
+      }
     }
   },
   "tours": {
@@ -4552,5 +4582,428 @@
     "partyAdults": "Adults: {count}",
     "partyChildren": "children: {count}",
     "partyInfants": "infants: {count}"
+  },
+  "auth": {
+    "meta": {
+      "login": {
+        "title": "Sign in",
+        "description": "Sign in to see your trips, saved tours and messages."
+      },
+      "register": {
+        "title": "Create an account",
+        "description": "One account for your trips, travelers and documents."
+      },
+      "forgot-password": {
+        "title": "Forgot your password",
+        "description": "Get a link to set a new password."
+      },
+      "reset-password": {
+        "title": "Set a new password",
+        "description": "Choose a new password for your account."
+      },
+      "verify-email": {
+        "title": "Confirm your e-mail",
+        "description": "Type the code we sent to confirm your address."
+      },
+      "two-factor": {
+        "title": "Two-step sign-in",
+        "description": "Type the code from your authenticator to finish signing in."
+      },
+      "magic-link": {
+        "title": "Sign in with a link",
+        "description": "Get a one-time link or code by e-mail, no password needed."
+      },
+      "onboarding": {
+        "title": "Tell us how you travel",
+        "description": "Three questions, so the home page shows trips that fit you."
+      }
+    },
+    "shell": {
+      "photoLabel": "Photograph and travelers' words",
+      "home": "Karvan home",
+      "quotes": "What travelers say",
+      "pause": "Pause the quotes",
+      "play": "Play the quotes",
+      "pick": "Quote {index} of {count}",
+      "back": "Back to site",
+      "demoLine": "This is a demo: nothing here leaves your browser, and no e-mail is sent.",
+      "places": {
+        "login": "The Dolomites, Italy",
+        "register": "Lower Antelope Canyon, Arizona",
+        "forgot-password": "Arashiyama bamboo grove, Kyoto",
+        "reset-password": "Bieszczady Mountains, Poland",
+        "verify-email": "Lavender fields, Provence",
+        "two-factor": "The desert outside Dubai",
+        "magic-link": "Ha Long Bay, Vietnam",
+        "onboarding": "Kirkjufell, Iceland"
+      }
+    },
+    "fields": {
+      "show": "Show the password",
+      "hide": "Hide the password"
+    },
+    "errors": {
+      "emailRequired": "Type your e-mail address.",
+      "emailShape": "This doesn't look like an e-mail address. Check for a missing @ or dot.",
+      "nameRequired": "Type your name as you'd like us to use it.",
+      "nameShort": "Type at least two letters.",
+      "nameLong": "Keep it under 80 characters.",
+      "passwordRequired": "Type your password.",
+      "passwordShort": "Use at least 10 characters.",
+      "passwordPersonal": "Leave your name and e-mail out of it: they're the first thing anyone tries.",
+      "passwordWeak": "This is easy to guess. Add another word or two that don't belong together.",
+      "countryRequired": "Choose the country you live in.",
+      "termsRequired": "To create an account, agree to the terms.",
+      "confirmRequired": "Type the new password again.",
+      "confirmDifferent": "The two don't match. Type the same password twice.",
+      "codeShort": "Type all six digits.",
+      "codeWrong": "That code isn't right. The boxes are empty again: try the newest code.",
+      "codeExpired": "That code has expired. Ask for a new one.",
+      "codeTries": "Too many wrong codes, so this one no longer works. Ask for a new one.",
+      "recoveryWrong": "That isn't one of your recovery codes. They look like ABCD-1234.",
+      "recoveryUsed": "That recovery code has been used. Each one works once."
+    },
+    "strength": {
+      "empty": "Not set yet",
+      "hint": "A few unrelated words make a password that's long and easy to remember.",
+      "good": "Hard to guess. Keep it somewhere safe.",
+      "better": "Almost: one more word would make it much harder to guess.",
+      "rulesLabel": "What a password needs here",
+      "met": "done",
+      "notMet": "not yet",
+      "levels": {
+        "veryWeak": "Very weak",
+        "weak": "Weak",
+        "fair": "Fair",
+        "good": "Good",
+        "strong": "Strong"
+      },
+      "rules": {
+        "length": "At least {count} characters",
+        "guess": "Not a common word dressed up with numbers or symbols",
+        "personal": "Not your name or e-mail"
+      },
+      "warnings": {
+        "common": "This is one of the passwords people use most. It's the first thing tried.",
+        "decorated": "A known word with a capital and a number or symbol added is still easy to guess.",
+        "sequence": "Keys or letters in a row are guessed early.",
+        "repeat": "Repeated characters add little.",
+        "personal": "It contains your name or e-mail, which is the first thing tried.",
+        "date": "Years and dates are guessed early."
+      }
+    },
+    "inbox": {
+      "title": "Demo inbox",
+      "why": {
+        "magic": "A real site would e-mail you this link and code. This demo sends nothing, so it shows them here.",
+        "reset": "A real site would e-mail you this link. This demo sends nothing, so it shows it here.",
+        "verify": "A real site would e-mail you this code. This demo sends nothing, so it shows it here.",
+        "two-factor": "On a real site this code comes from your authenticator app. This demo shows it here."
+      },
+      "open": {
+        "magic": "Open the sign-in link",
+        "reset": "Open the reset link"
+      },
+      "copy": "Copy the code",
+      "copied": "Code copied",
+      "copyFailed": "This browser wouldn't copy it. Type it in yourself.",
+      "expires": "Expires in {time}",
+      "expired": "This has expired. Ask for a new one.",
+      "nothing": "No account uses this address, so a real site would send nothing. It would still show the same page, so nobody can find out who has an account here."
+    },
+    "social": {
+      "names": {
+        "google": "Google",
+        "apple": "Apple",
+        "facebook": "Facebook"
+      },
+      "continue": "Continue with {name}",
+      "signUp": "Sign up with {name}",
+      "title": "Continue with {name}",
+      "bodyIn": "On a live site, {name} would open its own window here, ask which account to use, and send you back signed in.",
+      "bodyUp": "On a live site, {name} would open its own window here, ask to share your name and e-mail with us, and create your account from them.",
+      "demo": "This demo doesn't contact {name}. It signs you in as the demo traveler, Sara, so you can look around.",
+      "cancel": "Cancel",
+      "go": "Sign in as the demo traveler",
+      "done": "Signed in through {name} (demo)."
+    },
+    "login": {
+      "title": "Welcome back",
+      "lead": "Sign in to see your trips, saved tours and messages.",
+      "demoLabel": "Demo accounts",
+      "demoTry": "Try the demo:",
+      "demo": {
+        "traveler": "Traveler",
+        "admin": "Admin"
+      },
+      "demoHint": "Fills in a demo account's e-mail and password. The admin account asks for a second step.",
+      "email": "E-mail",
+      "emailPlaceholder": "you@example.com",
+      "password": "Password",
+      "forgot": "Forgot it?",
+      "remember": "Keep me signed in",
+      "rememberHint": "For 30 days on this device. Otherwise you're signed out after 12 hours.",
+      "mismatch": "That e-mail and password don't match an account. Check both, or <reset>set a new password</reset>.",
+      "submit": "Sign in",
+      "magic": "E-mail me a sign-in link instead",
+      "or": "or",
+      "new": "New to Karvan? <link>Create an account</link>",
+      "welcome": "You're signed in.",
+      "alreadyTraveler": "You're signed in as a traveler.",
+      "alreadyAdmin": "You're signed in as staff.",
+      "continue": "Continue",
+      "another": "Use another account"
+    },
+    "register": {
+      "title": "Create your account",
+      "lead": "One place for your trips, the people you travel with and every document.",
+      "or": "or with your e-mail",
+      "name": "Full name",
+      "namePlaceholder": "Alex Morgan",
+      "email": "E-mail",
+      "emailPlaceholder": "you@example.com",
+      "password": "Password",
+      "country": "Country you live in",
+      "countryPlaceholder": "Choose a country",
+      "marketing": "Send me trip ideas and offers, now and then",
+      "marketingHint": "Up to two e-mails a month. Unsubscribe in one click.",
+      "terms": "I agree to the <terms>terms</terms> and have read the <privacy>privacy policy</privacy>.",
+      "newTab": "(opens in a new tab)",
+      "submit": "Create account",
+      "have": "Already have an account? <link>Sign in</link>",
+      "taken": "An account already uses this e-mail. <signIn>Sign in</signIn>, or <reset>set a new password</reset>.",
+      "created": "Account created. Your code is in the demo inbox."
+    },
+    "verify": {
+      "title": "Confirm your e-mail",
+      "lead": "One code, and your account is ready.",
+      "none": "There's no address to confirm in this tab. Create an account, or sign in to the one you have.",
+      "register": "Create an account",
+      "signIn": "Sign in",
+      "sent": "We sent a six-digit code to <email></email>.",
+      "code": "Confirmation code",
+      "auto": "It goes through by itself once all six digits are in.",
+      "noCode": "Nothing yet? Look in spam, or send it again.",
+      "resend": "Send the code again",
+      "wait": "Send again in {time}",
+      "resent": "A new code is in the demo inbox.",
+      "apps": "Open your inbox",
+      "appsLabel": "Mail services",
+      "app": {
+        "gmail": "Gmail",
+        "outlook": "Outlook",
+        "yahoo": "Yahoo Mail",
+        "proton": "Proton Mail"
+      },
+      "newTab": "(opens in a new tab)",
+      "done": "E-mail confirmed. Welcome to Karvan.",
+      "doneClaimed": "{count, plural, one {E-mail confirmed. The booking you made with this address is in your account now.} other {E-mail confirmed. The # bookings you made with this address are in your account now.}}",
+      "leaving": "Signing you in…"
+    },
+    "twoFactor": {
+      "title": "One more step",
+      "lead": "Type the six-digit code from your authenticator app.",
+      "none": "There's no sign-in waiting for a code in this tab. Start again from sign in.",
+      "signIn": "Sign in",
+      "code": "Code",
+      "recoveryLabel": "Recovery code",
+      "recoveryHint": "One of the codes you saved when you turned on two-step sign-in. Each works once.",
+      "trust": "Trust this device for {days} days",
+      "trustHint": "You won't be asked for a code here for {days} days. Leave it unticked on a shared computer.",
+      "submit": "Confirm",
+      "useRecovery": "Use a recovery code instead",
+      "useCode": "Use the code from the app",
+      "demoRecovery": "A recovery code for the demo: <code></code>",
+      "newCode": "Get a new code",
+      "done": "You're signed in.",
+      "leaving": "Signing you in…"
+    },
+    "magic": {
+      "title": "Sign in with a link",
+      "lead": "We'll e-mail you a link and a code. Either one signs you in, once, within 15 minutes.",
+      "email": "E-mail",
+      "emailPlaceholder": "you@example.com",
+      "send": "Send me a link",
+      "sendAnother": "Send to another address",
+      "sentToast": "Sent. Look in the demo inbox.",
+      "sent": "If an account uses <email></email>, a link and a code are on their way.",
+      "demoCode": "Or type this code: <code></code>",
+      "code": "Code from the e-mail",
+      "resend": "Send them again",
+      "wait": "Send again in {time}",
+      "password": "Sign in with a password",
+      "checking": "Checking the link…",
+      "welcome": "You're signed in.",
+      "again": "Send a new link",
+      "failed": {
+        "unknown": "This link isn't one we sent, or it was copied only in part. Ask for a new one.",
+        "used": "This link has already been used. Each one works once: ask for a new one.",
+        "expired": "This link has expired. Links work for 15 minutes: ask for a new one.",
+        "replaced": "A newer link was sent after this one, so this one no longer works. Use the newest.",
+        "tries": "Too many wrong codes, so this one no longer works. Ask for a new one."
+      }
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "lead": "Type your e-mail and we'll send a link to set a new one.",
+      "email": "E-mail",
+      "emailPlaceholder": "you@example.com",
+      "send": "Send the link",
+      "sendAnother": "Send to another address",
+      "sentToast": "Sent. Look in the demo inbox.",
+      "sent": "If an account uses <email></email>, a link to set a new password is on its way. It works for 30 minutes.",
+      "resend": "Send it again",
+      "wait": "Send again in {time}",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "lead": "Choose one you don't use anywhere else.",
+      "failed": {
+        "unknown": "This reset link isn't one we sent, or it was copied only in part. Ask for a new one.",
+        "used": "This link has already been used to set a password. If that wasn't you, ask for a new one now.",
+        "expired": "This link has expired. Reset links work for 30 minutes: ask for a new one.",
+        "replaced": "A newer link was sent after this one, so this one no longer works. Use the newest.",
+        "tries": "This link no longer works. Ask for a new one."
+      },
+      "again": "Get a new link",
+      "shared": "This is one of the demo's shared accounts, so its password stays as it is for everyone: {password}. Sign in with it, or create your own account to try a reset.",
+      "signIn": "Sign in",
+      "for": "For <email></email>",
+      "password": "New password",
+      "confirm": "Type it again",
+      "submit": "Save the new password",
+      "done": "Password saved. Sign in with it now."
+    },
+    "onboarding": {
+      "progress": "Setting up",
+      "stepOf": "Step {step} of {count}",
+      "steps": {
+        "1": {
+          "title": "What do you travel for?",
+          "lead": "Pick as many as you like. We'll show these first."
+        },
+        "2": {
+          "title": "Your budget and your pace",
+          "lead": "Roughly what a trip costs you, and how full you like the days."
+        },
+        "3": {
+          "title": "Where you start from",
+          "lead": "Your home airport, and how you'd like prices and pages shown."
+        }
+      },
+      "tours": "{count, plural, one {{shown} tour} other {{shown} tours}}",
+      "budget": {
+        "label": "A trip, per person",
+        "hint": "Before flights. You can change this any time.",
+        "under": "Under {amount}",
+        "over": "{amount} and up",
+        "between": "{from} to {to}"
+      },
+      "pace": {
+        "label": "How full the days are",
+        "slow": {
+          "name": "Slow",
+          "body": "Fewer places, long lunches, time to wander."
+        },
+        "balanced": {
+          "name": "Balanced",
+          "body": "A plan for each day, with afternoons of your own."
+        },
+        "full": {
+          "name": "Full",
+          "body": "Early starts and as much as the days hold."
+        }
+      },
+      "city": {
+        "label": "Home airport",
+        "placeholder": "Choose a city",
+        "hint": "Tour pages use it for flight times. We never ask for your location."
+      },
+      "currency": "Show prices in",
+      "currencies": {
+        "USD": "US dollar",
+        "EUR": "Euro",
+        "GBP": "Pound sterling",
+        "AED": "UAE dirham",
+        "TRY": "Turkish lira",
+        "IRT": "Iranian toman"
+      },
+      "language": "Language",
+      "back": "Back",
+      "next": "Continue",
+      "finish": "Show me my trips",
+      "skipStep": "Skip this step",
+      "skipAll": "Skip setup for now",
+      "saved": "Saved. Your home page now starts with trips that fit.",
+      "skipped": "You can set this up later from your account."
+    },
+    "guard": {
+      "checking": "Checking that you're signed in…",
+      "forbiddenTitle": "This part is for the Karvan team",
+      "forbiddenBody": "You're signed in as a traveler. The operations console is for staff accounts.",
+      "home": "Back to the home page",
+      "asStaff": "Sign in as staff",
+      "demoHint": "In the demo, the Demo Navigator's role switch can make you an admin."
+    }
+  },
+  "system": {
+    "meta": {
+      "error": "Something went wrong",
+      "maintenance": "Back soon",
+      "comingSoon": "Coming soon",
+      "offline": "You're offline"
+    },
+    "notFound": {
+      "home": "Back to the home page",
+      "title": "This road leads nowhere — yet",
+      "lead": "The page you wanted has moved, or never existed. Search for a trip, or start from somewhere people love.",
+      "searchLabel": "Search tours",
+      "searchPlaceholder": "Kyoto, desert, family…",
+      "search": "Search",
+      "popular": "Places people love",
+      "help": "Help centre"
+    },
+    "maintenance": {
+      "home": "Karvan home",
+      "overline": "Planned maintenance",
+      "title": "We're tuning things up",
+      "body": "Booking and sign-in are paused while we improve the site. Your trips and payments are safe, and nothing you saved is lost.",
+      "backIn": "Back in about",
+      "ended": "We should be back now. Reload the page.",
+      "urgent": "Travelling now and need help? The travel desk's phone and WhatsApp work as usual.",
+      "notify": {
+        "label": "Tell me when it's back",
+        "placeholder": "you@example.com",
+        "submit": "Notify me",
+        "problem": "This doesn't look like an e-mail address. Check for a missing @ or dot.",
+        "hint": "One e-mail when the site is back, and nothing else.",
+        "done": "Done. A real site would write to you once it's back; this demo sends nothing."
+      }
+    },
+    "comingSoon": {
+      "home": "Karvan home",
+      "overline": "Something new",
+      "title": "A new way to plan your journeys is almost here",
+      "lead": "We're finishing the last details. Leave your address and you'll hear first.",
+      "countdown": "Time until launch",
+      "ended": "We're live. Reload the page.",
+      "newsletter": "Hear about it first"
+    },
+    "offline": {
+      "home": "Karvan home",
+      "overline": "No connection",
+      "title": "You're offline",
+      "body": "Karvan needs a connection to show pages and book trips. When your signal comes back, carry on where you were.",
+      "online": "You're back online",
+      "offline": "Waiting for a connection",
+      "continue": "Carry on",
+      "retry": "Try again",
+      "tripTitle": "Your itinerary",
+      "tripBody": "If you downloaded your itinerary or e-ticket as a PDF, it's on this device: open it from your downloads.",
+      "tripLink": "Open My trips",
+      "tripWaiting": "My trips opens again once you're online.",
+      "honest": "This site doesn't save pages for offline use yet, so only what you downloaded works without a connection."
+    }
   }
 }
