@@ -211,8 +211,8 @@ export function extents(s: PieceSize, theta: number): [number, number] {
   return [-left, right];
 }
 
-/** Model A, swivel at the middle: the angle follows the distance to the front. */
-export function swivelAngle(s: PieceSize, d: number): number {
+/** Model A, the turn at the middle (Ramin's choice at P1): the angle follows the distance to the front. */
+export function middleAngle(s: PieceSize, d: number): number {
   'worklet';
   return s.rest * smooth(Math.abs(d));
 }
@@ -251,7 +251,7 @@ export function railFrames(sizes: PieceSize[], shape: RailShape, p: number, mode
   const pc = Math.min(n - 1, Math.max(0, p));
   const angle = (i: number): number => {
     const d = i - pc;
-    if (model === 0) return swivelAngle(sizes[i], d);
+    if (model === 0) return middleAngle(sizes[i], d);
     // Model B: side-on while moving; the piece nearest the front turns as the rail settles.
     const nearest = Math.round(pc);
     return i === nearest ? sizes[i].rest * (1 - smooth(settle)) : sizes[i].rest;

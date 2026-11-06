@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import type { Size, SwivelColours, SwivelLabels } from './types';
+import type { Size, TurnrailColours, TurnrailLabels } from './types';
 
-type Common = { colours: SwivelColours; accent: string; labels: SwivelLabels; textFont?: string };
+type Common = { colours: TurnrailColours; accent: string; labels: TurnrailLabels; textFont?: string };
 
 /**
  * Size chips in the data's own order (V18). None is chosen until the shopper chooses one, unless
@@ -112,7 +112,7 @@ export function BagButton({ count, onPress, colours, labels, textFont, accent }:
 }
 
 /** One close control for every sheet in the component. */
-export function CloseButton({ onPress, colours, label }: { onPress: () => void; colours: SwivelColours; label: string }) {
+export function CloseButton({ onPress, colours, label }: { onPress: () => void; colours: TurnrailColours; label: string }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6}
       style={({ pressed }) => [styles.close, { backgroundColor: pressed ? colours.line : 'transparent' }]}>
@@ -125,7 +125,7 @@ export function CloseButton({ onPress, colours, label }: { onPress: () => void; 
   );
 }
 
-export function Heart({ on, onPress, colours, accent, labels }: { on: boolean; onPress: () => void; colours: SwivelColours; accent: string; labels: SwivelLabels }) {
+export function Heart({ on, onPress, colours, accent, labels }: { on: boolean; onPress: () => void; colours: TurnrailColours; accent: string; labels: TurnrailLabels }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={on ? labels.saved : labels.save} hitSlop={6}
       style={({ pressed }) => [styles.heart, { borderColor: colours.line }, pressed && { backgroundColor: colours.line }]}>

@@ -1,8 +1,8 @@
 {
-  "name": "swivel-rail",
+  "name": "turnrail",
   "private": true,
   "upfork": {
-    "title": "Swivel"
+    "title": "Turnrail"
   },
   "dependencies": {
     "expo-font": "~57.0.4",

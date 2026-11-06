@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { COLOURS, defaultFormatPrice, LABELS, pieceGeometry, railLayout, RailView, type RailFrame } from '../components/swivel';
-import { Piece } from '../components/swivel/piece';
+import { COLOURS, defaultFormatPrice, LABELS, pieceGeometry, railLayout, RailView, type RailFrame } from '../components/turnrail';
+import { Piece } from '../components/turnrail/piece';
 import type { Scheme } from '../lib/use-scheme';
 import { garments } from '../lib/demo-garments';
 
@@ -15,10 +15,10 @@ import { garments } from '../lib/demo-garments';
 const CELL = { w: 300, h: 330 };
 const FRAMES = 24;
 
-function variant(): { model: 'swivel' | 'settle'; frontOnly: boolean; single: boolean; draw: number } {
+function variant(): { model: 'middle' | 'settle'; frontOnly: boolean; single: boolean; draw: number } {
   // The kit's shell keeps the address's query but not its hash, so the choice rides in `?strip=`.
   const h = Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('strip') ?? '' : '';
-  return { model: h.startsWith('B') ? 'settle' : 'swivel', frontOnly: h.endsWith('front'), single: h.startsWith('T'), draw: h.endsWith('box') ? 1 : 0 };
+  return { model: h.startsWith('B') ? 'settle' : 'middle', frontOnly: h.endsWith('front'), single: h.startsWith('T'), draw: h.endsWith('box') ? 1 : 0 };
 }
 
 /** One piece at one angle, on its own, for the single-piece strips. */
@@ -45,14 +45,14 @@ function Angle({ g, theta, frontOnly, draw, scheme }: { g: (typeof garments)[num
  * the front changes hands halfway, 0 to 1 at the end. (The first strip began with every piece
  * already side-on, which hid the turn back.)
  */
-function frameAt(k: number, model: 'swivel' | 'settle'): { p: number; settle: number } {
+function frameAt(k: number, model: 'middle' | 'settle'): { p: number; settle: number } {
   const u = k / (FRAMES - 1);
-  if (model === 'swivel') return { p: 1 + u, settle: 0 };
+  if (model === 'middle') return { p: 1 + u, settle: 0 };
   const ease = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
   return { p: 1 + ease((u - 0.08) / 0.6), settle: u < 0.3 ? 1 - ease(u / 0.24) : ease((u - 0.5) / 0.5) };
 }
 
-function Cell({ k, model, frontOnly, scheme }: { k: number; model: 'swivel' | 'settle'; frontOnly: boolean; scheme: Scheme }) {
+function Cell({ k, model, frontOnly, scheme }: { k: number; model: 'middle' | 'settle'; frontOnly: boolean; scheme: Scheme }) {
   const c = COLOURS[scheme];
   const f = frameAt(k, model);
   const railPos = useSharedValue(f.p);
@@ -95,7 +95,7 @@ export default function TurnStrips({ scheme = 'light' }: { scheme?: Scheme }) {
   return (
     <ScrollView style={{ backgroundColor: c.surface }} contentContainerStyle={styles.grid}>
       <Text style={[styles.title, { color: c.ink }]}>
-        {`Model ${v.model === 'swivel' ? 'A, swivel at the middle' : 'B, turn on settle'} · ${v.frontOnly ? 'front-only turn' : 'front and side photos'}`}
+        {`Model ${v.model === 'middle' ? 'A, turn at the middle' : 'B, turn on settle'} · ${v.frontOnly ? 'front-only turn' : 'front and side photos'}`}
       </Text>
       <View style={styles.wrap}>
         {Array.from({ length: FRAMES }, (_, k) => (

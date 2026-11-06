@@ -3,7 +3,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import type { RailShape } from './geometry';
-import type { SwivelColours } from './types';
+import type { TurnrailColours } from './types';
 
 const NOISE = require('../../assets/noise.png');
 
@@ -25,7 +25,7 @@ function railPath(shape: RailShape, dy = 0): string {
  * The light behind the rail: a warm pool under one ceiling light, falling off downwards, with a
  * faint tiled grain over it so the gradient never bands (§5).
  */
-export function Pool({ width, height, colours, reach }: { width: number; height: number; colours: SwivelColours; reach?: number }) {
+export function Pool({ width, height, colours, reach }: { width: number; height: number; colours: TurnrailColours; reach?: number }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   // The light's reach is in points, not a share of the box, and the box is the whole component:
   // drawn inside the rail's own box, the pool and its grain ended in a visible seam at its foot.
@@ -49,7 +49,7 @@ export function Pool({ width, height, colours, reach }: { width: number; height:
 }
 
 /** A dark matte tube with a bracket at each end, fixed to the surface, and a thin soft shadow. */
-export function Rail({ shape, width, height, colours }: { shape: RailShape; width: number; height: number; colours: SwivelColours }) {
+export function Rail({ shape, width, height, colours }: { shape: RailShape; width: number; height: number; colours: TurnrailColours }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const tube = 5.5;
   const plate = { w: 9, h: 26 };

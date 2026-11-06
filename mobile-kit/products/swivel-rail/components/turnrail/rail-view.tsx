@@ -5,7 +5,7 @@ import { type SharedValue, useDerivedValue } from 'react-native-reanimated';
 import { FRONT_ONLY_ANGLE, type RailShape, railFrames, SIDE_ANGLE } from './geometry';
 import { Piece, type PieceGeometry } from './piece';
 import { Pool, Rail } from './rail';
-import type { Garment, SwivelColours } from './types';
+import type { Garment, TurnrailColours } from './types';
 
 /** A piece's length when the data gives none, so pieces without one all hang alike. */
 const DEFAULT_LENGTH = 70;
@@ -66,8 +66,9 @@ type Props = {
   layout: RailLayout;
   railPos: SharedValue<number>;
   settle: SharedValue<number>;
-  model: 'swivel' | 'settle';
-  colours: SwivelColours;
+  /** Model A (`middle`, shipped) or B (`settle`, kept for the strips only). */
+  model: 'middle' | 'settle';
+  colours: TurnrailColours;
   scheme: 'light' | 'dark';
   dir?: 'ltr' | 'rtl';
   frontOnly?: boolean;
@@ -75,7 +76,7 @@ type Props = {
   marks: { newMark: string; lastSizes: string };
   tagFont?: string;
   hideFrontTag?: boolean;
-  /** Draw the light pool here (strips); Swivel draws one under the whole component instead. */
+  /** Draw the light pool here (strips); Turnrail draws one under the whole component instead. */
   pool?: boolean;
 };
 
@@ -85,7 +86,7 @@ export function RailView({ garments, colourways, width, height, layout, railPos,
     () => garments.map((g, i) => pieceGeometry(g, colourways?.[i] ?? 0, layout, frontOnly)),
     [garments, colourways, layout, frontOnly],
   );
-  const modelN = model === 'swivel' ? 0 : 1;
+  const modelN = model === 'middle' ? 0 : 1;
   const dirN = dir === 'rtl' ? -1 : 1;
   const shape = layout.shape;
   const frames = useDerivedValue(() => railFrames(geos, shape, railPos.value, modelN, settle.value, dirN));

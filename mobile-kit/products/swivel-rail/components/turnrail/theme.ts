@@ -1,7 +1,7 @@
-import type { SwivelColours, SwivelLabels } from './types';
+import type { TurnrailColours, TurnrailLabels } from './types';
 
 /** Bone paper, a dark matte rail and wooden hangers under one warm ceiling light. */
-export const COLOURS: Record<'light' | 'dark', SwivelColours> = {
+export const COLOURS: Record<'light' | 'dark', TurnrailColours> = {
   light: {
     surface: '#F2EEE7',
     pool: '#FFFBF3',
@@ -61,7 +61,7 @@ function hex(h: string): number[] {
   return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
 }
 
-export const LABELS: SwivelLabels = {
+export const LABELS: TurnrailLabels = {
   heading: 'On the rail',
   subheading: 'New in this week.',
   hint: 'Swipe the rail',

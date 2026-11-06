@@ -5,7 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { DEG, EDGE, perspectiveTurn, type PieceSize, type RailFrame, smooth, turnFaces } from './geometry';
 import { mix } from './theme';
-import type { GarmentPhoto, SwivelColours } from './types';
+import type { GarmentPhoto, TurnrailColours } from './types';
 
 /**
  * One garment on its hook, drawn at the turn angle its frame says (geometry.ts says how).
@@ -33,7 +33,7 @@ type Props = {
   geo: PieceGeometry;
   front: GarmentPhoto;
   side?: GarmentPhoto;
-  colours: SwivelColours;
+  colours: TurnrailColours;
   scheme: 'light' | 'dark';
   /** The price tag's words: the price, and a calm mark or the old price. */
   tag?: { price: string; mark?: string; was?: string };

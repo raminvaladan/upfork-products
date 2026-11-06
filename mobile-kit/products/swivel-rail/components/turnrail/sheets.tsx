@@ -4,10 +4,10 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Counter, Price, Swatches } from './buying-card';
 import { AddToBagPill, BagButton, CloseButton, Heart, type PillState, SizeChips } from './controls';
-import type { BagLine, GalleryShot, Garment, SwivelColours, SwivelLabels } from './types';
+import type { BagLine, GalleryShot, Garment, TurnrailColours, TurnrailLabels } from './types';
 
 type Fonts = { display?: string; text?: string };
-type Common = { colours: SwivelColours; accent: string; labels: SwivelLabels; fonts: Fonts; formatPrice: (a: number, c: string) => string };
+type Common = { colours: TurnrailColours; accent: string; labels: TurnrailLabels; fonts: Fonts; formatPrice: (a: number, c: string) => string };
 
 /**
  * A sheet over the rail: a dim layer the rail shows through (never the sheet itself, V15), and
@@ -16,14 +16,14 @@ type Common = { colours: SwivelColours; accent: string; labels: SwivelLabels; fo
 export function Sheet({ children, onClose, colours, height, max = 0.9, full, side, bottomInset, labels }: {
   children: ReactNode;
   onClose: () => void;
-  colours: SwivelColours;
+  colours: TurnrailColours;
   height: number;
   max?: number;
   full?: boolean;
   /** A side panel instead of a bottom sheet (landscape, tablet). */
   side?: { width: number };
   bottomInset: number;
-  labels: SwivelLabels;
+  labels: TurnrailLabels;
 }) {
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
@@ -42,7 +42,7 @@ export function Sheet({ children, onClose, colours, height, max = 0.9, full, sid
   );
 }
 
-function SheetHead({ title, onClose, colours, fonts, labels, right }: { title?: string; onClose: () => void; colours: SwivelColours; fonts: Fonts; labels: SwivelLabels; right?: ReactNode }) {
+function SheetHead({ title, onClose, colours, fonts, labels, right }: { title?: string; onClose: () => void; colours: TurnrailColours; fonts: Fonts; labels: TurnrailLabels; right?: ReactNode }) {
   return (
     <View style={styles.head}>
       <CloseButton onPress={onClose} colours={colours} label={labels.close} />
@@ -53,7 +53,7 @@ function SheetHead({ title, onClose, colours, fonts, labels, right }: { title?: 
 }
 
 /** The short drawn rod a piece hangs from in the detail, never a hook running off the screen (V20). */
-function Rod({ width, colours }: { width: number; colours: SwivelColours }) {
+function Rod({ width, colours }: { width: number; colours: TurnrailColours }) {
   return (
     <View style={{ width, height: 18 }}>
       <Svg width={width} height={18}>
@@ -64,7 +64,7 @@ function Rod({ width, colours }: { width: number; colours: SwivelColours }) {
   );
 }
 
-function HangingShot({ shot, hook, boxW, boxH, colours }: { shot: GalleryShot; hook?: [number, number]; boxW: number; boxH: number; colours: SwivelColours }) {
+function HangingShot({ shot, hook, boxW, boxH, colours }: { shot: GalleryShot; hook?: [number, number]; boxW: number; boxH: number; colours: TurnrailColours }) {
   const k = Math.min(boxW / shot.width, (boxH - 30) / shot.height);
   const w = shot.width * k;
   const h = shot.height * k;
@@ -185,7 +185,7 @@ export function DetailSheet(p: DetailProps) {
   );
 }
 
-function Fact({ k, v, colours, fonts }: { k: string; v: string; colours: SwivelColours; fonts: Fonts }) {
+function Fact({ k, v, colours, fonts }: { k: string; v: string; colours: TurnrailColours; fonts: Fonts }) {
   return (
     <View style={styles.fact}>
       <Text style={[styles.factK, { color: colours.muted, fontFamily: fonts.text }]}>{k}</Text>

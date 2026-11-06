@@ -1,4 +1,4 @@
-export { default, default as Swivel } from './swivel';
+export { default, default as Turnrail } from './turnrail';
 export * from './types';
 export { AddToBagPill, BagButton, SizeChips } from './controls';
 export { BagSheet, SizeGuideSheet } from './sheets';

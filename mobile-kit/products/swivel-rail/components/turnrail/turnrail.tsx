@@ -10,7 +10,7 @@ import { Pool } from './rail';
 import { railLayout, RailView } from './rail-view';
 import { BagSheet, DetailSheet, SizeGuideSheet } from './sheets';
 import { ACCENT, accentFor, COLOURS, defaultFormatPrice, LABELS } from './theme';
-import type { BagLine, Garment, SwivelProps } from './types';
+import type { BagLine, Garment, TurnrailProps } from './types';
 
 const SYSTEM_SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, "Times New Roman", serif' });
 const ZERO = { top: 0, bottom: 0, left: 0, right: 0 };
@@ -18,12 +18,12 @@ const ZERO = { top: 0, bottom: 0, left: 0, right: 0 };
 type Open = { kind: 'detail' | 'guide' | 'bag' } | null;
 
 /**
- * Swivel: a rail of garments on hangers across the top of the screen. The piece in front faces
+ * Turnrail: a rail of garments on hangers across the top of the screen. The piece in front faces
  * you and can be bought right under the rail; the others hang side-on and bunch at the ends.
  * Every size comes from the component's own layout, never the window (kit rule window-size).
  */
-export default function Swivel(props: SwivelProps) {
-  const { garments, chrome = 'full', storeName = 'Ostrel', turn = 'swivel', dir = 'ltr' } = props;
+export default function Turnrail(props: TurnrailProps) {
+  const { garments, chrome = 'full', storeName = 'Ostrel', dir = 'ltr' } = props;
   const scheme = useScheme(props.scheme);
   const colours = useMemo(() => ({ ...COLOURS[scheme], ...props.theme }), [scheme, props.theme]);
   const accent = accentFor(props.accent ?? ACCENT, scheme);
@@ -134,7 +134,7 @@ export default function Swivel(props: SwivelProps) {
           <Pool width={W} height={H} colours={colours} reach={Math.max(260, railBottom * 1.15)} />
           <View style={{ position: 'absolute', left: 0, top: 0, width: railW, height: railBottom }}>
             <RailView garments={garments} colourways={colourways} width={railW} height={railBottom} layout={layout} railPos={railPos} settle={settle}
-              model={turn} colours={colours} scheme={scheme} dir={dir} formatPrice={formatPrice} marks={labels} tagFont={fonts.text} pool={false} />
+              model="middle" colours={colours} scheme={scheme} dir={dir} formatPrice={formatPrice} marks={labels} tagFont={fonts.text} pool={false} />
           </View>
           {chrome === 'full' ? (
             <View style={[styles.topBar, { paddingTop: insets.top, height: topBar, width: W }]}>

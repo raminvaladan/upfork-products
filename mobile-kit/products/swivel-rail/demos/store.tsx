@@ -2,7 +2,7 @@ import { useFonts } from 'expo-font';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import Swivel from '../components/swivel';
+import Turnrail from '../components/turnrail';
 import type { Scheme } from '../lib/use-scheme';
 import { garments } from '../lib/demo-garments';
 
@@ -17,7 +17,7 @@ export default function Store({ scheme = 'light' }: { scheme?: Scheme }) {
   return (
     <SafeAreaProvider>
       <View style={styles.page}>
-        <Swivel garments={garments} scheme={scheme} fonts={loaded ? { display: 'InstrumentSerif' } : undefined} storeName="Ostrel" defaultIndex={3} />
+        <Turnrail garments={garments} scheme={scheme} fonts={loaded ? { display: 'InstrumentSerif' } : undefined} storeName="Ostrel" defaultIndex={3} />
       </View>
     </SafeAreaProvider>
   );

@@ -148,3 +148,30 @@ Ramin, verbatim: «ببین عکسها زیاد بود به محدودیت خو�
 **Data path:** the demo's data is `lib/demo-garments.ts` (the kit's convention; LESSONS 23). The one command is now two: `python -I build_set.py --dest ../../../../products/swivel-rail/assets/garments`, then `python -I make_data.py`.
 
 **Lessons: 23 entries in `LESSONS.md`** (12 design, 7 tools, 4 my-mistake).
+
+## P1 approved by Ramin (2026-11-06, relayed by the supervisor)
+
+Ramin, verbatim: «آره، ادامه بده». Settled as recommended:
+- **The look** as in the P1 stills.
+- **Turn model A** (the turn at the middle), drawn the new way (perspective front with its own edge, handing over to the side photo near profile). Model B stays only in the strip demo; the `turn` prop is gone from the API.
+- **Names:**
+  - The product is **Turnrail** and the store is **Ostrel**.
+  - The garment names are approved.
+  - The font stays Instrument Serif.
+- **Resolution:** Ramin enlarges the five fronts (g01, g01b, g02, g03, g04) 2× himself and replaces them under the same names. One run of the photo command picks them up; sizes still follow the layout and never exceed the source.
+- **Next batch:** front and side of g05–g14 first, then a new g04-back.
+- **Two faults to fix in P2, proved on filmstrips:**
+  - the edge behind a turning piece reads as a flat slab; it must take the garment's own colour and shading;
+  - tags fade over neighbouring garments; a tag may fade but never over another piece.
+
+**The rename to Turnrail (what a buyer sees):**
+- The component folder is `components/turnrail/`, its file `turnrail.tsx`, and the default export `Turnrail`.
+- Types are `TurnrailProps`, `TurnrailColours` and `TurnrailLabels`.
+- In `package.json`, `name` is `turnrail` and `upfork.title` is `Turnrail`.
+- The README, PHOTOS and the code comments are renamed too.
+- The internal model names are `middle` and `settle`.
+- **Not renamed, as the supervisor said:** the product folder `products/swivel-rail/`, `work/swivel-rail/` and the dev server port.
+- **What the folder name still decides:** only the ZIP's file name and its wrapper folder (`npm run pack` writes `dist/swivel-rail.zip` with `swivel-rail/` inside).
+  - UpFork's import (`frontend/src/lib/mobile-import.ts`) takes the title from LISTING.md, then `package.json`'s `upfork.title`, and the URL name from LISTING.md, and strips the wrapper folder.
+  - So a buyer never sees `swivel-rail`; Ramin does, as the ZIP's name, when he uploads it.
+  - No kit script reads the product's `package.json` name.

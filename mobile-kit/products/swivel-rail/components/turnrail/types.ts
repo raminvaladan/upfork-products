@@ -72,7 +72,7 @@ export type BagLine = {
   currency: string;
 };
 
-export type SwivelColours = {
+export type TurnrailColours = {
   surface: string;
   pool: string;
   ink: string;
@@ -89,7 +89,7 @@ export type SwivelColours = {
   onAccent: string;
 };
 
-export type SwivelLabels = {
+export type TurnrailLabels = {
   heading: string;
   subheading: string;
   hint: string;
@@ -133,10 +133,10 @@ export type SwivelLabels = {
   decrease: string;
 };
 
-export type SwivelProps = {
+export type TurnrailProps = {
   garments: Garment[];
   scheme?: 'light' | 'dark';
-  theme?: Partial<SwivelColours>;
+  theme?: Partial<TurnrailColours>;
   accent?: string;
   fonts?: { display?: string; text?: string };
   chrome?: 'full' | 'none';
@@ -155,10 +155,8 @@ export type SwivelProps = {
   onSavedChange?: (ids: string[]) => void;
   insets?: { top: number; bottom: number; left: number; right: number };
   haptics?: boolean;
-  labels?: Partial<SwivelLabels>;
+  labels?: Partial<TurnrailLabels>;
   formatPrice?: (amount: number, currency: string) => string;
   dir?: 'ltr' | 'rtl';
-  /** The turn model chosen at P1 (both are built so Ramin can choose). */
-  turn?: 'swivel' | 'settle';
   style?: StyleProp<ViewStyle>;
 };

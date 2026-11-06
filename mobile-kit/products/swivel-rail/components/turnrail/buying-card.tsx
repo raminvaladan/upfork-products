@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { AddToBagPill, type PillState, SizeChips } from './controls';
-import type { Garment, SwivelColours, SwivelLabels } from './types';
+import type { Garment, TurnrailColours, TurnrailLabels } from './types';
 
 export type CardProps = {
   garment: Garment;
@@ -17,9 +17,9 @@ export type CardProps = {
   onAdd: () => void;
   onOpen: () => void;
   onStep?: (delta: number) => void;
-  colours: SwivelColours;
+  colours: TurnrailColours;
   accent: string;
-  labels: SwivelLabels;
+  labels: TurnrailLabels;
   formatPrice: (amount: number, currency: string) => string;
   fonts: { display?: string; text?: string };
   /** Small phones drop the description first, then the swatch names (§11). */
@@ -27,7 +27,7 @@ export type CardProps = {
   tight?: boolean;
 };
 
-export function Price({ g, colours, formatPrice, fonts, big }: { g: Garment; colours: SwivelColours; formatPrice: CardProps['formatPrice']; fonts: CardProps['fonts']; big?: boolean }) {
+export function Price({ g, colours, formatPrice, fonts, big }: { g: Garment; colours: TurnrailColours; formatPrice: CardProps['formatPrice']; fonts: CardProps['fonts']; big?: boolean }) {
   return (
     <View style={styles.priceRow}>
       <Text style={[big ? styles.priceBig : styles.price, { color: colours.ink, fontFamily: fonts.text }]}>{formatPrice(g.price, g.currency)}</Text>
@@ -38,7 +38,7 @@ export function Price({ g, colours, formatPrice, fonts, big }: { g: Garment; col
   );
 }
 
-export function Swatches({ g, colourway, onColourway, colours, accent, fonts, names }: { g: Garment; colourway: number; onColourway: (i: number) => void; colours: SwivelColours; accent: string; fonts: CardProps['fonts']; names: boolean }) {
+export function Swatches({ g, colourway, onColourway, colours, accent, fonts, names }: { g: Garment; colourway: number; onColourway: (i: number) => void; colours: TurnrailColours; accent: string; fonts: CardProps['fonts']; names: boolean }) {
   return (
     <View style={styles.swatches} accessibilityRole="radiogroup">
       {g.colourways.map((cw, i) => {
@@ -68,7 +68,7 @@ function Chevron({ dir, colour }: { dir: -1 | 1; colour: string }) {
 }
 
 /** The counter with its chevrons: "4 / 14". */
-export function Counter({ index, count, onStep, colours, labels, fonts }: { index: number; count: number; onStep?: (d: number) => void; colours: SwivelColours; labels: SwivelLabels; fonts: CardProps['fonts'] }) {
+export function Counter({ index, count, onStep, colours, labels, fonts }: { index: number; count: number; onStep?: (d: number) => void; colours: TurnrailColours; labels: TurnrailLabels; fonts: CardProps['fonts'] }) {
   if (count <= 1) return null;
   return (
     <View style={styles.counter}>
