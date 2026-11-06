@@ -30,6 +30,8 @@ type Props = {
   handle: Ref<RoomHandle>;
   onPiecePointer: (i: number | null) => void;
   onPieceClick: (i: number, e: React.MouseEvent) => void;
+  /** right to left: the whole room is mirrored, so the rail runs to the back left */
+  rtl?: boolean;
 };
 
 export function pieceSize(g: RoomGeometry, cw: Colourway) {
@@ -38,7 +40,7 @@ export function pieceSize(g: RoomGeometry, cw: Colourway) {
   return { w: (h * ph.width) / ph.height, h };
 }
 
-export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onPiecePointer, onPieceClick }: Props) {
+export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onPiecePointer, onPieceClick, rtl }: Props) {
   const pieceEls = useRef<(HTMLAnchorElement | null)[]>([]);
   const tintEls = useRef<(HTMLSpanElement | null)[]>([]);
   const contactEls = useRef<(HTMLImageElement | null)[]>([]);
@@ -108,7 +110,9 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
           const pp = painted[tag];
           const { h } = pieceSize(g, colourOf(garments[tag]));
           const hem = project(g, { x: pp.at.x, y: pp.at.y + g.hookH + h * 0.97, z: pp.at.z });
-          tg.style.transform = `translate3d(${(hem.x + 0.07 * g.W).toFixed(1)}px, ${(hem.y + 18 + (1 - tagHover) * 6).toFixed(1)}px, 0)`;
+          // the tag is outside the mirrored stage: in right to left it goes on the mirrored side
+          const tx = rtl ? g.stageW - hem.x - 0.07 * g.W - tg.offsetWidth : hem.x + 0.07 * g.W;
+          tg.style.transform = `translate3d(${tx.toFixed(1)}px, ${(hem.y + 18 + (1 - tagHover) * 6).toFixed(1)}px, 0)`;
           tg.style.opacity = Math.min(1, tagHover * 1.4).toFixed(3);
           tg.style.visibility = "";
         } else {
@@ -121,22 +125,24 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
         (window as unknown as { __hlG: RoomGeometry }).__hlG = g;
       }
     },
-    [g, garments, colourOf, fmt, wall],
+    [g, garments, colourOf, fmt, wall, rtl],
   );
 
   useImperativeHandle(handle, () => ({ paint }), [paint]);
-  const onReady = useCallback(
-    (i: number) => {
-      if (ready.current[i]) return;
-      ready.current[i] = true;
-      if (lastMotion.current) paint(lastMotion.current);
-    },
-    [paint],
-  );
+  // The decode of each photograph ends long after its first render, so the callback must reach the paint of
+  // the room as it is then, not as it was: a stale paint from before the phone's layout (a scene 0 px tall)
+  // drew every piece at one point when the pictures arrived (LESSONS 40).
+  const paintRef = useRef(paint);
+  paintRef.current = paint;
+  const onReady = useCallback((i: number) => {
+    if (ready.current[i]) return;
+    ready.current[i] = true;
+    if (lastMotion.current) paintRef.current(lastMotion.current);
+  }, []);
 
   return (
     <>
-      <div className="hl-stage" style={{ perspective: `${g.P}px`, perspectiveOrigin: `${g.ox}px ${g.oy}px` }}>
+      <div className="hl-stage" data-mirror={rtl || undefined} style={{ perspective: `${g.P}px`, perspectiveOrigin: `${g.ox}px ${g.oy}px` }}>
         <div className="hl-world">
           <div className="hl-wall" style={{ left: wall.x0, top: wall.y0, width: wall.x1 - wall.x0, height: wall.y1 - wall.y0, transform: `translateZ(${g.wallZ}px)` }}>
             <RailShadows g={g} wall={wall} />
@@ -259,9 +265,10 @@ function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onReady, priorit
         draggable={false}
         style={{ left: left - pad * w, top: top - pad * w, width: w * (1 + 2 * pad), height: h + 2 * pad * w, transform: `translate3d(${0.05 * w}px, ${0.015 * h}px, ${-0.07 * w}px)` }}
       />
-      <span className="hl-photo" style={{ left, top, width: w, height: h }} onPointerEnter={() => onPointer(i)} onPointerLeave={() => onPointer(null)}>
+      <span className="hl-photo" data-hit={ph.outline ? "" : undefined} style={{ left, top, width: w, height: h }} onPointerEnter={() => onPointer(i)} onPointerLeave={() => onPointer(null)}>
         <PhotoLayers ph={ph} w={w} onReady={() => onReady(i)} priority={priority} />
         <span ref={tintRef} className="hl-tint" aria-hidden="true" style={{ WebkitMaskImage: `url(${ph.src})`, maskImage: `url(${ph.src})` } as CSSProperties} />
+        {ph.outline ? <span className="hl-hit" aria-hidden="true" style={{ clipPath: `polygon(${ph.outline})` }} /> : null}
       </span>
       <Hook height={g.hookH} id={`h-${garment.id}`} />
     </a>

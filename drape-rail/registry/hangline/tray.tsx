@@ -73,7 +73,7 @@ export function AccessoryPanel({ a, index, total, labels, fmt, variant, setVaria
   useEffect(() => setActive(0), [a.id]);
   const big = a.gallery[active] ?? a.gallery[0];
   return (
-    <aside ref={panelRef} className="hl-panel hl-acc-panel" role="dialog" aria-modal={phone ? "true" : "false"} aria-label={a.name} data-phase={phase} onKeyDown={onKeyDown}>
+    <div ref={panelRef as React.Ref<HTMLDivElement>} className="hl-panel hl-acc-panel" role="dialog" aria-modal={phone ? "true" : "false"} aria-label={a.name} data-phase={phase} onKeyDown={onKeyDown}>
       {handle}
       <div className="hl-acc-top hl-rise" style={{ "--d": 0 } as CSSProperties}>
         <p className="hl-counter">
@@ -118,7 +118,7 @@ export function AccessoryPanel({ a, index, total, labels, fmt, variant, setVaria
         </div>
       </div>
       <p className="hl-demo-line">{labels.demoLine}</p>
-    </aside>
+    </div>
   );
 }
 

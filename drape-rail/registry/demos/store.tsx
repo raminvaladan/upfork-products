@@ -19,7 +19,20 @@ export function PullCord({ dark, onToggle }: { dark: boolean; onToggle?: () => v
   );
 }
 
-export default function Store({ theme = "light", still, failAdds }: { theme?: "light" | "dark" | "auto"; still?: HanglineStill; failAdds?: boolean }) {
+// Persian labels and prices, for the right-to-left check (and as an example of labels)
+const FA = {
+  rail: "رگال", previous: "قبلی", next: "بعدی", seePiece: "دیدن از نزدیک", backToRail: "برگشت به رگال", worn: "پوشیده", back: "پشت",
+  upClose: "از نزدیک", sizeGuide: "راهنمای سایز", chooseSize: "سایز را انتخاب کنید", addToBag: "افزودن به سبد", adding: "در حال افزودن",
+  inYourBag: "در سبد شماست", addFailed: "افزوده نشد. دوباره امتحان کنید", yourBag: "سبد شما", bagEmpty: "سبد شما هنوز خالی است.",
+  subtotal: "جمع", checkout: "پرداخت", remove: "حذف", quantity: "تعداد", clothing: "لباس", accessories: "اکسسوری", colour: "رنگ", size: "سایز",
+  soldOut: "تمام شده", material: "جنس", care: "نگهداری", wearItWith: "همراهش بپوشید", save: "ذخیره", saved: "ذخیره شد", close: "بستن",
+  demoLine: "فروشگاه نمایشی. چیزی فروخته نمی‌شود.", trayHeading: "تکمیل استایل.", trayLine: "کلاه، زنجیر و کیف‌های کوچک، روی میز کنار رگال.",
+  counter: (i: number, n: number) => `${i.toLocaleString("fa-IR")} / ${n.toLocaleString("fa-IR")}`,
+  live: (i: number, n: number, name: string, price: string) => `${i.toLocaleString("fa-IR")} از ${n.toLocaleString("fa-IR")}، ${name}، ${price}`,
+};
+const faPrice = (amount: number) => `${(amount * 1).toLocaleString("fa-IR")} یورو`;
+
+export default function Store({ theme = "light", still, failAdds, rtl }: { theme?: "light" | "dark" | "auto"; still?: HanglineStill; failAdds?: boolean; rtl?: boolean }) {
   return (
     <div className="ell-page" data-theme={theme}>
       <Hangline
@@ -33,6 +46,9 @@ export default function Store({ theme = "light", still, failAdds }: { theme?: "l
         tray={{ src: "/hangline/room/tray.webp" }}
         wheel="rail"
         syncUrl
+        dir={rtl ? "rtl" : undefined}
+        labels={rtl ? FA : undefined}
+        formatPrice={rtl ? faPrice : undefined}
         onAddToBag={failAdds ? () => new Promise<void>((_, no) => setTimeout(() => no(new Error("demo failure")), 400)) : undefined}
         still={still}
         barExtra={<PullCord dark={theme === "dark"} />}

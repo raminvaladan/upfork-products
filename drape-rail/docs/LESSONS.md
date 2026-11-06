@@ -278,3 +278,65 @@ What I did not know before building this, written down as it happened, first att
 - **Happened:** the offset follows the window, not the tray. In a section half a window wide, or in UpFork's 390 px frame on a desktop, the tag drifts away from its piece. The phone needed its own `15vw` override, which is a sign the rule was wrong.
 - **Do:** place the tag in the tray's own percentages, from the piece's `place` (17% below its centre, never past 92%). The component's layout follows its own width, never the window's (L-WN64).
 - **Evidence:** `.review/p4/1440x900-light-tray-hover@1x.png`.
+
+## P5: everywhere (2026-11-06)
+
+### 40. A picture's ready callback painted with the first render's closure: every piece at one point (kind: my-mistake)
+
+- **Happened:** on a phone the scene measured 0 px tall in the stills. Each photo calls `onReady` once decoded, and that callback had been made once, holding the `paint` of the first render, whose geometry came from before the scene was measured. A late picture repainted the whole rail from that stale geometry.
+- **Do:** keep the latest paint in a ref (`paintRef.current = paint` on every render) and have the stable callback call `paintRef.current`. A callback that must stay the same object for `memo` must never hold state.
+- **Evidence:** `room.tsx`, `onReady`; `.review/p5/size-390x844-rest.png`.
+
+### 41. A page lock with overflow hidden widened UpFork's 390 px frame by its scrollbar (kind: my-mistake)
+
+- **Happened:** opening a piece set `overflow: hidden` on the root. In the preview frame, which has classic 15 px scrollbars on a desktop, the bar went away and the page grew 15 px wider under the open sheet, then shrank back on closing (L-VVST).
+- **Do:** pin the body instead: `position: fixed`, `top: -scrollY`, full width, and keep `overflow-y: scroll` on the root while the page had a bar. On release, put the scroll back where it was.
+- **Evidence:** `scripts/stills/everywhere.mjs`, "frame 390: a piece opens fully and the frame's width holds" (375 → 375 px, 15 px bar).
+
+### 42. In a 3D room the world's own box sits in front of the queue and catches its pointer (kind: not-in-docs)
+
+- **Happened:** hovering or clicking a queued piece did nothing. The pieces hang behind z = 0, and the `.hl-world` box (and the wall plane) at z = 0 is in front of them for hit testing, though it draws nothing.
+- **Do:** `pointer-events: none` on the world, the wall, the piece links and the hooks, and `auto` only on the pictures. Hit testing in 3D follows depth, not DOM order.
+- **Evidence:** `hangline.css`, the hit-testing block; the touch test "a tap on a queued piece brings it to the front".
+
+### 43. The front photo's clear margin covered the queue beside it: hit test the garment's outline (kind: my-mistake)
+
+- **Happened:** after 42, the queue still could not be hovered at 1440 px. The front piece's photo is a rectangle with a clear margin round the garment, and that margin lay over the visible edges of the next three pieces. Every point on them hit the front piece.
+- **Do:** the photo pipeline writes each garment's outline (`photo.outline`): per band of rows, the leftmost and rightmost solid pixel, widened by about 1% of the width, as the points of a CSS `polygon()`. A transparent span with that `clip-path` is the only part of the photo that takes the pointer, and `clip-path` limits hit testing as well as painting. Without an outline (a shop's own photos), the whole photo answers as before.
+- **Evidence:** `.review/probe12.mjs`: before, 12 of 12 points over piece 3 hit piece 0; after, the queue's visible parts hit their own pieces. `flows.mjs`, "queue: a queued piece can be pointed at".
+
+### 44. A landscape phone (844 × 390) is a short wide screen, not a narrow one (kind: design)
+
+- **Happened:** by width alone, 844 px took the stacked layout, and the 390 px height left the scene a strip with the panel below it, off screen.
+- **Do:** a window from 560 to 1100 px wide that is at least 1.6 times as wide as tall takes the wide layout. Below 720 px tall the wide layout goes short (`data-short`): a lower top bar, a compact panel that scrolls inside itself, and `justify-content: safe center`, so a panel taller than the room never loses its top.
+- **Evidence:** `.review/p5/size-844x390-rest.png`, `size-1280x630-rest.png`.
+
+### 45. Contrast on real pixels must skip what a scrim covers, and the muted grey needed one step darker (kind: tools)
+
+- **Happened:** the pixel measurement (L-SB37) counted the rail's text under an open sheet's scrim, which no one can read or use, as failures. Once those were out, the muted grey over the plaster's light patches still fell under 4.5:1 at its worst 1% of pixels.
+- **Do:** measure only text that is topmost at its own centre (`elementFromPoint`). Darken light `--hl-muted` from `#5f5b55` to `#56524c`. The lowest now is 5.20:1 (the line under the hover tag, light, 1440 px).
+- **Evidence:** `scripts/stills/contrast.mjs` and `contrast.py`, 22 states, 0 failures.
+
+### 46. A fast flick threw the rail six pieces: cap the throw (kind: design)
+
+- **Happened:** touch velocity from the events' own timestamps is honest, and a quick flick is fast. Thrown by speed alone, the test's flick ran the rail on by six pieces, and the shopper lost the one they were looking at.
+- **Do:** the throw adds speed × 0.22 s, but never more than three pieces past where the finger let go.
+- **Evidence:** `motion.ts`, `release`; `everywhere.mjs`, "touch: a sideways swipe on the scene moves the rail".
+
+### 47. axe refuses role="dialog" on an aside (kind: tools)
+
+- **Happened:** the tray's panel was an `<aside role="dialog">`, and axe reported `aria-allowed-role`: the role overrides the landmark.
+- **Do:** a `<div role="dialog">`. The panel beside the rail that only introduces the tray stays an `aside`.
+- **Evidence:** `everywhere.mjs`, the axe group, 24 states, 0 violations.
+
+### 48. The phone's second station scrolled the page sideways: clip it, do not hide it (kind: my-mistake)
+
+- **Happened:** on a phone the two stations sit side by side in a grid, and the tray, waiting off to the right, gave the page a full screen of sideways scroll.
+- **Do:** `overflow-x: clip` on the stations' box. Unlike `hidden`, `clip` makes no scroll container, so the page's own vertical scroll and the sticky pill bar keep working.
+- **Evidence:** `everywhere.mjs`, "nothing out of the screen, no sideways scroll", 14 sizes × 5 states.
+
+### 49. A review page that waits for every image never finishes: lazy ones never load (kind: tools)
+
+- **Happened:** the stills harness waited for every `<img>` to decode. The no-script fallback list's pictures are `loading="lazy"` and hidden, so they never load, and `__done` never came.
+- **Do:** wait for the pictures that will load (not `loading="lazy"`, or in view).
+- **Evidence:** `scripts/stills/harness.tsx`.

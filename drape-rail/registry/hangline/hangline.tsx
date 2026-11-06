@@ -55,6 +55,16 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
   const accRef = useRef<HTMLElement>(null);
   const liveRef = useRef<HTMLParagraphElement>(null);
   const [reduced] = useState(prefersReduced);
+  // reduced motion: a change is a 160 ms dip through the wall's tone between two opaque states, never travel
+  const dipRef = useRef<HTMLDivElement>(null);
+  const dip = useCallback((change: () => void) => {
+    const el = dipRef.current;
+    if (!el || typeof el.animate !== "function") return change();
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 80, easing: "linear", fill: "forwards" }).onfinish = () => {
+      change();
+      requestAnimationFrame(() => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, easing: "linear", fill: "forwards" }));
+    };
+  }, []);
 
   // where the component starts: a still for review, a deep link, or the host's choice
   const initial = useMemo(() => {
@@ -68,6 +78,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
   const startIndex = Math.max(0, Math.min(garments.length - 1, still?.index ?? (initial.gi >= 0 ? initial.gi : 0)));
 
   const [width, setWidth] = useState<number | null>(null);
+  const [height, setHeight] = useState<number | null>(null);
   const [scene, setScene] = useState<{ w: number; h: number } | null>(null);
   const [shown, setShown] = useState(startIndex);
   const [phase, setPhase] = useState<Phase>(still?.open || initial.gi >= 0 ? "open" : "rail");
@@ -93,7 +104,10 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     const el = rootRef.current;
     if (!el) return;
     const measure = () => {
-      setWidth(el.getBoundingClientRect().width);
+      const rr = el.getBoundingClientRect();
+      setWidth(rr.width);
+      // the room's height for the landscape rule: the component's own, but never more than the window's
+      setHeight(Math.min(rr.height || window.innerHeight, window.innerHeight));
       if (sceneRef.current) {
         const r = sceneRef.current.getBoundingClientRect();
         setScene((old) => (old && Math.abs(old.w - r.width) < 0.5 && Math.abs(old.h - r.height) < 0.5 ? old : { w: r.width, h: r.height }));
@@ -106,7 +120,10 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     return () => ro.disconnect();
   }, []);
 
-  const mode: Mode = width == null ? "wide" : modeFor(width);
+  // A landscape phone or a short, wide box takes the side-by-side layout, scene left and card right
+  const landscape = width != null && height != null && width >= 560 && width < 1100 && width / height >= 1.6;
+  const mode: Mode = width == null ? "wide" : landscape ? "wide" : modeFor(width);
+  const short = mode === "wide" && height != null && height < 720;
   const phone = mode === "phone";
   const g = useMemo(() => (scene && scene.w > 0 ? roomBox(scene.w, scene.h, mode) : null), [scene, mode]);
 
@@ -117,6 +134,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
       reduced,
       onFrame: (mm) => roomRef.current?.paint(mm),
       onIndex: (i) => setShown(i),
+      onDip: (jump) => dip(jump),
     });
     if (still?.hover != null) {
       const i = startIndex + 1 + still.hover;
@@ -227,6 +245,10 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
       timer.current = window.setTimeout(() => setPhase("open"), reduced ? 0 : OPEN_MS);
       props.onOpenChange?.(garments[i].slug);
       if (!fromUrl) setUrl(garments[i].slug);
+      // in a host page, the open piece is brought fully into view, below the host's own header (detailTop)
+      const r = rootRef.current?.getBoundingClientRect();
+      const top = props.detailTop ?? 0;
+      if (r && !phone && (r.top < top - 1 || r.bottom > window.innerHeight + 1)) window.scrollBy({ top: r.top - top, behavior: reduced ? "auto" : "smooth" });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [phase, reduced, setUrl],
@@ -314,11 +336,12 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
         setChosen(null);
         setAccPhase("rail");
       }
-      setCategoryState(c);
+      if (reduced) dip(() => setCategoryState(c));
+      else setCategoryState(c);
       props.onCategoryChange?.(c);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [category$, phase, chosen, closePiece],
+    [category$, phase, chosen, closePiece, reduced, dip],
   );
 
   const wearWith = useCallback(
@@ -449,7 +472,8 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
   usePageLock(phone && (phase === "open" || phase === "opening"));
 
   // ------------------------------------------------------------ render
-  const lamp = g ? lampAt(g) : { x: 0, y: 0 };
+  const lampRaw = g ? lampAt(g) : { x: 0, y: 0 };
+  const lamp = g && props.dir === "rtl" ? { x: g.stageW - lampRaw.x, y: lampRaw.y } : lampRaw;
   const style = {
     "--hl-accent": accent,
     "--hl-pan-ms": `${reduced ? 0 : PAN_MS}ms`,
@@ -468,6 +492,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
       className={["hl", props.className].filter(Boolean).join(" ")}
       data-mode={mode}
       data-narrow={width != null && width < 384 ? true : undefined}
+      data-short={short || undefined}
       data-theme={theme}
       data-phase={phase}
       data-open={phase === "opening" || phase === "open" || undefined}
@@ -487,7 +512,8 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
         </div>
         <div className="hl-station hl-station-rail" inert={category$ !== "clothing" ? true : undefined}>
           <section ref={sceneRef} className="hl-scene" aria-roledescription="carousel" aria-label={labels.rail} tabIndex={-1} onClick={onSceneClick} onPointerDown={(e) => !(e.target as HTMLElement).closest("a, button") && sceneRef.current?.focus({ preventScroll: true })}>
-            {g ? <Room g={g} garments={garments} colourOf={colourOf} colourKey={JSON.stringify(colours)} fmt={fmt} handle={roomRef} onPiecePointer={onPiecePointer} onPieceClick={onPieceClick} /> : null}
+            {g ? <Room g={g} garments={garments} colourOf={colourOf} colourKey={JSON.stringify(colours)} fmt={fmt} handle={roomRef} onPiecePointer={onPiecePointer} onPieceClick={onPieceClick} rtl={props.dir === "rtl"} /> : null}
+            <Fallback garments={garments} colourOf={colourOf} fmt={fmt} label={labels.rail} />
           </section>
           {railPanel ? (
             <RailPanel
@@ -586,8 +612,31 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
           onCheckout={props.onCheckout}
         />
       </Sheet>
+      <div ref={dipRef} className="hl-dip" aria-hidden="true" />
       <p ref={liveRef} className="hl-sr" aria-live="polite" />
     </div>
+  );
+}
+
+/** Without JavaScript (and for crawlers): a row of the pieces in front of the wall, each a link with its
+ * price, that scrolls sideways and snaps. Shown by `@media (scripting: none)` alone, with no inline script
+ * (L-DDAQ). */
+function Fallback({ garments, colourOf, fmt, label }: { garments: Garment[]; colourOf: (g: Garment) => Colourway; fmt: Fmt; label: string }) {
+  return (
+    <ul className="hl-fallback" aria-label={label}>
+      {garments.map((gm) => {
+        const ph = colourOf(gm).photo;
+        return (
+          <li key={gm.id}>
+            <a href={gm.href}>
+              <img src={ph.src} srcSet={ph.srcSet} sizes="40vw" width={ph.width} height={ph.height} alt={ph.alt} loading="lazy" decoding="async" />
+              <span className="hl-fallback-name">{gm.name}</span>
+              <span className="hl-fallback-price">{fmt(gm.price, gm.currency)}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

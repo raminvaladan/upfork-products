@@ -12,6 +12,8 @@ export type MotionOptions = {
   onFrame: (m: RailMotion) => void;
   /** called when the shown piece (the one nearest the front) changes */
   onIndex?: (index: number) => void;
+  /** reduced motion: the room dips to the wall's tone, and calls jump() at the bottom of the dip */
+  onDip?: (jump: () => void) => void;
   onSettle?: () => void;
 };
 
@@ -74,11 +76,16 @@ export class RailMotion {
   goTo(i: number) {
     const t = this.clamp(Math.round(i));
     if (this.reduced) {
-      this.pos = t;
-      this.vel = 0;
+      if (t === this.target) return;
       this.target = t;
-      this.emitIndex();
-      this.opts.onFrame(this);
+      const jump = () => {
+        this.pos = this.target;
+        this.vel = 0;
+        this.emitIndex();
+        this.opts.onFrame(this);
+      };
+      if (this.opts.onDip) this.opts.onDip(jump);
+      else jump();
       return;
     }
     this.target = t;
@@ -103,7 +110,8 @@ export class RailMotion {
   release(vel: number) {
     this.dragging = false;
     this.vel = vel;
-    const throwTo = this.pos + vel * 0.22;
+    // a flick throws the rail on by its speed, but never more than three pieces past where the finger let go
+    const throwTo = this.pos + Math.max(-3, Math.min(3, vel * 0.22));
     this.target = this.clamp(Math.round(throwTo));
     this.wake();
   }

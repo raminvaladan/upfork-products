@@ -27,12 +27,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 0.9889,
           "shadow": {
             "near": "/hangline/garments/g01-shadow-near.webp",
             "far": "/hangline/garments/g01-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRkoBAABXRUJQVlA4WAoAAAAQAAAADwAAEQAAQUxQSL0AAAARgGJt2zLl+b6ZwbUTXSPVWQFJm1bqQHR3ZwUe3aE6rMOdb973Kd8/a4iICQBgImi7f+pExCAw94uUQniNTRt7VRF9HsswBrBYJ5VUctdaWJTSCUnqPysRCqOXjl6nUwhbXDLmEz4Yg+w3qk/5lwNUUBkorAZa6YIcO4Ge+PqAef7HswpsU2POK8Id4ICvDPziHnDBtejYyML88FR0j8fAtXQjcEGugFPWhxPD4XA4KdzFTaC8IRFeg+zGIgAAVlA4IGYAAADQAwCdASoQABIAPxFysFAsJqSisAgBgCIJZgCdAfwAmvxOYXdGXgAA/t70p7AT+PAlD66Z8eFvWhhBhDhRGVVK4Az7ybznYDUC1isw460387Jj67zf1j0fgPyB9iehKBXrElmSAAA=",
+          "outline": "37.9% 0.0%, 36.3% 6.1%, 30.4% 10.1%, 22.4% 14.0%, 18.9% 18.1%, 16.8% 22.1%, 15.2% 26.1%, 14.0% 30.1%, 12.6% 34.2%, 11.5% 38.2%, 10.6% 42.2%, 9.7% 46.2%, 9.0% 50.2%, 8.4% 54.2%, 7.8% 58.2%, 7.3% 62.2%, 6.8% 66.3%, 6.6% 70.3%, 6.3% 74.3%, 6.1% 78.3%, 5.8% 82.4%, 5.8% 86.3%, 5.8% 90.3%, 6.6% 97.5%, 93.1% 97.5%, 93.8% 90.3%, 93.8% 86.3%, 93.8% 82.4%, 93.8% 78.3%, 93.6% 74.3%, 93.4% 70.3%, 93.1% 66.3%, 92.8% 62.2%, 92.3% 58.2%, 91.8% 54.2%, 91.3% 50.2%, 90.5% 46.2%, 89.8% 42.2%, 88.9% 38.2%, 87.8% 34.2%, 86.7% 30.1%, 85.3% 26.1%, 83.7% 22.1%, 81.5% 18.1%, 78.0% 14.0%, 69.6% 10.1%, 64.1% 6.1%, 62.4% 0.0%",
           "alt": "Lofta cropped puffer in butter, on a hanger"
         },
         "gallery": [
@@ -99,12 +101,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 0.9889,
           "shadow": {
             "near": "/hangline/garments/g01b-shadow-near.webp",
             "far": "/hangline/garments/g01b-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRlgBAABXRUJQVlA4WAoAAAAQAAAADwAAEQAAQUxQSMYAAAARgFvbtmplP/sGITTg7hqRk1HAJ9fQ3SXS2DN395wCGNRgkXPfu2d/ryEiJgCA4aD3+WUAjoGkWf8ky5DQMEOT7+Jp/TGdbhiAiV1ShEJemiZMlFFpCkX/sxGWjWFRpJBUMg/bxC1dSejxyTCQ/kpNCknhVyZQLCJCidesB5rpxlGELsNAJ12SQpKKXcAclSRVXAZWUtsEjqiZQIvHY+CKnx4T//EMeNRjeRWV1fU1DeWb+go4ZROStnILKAunmVa8bWW0lAJWUDggbAAAAPADAJ0BKhAAEgA/EXKwUCwmpKKwCAGAIglAE6ZQAE5DN/55vOS9zgAA/tPevmAoNRpnAEnWocMaCmMldd68UYnIr0q83eel7PNChUgliDZlkyLFDSUoaS1pzX+eAh5IVXvwX0WbaNB34AAAAA==",
+          "outline": "37.6% 0.0%, 36.1% 6.1%, 30.5% 10.1%, 22.6% 14.1%, 18.9% 18.1%, 16.8% 22.1%, 15.2% 26.2%, 14.0% 30.2%, 12.7% 34.2%, 11.7% 38.2%, 10.8% 42.2%, 10.1% 46.3%, 9.3% 50.3%, 8.7% 54.4%, 8.1% 58.4%, 7.7% 62.4%, 7.3% 66.4%, 6.8% 70.4%, 6.7% 74.5%, 6.3% 78.5%, 6.3% 82.5%, 6.2% 86.5%, 6.2% 90.6%, 6.7% 97.7%, 92.9% 97.7%, 93.4% 90.6%, 93.6% 86.5%, 93.6% 82.5%, 93.4% 78.5%, 93.3% 74.5%, 93.1% 70.4%, 92.7% 66.4%, 92.4% 62.4%, 91.9% 58.4%, 91.4% 54.4%, 91.0% 50.3%, 90.3% 46.3%, 89.4% 42.2%, 88.7% 38.2%, 87.5% 34.2%, 86.4% 30.2%, 85.2% 26.2%, 83.7% 22.1%, 81.7% 18.1%, 77.9% 14.1%, 69.9% 10.1%, 64.4% 6.1%, 62.6% 0.0%",
           "alt": "Lofta cropped puffer in ice, on a hanger"
         },
         "gallery": [
@@ -224,12 +228,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 1.0267,
           "shadow": {
             "near": "/hangline/garments/g02-shadow-near.webp",
             "far": "/hangline/garments/g02-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRm4BAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSMgAAAARgFvbtmplP/m4hp/I3SHyzN0yiEhphdALYFABg8hpwN0hcvf3ztnYfTVExAQAcGxkr25kwLHx1wY69smdJsAGYKF2hRQh5ythwbHKPPpCivCzwnJcjPOD/35wEi5Chyr/iR64QLEqjSp5wCA9k8cBYCTYMDBH3+RzBhEHFJNw0w7fU03Ky+RCL9hLah2VQb8KmkmKqKqKeKrlvdxfoHH6g+X1Mjt0cHLz9nZ1sdP/8JqaxSlERCamhOOjgYcrJ7avzILRam+zAFZQOCCAAAAAkAMAnQEqEAATAD8RcrBQLCakorAIAYAiCWMAuwAS87pu7ARHMAD+u2V3qCz1WGLGWRhaCWlww9tRXC/1SDdug+0aUPEgksfC1eiPbNFdEoV0qwJOM4qFHmtzEB+0VH7zOsjBKCgWomGTlL04/U/7WP93OOLH+dwIFq5JGx3AAAA=",
+          "outline": "40.2% 0.0%, 35.4% 6.0%, 25.8% 10.1%, 18.5% 14.1%, 15.1% 18.1%, 13.4% 22.1%, 12.0% 26.1%, 10.8% 30.1%, 9.6% 34.1%, 8.4% 38.2%, 7.5% 42.3%, 6.7% 46.3%, 5.8% 50.3%, 5.2% 54.3%, 4.6% 58.3%, 4.1% 62.4%, 3.7% 66.4%, 3.5% 70.4%, 3.3% 74.4%, 3.1% 78.4%, 3.1% 82.4%, 3.0% 86.5%, 3.9% 90.5%, 4.1% 97.5%, 94.5% 97.5%, 94.9% 90.5%, 95.9% 86.5%, 96.1% 82.4%, 96.1% 78.4%, 96.1% 74.4%, 95.9% 70.4%, 95.7% 66.4%, 95.4% 62.4%, 95.0% 58.3%, 94.4% 54.3%, 93.7% 50.3%, 93.0% 46.3%, 92.1% 42.3%, 91.2% 38.2%, 90.1% 34.1%, 89.0% 30.1%, 87.8% 26.1%, 86.3% 22.1%, 84.6% 18.1%, 81.5% 14.1%, 74.0% 10.1%, 64.5% 6.0%, 59.6% 0.0%",
           "alt": "Brecken varsity jacket in forest and cream, on a hanger"
         },
         "gallery": [
@@ -248,7 +254,7 @@ export const garments: (Garment & { standIn?: string })[] = [
             "srcSet": "/hangline/garments/g02-back-480.webp 480w, /hangline/garments/g02-back-760.webp 760w",
             "width": 760,
             "height": 924,
-            "lqip": "data:image/webp;base64,UklGRm4BAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSNYAAAARgGPb2rHn+fT/K+lT2XY627ZRZzCpVGYaNmvbtv2998ZjiIgJEBFDl+j9eR8xDPmpi1Tskgv5IrqI6JI4RSpFjiWIJroW+cYPRSibbzGabkonXwkCeGWPmJq1ARsgCIV1U5NwAPwFUCEibfwAQAD4YJNIJ9/x5zs7REZogyAIfrBPHJtU+FNxxXS/JUAQBBUv3KJt4p98CUonAIIgqIj4YoK2+tUmmVDFgzn+OfTMpAwMtG9s7u7t722v1p++B/uzVxyWw+l0WJpsPri6ZIdo8qeWmGEAVlA4IHIAAADwAwCdASoQABMAPxFysFAsJqSisAgBgCIJYwC7ACB9F5tyaUHqW2oAAP7NFPPTueeb0YoV3uBaW4vfQrwCbwAsa8nl3nRX1IbovXJk0M4C+msGbIOZ1HmtzEB9fb8Jl/Q/vvcQ51Wjl2PLuv/FEzroMAA=",
+            "lqip": "data:image/webp;base64,UklGRnABAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSNUAAAARgGPb2rHn+fT/K+lT2XY627ZRZzCpVGYaNmvbtv2998ZjiIgJEBFDl+j9eR8xDPmpi1Tskov5IrqI6JI4RSpFjiWIJroW+cYPRSibbzGabkonXwECeGWPmJq1AfsHYWPd1CQcP4mfKkSkjR8gCAIfbBLp5Dv+fGeHyAhtEATBD/aJY5MKfyqumO63BAmCoOKFW7RN/JMvQekESBAEFRFfTNBWv9okE6p4MMc/h56ZlIGB9o3N3f39ve3V+tP3YH/2isNyOJ0OS5PNB1eX7BBN/tQSMwwAVlA4IHQAAADwAwCdASoQABMAPxFysVAsJqSisAgBgCIJYwC7ACB9F5tyaUHqW2oAAP7NFPPTueeb0YoV3uBaW4vfQrwCbwAsa8nl3nRX1IbovXJk0M4C+msGbIOZ1HmtzEB9fb8Jl/Q/vvcQ51Wjl2PLuwBJd90X3zAAAA==",
             "alt": "Brecken varsity jacket in forest and cream, from the back"
           },
           {
@@ -349,12 +355,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0023
           ],
+          "size": 0.9511,
           "shadow": {
             "near": "/hangline/garments/g03-shadow-near.webp",
             "far": "/hangline/garments/g03-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRlwBAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSMcAAAARgF3btrFn3/PFtp5s2zYfVUYa+JNWkgaSCtyAS7DNe8/+XUNETAAA8dB1fNELTxBqgKUP8msZMAAMKrZJ58idahiIKbyhU1Id74uMxMLHH4b94TpiBQdqw1k9giD1gRpO+ZQONFEZUdkKLNFG+ucq4ON/NBvAZnRbwC5tJMtdyAWtaoiq5blk3jBUlaGXaSUfvHz6J0n3/MTHguZ/jmVV1LS21NbmrPGleFh/SxBx0X1ULfAx1XgiIrGmj2xInxhBeIPU1ZkkAFZQOCBuAAAAkAMAnQEqEAATAD8RcrBQLCakorAIAYAiCUdwAxgA4Zqcevo6AAD+6veSC8Lf1P68vIZ7RHjQ2JteBJiUzTVwlpZtBoIAIgJykWp7WEBZb0LupLuKwgHPL2inIN30SB5IsoxvlI/uZ6UU6GKrDAA=",
+          "outline": "39.2% 0.0%, 34.0% 6.1%, 26.8% 10.2%, 19.3% 14.1%, 16.3% 18.2%, 14.3% 22.2%, 12.9% 26.2%, 11.8% 30.3%, 11.0% 34.2%, 10.0% 38.3%, 9.2% 42.3%, 8.4% 46.3%, 7.7% 50.4%, 7.1% 54.3%, 6.4% 58.4%, 5.9% 62.4%, 5.4% 66.4%, 4.9% 70.4%, 4.5% 74.4%, 4.2% 78.4%, 3.8% 82.4%, 3.4% 86.4%, 3.2% 90.5%, 2.8% 97.5%, 96.1% 97.5%, 95.9% 90.5%, 95.8% 86.4%, 95.7% 82.4%, 95.4% 78.4%, 95.2% 74.4%, 95.0% 70.4%, 94.6% 66.4%, 94.1% 62.4%, 93.6% 58.4%, 93.0% 54.3%, 92.3% 50.4%, 91.6% 46.3%, 90.8% 42.3%, 90.1% 38.3%, 89.2% 34.2%, 88.2% 30.3%, 87.1% 26.2%, 85.8% 22.2%, 83.7% 18.2%, 80.7% 14.1%, 73.2% 10.2%, 66.0% 6.1%, 60.9% 0.0%",
           "alt": "Dunmo boxy leather jacket in chocolate, on a hanger"
         },
         "gallery": [
@@ -474,12 +482,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 1.0033,
           "shadow": {
             "near": "/hangline/garments/g04-shadow-near.webp",
             "far": "/hangline/garments/g04-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRkwBAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSLoAAAARgJtt27HnfvHHqFLZSWW01iTpnClSmRvYmgJVSqez+eIOvvefISImAIBUqD48roSW+C+A9nvyoRMQAASqtknnyKVSCAiRdU3nSe94mSmExjA/GfnJHmiFfW+jjF+DQuIlXZTjiQZKLH2UpykEumkZtOwGemlChn3AZHwTwA5tyHIb4ogu5HiAtCv6kOdFSv4Lv02Yj9nVjnF/VjT5t5GJ+cmx0dmZ2QXamm5eIZz2xca09jYV08Hm5mRWUDggbAAAAPADAJ0BKhAAEwA/EXKwUCwmpKKwCAGAIgljAJ0ygAEtFbhJY0p1ogAA/LFvFuY9fFo9IrzYv5I1jiSHC6tZpxh2TShZqI53p2KkJ93cRi9bh2Uh12PAfTLlCy7NbSDXuIkpmM44BmL8MxAAAA==",
+          "outline": "39.5% 0.0%, 35.1% 6.0%, 26.9% 10.1%, 19.1% 14.1%, 16.5% 18.1%, 14.4% 22.1%, 13.3% 26.1%, 11.9% 30.2%, 11.3% 34.2%, 10.4% 38.2%, 9.6% 42.2%, 8.8% 46.3%, 8.1% 50.3%, 7.3% 54.3%, 6.8% 58.4%, 6.1% 62.3%, 5.6% 66.4%, 5.1% 70.4%, 4.5% 74.4%, 4.1% 78.5%, 3.7% 82.5%, 3.5% 86.5%, 3.2% 90.5%, 3.1% 97.6%, 96.4% 97.6%, 96.3% 90.5%, 96.0% 86.5%, 95.9% 82.5%, 95.6% 78.5%, 95.3% 74.4%, 94.8% 70.4%, 94.4% 66.4%, 93.9% 62.3%, 93.2% 58.4%, 92.5% 54.3%, 91.9% 50.3%, 91.2% 46.3%, 90.4% 42.2%, 89.5% 38.2%, 88.5% 34.2%, 87.6% 30.2%, 86.5% 26.1%, 85.2% 22.1%, 83.2% 18.1%, 80.5% 14.1%, 72.8% 10.1%, 65.1% 6.0%, 60.4% 0.0%",
           "alt": "Fadel oversized denim jacket in light vintage, on a hanger"
         },
         "gallery": [
@@ -599,12 +609,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 0.9889,
           "shadow": {
             "near": "/hangline/garments/g01b-shadow-near.webp",
             "far": "/hangline/garments/g01b-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRlgBAABXRUJQVlA4WAoAAAAQAAAADwAAEQAAQUxQSMYAAAARgFvbtmplP/sGITTg7hqRk1HAJ9fQ3SXS2DN395wCGNRgkXPfu2d/ryEiJgCA4aD3+WUAjoGkWf8ky5DQMEOT7+Jp/TGdbhiAiV1ShEJemiZMlFFpCkX/sxGWjWFRpJBUMg/bxC1dSejxyTCQ/kpNCknhVyZQLCJCidesB5rpxlGELsNAJ12SQpKKXcAclSRVXAZWUtsEjqiZQIvHY+CKnx4T//EMeNRjeRWV1fU1DeWb+go4ZROStnILKAunmVa8bWW0lAJWUDggbAAAAPADAJ0BKhAAEgA/EXKwUCwmpKKwCAGAIglAE6ZQAE5DN/55vOS9zgAA/tPevmAoNRpnAEnWocMaCmMldd68UYnIr0q83eel7PNChUgliDZlkyLFDSUoaS1pzX+eAh5IVXvwX0WbaNB34AAAAA==",
+          "outline": "37.6% 0.0%, 36.1% 6.1%, 30.5% 10.1%, 22.6% 14.1%, 18.9% 18.1%, 16.8% 22.1%, 15.2% 26.2%, 14.0% 30.2%, 12.7% 34.2%, 11.7% 38.2%, 10.8% 42.2%, 10.1% 46.3%, 9.3% 50.3%, 8.7% 54.4%, 8.1% 58.4%, 7.7% 62.4%, 7.3% 66.4%, 6.8% 70.4%, 6.7% 74.5%, 6.3% 78.5%, 6.3% 82.5%, 6.2% 86.5%, 6.2% 90.6%, 6.7% 97.7%, 92.9% 97.7%, 93.4% 90.6%, 93.6% 86.5%, 93.6% 82.5%, 93.4% 78.5%, 93.3% 74.5%, 93.1% 70.4%, 92.7% 66.4%, 92.4% 62.4%, 91.9% 58.4%, 91.4% 54.4%, 91.0% 50.3%, 90.3% 46.3%, 89.4% 42.2%, 88.7% 38.2%, 87.5% 34.2%, 86.4% 30.2%, 85.2% 26.2%, 83.7% 22.1%, 81.7% 18.1%, 77.9% 14.1%, 69.9% 10.1%, 64.4% 6.1%, 62.6% 0.0%",
           "alt": "Lofta cropped puffer in ice, on a hanger"
         },
         "gallery": [
@@ -671,12 +683,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 0.9889,
           "shadow": {
             "near": "/hangline/garments/g01-shadow-near.webp",
             "far": "/hangline/garments/g01-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRkoBAABXRUJQVlA4WAoAAAAQAAAADwAAEQAAQUxQSL0AAAARgGJt2zLl+b6ZwbUTXSPVWQFJm1bqQHR3ZwUe3aE6rMOdb973Kd8/a4iICQBgImi7f+pExCAw94uUQniNTRt7VRF9HsswBrBYJ5VUctdaWJTSCUnqPysRCqOXjl6nUwhbXDLmEz4Yg+w3qk/5lwNUUBkorAZa6YIcO4Ge+PqAef7HswpsU2POK8Id4ICvDPziHnDBtejYyML88FR0j8fAtXQjcEGugFPWhxPD4XA4KdzFTaC8IRFeg+zGIgAAVlA4IGYAAADQAwCdASoQABIAPxFysFAsJqSisAgBgCIJZgCdAfwAmvxOYXdGXgAA/t70p7AT+PAlD66Z8eFvWhhBhDhRGVVK4Az7ybznYDUC1isw460387Jj67zf1j0fgPyB9iehKBXrElmSAAA=",
+          "outline": "37.9% 0.0%, 36.3% 6.1%, 30.4% 10.1%, 22.4% 14.0%, 18.9% 18.1%, 16.8% 22.1%, 15.2% 26.1%, 14.0% 30.1%, 12.6% 34.2%, 11.5% 38.2%, 10.6% 42.2%, 9.7% 46.2%, 9.0% 50.2%, 8.4% 54.2%, 7.8% 58.2%, 7.3% 62.2%, 6.8% 66.3%, 6.6% 70.3%, 6.3% 74.3%, 6.1% 78.3%, 5.8% 82.4%, 5.8% 86.3%, 5.8% 90.3%, 6.6% 97.5%, 93.1% 97.5%, 93.8% 90.3%, 93.8% 86.3%, 93.8% 82.4%, 93.8% 78.3%, 93.6% 74.3%, 93.4% 70.3%, 93.1% 66.3%, 92.8% 62.2%, 92.3% 58.2%, 91.8% 54.2%, 91.3% 50.2%, 90.5% 46.2%, 89.8% 42.2%, 88.9% 38.2%, 87.8% 34.2%, 86.7% 30.1%, 85.3% 26.1%, 83.7% 22.1%, 81.5% 18.1%, 78.0% 14.0%, 69.6% 10.1%, 64.1% 6.1%, 62.4% 0.0%",
           "alt": "Lofta cropped puffer in butter, on a hanger"
         },
         "gallery": [
@@ -797,12 +811,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 1.0267,
           "shadow": {
             "near": "/hangline/garments/g02-shadow-near.webp",
             "far": "/hangline/garments/g02-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRm4BAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSMgAAAARgFvbtmplP/m4hp/I3SHyzN0yiEhphdALYFABg8hpwN0hcvf3ztnYfTVExAQAcGxkr25kwLHx1wY69smdJsAGYKF2hRQh5ythwbHKPPpCivCzwnJcjPOD/35wEi5Chyr/iR64QLEqjSp5wCA9k8cBYCTYMDBH3+RzBhEHFJNw0w7fU03Ky+RCL9hLah2VQb8KmkmKqKqKeKrlvdxfoHH6g+X1Mjt0cHLz9nZ1sdP/8JqaxSlERCamhOOjgYcrJ7avzILRam+zAFZQOCCAAAAAkAMAnQEqEAATAD8RcrBQLCakorAIAYAiCWMAuwAS87pu7ARHMAD+u2V3qCz1WGLGWRhaCWlww9tRXC/1SDdug+0aUPEgksfC1eiPbNFdEoV0qwJOM4qFHmtzEB+0VH7zOsjBKCgWomGTlL04/U/7WP93OOLH+dwIFq5JGx3AAAA=",
+          "outline": "40.2% 0.0%, 35.4% 6.0%, 25.8% 10.1%, 18.5% 14.1%, 15.1% 18.1%, 13.4% 22.1%, 12.0% 26.1%, 10.8% 30.1%, 9.6% 34.1%, 8.4% 38.2%, 7.5% 42.3%, 6.7% 46.3%, 5.8% 50.3%, 5.2% 54.3%, 4.6% 58.3%, 4.1% 62.4%, 3.7% 66.4%, 3.5% 70.4%, 3.3% 74.4%, 3.1% 78.4%, 3.1% 82.4%, 3.0% 86.5%, 3.9% 90.5%, 4.1% 97.5%, 94.5% 97.5%, 94.9% 90.5%, 95.9% 86.5%, 96.1% 82.4%, 96.1% 78.4%, 96.1% 74.4%, 95.9% 70.4%, 95.7% 66.4%, 95.4% 62.4%, 95.0% 58.3%, 94.4% 54.3%, 93.7% 50.3%, 93.0% 46.3%, 92.1% 42.3%, 91.2% 38.2%, 90.1% 34.1%, 89.0% 30.1%, 87.8% 26.1%, 86.3% 22.1%, 84.6% 18.1%, 81.5% 14.1%, 74.0% 10.1%, 64.5% 6.0%, 59.6% 0.0%",
           "alt": "Brecken varsity jacket in forest and cream, on a hanger"
         },
         "gallery": [
@@ -821,7 +837,7 @@ export const garments: (Garment & { standIn?: string })[] = [
             "srcSet": "/hangline/garments/g02-back-480.webp 480w, /hangline/garments/g02-back-760.webp 760w",
             "width": 760,
             "height": 924,
-            "lqip": "data:image/webp;base64,UklGRm4BAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSNYAAAARgGPb2rHn+fT/K+lT2XY627ZRZzCpVGYaNmvbtv2998ZjiIgJEBFDl+j9eR8xDPmpi1Tskgv5IrqI6JI4RSpFjiWIJroW+cYPRSibbzGabkonXwkCeGWPmJq1ARsgCIV1U5NwAPwFUCEibfwAQAD4YJNIJ9/x5zs7REZogyAIfrBPHJtU+FNxxXS/JUAQBBUv3KJt4p98CUonAIIgqIj4YoK2+tUmmVDFgzn+OfTMpAwMtG9s7u7t722v1p++B/uzVxyWw+l0WJpsPri6ZIdo8qeWmGEAVlA4IHIAAADwAwCdASoQABMAPxFysFAsJqSisAgBgCIJYwC7ACB9F5tyaUHqW2oAAP7NFPPTueeb0YoV3uBaW4vfQrwCbwAsa8nl3nRX1IbovXJk0M4C+msGbIOZ1HmtzEB9fb8Jl/Q/vvcQ51Wjl2PLuv/FEzroMAA=",
+            "lqip": "data:image/webp;base64,UklGRnABAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSNUAAAARgGPb2rHn+fT/K+lT2XY627ZRZzCpVGYaNmvbtv2998ZjiIgJEBFDl+j9eR8xDPmpi1Tskov5IrqI6JI4RSpFjiWIJroW+cYPRSibbzGabkonXwECeGWPmJq1AfsHYWPd1CQcP4mfKkSkjR8gCAIfbBLp5Dv+fGeHyAhtEATBD/aJY5MKfyqumO63BAmCoOKFW7RN/JMvQekESBAEFRFfTNBWv9okE6p4MMc/h56ZlIGB9o3N3f39ve3V+tP3YH/2isNyOJ0OS5PNB1eX7BBN/tQSMwwAVlA4IHQAAADwAwCdASoQABMAPxFysVAsJqSisAgBgCIJYwC7ACB9F5tyaUHqW2oAAP7NFPPTueeb0YoV3uBaW4vfQrwCbwAsa8nl3nRX1IbovXJk0M4C+msGbIOZ1HmtzEB9fb8Jl/Q/vvcQ51Wjl2PLuwBJd90X3zAAAA==",
             "alt": "Brecken varsity jacket in forest and cream, from the back"
           },
           {
@@ -923,12 +939,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0023
           ],
+          "size": 0.9511,
           "shadow": {
             "near": "/hangline/garments/g03-shadow-near.webp",
             "far": "/hangline/garments/g03-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRlwBAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSMcAAAARgF3btrFn3/PFtp5s2zYfVUYa+JNWkgaSCtyAS7DNe8/+XUNETAAA8dB1fNELTxBqgKUP8msZMAAMKrZJ58idahiIKbyhU1Id74uMxMLHH4b94TpiBQdqw1k9giD1gRpO+ZQONFEZUdkKLNFG+ucq4ON/NBvAZnRbwC5tJMtdyAWtaoiq5blk3jBUlaGXaSUfvHz6J0n3/MTHguZ/jmVV1LS21NbmrPGleFh/SxBx0X1ULfAx1XgiIrGmj2xInxhBeIPU1ZkkAFZQOCBuAAAAkAMAnQEqEAATAD8RcrBQLCakorAIAYAiCUdwAxgA4Zqcevo6AAD+6veSC8Lf1P68vIZ7RHjQ2JteBJiUzTVwlpZtBoIAIgJykWp7WEBZb0LupLuKwgHPL2inIN30SB5IsoxvlI/uZ6UU6GKrDAA=",
+          "outline": "39.2% 0.0%, 34.0% 6.1%, 26.8% 10.2%, 19.3% 14.1%, 16.3% 18.2%, 14.3% 22.2%, 12.9% 26.2%, 11.8% 30.3%, 11.0% 34.2%, 10.0% 38.3%, 9.2% 42.3%, 8.4% 46.3%, 7.7% 50.4%, 7.1% 54.3%, 6.4% 58.4%, 5.9% 62.4%, 5.4% 66.4%, 4.9% 70.4%, 4.5% 74.4%, 4.2% 78.4%, 3.8% 82.4%, 3.4% 86.4%, 3.2% 90.5%, 2.8% 97.5%, 96.1% 97.5%, 95.9% 90.5%, 95.8% 86.4%, 95.7% 82.4%, 95.4% 78.4%, 95.2% 74.4%, 95.0% 70.4%, 94.6% 66.4%, 94.1% 62.4%, 93.6% 58.4%, 93.0% 54.3%, 92.3% 50.4%, 91.6% 46.3%, 90.8% 42.3%, 90.1% 38.3%, 89.2% 34.2%, 88.2% 30.3%, 87.1% 26.2%, 85.8% 22.2%, 83.7% 18.2%, 80.7% 14.1%, 73.2% 10.2%, 66.0% 6.1%, 60.9% 0.0%",
           "alt": "Dunmo boxy leather jacket in chocolate, on a hanger"
         },
         "gallery": [
@@ -1049,12 +1067,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 0.9889,
           "shadow": {
             "near": "/hangline/garments/g01-shadow-near.webp",
             "far": "/hangline/garments/g01-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRkoBAABXRUJQVlA4WAoAAAAQAAAADwAAEQAAQUxQSL0AAAARgGJt2zLl+b6ZwbUTXSPVWQFJm1bqQHR3ZwUe3aE6rMOdb973Kd8/a4iICQBgImi7f+pExCAw94uUQniNTRt7VRF9HsswBrBYJ5VUctdaWJTSCUnqPysRCqOXjl6nUwhbXDLmEz4Yg+w3qk/5lwNUUBkorAZa6YIcO4Ge+PqAef7HswpsU2POK8Id4ICvDPziHnDBtejYyML88FR0j8fAtXQjcEGugFPWhxPD4XA4KdzFTaC8IRFeg+zGIgAAVlA4IGYAAADQAwCdASoQABIAPxFysFAsJqSisAgBgCIJZgCdAfwAmvxOYXdGXgAA/t70p7AT+PAlD66Z8eFvWhhBhDhRGVVK4Az7ybznYDUC1isw460387Jj67zf1j0fgPyB9iehKBXrElmSAAA=",
+          "outline": "37.9% 0.0%, 36.3% 6.1%, 30.4% 10.1%, 22.4% 14.0%, 18.9% 18.1%, 16.8% 22.1%, 15.2% 26.1%, 14.0% 30.1%, 12.6% 34.2%, 11.5% 38.2%, 10.6% 42.2%, 9.7% 46.2%, 9.0% 50.2%, 8.4% 54.2%, 7.8% 58.2%, 7.3% 62.2%, 6.8% 66.3%, 6.6% 70.3%, 6.3% 74.3%, 6.1% 78.3%, 5.8% 82.4%, 5.8% 86.3%, 5.8% 90.3%, 6.6% 97.5%, 93.1% 97.5%, 93.8% 90.3%, 93.8% 86.3%, 93.8% 82.4%, 93.8% 78.3%, 93.6% 74.3%, 93.4% 70.3%, 93.1% 66.3%, 92.8% 62.2%, 92.3% 58.2%, 91.8% 54.2%, 91.3% 50.2%, 90.5% 46.2%, 89.8% 42.2%, 88.9% 38.2%, 87.8% 34.2%, 86.7% 30.1%, 85.3% 26.1%, 83.7% 22.1%, 81.5% 18.1%, 78.0% 14.0%, 69.6% 10.1%, 64.1% 6.1%, 62.4% 0.0%",
           "alt": "Lofta cropped puffer in butter, on a hanger"
         },
         "gallery": [
@@ -1121,12 +1141,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 0.9889,
           "shadow": {
             "near": "/hangline/garments/g01b-shadow-near.webp",
             "far": "/hangline/garments/g01b-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRlgBAABXRUJQVlA4WAoAAAAQAAAADwAAEQAAQUxQSMYAAAARgFvbtmplP/sGITTg7hqRk1HAJ9fQ3SXS2DN395wCGNRgkXPfu2d/ryEiJgCA4aD3+WUAjoGkWf8ky5DQMEOT7+Jp/TGdbhiAiV1ShEJemiZMlFFpCkX/sxGWjWFRpJBUMg/bxC1dSejxyTCQ/kpNCknhVyZQLCJCidesB5rpxlGELsNAJ12SQpKKXcAclSRVXAZWUtsEjqiZQIvHY+CKnx4T//EMeNRjeRWV1fU1DeWb+go4ZROStnILKAunmVa8bWW0lAJWUDggbAAAAPADAJ0BKhAAEgA/EXKwUCwmpKKwCAGAIglAE6ZQAE5DN/55vOS9zgAA/tPevmAoNRpnAEnWocMaCmMldd68UYnIr0q83eel7PNChUgliDZlkyLFDSUoaS1pzX+eAh5IVXvwX0WbaNB34AAAAA==",
+          "outline": "37.6% 0.0%, 36.1% 6.1%, 30.5% 10.1%, 22.6% 14.1%, 18.9% 18.1%, 16.8% 22.1%, 15.2% 26.2%, 14.0% 30.2%, 12.7% 34.2%, 11.7% 38.2%, 10.8% 42.2%, 10.1% 46.3%, 9.3% 50.3%, 8.7% 54.4%, 8.1% 58.4%, 7.7% 62.4%, 7.3% 66.4%, 6.8% 70.4%, 6.7% 74.5%, 6.3% 78.5%, 6.3% 82.5%, 6.2% 86.5%, 6.2% 90.6%, 6.7% 97.7%, 92.9% 97.7%, 93.4% 90.6%, 93.6% 86.5%, 93.6% 82.5%, 93.4% 78.5%, 93.3% 74.5%, 93.1% 70.4%, 92.7% 66.4%, 92.4% 62.4%, 91.9% 58.4%, 91.4% 54.4%, 91.0% 50.3%, 90.3% 46.3%, 89.4% 42.2%, 88.7% 38.2%, 87.5% 34.2%, 86.4% 30.2%, 85.2% 26.2%, 83.7% 22.1%, 81.7% 18.1%, 77.9% 14.1%, 69.9% 10.1%, 64.4% 6.1%, 62.6% 0.0%",
           "alt": "Lofta cropped puffer in ice, on a hanger"
         },
         "gallery": [
@@ -1247,12 +1269,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 1.0033,
           "shadow": {
             "near": "/hangline/garments/g04-shadow-near.webp",
             "far": "/hangline/garments/g04-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRkwBAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSLoAAAARgJtt27HnfvHHqFLZSWW01iTpnClSmRvYmgJVSqez+eIOvvefISImAIBUqD48roSW+C+A9nvyoRMQAASqtknnyKVSCAiRdU3nSe94mSmExjA/GfnJHmiFfW+jjF+DQuIlXZTjiQZKLH2UpykEumkZtOwGemlChn3AZHwTwA5tyHIb4ogu5HiAtCv6kOdFSv4Lv02Yj9nVjnF/VjT5t5GJ+cmx0dmZ2QXamm5eIZz2xca09jYV08Hm5mRWUDggbAAAAPADAJ0BKhAAEwA/EXKwUCwmpKKwCAGAIgljAJ0ygAEtFbhJY0p1ogAA/LFvFuY9fFo9IrzYv5I1jiSHC6tZpxh2TShZqI53p2KkJ93cRi9bh2Uh12PAfTLlCy7NbSDXuIkpmM44BmL8MxAAAA==",
+          "outline": "39.5% 0.0%, 35.1% 6.0%, 26.9% 10.1%, 19.1% 14.1%, 16.5% 18.1%, 14.4% 22.1%, 13.3% 26.1%, 11.9% 30.2%, 11.3% 34.2%, 10.4% 38.2%, 9.6% 42.2%, 8.8% 46.3%, 8.1% 50.3%, 7.3% 54.3%, 6.8% 58.4%, 6.1% 62.3%, 5.6% 66.4%, 5.1% 70.4%, 4.5% 74.4%, 4.1% 78.5%, 3.7% 82.5%, 3.5% 86.5%, 3.2% 90.5%, 3.1% 97.6%, 96.4% 97.6%, 96.3% 90.5%, 96.0% 86.5%, 95.9% 82.5%, 95.6% 78.5%, 95.3% 74.4%, 94.8% 70.4%, 94.4% 66.4%, 93.9% 62.3%, 93.2% 58.4%, 92.5% 54.3%, 91.9% 50.3%, 91.2% 46.3%, 90.4% 42.2%, 89.5% 38.2%, 88.5% 34.2%, 87.6% 30.2%, 86.5% 26.1%, 85.2% 22.1%, 83.2% 18.1%, 80.5% 14.1%, 72.8% 10.1%, 65.1% 6.0%, 60.4% 0.0%",
           "alt": "Fadel oversized denim jacket in light vintage, on a hanger"
         },
         "gallery": [
@@ -1373,12 +1397,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 1.0267,
           "shadow": {
             "near": "/hangline/garments/g02-shadow-near.webp",
             "far": "/hangline/garments/g02-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRm4BAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSMgAAAARgFvbtmplP/m4hp/I3SHyzN0yiEhphdALYFABg8hpwN0hcvf3ztnYfTVExAQAcGxkr25kwLHx1wY69smdJsAGYKF2hRQh5ythwbHKPPpCivCzwnJcjPOD/35wEi5Chyr/iR64QLEqjSp5wCA9k8cBYCTYMDBH3+RzBhEHFJNw0w7fU03Ky+RCL9hLah2VQb8KmkmKqKqKeKrlvdxfoHH6g+X1Mjt0cHLz9nZ1sdP/8JqaxSlERCamhOOjgYcrJ7avzILRam+zAFZQOCCAAAAAkAMAnQEqEAATAD8RcrBQLCakorAIAYAiCWMAuwAS87pu7ARHMAD+u2V3qCz1WGLGWRhaCWlww9tRXC/1SDdug+0aUPEgksfC1eiPbNFdEoV0qwJOM4qFHmtzEB+0VH7zOsjBKCgWomGTlL04/U/7WP93OOLH+dwIFq5JGx3AAAA=",
+          "outline": "40.2% 0.0%, 35.4% 6.0%, 25.8% 10.1%, 18.5% 14.1%, 15.1% 18.1%, 13.4% 22.1%, 12.0% 26.1%, 10.8% 30.1%, 9.6% 34.1%, 8.4% 38.2%, 7.5% 42.3%, 6.7% 46.3%, 5.8% 50.3%, 5.2% 54.3%, 4.6% 58.3%, 4.1% 62.4%, 3.7% 66.4%, 3.5% 70.4%, 3.3% 74.4%, 3.1% 78.4%, 3.1% 82.4%, 3.0% 86.5%, 3.9% 90.5%, 4.1% 97.5%, 94.5% 97.5%, 94.9% 90.5%, 95.9% 86.5%, 96.1% 82.4%, 96.1% 78.4%, 96.1% 74.4%, 95.9% 70.4%, 95.7% 66.4%, 95.4% 62.4%, 95.0% 58.3%, 94.4% 54.3%, 93.7% 50.3%, 93.0% 46.3%, 92.1% 42.3%, 91.2% 38.2%, 90.1% 34.1%, 89.0% 30.1%, 87.8% 26.1%, 86.3% 22.1%, 84.6% 18.1%, 81.5% 14.1%, 74.0% 10.1%, 64.5% 6.0%, 59.6% 0.0%",
           "alt": "Brecken varsity jacket in forest and cream, on a hanger"
         },
         "gallery": [
@@ -1397,7 +1423,7 @@ export const garments: (Garment & { standIn?: string })[] = [
             "srcSet": "/hangline/garments/g02-back-480.webp 480w, /hangline/garments/g02-back-760.webp 760w",
             "width": 760,
             "height": 924,
-            "lqip": "data:image/webp;base64,UklGRm4BAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSNYAAAARgGPb2rHn+fT/K+lT2XY627ZRZzCpVGYaNmvbtv2998ZjiIgJEBFDl+j9eR8xDPmpi1Tskgv5IrqI6JI4RSpFjiWIJroW+cYPRSibbzGabkonXwkCeGWPmJq1ARsgCIV1U5NwAPwFUCEibfwAQAD4YJNIJ9/x5zs7REZogyAIfrBPHJtU+FNxxXS/JUAQBBUv3KJt4p98CUonAIIgqIj4YoK2+tUmmVDFgzn+OfTMpAwMtG9s7u7t722v1p++B/uzVxyWw+l0WJpsPri6ZIdo8qeWmGEAVlA4IHIAAADwAwCdASoQABMAPxFysFAsJqSisAgBgCIJYwC7ACB9F5tyaUHqW2oAAP7NFPPTueeb0YoV3uBaW4vfQrwCbwAsa8nl3nRX1IbovXJk0M4C+msGbIOZ1HmtzEB9fb8Jl/Q/vvcQ51Wjl2PLuv/FEzroMAA=",
+            "lqip": "data:image/webp;base64,UklGRnABAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSNUAAAARgGPb2rHn+fT/K+lT2XY627ZRZzCpVGYaNmvbtv2998ZjiIgJEBFDl+j9eR8xDPmpi1Tskov5IrqI6JI4RSpFjiWIJroW+cYPRSibbzGabkonXwECeGWPmJq1AfsHYWPd1CQcP4mfKkSkjR8gCAIfbBLp5Dv+fGeHyAhtEATBD/aJY5MKfyqumO63BAmCoOKFW7RN/JMvQekESBAEFRFfTNBWv9okE6p4MMc/h56ZlIGB9o3N3f39ve3V+tP3YH/2isNyOJ0OS5PNB1eX7BBN/tQSMwwAVlA4IHQAAADwAwCdASoQABMAPxFysVAsJqSisAgBgCIJYwC7ACB9F5tyaUHqW2oAAP7NFPPTueeb0YoV3uBaW4vfQrwCbwAsa8nl3nRX1IbovXJk0M4C+msGbIOZ1HmtzEB9fb8Jl/Q/vvcQ51Wjl2PLuwBJd90X3zAAAA==",
             "alt": "Brecken varsity jacket in forest and cream, from the back"
           },
           {
@@ -1499,12 +1525,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 0.9889,
           "shadow": {
             "near": "/hangline/garments/g01b-shadow-near.webp",
             "far": "/hangline/garments/g01b-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRlgBAABXRUJQVlA4WAoAAAAQAAAADwAAEQAAQUxQSMYAAAARgFvbtmplP/sGITTg7hqRk1HAJ9fQ3SXS2DN395wCGNRgkXPfu2d/ryEiJgCA4aD3+WUAjoGkWf8ky5DQMEOT7+Jp/TGdbhiAiV1ShEJemiZMlFFpCkX/sxGWjWFRpJBUMg/bxC1dSejxyTCQ/kpNCknhVyZQLCJCidesB5rpxlGELsNAJ12SQpKKXcAclSRVXAZWUtsEjqiZQIvHY+CKnx4T//EMeNRjeRWV1fU1DeWb+go4ZROStnILKAunmVa8bWW0lAJWUDggbAAAAPADAJ0BKhAAEgA/EXKwUCwmpKKwCAGAIglAE6ZQAE5DN/55vOS9zgAA/tPevmAoNRpnAEnWocMaCmMldd68UYnIr0q83eel7PNChUgliDZlkyLFDSUoaS1pzX+eAh5IVXvwX0WbaNB34AAAAA==",
+          "outline": "37.6% 0.0%, 36.1% 6.1%, 30.5% 10.1%, 22.6% 14.1%, 18.9% 18.1%, 16.8% 22.1%, 15.2% 26.2%, 14.0% 30.2%, 12.7% 34.2%, 11.7% 38.2%, 10.8% 42.2%, 10.1% 46.3%, 9.3% 50.3%, 8.7% 54.4%, 8.1% 58.4%, 7.7% 62.4%, 7.3% 66.4%, 6.8% 70.4%, 6.7% 74.5%, 6.3% 78.5%, 6.3% 82.5%, 6.2% 86.5%, 6.2% 90.6%, 6.7% 97.7%, 92.9% 97.7%, 93.4% 90.6%, 93.6% 86.5%, 93.6% 82.5%, 93.4% 78.5%, 93.3% 74.5%, 93.1% 70.4%, 92.7% 66.4%, 92.4% 62.4%, 91.9% 58.4%, 91.4% 54.4%, 91.0% 50.3%, 90.3% 46.3%, 89.4% 42.2%, 88.7% 38.2%, 87.5% 34.2%, 86.4% 30.2%, 85.2% 26.2%, 83.7% 22.1%, 81.7% 18.1%, 77.9% 14.1%, 69.9% 10.1%, 64.4% 6.1%, 62.6% 0.0%",
           "alt": "Lofta cropped puffer in ice, on a hanger"
         },
         "gallery": [
@@ -1571,12 +1599,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 0.9889,
           "shadow": {
             "near": "/hangline/garments/g01-shadow-near.webp",
             "far": "/hangline/garments/g01-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRkoBAABXRUJQVlA4WAoAAAAQAAAADwAAEQAAQUxQSL0AAAARgGJt2zLl+b6ZwbUTXSPVWQFJm1bqQHR3ZwUe3aE6rMOdb973Kd8/a4iICQBgImi7f+pExCAw94uUQniNTRt7VRF9HsswBrBYJ5VUctdaWJTSCUnqPysRCqOXjl6nUwhbXDLmEz4Yg+w3qk/5lwNUUBkorAZa6YIcO4Ge+PqAef7HswpsU2POK8Id4ICvDPziHnDBtejYyML88FR0j8fAtXQjcEGugFPWhxPD4XA4KdzFTaC8IRFeg+zGIgAAVlA4IGYAAADQAwCdASoQABIAPxFysFAsJqSisAgBgCIJZgCdAfwAmvxOYXdGXgAA/t70p7AT+PAlD66Z8eFvWhhBhDhRGVVK4Az7ybznYDUC1isw460387Jj67zf1j0fgPyB9iehKBXrElmSAAA=",
+          "outline": "37.9% 0.0%, 36.3% 6.1%, 30.4% 10.1%, 22.4% 14.0%, 18.9% 18.1%, 16.8% 22.1%, 15.2% 26.1%, 14.0% 30.1%, 12.6% 34.2%, 11.5% 38.2%, 10.6% 42.2%, 9.7% 46.2%, 9.0% 50.2%, 8.4% 54.2%, 7.8% 58.2%, 7.3% 62.2%, 6.8% 66.3%, 6.6% 70.3%, 6.3% 74.3%, 6.1% 78.3%, 5.8% 82.4%, 5.8% 86.3%, 5.8% 90.3%, 6.6% 97.5%, 93.1% 97.5%, 93.8% 90.3%, 93.8% 86.3%, 93.8% 82.4%, 93.8% 78.3%, 93.6% 74.3%, 93.4% 70.3%, 93.1% 66.3%, 92.8% 62.2%, 92.3% 58.2%, 91.8% 54.2%, 91.3% 50.2%, 90.5% 46.2%, 89.8% 42.2%, 88.9% 38.2%, 87.8% 34.2%, 86.7% 30.1%, 85.3% 26.1%, 83.7% 22.1%, 81.5% 18.1%, 78.0% 14.0%, 69.6% 10.1%, 64.1% 6.1%, 62.4% 0.0%",
           "alt": "Lofta cropped puffer in butter, on a hanger"
         },
         "gallery": [
@@ -1697,12 +1727,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0023
           ],
+          "size": 0.9511,
           "shadow": {
             "near": "/hangline/garments/g03-shadow-near.webp",
             "far": "/hangline/garments/g03-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRlwBAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSMcAAAARgF3btrFn3/PFtp5s2zYfVUYa+JNWkgaSCtyAS7DNe8/+XUNETAAA8dB1fNELTxBqgKUP8msZMAAMKrZJ58idahiIKbyhU1Id74uMxMLHH4b94TpiBQdqw1k9giD1gRpO+ZQONFEZUdkKLNFG+ucq4ON/NBvAZnRbwC5tJMtdyAWtaoiq5blk3jBUlaGXaSUfvHz6J0n3/MTHguZ/jmVV1LS21NbmrPGleFh/SxBx0X1ULfAx1XgiIrGmj2xInxhBeIPU1ZkkAFZQOCBuAAAAkAMAnQEqEAATAD8RcrBQLCakorAIAYAiCUdwAxgA4Zqcevo6AAD+6veSC8Lf1P68vIZ7RHjQ2JteBJiUzTVwlpZtBoIAIgJykWp7WEBZb0LupLuKwgHPL2inIN30SB5IsoxvlI/uZ6UU6GKrDAA=",
+          "outline": "39.2% 0.0%, 34.0% 6.1%, 26.8% 10.2%, 19.3% 14.1%, 16.3% 18.2%, 14.3% 22.2%, 12.9% 26.2%, 11.8% 30.3%, 11.0% 34.2%, 10.0% 38.3%, 9.2% 42.3%, 8.4% 46.3%, 7.7% 50.4%, 7.1% 54.3%, 6.4% 58.4%, 5.9% 62.4%, 5.4% 66.4%, 4.9% 70.4%, 4.5% 74.4%, 4.2% 78.4%, 3.8% 82.4%, 3.4% 86.4%, 3.2% 90.5%, 2.8% 97.5%, 96.1% 97.5%, 95.9% 90.5%, 95.8% 86.4%, 95.7% 82.4%, 95.4% 78.4%, 95.2% 74.4%, 95.0% 70.4%, 94.6% 66.4%, 94.1% 62.4%, 93.6% 58.4%, 93.0% 54.3%, 92.3% 50.4%, 91.6% 46.3%, 90.8% 42.3%, 90.1% 38.3%, 89.2% 34.2%, 88.2% 30.3%, 87.1% 26.2%, 85.8% 22.2%, 83.7% 18.2%, 80.7% 14.1%, 73.2% 10.2%, 66.0% 6.1%, 60.9% 0.0%",
           "alt": "Dunmo boxy leather jacket in chocolate, on a hanger"
         },
         "gallery": [
@@ -1823,12 +1855,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 1.0033,
           "shadow": {
             "near": "/hangline/garments/g04-shadow-near.webp",
             "far": "/hangline/garments/g04-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRkwBAABXRUJQVlA4WAoAAAAQAAAADwAAEgAAQUxQSLoAAAARgJtt27HnfvHHqFLZSWW01iTpnClSmRvYmgJVSqez+eIOvvefISImAIBUqD48roSW+C+A9nvyoRMQAASqtknnyKVSCAiRdU3nSe94mSmExjA/GfnJHmiFfW+jjF+DQuIlXZTjiQZKLH2UpykEumkZtOwGemlChn3AZHwTwA5tyHIb4ogu5HiAtCv6kOdFSv4Lv02Yj9nVjnF/VjT5t5GJ+cmx0dmZ2QXamm5eIZz2xca09jYV08Hm5mRWUDggbAAAAPADAJ0BKhAAEwA/EXKwUCwmpKKwCAGAIgljAJ0ygAEtFbhJY0p1ogAA/LFvFuY9fFo9IrzYv5I1jiSHC6tZpxh2TShZqI53p2KkJ93cRi9bh2Uh12PAfTLlCy7NbSDXuIkpmM44BmL8MxAAAA==",
+          "outline": "39.5% 0.0%, 35.1% 6.0%, 26.9% 10.1%, 19.1% 14.1%, 16.5% 18.1%, 14.4% 22.1%, 13.3% 26.1%, 11.9% 30.2%, 11.3% 34.2%, 10.4% 38.2%, 9.6% 42.2%, 8.8% 46.3%, 8.1% 50.3%, 7.3% 54.3%, 6.8% 58.4%, 6.1% 62.3%, 5.6% 66.4%, 5.1% 70.4%, 4.5% 74.4%, 4.1% 78.5%, 3.7% 82.5%, 3.5% 86.5%, 3.2% 90.5%, 3.1% 97.6%, 96.4% 97.6%, 96.3% 90.5%, 96.0% 86.5%, 95.9% 82.5%, 95.6% 78.5%, 95.3% 74.4%, 94.8% 70.4%, 94.4% 66.4%, 93.9% 62.3%, 93.2% 58.4%, 92.5% 54.3%, 91.9% 50.3%, 91.2% 46.3%, 90.4% 42.2%, 89.5% 38.2%, 88.5% 34.2%, 87.6% 30.2%, 86.5% 26.1%, 85.2% 22.1%, 83.2% 18.1%, 80.5% 14.1%, 72.8% 10.1%, 65.1% 6.0%, 60.4% 0.0%",
           "alt": "Fadel oversized denim jacket in light vintage, on a hanger"
         },
         "gallery": [
@@ -1949,12 +1983,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 0.9889,
           "shadow": {
             "near": "/hangline/garments/g01-shadow-near.webp",
             "far": "/hangline/garments/g01-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRkoBAABXRUJQVlA4WAoAAAAQAAAADwAAEQAAQUxQSL0AAAARgGJt2zLl+b6ZwbUTXSPVWQFJm1bqQHR3ZwUe3aE6rMOdb973Kd8/a4iICQBgImi7f+pExCAw94uUQniNTRt7VRF9HsswBrBYJ5VUctdaWJTSCUnqPysRCqOXjl6nUwhbXDLmEz4Yg+w3qk/5lwNUUBkorAZa6YIcO4Ge+PqAef7HswpsU2POK8Id4ICvDPziHnDBtejYyML88FR0j8fAtXQjcEGugFPWhxPD4XA4KdzFTaC8IRFeg+zGIgAAVlA4IGYAAADQAwCdASoQABIAPxFysFAsJqSisAgBgCIJZgCdAfwAmvxOYXdGXgAA/t70p7AT+PAlD66Z8eFvWhhBhDhRGVVK4Az7ybznYDUC1isw460387Jj67zf1j0fgPyB9iehKBXrElmSAAA=",
+          "outline": "37.9% 0.0%, 36.3% 6.1%, 30.4% 10.1%, 22.4% 14.0%, 18.9% 18.1%, 16.8% 22.1%, 15.2% 26.1%, 14.0% 30.1%, 12.6% 34.2%, 11.5% 38.2%, 10.6% 42.2%, 9.7% 46.2%, 9.0% 50.2%, 8.4% 54.2%, 7.8% 58.2%, 7.3% 62.2%, 6.8% 66.3%, 6.6% 70.3%, 6.3% 74.3%, 6.1% 78.3%, 5.8% 82.4%, 5.8% 86.3%, 5.8% 90.3%, 6.6% 97.5%, 93.1% 97.5%, 93.8% 90.3%, 93.8% 86.3%, 93.8% 82.4%, 93.8% 78.3%, 93.6% 74.3%, 93.4% 70.3%, 93.1% 66.3%, 92.8% 62.2%, 92.3% 58.2%, 91.8% 54.2%, 91.3% 50.2%, 90.5% 46.2%, 89.8% 42.2%, 88.9% 38.2%, 87.8% 34.2%, 86.7% 30.1%, 85.3% 26.1%, 83.7% 22.1%, 81.5% 18.1%, 78.0% 14.0%, 69.6% 10.1%, 64.1% 6.1%, 62.4% 0.0%",
           "alt": "Lofta cropped puffer in butter, on a hanger"
         },
         "gallery": [
@@ -2021,12 +2057,14 @@ export const garments: (Garment & { standIn?: string })[] = [
             0.5,
             0.0022
           ],
+          "size": 0.9889,
           "shadow": {
             "near": "/hangline/garments/g01b-shadow-near.webp",
             "far": "/hangline/garments/g01b-shadow-far.webp",
             "pad": 0.18
           },
           "lqip": "data:image/webp;base64,UklGRlgBAABXRUJQVlA4WAoAAAAQAAAADwAAEQAAQUxQSMYAAAARgFvbtmplP/sGITTg7hqRk1HAJ9fQ3SXS2DN395wCGNRgkXPfu2d/ryEiJgCA4aD3+WUAjoGkWf8ky5DQMEOT7+Jp/TGdbhiAiV1ShEJemiZMlFFpCkX/sxGWjWFRpJBUMg/bxC1dSejxyTCQ/kpNCknhVyZQLCJCidesB5rpxlGELsNAJ12SQpKKXcAclSRVXAZWUtsEjqiZQIvHY+CKnx4T//EMeNRjeRWV1fU1DeWb+go4ZROStnILKAunmVa8bWW0lAJWUDggbAAAAPADAJ0BKhAAEgA/EXKwUCwmpKKwCAGAIglAE6ZQAE5DN/55vOS9zgAA/tPevmAoNRpnAEnWocMaCmMldd68UYnIr0q83eel7PNChUgliDZlkyLFDSUoaS1pzX+eAh5IVXvwX0WbaNB34AAAAA==",
+          "outline": "37.6% 0.0%, 36.1% 6.1%, 30.5% 10.1%, 22.6% 14.1%, 18.9% 18.1%, 16.8% 22.1%, 15.2% 26.2%, 14.0% 30.2%, 12.7% 34.2%, 11.7% 38.2%, 10.8% 42.2%, 10.1% 46.3%, 9.3% 50.3%, 8.7% 54.4%, 8.1% 58.4%, 7.7% 62.4%, 7.3% 66.4%, 6.8% 70.4%, 6.7% 74.5%, 6.3% 78.5%, 6.3% 82.5%, 6.2% 86.5%, 6.2% 90.6%, 6.7% 97.7%, 92.9% 97.7%, 93.4% 90.6%, 93.6% 86.5%, 93.6% 82.5%, 93.4% 78.5%, 93.3% 74.5%, 93.1% 70.4%, 92.7% 66.4%, 92.4% 62.4%, 91.9% 58.4%, 91.4% 54.4%, 91.0% 50.3%, 90.3% 46.3%, 89.4% 42.2%, 88.7% 38.2%, 87.5% 34.2%, 86.4% 30.2%, 85.2% 26.2%, 83.7% 22.1%, 81.7% 18.1%, 77.9% 14.1%, 69.9% 10.1%, 64.4% 6.1%, 62.6% 0.0%",
           "alt": "Lofta cropped puffer in ice, on a hanger"
         },
         "gallery": [

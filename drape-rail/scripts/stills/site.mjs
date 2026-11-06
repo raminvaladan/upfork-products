@@ -34,7 +34,12 @@ export async function startSite(root) {
 html,body{margin:0;height:100%}body{background:#ece8e1}html[data-theme=dark] body{background:#1c1b19}
 #root{height:100%}.ell-page{height:100%}
 .ell-cord{display:grid;place-items:start center;width:44px;height:44px;margin-top:-6px;color:var(--hl-muted)}
-@media (max-width:699px){html,body,#root,.ell-page{height:auto;min-height:100%}}</style>
+@media (max-width:699px){html,body,#root,.ell-page{height:auto;min-height:100%}}
+.pg{background:#f7f5f1;color:#1a1917;font-family:var(--hl-text)}.pg-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:32px;padding:0 28px;background:#f7f5f1;border-bottom:1px solid rgba(0,0,0,.08)}
+.pg-logo{font-family:var(--hl-display);font-size:26px}.pg-nav{display:flex;gap:20px}.pg-nav a{color:inherit}.pg-hero{max-width:720px;padding:72px 28px 48px}
+.pg-kicker{color:#5f5b55;margin:0 0 8px}.pg-title{font-family:var(--hl-display);font-weight:400;font-size:52px;line-height:1.05;margin:0 0 16px}.pg-text{font-size:17px;color:#4a4641;max-width:56ch}
+.pg-rail{height:min(900px,calc(100vh - 64px))}.pg-more{max-width:720px;padding:56px 28px}.pg-more h2{font-family:var(--hl-display);font-weight:400;font-size:36px;margin:0 0 10px}
+@media (max-width:699px){.pg-rail{height:auto}.pg-title{font-size:38px}}</style>
 <link rel="stylesheet" href="/harness.css"></head><body><div id="root"></div><script type="module" src="/harness.js"></script></body></html>`,
   );
   const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".woff2": "font/woff2" };

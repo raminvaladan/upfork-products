@@ -428,3 +428,47 @@ The supervising session put the eight decisions to Ramin. His words: "اره م�
 **Known gap in the demo data:** a garment's "wear it with" can point at a stand-in slot. g01's points at a07, which shows the chain until its own picture (a beanie) arrives, so the tray's counter reads "7 / 7" while it shows "Linko chunky chain". That is the stand-in rule working as decided, and it changes with no code once a07's picture lands.
 
 **Lessons:** 39 in all (one in P4: 39).
+
+## P5: everywhere (2026-11-06)
+
+**Lessons read:**
+- From §16: L-VVST and L-MSWM (read in P3, applied here: the scroll lock keeps the gutter, swipes are timed by `event.timeStamp`), L-2R25 (the preview frame with real scrollbars), L-DDAQ (`@media (scripting: none)` shows the plain list), L-WN64 (the layout follows the component's width).
+- Preflight's other hits: L-5XZP and L-H8MN, both kept for P6; L-V8J1 (resolving a tap before pointer capture) was read and did not apply, since the tap test passes.
+- Not done as the brief asks: preflight ran at the end of P5, not at its start. Its hits added nothing that had to change.
+
+**Built:**
+- **Sizes:** the 14 window sizes from 320 × 568 to 3440 × 1440.
+  - A landscape phone (560 to 1100 px wide, at least 1.6 times as wide as tall) takes the wide layout (LESSONS 44).
+  - Below 720 px tall the wide layout goes short: a lower top bar, and a compact panel that scrolls inside itself and is centred safely.
+  - The phone's two stations are clipped sideways, not hidden (LESSONS 48).
+- **Touch:**
+  - A sideways swipe moves the rail and a vertical one scrolls the page.
+  - A flick throws at most three pieces (LESSONS 46).
+  - A tap brings a queued piece to the front.
+  - The sheet closes by swiping down on its handle.
+  - Every target is at least 44 × 44 px.
+  - The page behind a sheet is pinned by the body, not by `overflow: hidden` (LESSONS 41).
+- **Pointing:** the world plane takes no pointer (LESSONS 42), and each garment is hit tested by its own outline, which the photo pipeline writes (`photo.outline`, LESSONS 43). A queued piece can now be hovered and clicked where it shows beside the front piece.
+- **Right to left:** the `rtl` prop mirrors the stage (the front piece at the right, the queue going left), and the panels and sheets come from the left. The demo store's Persian labels and prices show it (`?dir=rtl` in the harness).
+- **Reduced motion:** a step is a jump inside a dip through the wall's tone (80 + 80 ms), there is no swing, and the rest of the rail steps aside at once.
+- **No JavaScript:** a plain list of the pieces with their links, shown by `@media (scripting: none)`. It needs the server's markup, so it is checked on the production build in P6.
+- **Access:** the tray's panel is a `div role="dialog"` (LESSONS 47). Light `--hl-muted` is one step darker (`#56524c`, LESSONS 45).
+- **Section mode** (`registry/demos/in-a-page.tsx`): the vertical wheel over the rail scrolls the host page, and a piece opens fully below the host's header (`detailTop`).
+- **The small demo** (`registry/demos/small-rail.tsx`): eight pieces, no tray.
+- **Data:** the export now writes each photo's `size` and `outline`. A re-run also re-encoded g02's back with a slightly different result (4 files, the same picture).
+
+**Proof:**
+- `node scripts/stills/everywhere.mjs` passes 125 of 125:
+  - every size × rest, detail, tray-chosen, bag and guide: nothing out of the screen, and no sideways scroll;
+  - touch (12), reduced motion (3), right to left (6), keyboard (3), section (3);
+  - UpFork's preview frame at 390 and 768 px with real 15 px scrollbars: a piece opens fully, and the frame's width holds (375 → 375 px);
+  - axe on 24 states, both themes, 1440 and 390 px: 0 violations (colour contrast is measured on pixels instead).
+- `node scripts/stills/flows.mjs` passes 41 of 41 in light and in dark. Three checks are new: a queued piece can be pointed at, hover tags it while the panel stays on the front piece, and a click brings it to the front in one move.
+- `node scripts/stills/contrast.mjs && python scripts/stills/contrast.py`: 22 states, 0 failures. The lowest is 5.20:1 (needs 4.5), the line under the hover tag in light at 1440 px.
+- Stills: `.review/p5/size-*.png`, `rtl-*.png`, `frame-*.png`, `section-detail.png`.
+
+**Not covered, said plainly:**
+- **Text-only zoom at 130%:** the component's type is in px, so the browser's page zoom scales it, but a setting that enlarges text alone does not. It was not tested.
+- **Real phones:** none were used. Touch is emulated through DevTools (CDP touch events with timestamps).
+
+**Lessons:** 49 in all (ten in P5: 40–49).

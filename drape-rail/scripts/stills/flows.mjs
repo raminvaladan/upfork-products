@@ -108,6 +108,32 @@ try {
   await page.goto(base);
   await page.waitForFunction("window.__done");
 
+  // the queue answers the pointer: a hovered piece turns out with a tag, the panel stays on the front piece (V7)
+  const spot = await page.evaluate(() => {
+    const want = "3";
+    const r = document.querySelector(`.hl-piece[data-i="${want}"] .hl-photo`).getBoundingClientRect();
+    for (let fx = 0.9; fx > 0.1; fx -= 0.04) for (let fy = 0.25; fy < 0.75; fy += 0.1) {
+      const x = r.left + r.width * fx, y = r.top + r.height * fy;
+      if (document.elementFromPoint(x, y)?.closest(".hl-piece")?.getAttribute("data-i") === want) return { x, y };
+    }
+    return null;
+  });
+  ok("queue: a queued piece can be pointed at", !!spot);
+  if (spot) {
+    await page.mouse.move(spot.x, spot.y);
+    await wait(500);
+    ok("queue: hover tags the piece and the panel stays on the front piece", (await page.evaluate(() => getComputedStyle(document.querySelector(".hl-tag")).visibility)) === "visible" && ((await page.textContent(".hl-rail-panel .hl-name")) ?? "").includes("Lofta"), await page.textContent(".hl-tag"));
+    await page.mouse.click(spot.x, spot.y);
+    await page.waitForFunction(() => !window.__hl.moving, null, { timeout: 5000 });
+    ok("queue: a click on it brings it to the front in one move", (await page.evaluate(() => window.__hl.target)) === 3);
+    await page.click('.hl-arrow[aria-label="Previous piece"]');
+    await page.click('.hl-arrow[aria-label="Previous piece"]');
+    await page.click('.hl-arrow[aria-label="Previous piece"]');
+    await page.waitForFunction(() => !window.__hl.moving, null, { timeout: 5000 });
+    await page.mouse.move(5, 500);
+    await wait(300);
+  }
+
   // opening, as a filmstrip
   await filmstrip(page, "open", () => page.click(".hl-see"), 1000);
   ok("open: the detail is a dialog", await page.locator('.hl-detail[role="dialog"]').count());

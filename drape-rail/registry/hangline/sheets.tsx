@@ -37,15 +37,27 @@ export function usePageLock(locked: boolean) {
   useEffect(() => {
     if (!locked || typeof document === "undefined") return;
     const html = document.documentElement;
-    const before = { overflow: html.style.overflow, gutter: html.style.scrollbarGutter, overscroll: html.style.overscrollBehavior };
+    const body = document.body;
+    const y = window.scrollY;
     const bar = window.innerWidth - html.clientWidth;
-    html.style.overflow = "hidden";
+    const before = { hOverflow: html.style.overflowY, overscroll: html.style.overscrollBehavior, pos: body.style.position, top: body.style.top, left: body.style.left, right: body.style.right };
+    // The page keeps its scrollbar (a disabled one) and the body is pinned where it was: the width never
+    // changes. overflow: hidden with scrollbar-gutter: stable did not keep the gutter in Chrome inside a
+    // 390 px frame: the page widened by 15 px as a piece opened (L-VVST; LESSONS 41).
+    html.style.overflowY = bar > 0 ? "scroll" : "hidden";
     html.style.overscrollBehavior = "none";
-    if (bar > 0) html.style.scrollbarGutter = "stable";
+    body.style.position = "fixed";
+    body.style.top = `${-y}px`;
+    body.style.left = "0";
+    body.style.right = "0";
     return () => {
-      html.style.overflow = before.overflow;
-      html.style.scrollbarGutter = before.gutter;
+      html.style.overflowY = before.hOverflow;
       html.style.overscrollBehavior = before.overscroll;
+      body.style.position = before.pos;
+      body.style.top = before.top;
+      body.style.left = before.left;
+      body.style.right = before.right;
+      window.scrollTo(0, y);
     };
   }, [locked]);
 }

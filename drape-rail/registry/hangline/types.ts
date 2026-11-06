@@ -14,6 +14,10 @@ export type HangerPhoto = {
    * photo's width) each mask reaches beyond the photo on every side. */
   shadow: { near: string; far: string; pad?: number };
   lqip?: string;
+  /** The garment's silhouette as the points of a CSS polygon() in percentages of the photo
+   * ("12.5% 0%, 88% 0%, ..."). Only this shape answers the pointer, so a piece waiting beside the front one
+   * can be hovered and clicked through the front photo's clear margin. Without it, the whole photo answers. */
+  outline?: string;
   alt: string;
 };
 

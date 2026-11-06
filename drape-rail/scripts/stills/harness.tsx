@@ -1,5 +1,7 @@
 // A plain page that renders one still of the store and says when its pictures are decoded. Review only.
 import { createRoot } from "react-dom/client";
+import InAPage from "../../registry/demos/in-a-page";
+import SmallRail from "../../registry/demos/small-rail";
 import Store from "../../registry/demos/store";
 import type { HanglineStill } from "../../registry/hangline/types";
 import "../../registry/hangline/hangline.css";
@@ -25,16 +27,23 @@ const STATES: Record<string, HanglineStill> = {
 document.documentElement.dataset.theme = theme;
 (window as unknown as { __HL_REVIEW__: boolean }).__HL_REVIEW__ = true;
 const root = createRoot(document.getElementById("root")!);
-root.render(<Store theme={theme} still={state === "live" ? undefined : (STATES[state] ?? STATES.rest)} failAdds={q.get("fail") === "1"} />);
+const demo = q.get("demo");
+const still = state === "live" ? undefined : (STATES[state] ?? STATES.rest);
+root.render(
+  demo === "section" ? <InAPage theme={theme} /> : demo === "small" ? <SmallRail theme={theme} /> : <Store theme={theme} still={still} failAdds={q.get("fail") === "1"} rtl={q.get("dir") === "rtl"} />,
+);
+
+// the no-JS row's pictures are lazy and hidden while scripts run: they never load, and must not be waited for
+const shown = () => [...document.images].filter((im) => im.loading !== "lazy");
 
 async function settle() {
   await document.fonts.ready;
   for (let i = 0; i < 40; i++) {
     await new Promise((r) => setTimeout(r, 50));
-    const imgs = [...document.images];
+    const imgs = shown();
     if (imgs.length && imgs.every((im) => im.complete)) break;
   }
-  await Promise.all([...document.images].map((im) => im.decode().catch(() => undefined)));
+  await Promise.all(shown().map((im) => im.decode().catch(() => undefined)));
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   (window as unknown as { __done: unknown }).__done = { images: document.images.length };
 }

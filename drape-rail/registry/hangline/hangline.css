@@ -3,7 +3,7 @@
 .hl {
   --hl-wall: #ece8e1;
   --hl-ink: #1a1917;
-  --hl-muted: #5f5b55;
+  --hl-muted: #56524c;
   --hl-line: rgba(26, 25, 23, 0.14);
   --hl-line-strong: rgba(26, 25, 23, 0.34);
   --hl-surface: #f5f2ec;
@@ -2193,4 +2193,296 @@
 .hl[data-mode="wide"] .hl-tray-intro,
 .hl[data-mode="wide"] .hl-acc-panel {
   width: 38%;
+}
+
+/* the station that is away sits beside the room: clipped, not scrollable, and the sticky pill still works
+   (clip makes no scroll container) */
+.hl[data-mode="phone"] .hl-body {
+  overflow-x: clip;
+}
+
+/* ============================================================ right to left */
+
+.hl-stage[data-mirror] {
+  transform: scaleX(-1);
+}
+
+.hl[dir="rtl"] .hl-rail-panel,
+.hl[dir="rtl"] .hl-tray-intro,
+.hl[dir="rtl"] .hl-acc-panel {
+  right: auto;
+  left: 0;
+  padding: 40px 24px 28px 56px;
+}
+
+.hl[dir="rtl"] .hl-detail {
+  right: auto;
+  left: 0;
+  padding: 22px 8px 24px 40px;
+}
+
+.hl[dir="rtl"] .hl-tray-scene {
+  left: auto;
+  right: 0;
+}
+
+.hl[dir="rtl"][data-mode="wide"] .hl-panel > .hl-demo-line {
+  left: auto;
+  right: 24px;
+}
+
+.hl[dir="rtl"] .hl-chevron {
+  transform: scaleX(-1);
+}
+
+.hl[dir="rtl"] .hl-detail-top {
+  justify-content: flex-start;
+}
+
+.hl[dir="rtl"] .hl-station-tray[data-chosen] .hl-tray-wrap {
+  transform: translate(3%, 2.5%) scale(0.96);
+}
+
+@keyframes hl-reveal-rtl {
+  from {
+    clip-path: inset(0 33.4% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.hl[dir="rtl"] .hl-detail[data-phase="opening"] {
+  animation-name: hl-reveal-rtl;
+}
+
+.hl[dir="rtl"] .hl-detail[data-phase="closing"] {
+  animation: hl-fade-out 0.3s ease-in both;
+}
+
+.hl[dir="rtl"][data-mode="phone"] .hl-rail-panel,
+.hl[dir="rtl"][data-mode="phone"] .hl-tray-intro,
+.hl[dir="rtl"][data-mode="phone"] .hl-detail {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* ============================================================ reduced motion: a dip through the wall's tone */
+
+.hl-dip {
+  position: absolute;
+  inset: var(--hl-bar-h) 0 0 0;
+  z-index: 9;
+  background: var(--hl-wall);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ============================================================ without JavaScript */
+
+.hl-fallback {
+  display: none;
+}
+
+@media (scripting: none) {
+  .hl-stage,
+  .hl-tag,
+  .hl-arrows {
+    display: none;
+  }
+
+  .hl-fallback {
+    position: absolute;
+    inset: 24px 0 24px 0;
+    z-index: 1;
+    display: flex;
+    gap: 24px;
+    margin: 0;
+    padding: 0 32px;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .hl[data-mode="wide"] .hl-fallback {
+    right: 40%;
+  }
+
+  .hl-fallback li {
+    flex: none;
+    width: min(320px, 70%);
+    scroll-snap-align: start;
+  }
+
+  .hl-fallback a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-decoration: none;
+  }
+
+  .hl-fallback img {
+    width: 100%;
+    height: auto;
+  }
+
+  .hl-fallback-name {
+    font-family: var(--hl-font-display);
+    font-size: 24px;
+  }
+
+  .hl-fallback-price {
+    font-variant-numeric: tabular-nums;
+    color: var(--hl-muted);
+  }
+}
+
+/* on touch screens every target is at least 44 px square */
+.hl[data-mode="phone"] .hl-tab,
+.hl[data-mode="phone"] .hl-swatch,
+.hl[data-mode="phone"] .hl-link,
+.hl[data-mode="phone"] .hl-units button {
+  min-height: 44px;
+}
+
+.hl[data-mode="phone"] .hl-units button {
+  min-width: 44px;
+}
+
+@media (pointer: coarse) {
+  .hl .hl-tab,
+  .hl .hl-swatch,
+  .hl .hl-link,
+  .hl .hl-qty button,
+  .hl .hl-units button {
+    min-height: 44px;
+  }
+
+  .hl .hl-qty button,
+  .hl .hl-units button {
+    min-width: 44px;
+  }
+}
+
+/* the phone's card: buying first, the pill at the end of the card, held at the bottom of the screen above
+   the safe area while the card scrolls */
+.hl[data-mode="phone"] .hl-rail-panel .hl-piece-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.hl[data-mode="phone"] .hl-rail-panel .hl-line-phone {
+  order: 5;
+  margin: 6px 0 14px;
+}
+
+.hl[data-mode="phone"] .hl-rail-panel .hl-actions {
+  order: 10;
+}
+
+/* Hit testing in the 3D room: the world's own box sits at z = 0, in front of every queued piece (they hang
+   further back), and caught every pointer meant for them. Only the pictures take the pointer (LESSONS 42). */
+.hl-world,
+.hl-wall,
+.hl-world > div,
+.hl-piece,
+.hl-hook {
+  pointer-events: none;
+}
+
+.hl-piece .hl-photo {
+  pointer-events: auto;
+}
+
+/* With an outline, only the garment's own shape answers, never the photo's clear margin: the front piece's
+   margin lies over the queued pieces beside it (LESSONS 43). */
+.hl-piece .hl-photo[data-hit] {
+  pointer-events: none;
+}
+
+.hl-hit {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+/* ============================================================ short and wide: landscape phones, low windows */
+
+.hl[data-short] {
+  --hl-bar-h: 48px;
+}
+
+.hl[data-short] .hl-bar-store {
+  font-size: 22px;
+}
+
+.hl[data-short] .hl-panel {
+  justify-content: flex-start;
+  padding: 10px 18px 10px 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.hl[data-short] .hl-intro,
+.hl[data-short] .hl-line-wide,
+.hl[data-short] .hl-panel > .hl-demo-line {
+  display: none;
+}
+
+.hl[data-short] .hl-counter-row {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.hl[data-short] .hl-name {
+  margin: 2px 0 2px;
+  font-size: 28px;
+}
+
+.hl[data-short] .hl-price {
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+.hl[data-short] .hl-swatches {
+  margin-bottom: 2px;
+}
+
+.hl[data-short] .hl-swap {
+  min-height: 0;
+}
+
+.hl[data-short] .hl-size {
+  height: 44px;
+}
+
+.hl[data-short] .hl-size-note {
+  min-height: 0;
+  margin-bottom: 4px;
+}
+
+.hl[data-short] .hl-pill {
+  height: 46px;
+}
+
+.hl[data-short] .hl-detail {
+  overflow-y: auto;
+  padding-top: 8px;
+}
+
+.hl[data-short] .hl-detail-grid {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.hl[data-short] .hl-detail-info .hl-name {
+  font-size: 26px;
+}
+
+.hl[data-short] .hl-tray-scene {
+  padding: 10px;
+}
+
+.hl[data-short] .hl-panel {
+  justify-content: safe center;
 }

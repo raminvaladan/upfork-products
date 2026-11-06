@@ -216,6 +216,29 @@ def write_shadow(alpha: np.ndarray, folder: Path, name: str, sigma_share: float)
     return f"/hangline/{folder.name}/{name}.webp"
 
 
+def outline(alpha: np.ndarray, bands: int = 24) -> str:
+    """The piece's silhouette as a CSS polygon, in percentages of the photo: per band of rows, the leftmost and
+    rightmost solid pixel, widened by about 1% of the width. Only this shape answers the pointer, so a waiting
+    piece seen beside the front one can be pointed at through the front photo's clear margin."""
+    h, w = alpha.shape
+    solid = alpha > 40
+    rows = np.nonzero(solid.any(axis=1))[0]
+    y0, y1 = int(rows.min()), int(rows.max()) + 1
+    grow = 0.012 * w
+    edges = np.linspace(y0, y1, bands + 1).round().astype(int)
+    left, right = [], []
+    for k, (a, b) in enumerate(zip(edges[:-1], edges[1:])):
+        xs = np.nonzero(solid[a:max(b, a + 1)].any(axis=0))[0]
+        if not len(xs):
+            continue
+        # the first and the last band reach the silhouette's own top and bottom, the others sit at their middle
+        y = y0 - grow if k == 0 else y1 + grow if k == bands - 1 else (a + b) / 2
+        left.append((max(0.0, xs.min() - grow), y))
+        right.append((min(float(w), xs.max() + 1 + grow), y))
+    pts = left + right[::-1]
+    return ", ".join(f"{x / w * 100:.1f}% {max(0.0, min(h, y)) / h * 100:.1f}%" for x, y in pts)
+
+
 # ---------------------------------------------------------------- garments
 
 
@@ -287,7 +310,7 @@ def garment_photos(photo_ids: list[str]) -> dict:
         Image.fromarray(f, "RGBA").save(ALIGNED / f"{pid}-front.png")
         img = Image.fromarray(f, "RGBA")
         entry["photo"] = {**write_sizes(img, PUBLIC / "garments", f"{pid}-front"), "hook": hook, "size": size,
-                          "lqip": lqip(img),
+                          "lqip": lqip(img), "outline": outline(f[..., 3]),
                           "shadow": {"near": write_shadow(f[..., 3], PUBLIC / "garments", f"{pid}-shadow-near", 0.012),
                                      "far": write_shadow(f[..., 3], PUBLIC / "garments", f"{pid}-shadow-far", 0.035),
                                      "pad": SHADOW_PAD}}
@@ -408,7 +431,7 @@ def main() -> None:
         return {"name": cw["name"], "swatch": cw["swatch"],
                 "photo": {"src": p["src"], "srcSet": p["srcSet"], "width": p["width"], "height": p["height"],
                           "hook": p["hook"], "size": p["size"], "shadow": p["shadow"], "lqip": p["lqip"],
-                          "alt": f"{name_for_alt} in {cw['name'].lower()}, on a hanger"},
+                          "outline": p["outline"], "alt": f"{name_for_alt} in {cw['name'].lower()}, on a hanger"},
                 "gallery": gallery}
 
     out = []
