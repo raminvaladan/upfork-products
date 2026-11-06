@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Path } from 'react-native-svg';
 
 import type { Size, TurnrailColours, TurnrailLabels } from './types';
@@ -118,13 +119,18 @@ function outCubic(t: number) {
 
 export type PillState = 'choose' | 'ready' | 'adding' | 'added' | 'again' | 'failed';
 
-/** The add-to-bag pill: it keeps its colour and width in every state (V21). */
-export function AddToBagPill({ state, price, reason, onPress, colours, accent, labels, textFont, nudge }: Common & {
+/**
+ * The add-to-bag pill: it keeps its colour and width in every state (V21). After an add, "View bag"
+ * comes in at its right end for a few seconds (§9.2): inside the pill, so nothing around it moves,
+ * and the label slides over by half the segment instead of jumping to a new centre.
+ */
+export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours, accent, labels, textFont }: Common & {
   state: PillState;
   price: string;
   reason?: string;
   onPress: () => void;
-  nudge?: boolean;
+  /** Shown while set: the bag is one tap away, and never opens by itself (V23). */
+  onViewBag?: () => void;
 }) {
   const text =
     state === 'choose' ? labels.chooseSize
@@ -133,21 +139,49 @@ export function AddToBagPill({ state, price, reason, onPress, colours, accent, l
     : state === 'again' ? labels.addAnother
     : state === 'failed' ? reason ?? ''
     : labels.addToBag(price);
+  const view = !!onViewBag;
+  const [segW, setSegW] = useState(104);
+  const [segOn, setSegOn] = useState(view);
+  if (view && !segOn) setSegOn(true);
+  const shift = useSharedValue(view ? -segW / 2 : 0);
+  const segO = useSharedValue(view ? 1 : 0);
+  const keep = useRef(onViewBag);
+  if (onViewBag) keep.current = onViewBag;
+  useEffect(() => {
+    shift.value = withTiming(view ? -segW / 2 : 0, { duration: 220, easing: outCubic });
+    segO.value = withTiming(view ? 1 : 0, { duration: 200 }, (done) => {
+      if (done && !view) scheduleOnRN(setSegOn, false);
+    });
+  }, [view, segW, shift, segO]);
+  const label = useAnimatedStyle(() => ({ transform: [{ translateX: shift.value }] }));
+  const seg = useAnimatedStyle(() => ({ opacity: segO.value }));
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={text}
-      style={({ pressed }) => [styles.pill, { backgroundColor: accent, opacity: pressed ? 0.88 : 1 }, nudge && styles.pillNudge]}
-    >
-      {state === 'adding' ? <Working colour={colours.onAccent} /> : null}
-      {state === 'added' ? (
-        <Svg width={16} height={16} viewBox="0 0 16 16" style={styles.check}>
-          <Path d="M3 8.5 L6.5 12 L13 4.5" stroke={colours.onAccent} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        </Svg>
+    <View style={[styles.pill, { backgroundColor: accent }]}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text}
+        style={({ pressed }) => [styles.pillHit, pressed && styles.pillPressed]}>
+        <Animated.View style={[styles.pillRow, label]}>
+          {state === 'adding' ? <Working colour={colours.onAccent} /> : null}
+          {state === 'added' ? (
+            <View style={styles.check}>
+              <Svg width={16} height={16} viewBox="0 0 16 16">
+                <Path d="M3 8.5 L6.5 12 L13 4.5" stroke={colours.onAccent} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
+            </View>
+          ) : null}
+          <Text style={[styles.pillText, { color: colours.onAccent, fontFamily: textFont }]} numberOfLines={1}>{text}</Text>
+        </Animated.View>
+      </Pressable>
+      {segOn ? (
+        <Animated.View style={[styles.seg, seg]} pointerEvents={view ? 'auto' : 'none'}
+          onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w !== segW) setSegW(w); }}>
+          <View style={[styles.segLine, { backgroundColor: colours.onAccent }]} />
+          <Pressable onPress={() => keep.current?.()} accessibilityRole="button" accessibilityLabel={labels.viewBag}
+            style={({ pressed }) => [styles.segHit, pressed && styles.pillPressed]}>
+            <Text style={[styles.segText, { color: colours.onAccent, fontFamily: textFont }]} numberOfLines={1}>{labels.viewBag}</Text>
+          </Pressable>
+        </Animated.View>
       ) : null}
-      <Text style={[styles.pillText, { color: colours.onAccent, fontFamily: textFont }]} numberOfLines={1}>{text}</Text>
-    </Pressable>
+    </View>
   );
 }
 
@@ -168,25 +202,124 @@ function Working({ colour }: { colour: string }) {
   );
 }
 
-/** The bag button with its count. The flight to the bag lands here (§9.2). */
-export function BagButton({ count, onPress, colours, labels, textFont, accent }: Common & { count: number; onPress: () => void }) {
+/**
+ * Where the flight to the bag can land. Every bag button registers itself while mounted: Turnrail's
+ * own (its top bar, the detail's), and a host's placed anywhere with `chrome="none"` (§10). The
+ * flight measures the one it picks in the window, so a host's button outside Turnrail works too.
+ */
+export type BagTarget = {
+  owner?: number;
+  role: 'rail' | 'detail' | 'host';
+  at: number;
+  measure: (done: (x: number, y: number, w: number, h: number) => void) => void;
+  /** A copy is on its way: go on showing the count from before. */
+  hold: () => void;
+  /** It has landed: the count rolls to the new number and the button bumps once. */
+  land: () => void;
+};
+const targets = new Set<BagTarget>();
+let mounted = 0;
+
+/** The detail's button while the detail is up, else this Turnrail's top bar, else the host's newest. */
+export function findBagTarget(owner: number, detailUp: boolean): BagTarget | undefined {
+  const all = [...targets].sort((a, b) => b.at - a.at);
+  const mine = (role: BagTarget['role']) => all.find((t) => t.owner === owner && t.role === role);
+  return (detailUp ? mine('detail') : undefined) ?? mine('rail') ?? all.find((t) => t.role === 'host');
+}
+
+/**
+ * The bag button with its count. The flight to the bag lands here (§9.2): it bumps once (a spring
+ * to about 1.12x) and the count rolls to the new number. A host passes `count` and `onPress`.
+ */
+export function BagButton({ count, onPress, colours, labels, textFont, accent, owner, role = 'host' }: Common & {
+  count: number;
+  onPress: () => void;
+  /** Turnrail's own buttons name their Turnrail and place; a host's button leaves both out. */
+  owner?: number;
+  role?: BagTarget['role'];
+}) {
+  const ref = useRef<View>(null);
+  const size = useSharedValue(1);
+  // Held by the button itself while a copy flies, so a landing renders this button and nothing
+  // else: released from Turnrail's state, the landing frame took 56 ms.
+  const [heldAt, setHeldAt] = useState<number | null>(null);
+  const shownRef = useRef(count);
+  useEffect(() => {
+    mounted += 1;
+    const target: BagTarget = {
+      owner,
+      role,
+      at: mounted,
+      measure: (done) => {
+        const v = ref.current as unknown as { measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void } | null;
+        if (v?.measureInWindow) v.measureInWindow(done);
+      },
+      hold: () => setHeldAt(shownRef.current),
+      land: () => {
+        setHeldAt(null);
+        // Once: up to 1.12 and back with a spring damped enough not to dip below 1 (at damping 15
+        // it fell to 0.968 and swung back, which read as a wobble).
+        size.value = withSequence(withTiming(1.12, { duration: 110, easing: outCubic }), withSpring(1, { stiffness: 380, damping: 27, mass: 1 }));
+      },
+    };
+    targets.add(target);
+    return () => {
+      targets.delete(target);
+    };
+  }, [owner, role, size]);
+  const bumped = useAnimatedStyle(() => ({ transform: [{ scale: size.value }] }));
+  // The count rolls from the old number to the new, up for more and down for fewer.
+  const want = heldAt ?? count;
+  const [shown, setShown] = useState(want);
+  const [was, setWas] = useState(want);
+  if (want !== shown) {
+    setWas(shown);
+    setShown(want);
+  }
+  shownRef.current = shown;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={labels.bag(count)} hitSlop={6}
+    <Pressable ref={ref} onPress={onPress} accessibilityRole="button" accessibilityLabel={labels.bag(shown)} hitSlop={6}
       style={({ pressed }) => [styles.bag, pressed && { backgroundColor: colours.line }]}>
-      <View>
-        <Svg width={24} height={24} viewBox="0 0 24 24">
-          <Path d="M5.5 8.5 h13 l-1 11.5 h-11 z" stroke={colours.ink} strokeWidth={1.6} fill="none" strokeLinejoin="round" />
-          <Path d="M9 8.5 V7 a3 3 0 0 1 6 0 v1.5" stroke={colours.ink} strokeWidth={1.6} fill="none" strokeLinecap="round" />
-        </Svg>
-      </View>
-      {count > 0 ? (
-        <View style={[styles.count, { backgroundColor: accent }]}>
-          <Text style={[styles.countText, { color: colours.onAccent, fontFamily: textFont }]}>{count}</Text>
+      <Animated.View style={[styles.bagInner, bumped]}>
+        <View>
+          <Svg width={24} height={24} viewBox="0 0 24 24">
+            <Path d="M5.5 8.5 h13 l-1 11.5 h-11 z" stroke={colours.ink} strokeWidth={1.6} fill="none" strokeLinejoin="round" />
+            <Path d="M9 8.5 V7 a3 3 0 0 1 6 0 v1.5" stroke={colours.ink} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+          </Svg>
         </View>
-      ) : null}
+        {shown > 0 ? (
+          <View style={[styles.count, { backgroundColor: accent }]}>
+            <View style={styles.countClip}>
+              <Text style={[styles.countText, styles.countSpace, { fontFamily: textFont }]}>{Math.max(was, shown)}</Text>
+              {was > 0 && was !== shown ? (
+                <Roll key={shown} from={was} to={shown} colour={colours.onAccent} textFont={textFont} />
+              ) : (
+                <Text style={[styles.countText, styles.countAt, { color: colours.onAccent, fontFamily: textFont }]}>{shown}</Text>
+              )}
+            </View>
+          </View>
+        ) : null}
+      </Animated.View>
     </Pressable>
   );
 }
+
+function Roll({ from, to, colour, textFont }: { from: number; to: number; colour: string; textFont?: string }) {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    t.value = withTiming(1, { duration: 260, easing: outCubic });
+  }, [t]);
+  const up = to > from ? 1 : -1;
+  const old = useAnimatedStyle(() => ({ transform: [{ translateY: -up * ROLL * t.value }] }));
+  const neu = useAnimatedStyle(() => ({ transform: [{ translateY: up * ROLL * (1 - t.value) }] }));
+  return (
+    <>
+      <Animated.Text style={[styles.countText, styles.countAt, { color: colour, fontFamily: textFont }, old]}>{from}</Animated.Text>
+      <Animated.Text style={[styles.countText, styles.countAt, { color: colour, fontFamily: textFont }, neu]}>{to}</Animated.Text>
+    </>
+  );
+}
+const ROLL = 15;
 
 /** One close control for every sheet in the component. */
 export function CloseButton({ onPress, colours, label }: { onPress: () => void; colours: TurnrailColours; label: string }) {
@@ -227,13 +360,23 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 15, fontWeight: '500' },
   struck: { textDecorationLine: 'line-through' },
   under: { fontSize: 12, lineHeight: 16, marginTop: 2 },
-  pill: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', paddingHorizontal: 22, alignSelf: 'stretch' },
-  pillNudge: {},
+  pill: { height: 52, borderRadius: 26, alignSelf: 'stretch', overflow: 'hidden' },
+  pillHit: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
+  pillPressed: { backgroundColor: 'rgba(0,0,0,0.12)' },
+  pillRow: { flexDirection: 'row', alignItems: 'center' },
+  seg: { position: 'absolute', right: 0, top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center' },
+  segLine: { width: StyleSheet.hairlineWidth * 2, height: 22, opacity: 0.45 },
+  segHit: { height: 52, justifyContent: 'center', paddingHorizontal: 18 },
+  segText: { fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
   pillText: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
   check: { marginRight: 8 },
   bag: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  bagInner: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   count: { position: 'absolute', top: 5, right: 4, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  countClip: { height: ROLL, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   countText: { fontSize: 12, fontWeight: '700', lineHeight: 15, fontVariant: ['tabular-nums'] },
+  countSpace: { opacity: 0 },
+  countAt: { position: 'absolute', left: 0, right: 0, top: 0, textAlign: 'center' },
   close: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   heart: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

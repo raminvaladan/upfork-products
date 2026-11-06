@@ -290,3 +290,34 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 
 - **Happened:** the same open-and-close run read p95 47–60 ms with the full sampler, which reads the visibility, box and background of several elements every frame, and much less with a sampler that records only the time and the component's own values.
 - **Do:** record proofs (boxes, visibility) and timings in separate runs. `detail.mjs --light` is the timing run.
+
+## P4: the bag
+
+### 34. A timer set at one moment overwrote what the shopper chose after it (kind: my-mistake)
+
+- **Assumed:** "In your bag" turning into "Add another" 1.6 s after an add could be a plain timeout that sets the pill.
+- **Happened:** a script added size M, then picked L within the 1.6 s. The timer still fired, and the pill said "Add another" for L, a size never added. Choosing a size had set the pill back to "Add to bag · €98", and the timer, set before that, set it over.
+- **Fix:** the timer only moves on a pill that still says "In your bag" for that piece (a functional update that checks the state it was set for).
+- **Do:** a delayed state change checks that the state it was meant for is still there.
+
+### 35. The flight to the bag: leave from what the shopper sees, land in whichever button shows, and let the button do the landing (kind: design)
+
+- **Built:**
+  - Every bag button registers itself while mounted: Turnrail's top bar, the detail's head, and a host's own with `chrome="none"`. The flight picks the detail's while the detail is up, else its own top bar's, else the host's, and measures it in the window, so a host's button anywhere on the page works.
+  - The copy appears exactly over what is on screen: the gallery page in view (cut-out or photo, with its corner radius), or the piece in front on the rail with its swing angle. It does not fly mid-move, from a zoomed picture, or from a hero scrolled under the sheet's head; then only the count changes.
+  - It flies 640 ms on a short arc (up, over, down), shrinking to about 22 pt by the button, turning up to 10°, and then into it (scale to 0 in the last 18%), opaque throughout.
+- **Two corrections, measured frame by frame:**
+  1. The bump's spring at damping 15 went 1 → 1.12 → 0.968 and back, which read as a wobble, not one bump. At damping 27 it went 1 → 1.12 → 1.00 (lowest 0.997).
+  2. Releasing the held count from Turnrail's state re-rendered the whole component in the landing frame (56 ms). Now the button holds its own count (`hold()` at take-off, `land()` on landing), so a landing renders that button alone (16 ms), and the copy stays mounted, hidden, rather than unmounting.
+- **Evidence (`scripts/qa/bag_check.py`, production build, light and dark):** 4 flights, each starting within 0.02 pt of its picture and ending 0.0 pt from the button's centre, never below full opacity. The count rolled 1 → 2 over 260 ms, the old number up and out, the new up and in.
+
+### 36. Remove and Undo without the sheet jumping (kind: design)
+
+- **The question:** a sheet sized to its content changes height whenever a line goes, and a sheet whose top jumps is a hard cut.
+- **Built:**
+  - A removed line is replaced in the same render by an "Undo" row of exactly its height, so nothing moves.
+  - Undo puts the line back where it was, at that height.
+  - After five seconds (a timer, the same under reduced motion) only that row's height folds to 0 over 220 ms, and the rows below and the sheet's top follow it smoothly.
+  - The subtotal leaves the line out at once.
+  - Removing the last line shows the empty bag with the Undo row above it.
+- **Also:** a quantity stops at that size's stock. A sale line keeps its old price struck through under the new. A pull down on the sheet's handle or head closes it, as do a tap on the dimmed rail, Esc and back.

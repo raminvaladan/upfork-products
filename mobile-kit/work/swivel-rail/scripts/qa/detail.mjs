@@ -88,6 +88,9 @@ await page.evaluate((light) => {
         railI: Math.round(tr.p()),
         railPic: pic(q(`front-${Math.round(tr.p())}`)),
         wipe: tx(q(`wipe-${Math.round(tr.p())}`)),
+        copy: (() => { const el = q('bag-copy'); return el ? { r: box(el), o: seen(el) } : null; })(),
+        bags: [...document.querySelectorAll('[aria-label^="Bag"]')].map((el) => ({ r: box(el), o: seen(el), label: el.getAttribute('aria-label') })),
+        pill: [...document.querySelectorAll('[aria-label="View bag"]')].filter((el) => seen(el) > 0.5).length,
       });
     }
     if (window.__samples.length < 8000) requestAnimationFrame(tick);
@@ -111,7 +114,8 @@ const hittable = (label) => page.evaluate((name) => {
 
 const marks = [];
 let shot = 0;
-for (const a of actionList.split(',')) {
+// A label with a comma in it is written with \, ("click:Bag\, 2 items").
+for (const a of actionList.split(/(?<!\\),/).map((x) => x.replace(/\\,/g, ','))) {
   const [kind, ...args] = a.split(':');
   const at = await page.evaluate(() => performance.now());
   marks.push({ a, t: at });
@@ -131,6 +135,29 @@ for (const a of actionList.split(',')) {
     await page.mouse.move(r.x, r.y);
     await page.mouse.down();
     for (let k = 1; k <= 10; k++) { await page.mouse.move(r.x, r.y - (140 * k) / 10); await page.waitForTimeout(16); }
+    await page.mouse.up();
+  } else if (kind === 'clicknth') {
+    // The n-th hittable element with that label, top to bottom (bag lines share their labels).
+    const xy = await page.evaluate(([name, n]) => {
+      const hits = [];
+      for (const el of document.querySelectorAll(`[aria-label="${name}"],[role="button"]`)) {
+        if (el.getAttribute('aria-label') !== name && (el.innerText || '').trim() !== name) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        const x = r.x + r.width / 2, y = r.y + r.height / 2;
+        const top = document.elementFromPoint(x, y);
+        if (top && (top === el || el.contains(top))) hits.push({ x, y });
+      }
+      hits.sort((a, b) => a.y - b.y);
+      return hits[n] ?? null;
+    }, [args[0], +args[1]]);
+    if (!xy) { errors.push(`no ${args[1]}th hittable ${args[0]}`); continue; }
+    await page.mouse.click(xy.x, xy.y);
+  } else if (kind === 'pullsheet') {
+    // Down from the top of the sheet named (its handle and head), by 160 pt.
+    const r = await page.evaluate((id) => { const b = document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + 30 }; }, args[0]);
+    await page.mouse.move(r.x, r.y); await page.mouse.down();
+    for (let k = 1; k <= 12; k++) { await page.mouse.move(r.x, r.y + (160 * k) / 12); await page.waitForTimeout(18); }
     await page.mouse.up();
   } else if (kind === 'dblhero') {
     const r = await page.evaluate(() => { const el = document.querySelector('[data-testid="page-0"]'); const b = el.getBoundingClientRect(); return { x: b.x + b.width * 0.5, y: b.y + b.height * 0.3 }; });

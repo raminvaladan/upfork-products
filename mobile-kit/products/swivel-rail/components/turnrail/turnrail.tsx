@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Image, type LayoutChangeEvent, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Image, type ImageSourcePropType, type LayoutChangeEvent, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
@@ -20,9 +20,9 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { useScheme } from '../../lib/use-scheme';
 import { BuyingCard } from './buying-card';
-import { BagButton, type PillState } from './controls';
+import { BagButton, type BagTarget, findBagTarget, type PillState } from './controls';
 import { shotRect } from './gallery';
-import { DEG, extents, railFrames, stepWidth } from './geometry';
+import { DEG, extents, railFrames, smooth, stepWidth } from './geometry';
 import { FLICK_CARRY, REDUCED, RESTING_MS, RUBBER, SNAP, swingState, swingStep, trackedSpeed } from './motion';
 import { Pool } from './rail';
 import { pieceGeometry, railLayout, RailView } from './rail-view';
@@ -50,6 +50,19 @@ const STEP_BACK = 0.06;
  * 33-69 ms), against 17 ms with no step back (LESSONS 27).
  */
 const LAYER = Platform.OS === 'web' ? ({ willChange: 'transform' } as object) : null;
+
+/** The flight to the bag (§9.2): its length, and how long "View bag" stays in the pill. */
+const BAG_MS = 640;
+const VIEW_BAG_MS = 4000;
+/** Each Turnrail names its own bag buttons, so two on one page never land in each other's. */
+let turnrails = 0;
+
+/** In and out, clamped (L-78XY). */
+function inOutCubic(x: number) {
+  'worklet';
+  const u = Math.min(1, Math.max(0, x));
+  return u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+}
 
 /** Clamped, so a first web frame at a negative time cannot overshoot (L-78XY). */
 function outCubic(x: number) {
@@ -121,6 +134,12 @@ export default function Turnrail(props: TurnrailProps) {
   const [bagOn, setBagOn] = useState(false);
   // Counts presses of the pill with no size chosen; the chips light up for each (§9.1).
   const [nudge, setNudge] = useState(0);
+  const owner = useRef(0);
+  if (!owner.current) owner.current = ++turnrails;
+  // After an add, "View bag" in that piece's pill for a few seconds; the bag never opens by itself.
+  const [viewBagId, setViewBagId] = useState<string | null>(null);
+  const [bagCopy, setBagCopy] = useState<{ src: ImageSourcePropType; w: number; h: number; radius: number; key: number } | null>(null);
+  const rootRef = useRef<View>(null);
   const [pill, setPill] = useState<{ id: string; state: PillState; reason?: string } | null>(null);
   // One short hint on first view, gone once the rail has moved (§5).
   const [moved, setMoved] = useState(false);
@@ -168,6 +187,9 @@ export default function Turnrail(props: TurnrailProps) {
   const view = useSharedValue(0);
   const guideP = useSharedValue(0);
   const bagP = useSharedValue(0);
+  const bagT = useSharedValue(0);
+  const copyOn = useSharedValue(0);
+  const bagPath = useSharedValue<number[]>([0, 0, 1, 1, 0, 0, 0]);
   // The hero is hidden exactly while the copy flies, so the piece is drawn once in every frame:
   // from the first frame of a close (the copy takes over where the hero is) until the opening's
   // timing ends (the hero takes over where the copy lands). Not at a threshold of `rise`: the
@@ -247,7 +269,13 @@ export default function Turnrail(props: TurnrailProps) {
       shape,
       drop: layout.drop,
       swingActive: () => swingFrame.isActive,
-      detail: () => ({ rise: rise.value, flight: flight.value, hide: hideIdx.value, hero: heroShown.value, flyer: flyerOn.value, dismiss: dismiss.value, from: heroFrom.value }),
+      detail: () => ({ rise: rise.value, flight: flight.value, hide: hideIdx.value, hero: heroShown.value, flyer: flyerOn.value, dismiss: dismiss.value, from: heroFrom.value, bag: bagT.value, copy: copyOn.value }),
+      // Holds the copy flying to the bag at one moment of its flight (0 to 1), for the strips.
+      setBag: (t: number) => {
+        cancelAnimation(bagT);
+        copyOn.value = 1;
+        bagT.value = t;
+      },
       // Redraws a recorded moment of the flight exactly: it is a function of these and the rail.
       setDetail: (d: { rise: number; flight: number; hide: number; flyer: number; dismiss: number; from: number[] }) => {
         cancelAnimation(rise);
@@ -266,7 +294,7 @@ export default function Turnrail(props: TurnrailProps) {
         swing.value = sw;
       },
     };
-  }, [frames, geos, p, swing, shape, layout.drop, swingFrame, rise, flight, hideIdx, heroShown, flyerOn, dismiss]);
+  }, [frames, geos, p, swing, shape, layout.drop, swingFrame, rise, flight, hideIdx, heroShown, flyerOn, dismiss, bagT, copyOn]);
 
   // A host that sets `index` moves the rail there.
   useEffect(() => {
@@ -388,6 +416,11 @@ export default function Turnrail(props: TurnrailProps) {
     return sizes[x.id] || w.sizes.length === 1 ? 'ready' : 'choose';
   };
 
+  const bagRef = useRef(bag);
+  bagRef.current = bag;
+  const viewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (viewTimer.current) clearTimeout(viewTimer.current); }, []);
+  const flyRef = useRef<(x: Garment, colourway: number) => boolean>(() => false);
   const add = async (x: Garment) => {
     const w = x.colourways[Math.min(ways[x.id] ?? 0, x.colourways.length - 1)];
     const label = sizes[x.id] ?? (w.sizes.length === 1 ? w.sizes[0].label : null);
@@ -401,13 +434,20 @@ export default function Turnrail(props: TurnrailProps) {
     setPill({ id: x.id, state: 'adding' });
     try {
       await props.onAddToBag?.(x, { colour: w.name, size: chosen });
+      const now = bagRef.current;
       const id = `${x.id}|${w.name}|${label}`;
-      const found = bag.find((l) => l.id === id);
-      setBag(found ? bag.map((l) => (l.id === id ? { ...l, quantity: l.quantity + 1 } : l)) : [...bag, { id, garmentId: x.id, colour: w.name, size: label, quantity: 1, price: x.price, currency: x.currency }]);
+      const found = now.find((l) => l.id === id);
+      // The copy leaves from the picture in the same render the line is added (§9.2).
+      flyRef.current(x, Math.min(ways[x.id] ?? 0, x.colourways.length - 1));
+      setBag(found ? now.map((l) => (l.id === id ? { ...l, quantity: l.quantity + 1 } : l)) : [...now, { id, garmentId: x.id, colour: w.name, size: label, quantity: 1, price: x.price, currency: x.currency }]);
       setPill({ id: x.id, state: 'added' });
+      setViewBagId(x.id);
+      if (viewTimer.current) clearTimeout(viewTimer.current);
+      viewTimer.current = setTimeout(() => setViewBagId(null), VIEW_BAG_MS);
       if (haptics && CAN_BUZZ) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setPill({ id: x.id, state: 'again' }), 1600);
+      // Only a pill still saying "In your bag" moves on: a size chosen since then reads "Add to bag".
+      timer.current = setTimeout(() => setPill((q) => (q && q.id === x.id && q.state === 'added' ? { id: x.id, state: 'again' } : q)), 1600);
     } catch (e) {
       setPill({ id: x.id, state: 'failed', reason: e instanceof Error ? e.message : String(e) });
     }
@@ -609,6 +649,101 @@ export default function Turnrail(props: TurnrailProps) {
   const flyerShadow = useAnimatedStyle(() => ({ opacity: shadowOpacity * 0.65 * (1 - rise.value) ** 2 }));
   const k0 = fgeo ? fgeo.wf / Math.max(1, BW) : 1;
 
+  // ── The flight to the bag (§9.2) ──────────────────────────────────────────────────────────────
+  // A copy appears exactly over the picture the shopper sees (the hero page in view, or the piece
+  // in front on the rail), flies on an arc to the bag button that is showing, shrinking and turning
+  // a little, and goes into it; the button bumps and its count rolls. No flight under reduced
+  // motion, mid-move, on a zoomed picture or a hero scrolled away: the count simply changes.
+  const landRef = useRef<BagTarget | undefined>(undefined);
+  // Lands without a Turnrail render: the copy stays mounted (hidden) and only the button updates.
+  const landed = useCallback(() => {
+    landRef.current?.land();
+    landRef.current = undefined;
+  }, []);
+  const bagWorklet = (path: number[]) => {
+    'worklet';
+    bagPath.value = path;
+    copyOn.value = 1;
+    bagT.value = 0;
+    bagT.value = withTiming(1, { duration: BAG_MS }, (done) => {
+      if (!done) return;
+      copyOn.value = 0;
+      scheduleOnRN(landed);
+    });
+  };
+  const copyFrom = (x: Garment, colourway: number): { r: number[]; rot: number; src: ImageSourcePropType; radius: number } | null => {
+    const cw = x.colourways[colourway];
+    if (detailOn && detailLive && dg && x.id === dg.id) {
+      const page = view.value;
+      if (page < 0 || rise.value < 0.999 || !dcw) return null;
+      const shot = dcw.gallery[page];
+      if (!shot) return null;
+      const r = shotRect(shot, DL.box);
+      const sc = Math.max(0, scrollY.value);
+      const k = 1 - Math.min(0.18, sc / 900);
+      const sw = DL.sheetW;
+      const rect = [DL.sheetX + sw / 2 + (r.x - sw / 2) * k, DL.galleryTop - sc + r.y * k, r.w * k, r.h * k];
+      // Scrolled under the sheet's head: no picture to leave from.
+      if (rect[1] + rect[3] / 2 < DL.galleryTop) return null;
+      return { r: rect, rot: 0, src: shot.source, radius: r.hanging ? 0 : 10 * k };
+    }
+    if (detailOn || x.id !== garments[index]?.id) return null;
+    const f = frames.value[index];
+    const geo = geos[index];
+    if (!f || !geo || Math.abs(f.d) > 0.02) return null;
+    const psi = swing.value[index] ?? 0;
+    const a = psi * DEG;
+    // The picture's centre, turned with the swing about the hook (piece.tsx draws it so).
+    const hx0 = f.x - Math.sin(a) * geo.drop;
+    const hy0 = f.y + Math.cos(a) * geo.drop;
+    const dx = (0.5 - geo.hx) * geo.wf;
+    const dy = (0.5 - geo.hyFront) * geo.hf;
+    const cx = hx0 + Math.cos(a) * dx - Math.sin(a) * dy;
+    const cy = hy0 + Math.sin(a) * dx + Math.cos(a) * dy;
+    return { r: [cx - geo.wf / 2, cy - geo.hf / 2, geo.wf, geo.hf], rot: psi, src: cw.front.rail ?? cw.front.source, radius: 0 };
+  };
+  flyRef.current = (x, colourway) => {
+    if (reduceMotion) return false;
+    const target = findBagTarget(owner.current, detailOn && detailLive);
+    const from = target ? copyFrom(x, colourway) : null;
+    const root = rootRef.current as unknown as { measureInWindow?: (cb: (x: number, y: number) => void) => void } | null;
+    if (!target || !from || !root?.measureInWindow) return false;
+    landRef.current?.land();
+    target.hold();
+    setBagCopy({ src: from.src, w: from.r[2], h: from.r[3], radius: from.radius, key: Date.now() });
+    landRef.current = target;
+    // Never left holding the old count if a measure does not come back.
+    const late = setTimeout(() => landed(), BAG_MS + 900);
+    root.measureInWindow((rx, ry) => {
+      target.measure((tx, ty, tw, th) => {
+        clearTimeout(late);
+        scheduleOnUI(bagWorklet, [...from.r, tx - rx + tw / 2, ty - ry + th / 2, from.rot]);
+      });
+    });
+    return true;
+  };
+  const bagStyle = useAnimatedStyle(() => {
+    const f = bagPath.value;
+    const t = bagT.value;
+    if (copyOn.value === 0) return { opacity: 0, transform: [{ translateX: -10000 }, { translateY: 0 }, { rotate: '0deg' }, { scale: 1 }] };
+    const e = inOutCubic(t);
+    const ax = f[0] + f[2] / 2;
+    const ay = f[1] + f[3] / 2;
+    const bx = f[4];
+    const by = f[5];
+    // A short arc: up from the picture, then over and down into the button.
+    const cx = ax + (bx - ax) * 0.3;
+    const cy = Math.min(ay, by) - Math.max(60, Math.abs(bx - ax) * 0.25);
+    const x = (1 - e) * (1 - e) * ax + 2 * (1 - e) * e * cx + e * e * bx;
+    const y = (1 - e) * (1 - e) * ay + 2 * (1 - e) * e * cy + e * e * by;
+    // Down to about 22 pt by the button, then into it.
+    const end = 22 / Math.max(1, f[2], f[3]);
+    const s = (1 + (end - 1) * Math.min(1, e * 1.08)) * (1 - smooth((t - 0.82) / 0.18));
+    const rot = f[6] * (1 - e) - 10 * dirN * e;
+    return { opacity: 1, transform: [{ translateX: x - f[2] / 2 }, { translateY: y - f[3] / 2 }, { rotate: `${rot}deg` }, { scale: s }] };
+  });
+  const bagCount = bag.reduce((n, l) => n + l.quantity, 0);
+
   const cards: number[] = [];
   for (let k = Math.max(0, index - CARD_REACH); k <= Math.min(last, index + CARD_REACH); k++) cards.push(k);
   const tallest = Math.max(0, ...cards.map((k) => cardH[k] ?? 0));
@@ -618,12 +753,16 @@ export default function Turnrail(props: TurnrailProps) {
   // frame a close began (strip p3, frame 310).
   const act = useRef({ add, setWay: (id: string, i: number) => setWays((m) => ({ ...m, [id]: i })), setSize: (id: string, v: string) => { setSizes((m) => ({ ...m, [id]: v })); setPill(null); } });
   act.current.add = add;
+  const openBagRef = useRef<() => void>(() => undefined);
+  openBagRef.current = () => showSheet('bag');
+  const openBag = useCallback(() => openBagRef.current(), []);
   const cardFor = (k: number) => {
     const x = garments[k];
     return (
       <BuyingCard garment={x} index={k} count={n} colourway={ways[x.id] ?? 0} size={sizes[x.id] ?? null} pill={pillFor(x)} pillReason={pill?.id === x.id ? pill.reason : undefined}
         onColourway={(i) => act.current.setWay(x.id, i)} onSize={(v) => act.current.setSize(x.id, v)}
         onAdd={() => act.current.add(x)} onOpen={openDetail} onStep={stepBy} nudge={k === index ? nudge : 0}
+        onViewBag={viewBagId === x.id ? openBag : undefined}
         colours={colours} accent={accent} labels={labels} formatPrice={formatPrice} fonts={fonts} tight={small} />
     );
   };
@@ -648,11 +787,11 @@ export default function Turnrail(props: TurnrailProps) {
     ),
     // cardFor is rebuilt every render; these are what it reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [index, tallest, garments, n, ways, sizes, pill, nudge, colours, accent, labels, formatPrice, fonts, small, cur, prev, turnT, openDetail, stepBy],
+    [index, tallest, garments, n, ways, sizes, pill, nudge, viewBagId, colours, accent, labels, formatPrice, fonts, small, cur, prev, turnT, openDetail, stepBy],
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: colours.surface }, props.style]} onLayout={onLayout}>
+    <View ref={rootRef} style={[styles.root, { backgroundColor: colours.surface }, props.style]} onLayout={onLayout}>
       {W > 0 ? (
         <Animated.View testID="rail-screen" style={[StyleSheet.absoluteFill, LAYER, stepStyle]}>
           <Pool width={W} height={H} colours={colours} reach={Math.max(260, railBottom * 1.15)} />
@@ -668,7 +807,7 @@ export default function Turnrail(props: TurnrailProps) {
           {chrome === 'full' ? (
             <View style={[styles.topBar, { paddingTop: insets.top, height: topBar, width: W }]}>
               <Text style={[styles.store, { color: colours.ink, fontFamily: fonts.display }]} accessibilityRole="header">{storeName}</Text>
-              <BagButton count={bag.reduce((s, l) => s + l.quantity, 0)} onPress={() => showSheet('bag')} colours={colours} labels={labels} accent={accent} textFont={fonts.text} />
+              <BagButton count={bagCount} onPress={openBag} colours={colours} labels={labels} accent={accent} textFont={fonts.text} owner={owner.current} role="rail" />
             </View>
           ) : null}
           <View style={[styles.heading, { top: topBar + 2 }]} pointerEvents="none">
@@ -691,12 +830,12 @@ export default function Turnrail(props: TurnrailProps) {
       ) : null}
 
       {W > 0 && dg && detailOn ? (
-        <DetailSheet garment={dg} index={detailIndex} count={n} colourway={ways[dg.id] ?? 0} size={sizes[dg.id] ?? null} pill={pillFor(dg)} saved={saved.includes(dg.id)} bagCount={bag.reduce((s, l) => s + l.quantity, 0)}
+        <DetailSheet garment={dg} index={detailIndex} count={n} colourway={ways[dg.id] ?? 0} size={sizes[dg.id] ?? null} pill={pillFor(dg)} saved={saved.includes(dg.id)} bagCount={bagCount} owner={owner.current} onViewBag={viewBagId === dg.id ? openBag : undefined}
           width={W} height={H} topInset={insets.top} bottomInset={insets.bottom} side={side}
           onClose={closeDetailCb} onStep={stepDetailCb}
           onColourway={(i) => setWays({ ...ways, [dg.id]: i })} onSize={(s) => { setSizes({ ...sizes, [dg.id]: s }); setPill(null); }} onAdd={() => add(dg)}
           onSave={() => { const next = saved.includes(dg.id) ? saved.filter((x) => x !== dg.id) : [...saved, dg.id]; if (!props.saved) setOwnSaved(next); props.onSavedChange?.(next); }}
-          onGuide={() => showSheet('guide')} onBag={() => showSheet('bag')}
+          onGuide={() => showSheet('guide')} onBag={openBag}
           progress={rise} dismiss={dismiss} heroShown={heroShown} scrollY={scrollY} view={view} onHeroReady={launch} reduceMotion={reduceMotion} nudge={nudge} dir={dirN} live={detailLive} up={detailUp}
           colours={colours} accent={accent} labels={labels} fonts={fonts} formatPrice={formatPrice} />
       ) : null}
@@ -713,6 +852,11 @@ export default function Turnrail(props: TurnrailProps) {
           <Image source={dcw.front.source} resizeMode="stretch" style={[styles.abs, { left: 0, top: 0, width: BW, height: BH }]} />
         </Animated.View>
       ) : null}
+      {bagCopy ? (
+        <Animated.View key={bagCopy.key} testID="bag-copy" pointerEvents="none" style={[styles.flyer, { width: bagCopy.w, height: bagCopy.h }, bagStyle]}>
+          <Image source={bagCopy.src} resizeMode="stretch" style={{ width: bagCopy.w, height: bagCopy.h, borderRadius: bagCopy.radius }} />
+        </Animated.View>
+      ) : null}
       {W > 0 && dg && guideOn ? (
         <SizeGuideSheet garment={dg} size={sizes[dg.id] ?? null} onClose={() => hideSheet('guide')} height={H} bottomInset={insets.bottom} progress={guideP} reduceMotion={reduceMotion}
           colours={colours} accent={accent} labels={labels} fonts={fonts} formatPrice={formatPrice} />
@@ -720,6 +864,7 @@ export default function Turnrail(props: TurnrailProps) {
       {W > 0 && bagOn ? (
         <BagSheet lines={bag} garments={garments} onClose={() => hideSheet('bag')} height={H} bottomInset={insets.bottom} progress={bagP} reduceMotion={reduceMotion}
           onQuantity={(id, q) => setBag(bag.map((l) => (l.id === id ? { ...l, quantity: q } : l)))} onRemove={(id) => setBag(bag.filter((l) => l.id !== id))}
+          onRestore={(line, at) => { const now = bagRef.current.filter((l) => l.id !== line.id); setBag([...now.slice(0, at), line, ...now.slice(at)]); }}
           onCheckout={() => props.onCheckout?.()} colours={colours} accent={accent} labels={labels} fonts={fonts} formatPrice={formatPrice} />
       ) : null}
     </View>

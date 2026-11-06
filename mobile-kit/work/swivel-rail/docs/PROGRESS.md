@@ -267,3 +267,62 @@ Ramin, verbatim: «آره، ادامه بده». Settled as recommended:
 - **Checks:** `npm run check -- swivel-rail`: no problems, no type errors, 465 KB gzipped, ready to pack.
 
 **Lessons: 33 entries in `LESSONS.md`** (15 design, 8 tools, 9 my-mistake, 1 not-in-docs).
+
+## P4: the bag (2026-11-07, from about 00:00)
+
+- **preflight:** the same packages as P3, and the same lessons apply (L-78XY clamped easings, L-RK0B helpers first, L-S7AS the pull measured from `absoluteY`, L-N221 state kept per piece). `search_lessons` for an add-to-cart flight or an undo toast: none fits.
+- **At P3's end, `Temp\garments`:** unchanged, 35 entries, the five fronts still 784 × 1168. Ramin's enlarged fronts have not arrived, so there is nothing to rebuild yet.
+- **Built:**
+  - **The flight to the bag** (LESSONS 35):
+    - a copy from exactly over the picture on screen (the hero page in view, or the piece in front);
+    - 640 ms on a short arc into the bag button that is showing, shrinking and turning, opaque;
+    - the button bumps once (1.12×) and its count rolls;
+    - the bag never opens by itself.
+  - **Bag buttons register** where they are, so the flight lands in the detail's head while the detail is up, in the top bar otherwise, or in a host's own `<BagButton>` with `chrome="none"`.
+  - **"View bag"** appears inside the pill's right end for 4 s after an add. The label slides over by half its width, so nothing around the pill moves.
+  - **The bag sheet** (LESSONS 36):
+    - lines with a cut-out, colour and size;
+    - a stepper that stops at that size's stock;
+    - Remove with a five-second Undo row of the line's own height, which then folds;
+    - the subtotal in tabular figures, the taxes line, "Checkout" calling `onCheckout`, and the demo line;
+    - sale lines with the old price struck through;
+    - the empty bag with "Back to the rail";
+    - closed by a pull on its handle or head, a tap on the dimmed rail, Esc or back.
+  - **The store demo** (`demos/store.tsx`):
+    - stands in for the store's request (600 ms);
+    - answers "Checkout" with a short note that this is where the store's own checkout opens;
+    - takes the phone's scheme when none is passed (§10).
+- **A fault found and fixed (LESSONS 34):** the 1.6 s "In your bag" timer overwrote a size chosen after it, so the pill said "Add another" for a size never added.
+- **Proofs, production build:**
+
+| Run | Flights | Start off its picture | End from the button's centre | Lowest opacity |
+|---|---|---|---|---|
+| add on the rail, add in the detail, light | 2 | 0.02 pt, 0.00 pt | 0.0 pt, 0.0 pt | 1 |
+| the same, dark | 2 | 0.02 pt, 0.00 pt | 0.0 pt, 0.0 pt | 1 |
+| two sizes of the sale puffer on the rail | 2 | 0.02 pt, 0.02 pt | 0.0 pt, 0.1 pt | 1 |
+
+  - **The button, sampled each frame:**
+    - the scale went 1 → 1.12 → 1.00, lowest 0.997 (at the first spring setting it fell to 0.968);
+    - the count rolled 1 → 2 over 260 ms;
+    - the landing frame took 16 ms (56 ms while the count was released from Turnrail's state).
+  - **The bag, driven on the dev server and checked again on production:**
+    - two lines;
+    - quantity up to the stock cap;
+    - Remove, then Undo back in place;
+    - Remove, then the fold after five seconds;
+    - Remove of the last line, with Undo over the empty bag;
+    - Esc;
+    - the pull down;
+    - Checkout and the demo's note.
+    - Stills: `review/p4/bag-stills.png`, `prod-stills.png`, `sale-crop.png`, `dev-stills.png`.
+  - **Strips:** `review/p4/bag-rail.png` and `bag-detail-dark.png`, the copy held at 24 moments of its flight through the hook (`scripts/qa/bag_render.mjs`).
+  - **Frame time during four bag flights** (`--light`): median 16.6 ms, p95 24.7–30.5 ms, with frames of 45–92 ms at the start, mid-way and the landing inside the detail.
+    - Karvan's test run held the CPU at 100% through these runs: clicks were lost and its headless Chromes were running.
+    - The long frames go to P6, to be traced (React or paint) and brought under the budget.
+- **Not done in P4:**
+  - **A host's own `<BagButton>` with `chrome="none"`** is written (the registry) but not driven: P7's section demo puts one in a host header and proves it.
+  - **The bag under reduced motion** (no flight, the count changes, no bump) is P5's, with every other reduced-motion path.
+- **Files changed outside the product:** none.
+- **Checks:** `npm run check -- swivel-rail`: no problems, no type errors, 469 KB gzipped, ready to pack.
+
+**Lessons: 36 entries in `LESSONS.md`** (17 design, 8 tools, 10 my-mistake, 1 not-in-docs).

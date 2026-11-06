@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { type SharedValue, useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { type SharedValue, useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Counter, Price, Swatches } from './buying-card';
@@ -18,8 +19,10 @@ type Common = { colours: TurnrailColours; accent: string; labels: TurnrailLabels
  * `progress` runs 0 (below the screen) to 1 (up); `dismiss` is a pull-down in points that it
  * follows. Under reduced motion it is up or down at once, and only the dim layer fades (§12).
  */
-export function Sheet({ children, onClose, colours, height, max = 0.9, full, side, bottomInset, labels, progress, dismiss, reduceMotion, testID, live = true }: {
+export function Sheet({ children, head, onClose, colours, height, max = 0.9, full, side, bottomInset, labels, progress, dismiss, reduceMotion, testID, live = true }: {
   children: ReactNode;
+  /** The sheet's head: with the handle it is the grab area a swipe down closes the sheet from. */
+  head?: ReactNode;
   onClose: () => void;
   colours: TurnrailColours;
   height: number;
@@ -36,16 +39,37 @@ export function Sheet({ children, onClose, colours, height, max = 0.9, full, sid
   /** False while it closes or waits to unmount: it takes no touches, so the rail is live at once. */
   live?: boolean;
 }) {
+  // A pull down on the grab area: the sheet follows the finger, and past 90 pt (or a quick swipe)
+  // it closes from where it is; short of that it springs back (§9.3). From absoluteY, not from
+  // the pan's translation, which on the web starts at activation (L-S7AS).
+  const grabbed = useSharedValue(0);
+  const startY = useSharedValue(0);
+  const grab = Gesture.Pan()
+    .enabled(!!head && !side)
+    .activeOffsetY(8)
+    .failOffsetY(-8)
+    .failOffsetX([-20, 20])
+    .onBegin((e) => {
+      startY.value = e.absoluteY;
+    })
+    .onUpdate((e) => {
+      grabbed.value = Math.max(0, e.absoluteY - startY.value);
+    })
+    .onEnd((e) => {
+      if (grabbed.value > 90 || e.velocityY > 700) scheduleOnRN(onClose);
+      else grabbed.value = withSpring(0, { stiffness: 260, damping: 26, mass: 1 });
+    });
   const dim = useAnimatedStyle(() => {
-    const pulled = dismiss ? Math.max(0, dismiss.value) / Math.max(1, height) : 0;
-    return { opacity: Math.max(0, progress.value * (1 - pulled * 1.4)) };
+    const pulled = (dismiss ? Math.max(0, dismiss.value) : 0) + grabbed.value;
+    return { opacity: Math.max(0, progress.value * (1 - (pulled / Math.max(1, height)) * 1.4)) };
   });
   const sheet = useAnimatedStyle(() => {
     const t = reduceMotion ? (progress.value > 0.001 ? 1 : 0) : progress.value;
-    const pull = dismiss ? Math.max(0, dismiss.value) : 0;
+    const pull = (dismiss ? Math.max(0, dismiss.value) : 0) + grabbed.value;
     if (side) return { transform: [{ translateX: (1 - t) * (side.width + 40) }] };
     return { transform: [{ translateY: (1 - t) * (height + 40) + pull }] };
   });
+  const handle = side ? null : <View style={[styles.handle, { backgroundColor: colours.line }]} />;
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal={live} pointerEvents={live ? 'auto' : 'none'}>
       <Animated.View testID={testID ? `${testID}-dim` : undefined} style={[StyleSheet.absoluteFill, { backgroundColor: colours.dim }, dim]}>
@@ -61,7 +85,14 @@ export function Sheet({ children, onClose, colours, height, max = 0.9, full, sid
           sheet,
         ]}
       >
-        {side ? null : <View style={[styles.handle, { backgroundColor: colours.line }]} />}
+        {head ? (
+          <GestureDetector gesture={grab}>
+            <View>
+              {handle}
+              {head}
+            </View>
+          </GestureDetector>
+        ) : handle}
         {children}
       </Animated.View>
     </View>
@@ -129,6 +160,9 @@ export type DetailProps = Common & {
   live: boolean;
   /** All the way up: only then is a new piece or colourway revealed over the old one. */
   up: boolean;
+  /** The Turnrail this sheet belongs to: its bag button is where an add from here lands. */
+  owner: number;
+  onViewBag?: () => void;
 };
 
 type Swap = { shot: GalleryShot; hook?: [number, number]; key: number; dir: number; page: number };
@@ -193,7 +227,7 @@ export function DetailSheet(p: DetailProps) {
       progress={p.progress} dismiss={p.dismiss} reduceMotion={p.reduceMotion} testID="sheet-detail" live={p.live}>
       <View style={{ paddingTop: p.side ? p.topInset : 0, flex: 1 }}>
         <SheetHead onClose={p.onClose} colours={colours} fonts={fonts} labels={{ ...labels, close: labels.backToRail }}
-          right={<BagButton count={p.bagCount} onPress={p.onBag} colours={colours} labels={labels} accent={accent} textFont={fonts.text} />} />
+          right={<BagButton count={p.bagCount} onPress={p.onBag} colours={colours} labels={labels} accent={accent} textFont={fonts.text} owner={p.owner} role="detail" />} />
         <Animated.ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 12 }} onScroll={onScroll} scrollEventThrottle={16}
           onLayout={(e) => { viewH.current = e.nativeEvent.layout.height; }}>
           <Animated.View style={shrink}>
@@ -235,7 +269,7 @@ export function DetailSheet(p: DetailProps) {
         </Animated.ScrollView>
         <View style={[styles.buyBar, { borderTopColor: colours.line, paddingBottom: 12 + p.bottomInset }]}>
           <View style={{ flex: 1 }}>
-            <AddToBagPill state={p.pill} price={p.formatPrice(g.price, g.currency)} onPress={p.onAdd} colours={colours} accent={accent} labels={labels} textFont={fonts.text} />
+            <AddToBagPill state={p.pill} price={p.formatPrice(g.price, g.currency)} onPress={p.onAdd} onViewBag={p.onViewBag} colours={colours} accent={accent} labels={labels} textFont={fonts.text} />
           </View>
           <Heart on={p.saved} onPress={p.onSave} colours={colours} accent={accent} labels={labels} />
         </View>
@@ -309,8 +343,8 @@ export function SizeGuideSheet({ garment: g, size, onClose, colours, accent, lab
     return unit === 'in' ? (Math.round(x * 2) / 2).toFixed(1).replace(/\.0$/, '') : String(Math.round(x));
   };
   return (
-    <Sheet onClose={onClose} colours={colours} height={height} bottomInset={bottomInset + 16} labels={labels} progress={progress} reduceMotion={reduceMotion} testID="sheet-guide">
-      <SheetHead title={labels.sizeGuide} onClose={onClose} colours={colours} fonts={fonts} labels={labels}
+    <Sheet onClose={onClose} colours={colours} height={height} bottomInset={bottomInset + 16} labels={labels} progress={progress} reduceMotion={reduceMotion} testID="sheet-guide"
+      head={<SheetHead title={labels.sizeGuide} onClose={onClose} colours={colours} fonts={fonts} labels={labels}
         right={
           <View style={[styles.units, { borderColor: colours.line }]} accessibilityRole="radiogroup">
             {(['cm', 'in'] as const).map((u) => (
@@ -320,7 +354,7 @@ export function SizeGuideSheet({ garment: g, size, onClose, colours, accent, lab
               </Pressable>
             ))}
           </View>
-        } />
+        } />}>
       <View style={styles.guide}>
         <Text style={[styles.guideName, { color: colours.muted, fontFamily: fonts.text }]}>{`${g.name} · ${unit === 'cm' ? 'centimetres' : 'inches'}`}</Text>
         <View style={[styles.tr, { borderBottomColor: colours.line }]}>
@@ -344,13 +378,19 @@ export function SizeGuideSheet({ garment: g, size, onClose, colours, accent, lab
   );
 }
 
-/** The bag: a sheet sized to its lines, never an empty page (V23). */
-export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onCheckout, colours, accent, labels, fonts, formatPrice, height, bottomInset, progress, reduceMotion }: Common & {
+/**
+ * The bag: a sheet sized to its lines, never an empty page (V23). A removed line leaves an "Undo"
+ * row of its own height for five seconds (a timer, so the same under reduced motion), then folds
+ * away; the subtotal leaves it out at once. A quantity goes no higher than that size's stock.
+ */
+export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onRestore, onCheckout, colours, accent, labels, fonts, formatPrice, height, bottomInset, progress, reduceMotion }: Common & {
   lines: BagLine[];
   garments: Garment[];
   onClose: () => void;
   onQuantity: (id: string, q: number) => void;
   onRemove: (id: string) => void;
+  /** Puts a removed line back where it was. */
+  onRestore: (line: BagLine, at: number) => void;
   onCheckout: () => void;
   height: number;
   bottomInset: number;
@@ -359,24 +399,54 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onChe
 }) {
   const total = lines.reduce((s, l) => s + l.price * l.quantity, 0);
   const currency = lines[0]?.currency ?? 'EUR';
+  const heights = useRef<Record<string, number>>({});
+  const [gone, setGone] = useState<Gone[]>([]);
+  const keys = useRef(0);
+  const remove = (l: BagLine, at: number) => {
+    keys.current += 1;
+    const g = garments.find((x) => x.id === l.garmentId);
+    setGone((list) => [...list, { line: l, at, key: keys.current, h: heights.current[l.id] ?? 89, name: g?.name ?? l.garmentId }]);
+    onRemove(l.id);
+  };
+  const restore = (g: Gone) => {
+    setGone((list) => list.filter((x) => x.key !== g.key));
+    onRestore(g.line, g.at);
+  };
+  const expire = useCallback((key: number) => setGone((list) => list.filter((x) => x.key !== key)), []);
+  // The lines in order, each removed one still in its place as an undo row.
+  const rows: ({ kind: 'line'; l: BagLine; i: number } | { kind: 'gone'; g: Gone })[] = lines.map((l, i) => ({ kind: 'line', l, i }));
+  for (const g of [...gone].sort((a, b) => a.at - b.at)) rows.splice(Math.min(g.at, rows.length), 0, { kind: 'gone', g });
+  const undoRows = rows.filter((r) => r.kind === 'gone');
+  const head = <SheetHead title={labels.yourBag} onClose={onClose} colours={colours} fonts={fonts} labels={labels} />;
   return (
-    <Sheet onClose={onClose} colours={colours} height={height} bottomInset={bottomInset + 16} labels={labels} progress={progress} reduceMotion={reduceMotion} testID="sheet-bag">
-      <SheetHead title={labels.yourBag} onClose={onClose} colours={colours} fonts={fonts} labels={labels} />
+    <Sheet onClose={onClose} colours={colours} height={height} bottomInset={bottomInset + 16} labels={labels} progress={progress} reduceMotion={reduceMotion} testID="sheet-bag" head={head}>
       {lines.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={[styles.para, { color: colours.ink, fontFamily: fonts.text, textAlign: 'center' }]}>{labels.emptyBag}</Text>
-          <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.secondary, { borderColor: colours.ink }, pressed && { backgroundColor: colours.line }]}>
-            <Text style={[styles.secondaryText, { color: colours.ink, fontFamily: fonts.text }]}>{labels.backToRail}</Text>
-          </Pressable>
+        <View>
+          {undoRows.length ? (
+            <View style={styles.lines}>
+              {undoRows.map((r) => (r.kind === 'gone' ? <UndoRow key={r.g.key} g={r.g} onUndo={() => restore(r.g)} onDone={expire} colours={colours} labels={labels} fonts={fonts} reduceMotion={reduceMotion} /> : null))}
+            </View>
+          ) : null}
+          <View style={styles.empty}>
+            <Text style={[styles.para, { color: colours.ink, fontFamily: fonts.text, textAlign: 'center' }]}>{labels.emptyBag}</Text>
+            <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.secondary, { borderColor: colours.ink }, pressed && { backgroundColor: colours.line }]}>
+              <Text style={[styles.secondaryText, { color: colours.ink, fontFamily: fonts.text }]}>{labels.backToRail}</Text>
+            </Pressable>
+          </View>
         </View>
       ) : (
         <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={styles.lines}>
-          {lines.map((l) => {
+          {rows.map((r) => {
+            if (r.kind === 'gone') return <UndoRow key={r.g.key} g={r.g} onUndo={() => restore(r.g)} onDone={expire} colours={colours} labels={labels} fonts={fonts} reduceMotion={reduceMotion} />;
+            const l = r.l;
             const g = garments.find((x) => x.id === l.garmentId);
             const cw = g?.colourways.find((c) => c.name === l.colour) ?? g?.colourways[0];
             const thumb = cw?.front;
+            const stock = cw?.sizes.find((z) => z.label === l.size)?.stock ?? Infinity;
+            const more = l.quantity < stock;
             return (
-              <View key={l.id} style={[styles.line, { borderBottomColor: colours.line }]}>
+              <View key={l.id} testID={`line-${l.id}`} style={[styles.line, { borderBottomColor: colours.line }]}
+                onLayout={(e) => { heights.current[l.id] = e.nativeEvent.layout.height; }}>
                 <View style={[styles.thumb, { backgroundColor: colours.card }]}>
                   {thumb ? <Image source={thumb.rail ?? thumb.source} style={{ width: 52, height: 64 }} resizeMode="contain" /> : null}
                 </View>
@@ -385,20 +455,28 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onChe
                   <Text style={[styles.lineMeta, { color: colours.muted, fontFamily: fonts.text }]}>{`${l.colour} · ${l.size}`}</Text>
                   <View style={styles.lineRow}>
                     <View style={[styles.stepper, { borderColor: colours.line }]} accessibilityLabel={`${labels.quantity} ${l.quantity}`}>
-                      <Pressable onPress={() => onQuantity(l.id, Math.max(1, l.quantity - 1))} accessibilityRole="button" accessibilityLabel={labels.decrease} style={styles.step}>
+                      <Pressable onPress={() => onQuantity(l.id, Math.max(1, l.quantity - 1))} disabled={l.quantity <= 1} accessibilityRole="button" accessibilityLabel={labels.decrease}
+                        accessibilityState={{ disabled: l.quantity <= 1 }} style={styles.step}>
                         <Text style={[styles.stepText, { color: l.quantity > 1 ? colours.ink : colours.muted }]}>−</Text>
                       </Pressable>
                       <Text style={[styles.qty, { color: colours.ink, fontFamily: fonts.text }]}>{l.quantity}</Text>
-                      <Pressable onPress={() => onQuantity(l.id, l.quantity + 1)} accessibilityRole="button" accessibilityLabel={labels.increase} style={styles.step}>
-                        <Text style={[styles.stepText, { color: colours.ink }]}>+</Text>
+                      <Pressable onPress={() => onQuantity(l.id, l.quantity + 1)} disabled={!more} accessibilityRole="button" accessibilityLabel={labels.increase}
+                        accessibilityState={{ disabled: !more }} style={styles.step}>
+                        <Text style={[styles.stepText, { color: more ? colours.ink : colours.muted }]}>+</Text>
                       </Pressable>
                     </View>
-                    <Pressable onPress={() => onRemove(l.id)} accessibilityRole="button" hitSlop={6} style={({ pressed }) => [styles.link, pressed && { backgroundColor: colours.line }]}>
+                    <Pressable onPress={() => remove(l, r.i)} accessibilityRole="button" hitSlop={6} style={({ pressed }) => [styles.link, pressed && { backgroundColor: colours.line }]}>
                       <Text style={[styles.linkText, { color: colours.muted, fontFamily: fonts.text }]}>{labels.remove}</Text>
                     </Pressable>
                   </View>
                 </View>
-                <Text style={[styles.linePrice, { color: colours.ink, fontFamily: fonts.text }]}>{formatPrice(l.price * l.quantity, l.currency)}</Text>
+                <View style={styles.linePrices}>
+                  <Text style={[styles.linePrice, { color: colours.ink, fontFamily: fonts.text }]}>{formatPrice(l.price * l.quantity, l.currency)}</Text>
+                  {/* A sale piece keeps its calm old price under the new one, as on the rail (§9.3). */}
+                  {g?.compareAtPrice && g.compareAtPrice > l.price ? (
+                    <Text style={[styles.lineWas, { color: colours.muted, fontFamily: fonts.text }]}>{formatPrice(g.compareAtPrice * l.quantity, l.currency)}</Text>
+                  ) : null}
+                </View>
               </View>
             );
           })}
@@ -416,6 +494,36 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onChe
     </Sheet>
   );
 }
+
+type Gone = { line: BagLine; at: number; key: number; h: number; name: string };
+
+/** A removed line's place: "Removed · name" and "Undo" for five seconds, then it folds away. */
+function UndoRow({ g, onUndo, onDone, colours, labels, fonts, reduceMotion }: {
+  g: Gone; onUndo: () => void; onDone: (key: number) => void; colours: TurnrailColours; labels: TurnrailLabels; fonts: Fonts; reduceMotion?: boolean;
+}) {
+  const h = useSharedValue(g.h);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      h.value = withTiming(0, { duration: reduceMotion ? 0 : 220 }, (done) => {
+        if (done) scheduleOnRN(onDone, g.key);
+      });
+    }, UNDO_MS);
+    return () => clearTimeout(t);
+  }, [g.key, h, onDone, reduceMotion]);
+  // Only its height folds: the rows below rise with it, and the sheet with them.
+  const fold = useAnimatedStyle(() => ({ height: h.value, opacity: Math.min(1, h.value / Math.max(1, g.h) * 1.6) }));
+  return (
+    <Animated.View testID={`undo-${g.line.id}`} style={[styles.undo, { borderBottomColor: colours.line }, fold]}>
+      <Text style={[styles.lineMeta, { color: colours.muted, fontFamily: fonts.text, flex: 1 }]} numberOfLines={1}>{`${labels.removed} · ${g.name}`}</Text>
+      <Pressable onPress={onUndo} accessibilityRole="button" accessibilityLabel={`${labels.undo}, ${g.name}`} hitSlop={6}
+        style={({ pressed }) => [styles.link, pressed && { backgroundColor: colours.line }]}>
+        <Text style={[styles.linkText, { color: colours.ink, fontFamily: fonts.text, fontWeight: '600' }]}>{labels.undo}</Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+/** The undo window: five seconds (§9.3), not motion, so the same under reduced motion. */
+const UNDO_MS = 5000;
 
 const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: 'hidden' },
@@ -456,6 +564,7 @@ const styles = StyleSheet.create({
   secondaryText: { fontSize: 16, fontWeight: '500' },
   lines: { paddingHorizontal: 20, paddingBottom: 8 },
   line: { flexDirection: 'row', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'flex-start' },
+  undo: { flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   thumb: { width: 60, height: 72, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   lineName: { fontSize: 15, fontWeight: '600' },
   lineMeta: { fontSize: 14 },
@@ -465,6 +574,8 @@ const styles = StyleSheet.create({
   stepText: { fontSize: 18 },
   qty: { minWidth: 18, textAlign: 'center', fontSize: 15, fontVariant: ['tabular-nums'] },
   linePrice: { fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  linePrices: { alignItems: 'flex-end', gap: 2 },
+  lineWas: { fontSize: 13, textDecorationLine: 'line-through', fontVariant: ['tabular-nums'] },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 14 },
   totalK: { fontSize: 16, fontWeight: '600' },
   totalV: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },

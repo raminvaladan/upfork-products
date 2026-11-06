@@ -18,6 +18,8 @@ export type CardProps = {
   onOpen: () => void;
   /** Counts presses of the pill with no size chosen: the chips light up briefly each time. */
   nudge?: number;
+  /** Set for a few seconds after an add: "View bag" in the pill. */
+  onViewBag?: () => void;
   onStep?: (delta: number) => void;
   colours: TurnrailColours;
   accent: string;
@@ -119,7 +121,7 @@ export function BuyingCard(p: CardProps) {
       ) : null}
       <SizeChips sizes={cw.sizes} value={p.size} onChange={p.onSize} colours={colours} accent={accent} labels={labels} textFont={fonts.text} compact={p.tight} nudge={p.nudge} />
       <View style={styles.actions}>
-        <AddToBagPill state={p.pill} reason={p.pillReason} price={p.formatPrice(g.price, g.currency)} onPress={p.onAdd} colours={colours} accent={accent} labels={labels} textFont={fonts.text} />
+        <AddToBagPill state={p.pill} reason={p.pillReason} price={p.formatPrice(g.price, g.currency)} onPress={p.onAdd} onViewBag={p.onViewBag} colours={colours} accent={accent} labels={labels} textFont={fonts.text} />
       </View>
     </View>
   );
