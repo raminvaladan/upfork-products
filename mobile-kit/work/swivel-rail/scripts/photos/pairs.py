@@ -20,6 +20,9 @@ import cv2
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pipeline  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 REVIEW = HERE.parents[1] / "review"
 SPEC = json.loads((HERE / "garments.json").read_text(encoding="utf8"))
@@ -101,7 +104,7 @@ def check(dir_: Path) -> list[dict]:
             sh_s = shoulder(sa, si["hook_px"][1]) * s if tops else 0.0
             ratio = si["width_px"] * s / fi["width_px"]
             row = dict(pair=f"{gid}-front / {view}", scale=round(s, 4), shoulder_2x=round(abs(sh_f - sh_s) * px_2x, 2),
-                       width_ratio=round(ratio, 3), delta_e=round(delta_e(fi["lab"], si["lab"]), 2))
+                       width_ratio=round(ratio, 3), delta_e=round(pipeline.colour_de(si, fi), 2))
             row["ok"] = row["shoulder_2x"] <= 2 and ratio >= 1 / 3 and row["delta_e"] < 6
             rows.append(row)
         if gid != base:  # a second colourway against its first

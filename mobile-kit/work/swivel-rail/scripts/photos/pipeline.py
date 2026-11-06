@@ -36,7 +36,10 @@ SETTINGS = dict(
     t_high=14.0,      # Lab distance of sure garment pixels
     t_low=6.0,        # Lab distance a pixel may grow into
     band=4,           # px of the outline used to take the fabric colour from inside
-    fill_below=0.002, # holes smaller than this share of the picture are closed (folds); larger stay (straps)
+    gap_len=0.04,     # an opening (strap, legs): longer side at least this share of the garment's height
+    gap_de=3.0,       # ... and median Lab distance from the backdrop under this (or 2x noise + 1)
+    mouth_len=0.015,  # a bridged gap: longer side at least this share of the garment's height
+    mouth_px=6.0,     # ... and within this many px of the backdrop outside
     rim_allow=36.0,   # an outline pixel may be at most this much brighter than the material inside
     shadow_h=160,     # shadow mask height in px
     max_level=6.0,    # degrees; a larger tilt is reported, not fixed
@@ -106,10 +109,19 @@ def key(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
     # Holes are pixels of the backdrop's colour enclosed by the garment. Some are fabric in a fold
     # that came close to the backdrop's grey (fill them); some are the backdrop itself, seen through
     # a gap between a sleeve and the body, between the legs or under a strap (keep them open).
-    # Size does not tell them apart: a sleeve gap that the key bridged at its mouth is small and
-    # thin. Shape and texture do: a gap 1-2 px wide is never fabric, and fabric has a weave where
-    # the backdrop is smooth.
-    holes = ndi.binary_fill_holes(mask) & ~mask
+    # Size alone does not tell them apart. A hole stays open only as one of two kinds of gap:
+    # - an opening: long (gap_len of the garment's height), wide (a core 3 px in) and the
+    #   backdrop's own colour within its noise: under a strap, between the legs;
+    # - a mouth: at least mouth_len long and within mouth_px of the backdrop outside, where the
+    #   key bridged a narrowing gap (a sleeve against the hem, a collar at the hanger).
+    # Every other hole is a faded thread, a seam or a zip that came close to the backdrop's grey,
+    # and is filled. The first rule kept every hole thinner than 5 px open, and opened Ramin's
+    # denim along its seams (1043 holes) and a puffer along its zip (LESSONS 15). Known cost: the
+    # sage stand-in's 1-2 px sleeve gap, deep inside, is filled again (LESSONS 8); no real
+    # picture so far has such a gap.
+    # Texture vetoes either kind: fabric has a weave where the backdrop is smooth.
+    full = ndi.binary_fill_holes(mask)
+    holes = full & ~mask
     hp, hn = ndi.label(holes)
     filled = kept = 0
     if hn:
@@ -118,17 +130,28 @@ def key(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
         texture = np.sqrt(np.maximum(cv2.blur(light * light, (5, 5)) - mean * mean, 0))
         ring_noise = float(np.std(light[: int(lab.shape[0] * 0.03)]))
         depth = ndi.distance_transform_edt(holes)
+        to_outside = ndi.distance_transform_edt(full)
+        rows = np.flatnonzero(mask.any(1))
+        tall = (rows[-1] - rows[0] + 1) if rows.size else 0
+        like_back = max(SETTINGS["gap_de"], 2.0 * stats["noise"] + 1.0)
+        boxes = ndi.find_objects(hp)
         for k in range(1, hn + 1):
-            hole = hp == k
-            core = hole & (depth >= 3)
-            if not core.any():  # thinner than about 5 px: a gap, never fabric
+            box = boxes[k - 1]
+            hole = hp[box] == k
+            span = max(box[0].stop - box[0].start, box[1].stop - box[1].start)
+            core = hole & (depth[box] >= 3)
+            # An opening is wide as well as long (a core 3 px from its edge): a long thin line
+            # deep inside is a seam, as planted in the gate's test.
+            opening = span >= SETTINGS["gap_len"] * tall and core.any() and float(np.median(dist[box][hole])) <= like_back
+            mouth = span >= SETTINGS["mouth_len"] * tall and float(to_outside[box][hole].min()) <= SETTINGS["mouth_px"]
+            is_gap = opening or mouth
+            if is_gap and core.any() and float(np.median(texture[box][core])) > 2.0 * ring_noise + 0.4:
+                is_gap = False
+            if is_gap:
                 kept += 1
-                continue
-            if float(np.median(texture[core])) > 2.0 * ring_noise + 0.4:
-                mask |= hole
-                filled += 1
             else:
-                kept += 1
+                mask[box] |= hole
+                filled += 1
     stats["holes_filled"], stats["holes_kept"] = filled, kept
     back_rgb = cv2.cvtColor(model.astype(np.float32), cv2.COLOR_LAB2RGB) * 255
     return mask, dist, back_rgb, stats
@@ -265,6 +288,51 @@ def mean_lab(rgb: np.ndarray, alpha: np.ndarray) -> list[float]:
     return [round(float(v), 2) for v in np.median(lab, 0)]
 
 
+def palette(rgb: np.ndarray, alpha: np.ndarray, k: int = 4) -> list[list[float]]:
+    """The garment's main colours: k Lab centres with their share, [L, a, b, share] each.
+
+    A median colour cannot compare views of a two-colour piece: a varsity jacket's side shows
+    mostly its cream sleeve and its front mostly green wool, Delta E 52 for the same jacket
+    (LESSONS 16). Each view's colours, matched to the nearest in the other, can. See colour_de.
+    """
+    sel = ndi.binary_erosion(alpha > 0.95, iterations=4)
+    if sel.sum() < 100:
+        sel = alpha > 0.95
+    lab = to_lab(rgb)[sel].astype(np.float64)
+    pts = lab[np.random.default_rng(7).choice(len(lab), size=min(6000, len(lab)), replace=False)]
+    order = np.argsort(pts[:, 0])
+    centres = pts[order[np.linspace(0, len(pts) - 1, k).astype(int)]]  # seeded by lightness
+    for _ in range(25):
+        near = np.argmin(((pts[:, None] - centres[None]) ** 2).sum(-1), 1)
+        centres = np.array([pts[near == j].mean(0) if (near == j).any() else centres[j] for j in range(k)])
+    share = np.bincount(near, minlength=k) / len(pts)
+    return [[round(float(v), 2) for v in c] + [round(float(s), 3)] for c, s in zip(centres, share)]
+
+
+def palette_de(p: list, q: list) -> float:
+    """How far two palettes are apart: each colour's distance to the nearest in the other,
+    weighted by its share, the larger of the two directions."""
+    def one(a, b):
+        return sum(c[3] * min(float(np.linalg.norm(np.array(c[:3]) - np.array(d[:3]))) for d in b) for c in a)
+    return max(one(p, q), one(q, p))
+
+
+def colour_de(view: dict, front: dict) -> float:
+    """Delta E between a view and its front, by the measure that fits the piece.
+
+    One colour (its palette is only that colour's shading, clusters under 40 apart): the median
+    colour, which matches the eye; palettes there split on highlights and read leather's side
+    as Delta E 7.3 where the eye and the median see 4.6. Two colours or more (two clusters of
+    15% or more over 40 apart: a varsity's green and cream, stripes): the palettes, matched
+    (LESSONS 16). Both `view` and `front` hold `lab` and `palette`.
+    """
+    big = [c for c in front["palette"] if c[3] >= 0.15]
+    several = any(np.linalg.norm(np.array(a[:3]) - np.array(b[:3])) > 40 for i, a in enumerate(big) for b in big[i + 1:])
+    if several:
+        return palette_de(view["palette"], front["palette"])
+    return float(np.linalg.norm(np.array(view["lab"]) - np.array(front["lab"])))
+
+
 def shadow_mask(alpha: np.ndarray) -> tuple[Image.Image, float]:
     """A blurred silhouette, padded so the blur is not clipped. The component tints it per theme."""
     h = SETTINGS["shadow_h"]
@@ -327,6 +395,7 @@ def process(path: Path, out_dir: Path) -> dict:
         touches_edge=touches,
         average=average_colour(c, a),
         lab=mean_lab(c, a),
+        palette=palette(c, a),
         backdrop=stats,
         shadow_pad=shadow_pad,
     )

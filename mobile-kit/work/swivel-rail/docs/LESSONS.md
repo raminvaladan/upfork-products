@@ -102,3 +102,31 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 - **Assumed:** every rule in the prompt file is a reason to remake a picture.
 - **Happened:** the first checker called any backdrop that varied by more than 4 L "uneven, remake". The pipeline fits the backdrop as a smooth surface, and the stand-in with a 13 L vignette cut out cleanly (no see-through pixel, no halo). Each needless remake costs Ramin a generation and a chance of a new fault in the garment.
 - **Fix:** `check_incoming.py` sorts its findings into misses (name, shape, resolution under 1200 px, cut off, no hook, a backdrop far off or strongly uneven, a colour that changed between views, a side under a third of the front) and notes (Drape's 1600 px, the 85% fill, a mild gradient). It says plainly what it cannot see: logos, letters, faces, the side's facing, whether it is the same garment. Those come from the contact sheet, by eye.
+
+## P0: Ramin's first pictures (33 of 97, 2026-11-06 16:34)
+
+### 15. The thin-hole rule opened denim and a zip, and the see-through gate could not see it (kind: my-mistake)
+
+- **Assumed:** a hole in the key thinner than about 5 px is a sleeve gap the key bridged at its mouth, never fabric (LESSONS 8), and a gate that counts partly clear pixels deep inside the outline catches any see-through fabric (LESSONS 10).
+- **Happened:** on the first real pictures every cut-out "passed" (deep 0), yet the outline overlay showed fragments inside the garments. Counting enclosed clear holes: g04-front 1043 holes (6353 px), g04-side 770, g04-back 184, g01b-front 83 along its zip. Faded threads and seams in light denim, and a pale zip tape, came within 6 ΔE of the light grey backdrop; the thin-hole rule kept every one open. The gate's `deep` count cannot see a hole that is wholly clear: its own outline surrounds it.
+- **Why:** the stand-ins had no grey detail inside a garment, so the rule never met one. And the gate measured the soft edge of an outline, not the outline's topology.
+- **Fix:** in `pipeline.key`, a hole stays open only as an *opening* (4% of the garment's height long, a core 3 px from its edge, the backdrop's own colour within its noise: under a strap, between legs) or a *mouth* (1.5% long and within 6 px of the backdrop outside: a gap the key bridged). Everything else is filled. `seethrough.py` gains `specks`: enclosed clear holes that are neither, outside the outline's 3 px antialiased ramp, counted against an eight-connected outside (a corner notch is not a hole). Must be 0.
+- **Failed on the way:** (a) a length-only rule filled the stand-in's armpit gap and still let a planted 40×1 seam pass as an "opening"; (b) measuring a hole's width on its tight crop found no edge, so a 1 px seam read as wide. Padding the crop by one pixel fixed it.
+- **Evidence:** real holes 1043 → 0 specks on all 15 masters; three planted faults in a copy of g04-front (a 3×3 hole, a 40×1 seam deep inside, a 30×30 haze at alpha 140) all fail the gate (exit 1); stand-ins unchanged except as below. Dark-surface crops of the denim and the zip at 100%: solid.
+- **Known cost:** the sage stand-in's 1–2 px sleeve gap deep inside is filled again, so its thin grey line (LESSONS 8) returns on that synthetic picture. None of Ramin's first 15 has such a gap; the hoodie (g05) and the trousers are where it may appear. Look there first.
+- **Do:** test a cut-out rule on a picture with grey details inside the garment (a zip, faded denim, white stitching), and count enclosed holes, not only partial pixels.
+
+### 16. One colour measure cannot compare every garment's views (kind: design)
+
+- **Assumed:** the median Lab colour of two views, ΔE under 6, says whether they show the same dye.
+- **Happened:** the varsity jacket's side read ΔE 52 against its front: the side is mostly its cream sleeve, the front mostly green wool. Same jacket, and by eye the same colours. A palette measure (4 Lab clusters per view, each matched to the nearest in the other, weighted by share) read the varsity at 2.9, but read shiny leather's side at 7.3 and back at 6.2, where the eye and the median see 4.6 and 2.7: the clusters split on highlights, which move between views.
+- **Fix:** `pipeline.colour_de` picks by the front's palette. Two clusters of 15% or more over ΔE 40 apart (green and cream, stripes) means a piece of several colours: compare palettes. Otherwise the median. Both checks use it.
+- **Evidence (ΔE against the front; my eye in brackets):** g01-back 17.4 (lemon instead of butter: remake), g01b-back 8.5 (deeper blue: remake), g04-back 9.9 (lighter wash, and a longer cut without the waistband: remake), g04-side 7.1 (lighter than the front: remake), g04 front palette widest pair 12.4, g02 72.3. Passes: g01-side 2.4, g01b-side 0.9, g02-back 0.5, g02-side 2.9 (palette), g03-back 2.7, g03-side 4.6.
+
+### 17. What the AI pictures came as, and which of it matters (kind: design)
+
+- **Assumed:** misses at 1200 px, a backdrop away from #8C8C8C and a close-up that is not square would need remaking.
+- **Happened:** most pictures are 784×1168, some sides 832×1248 (the generator's own sizes), close-ups 784×1168 or 1024×1024. Every backdrop is lighter than asked (L 70–76 instead of 58.6; g04-front 49.8) with a vignette of 9–22 L. The pipeline cut all 15 hanging views cleanly anyway: hook found in each, 0 see-through pixels, outlines aligned at the hook.
+- **Fix:** the checker's "Remake" list holds only what breaks Swivel; the rest goes under "Off the prompt, usable as is". Size floors come from what the phone shows: a hanging view must hold the garment at detail@2x (length in cm × 6 px) without enlarging, and the largest asks 708 px (the dress) of masters that are 820–1017 px long; a close-up's centred square must cover the gallery at 2× on a 390 pt phone (780 px), and 784 does. Drape's 1600 px is noted for Drape.
+- **Evidence:** the first checker listed 36 misses on 33 pictures; the new one lists 4, all colour, each confirmed by eye on `review/remake-sheet.jpg`.
+- **Also seen by eye:** all five sides face left; no logo, letter or label; g01b-worn shows the chin at its top edge (about 25 px), cropped in the pipeline instead of remade.

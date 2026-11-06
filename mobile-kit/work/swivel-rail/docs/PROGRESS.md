@@ -76,3 +76,17 @@ No P1 and no component code, as the supervisor said. Scripts in `scripts/photos/
 **Lessons: 14 entries in `LESSONS.md`** (7 design, 5 tools, 2 my-mistake).
 
 **Folder:** `C:\Ramin\irinlayer\Temp\garments\` exists and was empty at the time of this entry.
+
+## Ramin's first pictures (33 of 97, settled 2026-11-06 16:34)
+
+Present: g01–g04 and g01b (front, back, side, worn, close each) and Drape's a01–a04 (top, close). Missing: g05–g14, g05b, a05–a07 (64).
+
+- **Cut-out on all 15 hanging views** (`review/real/masters/`): hook found in each; levelled (fronts −0.14 to 0°, backs −0.11 to 0.62°, sides 0.75 to 1.84°); 0 deep see-through pixels and 0 specks after the hole fix (LESSONS 15); garments 776–1017 px long.
+- **Pairs** (`pairs.py`): sides are 0.38–0.52 of the front's width at real scale (V9 needs ⅓). Colour ΔE (LESSONS 16): g01-side 2.4, g01b-side 0.9, g02-side 2.9, g03-side 4.6, g04-side 7.1 (fails). The shoulder measure flags g01 (2.5 px at 2×) and g02 (6.6 px); a half-way blend at detail@2x shows the collars and cuffs joined, and the varsity's side hem rib a few points above the front's. Left for P1's turn strips to judge, not a remake. Colourway g01/g01b IoU 0.956 (the blue hem is about 3% lower); the same.
+- **Remake, sent to Ramin by file name** (`review/remake-sheet.jpg`): g01-back (lemon, not butter), g01b-back (deeper blue), g04-back (lighter wash and a longer cut without the waistband), g04-side (lighter than the front).
+- **Usable as is:** the lighter, vignetted backdrops; 784×1168 sizes (enough for detail@2x; Drape's 1600 is Drape's call); portrait close-ups (a centred 784 px square); g01b-worn's chin at the top edge, to be cropped.
+- **By eye:** every side faces left; no logo, letter, label or face.
+- **For P1:** the sides are levelled by 0.75–1.84° by the centre of mass, where the AI drew them upright. Whether that reads as a lean in the turn is for the turn strips; the alternative is not to level sides.
+- **Scripts changed:** `pipeline.py` (hole rule, `palette`, `colour_de`), `seethrough.py` (`specks`, proven on planted faults), `pairs.py` and `check_incoming.py` (colour by `colour_de`; Remake against Usable; size floors from the phone's sizes).
+
+**Lessons: 17 entries in `LESSONS.md`** (9 design, 5 tools, 3 my-mistake).
