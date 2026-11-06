@@ -648,24 +648,52 @@ The source pictures and the scripts were copied to a scratch folder, with one te
 - **Nothing else changed** except the slugs of the puffer's other stand-ins (g08, g11, g14), which renumber by one. A deep link to a stand-in therefore changes when its pictures arrive.
 - **This repository was not touched.**
 
-So when Ramin's pictures land in `C:\Ramin\irinlayer\Temp\garments` under their planned names (`gNN-front`, `gNNb-front`, `-back`, `-worn`, `-close`; `aNN-top`, `-close`), one command does it:
+**Every empty place's own data, checked against its image prompt.** Each place's planned data in `scripts/photos/catalogue.json` was compared with its prompt in `prompt/component/clothing-image-prompts.txt`. Nine matched (g05 with g05b, g09, g11, g13, a05, a06, a07). Six were brought in line with their prompts, keeping their names and prices as approved:
 
-    photos-work/.venv/Scripts/python.exe scripts/photos/pipeline.py && photos-work/.venv/Scripts/python.exe scripts/photos/export.py
+| Place | Was | Now, as its prompt |
+|---|---|---|
+| g06 | Oat | cream with chocolate nylon trims |
+| g07 | Slate, a three-layer shell | Cobalt ripstop with black shoulders |
+| g08 | Butter, cotton and cashmere | Ecru stripe (thin chocolate stripes), cotton knit |
+| g10 | big round buttons | small pearl buttons |
+| g12 | Olive, matt nylon | Burgundy wool blend |
+| g14 | Stone | Khaki, with flap cargo pockets and an elastic waist |
 
-Then check them at full resolution, run `scripts/stills/everywhere.mjs` and `flows.mjs`, and remake the ZIP (`LISTING.md`). The five enlarged fronts had not arrived by 2026-11-07 01:40: the files in the source folder are the ones of 2026-11-06, 14:57 to 16:09.
+While a place is a stand-in it still shows its source's data, so the shipped data did not change.
+
+**Second dry run, with every view and an accessory** (a fresh copy with the updated catalogue: g02's four views as g06, a02's two pictures as a07, and test fronts for g05 and g05b; 486 s, exit 0):
+- **Stand-ins:** 10 → 8 garments and 3 → 2 accessories.
+- **g05:** it has both its colours, Sage and Washed black. The second was aligned onto the first with the hook moving 0.0 px at 1600.
+- **g06:** "Pilka half-zip fleece", Cream and chocolate, €89, with its own words and its worn, back and close-up views.
+- **a07:** "Kipi ribbed beanie", €25, standIn none. g01's "wear it with" (`a04`, `a07`) now leads to the beanie, not the chain.
+- **`garments.ts`:** 61,587 characters.
+- **This repository and the source folder were not touched.**
+
+**The order of work, the commands and the checks** are in `docs/NEW-PICTURES.md`. The five enlarged fronts had not arrived by 2026-11-07 01:40: the files in the source folder are the ones of 2026-11-06, 14:57 to 16:09.
 
 ## For Ramin: choices made without asking, each easy to undo
 
 - **The listing:**
-  - title "Hangline — 3D Clothing Rail for Fashion Stores in React, with Sizes, Bag and an Accessory Tray";
-  - URL name `clothing-rail-fashion-store-react` (404 on 2026-11-07);
-  - categories Carousels, Heroes and Galleries, with Galleries last so the card shows it;
-  - the tags (`LISTING.md`).
-- **The wall's relief** is 1600 px (193 KB) instead of 2400 (518 KB). On screen it differs by at most 4 levels in 255.
-- **The tray's pictures** load when the shopper heads for the tray, or once a piece's detail has opened. The pan waits up to 700 ms for them.
-- **On tablets and short laptop windows** (700–1099 px), the band under the scene scrolls itself. A two-column band would show more at once without scrolling, but it changes the look, so it is your call.
-- **The open piece on a phone** is a card that scrolls itself. At rest it looks as you approved it.
-- **The store demo is `default.tsx`**, so the preview and the card open on it.
+  - **Chosen:** title "Hangline — 3D Clothing Rail for Fashion Stores in React, with Sizes, Bag and an Accessory Tray"; URL name `clothing-rail-fashion-store-react` (404 on 2026-11-07); categories Carousels, Heroes and Galleries, picked in that order so the card shows Galleries; the tags (`LISTING.md`).
+  - **Alternative:** URL `3d-clothing-rail-css-react` (also free); Carousels on the card.
+- **The wall's relief:**
+  - **Chosen:** 1600 px, 193 KB. On screen it differs by at most 4 levels in 255.
+  - **Alternative:** the old 2400 px, 518 KB, over the first-view budget with the rest.
+- **The tray's pictures:**
+  - **Chosen:** they load when the shopper heads for the tray, or once a piece's detail has opened. The pan waits up to 700 ms for them.
+  - **Alternative:** load them with the first view, about 216 KB more.
+- **Tablets and short laptop windows (700–1099 px):**
+  - **Chosen:** the band under the scene scrolls itself.
+  - **Alternative:** a two-column band, which shows everything without scrolling but changes the approved look.
+- **The open piece on a phone:**
+  - **Chosen:** a card that scrolls itself, unchanged at rest.
+  - **Alternative:** a full-screen sheet.
+- **The store demo:**
+  - **Chosen:** `default.tsx`, so the preview and the card open on the full store.
+  - **Alternative:** keep `store.tsx`, and the card shows the section demo.
+- **The empty places' planned data:**
+  - **Chosen:** six brought in line with their image prompts (colours, words, materials), names and prices kept.
+  - **Alternative:** keep the earlier words, which would not match the pictures.
 - **Left as it is:** `@fontsource-variable/fraunces` is still in `devDependencies`, unused since P1. Removing it needs a fresh install, so it waits for your word.
 
 **Not met, or not checked:**

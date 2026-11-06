@@ -76,4 +76,6 @@ The demo keeps all its planned slots: 14 garments and 7 accessories. A slot with
 
     photos-work/.venv/Scripts/python.exe scripts/photos/pipeline.py && photos-work/.venv/Scripts/python.exe scripts/photos/export.py
 
+The whole order of work after that (the stills, the flows, the commit and a new ZIP) and what to check is in `docs/NEW-PICTURES.md`.
+
 (The venv holds Pillow 13 for AVIF: `python -m venv photos-work/.venv` and `photos-work/.venv/Scripts/python.exe -m pip install "pillow>=11.3" numpy scipy opencv-python-headless`.)

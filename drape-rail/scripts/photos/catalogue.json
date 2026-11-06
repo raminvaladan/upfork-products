@@ -164,14 +164,14 @@
       "name": "Pilka half-zip fleece",
       "price": 89,
       "standIn": "g02",
-      "description": "Deep-pile fleece with a short zip and a contrast chest pocket.",
-      "material": "Recycled polyester pile.",
+      "description": "Deep-pile cream fleece with a short zip, and chocolate nylon at the chest pocket, collar and cuffs.",
+      "material": "Recycled polyester pile, nylon trims.",
       "care": "Machine wash cold.",
       "colourways": [
         {
           "photo": "g06",
-          "name": "Oat",
-          "swatch": "#D9CDB6"
+          "name": "Cream and chocolate",
+          "swatch": "#E6DCC8"
         }
       ],
       "sizes": {
@@ -192,14 +192,14 @@
       "name": "Vorrel shell jacket",
       "price": 159,
       "standIn": "g03",
-      "description": "A light three-layer shell with taped seams and a peaked hood.",
-      "material": "Recycled nylon three-layer shell.",
+      "description": "A light ripstop shell in cobalt, with black shoulders, a toggled hood and two zip pockets.",
+      "material": "Recycled nylon ripstop.",
       "care": "Machine wash cold, reproof now and then.",
       "colourways": [
         {
           "photo": "g07",
-          "name": "Slate",
-          "swatch": "#5A6470"
+          "name": "Cobalt",
+          "swatch": "#2350A6"
         }
       ],
       "sizes": {
@@ -221,14 +221,14 @@
       "name": "Ribbo knit polo",
       "price": 69,
       "standIn": "g01",
-      "description": "A short-sleeved knit polo with an open collar and a ribbed hem.",
-      "material": "Cotton and cashmere knit.",
+      "description": "A short-sleeved knit polo in thin chocolate stripes, with an open collar and a ribbed hem.",
+      "material": "Cotton knit.",
       "care": "Hand wash cold, dry flat.",
       "colourways": [
         {
           "photo": "g08",
-          "name": "Butter",
-          "swatch": "#EAD9A0"
+          "name": "Ecru stripe",
+          "swatch": "#E8E0CC"
         }
       ],
       "sizes": {
@@ -279,7 +279,7 @@
       "name": "Ombrel mohair cardigan",
       "price": 99,
       "standIn": "g02",
-      "description": "Cropped and airy, with a halo of mohair and big round buttons.",
+      "description": "Cropped and airy, with a halo of mohair and small pearl buttons.",
       "material": "Mohair, wool and polyamide.",
       "care": "Hand wash cold, dry flat.",
       "colourways": [
@@ -336,14 +336,14 @@
       "name": "Kestro cropped bomber",
       "price": 129,
       "standIn": "g03",
-      "description": "A short bomber in matt nylon with rib-knit collar, cuffs and hem.",
-      "material": "Nylon twill, recycled fill.",
-      "care": "Machine wash cold.",
+      "description": "A short bomber in a wool blend, with rib-knit collar, cuffs and hem in the same colour.",
+      "material": "Wool blend, recycled fill.",
+      "care": "Dry clean, or hand wash cold.",
       "colourways": [
         {
           "photo": "g12",
-          "name": "Olive",
-          "swatch": "#5F6440"
+          "name": "Burgundy",
+          "swatch": "#6B2232"
         }
       ],
       "sizes": {
@@ -394,14 +394,14 @@
       "name": "Zemmo parachute cargos",
       "price": 79,
       "standIn": "g01",
-      "description": "Light crinkled nylon, toggles at the hem and deep cargo pockets.",
-      "material": "Crinkle nylon.",
+      "description": "Light khaki nylon with flap cargo pockets, an elastic waist and toggles at the hem.",
+      "material": "Nylon.",
       "care": "Machine wash cold.",
       "colourways": [
         {
           "photo": "g14",
-          "name": "Stone",
-          "swatch": "#BDB4A2"
+          "name": "Khaki",
+          "swatch": "#9A9068"
         }
       ],
       "sizes": {
