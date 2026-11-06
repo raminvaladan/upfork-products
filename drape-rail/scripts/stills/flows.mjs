@@ -198,6 +198,17 @@ try {
   await page.keyboard.press("Escape");
   await wait(500);
   ok("tray: Esc closes the panel", (await page.locator(".hl-acc-panel").count()) === 0);
+  const trayBox = await page.locator(".hl-tray").boundingBox();
+  ok("tray: about 60% of a 1440 px window", Math.abs(trayBox.width / W - 0.6) < 0.08, `${(trayBox.width / W * 100).toFixed(1)}%`);
+  const third = page.locator(".hl-tray-link").nth(2);
+  await third.hover();
+  await wait(400);
+  ok("tray: hover lifts the piece and tags it", (await page.locator(".hl-tray-piece[data-hover]").count()) === 1 && ((await page.textContent(".hl-tray-tag")) ?? "").includes("€"), await page.textContent(".hl-tray-tag"));
+  await third.click();
+  await wait(700);
+  await page.goBack();
+  await wait(600);
+  ok("tray: browser back closes the panel", (await page.locator(".hl-acc-panel").count()) === 0);
   await filmstrip(page, "pan-back", () => page.click('.hl-switch-item:has-text("Clothing")'), 1100);
   ok("pan: back to the rail", (await page.getAttribute(".hl", "data-category")) === "clothing");
 

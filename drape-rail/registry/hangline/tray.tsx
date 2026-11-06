@@ -54,7 +54,7 @@ export function Tray({ accessories, chosen, onChoose, labels, fmt, tray, trayRef
           ))}
         </ul>
         {a && tagFor !== chosen ? (
-          <div className="hl-tray-tag" style={{ left: `${a.place.x * 100}%`, top: `${a.place.y * 100}%` } as CSSProperties} aria-hidden="true">
+          <div className="hl-tray-tag" style={{ left: `${a.place.x * 100}%`, top: `${Math.min(92, a.place.y * 100 + 17)}%` } as CSSProperties} aria-hidden="true">
             <span className="hl-tag-name">{a.name}</span>
             <span className="hl-tag-price">{fmt(a.price, a.currency)}</span>
           </div>

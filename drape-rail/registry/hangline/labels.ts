@@ -33,6 +33,8 @@ export const defaultLabels: HanglineLabels = {
   saved: "Saved",
   close: "Close",
   demoLine: "Demo store. Nothing here is for sale.",
+  trayHeading: "Finish the look.",
+  trayLine: "Hats, chains and small bags, laid out on the table beside the rail. Pick one up to see it close.",
   counter: (i, n) => `${i} / ${n}`,
   live: (i, n, name, price) => `${i} of ${n}, ${name}, ${price}`,
 };

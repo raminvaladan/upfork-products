@@ -116,6 +116,8 @@ export type HanglineLabels = {
   saved: string;
   close: string;
   demoLine: string;
+  trayHeading: string;
+  trayLine: string;
   counter: (index: number, total: number) => string;
   live: (index: number, total: number, name: string, price: string) => string;
 };

@@ -388,3 +388,43 @@ The supervising session put the eight decisions to Ramin. His words: "اره م�
 - In a fresh browser, the first 3D page stalls for 1.3 to 4.7 s before its first smooth frame (GPU warm-up).
 - The open click's frame takes 67 to 83 ms.
 - While a video records, the pan to the tray ran at about 19 to 30 animation frames a second.
+
+
+## P4: the tray (2026-11-06)
+
+**Lessons read:** L-KEX9 (the accessory panel enters with its picture decoded: `choose()` awaits the decode before the panel mounts), and LESSONS 23 (dim by light, never by opacity).
+
+**Built (`tray.tsx`, the station styles):**
+
+- **One room, two stations.** The category switch sits in the top bar, and its underline slides to the button's measured place. The header never moves (V16).
+  - The rail station and the tray station pan across in 820 ms.
+  - The wall's surface is one layer, 140% wide, that moves only 28.6% of the way, so it travels slower than the rail and the table. That gives the move its depth, with no seam (the 3D wall plane carries only the shadows now).
+  - The station that is away is `inert`, so its links are out of the tab order.
+- **The tray:** the oak surface from above, at 59% of a 1440 px window (58.9% measured), with each piece placed by data (x, y, rotation). Each piece casts a contact shadow from its own mask, all from one light.
+- **Hover or focus:** the piece lifts to 1.04, its shadow moves further and grows softer, and a tag with the name and price sits under it, placed in the tray's own percentages.
+- **Choosing:**
+  - the tray moves left and down a little;
+  - the panel enters from the right with its picture already decoded;
+  - the chosen piece stays lifted and outlined (V18), and the others dim by light;
+  - ← and → move between pieces;
+  - Close, Esc, browser back, or a click on the bare tray return.
+- **The accessory panel:**
+  - counter, name, price and a line;
+  - a gallery on the one plate tone, with the view from above and the close-up as thumbnails;
+  - variants as tiles ("Choose a length");
+  - the pill and the save heart.
+- **Wear it with,** from a garment's detail, pans to the tray with that piece chosen.
+- **Strings:** the tray's heading and line moved into `labels` (`trayHeading`, `trayLine`), for translation.
+
+**Proof:**
+
+- `node scripts/stills/flows.mjs` passes 38 of 38. Three checks are new in P4:
+  - the tray is about 60% of a 1440 px window;
+  - hover lifts a piece and tags it with its price;
+  - browser back closes the tray's panel.
+- During both pans, every animation frame was checked: every tray and garment layer opaque, nothing across the header.
+- Stills: `.review/p4/1440x900-{light,dark}-tray{,-hover,-chosen}@{1,2}x.png`.
+
+**Known gap in the demo data:** a garment's "wear it with" can point at a stand-in slot. g01's points at a07, which shows the chain until its own picture (a beanie) arrives, so the tray's counter reads "7 / 7" while it shows "Linko chunky chain". That is the stand-in rule working as decided, and it changes with no code once a07's picture lands.
+
+**Lessons:** 39 in all (one in P4: 39).

@@ -567,7 +567,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
               onKeyDown={(e) => phone && trapTab(e, accRef.current)}
             />
           ) : (
-            <TrayIntro labels={labels} heading="Finish the look." line="Hats, chains and small bags, laid out on the table beside the rail. Pick one up to see it close." />
+            <TrayIntro labels={labels} heading={labels.trayHeading} line={labels.trayLine} />
           )}
         </div>
       </div>

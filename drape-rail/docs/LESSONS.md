@@ -269,3 +269,12 @@ What I did not know before building this, written down as it happened, first att
 - **Happened:** the sold-out tile is `aria-disabled="true"`, still focusable, and explains itself when chosen, as the brief asks. Playwright's actionability checks count `aria-disabled` as disabled, and the click waited until its timeout.
 - **Do:** keep the product as it is. In the test, click that tile with `{ force: true }`.
 - **Evidence:** `flows.mjs`, "sold out: M explains itself".
+
+## P4: the tray (2026-11-06)
+
+### 39. A tag placed in viewport units lands in the wrong place inside a host's section (kind: my-mistake)
+
+- **First attempt:** the tray's tag sat under its piece with `translate(-50%, 4.5vw)`.
+- **Happened:** the offset follows the window, not the tray. In a section half a window wide, or in UpFork's 390 px frame on a desktop, the tag drifts away from its piece. The phone needed its own `15vw` override, which is a sign the rule was wrong.
+- **Do:** place the tag in the tray's own percentages, from the piece's `place` (17% below its centre, never past 92%). The component's layout follows its own width, never the window's (L-WN64).
+- **Evidence:** `.review/p4/1440x900-light-tray-hover@1x.png`.

@@ -1896,7 +1896,7 @@
   border-radius: 10px;
   background: var(--hl-surface);
   box-shadow: 0 1px 0 var(--hl-line), 0 8px 24px rgba(0, 0, 0, 0.12);
-  transform: translate(-50%, 4.5vw);
+  transform: translate(-50%, 0);
   pointer-events: none;
   white-space: nowrap;
   animation: hl-rise-in 0.2s ease-out both;
@@ -2122,9 +2122,7 @@
   margin: 0 auto;
 }
 
-.hl[data-mode="phone"] .hl-tray-tag {
-  transform: translate(-50%, 15vw);
-}
+
 
 /* ============================================================ reduced motion: 160 ms crossfades, no travel */
 
@@ -2180,4 +2178,19 @@
 /* closing, the picture does not fade either: the panel's clip takes it away whole */
 .hl-detail[data-phase="closing"] .hl-rise-solid {
   animation: none;
+}
+
+/* about 60% of a wide window, with no empty field around the pieces (V17) */
+.hl[data-mode="wide"] .hl-tray-scene {
+  width: 62%;
+  padding: 24px 16px 24px 28px;
+}
+
+.hl[data-mode="wide"] .hl-tray-wrap {
+  max-width: 1040px;
+}
+
+.hl[data-mode="wide"] .hl-tray-intro,
+.hl[data-mode="wide"] .hl-acc-panel {
+  width: 38%;
 }
