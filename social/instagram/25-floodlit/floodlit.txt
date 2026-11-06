@@ -1,0 +1,18 @@
+TITLE
+Floodlit — a 3D night showroom for shoe stores, in React and WebGL2
+
+CAPTION
+Point at a shelf and it lights up in the shoe's own colour. Click, and the camera walks up to it. 👟
+
+Floodlit is a night showroom for a small range of sports shoes, written in React and raw WebGL2 with no 3D library. Pairs stand on clear acrylic shelves against a plaster wall. Click a pair and one camera walks up to it, then you pick a size and add it to the bag in a panel that belongs to the room. Walk along to the next pair, or step back to the wall. Night and day themes, phones, keyboard and screen readers, and the wall is real links underneath. Free and MIT. The pictures in the demo are for the demo only, so bring your own.
+
+💬 Comment FLOODLIT and we'll DM you the link.
+
+#react #webgl #nextjs #ecommerce #3d #creativecoding #frontend #uidesign #webdev #upfork
+
+COMMENT KEYWORD
+FLOODLIT
+
+DM REPLY
+Here's Floodlit 👟 the free, MIT 3D shoe showroom for React, in raw WebGL2. Try it live on the page:
+https://upfork.dev/products/3d-shoe-showroom-webgl-react
