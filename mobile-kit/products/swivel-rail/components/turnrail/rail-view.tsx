@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { type SharedValue, useDerivedValue } from 'react-native-reanimated';
 
-import { FRONT_ONLY_ANGLE, type RailShape, railFrames, SIDE_ANGLE } from './geometry';
+import { FRONT_ONLY_ANGLE, type RailFrame, type RailShape, railFrames, SIDE_ANGLE } from './geometry';
 import { Piece, type PieceGeometry } from './piece';
 import { Pool, Rail } from './rail';
 import type { Garment, TurnrailColours } from './types';
@@ -78,18 +78,25 @@ type Props = {
   hideFrontTag?: boolean;
   /** Draw the light pool here (strips); Turnrail draws one under the whole component instead. */
   pool?: boolean;
+  /** Each piece's swing in degrees, written by Turnrail's pendulums. */
+  swing?: SharedValue<number[]>;
+  /** Frames from outside (Turnrail derives them once, for its gestures too). */
+  frames?: SharedValue<RailFrame[]>;
+  geos?: PieceGeometry[];
 };
 
 /** The rail with every piece on it, placed by one function of the rail's position (geometry.ts). */
-export function RailView({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true }: Props) {
-  const geos = useMemo(
-    () => garments.map((g, i) => pieceGeometry(g, colourways?.[i] ?? 0, layout, frontOnly)),
-    [garments, colourways, layout, frontOnly],
+export function RailView({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true, swing, frames: given, geos: givenGeos }: Props) {
+  const ownGeos = useMemo(
+    () => givenGeos ?? garments.map((g, i) => pieceGeometry(g, colourways?.[i] ?? 0, layout, frontOnly)),
+    [givenGeos, garments, colourways, layout, frontOnly],
   );
+  const geos = ownGeos;
   const modelN = model === 'middle' ? 0 : 1;
   const dirN = dir === 'rtl' ? -1 : 1;
   const shape = layout.shape;
-  const frames = useDerivedValue(() => railFrames(geos, shape, railPos.value, modelN, settle.value, dirN));
+  const own = useDerivedValue(() => (given ? [] : railFrames(geos, shape, railPos.value, modelN, settle.value, dirN)));
+  const frames = given ?? own;
 
   return (
     <View pointerEvents="none" style={[styles.box, { width, height }]}>
@@ -112,7 +119,7 @@ export function RailView({ garments, colourways, width, height, layout, railPos,
             tagFont={tagFont}
             hideFrontTag={hideFrontTag}
             big={layout.ptPerCm > RAIL_PICTURE_PT_PER_CM + 0.01}
-            bounds={[shape.left, shape.right]}
+            swing={swing}
           />
         );
       })}

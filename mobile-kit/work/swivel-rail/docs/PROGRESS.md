@@ -175,3 +175,42 @@ Ramin, verbatim: «آره، ادامه بده». Settled as recommended:
   - UpFork's import (`frontend/src/lib/mobile-import.ts`) takes the title from LISTING.md, then `package.json`'s `upfork.title`, and the URL name from LISTING.md, and strips the wrapper folder.
   - So a buyer never sees `swivel-rail`; Ramin does, as the ZIP's name, when he uploads it.
   - No kit script reads the product's `package.json` name.
+
+**The ZIP keeps the old slug on purpose:** `dist/swivel-rail.zip`, with `swivel-rail/` inside, as the supervisor decided on 2026-11-06 after reading UpFork's import. The title and URL name come from LISTING.md and the wrapper is stripped, so no buyer sees it. Do not "fix" it by renaming the folder.
+
+## P2: the rail moving (2026-11-06, resumed after the app restarted at about 21:40)
+
+- **preflight** (task + the product's packages): L-S7AS, L-9DC7, L-ACFA (the web pan), L-X0AC, L-RK0B, L-ENTT, L-F6P1, L-QWVT, L-N221, L-YPAV. Read whole: L-JWFC (judge motion only on a production build).
+- **Built (`turnrail.tsx`, `motion.ts`, `geometry.ts`):**
+  - one pan, which drags 1:1 from the first pixel (from `absoluteX`, at the rail's present step width);
+  - a flick measured from the drag's own samples, with a release 80 ms after the last move counted as still;
+  - one critically damped spring for every snap (about 650 ms a step), which chains steps and is caught by a new drag where it is;
+  - a tap on a side-on piece brings it to the front, a tap on the front piece opens it, and the chevrons step;
+  - a rubber band past either end, which the far bunch takes up;
+  - each piece a damped pendulum about where its hook meets the rail, pushed by the rail's acceleration a little later the further out it hangs, and damped more in a bunch. The frame callback stops itself when still;
+  - the card under the rail changes as a move passes the middle: the old card out in 120 ms, then the new one in over 180 ms, from cards already mounted, so a move needs no render;
+  - a light haptic tick on settling and a success tap on adding, on phones only;
+  - pan offsets of 10 pt horizontal to start, 10 pt vertical to fail, so a host's vertical scroll passes through;
+  - the hint goes when a drag starts.
+- **The supervisor's two faults, fixed and proved (LESSONS 24):**
+  - **The edge** is the front picture itself, darkened: `review/p2/edge-check.png`, the varsity, leather and puffer at six angles each, light and dark.
+  - **Tags** hang over their own piece and wait for the rail to settle: 0 frames with a tag outside its piece or under another, in every film below.
+- **A fault found on the way (LESSONS 25):** pieces slid but did not turn during a move, because a helper hid the frames from the styles. Fixed and proved on the DOM.
+- **Filmstrips, production build** (`review/serve`, the kit check's export served by directory), driven with the browser's own mouse (`scripts/qa/drive.mjs`), checked frame by frame (`film_check.py`), redrawn from the record (`film_render.mjs`) as `review/p2/film-<move>.png`:
+
+| Move | Frames | Hook off the rail | Thinnest piece | Tag over a piece | Two cards showing | Swing max | Still after last move |
+|---|---|---|---|---|---|---|---|
+| slow turn by hand | 416 | 0.001 pt | 0.401 of its front | 0 | 0 | 0.75° | 982 ms |
+| flick across two | 214 | 0.001 pt | 0.364 | 0 | 0 | 2.05° | 1092 ms |
+| three chevron steps, chained | 185 | 0.001 pt | 0.401 | 0 | 0 | 2.70° | 1145 ms |
+| a drag catching a flick | 287 | 0.001 pt | 0.364 | 0 | 0 | 1.95° | 958 ms |
+| rubber band past the first piece | 382 | 0.001 pt | 0.357 | 0 | 0 | 2.94° | 821 ms |
+| slow turn, dark | 517 | 0.001 pt | 0.401 | 0 | 0 | 1.02° | 601 ms |
+
+- **Frame gaps** were 18–39 ms (95th percentile) while the sampler read about 60 elements' styles every frame. That is the test's own load, not a measure of the product; P6 measures frame time without it.
+- **Not done in P2, on purpose:**
+  - **Filters (optional).** Today all 14 slots show outerwear, because a stand-in takes its source's category, so the chips would offer only "All" and "Outerwear". They come back with Ramin's next batch, which brings knitwear, shirts, a dress and trousers.
+  - **Mounting only the pieces on screen** (plus two each side, and at most about eight in a bunch): the 40-piece state is measured at P5 and P6.
+- **Checks:** `npm run check -- swivel-rail`: no problems, no type errors, 451 KB gzipped, ready to pack.
+
+**Lessons: 25 entries in `LESSONS.md`** (13 design, 7 tools, 5 my-mistake).

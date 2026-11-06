@@ -198,3 +198,26 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 - **Happened:** `npm run check -- swivel-rail` reported `missing-file` on every rail picture. The kit's rule (and UpFork's import, which says the same codes) checks that the named file exists. Requiring the `@2x` name directly fails in Metro instead (`UnableToResolveError`). A second report, `demo-export`, was on the generated data in `demos/data/`: the rule reads every file under `demos/` as a screen.
 - **Fix:** the export writes `-rail.webp` at 1× beside the 2× and 3× files (also right for 1× screens). The data moved to `lib/demo-garments.ts`, where the kit's products keep demo data (Filmstrip's scenes), not `demos/data/` as the prompt first named it.
 - **Evidence:** `swivel-rail: ready to pack`: no problems from the rules, no type errors, web export 444 KB of JavaScript gzipped (budget 600), 90 fonts and pictures, 2.79 MB.
+
+## P2: the rail moving
+
+### 24. A tag may fade, but never over another piece; an edge must be cloth, not card (kind: design)
+
+- **Assumed (P1):** a tag hanging on the outer side of its hook, fading as its piece neared the front, kept clear of other pieces. The turned front's edge filled with its darkened average colour would read as the garment's thickness.
+- **Happened (the supervisor, on the P1 strips):** strip A frames 13–15 and strip B 9–11 showed "€189 New" half transparent over the yellow puffer and "€249 Last sizes" over the denim: a tag beside its hook lies over the next piece whenever the gap closes. In strip A frames 13–16 the edge behind the turning varsity read as a flat grey slab beside the cream sleeve, like cardboard.
+- **Fixes, each checked frame by frame (`scripts/qa/film_check.py`):**
+  1. The tag hangs centred on its own piece's reach (not its hook: a side photo's hook is off its middle), below the hanger. It is never wider than the piece at rest beside the front, and its mark wraps rather than stand out. "Last sizes" stood out past the leather's 61 pt side view until the width was capped.
+  2. A neighbour's tag shows in full at rest. A rule that faded tags by depth in the bunch left one half faded at the bunch's edge.
+  3. The tag waits for the rail to settle. Moving with its piece was not enough: a wider front piece leaving the middle passed 2.7 pt over its neighbour's tag mid-drag.
+  4. The edge is the front picture itself, pushed back by 4.5% of its width and darkened 40% by a tinted copy, so a cream sleeve has a darker cream edge and a green body a darker green.
+- **Evidence:** on the production build, five moves (a slow turn by hand, a flick across two, three chevron steps chained, a drag catching a moving rail, the rubber band past the first piece). In every animation frame, no tag at least 5% visible lay outside its own piece or under a piece drawn above it (0 hits).
+
+### 25. Pieces slid but did not turn: a helper hid the frames from Reanimated (kind: my-mistake)
+
+- **Assumed:** a small worklet helper, `angle()`, that read `frames.value[index]`, could be called from each of a piece's animated styles.
+- **Happened:** a filmstrip of a slow drag showed the denim still facing front while it moved off to the left. Setting the rail to 3, 3.5 and 4 through the test hook moved every piece's root, but the front picture's transform stayed exactly the same at all three. Only the root style, which read `frames.value` itself, followed. The turn only caught up when React rendered after the move settled. Reanimated re-runs a style for the shared values it can see in that style's own closure. A value read inside a called helper is invisible to it, the same trap as L-YPAV (shared values hidden inside a function passed as a prop).
+- **Fix:** every style reads `frames.value[index]` itself and passes the angle to helpers that capture no shared value (`thetaOf(f)`, `liftOf(f)`, `wipeAt(th)`).
+- **Two traps on the way to the proof:**
+  - A DevTools screencast was tried first: its frames arrive late and in bursts (a 1.2 s drag appeared to start 2.5 s in), so it cannot show when anything happened. The filmstrips now redraw recorded frames through the hook and photograph each only once the page shows that frame.
+  - The kit's check failed silently to rebuild the export (`EBUSY` on `rmdir`) while a file server ran with that folder as its working directory: Windows locks a process's current folder. Films were taken from the stale export until the server served a copy by `--directory`.
+- **Do:** read every shared value a style needs inside that style; prove motion on the frame itself (the DOM transform), never on the numbers that should have produced it.

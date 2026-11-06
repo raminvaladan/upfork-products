@@ -276,6 +276,13 @@ export function railFrames(sizes: PieceSize[], shape: RailShape, p: number, mode
   }
   for (let i = f + 2; i < n; i++) xs[i] = xs[i - 1] + pair(i - 1, i);
   for (let i = f - 1; i >= 0; i--) xs[i] = xs[i + 1] - pair(i, i + 1);
+  // Past an end (the rubber band) the whole rail slides on, at the end pair's spacing, and the far
+  // bunch takes it up: the rail follows the finger a little instead of stopping dead.
+  const over = p - pc;
+  if (over !== 0 && n > 1) {
+    const D = over > 0 ? pair(n - 2, n - 1) : pair(0, 1);
+    for (let i = 0; i < n; i++) xs[i] -= over * D;
+  }
   for (let i = 0; i < n; i++) {
     const e = extents(sizes[i], thetas[i]);
     const [x, bunch] = bunchPlace(shape, shape.centre + dir * xs[i], dir > 0 ? e[0] : e[1], dir > 0 ? e[1] : e[0]);
@@ -283,4 +290,22 @@ export function railFrames(sizes: PieceSize[], shape: RailShape, p: number, mode
     out.push({ x, y: sagAt(shape, x), theta: thetas[i], z: 1000 - Math.round(Math.abs(d) * 10), bunch, d });
   }
   return out;
+}
+
+/**
+ * How many points one step of the rail is at position p: the distance between the two hooks the
+ * front lies between, at their present angles. A drag moves p by its pixels over this, so the
+ * piece under the finger follows it 1:1.
+ */
+export function stepWidth(sizes: PieceSize[], shape: RailShape, p: number, model: number, settle: number): number {
+  'worklet';
+  const n = sizes.length;
+  if (n < 2) return 1;
+  const pc = Math.min(n - 1, Math.max(0, p));
+  const a = Math.min(n - 2, Math.floor(pc));
+  const angleOf = (i: number): number => {
+    if (model === 0) return middleAngle(sizes[i], i - pc);
+    return i === Math.round(pc) ? sizes[i].rest * (1 - smooth(settle)) : sizes[i].rest;
+  };
+  return Math.max(1, extents(sizes[a], angleOf(a))[1] + shape.gap + extents(sizes[a + 1], angleOf(a + 1))[0]);
 }
