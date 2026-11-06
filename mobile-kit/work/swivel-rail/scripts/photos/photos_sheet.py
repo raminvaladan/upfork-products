@@ -22,25 +22,25 @@ SURFACES = {"light": ((242, 238, 231), (60, 56, 52)), "dark": ((22, 21, 20), (20
 
 def main() -> None:
     src = Path(sys.argv[1]) if len(sys.argv) > 1 else REVIEW / "export"
-    man = json.loads((src / "manifest.json").read_text(encoding="utf8"))
-    gal = json.loads((src / "gallery.json").read_text(encoding="utf8"))
+    work = REVIEW / "real"
+    man = json.loads((work / "manifest.json").read_text(encoding="utf8"))
     sets = sorted({k.split("-")[0] for k in man if k.endswith("-front")})
     for theme, (bg, ink) in SURFACES.items():
         rows = []
         for gid in sets:
             cells = []
             def hang(stem: str, size: str, label: str):
-                p = src / f"{stem}-{size}.webp"
+                p = src / (f"{stem}-rail@2x.webp" if size == "rail@2x" else f"{stem}@2x.webp")
                 if p.exists():
                     cells.append((label, [Image.open(p).convert("RGBA")]))
             hang(f"{gid}-side", "rail@2x", "side, rail")
             hang(f"{gid}-front", "detail@2x", "front, detail")
-            pair = [Image.open(src / f"{gid}-{v}-detail@2x.webp").convert("RGBA") for v in ("front", "side") if (src / f"{gid}-{v}-detail@2x.webp").exists()]
+            pair = [Image.open(src / f"{gid}-{v}@2x.webp").convert("RGBA") for v in ("front", "side") if (src / f"{gid}-{v}@2x.webp").exists()]
             if len(pair) == 2:
                 cells.append(("front + side, detail", pair))
             hang(f"{gid}-back", "detail@2x", "back, detail")
             for v in ("worn", "close"):
-                p = src / f"{gid}-{v}-gallery@2x.webp"
+                p = src / f"{gid}-{v}@2x.webp"
                 if p.exists():
                     cells.append((f"{v} (scaled)", [Image.open(p).convert("RGBA")]))
             H = max(max(i.height for i in c) for _, c in cells if not _.endswith("(scaled)")) if cells else 300

@@ -2,7 +2,7 @@ const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 
-// Packed ZIPs and check exports are not source.
-config.resolver.blockList = [/[\/]dist[\/].*/, /[\/]\.kit[\/].*/];
+// Packed ZIPs, check exports and products' working notes (work/) are not source.
+config.resolver.blockList = [/[\/]dist[\/].*/, /[\/]\.kit[\/].*/, /[\\/]mobile-kit[\\/]work[\\/].*/];
 
 module.exports = config;

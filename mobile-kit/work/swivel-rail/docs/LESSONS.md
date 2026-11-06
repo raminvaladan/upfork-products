@@ -138,3 +138,63 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 - **Happened:** Ramin hit his image tool's limit, so nothing can be remade for now. Moving each drifted master's median colour onto its front's in LCh (lightness shifted, chroma scaled, hue turned; the folds keep their own contrast) brought g01-back from ΔE 17.4 to 0.3, g01b-back 8.5 → 0.1, g04-side 7.1 → 0.1. By eye on the light surface, beside their fronts and their originals, they read as the same dye. g04-back matched too (9.8 → 0.1) but still reads as another jacket: longer, with a plain hem where the front has a waistband with tabs.
 - **Fix:** `match.py` runs after the cut-out on one-colour pieces whose `colour_de` is 6 or more, and records `colour_matched` (before and after) in the master's JSON; a piece of several colours is reported, not matched. A view that differs in cut goes on hold (`slots.json` "hold"): it is not cut out or shipped, and the gallery shows the views the piece has. The source pictures are never changed.
 - **Do:** check a matched view by eye beside its front before trusting the number: a match in median colour says nothing about the cut, the pockets or the length.
+
+## P1: still pictures and the turn
+
+### 19. A kit demo can load a font for React Native Text on UpFork: expo-font is already there, the kit's own check was the only gate (kind: tools)
+
+- **Assumed (the prompt's worry):** `expo-font` is not in UpFork's `builder/mobile-project/package.json`, so a demo cannot register a font for `Text`; only Skia text has used a bundled font (Focus Scroll).
+- **Happened:** `expo-font` 57.0.4 is installed in the kit's `node_modules` as a dependency of `expo` itself, and listed in `expo/bundledNativeModules.json`. UpFork's builder (`builder/mobile.mjs`, the `provided` check beside line 90) treats "the SDK modules Expo itself brought into it (expo-font, expo-asset…)" as provided, so it installs nothing for them, and it serves `.ttf`/`.otf` from the export. What refused it was the kit's own `unknown-package` rule: an import must be in the product's `package.json` and in the kit's.
+- **Fix:** `npm install expo-font@~57.0.4` in the kit (one line in `package.json` and one in the lockfile, nothing downloaded), and the same line in the product's `package.json`. Fonts from `github.com/google/fonts` (OFL) download from here: Instrument Serif (static, 70 KB), Newsreader and Fraunces (variable only, 451 and 360 KB).
+- **Still to prove:** the font in UpFork's builder itself, at P7 (the install check), not assumed from reading its code.
+- **Do:** before deciding a package is missing, look in `node_modules` and the builder's `provided` rule, not only in `package.json`.
+
+### 20. Two photos of a whole garment are not the two faces of a box: turn the front, then hand over (kind: design)
+
+- **Assumed (the prompt's drawing):** with front and side photos, the turn is a box on its hook: the front photo foreshortened by cos θ on the leading side, the side photo by sin θ on the trailing side, a shading band at the fold, both opaque.
+- **Happened, on 24-angle strips of four real pieces (`review/p1/strip-T-box.png`):**
+  1. Near each end one face is a sliver, and the two outlines do not meet along a straight fold (sleeves, hems and collars differ), so the sliver floated beside the other face as a stray line.
+  2. Sliding the thinner face under the other, and swapping which is on top at 45° where they do not overlap, removed most slivers. It also showed the real fault: between 35° and 55° the composite drew **two jackets side by side**, because each photo is a full view of the garment (front panel, sleeve and all), not a face of a box.
+  3. A perspective turn of the front picture with a drawn edge, handing over to the side photo through a short wipe near side-on, drew one silhouette at a time. Its first edge was the front picture squeezed into a strip, which read as a second, thin jacket. The perspective also turned the wrong way, so the leading edge came forward and stood out past the side photo at the wipe.
+- **Fix (`geometry.ts` `perspectiveTurn`, `piece.tsx`):**
+  - The front turns with `rotateY(-φ)`: a front turning to face left brings its right edge towards you.
+  - The edge is the front's own outline pushed back by 4.5% of its width, filled with its own colour darkened 30%, behind it. It follows the outline everywhere and hides behind the front at 0°.
+  - φ runs from 0 until front and edge are 88% as wide as the side photo (never under a third of the front: V9).
+  - Between 81° and 89° a wipe (two clipping boxes sliding with their pictures counter-moved, no animated width) hands over to the side photo.
+  - Every picture is opaque in every frame. The front-only turn is the same path without the wipe, resting at 70°.
+- **Evidence:** `review/p1/strip-T.png` (perspective), `strip-T-front.png` (front-only) and `strip-T-box.png` (the composite, kept as `draw: 1` for comparison). Varsity, leather, puffer and denim, each at 24 angles, 2× crops checked for detached lines.
+- **Left:** at 86° a hair of the front's sleeve can still show beside the side photo for a frame. It is to be judged at speed on P2's filmstrips.
+- **Do:** judge a turn on single-piece strips at 2× before the rail; a full strip of five pieces hid the two-jackets frames among the moving neighbours.
+
+### 21. The rail's first stills: limits from outlines, tags from distance, scale from what hangs (kind: design)
+
+- **Assumed:** pieces bunch by their hooks, every piece's tag fades as it enters the bunch, and the rail takes 45% of the height at up to 2.6 pt per cm.
+- **Happened (390×844, 320×568, 844×390, 820×1180, light and dark):**
+  - The hooks stayed inside the brackets but the bodies did not: side-on pieces in a bunch hung past the bracket and off the screen.
+  - A neighbour standing at the bunch's edge showed its tag half faded, which read as a glitch.
+  - At 320 pt a tag lay half under the sleeve of the piece in front ("Last size").
+  - Today's slots are all jackets (70 cm at most), so a rail sized for a 118 cm dress left a band of empty surface under the hems, and the card an empty band below.
+  - The tablet drew phone-sized pieces.
+  - "Last sizes" wrapped one word per line, because a tag sat in its piece's zero-width root.
+- **Fix:**
+  - The bunch limit is each piece's own outline at its angle (`bunchPlace` with its reach).
+  - Only the front's neighbours show a tag, on the outer side of their hook, and a tag with no room before the rail's end stays hidden.
+  - The rail ends under the longest hem in the data, at up to 3 pt per cm, more on a wide rail, from the detail pictures above 3, so nothing is enlarged.
+  - The card carries the description, which small phones drop first.
+  - Tags get their own box.
+- **Do:** test a rail's limits with the widest side-on piece at the end, and its tags on the smallest phone.
+
+### 22. The light pool lived in the rail's box, and its foot was a seam (kind: my-mistake)
+
+- **Assumed:** the warm pool of light and its grain belong to the rail, so they can be drawn inside the rail's own view.
+- **Happened:** on a crop of the 320 pt still, a straight line ran across the screen where the rail's view ended. Above it, the grain and the last of the pool; below it, bare surface. The gradient's reach was a share of that box, so the shorter the box, the brighter its foot.
+- **Fix:** Swivel draws one pool under the whole component, with its reach in points (`Pool reach`); the rail's view draws none (`pool={false}`). The strips keep their own.
+- **Evidence:** the largest row-to-row step in mean brightness down the left edge, below the rail, is now 2.5 levels in all four stills (light and dark, 390 and 320), the size of the grain itself.
+- **Do:** draw anything that should fade into the surface in a box that covers the whole surface, and measure the foot of every box for a step.
+
+### 23. Metro finds a picture's density files; the kit's check wants the base file, and demos/ holds only screens (kind: tools)
+
+- **Assumed:** a 2× and a 3× rail picture with no 1× file are enough: `require('x-rail.webp')` resolves to `x-rail@2x.webp` in Metro, and the web export built.
+- **Happened:** `npm run check -- swivel-rail` reported `missing-file` on every rail picture. The kit's rule (and UpFork's import, which says the same codes) checks that the named file exists. Requiring the `@2x` name directly fails in Metro instead (`UnableToResolveError`). A second report, `demo-export`, was on the generated data in `demos/data/`: the rule reads every file under `demos/` as a screen.
+- **Fix:** the export writes `-rail.webp` at 1× beside the 2× and 3× files (also right for 1× screens). The data moved to `lib/demo-garments.ts`, where the kit's products keep demo data (Filmstrip's scenes), not `demos/data/` as the prompt first named it.
+- **Evidence:** `swivel-rail: ready to pack`: no problems from the rules, no type errors, web export 444 KB of JavaScript gzipped (budget 600), 90 fonts and pictures, 2.79 MB.

@@ -4,7 +4,7 @@ Working tools, outside the product folder. Python 3.13 with Pillow, NumPy, SciPy
 
 | Step | Script | In | Out (all in `work/swivel-rail/review/`, git-ignored) |
 |---|---|---|---|
-| **Everything** | `build_set.py [--folder] [--work] [--dest]` | Ramin's folder, `slots.json` | the steps below in order, then the gallery's worn and close-up photos and `slots.json` with every slot resolved (real or stand-in); stops on the V10 gate |
+| **Everything** | `build_set.py --dest ../../../../products/swivel-rail/assets/garments`, then `make_data.py` | Ramin's folder, `slots.json`, `catalogue.json` | the steps below in order, the gallery's worn and close-up photos, every slot resolved (real or stand-in), then the demo's data `lib/demo-garments.ts`; stops on the V10 gate |
 | Check Ramin's pictures | `check_incoming.py [folder]` | `C:\Ramin\irinlayer\Temp\garments\` | `incoming-report.md` (Remake: only what breaks Swivel; Off the prompt, usable as is; typos; missing), `incoming-sheet.jpg` for the eye |
 | Cut out | `pipeline.py <pictures…>` | the pictures | `masters/<name>.png` (RGBA, hook removed, levelled, trimmed), `-shadow.png`, `.json` (hook point 0..1, lengths, average colour, backdrop) |
 | Match colour | `match.py [masters]` | masters | a view of a one-colour piece whose colour drifted (ΔE ≥ 6) moved onto its front's; recorded as `colour_matched` |

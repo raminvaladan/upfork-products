@@ -7,5 +7,5 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "dist", ".kit", ".expo"]
+  "exclude": ["node_modules", "dist", ".kit", ".expo", "work"]
 }

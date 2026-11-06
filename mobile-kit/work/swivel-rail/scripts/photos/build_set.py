@@ -17,7 +17,7 @@
 
 Run it again whenever Ramin adds pictures: a slot whose own pictures arrived switches to them,
 with no code change. The default dest is review/export; at P1 it becomes the product's
-assets/garments, and demos/data/garments.ts is generated from <dest>/slots.json.
+assets/garments, and make_data.py writes demos/data/garments.ts from the records.
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ REVIEW = HERE.parents[1] / "review"
 SLOTS = json.loads((HERE / "slots.json").read_text(encoding="utf8"))
 HANGING = ("front", "back", "side", "side90")
 GALLERY = ("worn", "close")
-GALLERY_W = (("gallery@1x", 390), ("gallery@2x", 780))
+GALLERY_W = (("{stem}.webp", 390), ("{stem}@2x.webp", 780))  # Metro reads them as 1x and 2x
 
 
 def run(*args: str) -> int:
@@ -68,8 +68,8 @@ def gallery(files: dict[str, Path], dest: Path) -> dict:
             ww = min(w, im.width)
             out = im.resize((ww, round(im.height * ww / im.width)), Image.LANCZOS) if ww != im.width else im
             data, q = export.fit(out, export.SPEC["scale"]["max_kb_2x"])
-            (dest / f"{stem}-{name}.webp").write_bytes(data)
-            entry["files"][name] = dict(size=list(out.size), kb=round(len(data) / 1024, 1), quality=q, enlarged=False)
+            (dest / name.format(stem=stem)).write_bytes(data)
+            entry["files"][name.format(stem=stem)] = dict(size=list(out.size), kb=round(len(data) / 1024, 1), quality=q, enlarged=False)
         done[stem] = entry
     return done
 
@@ -119,8 +119,10 @@ def main() -> None:
         sys.exit("export over budget")
     g = gallery(files, a.dest)
     resolved = slots(files)
-    (a.dest / "gallery.json").write_text(json.dumps(g, indent=1), encoding="utf8")
-    (a.dest / "slots.json").write_text(json.dumps(resolved, indent=1), encoding="utf8")
+    # The build's records stay in the work folder: the dest may be the product's assets, which ship.
+    (a.dest / "manifest.json").replace(a.work / "manifest.json")
+    (a.work / "gallery.json").write_text(json.dumps(g, indent=1), encoding="utf8")
+    (a.work / "slots.json").write_text(json.dumps(resolved, indent=1), encoding="utf8")
     empty = [s["id"] for s in resolved if not s["colourways"]]
     if empty:
         sys.exit(f"slots with nothing to show: {', '.join(empty)} (their front and their look's source are both missing)")

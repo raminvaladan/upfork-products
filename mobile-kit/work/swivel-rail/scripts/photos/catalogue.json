@@ -1,0 +1,132 @@
+{
+  "_note": "Planned catalogue data for every slot, for the demo store (young, trend-led shoppers). A stand-in slot takes all of this from its look's source except its id (slots.json). Names: an invented word plus what the piece is; each word searched on the web for fashion use, two searches each, 2026-11-06 (docs/PROGRESS.md, names table). Colour names are plain shop English. Prices in euros, demo only.",
+  "currency": "EUR",
+  "garments": {
+    "g01": {
+      "name": "Vesk puffer jacket", "kind": "Cropped puffer", "category": "Outerwear", "price": 139, "compareAtPrice": 169, "hanger": "top",
+      "colourways": { "g01": { "name": "Butter", "swatch": "#E3CB8C" }, "g01b": { "name": "Ice blue", "swatch": "#B3C7DA" } },
+      "sizes": [["XS", 3], ["S", 6], ["M", 2], ["L", 5], ["XL", 0]],
+      "description": "Waist length and full of air, with wide baffles and a stand collar that zips right up. Glossy shell, light enough to carry.",
+      "material": "Shell 100% recycled nylon. Fill 100% recycled polyester.", "care": "Machine wash cold, gentle. Tumble dry low with two clean tennis balls.",
+      "fit": "Boxy and short. Take your usual size for room over a hoodie.",
+      "chart": { "unit": "cm", "rows": [["XS", 104, 52, 60], ["S", 110, 53, 61], ["M", 116, 54, 62], ["L", 122, 55, 63], ["XL", 128, 56, 64]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g02": {
+      "name": "Torlin varsity jacket", "kind": "Varsity jacket", "category": "Outerwear", "price": 189, "hanger": "top", "badge": "new",
+      "colourways": { "g02": { "name": "Bottle green and cream", "swatch": "#21392D" } },
+      "sizes": [["XS", 4], ["S", 7], ["M", 5], ["L", 2], ["XL", 3]],
+      "description": "Felted wool body, smooth cream sleeves and striped ribs at the collar, cuffs and hem. Snap buttons all the way down.",
+      "material": "Body 70% wool, 30% polyamide. Sleeves polyurethane. Lining 100% cotton.", "care": "Dry clean only.",
+      "fit": "Relaxed through the body, sleeves a touch long.",
+      "chart": { "unit": "cm", "rows": [["XS", 108, 64, 62], ["S", 114, 66, 63], ["M", 120, 68, 64], ["L", 126, 70, 65], ["XL", 132, 72, 66]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g03": {
+      "name": "Mirev leather jacket", "kind": "Boxy leather jacket", "category": "Outerwear", "price": 249, "hanger": "top", "badge": "last-sizes",
+      "colourways": { "g03": { "name": "Chestnut", "swatch": "#4E3E37" } },
+      "sizes": [["XS", 0], ["S", 1], ["M", 2], ["L", 0], ["XL", 1]],
+      "description": "Soft grained leather in a short, square shape, with a point collar, flap chest pockets and a two-way zip.",
+      "material": "100% cow leather. Lining 100% cupro.", "care": "Specialist leather clean. Keep away from heat.",
+      "fit": "Square and short at the hip. Size down for a closer fit.",
+      "chart": { "unit": "cm", "rows": [["XS", 106, 53, 61], ["S", 112, 54, 62], ["M", 118, 55, 63], ["L", 124, 56, 64], ["XL", 130, 57, 65]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g04": {
+      "name": "Pelnar denim jacket", "kind": "Denim jacket", "category": "Outerwear", "price": 98, "hanger": "top",
+      "colourways": { "g04": { "name": "Light wash", "swatch": "#8B9AAB" } },
+      "sizes": [["XS", 5], ["S", 8], ["M", 6], ["L", 4], ["XL", 2]],
+      "description": "Rigid cotton denim washed light, with dropped shoulders, two flap pockets and a long sleeve you can roll.",
+      "material": "100% organic cotton denim.", "care": "Machine wash cold, inside out. Line dry.",
+      "fit": "Roomy, with dropped shoulders. Size down for a classic fit.",
+      "chart": { "unit": "cm", "rows": [["XS", 112, 66, 58], ["S", 118, 68, 59], ["M", 124, 70, 60], ["L", 130, 72, 61], ["XL", 136, 74, 62]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g05": {
+      "name": "Idrel hoodie", "kind": "Heavy hoodie", "category": "Knitwear", "price": 79, "hanger": "top",
+      "colourways": { "g05": { "name": "Washed stone", "swatch": "#B9B2A6" }, "g05b": { "name": "Washed black", "swatch": "#2A2826" } },
+      "sizes": [["XS", 6], ["S", 9], ["M", 7], ["L", 5], ["XL", 4]],
+      "description": "Brushed-back cotton, garment washed for a soft hand, with a double-layer hood and a deep kangaroo pocket.",
+      "material": "100% organic cotton.", "care": "Machine wash cold. Do not tumble dry.",
+      "fit": "Long and loose, with dropped shoulders.",
+      "chart": { "unit": "cm", "rows": [["XS", 116, 70, 58], ["S", 122, 72, 59], ["M", 128, 74, 60], ["L", 134, 76, 61], ["XL", 140, 78, 62]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g06": {
+      "name": "Bexal half-zip fleece", "kind": "Half-zip fleece", "category": "Knitwear", "price": 89, "hanger": "top",
+      "colourways": { "g06": { "name": "Oat", "swatch": "#CDBEA4" } },
+      "sizes": [["XS", 4], ["S", 6], ["M", 6], ["L", 3], ["XL", 2]],
+      "description": "Deep-pile fleece with a funnel neck, a short zip and a zipped chest pocket in a contrast weave.",
+      "material": "100% recycled polyester fleece.", "care": "Machine wash cold. Line dry.",
+      "fit": "Relaxed, hip length.",
+      "chart": { "unit": "cm", "rows": [["XS", 110, 64, 60], ["S", 116, 66, 61], ["M", 122, 68, 62], ["L", 128, 70, 63], ["XL", 134, 72, 64]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g07": {
+      "name": "Sarvo shell jacket", "kind": "Technical shell", "category": "Outerwear", "price": 159, "hanger": "top",
+      "colourways": { "g07": { "name": "Graphite", "swatch": "#4A4C4E" } },
+      "sizes": [["XS", 3], ["S", 5], ["M", 4], ["L", 4], ["XL", 1]],
+      "description": "A three-layer shell that keeps the rain out, with a peaked hood, taped seams and a hem you can draw in.",
+      "material": "Face 100% recycled polyamide. Membrane polyurethane.", "care": "Machine wash cold. Tumble dry low to renew the finish.",
+      "fit": "Regular, room for a fleece underneath.",
+      "chart": { "unit": "cm", "rows": [["XS", 108, 68, 62], ["S", 114, 70, 63], ["M", 120, 72, 64], ["L", 126, 74, 65], ["XL", 132, 76, 66]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g08": {
+      "name": "Jorva knit polo", "kind": "Knit polo", "category": "Knitwear", "price": 69, "hanger": "top",
+      "colourways": { "g08": { "name": "Cream", "swatch": "#E7DFCC" } },
+      "sizes": [["XS", 5], ["S", 7], ["M", 6], ["L", 3], ["XL", 2]],
+      "description": "An open-stitch cotton knit with a three-button collar and ribbed cuffs, light enough for summer nights.",
+      "material": "100% cotton.", "care": "Hand wash cold. Dry flat.",
+      "fit": "Boxy, short sleeve, a little cropped.",
+      "chart": { "unit": "cm", "rows": [["XS", 104, 60, 22], ["S", 110, 62, 23], ["M", 116, 64, 24], ["L", 122, 66, 25], ["XL", 128, 68, 26]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g09": {
+      "name": "Ommer striped shirt", "kind": "Boxy shirt", "category": "Shirts", "price": 64, "hanger": "top",
+      "colourways": { "g09": { "name": "Navy stripe", "swatch": "#3B4A66" } },
+      "sizes": [["XS", 4], ["S", 6], ["M", 5], ["L", 4], ["XL", 3]],
+      "description": "Crisp cotton poplin in a wide stripe, a camp collar and a straight hem made to wear untucked.",
+      "material": "100% cotton poplin.", "care": "Machine wash at 30°. Iron warm.",
+      "fit": "Wide and straight. Take your usual size.",
+      "chart": { "unit": "cm", "rows": [["XS", 112, 72, 58], ["S", 118, 74, 59], ["M", 124, 76, 60], ["L", 130, 78, 61], ["XL", 136, 80, 62]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g10": {
+      "name": "Kelmo mohair cardigan", "kind": "Cropped cardigan", "category": "Knitwear", "price": 95, "hanger": "top", "badge": "new",
+      "colourways": { "g10": { "name": "Lilac", "swatch": "#B7A7C7" } },
+      "sizes": [["XS", 3], ["S", 4], ["M", 3], ["L", 2], ["XL", 1]],
+      "description": "A fluffy mohair blend knitted loose and short, with a V neck and five shell buttons.",
+      "material": "48% mohair, 30% polyamide, 22% wool.", "care": "Hand wash cold. Dry flat.",
+      "fit": "Cropped above the waist, soft and loose.",
+      "chart": { "unit": "cm", "rows": [["XS", 98, 46, 56], ["S", 104, 47, 57], ["M", 110, 48, 58], ["L", 116, 49, 59], ["XL", 122, 50, 60]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g11": {
+      "name": "Aveli satin slip dress", "kind": "Slip dress", "category": "Dresses", "price": 110, "hanger": "top",
+      "colourways": { "g11": { "name": "Champagne", "swatch": "#D9C3A0" } },
+      "sizes": [["XS", 2], ["S", 5], ["M", 4], ["L", 3], ["XL", 0]],
+      "description": "Bias-cut satin that falls to mid calf, on fine adjustable straps, with a cowl at the neck.",
+      "material": "100% recycled polyester satin.", "care": "Hand wash cold. Hang to dry.",
+      "fit": "Skims the body. Take your usual size.",
+      "chart": { "unit": "cm", "rows": [["XS", 80, 114, null], ["S", 84, 116, null], ["M", 88, 118, null], ["L", 92, 120, null], ["XL", 96, 122, null]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g12": {
+      "name": "Talve bomber jacket", "kind": "Cropped bomber", "category": "Outerwear", "price": 129, "hanger": "top",
+      "colourways": { "g12": { "name": "Olive", "swatch": "#5E6043" } },
+      "sizes": [["XS", 3], ["S", 6], ["M", 4], ["L", 4], ["XL", 2]],
+      "description": "A short nylon bomber with ribbed collar, cuffs and waistband, and a sleeve pocket for small things.",
+      "material": "Shell 100% nylon. Padding 100% recycled polyester.", "care": "Machine wash cold. Line dry.",
+      "fit": "Cropped at the waist, roomy in the sleeve.",
+      "chart": { "unit": "cm", "rows": [["XS", 106, 52, 61], ["S", 112, 53, 62], ["M", 118, 54, 63], ["L", 124, 55, 64], ["XL", 130, 56, 65]], "cols": ["chest", "length", "sleeve"] }
+    },
+    "g13": {
+      "name": "Rasko baggy jeans", "kind": "Baggy jeans", "category": "Trousers", "price": 89, "hanger": "trousers",
+      "colourways": { "g13": { "name": "Mid wash", "swatch": "#5C7391" } },
+      "sizes": [["26", 3], ["28", 6], ["30", 7], ["32", 4], ["34", 2]],
+      "description": "Wide through the leg from a low, relaxed rise, in rigid denim that pools at the shoe.",
+      "material": "100% organic cotton denim.", "care": "Machine wash cold, inside out. Line dry.",
+      "fit": "Low rise, very wide leg. Take your usual waist size.",
+      "chart": { "unit": "cm", "rows": [["26", null, 104, null, 70], ["28", null, 105, null, 75], ["30", null, 106, null, 80], ["32", null, 107, null, 85], ["34", null, 108, null, 90]], "cols": ["chest", "length", "sleeve", "waist"] }
+    },
+    "g14": {
+      "name": "Ilvan parachute cargos", "kind": "Parachute trousers", "category": "Trousers", "price": 85, "hanger": "trousers",
+      "colourways": { "g14": { "name": "Sand", "swatch": "#C6B594" } },
+      "sizes": [["XS", 4], ["S", 6], ["M", 5], ["L", 3], ["XL", 2]],
+      "description": "Light crinkled nylon with deep cargo pockets, a drawcord waist and toggles at the ankle to gather the leg.",
+      "material": "100% nylon.", "care": "Machine wash cold. Line dry.",
+      "fit": "Loose, with an elastic waist. Pull the toggles for a tapered leg.",
+      "chart": { "unit": "cm", "rows": [["XS", null, 102, null, 66], ["S", null, 104, null, 72], ["M", null, 106, null, 78], ["L", null, 108, null, 84], ["XL", null, 110, null, 90]], "cols": ["chest", "length", "sleeve", "waist"] }
+    }
+  }
+}

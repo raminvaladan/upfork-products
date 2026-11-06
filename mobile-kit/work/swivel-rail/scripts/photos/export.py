@@ -1,14 +1,20 @@
-"""Export masters at the phone's sizes: detail 1x and 2x, and the rail at 2x, as WebP.
+"""Export masters at the phone's sizes, as WebP, with names Metro reads as one picture's densities.
 
-Every picture arrives filling 85% of its height (the prompts ask for it), so a cropped puffer
-and a midi dress come in the same size. Here each is scaled from its real length (garments.json),
-so the rail shows real differences in length and the front and side of one piece come out at
-one scale, with their hooks in one place.
+Two sizes per view (§4: 1x and 2x of the largest size it is drawn at, plus a rail size):
+- detail: the piece fills the detail's hero box, 340 x 400 pt (680 x 800 px at 2x). Every view of
+  one colourway gets the same real length, so the front, side and back join at one scale. It is
+  never enlarged: the target is the shortest view's own length, if that is under the box. Files
+  `<stem>.webp` (1x) and `<stem>@2x.webp`; `require('<stem>.webp')` gives the phone the right one.
+- rail: real lengths. A piece's length in cm x 6 px (3 pt per cm at 2x, the rail's largest), so a cropped
+  cardigan hangs shorter than a dress, as on a real rail. File `<stem>-rail@2x.webp` (a 2x file
+  and `-rail.webp` (1x) and `-rail@3x.webp`. Metro would resolve the 2x file alone, but the kit's
+  missing-file rule (and UpFork's import, which says the same codes) wants the base file itself.
+  Never enlarged either; a capped one is listed.
+Shadows: `<stem>-shadow.png`, copied from the master.
+manifest.json: per stem its hook point (0..1), sizes, average colour, file sizes, and whether a
+size was capped. Fails if any 2x file is over the budget (120 KB).
 
 Run: python -I export.py [masters dir] [out dir]
-Writes <stem>-detail@1x.webp, -detail@2x.webp, -rail@2x.webp and <stem>-shadow.png into the
-out dir, and manifest.json with each picture's size, hook point, average colour and file size.
-Fails if any 2x file is over the budget (120 KB).
 """
 from __future__ import annotations
 
@@ -47,36 +53,53 @@ def fit(img: Image.Image, max_kb: float) -> tuple[bytes, int]:
 
 
 def main() -> None:
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else REVIEW / "masters"
+    src = Path(sys.argv[1]) if len(sys.argv) > 1 else REVIEW / "real" / "masters"
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else REVIEW / "export"
     out.mkdir(parents=True, exist_ok=True)
     sc = SPEC["scale"]
+    box_w, box_h = sc["detail_box_2x"]
+    infos = {j.stem: json.loads(j.read_text(encoding="utf8")) for j in sorted(src.glob("*.json")) if j.stem != "pairs"}
+    sets: dict[str, list[str]] = {}
+    for stem in infos:
+        sets.setdefault(stem.split("-")[0], []).append(stem)
     manifest, over = {}, []
-    for j in sorted(src.glob("*.json")):
-        if j.name == "pairs.json":
-            continue
-        info = json.loads(j.read_text(encoding="utf8"))
-        stem = j.stem
-        spec = SPEC["garments"].get(base_id(stem))
+    for gid, stems in sorted(sets.items()):
+        spec = SPEC["garments"].get(base_id(gid))
         if not spec:
             continue
-        master = Image.open(src / f"{stem}.png").convert("RGBA")
-        entry = dict(hook=info["hook"], average=info["average"], master=info["master"], files={})
-        for name, ppc in (("detail@1x", sc["detail_px_per_cm_1x"]), ("detail@2x", 2 * sc["detail_px_per_cm_1x"]), ("rail@2x", sc["rail_px_per_cm_2x"])):
-            f = spec["length"] * ppc / info["length_px"]
-            size = (max(1, round(master.width * f)), max(1, round(master.height * f)))
-            img = master.resize(size, Image.LANCZOS)
-            data, q = fit(img, sc["max_kb_2x"])
-            (out / f"{stem}-{name}.webp").write_bytes(data)
-            kb = round(len(data) / 1024, 1)
-            entry["files"][name] = dict(size=list(size), kb=kb, quality=q)
-            if "@2x" in name and kb > sc["max_kb_2x"]:
-                over.append(f"{stem}-{name} {kb} KB")
-        shutil.copyfile(src / f"{stem}-shadow.png", out / f"{stem}-shadow.png")
-        entry["shadow_pad"] = info["shadow_pad"]
-        manifest[stem] = entry
-        d2 = entry["files"]["detail@2x"]
-        print(f"{stem:12} detail@2x {d2['size']} {d2['kb']} KB q{d2['quality']}  rail@2x {entry['files']['rail@2x']['size']} {entry['files']['rail@2x']['kb']} KB")
+        # One real length for every view of this colourway in the detail: the box's, unless a view
+        # is shorter (never enlarge) or a view is so wide that the box's width limits it.
+        target = min(box_h, *(infos[s]["length_px"] for s in stems), *(box_w * infos[s]["length_px"] / infos[s]["width_px"] for s in stems))
+        for stem in stems:
+            info = infos[stem]
+            master = Image.open(src / f"{stem}.png").convert("RGBA")
+            entry = dict(hook=info["hook"], average=info["average"], master=info["master"], files={}, capped=[])
+            f2 = target / info["length_px"]
+            fr = spec["length"] * sc["rail_px_per_cm_2x"] / info["length_px"]
+            if fr > 1:
+                entry["capped"].append(f"rail wants {fr:.2f}x")
+                fr = 1.0
+            # The rail at 3x too, from the master, so a 3x phone does not enlarge the 2x file by 1.5;
+            # capped at the master's own size (never enlarged), which a long piece may hit.
+            fr3 = 1.5 * spec["length"] * sc["rail_px_per_cm_2x"] / info["length_px"]
+            if fr3 > 1:
+                entry["capped"].append(f"rail@3x wants {fr3:.2f}x")
+                fr3 = 1.0
+            for name, f in ((f"{stem}@2x.webp", f2), (f"{stem}.webp", f2 / 2), (f"{stem}-rail.webp", fr / 2), (f"{stem}-rail@2x.webp", fr), (f"{stem}-rail@3x.webp", fr3)):
+                size = (max(1, round(master.width * f)), max(1, round(master.height * f)))
+                img = master.resize(size, Image.LANCZOS) if size != master.size else master
+                data, q = fit(img, sc["max_kb_2x"])
+                (out / name).write_bytes(data)
+                kb = round(len(data) / 1024, 1)
+                entry["files"][name] = dict(size=list(size), kb=kb, quality=q)
+                if "@2x" in name and kb > sc["max_kb_2x"]:
+                    over.append(f"{name} {kb} KB")
+            shutil.copyfile(src / f"{stem}-shadow.png", out / f"{stem}-shadow.png")
+            entry["shadow_pad"] = info["shadow_pad"]
+            entry["length_cm"] = spec["length"]
+            manifest[stem] = entry
+            d2, r2 = entry["files"][f"{stem}@2x.webp"], entry["files"][f"{stem}-rail@2x.webp"]
+            print(f"{stem:12} detail@2x {d2['size']} {d2['kb']} KB q{d2['quality']}  rail@2x {r2['size']} {r2['kb']} KB" + (f"  capped: {entry['capped']}" if entry["capped"] else ""))
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf8")
     if over:
         print("over budget:", ", ".join(over))

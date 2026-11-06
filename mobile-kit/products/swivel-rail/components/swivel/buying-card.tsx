@@ -1,0 +1,151 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+
+import { AddToBagPill, type PillState, SizeChips } from './controls';
+import type { Garment, SwivelColours, SwivelLabels } from './types';
+
+export type CardProps = {
+  garment: Garment;
+  index: number;
+  count: number;
+  colourway: number;
+  size: string | null;
+  pill: PillState;
+  pillReason?: string;
+  onColourway: (i: number) => void;
+  onSize: (label: string) => void;
+  onAdd: () => void;
+  onOpen: () => void;
+  onStep?: (delta: number) => void;
+  colours: SwivelColours;
+  accent: string;
+  labels: SwivelLabels;
+  formatPrice: (amount: number, currency: string) => string;
+  fonts: { display?: string; text?: string };
+  /** Small phones drop the description first, then the swatch names (§11). */
+  compact?: boolean;
+  tight?: boolean;
+};
+
+export function Price({ g, colours, formatPrice, fonts, big }: { g: Garment; colours: SwivelColours; formatPrice: CardProps['formatPrice']; fonts: CardProps['fonts']; big?: boolean }) {
+  return (
+    <View style={styles.priceRow}>
+      <Text style={[big ? styles.priceBig : styles.price, { color: colours.ink, fontFamily: fonts.text }]}>{formatPrice(g.price, g.currency)}</Text>
+      {g.compareAtPrice ? (
+        <Text style={[styles.was, { color: colours.muted, fontFamily: fonts.text }]}>{formatPrice(g.compareAtPrice, g.currency)}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function Swatches({ g, colourway, onColourway, colours, accent, fonts, names }: { g: Garment; colourway: number; onColourway: (i: number) => void; colours: SwivelColours; accent: string; fonts: CardProps['fonts']; names: boolean }) {
+  return (
+    <View style={styles.swatches} accessibilityRole="radiogroup">
+      {g.colourways.map((cw, i) => {
+        const on = i === colourway;
+        return (
+          <Pressable key={cw.name} onPress={() => onColourway(i)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={cw.name}
+            style={({ pressed }) => [styles.swatchHit, pressed && { opacity: 0.8 }]}>
+            <View style={[styles.swatchRing, { borderColor: on ? accent : 'transparent' }]}>
+              <View style={[styles.swatch, { backgroundColor: cw.swatch, borderColor: colours.line }]} />
+            </View>
+            {names ? <Text style={[styles.swatchName, { color: on ? colours.ink : colours.muted, fontFamily: fonts.text }]}>{cw.name}</Text> : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function Chevron({ dir, colour }: { dir: -1 | 1; colour: string }) {
+  return (
+    <View>
+      <Svg width={18} height={18} viewBox="0 0 18 18">
+        <Path d={dir < 0 ? 'M11 4 L6 9 L11 14' : 'M7 4 L12 9 L7 14'} stroke={colour} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </Svg>
+    </View>
+  );
+}
+
+/** The counter with its chevrons: "4 / 14". */
+export function Counter({ index, count, onStep, colours, labels, fonts }: { index: number; count: number; onStep?: (d: number) => void; colours: SwivelColours; labels: SwivelLabels; fonts: CardProps['fonts'] }) {
+  if (count <= 1) return null;
+  return (
+    <View style={styles.counter}>
+      <Pressable onPress={() => onStep?.(-1)} disabled={index === 0} accessibilityRole="button" accessibilityLabel={labels.previous} hitSlop={4}
+        style={({ pressed }) => [styles.chev, pressed && { backgroundColor: colours.line }, index === 0 && { opacity: 0.35 }]}>
+        <Chevron dir={-1} colour={colours.ink} />
+      </Pressable>
+      <Text style={[styles.count, { color: colours.muted, fontFamily: fonts.text }]}>{labels.counter(index + 1, count)}</Text>
+      <Pressable onPress={() => onStep?.(1)} disabled={index === count - 1} accessibilityRole="button" accessibilityLabel={labels.next} hitSlop={4}
+        style={({ pressed }) => [styles.chev, pressed && { backgroundColor: colours.line }, index === count - 1 && { opacity: 0.35 }]}>
+        <Chevron dir={1} colour={colours.ink} />
+      </Pressable>
+    </View>
+  );
+}
+
+/** Under the rail: the piece in front, and buying it right here (§7.1). */
+export function BuyingCard(p: CardProps) {
+  const { garment: g, colours, labels, fonts, accent } = p;
+  const cw = g.colourways[Math.min(p.colourway, g.colourways.length - 1)];
+  const mark = g.badge === 'new' ? labels.newMark : g.badge === 'last-sizes' ? labels.lastSizes : null;
+  return (
+    <View style={styles.card}>
+      <View style={styles.headRow}>
+        <Counter index={p.index} count={p.count} onStep={p.onStep} colours={colours} labels={labels} fonts={fonts} />
+        <View style={styles.headRight}>
+          {mark ? <Text style={[styles.mark, { color: accent, borderColor: accent, fontFamily: fonts.text }]}>{mark}</Text> : null}
+          <Pressable onPress={p.onOpen} accessibilityRole="button" accessibilityLabel={labels.seePiece} hitSlop={6}
+            style={({ pressed }) => [styles.see, pressed && { backgroundColor: colours.line }]}>
+            <Text style={[styles.seeText, { color: colours.ink, fontFamily: fonts.text }]}>{labels.seePiece}</Text>
+          </Pressable>
+        </View>
+      </View>
+      <Text style={[styles.name, p.tight && styles.nameTight, { color: colours.ink, fontFamily: fonts.display }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+        {g.name}
+      </Text>
+      <View style={styles.metaRow}>
+        <Text style={[styles.kind, { color: colours.muted, fontFamily: fonts.text }]} numberOfLines={1}>{`${g.kind} · ${cw.name}`}</Text>
+        <Price g={g} colours={colours} formatPrice={p.formatPrice} fonts={fonts} />
+      </View>
+      {g.description && !p.tight ? (
+        <Text style={[styles.desc, { color: colours.muted, fontFamily: fonts.text }]} numberOfLines={3}>{g.description}</Text>
+      ) : null}
+      {g.colourways.length > 1 ? (
+        <Swatches g={g} colourway={p.colourway} onColourway={p.onColourway} colours={colours} accent={accent} fonts={fonts} names={!p.tight} />
+      ) : null}
+      <SizeChips sizes={cw.sizes} value={p.size} onChange={p.onSize} colours={colours} accent={accent} labels={labels} textFont={fonts.text} compact={p.tight} />
+      <View style={styles.actions}>
+        <AddToBagPill state={p.pill} reason={p.pillReason} price={p.formatPrice(g.price, g.currency)} onPress={p.onAdd} colours={colours} accent={accent} labels={labels} textFont={fonts.text} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { paddingHorizontal: 20, gap: 10 },
+  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
+  headRight: { flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: -10 },
+  counter: { flexDirection: 'row', alignItems: 'center', gap: 2, marginLeft: -12 },
+  chev: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  count: { fontSize: 15, fontVariant: ['tabular-nums'], minWidth: 52, textAlign: 'center' },
+  mark: { fontSize: 13, fontWeight: '600', borderWidth: 1, borderRadius: 11, paddingHorizontal: 9, paddingVertical: 2, overflow: 'hidden' },
+  name: { fontSize: 34, lineHeight: 38, marginTop: -4 },
+  nameTight: { fontSize: 28, lineHeight: 32 },
+  metaRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: -4 },
+  kind: { fontSize: 15, flexShrink: 1 },
+  desc: { fontSize: 15, lineHeight: 21 },
+  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  price: { fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  priceBig: { fontSize: 20, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  was: { fontSize: 15, textDecorationLine: 'line-through', fontVariant: ['tabular-nums'] },
+  swatches: { flexDirection: 'row', gap: 14, flexWrap: 'wrap' },
+  swatchHit: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
+  swatchRing: { width: 32, height: 32, borderRadius: 16, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  swatch: { width: 24, height: 24, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
+  swatchName: { fontSize: 15 },
+  actions: { gap: 6, marginTop: 2 },
+  see: { minHeight: 44, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 22 },
+  seeText: { fontSize: 15, fontWeight: '500', textDecorationLine: 'underline' },
+});

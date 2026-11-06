@@ -341,7 +341,10 @@ def shadow_mask(alpha: np.ndarray) -> tuple[Image.Image, float]:
     p = int(round(h * pad))
     canvas = np.pad(small, p)
     blurred = cv2.GaussianBlur(canvas, (0, 0), h * 0.035)
-    return Image.fromarray((np.clip(blurred, 0, 1) * 255).astype(np.uint8), "L"), pad
+    # The blur goes in the alpha, over black: the component tints it per scheme, and a tint
+    # colours every opaque pixel, so a greyscale mask (the first version) would draw as a dark box.
+    a = (np.clip(blurred, 0, 1) * 255).astype(np.uint8)
+    return Image.fromarray(np.stack([np.zeros_like(a), a], -1), "LA"), pad
 
 
 def process(path: Path, out_dir: Path) -> dict:
