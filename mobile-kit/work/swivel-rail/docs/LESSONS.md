@@ -221,3 +221,72 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
   - A DevTools screencast was tried first: its frames arrive late and in bursts (a 1.2 s drag appeared to start 2.5 s in), so it cannot show when anything happened. The filmstrips now redraw recorded frames through the hook and photograph each only once the page shows that frame.
   - The kit's check failed silently to rebuild the export (`EBUSY` on `rmdir`) while a file server ran with that folder as its working directory: Windows locks a process's current folder. Films were taken from the stale export until the server served a copy by `--directory`.
 - **Do:** read every shared value a style needs inside that style; prove motion on the frame itself (the DOM transform), never on the numbers that should have produced it.
+
+## P3: up close
+
+### 26. A shared element is drawn once only if the hand-over waits for the flight's own end (kind: design)
+
+- **Assumed:** the copy could fly on the sheet's own `rise` (0 to 1), and the hero could take over when `rise` passed 0.9999.
+- **Happened, frame by frame on the production build (`scripts/qa/flight_check.py`):**
+  1. Opening was exact where the copy appeared (0.02 pt from the rail picture), but it landed 1.6–2.5 pt short. With the sheet's ease (out-cubic), `rise` is within 0.05% of the end while the time still has 8% to run, so the copy, eased on the same time, still had 1.7% of its way to go when the threshold handed over.
+  2. Closing started 16.9 pt off. In the first closing frame `rise` was still 1, so the copy stayed hidden; it appeared a frame later, already 12% along.
+  3. With the hand-over moved to the timing's end callback, landings were still up to 4.2 pt short on a busy machine. The callback runs in the frame that ends the timing, so the copy was never drawn at its end: the hero took over from where the copy had been a frame earlier.
+  4. On the sheet's own ease the copy jumped 12% of its way in its first frame. On smoothstep it was only half way when the sheet was up, and grew in a second step (strip `review/p3/flight-1.png`, first version).
+- **Fixes:**
+  - The copy is shown from the first frame of a close, and until one frame after an opening's timing ends (`requestAnimationFrame` in the callback). The frame that ends the timing draws the copy exactly on its target, and the next frame swaps them in place.
+  - The copy has its own ease on the same time, the standard curve (0.4, 0, 0.2, 1): a gentle start that keeps up with the sheet.
+  - Only the garment leaves the rail. Its hook stays, so the rail reads as a rail with a piece taken off it.
+  - Its start is the piece's own frame (place, swing angle, the rail's step back), worked out on the UI thread. That is the same number `measure()` would give, without a layout read.
+- **Evidence:** 12 hand-overs per run, all within 0.02 pt, in light and dark, on a tablet's side panel and on a phone in landscape; 0 frames in which the piece was drawn twice or not at all.
+- **Do:** hand a shared element over in the frame after its animation ends, never at a threshold of an eased value; give the copy its own curve.
+
+### 27. Chrome draws a scaled layer again every frame unless it is told the transform will change (kind: not-in-docs)
+
+- **Assumed:** scaling the rail screen to 0.94 behind the sheet (§8.1) was a cheap transform.
+- **Happened:** with a sampler that reads nothing from the page, flight frames ran at a median of 34.5 ms in dark, p95 33–69 ms, worst 98–333 ms. With the step back set to 0 they ran at a median of 16.7 ms, p95 17.2 ms, worst 29.6 ms. Reanimated on the web writes the transform each frame, and Chrome drew the rail screen (14 pieces, each a stack of 3D-turned pictures) again at each new scale.
+- **Fix:** `willChange: 'transform'` on the rail screen, on the web only. React Native Web passes it through (computed style `transform`), and the compositor scales the layer it already has.
+- **Evidence:** flight p95 17.0 ms dark, 17.7 ms light, worst 18.7 and 30.3 ms. Rail flicks were unchanged by it (p95 26.2 ms with it, 25.4 ms without).
+- **Do:** give any view whose scale or rotation is animated from JavaScript on the web `willChange: 'transform'`, and measure with and without.
+
+### 28. The card shown and the card that took touches were two different cards mid-move (kind: my-mistake)
+
+- **Assumed:** `pointerEvents` following the settled index was enough, because only one card is shown at a time.
+- **Happened:** a script pressing "Previous" four times, 1.1 s apart, moved the rail two pieces. The card shown changes when the rail passes the middle; the card taking touches changed only when the spring settled. A press in between went to the old card hidden under the new one, which aimed the rail where it already was.
+- **Fix:** each card slot takes touches as soon as it is shown, from its own reaction (only that slot renders, and its children are the same elements). The chevrons step from where the rail is heading, not from the card's own number, so quick presses chain.
+- **Evidence:** two presses 300 ms apart went 3 → 1; three presses 200 ms apart went 0 → 3.
+
+### 29. A sliding mark measured each chip inside its column, and lit labels ahead of itself (kind: my-mistake)
+
+- **Assumed:** a chip's `onLayout` gives its place in the row, and the chosen chip's label can turn light at once.
+- **Happened:** each chip sits in a column with its stock line under it, so `onLayout` gave x 0 for every chip: the mark would never have left the first. And a label turned light the moment it was chosen, while the mark was still on its way, light on the pale chip for 200 ms.
+- **Fix:** the box is the column's place plus the chip's place in it. The mark is a window onto a second row of labels in the on-accent colour, slid back by as much as the mark moves, so a label is light exactly where the mark covers it.
+- **Evidence:** `review/p3/chip-slide.png`, seven frames of XS to L.
+
+### 30. The same closure trap a second time: a worklet called a callback declared below it (kind: my-mistake)
+
+- **Happened:** the demo came up blank on the dev server: "Cannot access 'detailClosed' before initialization". The close worklet named `detailClosed`, declared further down the component. A worklet takes its closure when it is made, as L-RK0B says, and P2 had already met it with `openDetail` and `stopSwing`.
+- **Fix:** every callback a worklet calls is declared before it, with a comment saying so.
+- **Do:** declare every callback a worklet calls before the worklet, every time.
+
+### 31. A new tag object per render rebuilt the whole rail whenever the detail opened or closed (kind: my-mistake)
+
+- **Assumed:** `Piece` was memoised, so a Turnrail render cost little.
+- **Happened:** the first frame of a close took 150–200 ms, and the frame an opening landed took 50–240 ms. Both were React renders from the detail's open and closed states. `RailView` passed each piece a tag made inline (`tag={{ price, was, mark }}`), a new object every render, so all 14 pieces and their fifteen animated styles each rendered again. The seven mounted cards were rebuilt too, and the gallery as well, its `box` and `hooks` made new each render.
+- **Fix:** `RailView` is memoised and makes its tags once. The cards are built in a memo of what they show, with handlers that read the latest state through a ref. The detail keeps its layout and hooks as the same objects, and its callbacks are stable.
+- **Evidence:** with the step back on a layer (Lesson 27), no flight frame over 30.3 ms, hand-overs included.
+
+### 32. A colourway or the next piece is a reveal between two opaque pictures, worked out during render (kind: design)
+
+- **Assumed (first version):** keying the gallery by colourway, so a change remounts it.
+- **Why not:** that is a hard cut, and on the web a new picture can be blank for frames while it decodes.
+- **Built:**
+  - When the piece or colourway changes, the old page is laid over the gallery in the same render (state derived from the previous props), with its rod and the surface behind it.
+  - The old page is wiped away in the direction of travel (300 ms), but only once the new page's picture reports `onLoad`, or after 450 ms if it never does. The clip slides and its picture slides back by as much, so no width animates.
+  - On the rail a colourway is the same: the old front over the new, wiped once the new one has loaded.
+  - It only happens with the sheet all the way up. A piece changed while the sheet is down flies in fresh, with nothing over it.
+- **Evidence (`scripts/qa/swap_check.py`):** in 5 hero swaps and 1 rail swap there were 0 frames where a new picture showed bare in the frame its source changed, 0 where the wipe moved before the new picture had decoded, and 0 where a picture was undecoded with nothing over it.
+
+### 33. A sampler that reads styles every frame makes its own slow frames (kind: tools)
+
+- **Happened:** the same open-and-close run read p95 47–60 ms with the full sampler, which reads the visibility, box and background of several elements every frame, and much less with a sampler that records only the time and the component's own values.
+- **Do:** record proofs (boxes, visibility) and timings in separate runs. `detail.mjs --light` is the timing run.

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { type SharedValue, useDerivedValue } from 'react-native-reanimated';
 
@@ -83,10 +83,15 @@ type Props = {
   /** Frames from outside (Turnrail derives them once, for its gestures too). */
   frames?: SharedValue<RailFrame[]>;
   geos?: PieceGeometry[];
+  /** The piece off its hook while it flies to or from the detail. */
+  hide?: SharedValue<number>;
+  reduceMotion?: boolean;
 };
 
 /** The rail with every piece on it, placed by one function of the rail's position (geometry.ts). */
-export function RailView({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true, swing, frames: given, geos: givenGeos }: Props) {
+export const RailView = memo(RailViewImpl);
+
+function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion }: Props) {
   const ownGeos = useMemo(
     () => givenGeos ?? garments.map((g, i) => pieceGeometry(g, colourways?.[i] ?? 0, layout, frontOnly)),
     [givenGeos, garments, colourways, layout, frontOnly],
@@ -97,6 +102,15 @@ export function RailView({ garments, colourways, width, height, layout, railPos,
   const shape = layout.shape;
   const own = useDerivedValue(() => (given ? [] : railFrames(geos, shape, railPos.value, modelN, settle.value, dirN)));
   const frames = given ?? own;
+  // Made once per change, not per render: a new tag object each render defeated Piece's memo, and
+  // every piece's fifteen animated styles were rebuilt whenever Turnrail rendered.
+  const tags = useMemo(
+    () => garments.map((g) => {
+      const mark = g.badge === 'new' ? marks.newMark : g.badge === 'last-sizes' ? marks.lastSizes : undefined;
+      return { price: formatPrice(g.price, g.currency), was: g.compareAtPrice ? formatPrice(g.compareAtPrice, g.currency) : undefined, mark };
+    }),
+    [garments, formatPrice, marks.newMark, marks.lastSizes],
+  );
 
   return (
     <View pointerEvents="none" style={[styles.box, { width, height }]}>
@@ -104,7 +118,6 @@ export function RailView({ garments, colourways, width, height, layout, railPos,
       <Rail shape={shape} width={width} height={height} colours={colours} />
       {garments.map((g, i) => {
         const cw = g.colourways[Math.min(colourways?.[i] ?? 0, g.colourways.length - 1)];
-        const mark = g.badge === 'new' ? marks.newMark : g.badge === 'last-sizes' ? marks.lastSizes : undefined;
         return (
           <Piece
             key={g.id}
@@ -115,11 +128,13 @@ export function RailView({ garments, colourways, width, height, layout, railPos,
             side={frontOnly ? undefined : cw.side}
             colours={colours}
             scheme={scheme}
-            tag={{ price: formatPrice(g.price, g.currency), was: g.compareAtPrice ? formatPrice(g.compareAtPrice, g.currency) : undefined, mark }}
+            tag={tags[i]}
             tagFont={tagFont}
             hideFrontTag={hideFrontTag}
             big={layout.ptPerCm > RAIL_PICTURE_PT_PER_CM + 0.01}
             swing={swing}
+            hide={hide}
+            reduceMotion={reduceMotion}
           />
         );
       })}

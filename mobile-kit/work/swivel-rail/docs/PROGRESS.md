@@ -214,3 +214,56 @@ Ramin, verbatim: «آره، ادامه بده». Settled as recommended:
 - **Checks:** `npm run check -- swivel-rail`: no problems, no type errors, 451 KB gzipped, ready to pack.
 
 **Lessons: 25 entries in `LESSONS.md`** (13 design, 7 tools, 5 my-mistake).
+
+## P3: up close (2026-11-06, finished about 23:30)
+
+- **preflight** (task: the shared flight into a sheet, the gallery with zoom, swipe down, back and Esc, size chips; with the product's packages): L-9DC7, L-ACFA, L-S7AS, L-C32K (the web pan, mouse-driven tests), L-QKV5, L-X0AC, L-N221, L-RK0B, L-ENTT, L-F6P1. `search_lessons` for a shared element into a sheet: none fits; near: L-YPAV, L-78XY (clamp an easing's input; the flight clamps before its curve). **Run late:** the build had started before this preflight, which is noted here as it happened. L-RK0B was met again (LESSONS 30), and L-F6P1 (Space on a web Pressable) is carried to P5's keyboard pass.
+- **Built:**
+  - **The shared flight** (`turnrail.tsx`). A tap on the piece in front, "See the piece" or a swipe up on the buying card opens it.
+    - The sheet mounts down, and rises once its hero has decoded (the gallery's `onLoad`, or after 350 ms).
+    - A copy takes the piece's exact place, swing angle and the rail's step back, in the same frame the garment leaves its hook (the hook stays). It flies on a short arc to the hero, opaque all the way, drawn from the rail picture with the detail picture over it.
+    - The rail screen steps back to 0.94 and the dim layer darkens it. Beside a side panel (tablet, landscape) the rail stays as it is.
+    - Closing ("Back to the rail", a swipe down on the hero that the sheet follows, Esc on the web, Android's back) flies the copy from wherever the hero is drawn (scrolled, shrunk, pulled down) back to the piece's hook, as the rail now stands.
+    - With another view or a zoom in the gallery, the piece is back on its hook at once, under the sheet. Under reduced motion there is no flight: the sheet steps and only the dim fades.
+  - **The sheet:** content-sized sheets for the size guide and the bag, rising on their own progress (320 ms in, 260 ms out). The guide opens over the detail. Esc and back close the top sheet first. A sheet that is closing, or down and waiting to unmount, takes no touches.
+  - **The gallery** (`gallery.tsx`): Front, Side, Back, Worn and Up close pages placed by transforms from one position.
+    - The tabs under it name the view and mark the current one.
+    - Hanging views hang from a drawn rod.
+    - Double-tap or double-click zooms 2.5× about that point and back; pinch zooms about its focus; a zoomed picture is dragged to look around.
+    - Arrow keys page on the web.
+    - The hero shrinks a little as the sheet scrolls; the pill stays fixed above the bottom inset.
+  - **The counter** inside the detail moves to the next or previous piece at once, and the rail moves behind the sheet to match, so a close lands on that piece. The change is a reveal of the new piece under the old (LESSONS 32).
+  - **Swatches:** a colourway is a reveal between opaque pictures, on the hero and on the rail (LESSONS 32).
+  - **Size chips:** one chosen mark that slides from chip to chip, its label light only where it covers (LESSONS 29). "2 left" stays under a low size, and a sold-out size is struck through. A press of "Choose a size" lights the chips, scrolls them into view in the detail, and gives a warning haptic on phones.
+  - **The size guide:** cm or in, with the chosen size highlighted.
+  - **The pill:** while `onAddToBag` runs, an arc goes round inside it, at the same size and colour; then "✓ In your bag", then "Add another". The store demo stands in for a store's request with a 600 ms promise (`demos/store.tsx`).
+  - **Save:** the heart toggles.
+- **Faults found and fixed on the way:**
+  - **Chevron presses went to a hidden card** mid-move, so two presses moved one piece (LESSONS 28). Each card now takes touches as soon as it is shown, and the chevrons step from where the rail is heading.
+  - **The chip mark never left the first chip,** and labels turned light ahead of it (LESSONS 29).
+  - **React rebuilt the whole rail** on every detail state change, 150–240 ms in the frame a close began (LESSONS 31). Fixed with memoisation.
+  - **Chrome drew the scaled rail again every frame** of the step back, p95 33–69 ms (LESSONS 27). Fixed with `willChange: 'transform'` on the web.
+  - **Hand-overs were a frame late, or short of the hero** (LESSONS 26).
+- **Proofs, production build** (`review/serve`), driven with the browser's own mouse and keys (`scripts/qa/detail.mjs`), checked every animation frame (`flight_check.py`, `swap_check.py`):
+
+| Run | Frames | Hand-overs | Worst hand-over | Piece drawn twice or not at all | Sheet faded |
+|---|---|---|---|---|---|
+| open and close ×3 (Back, swipe down, Esc), light | 460 | 12 | 0.02 pt | 0 | 0 |
+| the same, dark | 457 | 12 | 0.02 pt | 0 | 0 |
+| colourway on the rail, open, colourway, next and previous piece, close | 545 | 4 | 0.03 pt | 0 | 0 |
+| tablet 820 × 1180, side panel, Back and Esc | 323 | 8 | 0.02 pt | 0 | 0 |
+| phone landscape 844 × 390, side panel, Back and Esc | 331 | 8 | 0.02 pt | 0 | 0 |
+
+  - **Swaps:** 5 on the hero and 1 on the rail. In none was a new picture bare in the frame its source changed, nor a wipe moving before its new picture decoded, nor an undecoded picture with nothing over it.
+  - **Frame time during the flights** (`detail.mjs --light`, four opens and four closes): p95 17.7 ms and worst 30.3 ms in light; p95 17.0 ms and worst 18.7 ms in dark; median 16.6 ms in both. Before LESSONS 27 the p95 was 33–69 ms.
+  - **Rail flicks** run at p95 25–26 ms, worst 56–105 ms, the same with or without the layer hint. That predates P3 and is P6's to bring under 17.5 ms.
+  - **Strips:** `review/p3/flight-<n>.png` and `flight-dark-<n>.png`, 24 frames per flight, redrawn from the record through the hook (`flight_render.mjs`). Other stills: `review/p3/swap-stills.png` (rail colourway, detail colourway, next piece, guide in cm and in), `fn-stills.png` (swipe up, nudge, added, zoom, side view, back), `chip-slide.png`, `add-pill.png`, `side-panels.png`.
+- **Not done in P3, and why:**
+  - **Android's back button** is wired (`BackHandler`) but not pressed: there is no device or emulator here. Esc, the same path, is proved on the web.
+  - **Pinch** is written but not driven: a mouse cannot pinch. Double-click zoom is proved.
+  - **Reduced motion, large text, right-to-left and screen readers** for the detail are P5's, with every other screen.
+  - **The "Details" row** is not collapsed: no piece's text is long enough for it yet.
+- **Files changed outside the product:** none.
+- **Checks:** `npm run check -- swivel-rail`: no problems, no type errors, 465 KB gzipped, ready to pack.
+
+**Lessons: 33 entries in `LESSONS.md`** (15 design, 8 tools, 9 my-mistake, 1 not-in-docs).

@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Image, type LayoutChangeEvent, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
+  Easing,
   type SharedValue,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -15,16 +16,17 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { scheduleOnRN } from 'react-native-worklets';
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { useScheme } from '../../lib/use-scheme';
 import { BuyingCard } from './buying-card';
 import { BagButton, type PillState } from './controls';
-import { extents, railFrames, stepWidth } from './geometry';
+import { shotRect } from './gallery';
+import { DEG, extents, railFrames, stepWidth } from './geometry';
 import { FLICK_CARRY, REDUCED, RESTING_MS, RUBBER, SNAP, swingState, swingStep, trackedSpeed } from './motion';
 import { Pool } from './rail';
 import { pieceGeometry, railLayout, RailView } from './rail-view';
-import { BagSheet, DetailSheet, SizeGuideSheet } from './sheets';
+import { BagSheet, DetailSheet, detailLayout, SizeGuideSheet } from './sheets';
 import { ACCENT, accentFor, COLOURS, defaultFormatPrice, LABELS } from './theme';
 import type { BagLine, Garment, TurnrailProps } from './types';
 
@@ -33,8 +35,44 @@ const ZERO = { top: 0, bottom: 0, left: 0, right: 0 };
 const CAN_BUZZ = Platform.OS !== 'web';
 /** Cards mounted either side of the piece in front, so a move changes the card with no render. */
 const CARD_REACH = 3;
+/** The flight to the detail and back, and the other sheets (§8.1, §9.3). */
+const OPEN_MS = 460;
+const CLOSE_MS = 380;
+const SHEET_IN_MS = 320;
+const SHEET_OUT_MS = 260;
+/** How far the flight's path bows upwards at its middle, in points: a short arc. */
+const ARC = 22;
+/** The rail steps back to 0.94 while the detail is up (§8.1). */
+const STEP_BACK = 0.06;
+/**
+ * The rail screen is its own layer on the web, so its step back is scaled by the compositor. Left
+ * to itself Chrome drew the whole rail again at each new scale: flight frames ran 35-60 ms (p95
+ * 33-69 ms), against 17 ms with no step back (LESSONS 27).
+ */
+const LAYER = Platform.OS === 'web' ? ({ willChange: 'transform' } as object) : null;
 
-type Open = { kind: 'detail' | 'guide' | 'bag' } | null;
+/** Clamped, so a first web frame at a negative time cannot overshoot (L-78XY). */
+function outCubic(x: number) {
+  'worklet';
+  const u = Math.min(1, Math.max(0, x));
+  return 1 - (1 - u) ** 3;
+}
+
+/** The standard ease: a gentle start, a long landing. */
+const STANDARD = Easing.bezierFn(0.4, 0, 0.2, 1);
+/**
+ * Where the copy is along its path (0 on the hook, 1 on the hero) for the sheet's `rise`, from the
+ * same time. The sheet decelerates (outCubic), which moved the copy 12% of its way in one frame;
+ * smoothstep left it half way when the sheet was up, so it grew in a second step (strip p3/1). The
+ * standard ease starts gently and keeps up with the sheet.
+ */
+function flightAt(rise: number, opening: boolean) {
+  'worklet';
+  const r = Math.min(1, Math.max(0, rise));
+  const time = opening ? 1 - Math.cbrt(1 - r) : 1 - Math.cbrt(r);
+  const e = STANDARD(time);
+  return opening ? e : 1 - e;
+}
 
 /**
  * Turnrail: a rail of garments on hangers across the top of the screen. The piece in front faces
@@ -73,7 +111,16 @@ export default function Turnrail(props: TurnrailProps) {
   const bag = props.bag ?? ownBag;
   const [ownSaved, setOwnSaved] = useState<string[]>([]);
   const saved = props.saved ?? ownSaved;
-  const [open, setOpen] = useState<Open>(props.openId ? { kind: 'detail' } : null);
+  // A host's `openId` opens that piece up close at first, already up (no flight on the first frame).
+  const firstOpen = props.openId ? Math.max(0, garments.findIndex((x) => x.id === props.openId)) : -1;
+  const [detailOn, setDetailOn] = useState(firstOpen >= 0);
+  const [detailLive, setDetailLive] = useState(firstOpen >= 0);
+  const [detailUp, setDetailUp] = useState(firstOpen >= 0);
+  const [detailIndex, setDetailIndex] = useState(firstOpen >= 0 ? firstOpen : index);
+  const [guideOn, setGuideOn] = useState(false);
+  const [bagOn, setBagOn] = useState(false);
+  // Counts presses of the pill with no size chosen; the chips light up for each (§9.1).
+  const [nudge, setNudge] = useState(0);
   const [pill, setPill] = useState<{ id: string; state: PillState; reason?: string } | null>(null);
   // One short hint on first view, gone once the rail has moved (§5).
   const [moved, setMoved] = useState(false);
@@ -95,7 +142,9 @@ export default function Turnrail(props: TurnrailProps) {
   const geos = useMemo(() => garments.map((x, i) => pieceGeometry(x, colourways[i], layout)), [garments, colourways, layout]);
   const shape = layout.shape;
   const dirN = dir === 'rtl' ? -1 : 1;
-  const stepped = open?.kind === 'detail' && !tablet && !landscape;
+  const side = tablet || landscape ? { width: Math.min(460, Math.round(W * (landscape ? 0.5 : 0.48))) } : undefined;
+  // The rail steps back behind a bottom sheet; beside a side panel it stays as it is.
+  const steps = !side && !reduceMotion;
 
   // ── The rail's position and everything that follows from it ───────────────────────────────────
   const p = useSharedValue(index);
@@ -104,16 +153,34 @@ export default function Turnrail(props: TurnrailProps) {
   const swing = useSharedValue<number[]>(new Array(n).fill(0));
   const swingS = useSharedValue(swingState(n, index));
   const settledRef = useRef(index);
+  // Where the rail is heading: the chevrons step from here, so two presses in one move go two pieces.
+  const aim = useSharedValue(index);
+  // The detail: `rise` 0 (down) to 1 (up) moves its sheet, the rail's step back and the flight;
+  // `flight` is 1 while it opens, -1 while it closes; `hideIdx` the piece off its hook; `flyerOn`
+  // whether this move draws the flying copy (not under reduced motion, §12).
+  const rise = useSharedValue(firstOpen >= 0 ? 1 : 0);
+  const flight = useSharedValue(0);
+  const flyerOn = useSharedValue(0);
+  const hideIdx = useSharedValue(-1);
+  const heroFrom = useSharedValue<number[]>([0, 0, 1, 1]);
+  const dismiss = useSharedValue(0);
+  const scrollY = useSharedValue(0);
+  const view = useSharedValue(0);
+  const guideP = useSharedValue(0);
+  const bagP = useSharedValue(0);
+  // The hero is hidden exactly while the copy flies, so the piece is drawn once in every frame:
+  // from the first frame of a close (the copy takes over where the hero is) until the opening's
+  // timing ends (the hero takes over where the copy lands). Not at a threshold of `rise`: the
+  // sheet's easing is within 0.05% of the end while the copy still has 1.7% of its way to go.
+  const heroShown = useDerivedValue<number>(() => (flyerOn.value === 1 && flight.value !== 0 ? 0 : 1));
   // Functions a worklet calls are declared before it: on a phone a worklet takes its closure when
   // it is made, and a later const is not there yet.
   const stopRef = useRef<() => void>(() => undefined);
   const stopSwing = useCallback(() => stopRef.current(), []);
   // The hint goes as soon as a swipe starts, not when it settles (§5).
   const markMoved = useCallback(() => setMoved(true), []);
-  const openDetail = useCallback(() => {
-    setOpen({ kind: 'detail' });
-    props.onOpenChange?.(garments[settledRef.current]?.id ?? null);
-  }, [props, garments]);
+  const openRef = useRef<() => void>(() => undefined);
+  const openDetail = useCallback(() => openRef.current(), []);
 
   const swingFrame = useFrameCallback((info) => {
     'worklet';
@@ -162,9 +229,10 @@ export default function Turnrail(props: TurnrailProps) {
         if (finished) scheduleOnRN(settled, t);
       };
       scheduleOnRN(startSwing);
+      aim.value = t;
       p.value = reduceMotion ? withTiming(t, REDUCED, done) : withSpring(t, velocity === undefined ? SNAP : { ...SNAP, velocity }, done);
     },
-    [last, settled, startSwing, p, reduceMotion],
+    [last, settled, startSwing, p, reduceMotion, aim],
   );
 
   // For the filmstrip checks only: a test page that sets `__turnrailDebug` before loading can read
@@ -179,6 +247,17 @@ export default function Turnrail(props: TurnrailProps) {
       shape,
       drop: layout.drop,
       swingActive: () => swingFrame.isActive,
+      detail: () => ({ rise: rise.value, flight: flight.value, hide: hideIdx.value, hero: heroShown.value, flyer: flyerOn.value, dismiss: dismiss.value, from: heroFrom.value }),
+      // Redraws a recorded moment of the flight exactly: it is a function of these and the rail.
+      setDetail: (d: { rise: number; flight: number; hide: number; flyer: number; dismiss: number; from: number[] }) => {
+        cancelAnimation(rise);
+        flight.value = d.flight;
+        hideIdx.value = d.hide;
+        flyerOn.value = d.flyer;
+        dismiss.value = d.dismiss;
+        heroFrom.value = d.from;
+        rise.value = d.rise;
+      },
       // Redraws a recorded frame exactly (the rail is a function of its position and the swing).
       setFrame: (pv: number, sw: number[]) => {
         cancelAnimation(p);
@@ -187,7 +266,7 @@ export default function Turnrail(props: TurnrailProps) {
         swing.value = sw;
       },
     };
-  }, [frames, geos, p, swing, shape, layout.drop, swingFrame]);
+  }, [frames, geos, p, swing, shape, layout.drop, swingFrame, rise, flight, hideIdx, heroShown, flyerOn, dismiss]);
 
   // A host that sets `index` moves the rail there.
   useEffect(() => {
@@ -195,7 +274,7 @@ export default function Turnrail(props: TurnrailProps) {
     if (Math.abs(p.value - props.index) > 0.001) springTo(props.index);
   }, [props.index, springTo, p]);
 
-  const goTo = useCallback((i: number) => springTo(i), [springTo]);
+  const stepBy = useCallback((d: number) => springTo(aim.value + d), [springTo, aim]);
 
   // ── One pan for the rail: a drag follows from the first pixel, a short touch is a tap ─────────
   const startX = useSharedValue(0);
@@ -236,6 +315,7 @@ export default function Turnrail(props: TurnrailProps) {
     .onBegin((event) => {
       // A hand on a moving rail catches it, where it is.
       cancelAnimation(p);
+      aim.value = Math.round(p.value);
       startX.value = event.absoluteX;
       lastX.value = event.absoluteX;
       startTime.value = Date.now();
@@ -313,6 +393,8 @@ export default function Turnrail(props: TurnrailProps) {
     const label = sizes[x.id] ?? (w.sizes.length === 1 ? w.sizes[0].label : null);
     if (!label) {
       setPill({ id: x.id, state: 'choose' });
+      setNudge((c) => c + 1);
+      if (haptics && CAN_BUZZ) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
       return;
     }
     const chosen = w.sizes.find((s) => s.label === label)!;
@@ -331,47 +413,262 @@ export default function Turnrail(props: TurnrailProps) {
     }
   };
 
+  // ── Up close: the detail sheet and the piece's flight to its hero and back (§8.1) ─────────────
+  const dg = garments[Math.min(last, detailIndex)];
+  const dcw = dg ? dg.colourways[Math.min(ways[dg.id] ?? 0, dg.colourways.length - 1)] : undefined;
+  const DL = detailLayout(Math.max(1, W), Math.max(1, H), insets.top, side);
+  const heroShot = dcw?.gallery[0];
+  // The copy flies only onto a front hero: the same picture the rail shows, so it lands on itself.
+  const flyable = !!heroShot && heroShot.kind === 'front' && !reduceMotion;
+  const hr = heroShot ? shotRect(heroShot, DL.box) : { x: 0, y: 0, w: 1, h: 1 };
+  const hero = [DL.sheetX + hr.x, DL.galleryTop + hr.y, hr.w, hr.h];
+  const fgeo = geos[Math.min(last, detailIndex)];
+  const shadowOpacity = scheme === 'dark' ? 0.55 : 0.2;
+
+  // Called from worklets, so declared before them (L-RK0B).
+  const detailRisen = useCallback(() => setDetailUp(true), []);
+  // Unmounted a moment after it is down: unmounting took 114 ms on a busy machine, and in the
+  // frame the piece landed it stalled the rail's swing.
+  const unmountRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeRef = useRef<() => void>(() => undefined);
+  const stepRef = useRef<(d: number) => void>(() => undefined);
+  const closeDetailCb = useCallback(() => closeRef.current(), []);
+  const stepDetailCb = useCallback((d: number) => stepRef.current(d), []);
+  const detailClosed = useCallback(() => {
+    if (unmountRef.current) clearTimeout(unmountRef.current);
+    unmountRef.current = setTimeout(() => setDetailOn(false), 700);
+  }, []);
+  const sheetGone = useCallback((which: 'guide' | 'bag') => (which === 'guide' ? setGuideOn(false) : setBagOn(false)), []);
+  // The piece off its hook follows the counter (on the UI thread, with the rail's own frame).
+  const hideOnly = (i: number) => {
+    'worklet';
+    if (hideIdx.value >= 0) hideIdx.value = i;
+  };
+  const openWorklet = (i: number, fly: boolean) => {
+    'worklet';
+    flyerOn.value = fly ? 1 : 0;
+    hideIdx.value = fly ? i : -1;
+    dismiss.value = 0;
+    flight.value = 1;
+    rise.value = withTiming(1, { duration: fly ? OPEN_MS : 300, easing: outCubic }, (done) => {
+      // One frame later: the frame that ends the timing draws the copy exactly on the hero, and
+      // the next swaps them in place. Swapped in the same frame, the hero took over from the copy's
+      // previous place, a frame's step short (up to 4 pt on a busy machine).
+      if (done) requestAnimationFrame(() => {
+        if (rise.value < 1) return;
+        flight.value = 0;
+        scheduleOnRN(detailRisen);
+      });
+    });
+  };
+  // Leaves from where the hero is drawn now: scrolled, shrunk and pulled down with the sheet.
+  const closeWorklet = (fly: boolean) => {
+    'worklet';
+    const free = fly && view.value === 0;
+    const sc = Math.max(0, scrollY.value);
+    const k = 1 - Math.min(0.18, sc / 900);
+    const pull = side ? 0 : Math.max(0, dismiss.value);
+    const sw = DL.sheetW;
+    heroFrom.value = [DL.sheetX + sw / 2 + (hr.x - sw / 2) * k, DL.galleryTop - sc + hr.y * k + pull, hr.w * k, hr.h * k];
+    flyerOn.value = free ? 1 : 0;
+    // With no flight the piece is back on its hook at once: it is under the opaque sheet.
+    if (!free) hideIdx.value = -1;
+    flight.value = -1;
+    rise.value = withTiming(0, { duration: free ? CLOSE_MS : 300, easing: outCubic }, (done) => {
+      if (!done) return;
+      requestAnimationFrame(() => {
+        if (rise.value > 0) return;
+        flight.value = 0;
+        hideIdx.value = -1;
+        dismiss.value = 0;
+        scheduleOnRN(detailClosed);
+      });
+    });
+  };
+  const pendingOpen = useRef(false);
+  const launchRef = useRef<() => void>(() => undefined);
+  launchRef.current = () => {
+    if (!pendingOpen.current) return;
+    pendingOpen.current = false;
+    scheduleOnUI(openWorklet, detailIndex, flyable);
+  };
+  const launch = useCallback(() => launchRef.current(), []);
+  openRef.current = () => {
+    const i = settledRef.current;
+    props.onOpenChange?.(garments[i]?.id ?? null);
+    if (unmountRef.current) clearTimeout(unmountRef.current);
+    setDetailLive(true);
+    setDetailUp(false);
+    if (detailOn && flight.value < 0 && i === detailIndex) {
+      // Opened again while it was closing: it turns round from where it is.
+      pendingOpen.current = false;
+      scheduleOnUI(openWorklet, i, flyable);
+      return;
+    }
+    scrollY.value = 0;
+    const same = detailOn && i === detailIndex;
+    setDetailIndex(i);
+    setDetailOn(true);
+    // It rises with its hero decoded (L-KEX9): the gallery says when; a picture that never does
+    // is not waited for long. Still mounted from a moment ago, the same piece is decoded already.
+    pendingOpen.current = true;
+    if (same) requestAnimationFrame(() => launchRef.current());
+    else setTimeout(() => launchRef.current(), 350);
+  };
+  const closeDetail = () => {
+    if (!detailOn || !detailLive) return;
+    pendingOpen.current = false;
+    setDetailLive(false);
+    setDetailUp(false);
+    props.onOpenChange?.(null);
+    scheduleOnUI(closeWorklet, flyable);
+  };
+  closeRef.current = closeDetail;
+  const stepDetail = (d: number) => {
+    const i = Math.min(last, Math.max(0, detailIndex + d));
+    if (i === detailIndex) return;
+    setDetailIndex(i);
+    // The rail moves behind the sheet to match, so closing returns to that piece (§8.2).
+    springTo(i);
+    scheduleOnUI(hideOnly, i);
+    props.onOpenChange?.(garments[i]?.id ?? null);
+  };
+  stepRef.current = stepDetail;
+
+  const showSheet = (which: 'guide' | 'bag') => {
+    const v = which === 'guide' ? guideP : bagP;
+    if (which === 'guide') setGuideOn(true);
+    else setBagOn(true);
+    // A frame later, so it rises laid out.
+    requestAnimationFrame(() => {
+      v.value = withTiming(1, { duration: reduceMotion ? 160 : SHEET_IN_MS, easing: outCubic });
+    });
+  };
+  const hideSheet = (which: 'guide' | 'bag') => {
+    const v = which === 'guide' ? guideP : bagP;
+    v.value = withTiming(0, { duration: reduceMotion ? 160 : SHEET_OUT_MS, easing: outCubic }, (done) => {
+      if (done) scheduleOnRN(sheetGone, which);
+    });
+  };
+
+  // Android's back button and Esc on the web close the top sheet first (§8.1).
+  const closeTopRef = useRef<() => boolean>(() => false);
+  closeTopRef.current = () => {
+    if (bagOn) hideSheet('bag');
+    else if (guideOn) hideSheet('guide');
+    else if (detailOn && detailLive) closeDetail();
+    else return false;
+    return true;
+  };
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      const g = globalThis as { addEventListener?: (k: string, f: (e: { key?: string }) => void) => void; removeEventListener?: (k: string, f: (e: { key?: string }) => void) => void };
+      const onKey = (e: { key?: string }) => {
+        if (e.key === 'Escape') closeTopRef.current();
+      };
+      g.addEventListener?.('keydown', onKey);
+      return () => g.removeEventListener?.('keydown', onKey);
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => closeTopRef.current());
+    return () => sub.remove();
+  }, []);
+
+  // The rail behind steps back as the sheet rises, never fading (§8.1, V15).
+  const stepStyle = useAnimatedStyle(() => ({ transform: [{ scale: steps ? 1 - STEP_BACK * rise.value : 1 }] }));
+  // The copy: placed on the rail piece's own front (its frame, swing and the rail's step back) and
+  // on the hero, and carried between them on a short arc, opaque all the way (V14). Its box is the
+  // hero's size, scaled down at the rail end, so no width is animated.
+  const BW = hr.w;
+  const BH = hr.h;
+  const flyerStyle = useAnimatedStyle(() => {
+    const t = rise.value;
+    const i = hideIdx.value;
+    const geo = geos[i];
+    const f = frames.value[i];
+    const opening = flight.value > 0;
+    if (flight.value === 0 || flyerOn.value === 0 || !geo || !f) return { opacity: 0, transform: [{ translateX: -10000 }, { translateY: 0 }, { rotate: '0deg' }, { scaleX: 1 }, { scaleY: 1 }] };
+    const psi = swing.value[i] ?? 0;
+    const s = steps ? 1 - STEP_BACK * t : 1;
+    const a = psi * DEG;
+    // The hook point: where the hook meets the rail, then down the hook, turned by the swing.
+    const hx0 = f.x - Math.sin(a) * geo.drop;
+    const hy0 = f.y + Math.cos(a) * geo.drop;
+    const rx = W / 2 + (hx0 - W / 2) * s;
+    const ry = H / 2 + (hy0 - H / 2) * s;
+    const to = opening ? hero : heroFrom.value;
+    const tx = to[0] + geo.hx * to[2];
+    const ty = to[1] + geo.hyFront * to[3];
+    const e = flightAt(t, opening);
+    const X = rx + (tx - rx) * e;
+    const Y = ry + (ty - ry) * e - ARC * Math.sin(Math.PI * e);
+    const w = geo.wf * s + (to[2] - geo.wf * s) * e;
+    const h = geo.hf * s + (to[3] - geo.hf * s) * e;
+    return { opacity: 1, transform: [{ translateX: X - geo.hx * BW }, { translateY: Y - geo.hyFront * BH }, { rotate: `${psi * (1 - e)}deg` }, { scaleX: w / BW }, { scaleY: h / BH }] };
+  });
+  // Its shadow leaves the rail with it and fades on the way: the hero hangs in the sheet's light.
+  const flyerShadow = useAnimatedStyle(() => ({ opacity: shadowOpacity * 0.65 * (1 - rise.value) ** 2 }));
+  const k0 = fgeo ? fgeo.wf / Math.max(1, BW) : 1;
+
   const cards: number[] = [];
   for (let k = Math.max(0, index - CARD_REACH); k <= Math.min(last, index + CARD_REACH); k++) cards.push(k);
   const tallest = Math.max(0, ...cards.map((k) => cardH[k] ?? 0));
 
+  // The cards' handlers read the latest state through a ref, so the cards are built only when what
+  // they show changes: opening or closing the detail re-rendered all seven, 150-240 ms in the
+  // frame a close began (strip p3, frame 310).
+  const act = useRef({ add, setWay: (id: string, i: number) => setWays((m) => ({ ...m, [id]: i })), setSize: (id: string, v: string) => { setSizes((m) => ({ ...m, [id]: v })); setPill(null); } });
+  act.current.add = add;
   const cardFor = (k: number) => {
     const x = garments[k];
     return (
       <BuyingCard garment={x} index={k} count={n} colourway={ways[x.id] ?? 0} size={sizes[x.id] ?? null} pill={pillFor(x)} pillReason={pill?.id === x.id ? pill.reason : undefined}
-        onColourway={(i) => setWays({ ...ways, [x.id]: i })} onSize={(s) => { setSizes({ ...sizes, [x.id]: s }); setPill(null); }}
-        onAdd={() => add(x)} onOpen={openDetail} onStep={(d) => goTo(k + d)}
+        onColourway={(i) => act.current.setWay(x.id, i)} onSize={(v) => act.current.setSize(x.id, v)}
+        onAdd={() => act.current.add(x)} onOpen={openDetail} onStep={stepBy} nudge={k === index ? nudge : 0}
         colours={colours} accent={accent} labels={labels} formatPrice={formatPrice} fonts={fonts} tight={small} />
     );
   };
-  const cardStack = (
-    <View style={{ height: tallest || undefined }}>
-      {cards.map((k) => (
-        <CardSlot key={garments[k].id} k={k} cur={cur} prev={prev} t={turnT} live={k === index} onHeight={(h) => setCardH((m) => (m[k] === h ? m : { ...m, [k]: h }))}>
-          {cardFor(k)}
-        </CardSlot>
-      ))}
-    </View>
+  // A swipe up on the buying card opens the piece (§8.1), when the card is not a scrolling list.
+  const cardFits = tallest + 12 + insets.bottom <= H - railBottom;
+  const swipeUp = Gesture.Pan()
+    .enabled(!landscape && cardFits && n > 0)
+    .activeOffsetY(-14)
+    .failOffsetX([-14, 14])
+    .onEnd((e) => {
+      if (e.translationY < -36 || e.velocityY < -500) scheduleOnRN(openDetail);
+    });
+  const cardStack = useMemo(
+    () => (
+      <View style={{ height: tallest || undefined }}>
+        {cards.map((k) => (
+          <CardSlot key={garments[k].id} k={k} cur={cur} prev={prev} t={turnT} onHeight={(h) => setCardH((m) => (m[k] === h ? m : { ...m, [k]: h }))}>
+            {cardFor(k)}
+          </CardSlot>
+        ))}
+      </View>
+    ),
+    // cardFor is rebuilt every render; these are what it reads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [index, tallest, garments, n, ways, sizes, pill, nudge, colours, accent, labels, formatPrice, fonts, small, cur, prev, turnT, openDetail, stepBy],
   );
 
   return (
     <View style={[styles.root, { backgroundColor: colours.surface }, props.style]} onLayout={onLayout}>
       {W > 0 ? (
-        <View style={[StyleSheet.absoluteFill, stepped && styles.stepped]}>
+        <Animated.View testID="rail-screen" style={[StyleSheet.absoluteFill, LAYER, stepStyle]}>
           <Pool width={W} height={H} colours={colours} reach={Math.max(260, railBottom * 1.15)} />
           <GestureDetector gesture={railGesture}>
             <View style={{ position: 'absolute', left: 0, top: topBar, width: railW, height: railBottom - topBar }} accessibilityRole="adjustable" accessibilityLabel={g ? `${labels.counter(index + 1, n)}, ${g.name}` : undefined}>
               <View style={{ position: 'absolute', left: 0, top: -topBar, width: railW, height: railBottom }} pointerEvents="none">
                 <RailView garments={garments} colourways={colourways} width={railW} height={railBottom} layout={layout} railPos={p} settle={settleV}
                   model="middle" colours={colours} scheme={scheme} dir={dir} formatPrice={formatPrice} marks={labels} tagFont={fonts.text} pool={false}
-                  frames={frames} geos={geos} swing={swing} />
+                  frames={frames} geos={geos} swing={swing} hide={hideIdx} reduceMotion={reduceMotion} />
               </View>
             </View>
           </GestureDetector>
           {chrome === 'full' ? (
             <View style={[styles.topBar, { paddingTop: insets.top, height: topBar, width: W }]}>
               <Text style={[styles.store, { color: colours.ink, fontFamily: fonts.display }]} accessibilityRole="header">{storeName}</Text>
-              <BagButton count={bag.reduce((s, l) => s + l.quantity, 0)} onPress={() => setOpen({ kind: 'bag' })} colours={colours} labels={labels} accent={accent} textFont={fonts.text} />
+              <BagButton count={bag.reduce((s, l) => s + l.quantity, 0)} onPress={() => showSheet('bag')} colours={colours} labels={labels} accent={accent} textFont={fonts.text} />
             </View>
           ) : null}
           <View style={[styles.heading, { top: topBar + 2 }]} pointerEvents="none">
@@ -387,27 +684,41 @@ export default function Turnrail(props: TurnrailProps) {
             </ScrollView>
           ) : (
             <ScrollView style={{ position: 'absolute', left: 0, top: railBottom, width: W, bottom: 0 }} contentContainerStyle={{ paddingBottom: 12 + insets.bottom, maxWidth: tablet ? 560 : undefined, alignSelf: tablet ? 'center' : undefined, width: tablet ? Math.min(560, W) : undefined }}>
-              {cardStack}
+              <GestureDetector gesture={swipeUp}>{cardStack}</GestureDetector>
             </ScrollView>
           )}
-        </View>
+        </Animated.View>
       ) : null}
 
-      {W > 0 && g && open?.kind === 'detail' ? (
-        <DetailSheet garment={g} index={index} count={n} colourway={ways[g.id] ?? 0} size={sizes[g.id] ?? null} pill={pillFor(g)} saved={saved.includes(g.id)} bagCount={bag.reduce((s, l) => s + l.quantity, 0)}
-          width={W} height={H} topInset={insets.top} bottomInset={insets.bottom} side={tablet || landscape ? { width: Math.min(460, Math.round(W * (landscape ? 0.5 : 0.48))) } : undefined}
-          onClose={() => { setOpen(null); props.onOpenChange?.(null); }} onStep={(d) => goTo(index + d)}
-          onColourway={(i) => setWays({ ...ways, [g.id]: i })} onSize={(s) => { setSizes({ ...sizes, [g.id]: s }); setPill(null); }} onAdd={() => add(g)}
-          onSave={() => { const next = saved.includes(g.id) ? saved.filter((x) => x !== g.id) : [...saved, g.id]; if (!props.saved) setOwnSaved(next); props.onSavedChange?.(next); }}
-          onGuide={() => setOpen({ kind: 'guide' })} onBag={() => setOpen({ kind: 'bag' })}
+      {W > 0 && dg && detailOn ? (
+        <DetailSheet garment={dg} index={detailIndex} count={n} colourway={ways[dg.id] ?? 0} size={sizes[dg.id] ?? null} pill={pillFor(dg)} saved={saved.includes(dg.id)} bagCount={bag.reduce((s, l) => s + l.quantity, 0)}
+          width={W} height={H} topInset={insets.top} bottomInset={insets.bottom} side={side}
+          onClose={closeDetailCb} onStep={stepDetailCb}
+          onColourway={(i) => setWays({ ...ways, [dg.id]: i })} onSize={(s) => { setSizes({ ...sizes, [dg.id]: s }); setPill(null); }} onAdd={() => add(dg)}
+          onSave={() => { const next = saved.includes(dg.id) ? saved.filter((x) => x !== dg.id) : [...saved, dg.id]; if (!props.saved) setOwnSaved(next); props.onSavedChange?.(next); }}
+          onGuide={() => showSheet('guide')} onBag={() => showSheet('bag')}
+          progress={rise} dismiss={dismiss} heroShown={heroShown} scrollY={scrollY} view={view} onHeroReady={launch} reduceMotion={reduceMotion} nudge={nudge} dir={dirN} live={detailLive} up={detailUp}
           colours={colours} accent={accent} labels={labels} fonts={fonts} formatPrice={formatPrice} />
       ) : null}
-      {W > 0 && g && open?.kind === 'guide' ? (
-        <SizeGuideSheet garment={g} size={sizes[g.id] ?? null} onClose={() => setOpen({ kind: 'detail' })} height={H} bottomInset={insets.bottom}
+      {W > 0 && dg && dcw && fgeo && detailOn && flyable ? (
+        <Animated.View testID="flyer" pointerEvents="none"
+          style={[styles.flyer, { width: BW, height: BH, transformOrigin: `${fgeo.hx * 100}% ${fgeo.hyFront * 100}%` }, flyerStyle]}>
+          {dcw.front.shadow ? (
+            <Animated.Image source={dcw.front.shadow} resizeMode="stretch"
+              style={[styles.abs, { left: -0.12 * BW + 3 / k0, top: -0.12 * BH + 8 / k0, width: 1.24 * BW, height: 1.24 * BH, tintColor: colours.shadow }, flyerShadow]} />
+          ) : null}
+          {/* The rail picture is decoded already, so the copy is opaque from its first frame; the
+              detail picture over it takes over as it grows. Same picture, same box. */}
+          <Image source={dcw.front.rail ?? dcw.front.source} resizeMode="stretch" style={[styles.abs, { left: 0, top: 0, width: BW, height: BH }]} />
+          <Image source={dcw.front.source} resizeMode="stretch" style={[styles.abs, { left: 0, top: 0, width: BW, height: BH }]} />
+        </Animated.View>
+      ) : null}
+      {W > 0 && dg && guideOn ? (
+        <SizeGuideSheet garment={dg} size={sizes[dg.id] ?? null} onClose={() => hideSheet('guide')} height={H} bottomInset={insets.bottom} progress={guideP} reduceMotion={reduceMotion}
           colours={colours} accent={accent} labels={labels} fonts={fonts} formatPrice={formatPrice} />
       ) : null}
-      {W > 0 && open?.kind === 'bag' ? (
-        <BagSheet lines={bag} garments={garments} onClose={() => setOpen(null)} height={H} bottomInset={insets.bottom}
+      {W > 0 && bagOn ? (
+        <BagSheet lines={bag} garments={garments} onClose={() => hideSheet('bag')} height={H} bottomInset={insets.bottom} progress={bagP} reduceMotion={reduceMotion}
           onQuantity={(id, q) => setBag(bag.map((l) => (l.id === id ? { ...l, quantity: q } : l)))} onRemove={(id) => setBag(bag.filter((l) => l.id !== id))}
           onCheckout={() => props.onCheckout?.()} colours={colours} accent={accent} labels={labels} fonts={fonts} formatPrice={formatPrice} />
       ) : null}
@@ -421,9 +732,20 @@ export default function Turnrail(props: TurnrailProps) {
  * 180 ms: never both at once (V8). All cards share one box as tall as the tallest, so nothing
  * below moves.
  */
-function CardSlot({ k, cur, prev, t, live, onHeight, children }: {
-  k: number; cur: SharedValue<number>; prev: SharedValue<number>; t: SharedValue<number>; live: boolean; onHeight: (h: number) => void; children: ReactNode;
+function CardSlot({ k, cur, prev, t, onHeight, children }: {
+  k: number; cur: SharedValue<number>; prev: SharedValue<number>; t: SharedValue<number>; onHeight: (h: number) => void; children: ReactNode;
 }) {
+  // It takes touches as soon as it is the card shown, mid-move, not when the move settles: until
+  // then a press went to the old card, hidden under it (two chevron presses moved one piece).
+  // Only this slot renders; its children are the same elements, so they do not.
+  const [live, setLive] = useState(false);
+  useAnimatedReaction(
+    () => cur.value === k,
+    (now, before) => {
+      if (now !== before) scheduleOnRN(setLive, now);
+    },
+    [k],
+  );
   const style = useAnimatedStyle(() => {
     const u = t.value;
     if (k === cur.value) {
@@ -448,7 +770,8 @@ export type { Garment };
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: 'hidden' },
-  stepped: { transform: [{ scale: 0.94 }] },
+  flyer: { position: 'absolute', left: 0, top: 0 },
+  abs: { position: 'absolute' },
   topBar: { position: 'absolute', left: 0, top: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   store: { fontSize: 26, lineHeight: 30 },
   heading: { position: 'absolute', left: 20, flexDirection: 'row', alignItems: 'baseline', gap: 10 },

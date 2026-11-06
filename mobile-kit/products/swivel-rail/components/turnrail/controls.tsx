@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import type { Size, TurnrailColours, TurnrailLabels } from './types';
@@ -7,54 +9,111 @@ type Common = { colours: TurnrailColours; accent: string; labels: TurnrailLabels
 
 /**
  * Size chips in the data's own order (V18). None is chosen until the shopper chooses one, unless
- * the piece has a single size (V17). Exactly one looks chosen at any time (V19); low stock says
- * "2 left" under the chip, and a sold-out size is struck through but still focusable.
+ * the piece has a single size (V17). The chosen fill is one mark that slides from the old chip to
+ * the new, so exactly one looks chosen in every frame (V19). Low stock says "2 left" under the
+ * chip; a sold-out size is struck through but still focusable and announced. `nudge` (a count)
+ * lights the row briefly when someone presses the pill before choosing: no shaking (§9.1).
  */
-export function SizeChips({ sizes, value, onChange, colours, accent, labels, textFont, compact }: Common & {
+export function SizeChips({ sizes, value, onChange, colours, accent, labels, textFont, compact, nudge = 0 }: Common & {
   sizes: Size[];
   value: string | null;
   onChange: (label: string) => void;
   compact?: boolean;
+  nudge?: number;
 }) {
   const only = sizes.length === 1 ? sizes[0].label : null;
   const chosen = value ?? only;
+  // Each chip's box in the row: its column's place plus the chip's place in the column. (Measured
+  // on the chip alone it was its column's, x 0 for every chip, and the mark never left the first.)
+  const [cols, setCols] = useState<Record<string, { x: number; y: number }>>({});
+  const [chips, setChips] = useState<Record<string, { x: number; y: number; w: number; h: number }>>({});
+  const boxOf = (label: string) => {
+    const c = cols[label];
+    const b = chips[label];
+    return c && b ? { x: c.x + b.x, y: c.y + b.y, w: b.w, h: b.h } : undefined;
+  };
+  const at = chosen ? boxOf(chosen) : undefined;
+  const markX = useSharedValue(at?.x ?? 0);
+  const markY = useSharedValue(at?.y ?? 0);
+  const markW = useSharedValue(at?.w ?? 0);
+  const markO = useSharedValue(at ? 1 : 0);
+  const glow = useSharedValue(0);
+  useEffect(() => {
+    if (!at) {
+      markO.value = 0;
+      return;
+    }
+    const first = markO.value < 0.5;
+    const t = { duration: first ? 0 : 200, easing: outCubic };
+    markX.value = withTiming(at.x, t);
+    markY.value = withTiming(at.y, t);
+    markW.value = withTiming(at.w, t);
+    markO.value = 1;
+  }, [at?.x, at?.y, at?.w, at, markX, markY, markW, markO]);
+  useEffect(() => {
+    if (nudge > 0) glow.value = withSequence(withTiming(1, { duration: 140 }), withTiming(0, { duration: 520 }));
+  }, [nudge, glow]);
+  // The mark is a window onto a second row of labels in the on-accent colour, slid back by as much
+  // as the mark moves, so a label is light exactly where the mark covers it: during the slide no
+  // label is light on the pale chip it is leaving or reaching (V19).
+  const mark = useAnimatedStyle(() => ({ opacity: markO.value, width: markW.value, transform: [{ translateX: markX.value }, { translateY: markY.value }] }));
+  const inside = useAnimatedStyle(() => ({ transform: [{ translateX: -markX.value }, { translateY: -markY.value }] }));
+  const row = useAnimatedStyle(() => ({ backgroundColor: accent, opacity: glow.value * 0.14 }));
+  const h = compact ? 40 : 44;
   return (
     <View style={styles.chips} accessibilityRole="radiogroup">
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.glow, row]} />
       {sizes.map((s) => {
         const on = s.label === chosen;
         const out = s.stock <= 0;
         const low = !out && s.stock <= 2;
         const a11y = out ? `${s.label}, ${labels.soldOut}` : low ? `${s.label}, ${labels.left(s.stock)}` : s.label;
         return (
-          <View key={s.label} style={styles.chipCol}>
+          <View key={s.label} style={styles.chipCol}
+            onLayout={(e) => {
+              const { x, y } = e.nativeEvent.layout;
+              setCols((m) => (m[s.label]?.x === x && m[s.label]?.y === y ? m : { ...m, [s.label]: { x, y } }));
+            }}>
             <Pressable
               onPress={() => onChange(s.label)}
+              onLayout={(e) => {
+                const { x, y, width, height } = e.nativeEvent.layout;
+                setChips((m) => (m[s.label]?.x === x && m[s.label]?.y === y && m[s.label]?.w === width ? m : { ...m, [s.label]: { x, y, w: width, h: height } }));
+              }}
               accessibilityRole="radio"
               accessibilityState={{ selected: on, disabled: false }}
               accessibilityLabel={a11y}
-              style={({ pressed }) => [
-                styles.chip,
-                compact && styles.chipCompact,
-                { borderColor: on ? accent : colours.line, backgroundColor: on ? accent : 'transparent' },
-                pressed && !on && { backgroundColor: colours.line },
-              ]}
+              style={({ pressed }) => [styles.chip, compact && styles.chipCompact, { borderColor: colours.line }, pressed && !on && { backgroundColor: colours.line }]}
             >
-              <Text
-                style={[
-                  styles.chipText,
-                  { color: on ? colours.onAccent : out ? colours.muted : colours.ink, fontFamily: textFont },
-                  out && styles.struck,
-                ]}
-              >
-                {s.label}
-              </Text>
+              <Text style={[styles.chipText, { color: out ? colours.muted : colours.ink, fontFamily: textFont }, out && styles.struck]}>{s.label}</Text>
             </Pressable>
             <Text style={[styles.under, { color: colours.muted, fontFamily: textFont }]}>{low ? labels.left(s.stock) : ' '}</Text>
           </View>
         );
       })}
+      <Animated.View pointerEvents="none" style={[styles.mark, { height: h, borderRadius: h / 2, backgroundColor: accent }, mark]}
+        accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Animated.View style={[styles.markInside, inside]}>
+          {sizes.map((s) => {
+            const b = boxOf(s.label);
+            if (!b) return null;
+            return (
+              <View key={s.label} style={[styles.markLabel, { left: b.x, top: b.y, width: b.w, height: b.h }]}>
+                <Text style={[styles.chipText, { color: colours.onAccent, fontFamily: textFont }, s.stock <= 0 && styles.struck]}>{s.label}</Text>
+              </View>
+            );
+          })}
+        </Animated.View>
+      </Animated.View>
     </View>
   );
+}
+
+/** Clamped, so a first web frame at a negative time cannot overshoot (L-78XY). */
+function outCubic(t: number) {
+  'worklet';
+  const x = Math.min(1, Math.max(0, t));
+  return 1 - (1 - x) ** 3;
 }
 
 export type PillState = 'choose' | 'ready' | 'adding' | 'added' | 'again' | 'failed';
@@ -81,6 +140,7 @@ export function AddToBagPill({ state, price, reason, onPress, colours, accent, l
       accessibilityLabel={text}
       style={({ pressed }) => [styles.pill, { backgroundColor: accent, opacity: pressed ? 0.88 : 1 }, nudge && styles.pillNudge]}
     >
+      {state === 'adding' ? <Working colour={colours.onAccent} /> : null}
       {state === 'added' ? (
         <Svg width={16} height={16} viewBox="0 0 16 16" style={styles.check}>
           <Path d="M3 8.5 L6.5 12 L13 4.5" stroke={colours.onAccent} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -88,6 +148,23 @@ export function AddToBagPill({ state, price, reason, onPress, colours, accent, l
       ) : null}
       <Text style={[styles.pillText, { color: colours.onAccent, fontFamily: textFont }]} numberOfLines={1}>{text}</Text>
     </Pressable>
+  );
+}
+
+/** Progress inside the pill while `onAddToBag` runs: an arc going round, in the pill's own space. */
+function Working({ colour }: { colour: string }) {
+  const turn = useSharedValue(0);
+  useEffect(() => {
+    turn.value = withRepeat(withTiming(360, { duration: 900, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(turn);
+  }, [turn]);
+  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }));
+  return (
+    <Animated.View style={[styles.check, style]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={16} height={16} viewBox="0 0 16 16">
+        <Path d="M8 2 A6 6 0 1 1 2.8 5" stroke={colour} strokeWidth={2} fill="none" strokeLinecap="round" />
+      </Svg>
+    </Animated.View>
   );
 }
 
@@ -140,6 +217,10 @@ export function Heart({ on, onPress, colours, accent, labels }: { on: boolean; o
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  glow: { borderRadius: 14, margin: -6 },
+  mark: { position: 'absolute', left: 0, top: 0, overflow: 'hidden' },
+  markInside: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
+  markLabel: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   chipCol: { alignItems: 'center' },
   chip: { minWidth: 48, height: 44, paddingHorizontal: 12, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   chipCompact: { minWidth: 44, height: 40 },

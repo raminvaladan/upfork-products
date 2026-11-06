@@ -16,6 +16,8 @@ export type CardProps = {
   onSize: (label: string) => void;
   onAdd: () => void;
   onOpen: () => void;
+  /** Counts presses of the pill with no size chosen: the chips light up briefly each time. */
+  nudge?: number;
   onStep?: (delta: number) => void;
   colours: TurnrailColours;
   accent: string;
@@ -115,7 +117,7 @@ export function BuyingCard(p: CardProps) {
       {g.colourways.length > 1 ? (
         <Swatches g={g} colourway={p.colourway} onColourway={p.onColourway} colours={colours} accent={accent} fonts={fonts} names={!p.tight} />
       ) : null}
-      <SizeChips sizes={cw.sizes} value={p.size} onChange={p.onSize} colours={colours} accent={accent} labels={labels} textFont={fonts.text} compact={p.tight} />
+      <SizeChips sizes={cw.sizes} value={p.size} onChange={p.onSize} colours={colours} accent={accent} labels={labels} textFont={fonts.text} compact={p.tight} nudge={p.nudge} />
       <View style={styles.actions}>
         <AddToBagPill state={p.pill} reason={p.pillReason} price={p.formatPrice(g.price, g.currency)} onPress={p.onAdd} colours={colours} accent={accent} labels={labels} textFont={fonts.text} />
       </View>

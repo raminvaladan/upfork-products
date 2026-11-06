@@ -1,6 +1,7 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { type SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Path } from 'react-native-svg';
 
 import { DEG, EDGE, extents, perspectiveTurn, type PieceSize, type RailFrame, smooth, turnFaces } from './geometry';
@@ -43,14 +44,20 @@ type Props = {
   big?: boolean;
   /** Each piece's swing about where its hook meets the rail, in degrees (motion.ts). */
   swing?: SharedValue<number[]>;
+  /** The index of the piece that is off its hook, flying to or from the detail (its copy is drawn
+   *  by Turnrail): its garment is hidden in the same frame the copy appears; the hook stays. */
+  hide?: SharedValue<number>;
+  reduceMotion?: boolean;
 };
+
+type Old = { src: Props['front']['source']; box: { left: number; top: number; width: number; height: number }; key: number };
 
 const PERSPECTIVE = 900;
 // A front turning to face left (as every side photo does) brings its right edge towards you and
 // shows its right side beyond it: rotateY(-φ). The first strips turned it the other way, so the
 // leading edge came forward and poked out past the side photo at the wipe (LESSONS 20).
 
-function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagFont, hideFrontTag = true, big = false, swing }: Props) {
+function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagFont, hideFrontTag = true, big = false, swing, hide, reduceMotion }: Props) {
   const two = !!side;
   // Above the rail pictures' scale (tablets) the detail pictures are drawn, so nothing is enlarged.
   const frontSrc = big ? front.source : front.rail ?? front.source;
@@ -194,10 +201,26 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
     // leaving the middle passed over a neighbour's tag (2.7 pt, mid-drag; LESSONS 24).
     const off = Math.abs(f.d - Math.round(f.d));
     const resting = 1 - smooth((off - 0.02) * 14);
-    return { opacity: fits ? away * near * resting : 0, transform: [{ translateX: (r - l) / 2 - tagW.value / 2 }] };
+    const gone = hide && hide.value === index ? 0 : 1;
+    return { opacity: fits ? away * near * resting * gone : 0, transform: [{ translateX: (r - l) / 2 - tagW.value / 2 }] };
   });
+  const body = useAnimatedStyle(() => ({ opacity: hide && hide.value === index ? 0 : 1 }));
 
   const ff = { left: -geo.hx * geo.wf, top: -geo.hyFront * geo.hf, width: geo.wf, height: geo.hf };
+
+  // A new colourway: the old front stays drawn over the new one and is wiped off once the new
+  // picture has loaded, so the swap is a moving edge between two opaque pictures (§9), never a
+  // crossfade and never a frame with no picture.
+  const [was, setWas] = useState({ src: frontSrc, box: ff });
+  const [old, setOld] = useState<Old | null>(null);
+  const [ready, setReady] = useState(false);
+  const swaps = useRef(0);
+  if (was.src !== frontSrc) {
+    swaps.current += 1;
+    setOld({ src: was.src, box: was.box, key: swaps.current });
+    setReady(false);
+    setWas({ src: frontSrc, box: ff });
+  }
   const fo = { transformOrigin: `${geo.hx * 100}% ${geo.hyFront * 100}%` } as const;
   const sf = { left: 0, top: -geo.hySide * geo.hfSide, width: geo.ws, height: geo.hfSide };
   const so = { transformOrigin: `0% ${geo.hySide * 100}%` } as const;
@@ -214,7 +237,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
 
   const frontLayers = (
     <>
-      <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, frontStyle]} />
+      <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, frontStyle]} onLoad={() => setReady(true)} testID={`front-${index}`} />
       <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, { tintColor: '#000000' }, frontShade]} />
       <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, { tintColor: colours.surface }, frontTone]} />
       {composite ? null : (
@@ -238,6 +261,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
 
   return (
     <Animated.View pointerEvents="none" testID={`piece-${index}`} style={[styles.root, root]}>
+      <Animated.View style={[styles.inner, body]}>
       {front.shadow ? (
         <Animated.Image source={front.shadow} resizeMode="stretch" style={[styles.abs, grow(ff), { tintColor: colours.shadow }, fso, shadowFront]} />
       ) : null}
@@ -262,6 +286,8 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
           ) : null}
         </>
       )}
+      {old ? <Wipe key={old.key} index={index} old={old} ready={ready} reduceMotion={reduceMotion} onDone={() => setOld(null)} /> : null}
+      </Animated.View>
 
       <View style={[styles.abs, { left: -12, top: -geo.drop - 10, width: 24, height: geo.drop + 12 }]}>
         <Svg width={24} height={geo.drop + 12}>
@@ -283,6 +309,32 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
           </View>
         </Animated.View>
       ) : null}
+    </Animated.View>
+  );
+}
+
+/** The old colourway's front, wiped off left to right; its clip slides and the picture slides back. */
+function Wipe({ index, old, ready, reduceMotion, onDone }: { index: number; old: Old; ready: boolean; reduceMotion?: boolean; onDone: () => void }) {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    const start = () => {
+      t.value = withTiming(1, { duration: reduceMotion ? 0 : 280 }, (done) => {
+        if (done) scheduleOnRN(onDone);
+      });
+    };
+    if (ready) {
+      start();
+      return undefined;
+    }
+    const late = setTimeout(start, 450);
+    return () => clearTimeout(late);
+  }, [ready, reduceMotion, t, onDone]);
+  const w = old.box.width;
+  const clip = useAnimatedStyle(() => ({ transform: [{ translateX: t.value * w }] }));
+  const art = useAnimatedStyle(() => ({ transform: [{ translateX: -t.value * w }] }));
+  return (
+    <Animated.View testID={`wipe-${index}`} style={[styles.clip, old.box, clip]}>
+      <Animated.Image source={old.src} resizeMode="stretch" style={[styles.abs, { left: 0, top: 0, width: w, height: old.box.height }, art]} />
     </Animated.View>
   );
 }

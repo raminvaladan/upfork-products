@@ -17,10 +17,16 @@ export default function Store({ scheme = 'light' }: { scheme?: Scheme }) {
   return (
     <SafeAreaProvider>
       <View style={styles.page}>
-        <Turnrail garments={garments} scheme={scheme} fonts={loaded ? { display: 'InstrumentSerif' } : undefined} storeName="Ostrel" defaultIndex={3} />
+        <Turnrail garments={garments} scheme={scheme} fonts={loaded ? { display: 'InstrumentSerif' } : undefined} storeName="Ostrel" defaultIndex={3}
+          onAddToBag={pretendRequest} />
       </View>
     </SafeAreaProvider>
   );
+}
+
+/** Stands in for the store's own request: the pill shows its progress for as long as it takes. */
+function pretendRequest() {
+  return new Promise<void>((done) => setTimeout(done, 600));
 }
 
 const styles = StyleSheet.create({ page: { flex: 1 } });
