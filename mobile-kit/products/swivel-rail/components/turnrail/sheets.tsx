@@ -1,11 +1,12 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, PixelRatio, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { type SharedValue, useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Counter, Price, Swatches } from './buying-card';
-import { AddToBagPill, BagButton, CloseButton, Heart, type PillState, SizeChips } from './controls';
+import { AddToBagPill, BagButton, CloseButton, focusOn, Heart, type PillState, SizeChips } from './controls';
+import { nameSize, spaceKey } from './direction';
 import { Gallery, type HeroBox, PageArt } from './gallery';
 import type { BagLine, GalleryShot, Garment, TurnrailColours, TurnrailLabels } from './types';
 
@@ -28,8 +29,8 @@ export function Sheet({ children, head, onClose, colours, height, max = 0.9, ful
   height: number;
   max?: number;
   full?: boolean;
-  /** A side panel instead of a bottom sheet (landscape, tablet). */
-  side?: { width: number };
+  /** A side panel instead of a bottom sheet (landscape, tablet); `start` puts it at the left (right to left). */
+  side?: { width: number; start?: boolean };
   bottomInset: number;
   labels: TurnrailLabels;
   progress: SharedValue<number>;
@@ -61,24 +62,30 @@ export function Sheet({ children, head, onClose, colours, height, max = 0.9, ful
     });
   const dim = useAnimatedStyle(() => {
     const pulled = (dismiss ? Math.max(0, dismiss.value) : 0) + grabbed.value;
-    return { opacity: Math.max(0, progress.value * (1 - (pulled / Math.max(1, height)) * 1.4)) };
+    return { opacity: Math.max(0, progress.value * (side ? 0.45 : 1) * (1 - (pulled / Math.max(1, height)) * 1.4)) };
   });
   const sheet = useAnimatedStyle(() => {
     const t = reduceMotion ? (progress.value > 0.001 ? 1 : 0) : progress.value;
     const pull = (dismiss ? Math.max(0, dismiss.value) : 0) + grabbed.value;
-    if (side) return { transform: [{ translateX: (1 - t) * (side.width + 40) }] };
+    if (side) return { transform: [{ translateX: (side.start ? -1 : 1) * (1 - t) * (side.width + 40) }] };
     return { transform: [{ translateY: (1 - t) * (height + 40) + pull }] };
   });
   const handle = side ? null : <View style={[styles.handle, { backgroundColor: colours.line }]} />;
   return (
-    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal={live} pointerEvents={live ? 'auto' : 'none'}>
-      <Animated.View testID={testID ? `${testID}-dim` : undefined} style={[StyleSheet.absoluteFill, { backgroundColor: colours.dim }, dim]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={labels.close} accessibilityRole="button" />
+    // Beside a side panel (tablet, landscape) the rail stays live (§11): the dim is lighter, takes no
+    // touches, and the panel is not modal. Over a phone's rail the sheet is modal (§12).
+    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal={live && !side} pointerEvents={!live ? 'none' : side ? 'box-none' : 'auto'}
+      // The web knows a modal sheet only by these: accessibilityViewIsModal sets nothing there.
+      role={live && !side ? 'dialog' : undefined} aria-modal={live && !side ? true : undefined}>
+      {/* Inherits from the sheet otherwise: an explicit 'auto' here overrode the closed sheet's
+          'none' on the web, and the transparent dim took every tap until the sheet unmounted. */}
+      <Animated.View testID={testID ? `${testID}-dim` : undefined} pointerEvents={side ? 'none' : undefined} style={[StyleSheet.absoluteFill, { backgroundColor: colours.dim }, dim]}>
+        {side ? null : <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={labels.close} accessibilityRole="button" />}
       </Animated.View>
       <Animated.View
         testID={testID}
         style={[
-          side ? [styles.side, { width: side.width, backgroundColor: colours.surface }] : [styles.sheet, { backgroundColor: colours.surface, maxHeight: height * max }],
+          side ? [side.start ? styles.sideStart : styles.side, { width: side.width, backgroundColor: colours.surface }] : [styles.sheet, { backgroundColor: colours.surface, maxHeight: height * max }],
           // A fixed top, not a height: the flight lands on the hero by the same sum (detailLayout).
           full && !side && { top: Math.round(height * (1 - max)), maxHeight: undefined },
           { paddingBottom: bottomInset },
@@ -99,10 +106,21 @@ export function Sheet({ children, head, onClose, colours, height, max = 0.9, ful
   );
 }
 
-function SheetHead({ title, onClose, colours, fonts, labels, right }: { title?: string; onClose: () => void; colours: TurnrailColours; fonts: Fonts; labels: TurnrailLabels; right?: ReactNode }) {
+/** Focus moves into a sheet as it opens: to its close control (§12). */
+function useFocusIn(when: boolean) {
+  const ref = useRef<View>(null);
+  useEffect(() => {
+    if (!when) return undefined;
+    const t = setTimeout(() => focusOn(ref.current), 360);
+    return () => clearTimeout(t);
+  }, [when]);
+  return ref;
+}
+
+function SheetHead({ title, onClose, colours, fonts, labels, right, focusRef }: { title?: string; onClose: () => void; colours: TurnrailColours; fonts: Fonts; labels: TurnrailLabels; right?: ReactNode; focusRef?: React.Ref<View> }) {
   return (
     <View style={styles.head}>
-      <CloseButton onPress={onClose} colours={colours} label={labels.close} />
+      <CloseButton onPress={onClose} colours={colours} label={labels.close} focusRef={focusRef} />
       {title ? <Text style={[styles.headTitle, { color: colours.ink, fontFamily: fonts.display }]}>{title}</Text> : <View />}
       <View style={styles.headRight}>{right}</View>
     </View>
@@ -111,9 +129,9 @@ function SheetHead({ title, onClose, colours, fonts, labels, right }: { title?: 
 
 /** Where the detail's gallery sits in the component, and its box: one sum used by the sheet to
  *  lay it out and by the flight to land exactly on the hero picture. */
-export function detailLayout(W: number, H: number, topInset: number, side?: { width: number }) {
+export function detailLayout(W: number, H: number, topInset: number, side?: { width: number; start?: boolean }) {
   const sheetW = side ? side.width : W;
-  const sheetX = side ? W - side.width : 0;
+  const sheetX = side ? (side.start ? 0 : W - side.width) : 0;
   const sheetTop = side ? 0 : Math.round(H * (1 - DETAIL_MAX));
   const contentTop = side ? topInset + HEAD : HANDLE + HEAD;
   const heroH = Math.round(Math.min(420, Math.max(230, H * 0.44)));
@@ -144,7 +162,7 @@ export type DetailProps = Common & {
   onSave: () => void;
   onGuide: () => void;
   onBag: () => void;
-  side?: { width: number };
+  side?: { width: number; start?: boolean };
   progress: SharedValue<number>;
   dismiss: SharedValue<number>;
   heroShown: Readonly<SharedValue<number>>;
@@ -173,7 +191,8 @@ export function DetailSheet(p: DetailProps) {
   const cw = g.colourways[Math.min(p.colourway, g.colourways.length - 1)];
   // The same objects from render to render, so the memoised gallery does not render with the sheet.
   const sideW = p.side?.width;
-  const L = useMemo(() => detailLayout(p.width, p.height, p.topInset, sideW ? { width: sideW } : undefined), [p.width, p.height, p.topInset, sideW]);
+  const sideStart = p.side?.start;
+  const L = useMemo(() => detailLayout(p.width, p.height, p.topInset, sideW ? { width: sideW, start: sideStart } : undefined), [p.width, p.height, p.topInset, sideW, sideStart]);
   const hooks = useMemo<Partial<Record<GalleryShot['kind'], [number, number]>>>(() => ({ front: cw.front.hook, side: cw.side?.hook }), [cw]);
   // A new piece (the counter) or colourway: the old page stays drawn over the gallery and is wiped
   // away once the new picture under it has loaded, so two opaque pictures meet at a moving edge and
@@ -199,6 +218,8 @@ export function DetailSheet(p: DetailProps) {
     swaps.current += 1;
     setSwap(old && p.up ? { shot: old, hook, key: swaps.current, dir: other ? Math.sign(p.index - was.index) || 1 : 1, page: other ? 0 : Math.min(page, cw.gallery.length - 1) } : null);
   }
+  const focusIn = useFocusIn(p.up);
+  const nameAt = nameSize(g.name, Math.max(160, L.sheetW - 40), 34, PixelRatio.getFontScale());
   const heroReady = useRef(p.onHeroReady);
   heroReady.current = p.onHeroReady;
   const onLoaded = useCallback((i: number) => {
@@ -226,7 +247,7 @@ export function DetailSheet(p: DetailProps) {
     <Sheet onClose={p.onClose} colours={colours} height={p.height} max={p.side ? 1 : DETAIL_MAX} full side={p.side} bottomInset={0} labels={labels}
       progress={p.progress} dismiss={p.dismiss} reduceMotion={p.reduceMotion} testID="sheet-detail" live={p.live}>
       <View style={{ paddingTop: p.side ? p.topInset : 0, flex: 1 }}>
-        <SheetHead onClose={p.onClose} colours={colours} fonts={fonts} labels={{ ...labels, close: labels.backToRail }}
+        <SheetHead onClose={p.onClose} colours={colours} fonts={fonts} labels={{ ...labels, close: labels.backToRail }} focusRef={focusIn}
           right={<BagButton count={p.bagCount} onPress={p.onBag} colours={colours} labels={labels} accent={accent} textFont={fonts.text} owner={p.owner} role="detail" />} />
         <Animated.ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 12 }} onScroll={onScroll} scrollEventThrottle={16}
           onLayout={(e) => { viewH.current = e.nativeEvent.layout.height; }}>
@@ -242,7 +263,7 @@ export function DetailSheet(p: DetailProps) {
               <Counter index={p.index} count={p.count} onStep={p.onStep} colours={colours} labels={labels} fonts={fonts} />
               <Price g={g} colours={colours} formatPrice={p.formatPrice} fonts={fonts} big />
             </View>
-            <Text style={[styles.dName, { color: colours.ink, fontFamily: fonts.display }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{g.name}</Text>
+            <Text style={[styles.dName, { fontSize: nameAt, lineHeight: Math.round(nameAt * 1.12), color: colours.ink, fontFamily: fonts.display }]} accessibilityRole="header">{g.name}</Text>
             <Text style={[styles.dKind, { color: colours.muted, fontFamily: fonts.text }]}>{`${g.kind} · ${cw.name}`}</Text>
             {g.colourways.length > 1 ? <Swatches g={g} colourway={p.colourway} onColourway={p.onColourway} colours={colours} accent={accent} fonts={fonts} names /> : null}
             <View style={styles.rowBetween}>
@@ -334,6 +355,7 @@ export function SizeGuideSheet({ garment: g, size, onClose, colours, accent, lab
 }) {
   const chart = g.sizeChart;
   const [unit, setUnit] = useState<'cm' | 'in'>(chart?.unit ?? 'cm');
+  const focusIn = useFocusIn(true);
   if (!chart) return null;
   const cols = (['chest', 'length', 'sleeve', 'waist'] as const).filter((c) => chart.rows.some((r) => r[c] != null));
   const show = (v: number | undefined) => {
@@ -344,11 +366,11 @@ export function SizeGuideSheet({ garment: g, size, onClose, colours, accent, lab
   };
   return (
     <Sheet onClose={onClose} colours={colours} height={height} bottomInset={bottomInset + 16} labels={labels} progress={progress} reduceMotion={reduceMotion} testID="sheet-guide"
-      head={<SheetHead title={labels.sizeGuide} onClose={onClose} colours={colours} fonts={fonts} labels={labels}
+      head={<SheetHead title={labels.sizeGuide} onClose={onClose} colours={colours} fonts={fonts} labels={labels} focusRef={focusIn}
         right={
           <View style={[styles.units, { borderColor: colours.line }]} accessibilityRole="radiogroup">
             {(['cm', 'in'] as const).map((u) => (
-              <Pressable key={u} onPress={() => setUnit(u)} accessibilityRole="radio" accessibilityState={{ selected: unit === u }} accessibilityLabel={u === 'cm' ? 'Centimetres' : 'Inches'}
+              <Pressable key={u} onPress={() => setUnit(u)} accessibilityRole="radio" accessibilityState={{ selected: unit === u }} accessibilityLabel={u === 'cm' ? 'Centimetres' : 'Inches'} {...spaceKey(() => setUnit(u))}
                 style={[styles.unit, unit === u && { backgroundColor: colours.ink }]}>
                 <Text style={[styles.unitText, { color: unit === u ? colours.surface : colours.ink, fontFamily: fonts.text }]}>{u}</Text>
               </Pressable>
@@ -417,7 +439,8 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onRes
   const rows: ({ kind: 'line'; l: BagLine; i: number } | { kind: 'gone'; g: Gone })[] = lines.map((l, i) => ({ kind: 'line', l, i }));
   for (const g of [...gone].sort((a, b) => a.at - b.at)) rows.splice(Math.min(g.at, rows.length), 0, { kind: 'gone', g });
   const undoRows = rows.filter((r) => r.kind === 'gone');
-  const head = <SheetHead title={labels.yourBag} onClose={onClose} colours={colours} fonts={fonts} labels={labels} />;
+  const focusIn = useFocusIn(true);
+  const head = <SheetHead title={labels.yourBag} onClose={onClose} colours={colours} fonts={fonts} labels={labels} focusRef={focusIn} />;
   return (
     <Sheet onClose={onClose} colours={colours} height={height} bottomInset={bottomInset + 16} labels={labels} progress={progress} reduceMotion={reduceMotion} testID="sheet-bag" head={head}>
       {lines.length === 0 ? (
@@ -451,7 +474,7 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onRes
                   {thumb ? <Image source={thumb.rail ?? thumb.source} style={{ width: 52, height: 64 }} resizeMode="contain" /> : null}
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={[styles.lineName, { color: colours.ink, fontFamily: fonts.text }]} numberOfLines={2}>{g?.name ?? l.garmentId}</Text>
+                  <Text style={[styles.lineName, { color: colours.ink, fontFamily: fonts.text }]}>{g?.name ?? l.garmentId}</Text>
                   <Text style={[styles.lineMeta, { color: colours.muted, fontFamily: fonts.text }]}>{`${l.colour} · ${l.size}`}</Text>
                   <View style={styles.lineRow}>
                     <View style={[styles.stepper, { borderColor: colours.line }]} accessibilityLabel={`${labels.quantity} ${l.quantity}`}>
@@ -514,7 +537,7 @@ function UndoRow({ g, onUndo, onDone, colours, labels, fonts, reduceMotion }: {
   const fold = useAnimatedStyle(() => ({ height: h.value, opacity: Math.min(1, h.value / Math.max(1, g.h) * 1.6) }));
   return (
     <Animated.View testID={`undo-${g.line.id}`} style={[styles.undo, { borderBottomColor: colours.line }, fold]}>
-      <Text style={[styles.lineMeta, { color: colours.muted, fontFamily: fonts.text, flex: 1 }]} numberOfLines={1}>{`${labels.removed} · ${g.name}`}</Text>
+      <Text style={[styles.lineMeta, { color: colours.muted, fontFamily: fonts.text, flex: 1 }]} numberOfLines={2}>{`${labels.removed} · ${g.name}`}</Text>
       <Pressable onPress={onUndo} accessibilityRole="button" accessibilityLabel={`${labels.undo}, ${g.name}`} hitSlop={6}
         style={({ pressed }) => [styles.link, pressed && { backgroundColor: colours.line }]}>
         <Text style={[styles.linkText, { color: colours.ink, fontFamily: fonts.text, fontWeight: '600' }]}>{labels.undo}</Text>
@@ -528,6 +551,7 @@ const UNDO_MS = 5000;
 const styles = StyleSheet.create({
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: 'hidden' },
   side: { position: 'absolute', top: 0, right: 0, bottom: 0, borderTopLeftRadius: 22, borderBottomLeftRadius: 22, overflow: 'hidden' },
+  sideStart: { position: 'absolute', top: 0, left: 0, bottom: 0, borderTopRightRadius: 22, borderBottomRightRadius: 22, overflow: 'hidden' },
   handle: { width: 40, height: 5, borderRadius: 3, alignSelf: 'center', marginTop: 8 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, height: 52 },
   headTitle: { fontSize: 26 },

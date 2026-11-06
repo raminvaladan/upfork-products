@@ -4,4 +4,4 @@ export { AddToBagPill, BagButton, SizeChips } from './controls';
 export { BagSheet, SizeGuideSheet } from './sheets';
 export { railFrames, type RailFrame, type RailShape } from './geometry';
 export { RailView, railLayout, pieceGeometry } from './rail-view';
-export { COLOURS, LABELS, ACCENT, defaultFormatPrice } from './theme';
+export { COLOURS, LABELS, ACCENT, accentFor, defaultFormatPrice } from './theme';

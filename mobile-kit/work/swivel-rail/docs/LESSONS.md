@@ -321,3 +321,72 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
   - The subtotal leaves the line out at once.
   - Removing the last line shows the empty bag with the Undo row above it.
 - **Also:** a quantity stops at that size's stock. A sale line keeps its old price struck through under the new. A pull down on the sheet's handle or head closes it, as do a tap on the dimmed rail, Esc and back.
+
+## P5: everywhere
+
+### 37. On the web, `accessibilityValue` and `accessibilityViewIsModal` set nothing (kind: not-in-docs)
+
+- **Assumed:** React Native's accessibility props reach the web the way they reach VoiceOver and TalkBack.
+- **Happened (react-native-web 0.21):**
+  - The rail, an adjustable with `accessibilityValue={{ text }}`, came out as `role="slider"` with no `aria-valuetext`, so a screen reader on the web heard "Garment rail" and nothing more.
+  - The detail sheet with `accessibilityViewIsModal` had no `aria-modal` and no dialog role.
+- **Fix:** pass the ARIA props as well: `aria-valuetext={railValue}` on the rail, and `role="dialog"` with `aria-modal` on a modal sheet. The native props stay for the phones.
+- **Evidence (`scripts/qa/a11y.mjs`):** the rail reads "4 of 14, Pelnar denim jacket, €98"; the open detail is `aria-modal="true"`.
+
+### 38. A child's explicit `pointerEvents="auto"` overrides its parent's `"none"` on the web (kind: not-in-docs)
+
+- **Happened:** after a close, "See the piece" could not be pressed for about a second. The closed sheet was set to `pointerEvents="none"`, but its dim layer had been given `pointerEvents="auto"` (meant for the phone sheet). On the web that is CSS `pointer-events: auto` on the child, which beats the parent's `none`, so the transparent dim took every tap until the sheet unmounted.
+- **Fix:** the dim inherits (`undefined`), and is `none` only beside a side panel.
+- **Do:** never set `pointerEvents="auto"` on a child to mean "as usual": leave it unset.
+
+### 39. In a right-to-left layout `flex-start` is the right edge, and a `direction` style may not take (kind: not-in-docs)
+
+- **Happened:** right to left, every price tag sat up to 65 pt off its piece: over the piece in front, or past the screen's edge. A tag lived in a 120 pt box with `alignItems: 'flex-start'`, which in a right-to-left layout aligns to the right. Setting `direction: 'ltr'` on that box left its computed direction `rtl`.
+- **Fix:** the tag is placed by its left edge (`position: 'absolute', left: 0`), which is physical in either direction.
+- **Do:** anything placed from computed screen points is positioned absolutely by `left`, not by flex alignment.
+
+### 40. Right to left mirrors the order, not the pictures (kind: design)
+
+- **Choice:** a shop cannot show its garments flipped (a pocket or a zip on the wrong side), so right to left the rail runs the other way but every photo stays as shot.
+- **What that needed:** the spacing between two hooks must add the reaches that actually face each other. Right to left the next piece hangs to the left, so it is this piece's left reach and the next one's right reach. The first right-to-left screen, using the left-to-right sum mirrored, put a neighbour's tag off the screen. The bunch limits and the tap test now use each piece's physical reaches too.
+- **Also mirrored:** the top bar (the bag at the left), the counter's chevrons (drawn mirrored), the pill's "View bag" end, the swatches and chips, the gallery's paging, the bag flight's turn, and the side panel (at the left). Tested with Persian words, Persian digits and prices from `Intl.NumberFormat('fa-IR')` (`demos/cases.tsx?case=rtl`).
+
+### 41. Beside a side panel the rail stays live (kind: design)
+
+- **The rule (§11):** on a tablet, and on a phone in landscape, the detail is a side panel, "with the rail still visible and live".
+- **Built:**
+  - The piece stays on its hook while the copy flies into the panel from over it. A piece hidden from a live rail would pop back the moment the rail moved.
+  - The panel follows the piece the rail settles on, revealed as in LESSONS 32.
+  - The dim is lighter there, takes no touches, and the panel is not modal.
+  - The rail, not the screen, slides over so the piece in front stands in the middle of the free side. Sliding the whole screen pushed the store's name, the heading and the card off the left edge.
+  - Tags fade within 12 pt of a screen edge instead of showing cut in half.
+- **Evidence:** the flight into the panel and back, left to right and right to left, all hand-overs within 0.02 pt; 0 texts cut off or overlapping on 820 × 1180 and 1024 × 1366 with the panel open.
+
+### 42. Checking the screens by script: text boxes, clipping, a text-size stand-in, and contrast from pixels (kind: tools)
+
+- **What worked (`scripts/qa/screens.mjs`, `contrast.mjs`):**
+  - every visible text's box tested against every other on the same layer, and against its own width and the screen's edges;
+  - each box first clipped by the scrolling boxes around it (text scrolled under the fixed pill had read as overlapping it, and as 2.8:1 contrast against it);
+  - contrast taken from the screenshot: the text's colour against the most common colour in its box that is not near its own.
+- **The stand-in for the phone's text size:** CSS `zoom` on React Native Web's text elements, since the web build cannot read `fontScale`. It found the real faults (tags at 1.3×). But zoom also scales a text's explicit width and offsets, which `fontScale` does not, so "Swipe the rail" read as cut and as lying over the name. Read its findings by eye.
+
+### 43. A price on a tag must never wrap (kind: design)
+
+- **Happened:** at 320 pt, "€139" wrapped inside a narrow side-on puffer's tag as "€13 / 9", and at 1.3× text "Last sizes" broke as "size / s".
+- **Fix:**
+  - The tag measures its price's own unwrapped width, and its mark's longest word, in a hidden copy beside it (inside the tag's box the copy wrapped too). It shows only if both fit inside its padding, with a point to spare: at the exact edge, rounding wrapped it.
+  - Its words grow with the phone's text size only to 1.15× (`maxFontSizeMultiplier`): the card under the rail says the same in full.
+  - A mark may wrap between words.
+
+### 44. A rail inside a scrolling page: let the browser have the vertical drag (kind: tools)
+
+- **Gesture Handler on the web** sets `touch-action: none` on its view, so a finger landing on the rail could not scroll the page around it (§11 section mode). With `touchAction="pan-y"` on the rail's and the card's detectors, the browser takes a vertical drag (the pan receives `pointercancel` and the rail stays put), and a sideways one still moves the rail.
+- **Proof, and its limit:**
+  - A real touch swipe sideways moved the rail two pieces. A vertical one ended in `pointercancel` with the rail unmoved, and the wheel over the rail scrolled the page 240 pt.
+  - Headless Chrome could not synthesise a finger scroll of the page at all, even on its own text, so the finger scroll itself is left for a real phone.
+
+### 45. Moving the mount window mid-move mounted pieces mid-flick (kind: my-mistake)
+
+- **Happened:** with 40 pieces, the window of mounted pieces moved whenever the front passed three pieces from its centre. Each move mounted new pieces (fifteen animated styles and three pictures each) in the middle of a flick: a 172 ms frame.
+- **Fix:** the window moves when the rail settles, a render at rest. Mid-move it moves only if the front comes within four pieces of its edge.
+- **Still open, for P6:** with 27 pieces mounted, a flick runs at a median of 25.6 ms (16.7 ms with 14 pieces), because every mounted piece's styles are worked out every frame.

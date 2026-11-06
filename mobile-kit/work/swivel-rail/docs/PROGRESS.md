@@ -326,3 +326,58 @@ Ramin, verbatim: «آره، ادامه بده». Settled as recommended:
 - **Checks:** `npm run check -- swivel-rail`: no problems, no type errors, 469 KB gzipped, ready to pack.
 
 **Lessons: 36 entries in `LESSONS.md`** (17 design, 8 tools, 10 my-mistake, 1 not-in-docs).
+
+## P5: everywhere (2026-11-07)
+
+- **preflight:** the same packages, and the lessons for the web build's accessibility and gestures: L-F6P1 (Space on a web Pressable with a radio or switch role, now answered by `spaceKey`), L-C32K (drive Gesture Handler with the browser's own mouse and touch), L-S7AS, L-RK0B. `search_lessons` for right-to-left React Native Web and for `touch-action`: none fits.
+- **Built:**
+  - **Screens (§11):** a card short of room drops its description first (under 380 pt), then the swatch names (under 300 pt). Names wrap to two lines, then shrink to no less than 70%, and are never cut off: worked out from the width, since web text cannot shrink to fit (`direction.ts`, `nameSize`).
+  - **Side panels:** the rail stays live beside them (LESSONS 41).
+  - **Section mode:** `demos/in-a-page.tsx`, a store's page with Turnrail as one 640 pt section, its own header and bag button (`chrome="none"`). It is also the section demo P7 lists.
+  - **New props:** `bagOpen` and `onBagOpenChange`, so a host's own bag button opens Turnrail's bag. The README will document them in P7.
+  - **Right to left (LESSONS 39, 40):** the layout direction is set on the root and shared through a context.
+  - **Reduced motion:**
+    - the sheets' timings keep their length (`ReduceMotion.Never`), while the sheet itself steps and only the dim fades;
+    - no swing, no flight, no flight to the bag, no bump or roll, and the rail snaps (Reanimated finishes the other timings at once);
+    - the Undo window and the pill's pause are timers and keep their length.
+  - **Screen readers (§12):**
+    - the rail is an adjustable named "Garment rail", with increment, decrement and activate, and the value "4 of 14, Pelnar denim jacket, €98";
+    - on the web it is focusable: arrows step (mirrored right to left), Home and End go to the ends, Enter or Space opens;
+    - focus moves into a sheet (its close control) and back to the rail or the bag button on close;
+    - adding announces "In your bag" on phones (the pill's live region speaks on the web), and a failure announces its reason;
+    - sizes are spoken in words ("Medium, 2 left", "Extra large, sold out"), and the heart is a switch.
+  - **States (§13):**
+    - a picture that fails keeps its piece's place as a soft shape in its average colour with its name, and a gallery page as a calm card;
+    - one piece: no counter and no movement;
+    - 40 pieces: only the front's neighbours and about eight per bunch are mounted (27 of 40), and the window moves at rest (LESSONS 45);
+    - long names, as above.
+  - **Test cases:** `demos/cases.tsx` (`?case=rtl`, `many`, `one`, `long`, `broken`). A test screen: P7 decides whether it ships.
+- **Faults found and fixed:** a tag's price wrapping (LESSONS 43); tags placed wrongly right to left (LESSONS 39); the right-to-left spacing (LESSONS 40); the slide-over moving the whole screen (LESSONS 41); the dim taking taps after a close (LESSONS 38); the web dropping the rail's value and the sheet's modal flag (LESSONS 37); the mount window moving mid-flick (LESSONS 45).
+- **Proofs:**
+
+| Check | Where | Result |
+|---|---|---|
+| Overlaps and cut-off text, rail and open detail (`screens.mjs`) | 320 × 568, 375 × 812, 390 × 844, 430 × 932, 844 × 390, 820 × 1180, 1024 × 1366 | 0 and 0 on every screen |
+| The same at 1.15× and 1.3× text (CSS zoom stand-in) | 320 × 568, 390 × 844, 430 × 932, 844 × 390 | 0 overlaps; only the hint, an artefact of the stand-in (LESSONS 42) |
+| The same right to left, in Persian | 390 × 844, 844 × 390, 820 × 1180 | 0 and 0 |
+| The flight into the side panel, right to left (tablet) | 820 × 1180 | 4 hand-overs, worst 0.02 pt |
+| Contrast of every visible text against its pixels (`contrast.mjs`) | rail, detail, size guide and bag, light and dark | lowest 5.58:1 (light), 5.78:1 (dark) |
+| Reduced motion | store, on production | 0 flight and 0 bag-copy frames, swing 0, the sheet steps in one frame while the dim fades, the Undo row folds after 5 s |
+| Screen reader and keyboard (`a11y.mjs`) | store | as listed above; 0 controls without a name |
+| Section mode (`section.mjs`, touch and wheel) | in-a-page | a sideways touch swipe moves the rail; a vertical one is handed to the page (`pointercancel`); the wheel over the rail scrolls the page 240 pt |
+| A host's own bag button | in-a-page | the copy lands in it (0.02 pt off its picture, 0.0 pt from the button's centre); it opens the bag |
+| At rest (`idle.mjs`) | store, 40 pieces, in-a-page dark, production | 0 changes in 3 s, the swing stopped |
+| 40 pieces mounted | cases?case=many | 27 mounted; 0 frames with a piece within 3 of the front missing during long flicks |
+| Regression of P3 and P4, production | store, light and dark | 12 hand-overs, worst 0.02 pt; 6 swaps clean; 2 bag flights at 0.02 pt and 0.0 pt |
+
+- **Frame times on production** (`--light`): flicks with 14 pieces run at a median of 16.7 ms, p95 20.6 ms, worst 30 ms (p95 25 ms before P5's memoisation). With 40 pieces: median 25.6 ms, p95 42.6 ms. P6.
+- **Controls at 3:1:** the parts that identify a control or its state clear it (the pill's fill, the chosen mark, accent rings, icons in ink). The hairline borders around unchosen chips and the stepper do not, and are treated as decoration. Said here so the final report can name it.
+- **Not done in P5, and why:**
+  - **Android's back button and VoiceOver or TalkBack themselves:** no device or emulator here. The paths are wired (`BackHandler`, the accessibility actions, `announceForAccessibility`, `setAccessibilityFocus`), and the web's equivalents are proved.
+  - **A finger scroll of a page past the rail:** headless Chrome could not synthesise one (LESSONS 44).
+  - **The phone's real text size:** the web build cannot read it, so a CSS stand-in was used. The tags' cap (`maxFontSizeMultiplier`) acts only on a phone.
+  - **Loading order (§13):** React Native Web shows a picture only once it has loaded, so none is shown half drawn. The front's neighbours are not fetched first; with the rail pictures at 20–40 KB each this was not worth the code.
+- **Files changed outside the product:** none.
+- **Checks:** `npm run check -- swivel-rail`: no problems, no type errors, 476 KB gzipped, ready to pack.
+
+**Lessons: 45 entries in `LESSONS.md`** (20 design, 10 tools, 11 my-mistake, 4 not-in-docs).

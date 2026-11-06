@@ -48,6 +48,10 @@ type Props = {
    *  by Turnrail): its garment is hidden in the same frame the copy appears; the hook stays. */
   hide?: SharedValue<number>;
   reduceMotion?: boolean;
+  /** Shown on the silhouette that stands in for a picture that fails to load. */
+  name?: string;
+  /** Where the rail is on screen (its slide beside a side panel) and the screen's width. */
+  screen?: { offset: SharedValue<number>; width: number };
 };
 
 type Old = { src: Props['front']['source']; box: { left: number; top: number; width: number; height: number }; key: number };
@@ -57,7 +61,8 @@ const PERSPECTIVE = 900;
 // shows its right side beyond it: rotateY(-φ). The first strips turned it the other way, so the
 // leading edge came forward and poked out past the side photo at the wipe (LESSONS 20).
 
-function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagFont, hideFrontTag = true, big = false, swing, hide, reduceMotion }: Props) {
+function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagFont, hideFrontTag = true, big = false, swing, hide, reduceMotion, name, screen }: Props) {
+  const [failed, setFailed] = useState(false);
   const two = !!side;
   // Above the rail pictures' scale (tablets) the detail pictures are drawn, so nothing is enlarged.
   const frontSrc = big ? front.source : front.rail ?? front.source;
@@ -65,6 +70,11 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
   const shadowOpacity = scheme === 'dark' ? 0.55 : 0.2;
   const composite = geo.draw === 1 && two;
   const tagW = useSharedValue(48);
+  // The price's own width, unwrapped: a tag too narrow for it is not shown (at 320 pt it wrapped as "€13 / 9").
+  const priceW = useSharedValue(0);
+  // And the mark's longest word: a box narrower than it broke "sizes" into "size / s".
+  const wordW = useSharedValue(0);
+  const longestWord = tag?.mark ? tag.mark.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), '') : '';
   // The narrowest the piece hangs at rest beside the front: its tag must fit inside that.
   const tagRoom = (() => { const [l, r] = extents(geo, geo.rest); return l + r; })();
   const CLIP = 4 * Math.max(geo.wf, geo.ws) + 40;
@@ -195,14 +205,23 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
     // Centred on the piece's own reach, not its hook (a side photo's hook is off its middle), and
     // never wider than the piece: "Last sizes" stood out past a leather jacket's side view.
     const [l, r] = extents(geo, f.theta);
-    const fits = tagW.value <= l + r - 4;
+    // Inside its padding (6 a side) and hairline border, with a point to spare for rounding.
+    const room = Math.min(l + r - 4, Math.max(40, tagRoom - 6));
+    const fits = tagW.value <= l + r - 4 && priceW.value + 15 <= room && wordW.value + 15 <= room;
     // No bunch rule: a neighbour standing at the bunch's edge showed its tag half faded at rest.
     // And it waits for the rail to settle: moving with its piece was not enough, a wider piece
     // leaving the middle passed over a neighbour's tag (2.7 pt, mid-drag; LESSONS 24).
     const off = Math.abs(f.d - Math.round(f.d));
     const resting = 1 - smooth((off - 0.02) * 14);
     const gone = hide && hide.value === index ? 0 : 1;
-    return { opacity: fits ? away * near * resting * gone : 0, transform: [{ translateX: (r - l) / 2 - tagW.value / 2 }] };
+    const shift = (r - l) / 2 - tagW.value / 2;
+    // A tag near a screen edge fades rather than show cut in half (the rail slides beside a panel).
+    let inside = 1;
+    if (screen) {
+      const left = f.x + screen.offset.value + shift;
+      inside = smooth((left - 4) / 12) * smooth((screen.width - 4 - left - tagW.value) / 12);
+    }
+    return { opacity: fits ? away * near * resting * gone * inside : 0, transform: [{ translateX: shift }] };
   });
   const body = useAnimatedStyle(() => ({ opacity: hide && hide.value === index ? 0 : 1 }));
 
@@ -237,7 +256,8 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
 
   const frontLayers = (
     <>
-      <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, frontStyle]} onLoad={() => setReady(true)} testID={`front-${index}`} />
+      <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, frontStyle]} onLoad={() => setReady(true)} testID={`front-${index}`}
+        onError={() => setFailed(true)} />
       <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, { tintColor: '#000000' }, frontShade]} />
       <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, { tintColor: colours.surface }, frontTone]} />
       {composite ? null : (
@@ -287,6 +307,12 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
         </>
       )}
       {old ? <Wipe key={old.key} index={index} old={old} ready={ready} reduceMotion={reduceMotion} onDone={() => setOld(null)} /> : null}
+      {failed ? (
+        // No broken picture: the piece keeps its place as a soft shape in its own colour (§13).
+        <Animated.View style={[styles.abs, ff, fo, frontStyle, styles.lost, { backgroundColor: front.average ?? colours.card, borderColor: colours.line }]}>
+          {name ? <Text numberOfLines={3} style={[styles.lostName, { color: colours.ink, fontFamily: tagFont }]}>{name}</Text> : null}
+        </Animated.View>
+      ) : null}
       </Animated.View>
 
       <View style={[styles.abs, { left: -12, top: -geo.drop - 10, width: 24, height: geo.drop + 12 }]}>
@@ -302,10 +328,15 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
 
       {tag ? (
         <Animated.View style={[styles.abs, styles.tagWrap, { top: 0.1 * geo.hf }, tagStyle]}>
+          <Text maxFontSizeMultiplier={TAG_TEXT_MAX} style={[styles.tagPrice, styles.measure, { fontFamily: tagFont }]} onLayout={(e) => { priceW.value = e.nativeEvent.layout.width; }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{tag.price}</Text>
+          {longestWord ? (
+            <Text maxFontSizeMultiplier={TAG_TEXT_MAX} style={[styles.tagMark, styles.measure, { fontFamily: tagFont }]} onLayout={(e) => { wordW.value = e.nativeEvent.layout.width; }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{longestWord}</Text>
+          ) : null}
           <View testID={`tag-${index}`} onLayout={(e) => { tagW.value = e.nativeEvent.layout.width; }} style={[styles.tag, { backgroundColor: colours.card, borderColor: colours.line, maxWidth: Math.max(40, tagRoom - 6) }]}>
-            <Text style={[styles.tagPrice, { color: colours.ink, fontFamily: tagFont }]}>{tag.price}</Text>
-            {tag.was ? <Text style={[styles.tagWas, { color: colours.muted, fontFamily: tagFont }]}>{tag.was}</Text> : null}
-            {tag.mark ? <Text numberOfLines={1} style={[styles.tagMark, { color: colours.muted, fontFamily: tagFont }]}>{tag.mark}</Text> : null}
+            <Text maxFontSizeMultiplier={TAG_TEXT_MAX} style={[styles.tagPrice, { color: colours.ink, fontFamily: tagFont }]}>{tag.price}</Text>
+            {tag.was ? <Text maxFontSizeMultiplier={TAG_TEXT_MAX} style={[styles.tagWas, { color: colours.muted, fontFamily: tagFont }]}>{tag.was}</Text> : null}
+            {/* Wraps on a narrow piece rather than end in "Last si…" (§11: nothing cut off). */}
+            {tag.mark ? <Text maxFontSizeMultiplier={TAG_TEXT_MAX} style={[styles.tagMark, { color: colours.muted, fontFamily: tagFont }]}>{tag.mark}</Text> : null}
           </View>
         </Animated.View>
       ) : null}
@@ -340,6 +371,11 @@ function Wipe({ index, old, ready, reduceMotion, onDone }: { index: number; old:
 }
 
 export const Piece = memo(PieceImpl);
+/**
+ * A rail tag's words grow with the phone's text size up to 1.15x, then stop: they repeat what the
+ * card under the rail says in full, and a tag must stay inside its piece (§11 large text).
+ */
+const TAG_TEXT_MAX = 1.15;
 
 const styles = StyleSheet.create({
   root: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
@@ -347,9 +383,14 @@ const styles = StyleSheet.create({
   clip: { position: 'absolute', overflow: 'hidden' },
   inner: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
   // A box of its own width: inside the piece's zero-width root, a tag's words wrapped one per line.
-  tagWrap: { left: 0, width: 120, alignItems: 'flex-start' },
-  tag: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 3, minWidth: 40 },
+  tagWrap: { left: 0, width: 120 },
+  // Placed by its left edge, not by flex alignment: in a right-to-left layout flex-start is the
+  // right edge, and every tag sat up to 65 pt off its piece (the direction style did not take).
+  tag: { position: 'absolute', left: 0, top: 0, borderWidth: StyleSheet.hairlineWidth, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 3, minWidth: 40 },
   tagPrice: { fontSize: 12, lineHeight: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
   tagWas: { fontSize: 12, lineHeight: 15, textDecorationLine: 'line-through', fontVariant: ['tabular-nums'] },
   tagMark: { fontSize: 12, lineHeight: 15 },
+  measure: { position: 'absolute', left: 0, top: 0, opacity: 0 },
+  lost: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', padding: 10, zIndex: 40 },
+  lostName: { fontSize: 13, lineHeight: 17, textAlign: 'center', opacity: 0.8 },
 });

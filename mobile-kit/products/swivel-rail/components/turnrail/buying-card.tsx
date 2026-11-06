@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { PixelRatio, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { AddToBagPill, type PillState, SizeChips } from './controls';
+import { nameSize, spaceKey, useDirection } from './direction';
 import type { Garment, TurnrailColours, TurnrailLabels } from './types';
 
 export type CardProps = {
@@ -26,6 +27,10 @@ export type CardProps = {
   labels: TurnrailLabels;
   formatPrice: (amount: number, currency: string) => string;
   fonts: { display?: string; text?: string };
+  /** The card's width, for setting the name in two lines at most. */
+  width: number;
+  /** Short of room: 1 drops the description, 2 the swatch names too (§11). */
+  room?: 0 | 1 | 2;
   /** Small phones drop the description first, then the swatch names (§11). */
   compact?: boolean;
   tight?: boolean;
@@ -48,7 +53,7 @@ export function Swatches({ g, colourway, onColourway, colours, accent, fonts, na
       {g.colourways.map((cw, i) => {
         const on = i === colourway;
         return (
-          <Pressable key={cw.name} onPress={() => onColourway(i)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={cw.name}
+          <Pressable key={cw.name} onPress={() => onColourway(i)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={cw.name} {...spaceKey(() => onColourway(i))}
             style={({ pressed }) => [styles.swatchHit, pressed && { opacity: 0.8 }]}>
             <View style={[styles.swatchRing, { borderColor: on ? accent : 'transparent' }]}>
               <View style={[styles.swatch, { backgroundColor: cw.swatch, borderColor: colours.line }]} />
@@ -62,8 +67,10 @@ export function Swatches({ g, colourway, onColourway, colours, accent, fonts, na
 }
 
 function Chevron({ dir, colour }: { dir: -1 | 1; colour: string }) {
+  // Right to left, "previous" sits on the right and points right.
+  const flow = useDirection();
   return (
-    <View>
+    <View style={flow < 0 ? styles.mirror : null}>
       <Svg width={18} height={18} viewBox="0 0 18 18">
         <Path d={dir < 0 ? 'M11 4 L6 9 L11 14' : 'M7 4 L12 9 L7 14'} stroke={colour} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
@@ -94,6 +101,10 @@ export function BuyingCard(p: CardProps) {
   const { garment: g, colours, labels, fonts, accent } = p;
   const cw = g.colourways[Math.min(p.colourway, g.colourways.length - 1)];
   const mark = g.badge === 'new' ? labels.newMark : g.badge === 'last-sizes' ? labels.lastSizes : null;
+  const room = p.room ?? (p.tight ? 2 : 0);
+  const base = p.tight ? 28 : 34;
+  // Two lines at most, then smaller, never cut off (§11, §13 long names).
+  const size = nameSize(g.name, Math.max(120, p.width - 40), base, PixelRatio.getFontScale());
   return (
     <View style={styles.card}>
       <View style={styles.headRow}>
@@ -106,18 +117,18 @@ export function BuyingCard(p: CardProps) {
           </Pressable>
         </View>
       </View>
-      <Text style={[styles.name, p.tight && styles.nameTight, { color: colours.ink, fontFamily: fonts.display }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+      <Text style={[styles.name, { fontSize: size, lineHeight: Math.round(size * 1.12), color: colours.ink, fontFamily: fonts.display }]} accessibilityRole="header">
         {g.name}
       </Text>
       <View style={styles.metaRow}>
-        <Text style={[styles.kind, { color: colours.muted, fontFamily: fonts.text }]} numberOfLines={1}>{`${g.kind} · ${cw.name}`}</Text>
+        <Text style={[styles.kind, { color: colours.muted, fontFamily: fonts.text }]}>{`${g.kind} · ${cw.name}`}</Text>
         <Price g={g} colours={colours} formatPrice={p.formatPrice} fonts={fonts} />
       </View>
-      {g.description && !p.tight ? (
+      {g.description && room < 1 ? (
         <Text style={[styles.desc, { color: colours.muted, fontFamily: fonts.text }]} numberOfLines={3}>{g.description}</Text>
       ) : null}
       {g.colourways.length > 1 ? (
-        <Swatches g={g} colourway={p.colourway} onColourway={p.onColourway} colours={colours} accent={accent} fonts={fonts} names={!p.tight} />
+        <Swatches g={g} colourway={p.colourway} onColourway={p.onColourway} colours={colours} accent={accent} fonts={fonts} names={room < 2} />
       ) : null}
       <SizeChips sizes={cw.sizes} value={p.size} onChange={p.onSize} colours={colours} accent={accent} labels={labels} textFont={fonts.text} compact={p.tight} nudge={p.nudge} />
       <View style={styles.actions}>
@@ -136,7 +147,7 @@ const styles = StyleSheet.create({
   count: { fontSize: 15, fontVariant: ['tabular-nums'], minWidth: 52, textAlign: 'center' },
   mark: { fontSize: 13, fontWeight: '600', borderWidth: 1, borderRadius: 11, paddingHorizontal: 9, paddingVertical: 2, overflow: 'hidden' },
   name: { fontSize: 34, lineHeight: 38, marginTop: -4 },
-  nameTight: { fontSize: 28, lineHeight: 32 },
+  mirror: { transform: [{ scaleX: -1 }] },
   metaRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: -4 },
   kind: { fontSize: 15, flexShrink: 1 },
   desc: { fontSize: 15, lineHeight: 21 },

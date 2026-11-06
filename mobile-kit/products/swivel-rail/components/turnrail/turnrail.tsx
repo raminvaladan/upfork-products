@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Image, type ImageSourcePropType, type LayoutChangeEvent, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, type AccessibilityActionEvent, BackHandler, Image, type ImageSourcePropType, type LayoutChangeEvent, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
   Easing,
+  ReduceMotion,
   type SharedValue,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -20,7 +21,8 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { useScheme } from '../../lib/use-scheme';
 import { BuyingCard } from './buying-card';
-import { BagButton, type BagTarget, findBagTarget, type PillState } from './controls';
+import { BagButton, type BagTarget, findBagTarget, focusOn, type PillState } from './controls';
+import { Direction } from './direction';
 import { shotRect } from './gallery';
 import { DEG, extents, railFrames, smooth, stepWidth } from './geometry';
 import { FLICK_CARRY, REDUCED, RESTING_MS, RUBBER, SNAP, swingState, swingStep, trackedSpeed } from './motion';
@@ -54,6 +56,11 @@ const LAYER = Platform.OS === 'web' ? ({ willChange: 'transform' } as object) : 
 /** The flight to the bag (§9.2): its length, and how long "View bag" stays in the pill. */
 const BAG_MS = 640;
 const VIEW_BAG_MS = 4000;
+/** Sheets keep their timing under reduced motion: the sheet steps, and only the dim fades (§12). */
+const SHEET_TIMING = { reduceMotion: ReduceMotion.Never };
+/** Pieces either side of the front kept mounted: what shows and about eight in each bunch (§13). */
+const MOUNT_PHONE = 2 + 8 + 3;
+const MOUNT_TABLET = 4 + 8 + 3;
 /** Each Turnrail names its own bag buttons, so two on one page never land in each other's. */
 let turnrails = 0;
 
@@ -161,9 +168,12 @@ export default function Turnrail(props: TurnrailProps) {
   const geos = useMemo(() => garments.map((x, i) => pieceGeometry(x, colourways[i], layout)), [garments, colourways, layout]);
   const shape = layout.shape;
   const dirN = dir === 'rtl' ? -1 : 1;
-  const side = tablet || landscape ? { width: Math.min(460, Math.round(W * (landscape ? 0.5 : 0.48))) } : undefined;
-  // The rail steps back behind a bottom sheet; beside a side panel it stays as it is.
+  // At the end of the line: the right, or the left right to left.
+  const side = tablet || landscape ? { width: Math.min(460, Math.round(W * (landscape ? 0.5 : 0.48))), start: dir === 'rtl' } : undefined;
+  // The rail steps back behind a bottom sheet. Beside a side panel it stays live (§11) and slides
+  // over so the piece in front stands in the middle of the free side.
   const steps = !side && !reduceMotion;
+  const freeShift = side ? Math.round((side.start ? (W + side.width) / 2 : (W - side.width) / 2) - railW / 2) : 0;
 
   // ── The rail's position and everything that follows from it ───────────────────────────────────
   const p = useSharedValue(index);
@@ -181,6 +191,9 @@ export default function Turnrail(props: TurnrailProps) {
   const flight = useSharedValue(0);
   const flyerOn = useSharedValue(0);
   const hideIdx = useSharedValue(-1);
+  // The piece the copy flies for. Beside a side panel it stays on its hook as well: the rail is live,
+  // and a piece missing from it would pop back the moment the rail moved.
+  const flyIdx = useSharedValue(-1);
   const heroFrom = useSharedValue<number[]>([0, 0, 1, 1]);
   const dismiss = useSharedValue(0);
   const scrollY = useSharedValue(0);
@@ -213,7 +226,7 @@ export default function Turnrail(props: TurnrailProps) {
       ds.push(f[i].d);
       bunch.push(f[i].bunch);
     }
-    const next = swingStep(swingS.value, p.value, info.timeSincePreviousFrame ?? 16, stepWidth(geos, shape, p.value, 0, 1), dirN, ds, bunch);
+    const next = swingStep(swingS.value, p.value, info.timeSincePreviousFrame ?? 16, stepWidth(geos, shape, p.value, 0, 1, dirN), dirN, ds, bunch);
     swingS.value = next;
     swing.value = next.psi;
     if (next.quiet >= 120) scheduleOnRN(stopSwing);
@@ -318,8 +331,9 @@ export default function Turnrail(props: TurnrailProps) {
     let bestZ = -1;
     for (let i = 0; i < f.length; i++) {
       const e = extents(geos[i], f[i].theta);
-      const lo = f[i].x - (dirN > 0 ? e[0] : e[1]);
-      const hi = f[i].x + (dirN > 0 ? e[1] : e[0]);
+      // The pictures are never mirrored: a piece reaches e[0] left of its hook and e[1] right.
+      const lo = f[i].x - e[0];
+      const hi = f[i].x + e[1];
       if (x >= lo && x <= hi && f[i].z > bestZ) {
         best = i;
         bestZ = f[i].z;
@@ -362,14 +376,14 @@ export default function Turnrail(props: TurnrailProps) {
         lastMove.value = Date.now();
         samples.value = [...samples.value.slice(-12), event.absoluteX, Date.now()];
       }
-      const step = stepWidth(geos, shape, p.value, 0, 1);
+      const step = stepWidth(geos, shape, p.value, 0, 1, dirN);
       const beyond = p.value < 0 || p.value > last;
       p.value -= (dirN * dx * (beyond ? RUBBER : 1)) / step;
     })
     .onEnd((event) => {
       const resting = Date.now() - lastMove.value > RESTING_MS;
       const speed = Math.abs(event.velocityX) > 1 ? event.velocityX : trackedSpeed(samples.value);
-      const step = stepWidth(geos, shape, p.value, 0, 1);
+      const step = stepWidth(geos, shape, p.value, 0, 1, dirN);
       const velocity = resting ? 0 : (-dirN * speed) / step;
       const from = Math.round(p.value);
       let target = Math.round(p.value + velocity * FLICK_CARRY);
@@ -441,6 +455,7 @@ export default function Turnrail(props: TurnrailProps) {
       flyRef.current(x, Math.min(ways[x.id] ?? 0, x.colourways.length - 1));
       setBag(found ? now.map((l) => (l.id === id ? { ...l, quantity: l.quantity + 1 } : l)) : [...now, { id, garmentId: x.id, colour: w.name, size: label, quantity: 1, price: x.price, currency: x.currency }]);
       setPill({ id: x.id, state: 'added' });
+      if (Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(labels.inYourBag);
       setViewBagId(x.id);
       if (viewTimer.current) clearTimeout(viewTimer.current);
       viewTimer.current = setTimeout(() => setViewBagId(null), VIEW_BAG_MS);
@@ -449,7 +464,9 @@ export default function Turnrail(props: TurnrailProps) {
       // Only a pill still saying "In your bag" moves on: a size chosen since then reads "Add to bag".
       timer.current = setTimeout(() => setPill((q) => (q && q.id === x.id && q.state === 'added' ? { id: x.id, state: 'again' } : q)), 1600);
     } catch (e) {
-      setPill({ id: x.id, state: 'failed', reason: e instanceof Error ? e.message : String(e) });
+      const reason = e instanceof Error ? e.message : String(e);
+      setPill({ id: x.id, state: 'failed', reason });
+      if (Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(reason);
     }
   };
 
@@ -483,14 +500,17 @@ export default function Turnrail(props: TurnrailProps) {
   const hideOnly = (i: number) => {
     'worklet';
     if (hideIdx.value >= 0) hideIdx.value = i;
+    if (flyIdx.value >= 0) flyIdx.value = i;
   };
+  const keepOnRail = !!side;
   const openWorklet = (i: number, fly: boolean) => {
     'worklet';
     flyerOn.value = fly ? 1 : 0;
-    hideIdx.value = fly ? i : -1;
+    flyIdx.value = fly ? i : -1;
+    hideIdx.value = fly && !keepOnRail ? i : -1;
     dismiss.value = 0;
     flight.value = 1;
-    rise.value = withTiming(1, { duration: fly ? OPEN_MS : 300, easing: outCubic }, (done) => {
+    rise.value = withTiming(1, { duration: fly ? OPEN_MS : 300, easing: outCubic, ...SHEET_TIMING }, (done) => {
       // One frame later: the frame that ends the timing draws the copy exactly on the hero, and
       // the next swaps them in place. Swapped in the same frame, the hero took over from the copy's
       // previous place, a frame's step short (up to 4 pt on a busy machine).
@@ -514,12 +534,13 @@ export default function Turnrail(props: TurnrailProps) {
     // With no flight the piece is back on its hook at once: it is under the opaque sheet.
     if (!free) hideIdx.value = -1;
     flight.value = -1;
-    rise.value = withTiming(0, { duration: free ? CLOSE_MS : 300, easing: outCubic }, (done) => {
+    rise.value = withTiming(0, { duration: free ? CLOSE_MS : 300, easing: outCubic, ...SHEET_TIMING }, (done) => {
       if (!done) return;
       requestAnimationFrame(() => {
         if (rise.value > 0) return;
         flight.value = 0;
         hideIdx.value = -1;
+        flyIdx.value = -1;
         dismiss.value = 0;
         scheduleOnRN(detailClosed);
       });
@@ -537,6 +558,12 @@ export default function Turnrail(props: TurnrailProps) {
     const i = settledRef.current;
     props.onOpenChange?.(garments[i]?.id ?? null);
     if (unmountRef.current) clearTimeout(unmountRef.current);
+    if (detailOn && detailLive && flight.value === 0 && rise.value > 0.99) {
+      // Already open beside a live rail: it shows this piece.
+      setDetailIndex(i);
+      scheduleOnUI(hideOnly, i);
+      return;
+    }
     setDetailLive(true);
     setDetailUp(false);
     if (detailOn && flight.value < 0 && i === detailIndex) {
@@ -562,8 +589,17 @@ export default function Turnrail(props: TurnrailProps) {
     setDetailUp(false);
     props.onOpenChange?.(null);
     scheduleOnUI(closeWorklet, flyable);
+    // Focus goes back to the rail, on the piece it now shows (§12).
+    setTimeout(() => focusOn(railRef.current), reduceMotion ? 320 : CLOSE_MS + 60);
   };
   closeRef.current = closeDetail;
+  // Beside a side panel the rail is live: the panel follows the piece the rail settles on.
+  useEffect(() => {
+    if (!side || !detailOn || !detailLive || index === detailIndex) return;
+    setDetailIndex(index);
+    scheduleOnUI(hideOnly, index);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
   const stepDetail = (d: number) => {
     const i = Math.min(last, Math.max(0, detailIndex + d));
     if (i === detailIndex) return;
@@ -577,19 +613,32 @@ export default function Turnrail(props: TurnrailProps) {
 
   const showSheet = (which: 'guide' | 'bag') => {
     const v = which === 'guide' ? guideP : bagP;
+    if (which === 'bag') props.onBagOpenChange?.(true);
     if (which === 'guide') setGuideOn(true);
     else setBagOn(true);
     // A frame later, so it rises laid out.
     requestAnimationFrame(() => {
-      v.value = withTiming(1, { duration: reduceMotion ? 160 : SHEET_IN_MS, easing: outCubic });
+      v.value = withTiming(1, { duration: reduceMotion ? 160 : SHEET_IN_MS, easing: outCubic, ...SHEET_TIMING });
     });
   };
   const hideSheet = (which: 'guide' | 'bag') => {
     const v = which === 'guide' ? guideP : bagP;
-    v.value = withTiming(0, { duration: reduceMotion ? 160 : SHEET_OUT_MS, easing: outCubic }, (done) => {
+    if (which === 'bag') props.onBagOpenChange?.(false);
+    v.value = withTiming(0, { duration: reduceMotion ? 160 : SHEET_OUT_MS, easing: outCubic, ...SHEET_TIMING }, (done) => {
       if (done) scheduleOnRN(sheetGone, which);
     });
+    // Focus goes back where it came from (§12): the bag to its button.
+    if (which === 'bag') setTimeout(() => findBagTarget(owner.current, detailOn && detailLive)?.focus(), reduceMotion ? 200 : SHEET_OUT_MS + 40);
   };
+
+  // A host that controls the bag sheet (its own bag button) opens and closes it here.
+  const bagWant = props.bagOpen;
+  useEffect(() => {
+    if (bagWant == null) return;
+    if (bagWant && !bagOn) showSheet('bag');
+    else if (!bagWant && bagOn) hideSheet('bag');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bagWant]);
 
   // Android's back button and Esc on the web close the top sheet first (§8.1).
   const closeTopRef = useRef<() => boolean>(() => false);
@@ -615,6 +664,11 @@ export default function Turnrail(props: TurnrailProps) {
 
   // The rail behind steps back as the sheet rises, never fading (§8.1, V15).
   const stepStyle = useAnimatedStyle(() => ({ transform: [{ scale: steps ? 1 - STEP_BACK * rise.value : 1 }] }));
+  // Beside a side panel only the rail slides over: the store's name, the heading and the card stay
+  // (moved with it, they went off the left edge).
+  const railOffset = useDerivedValue(() => freeShift * (reduceMotion ? (rise.value > 0.001 ? 1 : 0) : rise.value));
+  const railShift = useAnimatedStyle(() => ({ transform: [{ translateX: railOffset.value }] }));
+  const screenAt = useMemo(() => ({ offset: railOffset, width: W }), [railOffset, W]);
   // The copy: placed on the rail piece's own front (its frame, swing and the rail's step back) and
   // on the hero, and carried between them on a short arc, opaque all the way (V14). Its box is the
   // hero's size, scaled down at the rail end, so no width is animated.
@@ -622,7 +676,7 @@ export default function Turnrail(props: TurnrailProps) {
   const BH = hr.h;
   const flyerStyle = useAnimatedStyle(() => {
     const t = rise.value;
-    const i = hideIdx.value;
+    const i = flyIdx.value;
     const geo = geos[i];
     const f = frames.value[i];
     const opening = flight.value > 0;
@@ -633,7 +687,7 @@ export default function Turnrail(props: TurnrailProps) {
     // The hook point: where the hook meets the rail, then down the hook, turned by the swing.
     const hx0 = f.x - Math.sin(a) * geo.drop;
     const hy0 = f.y + Math.cos(a) * geo.drop;
-    const rx = W / 2 + (hx0 - W / 2) * s;
+    const rx = W / 2 + (hx0 - W / 2) * s + freeShift * t;
     const ry = H / 2 + (hy0 - H / 2) * s;
     const to = opening ? hero : heroFrom.value;
     const tx = to[0] + geo.hx * to[2];
@@ -744,6 +798,60 @@ export default function Turnrail(props: TurnrailProps) {
   });
   const bagCount = bag.reduce((n, l) => n + l.quantity, 0);
 
+  const railRef = useRef<View>(null);
+  const mark = g ? (g.badge === 'new' ? labels.newMark : g.badge === 'last-sizes' ? labels.lastSizes : undefined) : undefined;
+  const railValue = g ? labels.onRail(index + 1, n, g.name, formatPrice(g.price, g.currency), mark) : undefined;
+  const onRailAction = (e: AccessibilityActionEvent) => {
+    const a = e.nativeEvent.actionName;
+    if (a === 'increment') stepBy(1);
+    else if (a === 'decrement') stepBy(-1);
+    else if (a === 'activate') openDetail();
+  };
+  const railKeys = Platform.OS === 'web'
+    ? ({
+        focusable: true,
+        onKeyDown: (e: { nativeEvent: { key?: string }; preventDefault?: () => void }) => {
+          const k = e.nativeEvent.key;
+          if (k === 'ArrowRight') stepBy(dirN);
+          else if (k === 'ArrowLeft') stepBy(-dirN);
+          else if (k === 'Home') springTo(0);
+          else if (k === 'End') springTo(last);
+          else if (k === 'Enter' || k === ' ') openDetail();
+          else return;
+          e.preventDefault?.();
+        },
+      } as object)
+    : {};
+
+  // Only the pieces near the front are mounted: with 40 on the rail, a move drew 40 pieces' layers.
+  const reach = tablet ? MOUNT_TABLET : MOUNT_PHONE;
+  // The window moves with the rail when it settles, a render at rest; mid-move only when the front
+  // comes within four of its edge (moving it at every third piece mounted pieces mid-flick: 172 ms).
+  const [center, setCenter] = useState(index);
+  const centerAt = useSharedValue(index);
+  useEffect(() => {
+    centerAt.value = index;
+    setCenter(index);
+  }, [index, centerAt]);
+  useAnimatedReaction(
+    () => Math.round(p.value),
+    (now) => {
+      if (Math.abs(now - centerAt.value) > reach - 4) {
+        centerAt.value = now;
+        scheduleOnRN(setCenter, now);
+      }
+    },
+    [reach],
+  );
+  const lo = n > 2 * reach + 1 ? Math.max(0, center - reach) : 0;
+  const hi = n > 2 * reach + 1 ? Math.min(last, center + reach) : last;
+  const mount = useMemo(() => ({ lo, hi }), [lo, hi]);
+
+  // Short of room, the card drops its description first, then the swatch names (§11).
+  const cardW = landscape ? W - railW : tablet ? Math.min(560, W) : W;
+  const cardRoom = landscape ? H - topBar - insets.bottom : H - railBottom - insets.bottom;
+  const room: 0 | 1 | 2 = cardRoom < 300 ? 2 : cardRoom < 380 ? 1 : 0;
+
   const cards: number[] = [];
   for (let k = Math.max(0, index - CARD_REACH); k <= Math.min(last, index + CARD_REACH); k++) cards.push(k);
   const tallest = Math.max(0, ...cards.map((k) => cardH[k] ?? 0));
@@ -763,7 +871,7 @@ export default function Turnrail(props: TurnrailProps) {
         onColourway={(i) => act.current.setWay(x.id, i)} onSize={(v) => act.current.setSize(x.id, v)}
         onAdd={() => act.current.add(x)} onOpen={openDetail} onStep={stepBy} nudge={k === index ? nudge : 0}
         onViewBag={viewBagId === x.id ? openBag : undefined}
-        colours={colours} accent={accent} labels={labels} formatPrice={formatPrice} fonts={fonts} tight={small} />
+        colours={colours} accent={accent} labels={labels} formatPrice={formatPrice} fonts={fonts} tight={small} width={cardW} room={room} />
     );
   };
   // A swipe up on the buying card opens the piece (§8.1), when the card is not a scrolling list.
@@ -787,23 +895,32 @@ export default function Turnrail(props: TurnrailProps) {
     ),
     // cardFor is rebuilt every render; these are what it reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [index, tallest, garments, n, ways, sizes, pill, nudge, viewBagId, colours, accent, labels, formatPrice, fonts, small, cur, prev, turnT, openDetail, stepBy],
+    [index, tallest, garments, n, ways, sizes, pill, nudge, viewBagId, colours, accent, labels, formatPrice, fonts, small, cardW, room, cur, prev, turnT, openDetail, stepBy],
   );
 
   return (
-    <View ref={rootRef} style={[styles.root, { backgroundColor: colours.surface }, props.style]} onLayout={onLayout}>
+    <Direction.Provider value={dirN}>
+    <View ref={rootRef} style={[styles.root, { backgroundColor: colours.surface, direction: dir }, props.style]} onLayout={onLayout}>
       {W > 0 ? (
         <Animated.View testID="rail-screen" style={[StyleSheet.absoluteFill, LAYER, stepStyle]}>
+          <Animated.View style={[StyleSheet.absoluteFill, railShift]} pointerEvents="box-none">
           <Pool width={W} height={H} colours={colours} reach={Math.max(260, railBottom * 1.15)} />
-          <GestureDetector gesture={railGesture}>
-            <View style={{ position: 'absolute', left: 0, top: topBar, width: railW, height: railBottom - topBar }} accessibilityRole="adjustable" accessibilityLabel={g ? `${labels.counter(index + 1, n)}, ${g.name}` : undefined}>
+          {/* A vertical drag on the rail scrolls the page around it (§11 section mode): on the web,
+              touch-action pan-y lets the browser take it; sideways stays the rail's. */}
+          <GestureDetector gesture={railGesture} touchAction="pan-y">
+            <View ref={railRef} style={{ position: 'absolute', left: 0, top: topBar, width: railW, height: railBottom - topBar }}
+              accessible accessibilityRole="adjustable" accessibilityLabel={labels.rail} accessibilityValue={railValue ? { text: railValue } : undefined}
+              // The web reads the value only from aria-valuetext (accessibilityValue left it empty).
+              aria-valuetext={railValue}
+              accessibilityActions={n > 1 ? RAIL_ACTIONS(labels) : [{ name: 'activate', label: labels.seePiece }]} onAccessibilityAction={onRailAction} {...railKeys}>
               <View style={{ position: 'absolute', left: 0, top: -topBar, width: railW, height: railBottom }} pointerEvents="none">
                 <RailView garments={garments} colourways={colourways} width={railW} height={railBottom} layout={layout} railPos={p} settle={settleV}
                   model="middle" colours={colours} scheme={scheme} dir={dir} formatPrice={formatPrice} marks={labels} tagFont={fonts.text} pool={false}
-                  frames={frames} geos={geos} swing={swing} hide={hideIdx} reduceMotion={reduceMotion} />
+                  frames={frames} geos={geos} swing={swing} hide={hideIdx} reduceMotion={reduceMotion} mount={mount} screen={screenAt} />
               </View>
             </View>
           </GestureDetector>
+          </Animated.View>
           {chrome === 'full' ? (
             <View style={[styles.topBar, { paddingTop: insets.top, height: topBar, width: W }]}>
               <Text style={[styles.store, { color: colours.ink, fontFamily: fonts.display }]} accessibilityRole="header">{storeName}</Text>
@@ -823,7 +940,7 @@ export default function Turnrail(props: TurnrailProps) {
             </ScrollView>
           ) : (
             <ScrollView style={{ position: 'absolute', left: 0, top: railBottom, width: W, bottom: 0 }} contentContainerStyle={{ paddingBottom: 12 + insets.bottom, maxWidth: tablet ? 560 : undefined, alignSelf: tablet ? 'center' : undefined, width: tablet ? Math.min(560, W) : undefined }}>
-              <GestureDetector gesture={swipeUp}>{cardStack}</GestureDetector>
+              <GestureDetector gesture={swipeUp} touchAction="pan-y">{cardStack}</GestureDetector>
             </ScrollView>
           )}
         </Animated.View>
@@ -868,8 +985,15 @@ export default function Turnrail(props: TurnrailProps) {
           onCheckout={() => props.onCheckout?.()} colours={colours} accent={accent} labels={labels} fonts={fonts} formatPrice={formatPrice} />
       ) : null}
     </View>
+    </Direction.Provider>
   );
 }
+
+const RAIL_ACTIONS = (labels: { next: string; previous: string; seePiece: string }) => [
+  { name: 'increment', label: labels.next },
+  { name: 'decrement', label: labels.previous },
+  { name: 'activate', label: labels.seePiece },
+];
 
 /**
  * One mounted card. The card of the piece in front is shown; when a move passes the middle the

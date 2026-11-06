@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -312,6 +312,7 @@ export function PageArt({ shot, hook, box, colours, shown, onLoad, testID }: {
 }) {
   const r = shotRect(shot, box);
   const hx = hook ? hook[0] : 0.5;
+  const [failed, setFailed] = useState(false);
   return (
     <>
       {r.hanging ? (
@@ -326,7 +327,12 @@ export function PageArt({ shot, hook, box, colours, shown, onLoad, testID }: {
         </>
       ) : null}
       <Animated.View testID={testID} style={[{ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h }, shown]}>
-        <Image source={shot.source} style={{ width: r.w, height: r.h, borderRadius: r.hanging ? 0 : 10 }} resizeMode="cover" accessibilityLabel={shot.alt} onLoad={onLoad} />
+        {failed ? (
+          <View style={{ width: r.w, height: r.h, borderRadius: 14, backgroundColor: colours.card, borderColor: colours.line, borderWidth: StyleSheet.hairlineWidth }} accessibilityLabel={shot.alt} />
+        ) : (
+          <Image source={shot.source} style={{ width: r.w, height: r.h, borderRadius: r.hanging ? 0 : 10 }} resizeMode="cover" accessibilityLabel={shot.alt} onLoad={onLoad}
+            onError={() => setFailed(true)} />
+        )}
       </Animated.View>
     </>
   );

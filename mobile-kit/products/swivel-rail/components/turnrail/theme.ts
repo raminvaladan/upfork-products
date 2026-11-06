@@ -103,6 +103,19 @@ export const LABELS: TurnrailLabels = {
   quantity: 'Quantity',
   increase: 'One more',
   decrease: 'One fewer',
+  rail: 'Garment rail',
+  onRail: (i, n, name, price, mark) => `${i} of ${n}, ${name}, ${price}${mark ? `, ${mark.toLowerCase()}` : ''}`,
+  sizeName: (label) => SIZE_NAMES[label.toUpperCase()] ?? label,
+};
+
+const SIZE_NAMES: Record<string, string> = {
+  XXS: 'Extra extra small',
+  XS: 'Extra small',
+  S: 'Small',
+  M: 'Medium',
+  L: 'Large',
+  XL: 'Extra large',
+  XXL: 'Extra extra large',
 };
 
 /** Whole amounts without decimals, others with two: "€139", "€64.50". */

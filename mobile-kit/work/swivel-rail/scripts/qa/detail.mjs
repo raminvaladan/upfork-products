@@ -23,14 +23,16 @@ const [w, h] = opt('--size', '390x844').split('x').map(Number);
 const light = rest.includes('--light');
 
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11', '--hide-scrollbars'] });
-const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
+// --reduce asks the page for reduced motion (prefers-reduced-motion: reduce).
+const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale, reducedMotion: rest.includes('--reduce') ? 'reduce' : 'no-preference' });
 await page.addInitScript(() => { window.__turnrailDebug = true; });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text()); });
 page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
 await page.goto(url, { waitUntil: 'networkidle', timeout: 120000 });
-await page.getByText('See the piece', { exact: true }).first().waitFor({ timeout: 60000 });
+// Ready when the component has drawn (any language): its opt-in hook is there.
+await page.waitForFunction(() => !!window.__turnrail, null, { timeout: 90000 });
 await page.evaluate(async () => {
   await Promise.all([...document.images].map((i) => (i.complete && i.naturalWidth ? null : i.decode().catch(() => null))));
 });

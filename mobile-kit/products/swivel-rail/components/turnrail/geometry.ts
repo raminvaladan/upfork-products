@@ -262,10 +262,12 @@ export function railFrames(sizes: PieceSize[], shape: RailShape, p: number, mode
   const f = Math.min(n - 1, Math.floor(pc));
   const t = pc - f;
   const pair = (a: number, b: number): number => {
-    // From hook a to hook b, left to right on the rail: a's right reach, the gap, b's left reach.
+    // From hook a to hook b (the next piece): a's reach towards b, the gap, b's reach towards a.
+    // The pictures are never mirrored, so right to left the next piece hangs to the left and the
+    // reaches that meet are a's left and b's right (the first RTL screens put a tag off the edge).
     const ea = extents(sizes[a], thetas[a]);
     const eb = extents(sizes[b], thetas[b]);
-    return ea[1] + shape.gap + eb[0];
+    return dir > 0 ? ea[1] + shape.gap + eb[0] : ea[0] + shape.gap + eb[1];
   };
   if (f + 1 < n) {
     const D = pair(f, f + 1);
@@ -285,7 +287,7 @@ export function railFrames(sizes: PieceSize[], shape: RailShape, p: number, mode
   }
   for (let i = 0; i < n; i++) {
     const e = extents(sizes[i], thetas[i]);
-    const [x, bunch] = bunchPlace(shape, shape.centre + dir * xs[i], dir > 0 ? e[0] : e[1], dir > 0 ? e[1] : e[0]);
+    const [x, bunch] = bunchPlace(shape, shape.centre + dir * xs[i], e[0], e[1]);
     const d = i - pc;
     out.push({ x, y: sagAt(shape, x), theta: thetas[i], z: 1000 - Math.round(Math.abs(d) * 10), bunch, d });
   }
@@ -297,7 +299,7 @@ export function railFrames(sizes: PieceSize[], shape: RailShape, p: number, mode
  * front lies between, at their present angles. A drag moves p by its pixels over this, so the
  * piece under the finger follows it 1:1.
  */
-export function stepWidth(sizes: PieceSize[], shape: RailShape, p: number, model: number, settle: number): number {
+export function stepWidth(sizes: PieceSize[], shape: RailShape, p: number, model: number, settle: number, dir = 1): number {
   'worklet';
   const n = sizes.length;
   if (n < 2) return 1;
@@ -307,5 +309,7 @@ export function stepWidth(sizes: PieceSize[], shape: RailShape, p: number, model
     if (model === 0) return middleAngle(sizes[i], i - pc);
     return i === Math.round(pc) ? sizes[i].rest * (1 - smooth(settle)) : sizes[i].rest;
   };
-  return Math.max(1, extents(sizes[a], angleOf(a))[1] + shape.gap + extents(sizes[a + 1], angleOf(a + 1))[0]);
+  const ea = extents(sizes[a], angleOf(a));
+  const eb = extents(sizes[a + 1], angleOf(a + 1));
+  return Math.max(1, dir > 0 ? ea[1] + shape.gap + eb[0] : ea[0] + shape.gap + eb[1]);
 }

@@ -86,12 +86,15 @@ type Props = {
   /** The piece off its hook while it flies to or from the detail. */
   hide?: SharedValue<number>;
   reduceMotion?: boolean;
+  /** Mount only these pieces (inclusive): what shows, and up to about eight deep in each bunch. */
+  mount?: { lo: number; hi: number };
+  screen?: { offset: SharedValue<number>; width: number };
 };
 
 /** The rail with every piece on it, placed by one function of the rail's position (geometry.ts). */
 export const RailView = memo(RailViewImpl);
 
-function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion }: Props) {
+function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion, mount, screen }: Props) {
   const ownGeos = useMemo(
     () => givenGeos ?? garments.map((g, i) => pieceGeometry(g, colourways?.[i] ?? 0, layout, frontOnly)),
     [givenGeos, garments, colourways, layout, frontOnly],
@@ -117,6 +120,7 @@ function RailViewImpl({ garments, colourways, width, height, layout, railPos, se
       {pool ? <Pool width={width} height={height} colours={colours} /> : null}
       <Rail shape={shape} width={width} height={height} colours={colours} />
       {garments.map((g, i) => {
+        if (mount && (i < mount.lo || i > mount.hi)) return null;
         const cw = g.colourways[Math.min(colourways?.[i] ?? 0, g.colourways.length - 1)];
         return (
           <Piece
@@ -135,6 +139,8 @@ function RailViewImpl({ garments, colourways, width, height, layout, railPos, se
             swing={swing}
             hide={hide}
             reduceMotion={reduceMotion}
+            name={g.name}
+            screen={screen}
           />
         );
       })}

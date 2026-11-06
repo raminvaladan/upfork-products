@@ -131,6 +131,11 @@ export type TurnrailLabels = {
   quantity: string;
   increase: string;
   decrease: string;
+  /** The rail as a screen reader names it, and its value: "4 of 12, Halde field jacket, €128, new". */
+  rail: string;
+  onRail: (i: number, n: number, name: string, price: string, mark?: string) => string;
+  /** A size as it is spoken: "M" as "Medium". */
+  sizeName: (label: string) => string;
 };
 
 export type TurnrailProps = {
@@ -151,6 +156,9 @@ export type TurnrailProps = {
   onBagChange?: (lines: BagLine[]) => void;
   onAddToBag?: (g: Garment, choice: { colour: string; size: Size }) => void | Promise<void>;
   onCheckout?: () => void;
+  /** The bag sheet, controlled: for a host's own `<BagButton>` with `chrome="none"`. */
+  bagOpen?: boolean;
+  onBagOpenChange?: (open: boolean) => void;
   saved?: string[];
   onSavedChange?: (ids: string[]) => void;
   insets?: { top: number; bottom: number; left: number; right: number };

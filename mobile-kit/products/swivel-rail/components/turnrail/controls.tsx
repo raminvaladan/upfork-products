@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, findNodeHandle, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Path } from 'react-native-svg';
 
+import { spaceKey, useDirection } from './direction';
 import type { Size, TurnrailColours, TurnrailLabels } from './types';
 
 type Common = { colours: TurnrailColours; accent: string; labels: TurnrailLabels; textFont?: string };
@@ -68,7 +69,9 @@ export function SizeChips({ sizes, value, onChange, colours, accent, labels, tex
         const on = s.label === chosen;
         const out = s.stock <= 0;
         const low = !out && s.stock <= 2;
-        const a11y = out ? `${s.label}, ${labels.soldOut}` : low ? `${s.label}, ${labels.left(s.stock)}` : s.label;
+        // Spoken in words: "Medium, 2 left", "Large, sold out" (§12).
+        const spoken = labels.sizeName(s.label);
+        const a11y = out ? `${spoken}, ${labels.soldOut}` : low ? `${spoken}, ${labels.left(s.stock)}` : spoken;
         return (
           <View key={s.label} style={styles.chipCol}
             onLayout={(e) => {
@@ -77,6 +80,7 @@ export function SizeChips({ sizes, value, onChange, colours, accent, labels, tex
             }}>
             <Pressable
               onPress={() => onChange(s.label)}
+              {...spaceKey(() => onChange(s.label))}
               onLayout={(e) => {
                 const { x, y, width, height } = e.nativeEvent.layout;
                 setChips((m) => (m[s.label]?.x === x && m[s.label]?.y === y && m[s.label]?.w === width ? m : { ...m, [s.label]: { x, y, w: width, h: height } }));
@@ -140,6 +144,7 @@ export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours
     : state === 'failed' ? reason ?? ''
     : labels.addToBag(price);
   const view = !!onViewBag;
+  const flow = useDirection();
   const [segW, setSegW] = useState(104);
   const [segOn, setSegOn] = useState(view);
   if (view && !segOn) setSegOn(true);
@@ -148,16 +153,17 @@ export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours
   const keep = useRef(onViewBag);
   if (onViewBag) keep.current = onViewBag;
   useEffect(() => {
-    shift.value = withTiming(view ? -segW / 2 : 0, { duration: 220, easing: outCubic });
+    shift.value = withTiming(view ? (-flow * segW) / 2 : 0, { duration: 220, easing: outCubic });
     segO.value = withTiming(view ? 1 : 0, { duration: 200 }, (done) => {
       if (done && !view) scheduleOnRN(setSegOn, false);
     });
-  }, [view, segW, shift, segO]);
+  }, [view, segW, shift, segO, flow]);
   const label = useAnimatedStyle(() => ({ transform: [{ translateX: shift.value }] }));
   const seg = useAnimatedStyle(() => ({ opacity: segO.value }));
   return (
     <View style={[styles.pill, { backgroundColor: accent }]}>
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text}
+      {/* Its words are announced as they change: "In your bag", or a failure's reason (§12). */}
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text} accessibilityLiveRegion="polite"
         style={({ pressed }) => [styles.pillHit, pressed && styles.pillPressed]}>
         <Animated.View style={[styles.pillRow, label]}>
           {state === 'adding' ? <Working colour={colours.onAccent} /> : null}
@@ -172,7 +178,7 @@ export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours
         </Animated.View>
       </Pressable>
       {segOn ? (
-        <Animated.View style={[styles.seg, seg]} pointerEvents={view ? 'auto' : 'none'}
+        <Animated.View style={[styles.seg, flow < 0 ? styles.segStart : styles.segEnd, seg]} pointerEvents={view ? 'auto' : 'none'}
           onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w !== segW) setSegW(w); }}>
           <View style={[styles.segLine, { backgroundColor: colours.onAccent }]} />
           <Pressable onPress={() => keep.current?.()} accessibilityRole="button" accessibilityLabel={labels.viewBag}
@@ -216,6 +222,8 @@ export type BagTarget = {
   hold: () => void;
   /** It has landed: the count rolls to the new number and the button bumps once. */
   land: () => void;
+  /** Takes focus back when the bag closes (§12). */
+  focus: () => void;
 };
 const targets = new Set<BagTarget>();
 let mounted = 0;
@@ -255,6 +263,7 @@ export function BagButton({ count, onPress, colours, labels, textFont, accent, o
         if (v?.measureInWindow) v.measureInWindow(done);
       },
       hold: () => setHeldAt(shownRef.current),
+      focus: () => focusOn(ref.current),
       land: () => {
         setHeldAt(null);
         // Once: up to 1.12 and back with a spring damped enough not to dip below 1 (at damping 15
@@ -304,6 +313,18 @@ export function BagButton({ count, onPress, colours, labels, textFont, accent, o
   );
 }
 
+/** Moves focus to a view: the element on the web, the screen reader's focus on a phone. */
+export function focusOn(node: unknown) {
+  if (!node) return;
+  const el = node as { focus?: () => void };
+  if (Platform.OS === 'web') {
+    el.focus?.();
+    return;
+  }
+  const tag = findNodeHandle(node as Parameters<typeof findNodeHandle>[0]);
+  if (tag != null) AccessibilityInfo.setAccessibilityFocus(tag);
+}
+
 function Roll({ from, to, colour, textFont }: { from: number; to: number; colour: string; textFont?: string }) {
   const t = useSharedValue(0);
   useEffect(() => {
@@ -322,9 +343,9 @@ function Roll({ from, to, colour, textFont }: { from: number; to: number; colour
 const ROLL = 15;
 
 /** One close control for every sheet in the component. */
-export function CloseButton({ onPress, colours, label }: { onPress: () => void; colours: TurnrailColours; label: string }) {
+export function CloseButton({ onPress, colours, label, focusRef }: { onPress: () => void; colours: TurnrailColours; label: string; focusRef?: React.Ref<View> }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6}
+    <Pressable ref={focusRef} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6}
       style={({ pressed }) => [styles.close, { backgroundColor: pressed ? colours.line : 'transparent' }]}>
       <View>
         <Svg width={20} height={20} viewBox="0 0 20 20">
@@ -337,7 +358,7 @@ export function CloseButton({ onPress, colours, label }: { onPress: () => void; 
 
 export function Heart({ on, onPress, colours, accent, labels }: { on: boolean; onPress: () => void; colours: TurnrailColours; accent: string; labels: TurnrailLabels }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={on ? labels.saved : labels.save} hitSlop={6}
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={labels.save} hitSlop={6} {...spaceKey(onPress)}
       style={({ pressed }) => [styles.heart, { borderColor: colours.line }, pressed && { backgroundColor: colours.line }]}>
       <View>
         <Svg width={22} height={22} viewBox="0 0 24 24">
@@ -364,7 +385,9 @@ const styles = StyleSheet.create({
   pillHit: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
   pillPressed: { backgroundColor: 'rgba(0,0,0,0.12)' },
   pillRow: { flexDirection: 'row', alignItems: 'center' },
-  seg: { position: 'absolute', right: 0, top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center' },
+  seg: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center' },
+  segEnd: { right: 0 },
+  segStart: { left: 0 },
   segLine: { width: StyleSheet.hairlineWidth * 2, height: 22, opacity: 0.45 },
   segHit: { height: 52, justifyContent: 'center', paddingHorizontal: 18 },
   segText: { fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
