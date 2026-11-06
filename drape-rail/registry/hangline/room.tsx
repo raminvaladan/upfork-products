@@ -291,6 +291,25 @@ function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onReady, priorit
   );
 }
 
+/** Whether a picture is ready to show: true once decoded. decode() can also reject for a picture that did load
+ * (a window of 0 x 0, L-G4HZ), so a rejection is checked against the picture itself, and one still loading is
+ * waited for. False only when it really failed. */
+export function settle(img: HTMLImageElement): Promise<boolean> {
+  return img.decode().then(
+    () => true,
+    () =>
+      img.complete
+        ? img.naturalWidth > 0
+        : new Promise<boolean>((resolve) => {
+            img.addEventListener("load", () => resolve(img.naturalWidth > 0), { once: true });
+            img.addEventListener("error", () => resolve(false), { once: true });
+          }),
+  );
+}
+
+/** onError for a picture rendered in the browser: hidden by hangline.css, so the plate tone shows (P7). */
+export const markFailed = (e: { currentTarget: HTMLImageElement }) => e.currentTarget.setAttribute("data-failed", "");
+
 /** A colour change is a crossfade between two opaque, aligned pictures: the new one is decoded first, then
  * fades in on top of the old one, which stays fully opaque underneath until it is covered. */
 function PhotoLayers({ ph, w, onReady, onSrc, priority }: { ph: Colourway["photo"]; w: number; onReady: () => void; onSrc: (url: string) => void; priority: "high" | "low" }) {
@@ -300,14 +319,13 @@ function PhotoLayers({ ph, w, onReady, onSrc, priority }: { ph: Colourway["photo
     if (!el) return;
     let live = true;
     // decode() rather than the load event: a picture already in the cache before hydration never fires onLoad
-    // (L-NK3G), and a decoded picture never shows half drawn (L-G4HZ)
-    el.decode()
-      .catch(() => undefined)
-      .then(() => {
-        if (!live) return;
-        onSrc(el.currentSrc || el.src);
-        onReady();
-      });
+    // (L-NK3G), and a decoded picture never shows half drawn (L-G4HZ). A picture that fails keeps its piece out
+    // of sight: never a broken-image icon hanging on the rail (P7, LESSONS 67).
+    settle(el).then((ok) => {
+      if (!live || !ok) return;
+      onSrc(el.currentSrc || el.src);
+      onReady();
+    });
     return () => {
       live = false;
     };
@@ -323,14 +341,13 @@ function PhotoLayers({ ph, w, onReady, onSrc, priority }: { ph: Colourway["photo
     if (ph.srcSet) im.srcset = ph.srcSet;
     im.src = ph.src;
     let t = 0;
-    im.decode()
-      .catch(() => undefined)
-      .then(() => {
-        if (!live) return;
-        onSrc(im.currentSrc || ph.src);
-        setLayers((l) => [l[l.length - 1], { src: ph.src, srcSet: ph.srcSet, alt: ph.alt, fade: true }]);
-        t = window.setTimeout(() => live && setLayers((l) => l.slice(-1)), 320);
-      });
+    // a colour whose picture fails is not swapped in: the piece keeps the one it shows
+    settle(im).then((ok) => {
+      if (!live || !ok) return;
+      onSrc(im.currentSrc || ph.src);
+      setLayers((l) => [l[l.length - 1], { src: ph.src, srcSet: ph.srcSet, alt: ph.alt, fade: true }]);
+      t = window.setTimeout(() => live && setLayers((l) => l.slice(-1)), 320);
+    });
     return () => {
       live = false;
       window.clearTimeout(t);

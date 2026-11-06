@@ -472,3 +472,14 @@ What I did not know before building this, written down as it happened, first att
   - The export lays its JSON out compactly (whatever fits in 100 characters on one line) and leaves the previews out: 62,465 characters.
   - Run the importer on a clean copy (the ZIP unpacked). On the working folder it hashes every still and video under `.review/`, and timed out.
 - **Evidence:** `scripts/import-check.mjs`: 18 files, 3 demos, 78 assets (5.41 MB), no warnings; the code scan ok with no findings.
+
+### 67. A picture that failed was still drawn: decode().catch() treated a failure as ready (kind: my-mistake)
+
+- **Happened:** the builder's posters load the pictures over http from an https page, so Chrome blocks them as mixed content (Floodlit's lesson 71). The garments still hung on the rail, as broken-image icons with their alt text in 3D. Every "decode before showing" in the component was `img.decode().catch(() => undefined).then(show)`: a failure counted as ready.
+- **Do:** `settle(img)` resolves to whether the picture really loaded.
+  - `decode()` resolving means yes.
+  - A rejection is checked against the picture itself, since `decode()` also rejects in a 0 × 0 window (L-G4HZ): `complete` with a `naturalWidth` means yes, `complete` without one means no, and a picture still loading is waited for.
+  - A piece whose picture failed stays out of sight, and so does a tray piece. A colour whose picture failed is not swapped in.
+  - Pictures rendered only in the browser (gallery, "wear it with", bag, thumbnails) get `onError` → `data-failed` → hidden, so the plate tone shows.
+- **Also from the posters:** the preview and the card open on the first demo, and the importer puts one named `default`, `index` or `basic` first. The store demo is now `default.tsx`; as `store.tsx`, the card showed the section demo.
+- **Evidence:** `scripts/stills/everywhere.mjs`, the "broken" group: with a garment's front, the picture of a back and a tray piece blocked, no visible picture is a broken one, 4 of 4.

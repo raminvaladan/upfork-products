@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AddToBagPill, Price, SizeTiles } from "./buy";
+import { markFailed, settle } from "./room";
 import { CloseIcon, Heart } from "./icons";
 import type { Accessory, GalleryImage, HanglineLabels } from "./types";
 
@@ -24,18 +25,16 @@ export function Tray({ accessories, chosen, onChoose, labels, fmt, tray, trayRef
     if (!root) return;
     let live = true;
     const imgs = [...root.querySelectorAll<HTMLImageElement>("img")];
+    // a piece whose picture fails stays out of sight (settle); the tray still arrives
     const each = imgs.map((im) =>
-      im
-        .decode()
-        .catch(() => undefined)
-        .then(() => {
-          if (live && im.classList.contains("hl-tray-img")) im.closest("li")?.setAttribute("data-ready", "");
-        }),
+      settle(im).then((ok) => {
+        if (ok && live && im.classList.contains("hl-tray-img")) im.closest("li")?.setAttribute("data-ready", "");
+      }),
     );
     if (tray) {
       const s = new Image();
       s.src = tray.src;
-      each.push(s.decode().catch(() => undefined));
+      each.push(settle(s).then(() => undefined));
     }
     Promise.all(each).then(() => live && onReady?.());
     return () => {
@@ -124,7 +123,7 @@ export function AccessoryPanel({ a, index, total, labels, fmt, variant, setVaria
           <span className="hl-acc-thumbs" role="tablist" aria-label="Views">
             {a.gallery.map((gi, i) => (
               <button key={i} type="button" role="tab" aria-selected={i === active} className="hl-acc-thumb" onClick={() => setActive(i)} aria-label={gi.alt}>
-                <img src={gi.src} srcSet={gi.srcSet} sizes="96px" width={gi.width} height={gi.height} alt="" />
+                <img src={gi.src} srcSet={gi.srcSet} sizes="96px" width={gi.width} height={gi.height} alt="" onError={markFailed} />
               </button>
             ))}
           </span>
@@ -157,9 +156,8 @@ function AccImage({ img }: { img: GalleryImage }) {
     const el = ref.current;
     if (!el) return;
     let live = true;
-    el.decode()
-      .catch(() => undefined)
-      .then(() => live && setReady(true));
+    // a failed picture stays hidden over the plate tone, never a broken icon
+    settle(el).then((ok) => live && ok && setReady(true));
     return () => {
       live = false;
     };

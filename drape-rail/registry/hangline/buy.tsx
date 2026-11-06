@@ -4,6 +4,7 @@
 // Written for Hangline; Floodlit's pill had the same states, and was read, not imported.
 
 import { useEffect, useId, useRef, useState } from "react";
+import { markFailed } from "./room";
 import { Check, CloseIcon } from "./icons";
 import type { BagLine, Garment, HanglineLabels, Size, SizeChart } from "./types";
 
@@ -234,7 +235,7 @@ export function BagDrawer({ lines, labels, fmt, onQty, onRemove, onCheckout }: {
           {lines.map((l) => (
             <li key={l.key} className="hl-bag-line">
               <span className="hl-bag-thumb">
-                <img src={l.thumb.src} alt="" width={l.thumb.width} height={l.thumb.height} />
+                <img src={l.thumb.src} alt="" width={l.thumb.width} height={l.thumb.height} onError={markFailed} />
               </span>
               <span className="hl-bag-text">
                 <span className="hl-bag-name">{l.name}</span>

@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AddToBagPill, Price, SizeTiles, Swatches } from "./buy";
 import { Chevron, Heart } from "./icons";
+import { markFailed } from "./room";
 import type { Accessory, Colourway, GalleryImage, Garment, HanglineLabels } from "./types";
 
 type Fmt = (amount: number, currency: string) => string;
@@ -26,6 +27,10 @@ function decode(src: string, srcSet?: string, sizes?: string): Promise<void> {
   im.src = src;
   return im.decode().catch(() => undefined);
 }
+
+// a picture that fails is hidden over the plate tone (hangline.css), never shown as a broken icon (P7). The
+// detail mounts in the browser, after hydration, so its error events always arrive (L-NK3G).
+const failed = markFailed;
 
 type Shown = { img: GalleryImage; key: string };
 
@@ -114,7 +119,7 @@ export function Gallery({ cw, view, setView, labels, zoom, setZoom, reduced }: {
         aria-label={shown ? `${shown.img.alt}${canZoom ? `. ${zoom ? "Click to zoom out" : "Click to zoom in"}` : ""}` : undefined}
       >
         {leaving ? (
-          <img key={`out-${leaving.key}`} className="hl-g-img" data-out={leaving.dir > 0 ? "next" : leaving.dir < 0 ? "prev" : "fade"} src={leaving.img.src} srcSet={leaving.img.srcSet} sizes={sizes} width={leaving.img.width} height={leaving.img.height} alt="" aria-hidden="true" />
+          <img key={`out-${leaving.key}`} className="hl-g-img" data-out={leaving.dir > 0 ? "next" : leaving.dir < 0 ? "prev" : "fade"} src={leaving.img.src} srcSet={leaving.img.srcSet} sizes={sizes} width={leaving.img.width} height={leaving.img.height} alt="" aria-hidden="true" onError={failed} />
         ) : null}
         {shown ? (
           <img
@@ -127,6 +132,7 @@ export function Gallery({ cw, view, setView, labels, zoom, setZoom, reduced }: {
             width={shown.img.width}
             height={shown.img.height}
             alt={shown.img.alt}
+            onError={failed}
             style={zoom ? { transform: `scale(${scale})`, transformOrigin: origin } : undefined}
           />
         ) : null}
@@ -245,7 +251,7 @@ export function DetailPanel(props: {
                       }}
                     >
                       <span className="hl-wear-thumb">
-                        <img src={a.photo.src} alt="" width={a.photo.width} height={a.photo.height} />
+                        <img src={a.photo.src} alt="" width={a.photo.width} height={a.photo.height} onError={failed} />
                       </span>
                       <span className="hl-wear-name">{a.name}</span>
                       <span className="hl-wear-price">{fmt(a.price, a.currency)}</span>

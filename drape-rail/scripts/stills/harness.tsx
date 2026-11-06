@@ -2,7 +2,7 @@
 import { createRoot } from "react-dom/client";
 import InAPage from "../../registry/demos/in-a-page";
 import SmallRail from "../../registry/demos/small-rail";
-import Store from "../../registry/demos/store";
+import Store from "../../registry/demos/default";
 import type { HanglineStill } from "../../registry/hangline/types";
 
 const q = new URLSearchParams(location.search);

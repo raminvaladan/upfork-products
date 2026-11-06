@@ -280,6 +280,33 @@ try {
     }
   }
 
+  if (want("broken")) {
+    // P7: pictures that fail to load (a garment's front, a gallery view, a tray piece) are never shown broken
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    for (const pat of ["**/g02-front-*", "**/g01-back-*", "**/a02-top-*"]) await page.route(pat, (r) => r.abort());
+    await page.goto(url("theme=light&state=live"));
+    await page.waitForFunction("window.__done", null, { timeout: 20000 }).catch(() => undefined);
+    await wait(1200);
+    const brokenShown = () => page.evaluate(() => [...document.querySelectorAll(".hl img")].filter((im) => im.complete && im.naturalWidth === 0 && im.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && im.getBoundingClientRect().width > 0).map((im) => im.alt || im.src.split("/").pop()));
+    let b = await brokenShown();
+    ok("broken: no failed picture is drawn on the rail", b.length === 0, b.slice(0, 3).join(", "));
+    ok("broken: the pieces whose pictures loaded are drawn", (await page.evaluate(() => [...document.querySelectorAll(".hl-piece")].filter((p) => getComputedStyle(p).visibility !== "hidden").length)) >= 5);
+    await page.click(".hl-see");
+    await wait(1100);
+    await page.click('.hl-tab:has-text("Back")');
+    await wait(700);
+    b = await brokenShown();
+    ok("broken: a failed gallery view shows the plate, not a broken picture", b.length === 0, b.slice(0, 3).join(", "));
+    await page.click(".hl-detail .hl-back");
+    await wait(1000);
+    await page.click('.hl-switch-item:has-text("Accessories")');
+    await wait(1800);
+    b = await brokenShown();
+    ok("broken: the tray arrives, and its failed piece is not drawn", b.length === 0 && (await page.evaluate(() => document.querySelector(".hl")?.dataset.category)) === "accessories", b.slice(0, 3).join(", "));
+    await ctx.close();
+  }
+
   if (want("section")) {
     const { ctx, page, errors } = await open("theme=light&demo=section");
     const sec = await page.locator(".pg-rail").boundingBox();

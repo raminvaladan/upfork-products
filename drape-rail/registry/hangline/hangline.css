@@ -1881,6 +1881,11 @@
   transform: translate(-50%, -50%) rotate(var(--rot));
 }
 
+/* a picture that failed to load: the plate tone shows, never a broken-image icon (P7) */
+.hl img[data-failed] {
+  visibility: hidden;
+}
+
 /* until its picture is decoded (the tray loads on intent, P6) */
 .hl-tray-piece:not([data-ready]) {
   visibility: hidden;

@@ -575,10 +575,11 @@ The P5 checks had missed the first three: a new check now reaches every control 
 - **Small:** the unused `wall.relief` and `lqip` fields left the types. The old working name left the scripts (`HANGLINE_PHOTOS`).
 
 **Checked:**
-- `everywhere.mjs` 195 of 195:
+- `everywhere.mjs` 199 of 199 (after the poster fixes):
   - every control of the view on top can be reached at 14 sizes × 5 states;
   - touch, right to left, reduced motion, keyboard, a section, the preview frame;
-  - axe on 24 states.
+  - axe on 24 states;
+  - pictures that fail to load are never drawn broken (4 checks).
 - `flows.mjs` 41 of 41 in light and in dark.
 - `motion.mjs` 7 filmstrips, 0 problems.
 - `reflow.mjs` 24 of 24.
@@ -587,4 +588,57 @@ The P5 checks had missed the first three: a new check now reaches every control 
 - `nojs.mjs` 8 of 8 on the production build.
 - Contrast 22 states, 0 failures.
 
-**Lessons:** 66 in all (six in P7: 61–66).
+**The listing kit, on the ZIP itself** (details and sha256 in `LISTING.md`):
+- `drape-rail.zip` is made from a commit with `git archive` (autocrlf off, eol lf). Every file is byte-identical to the commit, with no CR. Git ignores it, as Pacewall's is.
+- **Importer on the unpacked ZIP:** 18 files, 3 demos, 78 assets (5.41 MB), no warnings.
+- **Code scan:** ok, no findings.
+- **The builder's preview build:** ok, 605,806 bytes, four posters.
+
+The posters showed two more things, both fixed (lesson 67):
+- **A failed picture was drawn:** the garments hung as broken-image icons with their alt text. Locally, http pictures on an https poster page are blocked.
+- **The card opened on the section demo:** the preview opens on the first demo, and the store demo is now `default.tsx`.
+
+The ZIP, importer, scan and build were run again after those fixes (`LISTING.md`).
+
+## §18 acceptance
+
+**Honesty**
+- [x] **Photographs and P1 stills approved:** Ramin made the pictures and approved the P1 stills on 2026-11-06 ("اره مورد تاییدمه بگو ادامه بده").
+- [x] **Pictures recorded:** every source picture has a `PHOTOS.md` row, and every AI-generated one is labelled. No logos, no designer pieces, no faces (the worn pictures show the garment without a person, as listed under known gaps).
+- [x] **Words and names:** `check-words` passes. Every invented name was web-searched at P1 (not a trademark search). No invented reviews, press or people.
+
+**The scene**
+- [x] **One camera:** every hook on the rail line in every frame (motion: 7 scenarios, 0 problems).
+- [x] **Shadows from one light:** a short piece in front of a long one reads as two pieces (P1 stills, approved).
+- [x] **Never see-through:** every garment layer is opaque in every frame of every move (motion, flows).
+- [x] **Clear of the header, panel and controls:** nothing in the scene crosses them (motion, flows; the reach check).
+- [x] **Stills at DPR 1 and 2, both themes:** inspected (P1, approved).
+- [x] **Not the same site as the reference:** side by side, it does not look like it (P1, approved by Ramin).
+
+**Motion**
+- [x] **Response and step time:** a command is answered in the next frame; a step settles in 0.767 s. Chained steps are one continuous move, and a mid-move command continues from the current position and speed (motion).
+- [x] **No hard cuts:** opening, gallery changes, the pan and the bag all move.
+- [x] **No text reflow during a move:** reflow 24 of 24.
+- [ ] **Every §14 budget:** idle frames are 0 and the numbers are in P6, but **not all budgets are met**:
+  - LCP on a phone with a 4x slower CPU is about 2.3 s;
+  - one long frame on choosing an accessory came in 1 of 3 passes;
+  - the machine was loaded.
+
+**Buying**
+- [x] **The whole buying path:** price, colour, size with stock, size guide, add to bag, bag and checkout callback, on the rail, in the detail and on the tray (flows; on the phone by touch in `vite-host.mjs`).
+- [x] **Controls and states:** no native dropdown; every pill state, including a rejected promise (`fail=1`); no layout shift.
+- [x] **Contrast:** at least 4.5:1 on real pixels, in 22 states, both themes (lowest 5.23:1).
+
+**Everywhere**
+- [x] **No sideways scroll:** at every listed size, and every control reachable (everywhere).
+- [x] **Every mode:** light, dark and auto; LTR and RTL; touch and mouse; reduced motion; no JavaScript. The purchase path works in each; without JavaScript it is the pieces' links.
+- [x] **Back and focus:** Back, Esc, browser back and deep links work, and focus returns to the piece.
+- [x] **UpFork's preview frame:** at 390 and 768 px with real scrollbars, a piece opens fully and the width holds.
+- [ ] **Phones:** every flow works by touch, a vertical swipe scrolls the page, and the pill stays above the bottom; the phone stills were approved at P1. **Not on a real phone:** emulated only. **Changed since the approval:** the open piece's card now scrolls itself, and is unchanged at rest.
+- [x] **Quality gates:** axe 0 violations on 24 states; console clean; no hydration warnings in StrictMode (12 of 12).
+- [x] **Hosts:** works inside a host page (the section demo), a Next.js app and a Vite app.
+- [x] **Import and listing kit:** importer clean, preview builds, code scan clean. The ZIP and listing files are in the component's own folder.
+- [ ] **V1–V22:** 21 closed in `docs/REFERENCE-FAULTS.md`. **V9 is open in the demo's data:** 10 places are stand-ins until their pictures exist.
+- [x] **Lessons:** `docs/LESSONS.md` has real entries from every phase (P0–P7).
+
+**Lessons:** 67 in all (seven in P7: 61–67).

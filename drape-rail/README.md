@@ -24,7 +24,7 @@ import Hangline from "./hangline/hangline";
 
 It has been run in a Next.js 16 app (server-rendered, StrictMode) and in a plain Vite app (StrictMode). Give it a box with a height: the whole window, or a section. On a phone it lays itself out as a page, so let it grow there (`height: auto` on its parents under 700 px, as the demo's `app/globals.css` does).
 
-**The demo store** is in `registry/demos/` (the full store, a section in a page, a small rail of eight) and `registry/ellund/` (its data, page styles and fonts). Read it as an example; it is not part of the component.
+**The demo store** is in `registry/demos/` (`default` is the full store, then a section in a page and a small rail of eight) and `registry/ellund/` (its data, page styles and fonts). Read it as an example; it is not part of the component.
 
 **Fonts:** the component loads none. It reads `--hl-display` (piece names, default Instrument Serif, then Georgia) and `--hl-text` (everything else, default the system font). Set them on `:root`. The demo loads Instrument Serif and Hanken Grotesk.
 
