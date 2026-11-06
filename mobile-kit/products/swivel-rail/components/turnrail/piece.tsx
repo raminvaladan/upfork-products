@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import Animated, { type SharedValue, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Path } from 'react-native-svg';
 
@@ -52,6 +52,8 @@ type Props = {
   name?: string;
   /** Where the rail is on screen (its slide beside a side panel) and the screen's width. */
   screen?: { offset: SharedValue<number>; width: number };
+  /** Its front picture has loaded. */
+  onFrontLoad?: (index: number) => void;
 };
 
 type Old = { src: Props['front']['source']; box: { left: number; top: number; width: number; height: number }; key: number };
@@ -61,7 +63,7 @@ const PERSPECTIVE = 900;
 // shows its right side beyond it: rotateY(-φ). The first strips turned it the other way, so the
 // leading edge came forward and poked out past the side photo at the wipe (LESSONS 20).
 
-function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagFont, hideFrontTag = true, big = false, swing, hide, reduceMotion, name, screen }: Props) {
+function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagFont, hideFrontTag = true, big = false, swing, hide, reduceMotion, name, screen, onFrontLoad }: Props) {
   const [failed, setFailed] = useState(false);
   const two = !!side;
   // Above the rail pictures' scale (tablets) the detail pictures are drawn, so nothing is enlarged.
@@ -92,13 +94,25 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
     return f ? 1 - 0.35 * smooth(1 - Math.abs(f.d)) : 1; // the piece in front hangs furthest out: softer
   };
 
+  // The numbers the styles below are made from, each a shared value of its own. Away from the front
+  // they stop changing (a piece in a bunch keeps its angle while the rail moves on), and a shared
+  // value set to the number it already holds tells no one, so those styles do not run again. Every
+  // style that read the frames itself was worked out and written to the page on every frame for
+  // every piece: about 250 style writes a frame, the slowest part of a drag (LESSONS 46).
+  const thV = useDerivedValue(() => thetaOf(frames.value[index]));
+  const bunchV = useDerivedValue(() => {
+    const f = frames.value[index];
+    return f ? Math.round(f.bunch * 200) / 200 : 0;
+  });
+  const liftV = useDerivedValue(() => liftOf(frames.value[index]));
+  const psiV = useDerivedValue(() => (swing ? Math.round((swing.value[index] ?? 0) * 100) / 100 : 0));
+
   // The piece swings about where its hook meets the rail, so the hook never leaves the rail's
   // curve: placed at that point, turned by the swing, then hung down by the hook's drop.
   const root = useAnimatedStyle(() => {
     const f = frames.value[index];
     if (!f) return { opacity: 0 };
-    const psi = swing ? swing.value[index] ?? 0 : 0;
-    return { opacity: 1, zIndex: f.z, transform: [{ translateX: f.x }, { translateY: f.y }, { rotate: `${psi}deg` }, { translateY: geo.drop }] };
+    return { opacity: 1, zIndex: f.z, transform: [{ translateX: f.x }, { translateY: f.y }, { rotate: `${psiV.value}deg` }, { translateY: geo.drop }] };
   });
 
   // ── The front face ─────────────────────────────────────────────────────────────────────────
@@ -138,32 +152,30 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
   };
 
   const frontStyle = useAnimatedStyle(() => {
-    const th = thetaOf(frames.value[index]);
+    const th = thV.value;
     return { zIndex: frontZ(th), transform: frontT(th) };
   });
   const frontShade = useAnimatedStyle(() => {
-    const th = thetaOf(frames.value[index]);
+    const th = thV.value;
     return { zIndex: frontZ(th) + 1, opacity: frontShadeOf(th), transform: frontT(th) };
   });
   const frontTone = useAnimatedStyle(() => {
-    const f = frames.value[index];
-    const th = thetaOf(f);
-    return { zIndex: frontZ(th) + 2, opacity: f ? 0.08 * f.bunch : 0, transform: frontT(th) };
+    const th = thV.value;
+    return { zIndex: frontZ(th) + 2, opacity: 0.08 * bunchV.value, transform: frontT(th) };
   });
-  const edgeStyle = useAnimatedStyle(() => ({ zIndex: 5, transform: edgeT(thetaOf(frames.value[index])) }));
-  const edgeShade = useAnimatedStyle(() => ({ zIndex: 6, opacity: 0.4, transform: edgeT(thetaOf(frames.value[index])) }));
+  const edgeStyle = useAnimatedStyle(() => ({ zIndex: 5, transform: edgeT(thV.value) }));
+  const edgeShade = useAnimatedStyle(() => ({ zIndex: 6, opacity: 0.4, transform: edgeT(thV.value) }));
   const sideStyle = useAnimatedStyle(() => {
-    const th = thetaOf(frames.value[index]);
+    const th = thV.value;
     return { zIndex: 30 - frontZ(th), transform: sideT(th) };
   });
   const sideShade = useAnimatedStyle(() => {
-    const th = thetaOf(frames.value[index]);
+    const th = thV.value;
     return { zIndex: 31 - frontZ(th), opacity: composite ? 0.2 * (1 - Math.sin(th * DEG)) : 0, transform: sideT(th) };
   });
   const sideTone = useAnimatedStyle(() => {
-    const f = frames.value[index];
-    const th = thetaOf(f);
-    return { zIndex: 32 - frontZ(th), opacity: f ? 0.08 * f.bunch : 0, transform: sideT(th) };
+    const th = thV.value;
+    return { zIndex: 32 - frontZ(th), opacity: 0.08 * bunchV.value, transform: sideT(th) };
   });
 
   // ── The wipe: two clip boxes that slide; their contents counter-slide and stay put ─────────────
@@ -172,34 +184,34 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
     const t = perspectiveTurn(geo, th);
     return t.right + 4 - t.wipe * (t.right + t.left + 8);
   };
-  const frontClip = useAnimatedStyle(() => (composite ? {} : { transform: [{ translateX: wipeAt(thetaOf(frames.value[index])) }] }));
-  const frontInner = useAnimatedStyle(() => (composite ? {} : { transform: [{ translateX: CLIP - wipeAt(thetaOf(frames.value[index])) }, { translateY: BIGH }] }));
-  const sideClip = useAnimatedStyle(() => (composite ? {} : { transform: [{ translateX: wipeAt(thetaOf(frames.value[index])) }] }));
-  const sideInner = useAnimatedStyle(() => (composite ? {} : { transform: [{ translateX: -wipeAt(thetaOf(frames.value[index])) }, { translateY: BIGH }] }));
+  const frontClip = useAnimatedStyle(() => (composite ? {} : { transform: [{ translateX: wipeAt(thV.value) }] }));
+  const frontInner = useAnimatedStyle(() => (composite ? {} : { transform: [{ translateX: CLIP - wipeAt(thV.value) }, { translateY: BIGH }] }));
+  const sideClip = useAnimatedStyle(() => (composite ? {} : { transform: [{ translateX: wipeAt(thV.value) }] }));
+  const sideInner = useAnimatedStyle(() => (composite ? {} : { transform: [{ translateX: -wipeAt(thV.value) }, { translateY: BIGH }] }));
 
   // ── Soft shadows from one light above and in front: down and a little behind (§6.3) ──────────
   const shadowFront = useAnimatedStyle(() => {
-    const f = frames.value[index];
-    const th = thetaOf(f);
+    const th = thV.value;
     const w = composite || !two ? 0 : perspectiveTurn(geo, th).wipe;
-    return { opacity: shadowOpacity * liftOf(f) * (1 - w), transform: [{ translateX: 3 }, { translateY: 8 }, ...frontT(th)] };
+    return { opacity: shadowOpacity * liftV.value * (1 - w), transform: [{ translateX: 3 }, { translateY: 8 }, ...frontT(th)] };
   });
   const shadowSide = useAnimatedStyle(() => {
-    const f = frames.value[index];
-    const th = thetaOf(f);
+    const th = thV.value;
     const w = composite ? 1 : perspectiveTurn(geo, th).wipe;
-    return { opacity: two ? shadowOpacity * liftOf(f) * w : 0, transform: [{ translateX: 3 }, { translateY: 8 }, ...sideT(th)] };
+    return { opacity: two ? shadowOpacity * liftV.value * w : 0, transform: [{ translateX: 3 }, { translateY: 8 }, ...sideT(th)] };
   });
 
   // The hook's curl is seen in full when the piece faces you and edge-on when it is side-on.
-  const curl = useAnimatedStyle(() => ({ transform: [{ scaleX: Math.max(0.16, Math.cos(thetaOf(frames.value[index]) * DEG)) }] }));
+  const curl = useAnimatedStyle(() => ({ transform: [{ scaleX: Math.max(0.16, Math.cos(thV.value * DEG)) }] }));
 
   // A tag hangs over its own piece, centred under the hanger, so it moves with the piece and never
   // lies over another one. Hung beside the hook, it faded over the neighbouring garment as the rail
   // moved (supervisor, strips A 13-15 and B 9-11; LESSONS 24). Only the front's neighbours show one.
-  const tagStyle = useAnimatedStyle(() => {
+  const tagO = useDerivedValue(() => {
     const f = frames.value[index];
-    if (!f) return { opacity: 0 };
+    if (!f) return 0;
+    // Beyond the front's neighbours a tag is never shown: 0, without reading anything that moves.
+    if (Math.abs(f.d) > 1.35) return 0;
     const away = hideFrontTag ? smooth((Math.abs(f.d) - 0.45) * 3) : 1;
     const near = 1 - smooth((Math.abs(f.d) - 1.1) * 5);
     // Centred on the piece's own reach, not its hook (a side photo's hook is off its middle), and
@@ -212,7 +224,9 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
     // And it waits for the rail to settle: moving with its piece was not enough, a wider piece
     // leaving the middle passed over a neighbour's tag (2.7 pt, mid-drag; LESSONS 24).
     const off = Math.abs(f.d - Math.round(f.d));
-    const resting = 1 - smooth((off - 0.02) * 14);
+    // And for its piece's swing to calm: turned 3 degrees with its piece, a tag reached 0.6 pt past
+    // the piece's still outline after three quick steps.
+    const resting = (1 - smooth((off - 0.02) * 14)) * (1 - smooth((Math.abs(psiV.value) - 0.6) / 0.8));
     const gone = hide && hide.value === index ? 0 : 1;
     const shift = (r - l) / 2 - tagW.value / 2;
     // A tag near a screen edge fades rather than show cut in half (the rail slides beside a panel).
@@ -221,8 +235,13 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
       const left = f.x + screen.offset.value + shift;
       inside = smooth((left - 4) / 12) * smooth((screen.width - 4 - left - tagW.value) / 12);
     }
-    return { opacity: fits ? away * near * resting * gone * inside : 0, transform: [{ translateX: shift }] };
+    return fits ? Math.round(away * near * resting * gone * inside * 1000) / 1000 : 0;
   });
+  const tagX = useDerivedValue(() => {
+    const [l, r] = extents(geo, thV.value);
+    return Math.round(((r - l) / 2 - tagW.value / 2) * 10) / 10;
+  });
+  const tagStyle = useAnimatedStyle(() => ({ opacity: tagO.value, transform: [{ translateX: tagX.value }] }));
   const body = useAnimatedStyle(() => ({ opacity: hide && hide.value === index ? 0 : 1 }));
 
   const ff = { left: -geo.hx * geo.wf, top: -geo.hyFront * geo.hf, width: geo.wf, height: geo.hf };
@@ -256,7 +275,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
 
   const frontLayers = (
     <>
-      <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, frontStyle]} onLoad={() => setReady(true)} testID={`front-${index}`}
+      <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, frontStyle]} onLoad={() => { setReady(true); onFrontLoad?.(index); }} testID={`front-${index}`}
         onError={() => setFailed(true)} />
       <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, { tintColor: '#000000' }, frontShade]} />
       <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, { tintColor: colours.surface }, frontTone]} />
@@ -320,7 +339,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tag, tagF
           <Path d={`M12 ${geo.drop + 12} L12 8`} stroke={colours.hook} strokeWidth={1.8} strokeLinecap="round" />
         </Svg>
       </View>
-      <Animated.View style={[styles.abs, { left: -12, top: -geo.drop - 10, width: 24, height: 22 }, curl]}>
+      <Animated.View style={[styles.abs, styles.curl, { left: -12, top: -geo.drop - 10, width: 24, height: 22 }, curl]}>
         <Svg width={24} height={22}>
           <Path d="M12 9 C12 1.5, 4.5 1.5, 4.5 8.5" stroke={colours.hook} strokeWidth={1.8} strokeLinecap="round" fill="none" />
         </Svg>
@@ -371,6 +390,9 @@ function Wipe({ index, old, ready, reduceMotion, onDone }: { index: number; old:
 }
 
 export const Piece = memo(PieceImpl);
+// Transform and opacity both, so Chrome updates a moving box's layer directly instead of laying
+// the rail's layers out again (LESSONS 46).
+const LAYER = (Platform.OS === 'web' ? { willChange: 'transform, opacity' } : {}) as object;
 /**
  * A rail tag's words grow with the phone's text size up to 1.15x, then stop: they repeat what the
  * card under the rail says in full, and a tag must stay inside its piece (§11 large text).
@@ -378,12 +400,15 @@ export const Piece = memo(PieceImpl);
 const TAG_TEXT_MAX = 1.15;
 
 const styles = StyleSheet.create({
-  root: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
+  // On the web each moving box is its own layer, so moving it is the compositor's work: left to
+  // Chrome, every frame of a drag repainted the rail and re-layered it, 4.7 ms a frame (LESSONS 46).
+  root: { position: 'absolute', left: 0, top: 0, width: 0, height: 0, ...LAYER },
   abs: { position: 'absolute' },
-  clip: { position: 'absolute', overflow: 'hidden' },
-  inner: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
+  clip: { position: 'absolute', overflow: 'hidden', ...LAYER },
+  inner: { position: 'absolute', left: 0, top: 0, width: 0, height: 0, ...LAYER },
   // A box of its own width: inside the piece's zero-width root, a tag's words wrapped one per line.
-  tagWrap: { left: 0, width: 120 },
+  tagWrap: { left: 0, width: 120, ...LAYER },
+  curl: { ...LAYER },
   // Placed by its left edge, not by flex alignment: in a right-to-left layout flex-start is the
   // right edge, and every tag sat up to 65 pt off its piece (the direction style did not take).
   tag: { position: 'absolute', left: 0, top: 0, borderWidth: StyleSheet.hairlineWidth, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 3, minWidth: 40 },

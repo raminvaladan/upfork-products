@@ -253,7 +253,7 @@ export function DetailSheet(p: DetailProps) {
           onLayout={(e) => { viewH.current = e.nativeEvent.layout.height; }}>
           <Animated.View style={shrink}>
             <Gallery key={g.id} shots={cw.gallery} hooks={hooks} box={L.box} colours={colours} accent={accent} labels={labels} textFont={fonts.text}
-              dismiss={p.dismiss} onDismiss={p.onClose} heroShown={p.heroShown} dir={p.dir} view={p.view} onLoaded={onLoaded} />
+              dismiss={p.dismiss} onDismiss={p.onClose} heroShown={p.heroShown} dir={p.dir} view={p.view} onLoaded={onLoaded} settled={p.up} />
             {swap ? (
               <Reveal key={swap.key} swap={swap} box={L.box} colours={colours} ready={loaded === swap.page} reduceMotion={p.reduceMotion} onDone={() => setSwap(null)} />
             ) : null}

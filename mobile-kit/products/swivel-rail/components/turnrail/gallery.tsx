@@ -68,9 +68,15 @@ type Props = {
   view?: SharedValue<number>;
   /** A page's picture has loaded (decoded on the web), so a reveal over it can start. */
   onLoaded?: (page: number) => void;
+  /** False while the sheet rises: only the first page is mounted until then. */
+  settled?: boolean;
 };
 
-function GalleryImpl({ shots, hooks, box, colours, accent, labels, textFont, dismiss, onDismiss, heroShown, dir, view, onLoaded }: Props) {
+function GalleryImpl({ shots, hooks, box, colours, accent, labels, textFont, dismiss, onDismiss, heroShown, dir, view, onLoaded, settled = true }: Props) {
+  // The other views wait until the sheet is up: mounting all five in the tap that opened it made
+  // that frame 138 ms, and the flight started one long frame late (LESSONS 46).
+  const [all, setAll] = useState(settled);
+  if (settled && !all) setAll(true);
   const n = shots.length;
   const last = Math.max(0, n - 1);
   const pos = useSharedValue(0);
@@ -254,10 +260,10 @@ function GalleryImpl({ shots, hooks, box, colours, accent, labels, textFont, dis
     <View>
       <GestureDetector gesture={gesture}>
         <View style={{ width: W, height: H, overflow: 'hidden' }} accessibilityRole="adjustable" accessibilityLabel={shots[0]?.alt} {...webProps}>
-          {shots.map((shot, i) => (
+          {shots.map((shot, i) => (i > 0 && !all ? null : (
             <Page key={shot.kind + i} i={i} shot={shot} hook={hooks[shot.kind]} box={box} pos={pos} scale={scale} panX={panX} panY={panY}
               zoomed={zoomed} colours={colours} dir={dir} heroShown={i === 0 ? heroShown : undefined} onLoaded={onLoaded} />
-          ))}
+          )))}
         </View>
       </GestureDetector>
       <View style={styles.views}>

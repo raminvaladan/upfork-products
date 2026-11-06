@@ -89,12 +89,13 @@ type Props = {
   /** Mount only these pieces (inclusive): what shows, and up to about eight deep in each bunch. */
   mount?: { lo: number; hi: number };
   screen?: { offset: SharedValue<number>; width: number };
+  onFrontLoad?: (index: number) => void;
 };
 
 /** The rail with every piece on it, placed by one function of the rail's position (geometry.ts). */
 export const RailView = memo(RailViewImpl);
 
-function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion, mount, screen }: Props) {
+function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion, mount, screen, onFrontLoad }: Props) {
   const ownGeos = useMemo(
     () => givenGeos ?? garments.map((g, i) => pieceGeometry(g, colourways?.[i] ?? 0, layout, frontOnly)),
     [givenGeos, garments, colourways, layout, frontOnly],
@@ -141,6 +142,7 @@ function RailViewImpl({ garments, colourways, width, height, layout, railPos, se
             reduceMotion={reduceMotion}
             name={g.name}
             screen={screen}
+            onFrontLoad={onFrontLoad}
           />
         );
       })}

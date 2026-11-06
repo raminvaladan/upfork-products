@@ -59,8 +59,8 @@ const VIEW_BAG_MS = 4000;
 /** Sheets keep their timing under reduced motion: the sheet steps, and only the dim fades (§12). */
 const SHEET_TIMING = { reduceMotion: ReduceMotion.Never };
 /** Pieces either side of the front kept mounted: what shows and about eight in each bunch (§13). */
-const MOUNT_PHONE = 2 + 8 + 3;
-const MOUNT_TABLET = 4 + 8 + 3;
+const MOUNT_PHONE = 2 + 8;
+const MOUNT_TABLET = 4 + 8;
 /** Each Turnrail names its own bag buttons, so two on one page never land in each other's. */
 let turnrails = 0;
 
@@ -104,6 +104,9 @@ function flightAt(rise: number, opening: boolean) {
  * piece's turn, place and swing follow from it on the UI thread. React renders when a move ends.
  */
 export default function Turnrail(props: TurnrailProps) {
+  // Counted for the test hook only: React renders during a move are a budget (§14, 0 in a drag).
+  const renders = useRef(0);
+  renders.current += 1;
   const { garments, chrome = 'full', storeName = 'Ostrel', dir = 'ltr', haptics = true } = props;
   const scheme = useScheme(props.scheme);
   const colours = useMemo(() => ({ ...COLOURS[scheme], ...props.theme }), [scheme, props.theme]);
@@ -212,8 +215,14 @@ export default function Turnrail(props: TurnrailProps) {
   // it is made, and a later const is not there yet.
   const stopRef = useRef<() => void>(() => undefined);
   const stopSwing = useCallback(() => stopRef.current(), []);
-  // The hint goes as soon as a swipe starts, not when it settles (§5).
-  const markMoved = useCallback(() => setMoved(true), []);
+  // The hint goes as soon as a swipe starts, not when it settles (§5). Once: set again at every drag
+  // it rendered Turnrail in the middle of a flick.
+  const movedRef = useRef(false);
+  const markMoved = useCallback(() => {
+    if (movedRef.current) return;
+    movedRef.current = true;
+    setMoved(true);
+  }, []);
   const openRef = useRef<() => void>(() => undefined);
   const openDetail = useCallback(() => openRef.current(), []);
 
@@ -245,13 +254,13 @@ export default function Turnrail(props: TurnrailProps) {
 
   const settled = useCallback(
     (i: number) => {
-      setMoved(true);
+      markMoved();
       if (haptics && CAN_BUZZ && i !== settledRef.current) Haptics.selectionAsync().catch(() => undefined);
       settledRef.current = i;
       if (props.index == null) setOwnIndex(i);
       if (i !== index) props.onIndexChange?.(i);
     },
-    [haptics, props, index],
+    [haptics, props, index, markMoved],
   );
 
   /** Aims the one spring at a piece; a move under way carries on from its speed. */
@@ -282,6 +291,7 @@ export default function Turnrail(props: TurnrailProps) {
       shape,
       drop: layout.drop,
       swingActive: () => swingFrame.isActive,
+      renders: () => ({ turnrail: renders.current, slots: slotRenders }),
       detail: () => ({ rise: rise.value, flight: flight.value, hide: hideIdx.value, hero: heroShown.value, flyer: flyerOn.value, dismiss: dismiss.value, from: heroFrom.value, bag: bagT.value, copy: copyOn.value }),
       // Holds the copy flying to the bag at one moment of its flight (0 to 1), for the strips.
       setBag: (t: number) => {
@@ -415,7 +425,11 @@ export default function Turnrail(props: TurnrailProps) {
     },
     [last, reduceMotion],
   );
-  const [cardH, setCardH] = useState<Record<number, number>>({});
+  // Each card's measured height, kept in a ref. A render follows only when the tallest card in the
+  // window changes: a new card reporting its height after a settle rendered Turnrail mid-flick.
+  const cardH = useRef<Record<number, number>>({});
+  const [, setTallTick] = useState(0);
+  const windowRef = useRef<number[]>([]);
 
   const g = garments[index];
   const setBag = (lines: BagLine[]) => {
@@ -829,10 +843,13 @@ export default function Turnrail(props: TurnrailProps) {
   // comes within four of its edge (moving it at every third piece mounted pieces mid-flick: 172 ms).
   const [center, setCenter] = useState(index);
   const centerAt = useSharedValue(index);
+  const windowed = n > 2 * reach + 1;
   useEffect(() => {
+    // Only when the window is in use: otherwise the extra render after each settle is wasted.
+    if (!windowed) return;
     centerAt.value = index;
     setCenter(index);
-  }, [index, centerAt]);
+  }, [index, centerAt, windowed]);
   useAnimatedReaction(
     () => Math.round(p.value),
     (now) => {
@@ -843,8 +860,20 @@ export default function Turnrail(props: TurnrailProps) {
     },
     [reach],
   );
-  const lo = n > 2 * reach + 1 ? Math.max(0, center - reach) : 0;
-  const hi = n > 2 * reach + 1 ? Math.min(last, center + reach) : last;
+  // At first only the front and two each side: their pictures are asked for first and nothing else
+  // competes with them; the rest fill in once the front's picture is in (§13 loading). The first
+  // render with every piece put the front's picture 0.5-0.75 s after the scripts on fast 4G.
+  const [warm, setWarm] = useState(false);
+  const warmUp = useCallback((i: number) => {
+    if (i === settledRef.current) setWarm(true);
+  }, []);
+  useEffect(() => {
+    if (warm) return undefined;
+    const t = setTimeout(() => setWarm(true), 1500);
+    return () => clearTimeout(t);
+  }, [warm]);
+  const lo = !warm ? Math.max(0, index - 2) : n > 2 * reach + 1 ? Math.max(0, center - reach) : 0;
+  const hi = !warm ? Math.min(last, index + 2) : n > 2 * reach + 1 ? Math.min(last, center + reach) : last;
   const mount = useMemo(() => ({ lo, hi }), [lo, hi]);
 
   // Short of room, the card drops its description first, then the swatch names (§11).
@@ -854,7 +883,14 @@ export default function Turnrail(props: TurnrailProps) {
 
   const cards: number[] = [];
   for (let k = Math.max(0, index - CARD_REACH); k <= Math.min(last, index + CARD_REACH); k++) cards.push(k);
-  const tallest = Math.max(0, ...cards.map((k) => cardH[k] ?? 0));
+  const tallest = Math.max(0, ...cards.map((k) => cardH.current[k] ?? 0));
+  windowRef.current = cards;
+  const onCardHeight = useCallback((k: number, h: number) => {
+    const before = Math.max(0, ...windowRef.current.map((c) => cardH.current[c] ?? 0));
+    cardH.current[k] = h;
+    const after = Math.max(0, ...windowRef.current.map((c) => cardH.current[c] ?? 0));
+    if (after !== before) setTallTick((t) => t + 1);
+  }, []);
 
   // The cards' handlers read the latest state through a ref, so the cards are built only when what
   // they show changes: opening or closing the detail re-rendered all seven, 150-240 ms in the
@@ -887,7 +923,7 @@ export default function Turnrail(props: TurnrailProps) {
     () => (
       <View style={{ height: tallest || undefined }}>
         {cards.map((k) => (
-          <CardSlot key={garments[k].id} k={k} cur={cur} prev={prev} t={turnT} onHeight={(h) => setCardH((m) => (m[k] === h ? m : { ...m, [k]: h }))}>
+          <CardSlot key={garments[k].id} k={k} cur={cur} prev={prev} t={turnT} onHeight={(h) => onCardHeight(k, h)}>
             {cardFor(k)}
           </CardSlot>
         ))}
@@ -916,7 +952,7 @@ export default function Turnrail(props: TurnrailProps) {
               <View style={{ position: 'absolute', left: 0, top: -topBar, width: railW, height: railBottom }} pointerEvents="none">
                 <RailView garments={garments} colourways={colourways} width={railW} height={railBottom} layout={layout} railPos={p} settle={settleV}
                   model="middle" colours={colours} scheme={scheme} dir={dir} formatPrice={formatPrice} marks={labels} tagFont={fonts.text} pool={false}
-                  frames={frames} geos={geos} swing={swing} hide={hideIdx} reduceMotion={reduceMotion} mount={mount} screen={screenAt} />
+                  frames={frames} geos={geos} swing={swing} hide={hideIdx} reduceMotion={reduceMotion} mount={mount} screen={screenAt} onFrontLoad={warm ? undefined : warmUp} />
               </View>
             </View>
           </GestureDetector>
@@ -1001,9 +1037,13 @@ const RAIL_ACTIONS = (labels: { next: string; previous: string; seePiece: string
  * 180 ms: never both at once (V8). All cards share one box as tall as the tallest, so nothing
  * below moves.
  */
+/** Card slot renders, for the test hook's count. */
+let slotRenders = 0;
+
 function CardSlot({ k, cur, prev, t, onHeight, children }: {
   k: number; cur: SharedValue<number>; prev: SharedValue<number>; t: SharedValue<number>; onHeight: (h: number) => void; children: ReactNode;
 }) {
+  slotRenders += 1;
   // It takes touches as soon as it is the card shown, mid-move, not when the move settles: until
   // then a press went to the old card, hidden under it (two chevron presses moved one piece).
   // Only this slot renders; its children are the same elements, so they do not.

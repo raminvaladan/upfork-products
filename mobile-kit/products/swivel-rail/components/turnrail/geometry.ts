@@ -285,11 +285,19 @@ export function railFrames(sizes: PieceSize[], shape: RailShape, p: number, mode
     const D = over > 0 ? pair(n - 2, n - 1) : pair(0, 1);
     for (let i = 0; i < n; i++) xs[i] -= over * D;
   }
+  // Stacking by rank: the piece nearest the front on top. A z from the distance itself changed on
+  // nearly every frame for every piece, and each change made Chrome repaint and re-layer the rail
+  // (LESSONS 46); a rank changes only when two pieces swap order, at the half-way points.
+  const order: number[] = [];
+  for (let i = 0; i < n; i++) order.push(i);
+  order.sort((a, b) => Math.abs(a - pc) - Math.abs(b - pc) || a - b);
+  const rank: number[] = new Array(n).fill(0);
+  for (let k = 0; k < n; k++) rank[order[k]] = k;
   for (let i = 0; i < n; i++) {
     const e = extents(sizes[i], thetas[i]);
     const [x, bunch] = bunchPlace(shape, shape.centre + dir * xs[i], e[0], e[1]);
     const d = i - pc;
-    out.push({ x, y: sagAt(shape, x), theta: thetas[i], z: 1000 - Math.round(Math.abs(d) * 10), bunch, d });
+    out.push({ x, y: sagAt(shape, x), theta: thetas[i], z: 1000 - rank[i], bunch, d });
   }
   return out;
 }

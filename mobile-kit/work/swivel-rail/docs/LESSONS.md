@@ -390,3 +390,54 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 - **Happened:** with 40 pieces, the window of mounted pieces moved whenever the front passed three pieces from its centre. Each move mounted new pieces (fifteen animated styles and three pictures each) in the middle of a flick: a 172 ms frame.
 - **Fix:** the window moves when the rail settles, a render at rest. Mid-move it moves only if the front comes within four pieces of its edge.
 - **Still open, for P6:** with 27 pieces mounted, a flick runs at a median of 25.6 ms (16.7 ms with 14 pieces), because every mounted piece's styles are worked out every frame.
+
+## P6: performance
+
+### 46. On the web a moving rail costs what the browser re-lays and Reanimated re-writes: give it layers, settled numbers and stacking by rank (kind: not-in-docs)
+
+- **Assumed:** with every motion on Reanimated's side and no React renders, a drag would run at 60 fps on the web.
+- **Happened (production build, installed Chrome):**
+  - A slow drag ran at a median of 23.9 ms a frame, p95 55.8 ms, with four frames of 54–116 ms.
+  - A trace put 4.7 ms a frame in Chrome's `Layerize`, plus 7,800 paints in 2 s: the rail was repainted and re-layered every frame.
+  - A CPU profile put the hottest script in Reanimated's web style writer. For every animated view, every frame it runs, it merges the whole previous style and converts it again: about 250 views a frame here.
+- **Why, part by part:**
+  1. Each piece's root, its wipe clip boxes and its tag moved by 2D transforms on boxes that were not layers of their own, so each move repainted them.
+  2. A piece's `zIndex` came from its distance to the front, which changed on nearly every frame for every piece. Each change is a new stacking order: repaint and re-layer.
+  3. Opacity changes on boxes not marked as changing opacity kept Chrome off its direct update path.
+  4. Every style read the rail's frames itself, so every one ran on every frame, even for a piece deep in a bunch whose angle never changes.
+- **Fixes:**
+  1. `willChange: 'transform, opacity'` on the web for every moving box in a piece (root, clips, the boxes inside them, tag, hook curl), and on the rail screen (LESSONS 27). Not on still layers: marked too, the opening's first frame grew.
+  2. `zIndex` by rank (1000 minus the place in distance order), which changes only when two pieces swap, at the half-way points.
+  3. Each piece derives the numbers its styles need (turn angle, bunch depth to 0.005, shadow lift, swing to 0.01°, tag opacity and place) as shared values of their own. A shared value set to the number it already holds tells no one, so away from the front those styles stop running. The root, which moves, still runs every frame.
+- **Evidence:**
+  - Over a slow drag, script went from about 1,020 to 440 ms, and `Layerize` from 4.7 to 3.0 ms a frame.
+  - Frame p95 on production: drag 55.8 → 19.0–20.4 ms, flick 24.9 → 17.4–18.9 ms, step 23.1 → 17.6–19.5 ms, close 16.8–17.6 ms, the bag flight 17.8–19.3 ms.
+  - 40 pieces (front ±10 mounted): flick median 34.7 → 16.7 ms.
+- **Do:** on the web, measure the trace before the code: style writes, paints and layering are where a many-layered component spends its frames.
+
+### 47. Measuring motion budgets: only the frames that move, the browser's own long frames, renders by hook, and a server that gzips (kind: tools)
+
+- **What gave honest numbers (`scripts/qa/perf.mjs`, `trace.mjs`, `profile.mjs`, `netperf.mjs`):**
+  - **One sampler per run.** A second sampler loop left running from the move before halved every interval (medians near 0 ms).
+  - **Moving frames only:** a frame counts when the rail's position, the sheet's rise or the bag copy's time changed since the frame before.
+  - **Long frames:** `long-animation-frame` entries that overlap those frames.
+  - **React renders:** counted through the opt-in test hook, Turnrail's and the card slots' separately.
+  - **Idle:** animation frames requested (`requestAnimationFrame` wrapped) and DOM changes over 4 s, after every timer has run out. "View bag" lasts 4 s, and an earlier idle window caught it.
+- **The first view needs a server that compresses.** The review server sent the JavaScript as is, 2 MB; a site sends 472 KB. A small Node server that gzips (`gzserve.mjs`) changed the first piece on fast 4G from 3.1–3.5 s to 1.9–2.8 s. It must key its cache by the file's time: once it served an old `index.html` that pointed at scripts no longer there.
+
+### 48. The first view and the opening: the front first, the rest when it is up (kind: design)
+
+- **First view (§13 loading, §14 2 s):**
+  - At first only the front and two on each side are mounted, so their pictures are asked for first. The rest fill in once the front's picture has loaded, or after 1.5 s.
+  - On fast 4G with a cold cache and gzip, the first piece showed at 1.9–2.4 s, median about 2.15 s.
+  - What is left is start-up: the scripts arrive at about 1.1 s, and evaluating the main bundle takes about 0.5 s on this busy machine.
+- **The opening:**
+  - The tap that opens a piece mounts the sheet, and mounting all five gallery views made that one frame 138 ms; the flight then started a frame late.
+  - The other four views now mount once the sheet is up: 115 ms.
+  - The flight's own frames run at about 17 ms. The tap's mount remains, before anything moves.
+
+### 49. A tag also waits for its piece's swing to calm (kind: design)
+
+- **Happened:** after three quick chevron steps the swing reached its 3.2° cap, and a neighbour's tag, turned with its piece, reached 0.6 pt past the piece's still outline while it swung: 5 frames in P6's re-run of P2's checks. In P2 the swing had peaked at 2.7°.
+- **Fix:** a tag's "resting" also needs its piece's swing under about 1°. The tags come in a moment later, as the swing settles.
+- **Evidence:** the chain and rubber-band moves again: 0 tag faults, hooks 0.001 pt, thinnest piece 0.355 of its front.

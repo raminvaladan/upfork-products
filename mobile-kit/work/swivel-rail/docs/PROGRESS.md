@@ -381,3 +381,54 @@ Ramin, verbatim: «آره، ادامه بده». Settled as recommended:
 - **Checks:** `npm run check -- swivel-rail`: no problems, no type errors, 476 KB gzipped, ready to pack.
 
 **Lessons: 45 entries in `LESSONS.md`** (20 design, 10 tools, 11 my-mistake, 4 not-in-docs).
+
+## P6: performance (2026-11-07)
+
+- **preflight and lessons:** L-JWFC read whole (judge and measure motion only on a production build). `search_lessons` for Reanimated web frame time with many animated styles: only L-78XY, already applied. Nothing on layerization: it is LESSONS 46.
+- **Conditions, said plainly:**
+  - Every number below is from the production export in installed Chrome (headless, `--use-angle=d3d11`) on this laptop, at 390 × 844 @2×.
+  - The machine was not quiet: Karvan's Playwright suite held the CPU at 40–50% throughout.
+  - Nothing was measured on a real phone.
+- **Built (LESSONS 46-49):**
+  - moving boxes on their own layers;
+  - stacking by rank;
+  - per-piece settled numbers, so far pieces' styles stop running;
+  - the front and two each side mounted first;
+  - the other gallery views mounted once the sheet is up;
+  - the "moved" flag set once;
+  - a card's height causing a render only when it changes the tallest;
+  - the mount window at front ±10 (±12 on a tablet);
+  - tags waiting for the swing to calm.
+- **The budgets (§14), last measurements (`perf.mjs`, two runs and a third after the last change; `netperf.mjs`, four runs):**
+
+| Budget | Target | Measured | Met |
+|---|---|---|---|
+| JavaScript, gzip, without CanvasKit (`npm run check`) | ≤ 600 KB | 477 KB | yes |
+| Pictures for the first view at 390 × 844 @2× | ≤ 1.2 MB | 112 KB (and 69 KB of font) | yes |
+| First piece shown, fast 4G, cold cache | ≤ 2 s | 1.9–2.4 s, median about 2.15 s (local server with gzip, busy machine) | no, by about 0.15 s |
+| Frame p95, slow drag (a turn by hand) | ≤ 17.5 ms | 19.0–20.4 ms | no |
+| Frame p95, flick | ≤ 17.5 ms | 17.4–18.9 ms | at the line |
+| Frame p95, chevron step (a turn) | ≤ 17.5 ms | 17.6–19.5 ms | no, by 0.1–2 ms |
+| Frame p95, the flight back (close) | ≤ 17.5 ms | 16.8–17.6 ms | yes |
+| Frame p95, the flight to the bag | ≤ 17.5 ms | 17.8–19.3 ms | no, by 0.3–1.8 ms |
+| Frame p95, the opening flight | ≤ 17.5 ms | about 17 ms for the flight's own frames; the tap before it mounts the sheet in 88–125 ms | the flight yes; the tap no |
+| The same at 4× CPU slowdown (reported) | — | medians 23–65 ms, p95 53–122 ms | no |
+| Long frames ≥ 50 ms during a move | 0 | 0–2 a move, 50–81 ms, not where they fall in each run; 0 in the close and most flights | no |
+| React renders during a drag or a turn | 0 | Turnrail 0 during a drag; 1 per spring move, in its last frame (the settle); card slots 2 per piece passed (which card takes touches, LESSONS 28) | Turnrail yes, the slots no |
+| Animation frames while idle | 0 | 0 animation frames and 0 DOM changes in 4 s, in every run | yes |
+
+- **40 pieces** (`cases?case=many`, front ±10 mounted): drag p95 20.9 ms, flick 18.1 ms, step 18.5 ms, the same as with 14.
+- **Before P6, for comparison** (the first harness run): drag p95 55.8 ms, flick 24.9, step 23.1, opening 26.9, close 16.9, bag 19.7; 40 pieces flick median 34.7 ms.
+- **Correctness after the changes, production:**
+  - P2's checks: chain, rubber band and slow drag, light and dark: hooks 0.001 pt, thinnest piece 0.355 of its front, 0 tag faults, 0 frames with two cards.
+  - P3 and P4's: 18 hand-overs, worst 0.03 pt; 6 swaps clean; 2 bag flights at 0.02 and 0.0 pt.
+  - Screens: 320 × 568, 390 × 844 and 844 × 390 with 0 overlaps and nothing cut off.
+- **Not met, and what is left:**
+  - The p95 targets are missed by 0.1–3 ms on the drag, the step and the bag flight, on a machine at 40–50% load from another test suite. A quiet machine or a real phone may meet them; that is not measured here.
+  - What remains in a frame is the browser's own work: `Layerize`, about 3 ms a frame with about 180 layers. Fewer layers would mean drawing the turn differently, which is P1's approved look.
+  - The opening's tap mounts the detail sheet in about 115 ms before the flight starts. Keeping one sheet mounted and only changing its piece would remove that, at the cost of memory while closed; not done.
+  - The 4× slowdown figures are 2–4 times over: a low-end phone's web view would run the rail at 25–40 fps.
+- **Files changed outside the product:** none.
+- **Checks:** `npm run check -- swivel-rail`: no problems, no type errors, 477 KB gzipped, ready to pack.
+
+**Lessons: 49 entries in `LESSONS.md`** (22 design, 11 tools, 11 my-mistake, 5 not-in-docs).
