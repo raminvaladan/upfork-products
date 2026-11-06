@@ -1853,7 +1853,7 @@ The three routes of PLAN's P6a, both languages, all `built`: `/account`, `/accou
 | P4c's earlier-day test alone, `--repeat-each=5`, and what moves | 01:44 | 01:52 |
 | The whole fixture suite, once, on mains: 427 of 429 | 01:52 | 03:04 |
 | The two failures: my countdown test fixed and 5 of 5 alone; P4a's home axe test 5 of 5 failed alone, and why | 03:04 | 03:11 |
-| PROGRESS, the commit and the push | 03:11 | 03:25 |
+| PROGRESS, the commit and the push | 03:11 | 03:13 |
 
 ### What was built
 
