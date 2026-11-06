@@ -142,10 +142,38 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
   passed 46 of 46 in 5.5 min. P1's `LocaleSwitcher`, untouched since P2b, so not P5a's; the cause under load isn't established.
   Also checked: the sample IBAN (mod 97 gives 80) and USDT address (base58check) both fail, PayPal's step explains and imitates
   nothing, no PCI badge, `noindex` on all three checkout routes, and no `/checkout` 404 allowance left in older specs.
+- From P5b: the Persian home's document is 101.0 KB against P4a's 100 (P5b's share about 0.7 KB). Reset, verify and two-factor
+  move their heading 97 px at 1440 with nothing waiting (CLS up to 0.0042), and `/500`'s copy button slides at 390 (0.0013).
+  Axe's target-size pair on the home with "Picked for you" at 1440 (P4a's hero tab against P3's logo, both off screen). Register's
+  English quote at 1440 reads 3.90:1 over Antelope Canyon, AA for 24 px but the lowest of 82. `public/og/photo.jpg` is a crop of
+  `hero-1` that `pnpm images:placeholders` doesn't swap yet. The manifest serves English with Persian in `translations`. The guard
+  runs in the browser, so a private page's HTML still reaches a guest (mock data only; `docs/CUSTOMIZATION.md` says to guard on the
+  server). P4c's `earlier-day.spec.ts` "next day, at 390" failed in both of P5b's e2e runs (CLS 0.0106 against 0.01), passed 5 of 5
+  alone and passed in the orchestrator's run: watch it in P6a. The OG image is about 1 MB of PNG: some apps skip a preview that
+  heavy (WhatsApp's limit is often given as about 300 KB, unmeasured here), so weigh a lighter card.
+- At the review, from P5b: its seven questions in `docs/PROGRESS.md`. The demo passwords shown by the chip (`travel-demo-2026`,
+  `staff-demo-2026`); staff always get the second step; the invented promises (two e-mails a month, maintenance's four lines, every
+  link's and code's lifetime, 30 days for a trusted device and for "Keep me signed in", "we never ask for your location"); the
+  CC BY-SA photograph on the OG card; no service worker, so `/offline` says nothing is saved; five Persian phrases («مرا به خاطر
+  بسپار», «صندوق دمو», «داریم سایت را سروسامان می‌دهیم», «این جاده به جایی نمی‌رسد؛ فعلاً», «برگزیده برای شما»); the auth pages'
+  photographs. Also: "Keep me signed in" starts ticked.
+- Seen by the orchestrator on P5b (2026-11-06): `safeNext` in de5163b let `/x/..//evil.example`, `/fa//evil.example` and eight
+  more through as `//evil.example`, and P5b's own fixture test then showed four of them taking the browser to `http://evil.example/`
+  after signing in. Fixed in d658544 (LESSONS P5b.14); the orchestrator's 12 such values and 19 older ones all give null now, and
+  site paths still pass. Re-run on d658544 (17:21 to 19:06 Iran, on mains): every check, 264 unit, e2e 46 of 46 in 8.3 min, 306
+  sitemap URLs, 404 fixtures in 1.5 h. On `next start`: 404 for unknown paths in both languages (`/404`, `/fa/404`, an unknown
+  tour), 200 and `noindex` on all 12 auth and system pages in both, no `value` on a password field in any page's HTML, no
+  third-party script on `/login`, the manifest and its five icons, and the OG image in both languages (the Persian one opened:
+  joined letters, right to left). P5b's time: 09:47 to 16:00 building and proving, plus about an hour for the fix.
 
 ## Notes for later phases (from the orchestrator)
 
-- **P5b and P6a (from P5a):** read P5a's Handover in `docs/PROGRESS.md` first. `tests/fixtures/checkout.spec.ts` allows exactly two
+- **P6a and P7a (from P5b):** read P5b's Handover in `docs/PROGRESS.md` first: the session and role API, the guard on `/account/*`
+  and `/admin/*` (how a new prefix gets it), `loadCurrentCustomer`, the claimed bookings, and where the home reads the onboarding
+  choices. Signing in to an unbuilt private page lands on its 404 until you build it; `LANDING` sends people home until then.
+  A traveler's two-step switch is P6b's security page. `next` goes through `safeNext` only: never read `?next=` anywhere else.
+
+- **P5b and P6a (from P5a; P5b's part done: the `/register` allowance is gone, `loadCurrentCustomer` reads the session):** read P5a's Handover in `docs/PROGRESS.md` first. `tests/fixtures/checkout.spec.ts` allows exactly two
   404s, `/register` (P5b) and `/account/trips/<ref>` (P6a): the phase that builds each route removes its allowance. P5b answers
   `loadCurrentCustomer(role)` from a real session and claims the guests' `customers` rows (matched by e-mail) on sign-up.
 
