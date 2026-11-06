@@ -146,7 +146,6 @@ export type TurnrailProps = {
   fonts?: { display?: string; text?: string };
   chrome?: 'full' | 'none';
   storeName?: string;
-  filters?: boolean;
   index?: number;
   defaultIndex?: number;
   onIndexChange?: (i: number) => void;

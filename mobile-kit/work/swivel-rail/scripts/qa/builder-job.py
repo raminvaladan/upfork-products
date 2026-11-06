@@ -1,0 +1,43 @@
+"""A job for UpFork's mobile builder (irinlayer/builder/build.mjs), made as the API makes one: the product's code under
+src/ at its paths, its demos in LISTING order, its packages beyond the workspace's, and its assets by path where UpFork
+would host them (here a local server), each picture with its size; posters allowed to fetch from that origin.
+
+python -I builder-job.py <work-dir> <asset-origin>
+"""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+work, origin = Path(sys.argv[1]), sys.argv[2].rstrip("/")
+product = Path(__file__).resolve().parents[4] / "products" / "swivel-rail"
+src = work / "src"
+if src.exists():
+    shutil.rmtree(src)
+for rel in ["components", "lib", "demos"]:
+    shutil.copytree(product / rel, src / rel)
+# The assets the import plan keeps: every file a require names (the 1x base files), as UpFork hosts them.
+assets = {}
+for f in sorted((product / "assets").rglob("*")):
+    if not f.is_file() or "@" in f.name or f.suffix in (".txt",):
+        continue
+    rel = f.relative_to(product).as_posix()
+    if f.suffix == ".ttf":
+        assets[rel] = {"url": f"{origin}/{rel}", "kind": "font"}
+    else:
+        w, h = Image.open(f).size
+        assets[rel] = {"url": f"{origin}/{rel}", "kind": "image", "width": w, "height": h}
+job = {
+    "format": "mobile",
+    "workDir": str(work),
+    "output": str(work / "preview.html"),
+    "title": "Turnrail",
+    "demos": ["store", "in-a-page", "front-only"],
+    "dependencies": ["expo-font"],
+    "assets": assets,
+    "posters": {"allow": [origin]},
+}
+(work / "job.json").write_text(json.dumps(job, indent=1), encoding="utf8")
+print(len(assets), "assets;", work / "job.json")

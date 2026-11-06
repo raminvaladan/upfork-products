@@ -85,7 +85,13 @@ def main() -> None:
             if fr3 > 1:
                 entry["capped"].append(f"rail@3x wants {fr3:.2f}x")
                 fr3 = 1.0
-            for name, f in ((f"{stem}@2x.webp", f2), (f"{stem}.webp", f2 / 2), (f"{stem}-rail.webp", fr / 2), (f"{stem}-rail@2x.webp", fr), (f"{stem}-rail@3x.webp", fr3)):
+            # Only the views that hang on the rail (front, side) get rail sizes and a shadow: a back,
+            # worn or close view is only ever in the gallery (16 unused files shipped before).
+            on_rail = stem.endswith("-front") or stem.endswith("-side")
+            sizes = [(f"{stem}@2x.webp", f2), (f"{stem}.webp", f2 / 2)]
+            if on_rail:
+                sizes += [(f"{stem}-rail.webp", fr / 2), (f"{stem}-rail@2x.webp", fr), (f"{stem}-rail@3x.webp", fr3)]
+            for name, f in sizes:
                 size = (max(1, round(master.width * f)), max(1, round(master.height * f)))
                 img = master.resize(size, Image.LANCZOS) if size != master.size else master
                 data, q = fit(img, sc["max_kb_2x"])
@@ -94,12 +100,14 @@ def main() -> None:
                 entry["files"][name] = dict(size=list(size), kb=kb, quality=q)
                 if "@2x" in name and kb > sc["max_kb_2x"]:
                     over.append(f"{name} {kb} KB")
-            shutil.copyfile(src / f"{stem}-shadow.png", out / f"{stem}-shadow.png")
+            if on_rail:
+                shutil.copyfile(src / f"{stem}-shadow.png", out / f"{stem}-shadow.png")
             entry["shadow_pad"] = info["shadow_pad"]
             entry["length_cm"] = spec["length"]
             manifest[stem] = entry
-            d2, r2 = entry["files"][f"{stem}@2x.webp"], entry["files"][f"{stem}-rail@2x.webp"]
-            print(f"{stem:12} detail@2x {d2['size']} {d2['kb']} KB q{d2['quality']}  rail@2x {r2['size']} {r2['kb']} KB" + (f"  capped: {entry['capped']}" if entry["capped"] else ""))
+            d2, r2 = entry["files"][f"{stem}@2x.webp"], entry["files"].get(f"{stem}-rail@2x.webp")
+            rail = f"  rail@2x {r2['size']} {r2['kb']} KB" if r2 else ""
+            print(f"{stem:12} detail@2x {d2['size']} {d2['kb']} KB q{d2['quality']}{rail}" + (f"  capped: {entry['capped']}" if entry["capped"] else ""))
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf8")
     if over:
         print("over budget:", ", ".join(over))

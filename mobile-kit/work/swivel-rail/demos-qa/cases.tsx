@@ -10,7 +10,8 @@ import type { Scheme } from '../lib/use-scheme';
 /**
  * The cases §11-§13 name, one per address, for checking by hand and by script (scripts/qa):
  * `?case=rtl` right to left with Persian words and prices, `many` forty pieces, `one` a single
- * piece, `long` long names, `broken` a picture that fails to load. Without one it is the store.
+ * piece, `long` long names, `broken` a picture that fails to load, `fail` an add the store refuses.
+ * Without one it is the store. A test screen: copy it into products/swivel-rail/demos/ to run it.
  */
 function which(): string {
   return Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('case') ?? '' : '';
@@ -83,6 +84,11 @@ function piecesFor(c: string): Garment[] {
   return garments;
 }
 
+/** The store's request, refused after 500 ms as a server might. */
+function refuse(): Promise<void> {
+  return new Promise((_, no) => setTimeout(() => no(new Error('That size has just sold out')), 500));
+}
+
 export default function Cases({ scheme = 'light' }: { scheme?: Scheme }) {
   const c = which();
   const [loaded] = useFonts({ InstrumentSerif: require('../assets/fonts/InstrumentSerif-Regular.ttf') });
@@ -92,7 +98,8 @@ export default function Cases({ scheme = 'light' }: { scheme?: Scheme }) {
     <SafeAreaProvider>
       <View style={styles.page}>
         <Turnrail garments={pieces} scheme={scheme} fonts={loaded && !rtl ? { display: 'InstrumentSerif' } : undefined} storeName={rtl ? 'اوسترل' : 'Ostrel'}
-          defaultIndex={c === 'many' ? 20 : c === 'one' ? 0 : 3} dir={rtl ? 'rtl' : 'ltr'} labels={rtl ? PERSIAN : undefined} formatPrice={rtl ? faPrice : undefined} />
+          defaultIndex={c === 'many' ? 20 : c === 'one' ? 0 : 3} dir={rtl ? 'rtl' : 'ltr'}
+          onAddToBag={c === 'fail' ? refuse : undefined} labels={rtl ? PERSIAN : undefined} formatPrice={rtl ? faPrice : undefined} />
       </View>
     </SafeAreaProvider>
   );

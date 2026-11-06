@@ -42,7 +42,7 @@ export default function InAPage({ scheme: asked }: { scheme?: Scheme }) {
               </View>
               {[
                 ['Free returns', 'Send any piece back within 30 days, in its original state, and we refund it in full.'],
-                ['Made to last', 'Every seam is taped or bound, and every button is sewn on by hand with a spare in the pocket.'],
+                ['Seams and buttons', 'Every seam is taped or bound, and every button is sewn on by hand with a spare in the pocket.'],
                 ['Care', 'Most of the rail can be washed cold and dried flat. The labels say which cannot.'],
               ].map(([h, t]) => (
                 <View key={h} style={styles.block}>
