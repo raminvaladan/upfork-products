@@ -2,6 +2,7 @@
 
 import { passwordMatches, whoIs } from "@/lib/auth/accounts"
 import { landingFor } from "@/lib/auth/guard"
+import { safeNext } from "@/lib/auth/next"
 import { issueToken, isTrusted, readFlow, updateFlow, type Pending } from "@/lib/auth/tokens"
 import { useRoleStore } from "@/stores/shell"
 
@@ -15,7 +16,8 @@ export type SignInStep = { step: "signed-in"; to: string } | { step: "verify" } 
 export function finishSignIn(pending: Pending): string {
   useRoleStore.getState().signIn({ role: pending.role, account: pending.account, remember: pending.remember })
   updateFlow((flow) => ({ ...flow, pending: undefined, inbox: undefined }))
-  return pending.next ?? landingFor(pending.role)
+  // `next` was checked when the step began; it's checked again here, the one place a sign-in leaves from (LESSONS P5b.14).
+  return safeNext(pending.next) ?? landingFor(pending.role)
 }
 
 /** Sends the second step's code to the demo inbox and remembers who's waiting for it. */

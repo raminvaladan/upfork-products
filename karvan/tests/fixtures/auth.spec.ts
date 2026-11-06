@@ -528,20 +528,41 @@ test.describe("guards", () => {
 
   test("every refused next lands on the safe default after signing in", async ({ page }) => {
     await prepare(page)
-    for (const evil of ["//evil.example", "https://evil.example", "/%5Cevil.example", "javascript:alert(1)", "%2F%2Fevil.example", "https%3A%2F%2Fevil.example"]) {
-      await page.evaluate(() => {
-        try {
-          localStorage.removeItem("karvan-role")
-        } catch {
-          // A first visit has no storage yet.
-        }
-      }).catch(() => undefined)
+    // Any request for the other site is answered here and written down, so a way out shows as what it is, not as a DNS error.
+    const left: string[] = []
+    // By host: a pattern on the whole address would also catch this site's own /login?next=…evil.example.
+    await page.context().route((url) => url.hostname === "evil.example", (route) => {
+      left.push(route.request().url())
+      return route.fulfill({ status: 200, contentType: "text/html", body: "<p>another site</p>" })
+    })
+    const values = [
+      "//evil.example",
+      "https://evil.example",
+      "/%5Cevil.example",
+      "javascript:alert(1)",
+      "%2F%2Fevil.example",
+      "https%3A%2F%2Fevil.example",
+      // One slash on a first look, two once the dot segment is resolved or the locale taken off (LESSONS P5b.14).
+      "/x/..//evil.example",
+      "/fa//evil.example",
+      "/fa%2F%2Fevil.example",
+      "/%2E%2E//evil.example",
+    ]
+    for (const evil of values) {
+      // Signed out on this site's own origin: after a way out, the page is the other site's, and its storage isn't ours.
+      await page.goto("/manifest.webmanifest")
+      await page.evaluate(() => localStorage.removeItem("karvan-role"))
       await page.goto(`/login?next=${encodeURIComponent(evil)}`)
       await ready(page, "login")
       await page.locator('[data-demo-chip="traveler"]').click()
       await page.locator("[data-sign-in]").click()
       await page.waitForURL((url) => url.pathname === "/", { timeout: 30_000 })
-      expect(new URL(page.url()).host, evil).toBe("localhost:6602")
+      // Where each one landed, in the run's log: the proof either way (LESSONS P5b.14).
+      // eslint-disable-next-line no-console
+      console.log(`next ${evil} -> ${page.url()}${left.length > 0 ? ` (asked the other site for ${left.join(", ")})` : ""}`)
+      // Soft, so one run says which of them leave, not only the first.
+      expect.soft(new URL(page.url()).host, evil).toBe("localhost:6602")
+      expect.soft(left.splice(0), evil).toEqual([])
     }
   })
 

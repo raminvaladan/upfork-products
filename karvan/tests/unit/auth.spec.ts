@@ -20,6 +20,10 @@ test.describe("where signing in may send someone", () => {
     expect(safeNext("/tours?style=beach#top")).toBe("/tours?style=beach#top")
     expect(safeNext("/fa/account")).toBe("/account")
     expect(safeNext("%2Faccount%2Ftrips")).toBe("/account/trips")
+    // Dot segments are resolved, and a path that resolves to one slash still passes.
+    expect(safeNext("/tours/../deals")).toBe("/deals")
+    expect(safeNext("/fa/tours/./kyoto?x=1")).toBe("/tours/kyoto?x=1")
+    expect(safeNext("/fa")).toBe("/")
     expect(loginHref("/account")).toBe("/login?next=%2Faccount")
     expect(loginHref("/")).toBe("/login")
   })
@@ -44,8 +48,20 @@ test.describe("where signing in may send someone", () => {
       "/login?next=/account",
       "evil.example",
       "",
+      // Each passes the first look (one slash, then not a slash) and resolves to two: by a dot segment, or once the locale is taken off.
+      "/x/..//evil.example",
+      "/fa//evil.example",
+      "/fa%2F%2Fevil.example",
+      "/fa///evil.example",
+      "/%2E%2E//evil.example",
+      "/a/%2e%2e//evil.example",
+      "/fa/.//evil.example",
+      "/tours/../..//evil.example",
+      "/.//evil.example",
+      "/fa/..//evil.example",
     ]
     for (const raw of evil) expect(safeNext(raw), raw).toBeNull()
+    for (const raw of evil) expect(loginHref(raw), raw).toBe("/login")
   })
 })
 

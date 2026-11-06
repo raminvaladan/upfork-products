@@ -1798,4 +1798,35 @@ Run on the final code, one run at a time on :6602, on mains.
 
 ### Lessons recorded
 
-P5b.1 to P5b.13 in `docs/LESSONS.md`: `next/og` and Persian (P5b.1, not in docs: shaped letters measured unshaped, words left to right, the ZWNJ, Latin marks; presentation forms and a `row-reverse` row fix all four); `crypto.subtle` missing on the LAN review server and a PBKDF2 five times faster (P5b.2, tools); a meter that counts character classes calls `Password1!` strong (P5b.3, design); React writes a controlled input's value into its attribute, so a controlled password is in the page's HTML (P5b.4, not in docs); a zod refinement that never ran beside an empty field (P5b.5); a mount effect that read the server snapshot (P5b.6); Base UI's checkbox gives its id to a hidden input in the window's corner (P5b.7, not in docs); `error.tsx` and the 404's client parts in every page's first load (P5b.8, not in docs); `next/og` draws nothing placed with `inset` (P5b.9, not in docs); a masked dark layer that bands over a sunset where a gradient of the dark colour doesn't (P5b.10, design); a step's success that clears the state its own page draws (P5b.11, design); a grid's auto rows sharing a short page's spare height with a band of fixed height (P5b.12, design); zod in the browser through one helper, P2a.5 again, and its guard widened (P5b.13, my-mistake). Four of the thirteen are `kind: design`.
+P5b.1 to P5b.14 in `docs/LESSONS.md`: `next/og` and Persian (P5b.1, not in docs: shaped letters measured unshaped, words left to right, the ZWNJ, Latin marks; presentation forms and a `row-reverse` row fix all four); `crypto.subtle` missing on the LAN review server and a PBKDF2 five times faster (P5b.2, tools); a meter that counts character classes calls `Password1!` strong (P5b.3, design); React writes a controlled input's value into its attribute, so a controlled password is in the page's HTML (P5b.4, not in docs); a zod refinement that never ran beside an empty field (P5b.5); a mount effect that read the server snapshot (P5b.6); Base UI's checkbox gives its id to a hidden input in the window's corner (P5b.7, not in docs); `error.tsx` and the 404's client parts in every page's first load (P5b.8, not in docs); `next/og` draws nothing placed with `inset` (P5b.9, not in docs); a masked dark layer that bands over a sunset where a gradient of the dark colour doesn't (P5b.10, design); a step's success that clears the state its own page draws (P5b.11, design); a grid's auto rows sharing a short page's spare height with a band of fixed height (P5b.12, design); zod in the browser through one helper, P2a.5 again, and its guard widened (P5b.13, my-mistake); a redirect target checked as typed and then resolved by `URL` into `//evil.example` (P5b.14, my-mistake, found by the orchestrator). Four of the fourteen are `kind: design`.
+
+### The second pass: a `next` that left the site (2026-11-06)
+
+The orchestrator ran `safeNext` on `de5163b` and found paths that pass the first look and resolve to two slashes. `/x/..//evil.example`, `/fa//evil.example`, `/fa%2F%2Fevil.example`, `/%2E%2E//evil.example`, `/a/%2e%2e//evil.example`, `/fa/.//evil.example` and `/tours/../..//evil.example` all came back as `//evil.example`, and `/fa///evil.example` as `///evil.example`. `loginHref` built `/login?next=%2F%2Fevil.example` from them (`.cache/qa/p5b/safe-next-before-fix.txt`).
+
+**It left the site.** The refused-next fixture test was given four of them, on the fixture build of `de5163b` (`--no-build`), with every request to the host `evil.example` answered by the test and written down. After the demo chip and Sign in, the browser was at `http://evil.example/` for all four, and the test's six older values stayed on `localhost:6602` (`.cache/qa/p5b/refused-next-before-fix.log`). My first two runs of this proof were wrong. The route matched `evil.example` anywhere in the address, so it also answered the site's own `/login?next=…`, and I first read that as the browser leaving. Matched by host, the third run is the one above.
+
+**The fix** (LESSONS P5b.14): `safeNext` checks again on the path it returns, after `URL` has resolved the dot segments and the locale is off: one slash, then not a slash or a backslash, or null. `finishSignIn`, the one place a sign-in leaves from, passes `next` through `safeNext` once more. What passed before still passes: `/tours/../deals` → `/deals`, `/fa/tours/./kyoto?x=1` → `/tours/kyoto?x=1`, `/fa` → `/`, and the old cases.
+
+| Stage | Start | End |
+|---|---|---|
+| Reading the report, the proof on `de5163b`'s build | 16:06 | 16:17 |
+| The fix, its tests and the lesson | 16:17 | 16:20 |
+| Fixture build, `auth.spec.ts` whole, the refused-next test `--repeat-each=5` | 16:20 | 16:36 |
+| typecheck, lint, unit | 16:41 | 16:52 |
+| Plain build and e2e | 16:52 | 17:06 |
+| P4c's earlier-day test alone, `--repeat-each=5` | 17:14 | 17:20 |
+| PROGRESS and the commit | 17:20 | 17:20 |
+
+| Check | Result |
+|---|---|
+| `tests/unit/auth.spec.ts` | 12 passed; "every way to name another site" now has ten such values, each null and each giving a plain `/login` |
+| `tests/fixtures/auth.spec.ts`, on a fresh fixture build | 27 passed (3.8m) |
+| The refused-next test, `--repeat-each=5` | 5 of 5, each value landing on `http://localhost:6602/` with no request to the other host. `-g refused` also took three other tests with "refused" in their names: 20 passed (7.2m) |
+| typecheck, lint, build | clean: `typecheck 0`, `lint 0`, `build 0` (16:56) |
+| test:unit | 264 passed (1.3m) |
+| test (e2e, plain build) | 45 passed, 1 failed (9.9m): P4c's `earlier-day.spec.ts` "with the browser on the next day, at 390" again, this time on `/` (0.0159: a block 46 px up, and one from the top to 802, where the phone's dock sits), where the first run's was `/fa/tours/kyoto-autumn-colours` (0.0106). Alone, `--repeat-each=5`: 5 of 5 (5.6m), as before |
+
+The whole fixture suite wasn't run again: the orchestrator's run on this commit is the whole run (BUILD-RULES "Time" 3).
+
+**Open, for the orchestrator or P8:** that earlier-day test failed in both of P5b's e2e runs (two workers), on two different pages, and passed 5 of 5 alone each time. It passed in P5a's run. I can't say P5b has nothing to do with it: the shell's header and session code is on every page. The two sources are above.
