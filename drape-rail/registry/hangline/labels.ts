@@ -1,6 +1,6 @@
-import type { DrapeLabels } from "./types";
+import type { HanglineLabels } from "./types";
 
-export const defaultLabels: DrapeLabels = {
+export const defaultLabels: HanglineLabels = {
   rail: "The rail",
   previous: "Previous piece",
   next: "Next piece",

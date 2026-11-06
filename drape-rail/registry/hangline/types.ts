@@ -7,6 +7,9 @@ export type HangerPhoto = {
   height: number;
   /** 0..1 of the photo: where the hanger's neck meets the drawn hook. */
   hook: [number, number];
+  /** The piece's height on the rail, relative to a typical jacket (1 = about 70% of the scene's height).
+   * Independent of the picture's resolution. Without it, the height in pixels over 900 is used. */
+  size?: number;
   /** Blurred alpha masks, for a piece near the wall and one pulled out from it. pad: how far (share of the
    * photo's width) each mask reaches beyond the photo on every side. */
   shadow: { near: string; far: string; pad?: number };
@@ -80,7 +83,7 @@ export type BagLine = {
   thumb: { src: string; width: number; height: number };
 };
 
-export type DrapeLabels = {
+export type HanglineLabels = {
   rail: string;
   previous: string;
   next: string;
@@ -117,7 +120,7 @@ export type DrapeLabels = {
   live: (index: number, total: number, name: string, price: string) => string;
 };
 
-export type DrapeProps = {
+export type HanglineProps = {
   garments: Garment[];
   accessories?: Accessory[];
   wall?: { src: string; relief?: string };
@@ -141,15 +144,15 @@ export type DrapeProps = {
   onCheckout?: () => void;
   saved?: string[];
   onSavedChange?: (slugs: string[]) => void;
-  labels?: Partial<DrapeLabels>;
+  labels?: Partial<HanglineLabels>;
   formatPrice?: (amount: number, currency: string) => string;
   dir?: "ltr" | "rtl";
   className?: string;
   /** Review only: a fixed state for still pictures. */
-  still?: DrapeStill;
+  still?: HanglineStill;
 };
 
-export type DrapeStill = {
+export type HanglineStill = {
   index?: number;
   hover?: number | null;
   open?: boolean;

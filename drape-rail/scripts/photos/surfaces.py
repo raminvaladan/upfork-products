@@ -19,7 +19,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "photos-work" / "surfaces"
-OUT = ROOT / "public" / "drape" / "room"
+OUT = ROOT / "public" / "hangline" / "room"
 OUT.mkdir(parents=True, exist_ok=True)
 
 

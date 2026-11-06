@@ -1,4 +1,4 @@
-"""Drape's photo pipeline, step 2: align, match, size and encode the cut-outs, and write the data modules.
+"""Hangline's photo pipeline, step 2: align, match, size and encode the cut-outs, and write the data modules.
 
     python scripts/photos/pipeline.py && python scripts/photos/export.py
 
@@ -41,7 +41,7 @@ SRC = Path(os.environ.get("DRAPE_PHOTOS", "C:/Ramin/irinlayer/Temp/garments"))
 WORK = ROOT / "photos-work"
 CUT = WORK / "cut"
 ALIGNED = WORK / "aligned"
-PUBLIC = ROOT / "public" / "drape"
+PUBLIC = ROOT / "public" / "hangline"
 DATA = ROOT / "src" / "data"
 for d in (ALIGNED, PUBLIC / "garments", PUBLIC / "accessories", DATA):
     d.mkdir(parents=True, exist_ok=True)
@@ -99,11 +99,14 @@ def register(moving: np.ndarray, fixed: np.ndarray) -> tuple[float, float, float
         iou = float((mw & fixed_solid).sum() / max(1, (mw | fixed_solid).sum()))
         return s, float(dx), float(dy), iou
 
-    for s in np.arange(0.85, 1.1505, 0.005):  # a back made in another chat can be 10% smaller or larger
+    # Every hanger photo is framed the same way (the piece about 85% of the height), so the two sources'
+    # heights give the scale to start from: a front enlarged 2x registers its 1x back near 0.5, not at 1.
+    s0 = fixed.shape[0] / moving.shape[0]
+    for s in np.arange(0.85 * s0, 1.1505 * s0, 0.005 * s0):  # a back made in another chat can be 10% off
         r = trial(float(s))
         if r[3] > best[3]:
             best = r
-    for s in np.arange(best[0] - 0.005, best[0] + 0.0051, 0.001):
+    for s in np.arange(best[0] - 0.005 * s0, best[0] + 0.0051 * s0, 0.001 * s0):
         r = trial(float(s))
         if r[3] > best[3]:
             best = r
@@ -188,7 +191,7 @@ def write_sizes(img: Image.Image, folder: Path, name: str, widths=WIDTHS, qualit
         for fmt, ext, q in (("WEBP", "webp", quality), ("AVIF", "avif", 58)):
             (folder / f"{name}-{w}.{ext}").write_bytes(encode(im, fmt, q))
         entries.append(w)
-    base = f"/drape/{folder.name}/{name}"
+    base = f"/hangline/{folder.name}/{name}"
     REPORT["sizes"][name] = {"source_w": w0, "widths": entries,
                              "kb_largest_webp": round((folder / f"{name}-{entries[-1]}.webp").stat().st_size / 1024, 1)}
     return {
@@ -210,7 +213,7 @@ def write_shadow(alpha: np.ndarray, folder: Path, name: str, sigma_share: float)
     rgba = np.zeros((*a.shape, 4), np.uint8)
     rgba[..., 3] = np.clip(a * 255, 0, 255).astype(np.uint8)
     (folder / f"{name}.webp").write_bytes(encode(Image.fromarray(rgba, "RGBA"), "WEBP", 70))
-    return f"/drape/{folder.name}/{name}.webp"
+    return f"/hangline/{folder.name}/{name}.webp"
 
 
 # ---------------------------------------------------------------- garments
@@ -274,13 +277,16 @@ def garment_photos(photo_ids: list[str]) -> dict:
         return pad
 
     hook = [round((hx - cx0) / (cx1 - cx0), 4), round((hy - cy0) / (cy1 - cy0), 4)]
+    # The piece's physical height, independent of the source's resolution: the canvas height in units of a
+    # 1168 px tall source, over the 900 units of a typical canvas. An enlarged picture keeps its size.
+    size = round((cy1 - cy0) * (1168.0 / h) / 900.0, 4)
     out = {}
     for pid, v in views.items():
         entry = {}
         f = crop(v["front"])
         Image.fromarray(f, "RGBA").save(ALIGNED / f"{pid}-front.png")
         img = Image.fromarray(f, "RGBA")
-        entry["photo"] = {**write_sizes(img, PUBLIC / "garments", f"{pid}-front"), "hook": hook,
+        entry["photo"] = {**write_sizes(img, PUBLIC / "garments", f"{pid}-front"), "hook": hook, "size": size,
                           "lqip": lqip(img),
                           "shadow": {"near": write_shadow(f[..., 3], PUBLIC / "garments", f"{pid}-shadow-near", 0.012),
                                      "far": write_shadow(f[..., 3], PUBLIC / "garments", f"{pid}-shadow-far", 0.035),
@@ -401,7 +407,7 @@ def main() -> None:
         p = ph["photo"]
         return {"name": cw["name"], "swatch": cw["swatch"],
                 "photo": {"src": p["src"], "srcSet": p["srcSet"], "width": p["width"], "height": p["height"],
-                          "hook": p["hook"], "shadow": p["shadow"], "lqip": p["lqip"],
+                          "hook": p["hook"], "size": p["size"], "shadow": p["shadow"], "lqip": p["lqip"],
                           "alt": f"{name_for_alt} in {cw['name'].lower()}, on a hanger"},
                 "gallery": gallery}
 
@@ -465,10 +471,10 @@ def main() -> None:
               "// source folder. Do not edit by hand: change the catalogue or the pictures and run the pipeline again.\n"
               "// A piece with standIn shows another slot's pictures and data until its own pictures exist.\n")
     (DATA / "garments.ts").write_text(
-        header + 'import type { Garment } from "@/registry/drape/types";\n\n'
+        header + 'import type { Garment } from "@/registry/hangline/types";\n\n'
         f"export const garments: (Garment & {{ standIn?: string }})[] = {ts(out)};\n", encoding="utf8")
     (DATA / "accessories.ts").write_text(
-        header + 'import type { Accessory } from "@/registry/drape/types";\n\n'
+        header + 'import type { Accessory } from "@/registry/hangline/types";\n\n'
         f"export const accessories: (Accessory & {{ standIn?: string }})[] = {ts(acc_out)};\n", encoding="utf8")
     (WORK / "export-report.json").write_text(json.dumps(REPORT, indent=1), encoding="utf8")
     print(json.dumps(REPORT["pairs"], indent=1))

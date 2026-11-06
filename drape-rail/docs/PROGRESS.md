@@ -235,3 +235,76 @@ Recommendation: stay with CSS 3D.
 6. **The piece names and the lines above.**
 7. **CSS 3D** (recommended) **or WebGL.**
 8. **The face-out arm** that holds the front piece: a design choice, shown in every still.
+
+
+## P1 approved (2026-11-06)
+
+The supervising session put the eight decisions to Ramin. His words: "اره مورد تاییدمه بگو ادامه بده".
+
+1. The look: approved as in the stills, desktop and phone.
+2. Resolution: Ramin will enlarge the five front pictures (g01, g01b, g02, g03, g04) 2× himself, in the same folder under the same names.
+   - Work does not wait for them; one re-run of the pipeline picks them up.
+   - The export now registers a back against a front of a different resolution (it starts from the sources' height ratio).
+   - Each piece gets a physical `size`, so an enlarged picture keeps its size on the rail.
+   - When they arrive they are checked at full size, and the new ratio of device pixels to source pixels is written here.
+3. The weak pictures stay for now as **known gaps in the demo data**, replaced by his next batch:
+   - `g01-back`: matte where the front is gloss;
+   - `g01-front`: two marks;
+   - `g01-worn`, `g04-worn`: no person;
+   - `g04-front`: dark backdrop;
+   - specks on `g01-close`, `g01b-close` and `g03-close`;
+   - `a02-close`: half the frame.
+4. Wall B (plaster_grey_04) and the silver oak tray, as shown.
+5. **The product is Hangline; the store is Ellund.**
+   - Hangline replaces Drape everywhere a buyer sees it: the component (`Hangline`, in `registry/hangline/hangline.tsx` and `hangline.css`), the types (`HanglineProps`, `HanglineLabels`), the package name (`hangline`), the demo titles and the public folder (`public/hangline/`).
+   - The CSS tokens and classes moved from `--dr-`/`dr-` to `--hl-`/`hl-` for the same reason. The brief's "styles keep only `--dr-` names" reads as `--hl-` from here on.
+   - The folder `drape-rail`, the ports (:6900, :6901) and the launch.json entries stay, so no path breaks.
+   - These notes keep "Drape" where they record history.
+6. The piece names and the two lines are approved.
+7. CSS 3D, not WebGL.
+8. The face-out arm stays.
+
+## P2: the rail moving (2026-11-06)
+
+**Lessons read:** L-MSWM (time the flick with `event.timeStamp`), L-JWFC (judge motion on a production build; the filmstrips here are in virtual time, so they do not depend on the server), L-X0AC (no prop that changes with the rail's position reaches the room, so it never re-renders while it moves).
+
+**Built:**
+
+- `rail.ts`: one number, u = index − rail position, places every piece: queued on the rail, along the rail to the arm's root, out along the arm to the front (turning to face you), then back along the arm and out along the rail to the frame's left edge. The arm is used by one piece at a time (LESSONS 27).
+- `motion.ts`:
+  - a critically damped spring on the rail position (ω 7.6 rad/s);
+  - a damped pendulum per piece, pushed by the rail's acceleration with a delay of 28 ms per place down the queue, soft-limited to about 3° (LESSONS 31);
+  - a spring per piece for the hover.
+  - A command mid-move only moves the target. Animation frames run only while something moves.
+- `room.tsx`: every piece, its shadows and the rail are rendered once, and `paint()` writes transforms straight to the DOM. React does not render while the rail moves. The one exception is the panel's words, which change once per step as the move passes its middle.
+- Input:
+  - the arrow buttons, and ← and → anywhere in the component;
+  - a click on a queued piece moves N steps in one motion (modified clicks open the link);
+  - drag and swipe with a flick, timed with `timeStamp`, with resistance past either end;
+  - the horizontal wheel or trackpad;
+  - the vertical wheel only with `wheel="rail"`;
+  - on touch, the axis is decided in the first 10 px (`touch-action: pan-y`).
+- Hover: a queued piece turns 16° towards you, the line behind it parts by 6% of the scene's height, and a tag with its name and price sits under its hem. The panel stays on the front piece (V7).
+- The panel's words: the old ones go up and out in 120 ms and the new ones come up in 180 ms, in a block of fixed size, and the counter rolls.
+
+**Proof** (`node scripts/stills/motion.mjs`, virtual time at 60 fps, every frame checked; filmstrip sheets in `.review/p2/filmstrip-*.jpg`, reports in `.review/p2/*-report.json`):
+
+| Scenario | Settles (within 0.02 of a piece) | Largest move per frame = largest speed per frame | Swing, as drawn | Problems |
+|---|---|---|---|---|
+| step | 0.767 s | 0.0468 = 0.0468 | 1.25° | 0 |
+| back | 0.767 s | 0.0468 = 0.0468 | 1.38° | 0 |
+| chain (three clicks 100 ms apart) | 1.067 s, one move | 0.1183 = 0.1182 | 2.49° | 0 |
+| reverse (two ahead, then back mid-move) | 1.15 s | 0.0995 = 0.0994 | 2.89° | 0 |
+| pick (a piece four ahead) | 0.983 s | 0.1873 = 0.1873 | 2.79° | 0 |
+| drag and flick | 1.017 s | 0.1143 = 0.1143 | 1.11° | 0 |
+| hover in and out | n/a | 0 | 0 | 0 |
+
+- The checks on every frame:
+  - **hooks:** the bar point read back from each piece's DOM transform lies on the rail's line or on the arm, within 0.02 px;
+  - **opacity:** every garment layer and everything above it is at opacity 1;
+  - **clearance:** no garment's box crosses the header or the panel's text edge, and neither does the hover tag.
+- A step takes 767 ms, inside the 650–800 ms window.
+- "No snap": in every scenario the largest change in position between two frames equals the largest speed, so the position never jumps.
+- Dark theme: step, chain and flick were run as well, with 0 problems.
+
+**Not yet:** reduced motion (P5 replaces the move with a 160 ms crossfade between opaque states), RTL (P5), and the phone's swipe in touch emulation (P5).

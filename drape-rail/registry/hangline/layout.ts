@@ -25,6 +25,7 @@ export type RoomGeometry = {
   railY: number; // y of the rail's top edge (where hooks sit)
   hookH: number; // drawn hook height at scale 1
   pxPerSource: number; // CSS px per source px of a garment canvas
+  frontHeight: number; // drawn height of a typical garment (photo size 1)
   front: Vec3; // where the front piece's hook rests on the arm (the curl's inner top)
   armRoot: Vec3; // where the arm meets the rail
   railStart: Vec3; // front-left end, just past the frame's left edge
@@ -73,7 +74,7 @@ export function roomGeometry(W: number, H: number, mode: Mode, stageW = W, stage
     W, H, stageW, stageH, P,
     ox: (phone ? 0.46 : 0.44) * W,
     oy: (phone ? 0.34 : 0.36) * H,
-    railY, hookH, pxPerSource, front, armRoot,
+    railY, hookH, pxPerSource, frontHeight, front, armRoot,
     railStart: armRoot, railEnd: armRoot,
     wallZ: 0,
     gap: (phone ? 0.085 : 0.078) * H,
@@ -82,7 +83,7 @@ export function roomGeometry(W: number, H: number, mode: Mode, stageW = W, stage
     visible: phone ? 6 : 11,
   };
   // the wall bracket, a little past the last visible piece
-  const endT = g.firstGap + g.gap * (g.visible + 0.6);
+  const endT = g.firstGap + g.gap * (g.visible + 0.9); // just past the last piece, which takes the wall's tone
   g.railEnd = railPoint(g, endT);
   g.wallZ = g.railEnd.z - 0.05 * H;
   // the front-left end: walk forwards until the rail is past the frame's left edge (or close to the camera)

@@ -3,8 +3,8 @@
 
 // Ellund: the full store page. A top bar with the store's name, the category switch, the bag and a pull-cord
 // for the lights; the rail and its panel below it, one screen tall.
-import Drape from "@/registry/drape/drape";
-import type { DrapeStill } from "@/registry/drape/types";
+import Hangline from "@/registry/hangline/hangline";
+import type { HanglineStill } from "@/registry/hangline/types";
 import { accessories } from "@/src/data/accessories";
 import { garments } from "@/src/data/garments";
 
@@ -19,18 +19,18 @@ export function PullCord({ dark, onToggle }: { dark: boolean; onToggle?: () => v
   );
 }
 
-export default function Store({ theme = "light", still }: { theme?: "light" | "dark" | "auto"; still?: DrapeStill }) {
+export default function Store({ theme = "light", still }: { theme?: "light" | "dark" | "auto"; still?: HanglineStill }) {
   return (
     <div className="ell-page" data-theme={theme}>
-      <Drape
+      <Hangline
         garments={garments}
         accessories={accessories}
         theme={theme}
         storeName="Ellund"
         eyebrow="New in, picked to wear now."
         heading="Fresh on the rail."
-        wall={{ src: "/drape/room/wall-relief.webp" }}
-        tray={{ src: "/drape/room/tray.webp" }}
+        wall={{ src: "/hangline/room/wall-relief.webp" }}
+        tray={{ src: "/hangline/room/tray.webp" }}
         wheel="rail"
         still={still}
         barExtra={<PullCord dark={theme === "dark"} />}

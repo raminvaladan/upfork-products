@@ -1,15 +1,15 @@
 // A plain page that renders one still of the store and says when its pictures are decoded. Review only.
 import { createRoot } from "react-dom/client";
 import Store from "../../registry/demos/store";
-import type { DrapeStill } from "../../registry/drape/types";
-import "../../registry/drape/drape.css";
+import type { HanglineStill } from "../../registry/hangline/types";
+import "../../registry/hangline/hangline.css";
 
 const q = new URLSearchParams(location.search);
 const theme = q.get("theme") === "dark" ? "dark" : "light";
 const state = q.get("state") ?? "rest";
 const index = Number(q.get("index") ?? 0);
 
-const STATES: Record<string, DrapeStill> = {
+const STATES: Record<string, HanglineStill> = {
   rest: { index },
   hover: { index, hover: 2 },
   detail: { index, open: true, view: "worn" },
@@ -23,6 +23,7 @@ const STATES: Record<string, DrapeStill> = {
 };
 
 document.documentElement.dataset.theme = theme;
+(window as unknown as { __HL_REVIEW__: boolean }).__HL_REVIEW__ = true;
 const root = createRoot(document.getElementById("root")!);
 root.render(<Store theme={theme} still={STATES[state] ?? STATES.rest} />);
 

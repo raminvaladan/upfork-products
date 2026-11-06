@@ -51,10 +51,10 @@ desk = []
 for state, label in (("rest", "rest"), ("hover", "a queued piece hovered"), ("detail", "the piece up close"), ("tray", "the tray"), ("tray-chosen", "the tray, a piece chosen")):
     for theme in ("light", "dark"):
         desk.append((f"1440x900-{theme}-{state}@1x.png", f"{label}, {'day' if theme == 'light' else 'evening'}"))
-sheet(desk, 2, 1100, ROOT / "docs" / "p1-sheet-desktop.png", "Drape P1, desktop 1440 x 900 (1x shown; 2x files in .review/p1)")
+sheet(desk, 2, 1100, ROOT / "docs" / "p1-sheet-desktop.png", "Hangline P1, desktop 1440 x 900 (1x shown; 2x files in .review/p1)")
 phone = []
 for state, label in (("rest", "rest"), ("detail", "detail"), ("detail-scrolled", "detail, scrolled"), ("guide", "size guide"), ("tray", "tray"), ("tray-chosen", "tray, chosen"), ("bag", "bag")):
     for theme in ("light", "dark"):
         phone.append((f"390x844-{theme}-{state}@1x.png", f"{label}, {'day' if theme == 'light' else 'evening'}"))
 phone.append(("320x568-light-rest@2x.png", "rest at 320 x 568, day"))
-sheet(phone, 7, 390, ROOT / "docs" / "p1-sheet-phone.png", "Drape P1, phone 390 x 844 (1x shown; 3x files in .review/p1)")
+sheet(phone, 7, 390, ROOT / "docs" / "p1-sheet-phone.png", "Hangline P1, phone 390 x 844 (1x shown; 3x files in .review/p1)")

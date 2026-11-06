@@ -185,3 +185,45 @@ What I did not know before building this, written down as it happened, first att
 - **Happened:** a web search for each proposed name found, among others, a Sorbe Ltd. trademark for women's jackets, Jinsun's "Veyra" jacket, Jacquemus' "Ovalo" sunglasses, By Parra's cargos for "Parro", Cherry Los Angeles beanies for "Cherri", Cordera's bucket hat for "Corda", and Taavi and Tavik sling bags for "Tavvy".
 - **Do:** search every name against its own product type ("name" + the garment), not just the name. Expect two or three rounds. The 21 names that passed are in `docs/PROGRESS.md` (P1).
 - **Evidence:** the searches of 2026-11-06, listed there.
+
+
+## P2: the rail moving (2026-11-06)
+
+### 27. Two hangers can never share the arm: give the arm to one piece at a time by the rail position (kind: design)
+
+- **The problem:** the front piece leaves along the arm, and the next one arrives along it. If both moved at once, two hangers would pass through each other on one bar, and their planes would cut across.
+- **Do:** one number, u = index − rail position, places every piece. The arm belongs to u in [−0.25, 0.5): the outgoing piece takes it from 0 down to −0.25, and the incoming one from 0.5 down to 0. Pieces are exactly one unit of u apart, so they are never on the arm together.
+  - The outgoing piece slides back along the arm and out along the rail to the frame's left edge.
+  - The incoming one slides from the first slot to the arm's root, then out to the front, turning to face you.
+  - For one instant in mid-step the front is empty, and it reads as a hand-over.
+- **Evidence:** `scripts/stills/motion.mjs`, the hooks check on every frame of seven scenarios: 0 problems.
+
+### 28. A rename by a quoted path missed the second address inside srcset (kind: my-mistake)
+
+- **Happened:** after `public/drape` became `public/hangline`, a replace of `"/drape/` fixed every `src`, but each `srcSet` holds a second address after a comma, with no quote before it. The first still logged four 404s.
+- **Do:** replace the bare path (`/drape/` → `/hangline/`), then grep for it. The still runner now logs the status and path of every failed response, so a 404 names itself.
+- **Evidence:** `.review/try`, first and second runs.
+
+### 29. Pieces fading into the depth still have boxes: they crossed into the panel (kind: design)
+
+- **Happened:** the pieces at the far end of the line take the wall's tone (they are never see-through), but their boxes reached 2 to 8 px past the panel's edge during a step. The filmstrip check caught it on frames 14 and 15.
+- **Do:** hide a queued piece beyond u = visible + 0.25. Check boxes against the panel's text edge (its padding), because the wall runs on under the panel's own box (LESSONS 22).
+- **Evidence:** `.review/p2/light-report.json`: 0 problems after the change.
+
+### 30. A leaving piece's soft shadow stayed on the wall after the piece had gone (kind: design)
+
+- **Happened:** at mid-step the outgoing piece is at the frame's left edge, far from the wall, so its shadow is the wide far mask, thrown down and right into the frame. It showed as a grey patch beside the empty front.
+- **Do:** a piece leaving through the left edge takes its shadow with it: the shadow fades over the last part of its way out (a shadow is not a garment, so it may fade).
+- **Evidence:** `.review/p2/filmstrip-light-step.jpg`, frame 12, before and after.
+
+### 31. A hard limit on the swing shows as a flat top when the push is big (kind: design)
+
+- **Happened:** picking a piece four places ahead, or reversing mid-move, pushes the pendulums harder than one step does. Clamped at 3°, they rode the limit for several frames and stopped like a hand on a hanger.
+- **Do:** keep the pendulum's own state free, and draw `3 · tanh(swing / 3)`. The angle approaches 3° smoothly and never flattens. One step draws about 1.2°, a chain of three 2.5°, and a big pick 2.8°.
+- **Evidence:** `.review/p2/light-report.json`, `maxSwingDeg`.
+
+### 32. Filmstrips in virtual time: stop the frame loop and advance the springs by hand (kind: tools)
+
+- **Do:** the review page sets `__HL_REVIEW__`, and the engine is exposed as `window.__hl`. The proof script stops its animation frames (`manual = true`), then for each frame calls `frame(1/60)`, which advances and paints, reads its checks from the DOM and takes a screenshot.
+- **Why this way:** real-time capture lets a slow screenshot stretch the motion. In virtual time every run gives the same 60 fps frames, and every frame is checked, not a sample.
+- **Evidence:** `scripts/stills/motion.mjs`. Two runs gave identical `frames.json`.

@@ -19,7 +19,7 @@ export function Hook({ height, id }: { height: number; id: string }) {
   const h = HOOK_VIEW.h * unit;
   return (
     <svg
-      className="dr-hook"
+      className="hl-hook"
       width={w}
       height={h}
       viewBox={`0 0 ${HOOK_VIEW.w} ${HOOK_VIEW.h}`}
@@ -29,10 +29,10 @@ export function Hook({ height, id }: { height: number; id: string }) {
     >
       <defs>
         <linearGradient id={`${id}-steel`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="var(--dr-steel-dark)" />
-          <stop offset="0.42" stopColor="var(--dr-steel-light)" />
-          <stop offset="0.6" stopColor="var(--dr-steel-mid)" />
-          <stop offset="1" stopColor="var(--dr-steel-dark)" />
+          <stop offset="0" stopColor="var(--hl-steel-dark)" />
+          <stop offset="0.42" stopColor="var(--hl-steel-light)" />
+          <stop offset="0.6" stopColor="var(--hl-steel-mid)" />
+          <stop offset="1" stopColor="var(--hl-steel-dark)" />
         </linearGradient>
       </defs>
       {/* stem from the neck up, the curl over the bar, a short turned-down tip */}

@@ -51,6 +51,7 @@ try {
       const logs = [];
       page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && logs.push(m.text()));
       page.on("pageerror", (e) => logs.push(`pageerror ${e.message}`));
+      page.on("response", (r) => r.status() >= 400 && logs.push(`${r.status()} ${new URL(r.url()).pathname}`));
       const [theme, state, index] = job.spec.split(":");
       await page.goto(`http://127.0.0.1:${port}/?theme=${theme}&state=${state}&index=${index ?? 0}`);
       await page.waitForFunction("window.__done", null, { timeout: 60000 });

@@ -1,5 +1,5 @@
 // A small static site for review stills: one esbuild bundle and public/. No Next, no dev server.
-// Written for Drape after Floodlit's scripts/stills/site.mjs (read, not imported).
+// Written for Hangline after Floodlit's scripts/stills/site.mjs (read, not imported).
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -30,10 +30,10 @@ export async function startSite(root) {
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ellund</title><link rel="icon" href="data:,">
 <style>@font-face{font-family:"Instrument Serif";src:url("/serif.woff2") format("woff2");font-weight:400;font-display:block}
 @font-face{font-family:"Hanken Grotesk";src:url("/text.woff2") format("woff2");font-weight:100 900;font-display:block}
-:root{--dr-display:"Instrument Serif",Georgia,serif;--dr-text:"Hanken Grotesk","Segoe UI",sans-serif}
+:root{--hl-display:"Instrument Serif",Georgia,serif;--hl-text:"Hanken Grotesk","Segoe UI",sans-serif}
 html,body{margin:0;height:100%}body{background:#ece8e1}html[data-theme=dark] body{background:#1c1b19}
 #root{height:100%}.ell-page{height:100%}
-.ell-cord{display:grid;place-items:start center;width:44px;height:44px;margin-top:-6px;color:var(--dr-muted)}
+.ell-cord{display:grid;place-items:start center;width:44px;height:44px;margin-top:-6px;color:var(--hl-muted)}
 @media (max-width:699px){html,body,#root,.ell-page{height:auto;min-height:100%}}</style>
 <link rel="stylesheet" href="/harness.css"></head><body><div id="root"></div><script type="module" src="/harness.js"></script></body></html>`,
   );

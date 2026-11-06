@@ -1,5 +1,5 @@
 {
-  "name": "drape",
+  "name": "hangline",
   "version": "0.1.0",
   "private": true,
   "description": "A clothing rail for fashion stores in React and CSS 3D: garments hang on a steel rail in true perspective, the piece in front faces you, and sizes, add to bag, an accessory tray and the bag live beside it.",
