@@ -11,7 +11,7 @@ import type { FieldProblem } from "@/lib/site/checkout"
 import { countryName, countryOptions, searchCountries } from "@/lib/site/countries"
 import { cn } from "@/lib/utils"
 
-import { FieldError, FieldLabel } from "./fields"
+import { FieldError, FieldLabel, type ErrorScope } from "./fields"
 
 /**
  * A themed country list with a search: nationality, billing country, a phone's country. Names are read from the browser only once a list opens or a value shows, never during hydration. What's typed goes through one normaliser, so «ايران» with an Arabic ي finds «ایران», and a Persian keyboard's digits don't break anything.
@@ -42,7 +42,7 @@ export function CountryPicker({
   onIntent?: () => void
   optional?: string
   /** Where the problem's code is worded: the checkout's messages, or the sign-in pages' (P5b). */
-  errorScope?: "checkout.errors" | "auth.errors"
+  errorScope?: ErrorScope
 }) {
   const t = useTranslations("checkout.country")
   const locale = useLocale() as Locale

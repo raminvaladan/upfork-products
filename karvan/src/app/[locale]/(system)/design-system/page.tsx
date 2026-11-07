@@ -10,6 +10,10 @@ import { pickMessages } from "@/lib/i18n/messages"
 import { getPathname } from "@/lib/i18n/navigation"
 
 import "flag-icons/css/flag-icons.min.css"
+import "@/styles/forms.css"
+import "@/styles/admin.css"
+import "@/styles/data-table.css"
+import "@/styles/kit-forms.css"
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/design-system">): Promise<Metadata> {
   const { locale } = await params
@@ -30,6 +34,8 @@ export default async function Page({ params }: PageProps<"/[locale]/design-syste
   setRequestLocale(locale as Locale)
   const [en, fa] = await Promise.all(LOCALES.map((id) => pickMessages(["common", "designSystem"], id)))
   const messages = { en, fa }
+  // The kit's form section (P7a) uses the checkout's country picker, which reads these three strings.
+  const { checkout } = (await pickMessages(["checkout"], locale as Locale)) as unknown as { checkout: { country: Record<string, string> } }
   // Alt texts and credits are server-only (src/lib/api/photos.server.ts): this page hands the client just the strings it shows.
   const ids = Object.values(DS_PHOTOS)
   const credits = creditsPage()
@@ -43,7 +49,7 @@ export default async function Page({ params }: PageProps<"/[locale]/design-syste
     summary: { photos: credits.photos.length, counts: credits.counts },
   }
   return (
-    <NextIntlClientProvider messages={messages[locale as Locale]}>
+    <NextIntlClientProvider messages={{ ...messages[locale as Locale], checkout: { country: checkout.country } } as never}>
       <DesignSystemPage messages={messages} photography={photography} />
     </NextIntlClientProvider>
   )

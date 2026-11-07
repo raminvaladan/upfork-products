@@ -2,7 +2,7 @@
 
 import { Bell, ChevronsLeft, Ellipsis, Globe, Plus, Search, Sparkles } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { lazy, Suspense, useState, useSyncExternalStore, type ReactNode } from "react"
+import { lazy, Suspense, useState, type ReactNode } from "react"
 
 import { Logo } from "@/components/brand/logo"
 import { BottomTabs } from "@/components/site/dock/bottom-tabs"
@@ -19,7 +19,7 @@ import { formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
 import { usePathname } from "@/lib/i18n/navigation"
 import { avatarSrc, useAvatar } from "@/lib/account/avatar"
-import { safeStorage } from "@/lib/safe-storage"
+import { createRail } from "@/lib/shell/rail"
 import { cn } from "@/lib/utils"
 import { useRoleStore } from "@/stores/shell"
 
@@ -27,22 +27,9 @@ import { ACCOUNT_NAV, type AccountNavItem } from "./nav"
 
 const MoreSheet = lazy(() => import("./more-sheet").then((module) => ({ default: module.MoreSheet })))
 
-// ---- The folded sidebar: the boot script sets the attribute before the first paint, CSS draws from it, React only reads it --------------
+// ---- The folded sidebar: the boot script sets the attribute before the first paint, CSS draws from it, React only reads it (shared with the console) --------------
 
-const RAIL = "data-account-rail"
-const RAIL_EVENT = "karvan:account-rail"
-const readRail = () => document.documentElement.hasAttribute(RAIL)
-const subscribeRail = (listener: () => void) => {
-  window.addEventListener(RAIL_EVENT, listener)
-  return () => window.removeEventListener(RAIL_EVENT, listener)
-}
-function setRail(folded: boolean) {
-  document.documentElement.toggleAttribute(RAIL, folded)
-  if (folded) safeStorage.setItem(STORE_KEYS.accountRail, "1")
-  else safeStorage.removeItem(STORE_KEYS.accountRail)
-  window.dispatchEvent(new Event(RAIL_EVENT))
-}
-const useRail = () => useSyncExternalStore(subscribeRail, readRail, () => false)
+const { useRail, setRail } = createRail({ attribute: "data-account-rail", key: STORE_KEYS.accountRail, event: "karvan:account-rail" })
 
 /** The person in the session: the demo's two from the shell's data, someone who signed up here from their own id (as the site header does). */
 function useMember() {

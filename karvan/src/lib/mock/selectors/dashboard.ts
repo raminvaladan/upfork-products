@@ -1,4 +1,4 @@
-import { addDays, diffDays, monthKeyOf, type ISODate } from "@/lib/clock"
+import { addDays, diffDays, monthKeyOf, type ISODate, type ISOInstant } from "@/lib/clock"
 import { byId, type Db } from "@/lib/mock/db"
 import type { DestinationCore, TourCore } from "@/lib/schemas/catalog"
 import type { Channel } from "@/lib/schemas/common"
@@ -296,9 +296,16 @@ export function channelPerformance(db: Db, range: DayRange) {
   })
 }
 
-/** §10.3 row 11. */
-export const recentActivity = (db: Db, limit = 12) =>
-  db.audit.slice(0, limit).map((event) => ({ event, actor: byId(db.staff, event.actorId) as Staff }))
+/**
+ * §10.3 row 11, newest first. The overlay adds a visitor's events after the seed's, so the order is taken from the time, not the array (P7a).
+ * `until`: the seed spreads today's events over the working day, so in the morning most are still ahead of the clock; what hasn't happened isn't activity.
+ */
+export const recentActivity = (db: Db, limit = 12, until?: ISOInstant) =>
+  db.audit
+    .filter((event) => until === undefined || event.createdAt <= until)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, limit)
+    .map((event) => ({ event, actor: byId(db.staff, event.actorId) as Staff }))
 
 export const teamOnDuty = (db: Db) => db.staff.filter((person) => person.onDuty)
 

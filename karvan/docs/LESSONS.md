@@ -3349,3 +3349,231 @@ await page.addInitScript({ path: ".cache/p6b/cover-init.js" })
 - fix: `TravelerForm` is `lazy()` in `travelers-page.tsx`, and `DocumentForm` moved to its own file (`document-form.tsx`) loaded the same way from `vault.tsx`; each button preloads it on hover and focus; `mb` moved to `lib/account/file-store.ts` for both.
 - check: The same measurement on the rebuilt plain build: "/account/travelers js 340.2 over shell 51.0" in both languages and widths, CLS 0.00000 to 0.00001; the travelers tests in `account-p6b.spec.ts` (add, edit, the vault with its file) in the whole fixture suite.
 - evidence: The two weight lines above.
+
+## P7a.1 — The type check ran out of memory on the console's first code: next-intl's typed keys, asked for namespaces `messages/en.json` didn't have yet
+- kind: tools
+- rule: Put a namespace's strings in `messages/en.json` (the type source of `src/types/next-intl.d.ts`) before, or with, the code that reads it. When `tsc` runs out of heap on new code, measure before blaming a library: take out what you suspect and compare `--extendedDiagnostics` (memory, instantiations), one change at a time.
+- applies_to: package: next-intl
+- packages: next-intl@4.14.9, typescript@6.0.3, @tanstack/react-table@9.3.1
+- assumed: TanStack Table 9's feature-typed generics were the cost (they are deep, and the DataTable was the newest, largest piece), so I gave the table light local types and wrote that down as the cause.
+- happened: The first `pnpm typecheck` on P7a's code (18:30) ended in "JavaScript heap out of memory" at about 2,040 MB after 207 s. A run that finished, before every string was in, printed "TS2590: Expression produces a union type that is too complex to represent." among its errors. With the DataTable's light types and the strings merged into the message files, it passed (1.55 GB, 52 s). Measured alone (`.cache/tsc-iso/`), the TanStack generics cost 90 MB and 0.76 s, so they were not it, and DECISIONS P7a.12 was corrected. At 23:45, on the final code: 1,120 MB, 58 s, 2.39 M instantiations. The same check with only `admin`, `adminPalette`, `adminShortcuts` and `adminInbox` taken out of `messages/en.json`, the state of the first run: out of heap again after about three minutes (exit 134).
+- why: The `Messages` type is `typeof en.json` (5,753 keys). `useTranslations("admin.dashboard")` and `t("…")` with a namespace the type doesn't have make TypeScript compare the argument against the union of every key path in the file, at each of the console's hundreds of calls, and the unions it builds for that outgrow the heap.
+- fix: The console's strings are in both message files (`messages/en.json`, `fa.json`, merged from `.cache/p7a-messages/` by `merge.mjs`); the DataTable keeps its light local types (they cost nothing and keep a list page away from v9's generics, DECISIONS P7a.12).
+- check: `pnpm typecheck` passes; `.cache/tsc-measure.sh` reproduces both numbers and restores `en.json` byte for byte. P7b–P7g: add a page's namespace to `en.json` first; 1.1 GB is the number to watch.
+- evidence: `.cache/tsc-measure.txt` (both runs), `.cache/tsc-missing.txt` (the out-of-memory run); PROGRESS, P7a.
+
+## P7a.2 — Six KPI cards with `auto-fill, minmax(11.5rem, 1fr)` fell five and one at 1440: the last card sat alone on a row
+- kind: design
+- rule: When a row holds a fixed number of cards (six KPIs), don't let `auto-fill` choose the column count: give it the divisors (2, 3, 6) at container widths, so a row is never five and one.
+- applies_to: other: KPI rows and any fixed set of cards in a grid
+- packages: tailwindcss@4.3.3, Chrome (installed, through Playwright 1.64.1)
+- assumed: `repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr))` would lay the six figures out evenly at any width.
+- happened: On the first review sheet (`.cache/qa/p7a/dashboard-1440.jpg`, both languages, both themes) the key figures card showed Gross bookings, Net revenue, Bookings, Travelers and Avg. order value in one row and Conversion rate alone under them, beside a hole as wide as four cards. The card's body is about 1,060 px at 1440 with the full sidebar, room for five columns of 11.5rem and a gap.
+- why: `auto-fill` fits as many columns as the width allows, never a number that divides the items.
+- fix: `.kpi-grid` is 2 columns, 3 from a 34rem container and 6 from 60rem, with `container-type: inline-size` on `.widget-body` (`styles/admin.css`), so it follows the card's own width, not the window's.
+- check: The next sheets at 1440 (six in a row) and 390 (two by three), both languages and themes.
+- evidence: `dashboard-1440.jpg` before; the sheets of the rebuilt build after (PROGRESS, P7a).
+
+## P7a.3 — A card's own tabs beside its title squeezed "Revenue and bookings" into three lines at 390, its description into eight
+- kind: design
+- rule: If a card's head holds its title, a tab strip and a menu, let the head wrap and give the title a basis (about 13rem): the tabs drop to a line of their own on a phone instead of starving the words.
+- applies_to: other: card or widget heads with in-card tabs
+- packages: tailwindcss@4.3.3, Chrome (installed, through Playwright 1.64.1)
+- assumed: The title's `flex: 1; min-width: 0` beside a fixed tab strip would be enough room on a phone.
+- happened: `.cache/qa/p7a/dashboard-390.jpg`: in English the title wrapped to "Revenue / and / bookings" and the description ran down a column about 70 px wide; the same in Persian on the other side. At 1440 the head looked right.
+- why: The tab strip (7D 30D 90D 12M) doesn't shrink, so everything left over went to the title, and on a 340 px card that was a sliver.
+- fix: `.widget-head { flex-wrap: wrap }`, the title block `flex: 1 1 13rem`, the tabs `order: 10` and the menu `order: 11`, so on a narrow card the tabs and the menu form a second line and the title keeps the first.
+- check: The sheets of the rebuilt build at 390 in both languages.
+- evidence: `dashboard-390.jpg` before; after in PROGRESS, P7a.
+
+## P7a.4 — A search hit "TRV-K7M4QZ، سارا احمدی" in one `dir="auto"` isolate read backwards in Persian: the reference's Latin set the line's direction
+- kind: design
+- rule: Don't join a Latin code and a Persian name into one string under `dir="auto"`: the first strong letter decides, and a Latin reference makes the whole line run left to right. Render the code and the name as two isolates, the code `dir="ltr"`.
+- applies_to: other: any list row that shows an id beside a name (search hits, notifications, tables)
+- packages: next-intl@4.14.9, Chrome (installed, through Playwright 1.64.1)
+- assumed: `<bdi dir="auto">` around "TRV-K7M4QZ، سارا احمدی" would show the name on the right, as Persian reads.
+- happened: `.cache/qa/p7a/palette-results-1440.jpg` in Persian: every booking and invoice hit read "TRV-… ، سارا احمدی" from the left, the Persian comma stranded between, while the customer hit beside it (a name alone) read correctly from the right.
+- why: `dir="auto"` takes the direction of the first strong character, here the T of TRV, so the isolate is LTR inside the RTL list.
+- fix: `SearchEntry.title` is the name alone; the palette draws bookings and invoices as `<bdi dir="ltr">{id}</bdi>`, `separator(locale)`, `<bdi dir="auto">{name}</bdi>` (`components/admin/shell/console-palette.tsx`).
+- check: The palette's sheet of the rebuilt build in Persian.
+- evidence: `palette-results-1440.jpg` before; after in PROGRESS, P7a.
+
+## P7a.5 — "Recent activity" would never show a booking made in the browser: the overlay appends created rows, and the selector took the array's first twelve
+- kind: my-mistake
+- rule: Over a seed plus an overlay, never take "the latest N" by position: sort by the record's own time first. An overlay that adds created rows after the seed's breaks any selector that trusted the seed's order.
+- applies_to: other: any mock backend that layers a visitor's changes over a seeded list (`applyCollection`)
+- packages: none (the book's own code)
+- assumed: `db.audit` is newest first, as the seed generates it, so `audit.slice(0, 12)` is the recent activity.
+- happened: Reading `applyCollection` (`lib/mock/apply.ts`) while writing the test "a booking made at /checkout shows in … the activity": it returns `[...patched, ...created]`, so the `booking.created` event the checkout writes lands after the seed's 1,000 events, and `recentActivity` (P2a's `slice(0, limit)`) could never reach it.
+- why: The seed sorts its events; the overlay doesn't sort, and shouldn't: it only knows rows.
+- fix: `recentActivity` sorts a copy by `createdAt`, newest first, before slicing (`lib/mock/selectors/dashboard.ts`).
+- check: `tests/fixtures/admin.spec.ts` "a booking made at /checkout shows in today's Bookings, the pipeline and the activity": the first activity row holds the new reference.
+- evidence: PROGRESS, P7a (the spec's run).
+
+## P7a.6 — `max-w-[44rem]` on a shadcn DialogContent did nothing above 640 px: the component's own `sm:max-w-md` still won
+- kind: tools
+- rule: To widen a shadcn/Base UI DialogContent, override the breakpoint class it sets (`sm:max-w-2xl`), not the plain one: `cn` merges `max-w-*` with `max-w-*`, but `sm:max-w-md` is another variant and wins from 640 px.
+- applies_to: shadcn@>=4.22 <5, cn@>=0.5 <1, tailwindcss@>=4 <5
+- packages: shadcn@4.23.0 (dialog.tsx), cn@0.5.1, tailwindcss@4.3.3
+- assumed: `className="max-w-[min(44rem,calc(100%-1.5rem))]"` replaces the dialog's width, as `cn` drops the conflicting class.
+- happened: `.cache/qa/p7a/shortcuts-1440.jpg`: the shortcuts dialog was about 300 px wide at 1440, every name wrapped ("New / booking"), in both languages and themes.
+- why: `components/ui/dialog.tsx` sets `max-w-[calc(100%-2rem)] sm:max-w-md`. tailwind-merge only treats classes as conflicting within the same variant, so the plain `max-w-[…]` replaced the plain one and `sm:max-w-md` stayed, and at 640 px and up it is the one that applies.
+- fix: `max-w-[calc(100%-1.5rem)] sm:max-w-2xl` on the shortcuts dialog, `sm:max-w-lg` and `sm:max-w-xl` on What's new and the diff review.
+- check: The shortcuts sheet of the rebuilt build at 1440.
+- evidence: `shortcuts-1440.jpg` before; after in PROGRESS, P7a.
+
+## P7a.7 — The destinations still drew nothing: `.topo` beside `.dest-still` made an absolute layer relative, and its SVG measured 696 by 0
+- kind: my-mistake
+- rule: Don't put the texture utilities (`.topo`, `.glass`, `.grain`) on an element whose position a layered class sets: they're unlayered and set `position: relative`, which beats `@layer components`. Put the utility on the box around it.
+- applies_to: other: Karvan's `styles/utilities.css` utilities with Tailwind v4 layers (P4a.6 is `.glass`'s case)
+- packages: tailwindcss@4.3.3, next@16.4.3
+- assumed: `.dest-still { position: absolute; inset: 0 }` in `@layer components` would hold with `topo` beside it, as the travel map's frame does (that frame is relative anyway).
+- happened: On every review sheet the top destinations card showed an empty panel beside its ranked list, in both themes; the DOM had the outlines (`data-dest-still="ready"`, the land path present). A probe read the SVG's box: "[ 696, 0, 'absolute' ]", the still's container 0 px tall.
+- why: `.topo { position: relative }` is outside any layer, so it wins over the layered `position: absolute`, and a relative box with only absolutely placed content is 0 px tall.
+- fix: `topo` moved to `.dest-map` (already relative), `.dest-still` keeps its own class only (`components/admin/dashboard/destinations.tsx`).
+- check: The same probe on the rebuilt build reads the SVG's height as the card's map height, and the sheets show the land and the bubbles.
+- evidence: `.cache/probe-map2.mts` before; PROGRESS, P7a after.
+
+## P7a.8 — axe failed the dashboard twice on its charts: `aria-hidden-focus` on a hidden Recharts drawing, then `nested-interactive` on a picture that held the legend's links
+- kind: my-mistake
+- rule: Don't hide a Recharts 3 drawing with `aria-hidden` (its layers carry `tabindex="-1"`, which axe counts as focusable inside a hidden region). Name the drawing alone as a picture (`role="img"` with the chart's name, on the Recharts container itself) and keep what sits beside it, a legend of links or a list, outside that element: a picture's children are presentational, so a link inside one is `nested-interactive`. Give the numbers a real table beside it, and take a `Pie`'s own tab stop away (`rootTabIndex={-1}`; it is 0 by default).
+- applies_to: package: recharts
+- packages: recharts@3.10.1, @axe-core/playwright@4.14.0
+- assumed: The chart is drawn twice, once as a picture and once as "View as table", so the picture could be `aria-hidden` like any decoration; then, that the frame's whole body could be the picture.
+- happened: The admin spec's axe test failed on its first combination, 1440 English light: "aria-hidden-focus figure[aria-describedby="_r_0_"] > .chart-frame-body", the revenue card's chart body. With `role="img"` on that body instead, the next two runs failed on "nested-interactive div[aria-label="Booking pipeline"]". I blamed the Pie's root tab stop first and took it away (`rootTabIndex={-1}`); the failure stayed. A probe listed the body's contents: the Recharts layers at `tabindex=-1`, and six `a.pipeline-row`, the legend, which links each status to its bookings.
+- why: Recharts 3 sets `tabIndex: -1` in `lib/zIndex/ZIndexPortal.js` (its z-index layers), `lib/component/TooltipBoundingBox.js` (the tooltip's wrapper) and on each sector in `lib/polar/Pie.js`, whose own layer takes `rootTabIndex` (0 by default; the only Recharts part with one). `aria-hidden-focus` counts any `tabindex`. `ChartFrame` wrapped all its children in the body, and the pipeline card's children are the donut and its legend.
+- fix: `components/charts/kit/frame.tsx`: the body is a plain box, and the frame hands its name down (`useChartPicture`); `components/charts/kit/charts.tsx` puts `role="img" aria-label` on each Recharts container (the combo, the bars, the donut with its hole), and the donut's `<Pie rootTabIndex={-1}>`. The legend, the funnel, the bar list and the heatmap are read as what they are.
+- check: axe in `tests/fixtures/admin.spec.ts` and `scripts/qa/admin.mts axe` report no serious or critical issue on any state.
+- evidence: `.cache/spec-run1.txt` test 10, `.cache/spec-run2.txt` and `.cache/spec-run3.txt` test 21 before; `.cache/probe-axe.mjs`; PROGRESS, P7a after.
+
+## P7a.9 — The design system page scrolled sideways by 315 px at 390: the heatmap's hidden cell labels escaped its scroll box
+- kind: design
+- rule: A scroll box whose cells hold `sr-only` text must be `position: relative` itself. `sr-only` is `position: absolute`; with no positioned box between it and the page, its containing block is outside the scroller, the scroller doesn't clip it, and the page's width grows to reach it.
+- applies_to: other: Tailwind's `sr-only` inside an `overflow-x: auto` wrapper (Meridian 4.2 is the same rule for a table)
+- packages: tailwindcss@4.3.3
+- assumed: `.kit-heat-wrap { overflow-x: auto }` around the 704 px heatmap would keep everything in it inside its 342 px.
+- happened: The review sheets said "ds-table/charts/forms 390 … scrolls sideways by 315px" in both languages. Hiding the heatmap brought the page back to 390; every ancestor of its table measured 342 px or less (`.cache/probe-ds5.mjs`).
+- why: Each cell's `<span className="sr-only">` label is absolutely placed. Its containing block was the first positioned ancestor, the page, so the labels sat at their cells' places 700 px across and widened the document; `overflow` clips only what the scroller contains as a containing block or as flow.
+- fix: `styles/admin.css`: `.kit-heat-wrap` and `.chart-table-wrap` are `position: relative`; `styles/data-table.css`: `.dt-root` too, for the select boxes' hidden labels.
+- check: the review sheets on the rebuilt build report no sideways scroll at 390 on `/design-system` in either language.
+- evidence: `.cache/qa-review1.txt` before; PROGRESS, P7a after.
+
+## P7a.10 — The phone's booking cards drew nothing: React Compiler cached `useWindowVirtualizer`'s first, empty list of rows
+- kind: my-mistake
+- rule: Put `"use no memo"` in any component that calls `useWindowVirtualizer` (or another TanStack Virtual hook besides `useVirtualizer`). The compiler's list of incompatible libraries names `useVirtualizer` only, so it leaves that hook's component alone and compiles this one, and the instance's methods are then read once.
+- applies_to: package: @tanstack/react-virtual
+- packages: @tanstack/react-virtual@3.14.24, next@16.4.3 (`reactCompiler: true`)
+- assumed: L-PF6D's warning would come for every TanStack Virtual hook, and silence meant the window virtualiser was safe. The table body's `useVirtualizer` raised it; the card list's `useWindowVirtualizer` raised nothing.
+- happened: The 390 sheets of `/design-system` showed the DataTable's toolbar and "320 bookings" over an empty space in both languages. A probe on the rebuilt build read `{"mode":"cards","cards":0}` with the list scrolled into view. Measuring the list's offset again on every body resize (my first guess) changed nothing.
+- why: `babel-plugin-react-compiler` marks only `useVirtualizer` as `knownIncompatible` ("TanStack Virtual's `useVirtualizer()` API returns functions that cannot be memoized safely"). `useWindowVirtualizer` returns the same instance on every render, so the compiled `CardList` memoised `virtualizer.getVirtualItems()` against it and kept the first render's empty array.
+- fix: `components/data-table/data-table.tsx`: `CardList` starts with `"use no memo"` and a comment. Its offset is also measured again on body and window resizes, since the kit's sections above it arrive late.
+- check: `tests/fixtures/admin.spec.ts` "cards follow the table's own width" sees a card visible after narrowing the table's column; `.cache/probe-ds6.mjs` counts cards in view at 390 in both languages; the 390 sheets show them.
+- evidence: `.cache/probe-ds6.mjs` before and after; PROGRESS, P7a.
+
+## P7a.11 — "Clear all" left the status filter on: one `setFilterValue` per column, each reading the same old filters from the address
+- kind: my-mistake
+- rule: When a TanStack Table's filters live in the address (nuqs) and its `onColumnFiltersChange` applies the updater to the state it last rendered, never change several columns in a loop: each call starts from the same old state and the last write wins. Write the whole new state once (`f: null`).
+- applies_to: package: @tanstack/react-table
+- packages: @tanstack/react-table@9.3.1, nuqs@2.10.2
+- assumed: `for (const spec of facets) column.setFilterValue(undefined)` clears every facet, as it does with the table's own state.
+- happened: The admin spec's DataTable test: after the pending facet and "Clear all", searching "sara ahmadi" read "0 of 320 bookings" instead of 7. A probe of the same search on a fresh page read 7 in both languages.
+- why: The table's state comes from the address, which updates after the render; every updater in the loop received the filters with `status~pending` still in them, the first call removed status, the second (channel) put it back with channel removed.
+- fix: `components/data-table/toolbar.tsx` takes `onClearAll`; `data-table.tsx`'s `clearAll` empties the search and writes `f` and `view` as null in one `setUrl`. The no-match state's button uses the same handler.
+- check: `tests/fixtures/admin.spec.ts` "multi-sort, facets with counts, search in both languages…" passes.
+- evidence: `.cache/spec-run1.txt` test 8 before; PROGRESS, P7a after.
+
+## P7a.12 — A keyboard move in dnd-kit did nothing in the test, and worked whenever I watched it: the arrow arrived before the sensor listened
+- kind: my-mistake
+- rule: In a test of dnd-kit's keyboard drag, wait for the lift (`aria-pressed="true"` on the handle, or the live region's "picked up" line) before the first arrow, and for the announced place before the drop. `KeyboardSensor` adds its keydown listener in a `setTimeout` after Space, so an arrow sent at once is lost.
+- applies_to: package: @dnd-kit/core
+- packages: @dnd-kit/core@6.3.1, @playwright/test
+- assumed: `press("Space")`, `press("ArrowLeft")`, `press("Space")` is what a person does, so it is a fair test.
+- happened: "drag and the keyboard rearrange" failed in both whole runs with "Expected: < 2, Received: 2": the card never moved. A probe outside the test moved it to place 1, and the same test with three page reads between the keys passed: the reads were the delay.
+- why: `node_modules/@dnd-kit/core/dist/core.esm.js`, `KeyboardSensor.attach()`: `setTimeout(() => this.listeners.add(EventName.Keydown, this.handleKeyDown))`. Playwright's presses come within the same task, ahead of that timeout. A person's second key is tens of milliseconds later, so nothing is wrong in the product.
+- fix: `tests/fixtures/admin.spec.ts`: after Space, `toHaveAttribute("aria-pressed", "true")` and the live region's "place 3 of 11"; after the arrow, "place 1 of 11"; after the drop, "dropped at place 1 of 11". The announcements are the console's own words (`admin.dashboard.dragOver`, `dragEnd`), so the test reads what a screen reader hears.
+- check: the test alone and in the whole spec passes.
+- evidence: `.cache/spec-run2.txt` test 14 before; PROGRESS, P7a after.
+
+## P7a.13 — "Recent activity" showed "Mina Sohrabi created booking TRV-8A24WG in 39 minutes": the seed's today runs into the evening, and the clock hadn't got there
+- kind: design
+- rule: A list of what has happened (activity, an audit trail, "latest") filters the book by now (`nowInstant()`) before it sorts. The seed spreads today's events over the day (its own lines from 06:00 to 21:59, bookings at their own times), so until late evening some are still ahead of the clock, and newest-first puts them on top.
+- applies_to: other: Karvan's mock book (`lib/mock/gen/relations.ts` `buildAudit`, bookings' `createdAt`) and every console list ordered by time
+- packages: next@16.4.3
+- assumed: Everything in the seed is in the past, as the seed's "today" is the demo's day.
+- happened: The admin spec's checkout test failed on its last line: the activity's first row was "Mina Sohrabi created booking TRV-8A24WGin 39 minutes", a seed booking stamped later that evening, above the booking the test had just made (P7a.5's fix put the newest first, and the newest was in the future).
+- why: `buildAudit` stamps each seed booking's line with the booking's own `createdAt`, and the other lines with `instantOn(day, 6..21, minute)`; the run was at about 19:50 Istanbul time (20:20 on this laptop), and that booking's seed time was 39 minutes later.
+- fix: `lib/mock/selectors/dashboard.ts` `recentActivity(db, limit, until)` leaves out events after `until`; `lib/api/operations.ts` passes `nowInstant()`, the same moment the book stamps a visitor's records with, so a booking just made is never after now. Unit test in `tests/unit/admin.spec.ts`: at 09:00 the seed has later events, and none of them is shown.
+- check: `tests/unit/admin.spec.ts` "recent activity is newest first and holds nothing later than now"; `tests/fixtures/admin.spec.ts` "a booking made at /checkout shows in today's Bookings, the pipeline and the activity".
+- evidence: `.cache/spec-run2.txt` test 12 before; PROGRESS, P7a after. For P7b–P7g: the bookings list's "newest", the audit log (P7g) and the inbox read the same seed.
+
+## P7a.14 — The KPI sparklines ran past their cards at 390: a fixed 5.5rem beside the delta, in a card with 126 px for both
+- kind: design
+- rule: A small chart beside a figure in a card that can be half a phone wide gets a flex basis, not a fixed width: `flex: 0 1 <width>; min-inline-size: 0`. `flex-shrink: 0` on it is only safe when the card's narrowest content box is known to hold both, and a two-column grid at 390 leaves about 126 px.
+- applies_to: other: Karvan's console cards (KPIs, and any later card with a sparkline beside a number)
+- packages: tailwindcss@4.3.3
+- assumed: At 390 the KPI grid's two columns would leave the same room as one sixth of the row at 1440, where the 88 px sparkline sits beside "+25.1%" with space to spare.
+- happened: The final 390 sheet of the dashboard, both languages and themes: every KPI's sparkline crossed its card's border, into the gap on the first column and to the screen's edge on the second. A 2x screenshot of the row (`.cache/qa/kpi-390.png`) showed it plainly; the page itself didn't scroll sideways, so no overflow check caught it.
+- why: `.kpi-spark { inline-size: 5.5rem; flex-shrink: 0 }` in a foot row of `justify-content: space-between`: the delta takes about 55 px, the gap 8, and the 88 px sparkline needs 151 of the 126 the card's padding leaves.
+- fix: `styles/admin.css`: `.kpi-spark { flex: 0 1 5.5rem; min-inline-size: 0 }`, so it is 5.5rem where there's room and shrinks beside the delta on a phone.
+- check: the rebuilt build's 390 sheets show each sparkline inside its card in both languages; the 1440 sheets are unchanged.
+- evidence: `.cache/qa/kpi-390.png` before, the final `.cache/qa/p7a/dashboard-390.jpg` after; PROGRESS, P7a.
+
+## P7a.15 — ⌘K's "nothing found" failed axe at every width: a `role="status"` block inside cmdk's listbox
+- kind: my-mistake
+- rule: Inside a cmdk `CommandList` (a `listbox`) put only items, groups and `CommandEmpty` (cmdk renders it `role="presentation"`). A loading block, an error with a retry, or a "nothing found" with `role="status"` goes beside the list, above it, where it may be a live region; P3's palette puts plain words in `CommandEmpty`, which works when there is nothing to announce.
+- applies_to: package: cmdk
+- packages: cmdk@1.1.1, @axe-core/playwright@4.14.0
+- assumed: The list is the palette's body, so its states belong in it, as P3's empty line does.
+- happened: The final axe run, `palette-none` at 390, 768 and 1440, both languages and themes: "aria-required-children #radix-_r_1h_ … Element has children which are not allowed: [role=status]". The error block (`role="alert"` with a Retry button) was in the same place and would have failed the same way; no state showed it.
+- why: `CommandList` renders `role="listbox"`, whose allowed children are `option` and `group`. My console palette filters on its own (`shouldFilter={false}`) and drew its own "nothing found" with `role="status"` so a screen reader hears it, inside the list.
+- fix: `components/admin/shell/console-palette.tsx`: the loading, failed and nothing-found blocks sit above `CommandList`; the list keeps an empty `CommandEmpty`.
+- check: `scripts/qa/admin.mts axe palette-none palette-results` on the rebuilt build: no serious or critical issue; the spec's ⌘K test still sees `[data-palette-none]`.
+- evidence: `.cache/qa-axe.txt` before; PROGRESS, P7a after.
+
+## P7a.16 — On a phone, /design-system's charts and forms lay 40,000 px down, under 320 booking cards: the table had a box, its cards didn't
+- kind: design
+- rule: A table that lives in a box on a page of other things (`maxHeight`) keeps its phone cards in that box too, virtualised against the box. Only a list page, whose list is the page, lets the window scroll its cards. Otherwise the cards' height grows the page, everything after the table moves down by it, and an anchor to a later section lands among the cards.
+- applies_to: other: Karvan's DataTable (`components/data-table/`) on any page with more than the table
+- packages: @tanstack/react-virtual@3.14.24
+- assumed: Cards are the phone's table, and a phone page scrolls as one, so the window virtualiser was right for every card list.
+- happened: The final 390 sheets of `ds-charts` and `ds-forms` showed booking cards in all four frames, in both languages: the QA script opened `/design-system#charts`, and the charts were under 320 cards of about 132 px. In table mode the same table is a 34rem box.
+- why: `CardList` always used `useWindowVirtualizer`, so its total height (rows × 132 px) became the page's, while `TableBody` honoured `maxHeight` with its own scroll box. The anchor scrolled to where the charts were before the cards were measured.
+- fix: `components/data-table/data-table.tsx`: `CardList` takes `maxHeight`; with it the cards scroll in a `.dt-cards-box` on `useVirtualizer` (the box as the scroll element), without it the window virtualiser as before. `styles/data-table.css` `.dt-cards-box`.
+- check: the rebuilt build's `ds-charts` and `ds-forms` sheets at 390 open on their sections; `tests/fixtures/admin.spec.ts` "cards follow the table's own width" sees a card in the box.
+- evidence: `.cache/qa/ds-charts-390-before.jpg` before; PROGRESS, P7a after. The window path (a list page) is P7b's to prove on its bookings list.
+
+## P7a.17 — The bar chart's labels ran into each other at 390: "DirectOrganic searchPaid ads"
+- kind: design
+- rule: A category axis with `interval={0}` (every label shown) needs labels that wrap within their band. Give Recharts' `XAxis` a tick of its `Text` with `width` = the axis width over `visibleTicksCount` (both are in a custom tick's props), and room for two lines (`height`). Recharts' default tick never wraps.
+- applies_to: package: recharts
+- packages: recharts@3.10.1
+- assumed: Five short channel names fit under five bars at any width, as they do at 1440.
+- happened: The 390 sheet of `/design-system`'s charts (after P7a.16 brought them into view), and a 2x screenshot: "Direct", "Organic search" and "Paid ads" overlapped into one string under the bars.
+- why: At 390 the plot is about 268 px for five bands, 53 px each, and "Organic search" is about 85 px at the axis size. `interval={0}` keeps every label, and Recharts' `Text` wraps only when given a `width`; the default tick passes the whole axis's.
+- fix: `components/charts/kit/charts.tsx`: `WrappingTick` (Recharts' `Text`, width from the band, `verticalAnchor="start"`), on `BarsChart`'s x-axis with `height={44}`.
+- check: a 2x screenshot of the bars at 390 on the rebuilt build shows each label under its own bar, "Organic search" on two lines; the 1440 sheet shows one line each.
+- evidence: `.cache/qa/bars-390.png` before, `.cache/qa/bars-390-after.png` after; PROGRESS, P7a.
+
+## P7a.18 — A key typed just after Ctrl K was lost now and then: the buffer stopped when the palette was marked open, before its field had focus
+- kind: my-mistake
+- rule: A buffer for keys typed while a dialog loads ends when the dialog's field has focus, not when the store says the dialog is open. Between the two the dialog mounts and moves focus, and a key in that moment lands on the dialog: count it as the field's (buffer before any "inside a dialog" guard).
+- applies_to: other: Karvan's `PanelsHost` (`components/site/panels/panels-host.tsx`), shared by the site's ⌘K (P3.11) and the console's
+- packages: next@16.4.3, cmdk@1.1.1
+- assumed: P3's buffer (`paletteRequested && !panels[palette]`) covered the whole wait, since it passed P3's spec and two of my runs.
+- happened: The admin spec's ⌘K test, on the build of 22:21, after passing in the two runs before: "Expected: \"TRV-Y5T\" Received: \"TV-Y5T\"", typed with a 10 ms delay right after Ctrl K. The second key was gone.
+- why: `openPanel` resolves when the chunk has arrived and sets the panel open; the next keydown then saw `panels[palette]` true and stopped buffering, while focus was still on the dialog's container, and `target.closest("[role='dialog']")` returned before anything kept the key. Whether a key fell into that gap depended on the machine's load.
+- fix: `components/site/panels/panels-host.tsx`: after the panel opens, the buffer stays on until an input, textarea or editable element has focus (checked each frame, a second at most); the buffer check runs before the dialog guard, for any key not in a field.
+- check: `tests/fixtures/admin.spec.ts` "⌘K …" `--repeat-each=10` on the rebuilt build; `tests/fixtures/shell.spec.ts` (the site's palette) in the changed files' specs.
+- evidence: `.cache/spec-run5.txt` before; PROGRESS, P7a after.
+
+## P7a.19 — My KPI test passed alone and failed in the whole run: an earlier spec's guest booking was still in the test process's book
+- kind: my-mistake
+- rule: A fixture spec that computes its expectations from `live()` in the test process resets the overlay before its first test (`test.beforeAll(() => resetOverlay())`). The overlay there is one in-memory book per worker, and a spec file before yours may leave rows in it; a fresh browser context starts from the seed.
+- applies_to: other: Karvan's fixture specs (`tests/fixtures/*.spec.ts`) and `lib/api/overlay-store.ts` in Node
+- packages: @playwright/test
+- assumed: The `test.afterAll(resetOverlay)` at the end of my file kept the book clean, as it does for the files after it.
+- happened: The whole fixture suite (00:37), one worker: "KPIs and their deltas …" failed with expected `{"grossBookings":8723009,…,"bookings":10,"travelers":27,…}` and received `{"grossBookings":7727249,…,"bookings":9,"travelers":25,…}`. The same test had passed four times that evening, the last on the same build at 00:21, run on its own file.
+- why: `account.spec.ts`'s `guestBooking` makes a booking with the checkout's own code in the test process and hands it to the browser as its overlay, clearing the overlay at its next call, not after its last. Files run in name order, so `account.spec.ts` comes just before `admin.spec.ts`, and my `live()` counted that guest's booking (one booking, two travelers) that no browser of mine had.
+- fix: `tests/fixtures/admin.spec.ts`: `test.beforeAll(() => resetOverlay())` beside its `afterAll`.
+- check: `account.spec.ts` and `admin.spec.ts` run together in one worker, the account file first: the admin file passes.
+- evidence: `.cache/whole-run.txt` before; PROGRESS, P7a after. For P8: `account.spec.ts` could clear the overlay after its last guest booking too.

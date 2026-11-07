@@ -8,6 +8,7 @@ import { applyOverlay } from "./overlay"
 import * as catalog from "./selectors/catalog"
 import * as core from "./selectors/core"
 import * as dashboard from "./selectors/dashboard"
+import * as ops from "./selectors/console"
 
 /**
  * The whole mock backend, and the one thing the service layer imports. Services take it with a dynamic `import()`, so it is a
@@ -27,4 +28,4 @@ export function live(): Db {
   return db
 }
 
-export { bodies, byId, catalog, core, dashboard, mutations }
+export { bodies, byId, catalog, core, dashboard, mutations, ops }

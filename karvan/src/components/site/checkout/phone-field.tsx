@@ -7,7 +7,7 @@ import { normalizePhone } from "@/lib/digits"
 import type { FieldProblem } from "@/lib/site/checkout"
 
 import { CountryPicker } from "./country-picker"
-import { FieldError, FieldLabel } from "./fields"
+import { FieldError, FieldLabel, type ErrorScope } from "./fields"
 
 type PhoneLib = typeof import("react-phone-number-input/min")
 
@@ -60,6 +60,7 @@ export function PhoneField({
   onCountry,
   problem,
   placeholder,
+  errorScope,
 }: {
   id: string
   label: string
@@ -70,6 +71,7 @@ export function PhoneField({
   onCountry: (country: string) => void
   problem?: FieldProblem
   placeholder: string
+  errorScope?: ErrorScope
 }) {
   const [lib, setLib] = useState<PhoneLib | null>(phoneLib)
   const intent = () => {
@@ -106,7 +108,7 @@ export function PhoneField({
           data-phone-input=""
         />
       </div>
-      <FieldError id={`${id}-error`} problem={problem} />
+      <FieldError id={`${id}-error`} problem={problem} scope={errorScope} />
     </div>
   )
 }

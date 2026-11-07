@@ -9,6 +9,7 @@ import { SectionColour } from "./section-colour"
 import { SectionData } from "./section-data"
 import { SectionDirection } from "./section-direction"
 import { SectionIcons } from "./section-icons"
+import { SectionKit } from "./kit/section-kit"
 import { SectionMotion } from "./section-motion"
 import { SectionOverlays } from "./section-overlays"
 import { SectionPhotography, type PhotographyProps } from "./section-photography"
@@ -46,6 +47,7 @@ export function DesignSystemPage({ messages, photography }: { messages: DsMessag
             <SectionIcons />
             <SectionPhotography {...photography} />
             <SectionDirection />
+            <SectionKit />
           </div>
         </div>
       </main>

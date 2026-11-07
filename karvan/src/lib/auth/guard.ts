@@ -25,8 +25,8 @@ export function allows(role: DemoRole, needs: Exclude<DemoRole, "guest">): boole
 }
 
 /**
- * Where signing in lands without a `next`: a traveler on My Karvan's overview since P6a, an admin on the home until the console exists: `tests/unit/auth.spec.ts` fails once
- * `account.overview` or `admin.dashboard` is `built` and this still says "/", so P6a and P7a change it with their pages.
+ * Where signing in lands without a `next`: a traveler on My Karvan's overview (P6a), an admin on the console's dashboard (P7a). `tests/unit/auth.spec.ts` fails if
+ * either page is `built` and this still says "/".
  */
-export const LANDING: Record<Exclude<DemoRole, "guest">, string> = { traveler: "/account", admin: "/" }
+export const LANDING: Record<Exclude<DemoRole, "guest">, string> = { traveler: "/account", admin: "/admin" }
 export const landingFor = (role: Exclude<DemoRole, "guest">) => LANDING[role]

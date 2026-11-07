@@ -26,7 +26,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await page.addInitScript(observeShifts)
   if (process.env.QA_ACCOUNT) {
     await page.addInitScript((account) => {
-      localStorage.setItem("karvan-role", JSON.stringify({ state: { role: "traveler", account, until: Date.now() + 86_400_000 }, version: 0 }))
+      localStorage.setItem("karvan-role", JSON.stringify({ state: { role: account.startsWith("stf-") ? "admin" : "traveler", account, until: Date.now() + 86_400_000 }, version: 0 }))
       localStorage.setItem("karvan-consent", JSON.stringify({ state: { decided: true, preferences: false, analytics: false, marketing: false }, version: 0 }))
     }, process.env.QA_ACCOUNT)
   }

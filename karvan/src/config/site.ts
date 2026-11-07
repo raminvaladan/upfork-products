@@ -8,6 +8,8 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:6600",
   company: {
     legalName: { en: "Karvan Journeys Ltd.", fa: "شرکت سفرهای کاروان" },
+    /** The operator's name in the console's workspace switcher (§10.1: "Karvan Journeys — Istanbul office"). */
+    shortName: { en: "Karvan Journeys", fa: "سفرهای کاروان" },
     // Fictional. The operator sits in Istanbul (brief §10.1); phone numbers use the reserved 555-01xx range (DECISIONS B13).
     address: {
       en: "Meşrutiyet Caddesi 41, Beyoğlu, 34430 İstanbul",

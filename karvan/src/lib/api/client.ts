@@ -60,6 +60,15 @@ export function configureNetwork(next: Partial<NetworkOptions>) {
 
 export const networkOptions = () => currentOptions()
 
+// Another tab (the Demo Navigator open in one, the console in another) changed the switches: read them again here (P7a).
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== NETWORK_KEY) return
+    options = null
+    window.dispatchEvent(new Event("karvan:network-changed"))
+  })
+}
+
 let calls = 0
 
 /** A wait and perhaps a failure, in the browser only: the server and tests read the book directly. */

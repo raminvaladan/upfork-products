@@ -1,12 +1,11 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 
 import type { CatalogDestination } from "@/lib/account/catalog"
 import { cn } from "@/lib/utils"
+import { projectWorld, useWorldMap } from "@/components/maps/world"
 
-type World = { w: number; h: number; north: number; south: number; land: string; countries: Record<string, string> }
 
 /** Starts the fetch when the map is a screen away, not with the page: the outlines are a 32 KB static file, not JavaScript. */
 function useNear<T extends Element>() {
@@ -32,9 +31,9 @@ function useNear<T extends Element>() {
  */
 export function TravelMap({ visited, ahead, places, label, className }: { visited: readonly string[]; ahead: readonly string[]; places: readonly CatalogDestination[]; label: string; className?: string }) {
   const [ref, near] = useNear<HTMLDivElement>()
-  const world = useQuery({ queryKey: ["karvan", "maps", "world"], enabled: near, staleTime: Infinity, queryFn: async () => (await (await fetch("/maps/world.json")).json()) as World })
+  const world = useWorldMap(near)
   const data = world.data
-  const project = (lat: number, lng: number) => (data ? [(lng + 180) * (data.w / 360), (data.north - lat) * (data.w / 360)] : [0, 0])
+  const project = (lat: number, lng: number) => (data ? projectWorld(data, lat, lng) : [0, 0])
   return (
     <div ref={ref} dir="ltr" role="img" aria-label={label} className={cn("account-map topo", className)} data-travel-map={data ? "ready" : "waiting"}>
       {data ? (

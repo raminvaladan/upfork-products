@@ -5,7 +5,7 @@
  *
  *   node scripts/qa/page-chunks.mjs /login /register ...     MSYS_NO_PATHCONV=1 in Git Bash
  *
- * `QA_ACCOUNT=cus-…` signs each page in as that traveler first, for My Karvan's pages (P6b), as `paused-document.mjs` does.
+ * `QA_ACCOUNT=cus-…` signs each page in as that traveler first, for My Karvan's pages (P6b), as `paused-document.mjs` does; a staff id (`stf-…`) signs in as staff, for the console (P7a).
  */
 import { readFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
@@ -29,6 +29,15 @@ const MARKS = {
   pdf: /@react-pdf|PDFDocument|pdfkit/,
   "card form": /data-card-field/,
   "2fa setup": /otpauth:/,
+  // The console's (P7a): on the dashboard, Recharts and the table; on intent, the rest.
+  recharts: /recharts-surface|recharts-wrapper/,
+  "tanstack table": /getFacetedUniqueValues|columnSizingStart/,
+  virtual: /scrollToIndex|measureElement/,
+  cmdk: /cmdk-input|cmdk-list/,
+  maplibre: /maplibregl|maplibre-gl/,
+  tiptap: /ProseMirror|prosemirror/,
+  dropzone: /useDropzone|file-too-large/,
+  "dnd-kit": /useSortable|DndContext|dnd-kit/,
 }
 const pathsOf = async (page, path) => {
   const urls = []
@@ -43,7 +52,7 @@ for (const path of process.argv.slice(2)) {
   const page = await browser.newPage()
   if (process.env.QA_ACCOUNT) {
     await page.addInitScript((account) => {
-      localStorage.setItem("karvan-role", JSON.stringify({ state: { role: "traveler", account, until: Date.now() + 86_400_000 }, version: 0 }))
+      localStorage.setItem("karvan-role", JSON.stringify({ state: { role: account.startsWith("stf-") ? "admin" : "traveler", account, until: Date.now() + 86_400_000 }, version: 0 }))
       localStorage.setItem("karvan-consent", JSON.stringify({ state: { decided: true, preferences: false, analytics: false, marketing: false }, version: 0 }))
     }, process.env.QA_ACCOUNT)
   }

@@ -284,4 +284,76 @@ export const storageKeys: StorageKey[] = [
     },
     personal: true,
   },
+  {
+    key: "karvan-admin-rail",
+    where: "local",
+    holds: {
+      en: "Whether you folded the console's side menu down to its icons.",
+      fa: "اینکه منوی کنار کنسول را تا اندازهٔ آیکون‌ها جمع کرده‌اید یا نه.",
+    },
+    personal: false,
+  },
+  {
+    key: "karvan-admin-width",
+    where: "local",
+    holds: {
+      en: "How wide you made the console's side menu, in pixels.",
+      fa: "پهنایی که برای منوی کنار کنسول انتخاب کرده‌اید، به پیکسل.",
+    },
+    personal: false,
+  },
+  {
+    key: "karvan-admin-range",
+    where: "local",
+    holds: {
+      en: "The date range the console's figures show, and whether they compare with the period before.",
+      fa: "بازهٔ زمانی عددهای کنسول، و اینکه با دورهٔ پیش مقایسه شوند یا نه.",
+    },
+    personal: false,
+  },
+  {
+    key: "karvan-admin-layout",
+    where: "local",
+    holds: {
+      en: "The order of the dashboard's cards and which ones you hid.",
+      fa: "ترتیب کارت‌های داشبورد و کارت‌هایی که پنهان کرده‌اید.",
+    },
+    personal: false,
+  },
+  {
+    key: "karvan-admin-recent",
+    where: "local",
+    holds: {
+      en: "The last six records you opened from the console's search: their kind and id, never a name.",
+      fa: "شش موردی که آخر از جست‌وجوی کنسول باز کرده‌اید: نوع و شناسه‌شان، هرگز نام.",
+    },
+    personal: false,
+  },
+  {
+    key: "karvan-tables",
+    where: "local",
+    holds: {
+      en: "For each console table: the views you saved (with their filters and search words), row height, hidden and pinned columns and widths.",
+      fa: "برای هر جدول کنسول: نماهایی که ذخیره کرده‌اید (با فیلترها و واژه‌های جست‌وجو)، ارتفاع ردیف‌ها، ستون‌های پنهان و سنجاق‌شده و پهنای ستون‌ها.",
+    },
+    personal: true,
+  },
+  {
+    key: "karvan-table-search",
+    where: "session",
+    holds: {
+      en: "What you typed in a console table's search box, so it's still there when you come back to the list, in this tab only.",
+      fa: "آنچه در جعبهٔ جست‌وجوی جدول‌های کنسول نوشته‌اید، تا وقتی به فهرست برمی‌گردید سر جایش باشد، فقط در همین زبانه.",
+    },
+    personal: true,
+  },
+  {
+    key: "karvan-form-drafts",
+    where: "local",
+    holds: {
+      en: "Drafts of the console's forms, kept as you type until you save or discard them.",
+      fa: "پیش‌نویس فرم‌های کنسول، که همان‌طور که می‌نویسید نگه داشته می‌شوند تا ذخیره یا رهایشان کنید.",
+    },
+    personal: true,
+  },
 ]

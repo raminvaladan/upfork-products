@@ -16,8 +16,11 @@ export function focusField(id: string) {
   box?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
 }
 
+/** Where a problem's code is worded: the checkout's messages, the sign-in pages' (P5b), or the console form kit's (P7a). */
+export type ErrorScope = "checkout.errors" | "auth.errors" | "admin.form.errors"
+
 /** A problem, beside its field, in words that say what to do. Values are ready to print: a number passes through `formatNumber` first. */
-export function FieldError({ id, problem, scope = "checkout.errors" }: { id: string; problem: FieldProblem | undefined; scope?: "checkout.errors" | "auth.errors" }) {
+export function FieldError({ id, problem, scope = "checkout.errors" }: { id: string; problem: FieldProblem | undefined; scope?: ErrorScope }) {
   const t = useTranslations(scope as "checkout.errors")
   if (!problem) return null
   return (
@@ -59,8 +62,8 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onC
   ltr?: boolean
   optional?: string
   className?: string
-  /** Where the problem's code is worded: the checkout's messages, or the sign-in pages'. */
-  errorScope?: "checkout.errors" | "auth.errors"
+  /** Where the problem's code is worded (`ErrorScope`). */
+  errorScope?: ErrorScope
 }
 
 export function TextField({ id, label, value, onValue, problem, hint, warning, ltr, optional, className, errorScope, ...rest }: TextFieldProps) {

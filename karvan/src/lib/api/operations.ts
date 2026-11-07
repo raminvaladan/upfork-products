@@ -1,9 +1,9 @@
-import { addDays, type ISODate } from "@/lib/clock"
+import { addDays, nowInstant, type ISODate } from "@/lib/clock"
 import type { Coupon, GiftCard, Lead } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
 import type { NewContact, NewLead, GiftPurchase } from "@/lib/mock/mutations"
 
-import { ApiError, paginate, service, withBook, type ListQuery } from "./client"
+import { ApiError, paginate, service, withBook, type Book, type ListQuery } from "./client"
 
 /** The console's other rooms: reports, marketing, pipeline, support, and the words (§10.3, §10.6, §10.11, §10.13, §10.15). */
 
@@ -22,6 +22,71 @@ export const reportsApi = service("reports", {
   funnel: (period: Period) => withBook("reports.funnel", (book) => book.dashboard.funnel(book.live(), period)),
   revenue: (period: Period) => withBook("reports.revenue", (book) => book.dashboard.revenueSeries(book.live(), period)),
   audit: (query?: ListQuery<AuditEvent>) => withBook("reports.audit", (book) => paginate(book.live().audit, query)),
+  /**
+   * One widget of §10.3 (P7a), so each loads, fails and refreshes on its own. `period` is the console's range; the parts that ignore it
+   * (departures this week, the pipeline, the top tours, the heatmap, the action center, activity) are about now.
+   */
+  part: <K extends DashboardPart>(part: K, period: Period) =>
+    withBook(`reports.part.${part}`, (book) => {
+      const db = book.live()
+      const d = book.dashboard
+      const parts = {
+        kpis: () => d.kpis(db, period),
+        revenue: () => d.revenueSeries(db, period),
+        departures: () => d.departuresThisWeek(db).map((view) => { const guide = book.byId(db.guides, view.guideId); return { ...view, guide: guide ? { name: guide.name, avatarSeed: guide.avatarSeed } : null } }),
+        pipeline: () => d.bookingPipeline(db),
+        funnel: () => d.funnel(db, period),
+        destinations: () => d.topDestinations(db, period),
+        tours: () => d.topTours(db).map((row) => ({ ...row, reviews: book.core.tourStats(db, row.tour.id).rating.count })),
+        occupancy: () => d.occupancyHeatmap(db),
+        actions: () => d.actionCenter(db),
+        channels: () => d.channelPerformance(db, period),
+        activity: () => ({ activity: d.recentActivity(db, 12, nowInstant()), team: d.teamOnDuty(db) }),
+      }
+      return parts[part]() as DashboardPartData[K]
+    }),
+})
+
+type DashboardSelectors = Book["dashboard"]
+export type DashboardPartData = {
+  kpis: ReturnType<DashboardSelectors["kpis"]>
+  revenue: ReturnType<DashboardSelectors["revenueSeries"]>
+  departures: (ReturnType<DashboardSelectors["departuresThisWeek"]>[number] & { guide: { name: { en: string; fa: string }; avatarSeed: string } | null })[]
+  pipeline: ReturnType<DashboardSelectors["bookingPipeline"]>
+  funnel: ReturnType<DashboardSelectors["funnel"]>
+  destinations: ReturnType<DashboardSelectors["topDestinations"]>
+  tours: (ReturnType<DashboardSelectors["topTours"]>[number] & { reviews: number })[]
+  occupancy: ReturnType<DashboardSelectors["occupancyHeatmap"]>
+  actions: ReturnType<DashboardSelectors["actionCenter"]>
+  channels: ReturnType<DashboardSelectors["channelPerformance"]>
+  activity: { activity: ReturnType<DashboardSelectors["recentActivity"]>; team: ReturnType<DashboardSelectors["teamOnDuty"]> }
+}
+export type DashboardPart = keyof DashboardPartData
+
+/** The console's shell (§10.1, P7a): the sidebar's counts, ⌘K's index, the staff inbox, and the inbox's one decision. */
+export const consoleApi = service("console", {
+  badges: () => withBook("console.badges", (book) => book.ops.consoleBadges(book.live())),
+  searchIndex: () => withBook("console.searchIndex", (book) => book.ops.searchIndex(book.live())),
+  inbox: (staffId: string) => withBook("console.inbox", (book) => book.ops.staffInbox(book.live(), staffId)),
+  /** "Approve refund" from the notifications: the refunds row itself, the same the queue (P7e) and the traveler's tracker (P6b) read. */
+  approveRefund: (refundId: string, staffId: string) => withBook("console.approveRefund", (book) => book.mutations.decideRefund(book.live(), refundId, "completed", staffId)),
+  markRead: (staffId: string, ids?: string[]) => withBook("console.markRead", (book) => book.mutations.markNotificationsRead(book.live(), staffId, ids)),
+  /** Every booking, as the DataTable shows them: money and seats beside each. P7b's list reads this too. */
+  bookingRows: () =>
+    withBook("console.bookingRows", (book) => {
+      const db = book.live()
+      return db.bookings.map((booking) => {
+        const customer = book.byId(db.customers, booking.customerId)
+        const tour = book.byId(db.tours, booking.tourId)
+        return {
+          booking,
+          money: book.core.bookingMoney(db, booking),
+          seats: book.core.seatsOf(booking),
+          customer: customer ? { id: customer.id, name: customer.name, avatarSeed: customer.avatarSeed, countryCode: customer.countryCode } : null,
+          tour: tour ? { id: tour.id, title: tour.title, destinationId: tour.destinationIds[0] ?? "" } : null,
+        }
+      })
+    }),
 })
 
 export const marketingApi = service("marketing", {

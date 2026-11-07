@@ -3,8 +3,11 @@
 import { create } from "zustand"
 
 /** Panels that load on intent. Each has its own chunk and its own strings (`components/site/panels/panels-host.tsx`). */
-export type PanelName = "palette" | "concierge" | "demo" | "customizer" | "mobileMenu" | "searchSheet"
-export type PopoverName = "locale" | "wishlist" | "app" | "notifications" | "account"
+export type PanelName = "palette" | "concierge" | "demo" | "customizer" | "mobileMenu" | "searchSheet" | "consolePalette" | "consoleShortcuts"
+/** The site header's popovers (P3), and the console's (P7a), each set in its own chunk. */
+export type SitePopoverName = "locale" | "wishlist" | "app" | "notifications" | "account"
+export type ConsolePopoverName = "consoleInbox"
+export type PopoverName = SitePopoverName | ConsolePopoverName
 
 type ShellUi = {
   /** Which panels are open. Several can be: the concierge doesn't block anything. */

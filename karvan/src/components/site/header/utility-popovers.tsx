@@ -1,6 +1,5 @@
 "use client"
 
-import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { Heart, Play, Settings, ShieldCheck, Luggage, Sparkles, X, LogOut } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import dynamic from "next/dynamic"
@@ -21,9 +20,10 @@ import { guardFor } from "@/lib/auth/guard"
 import { usePathname, useRouter } from "@/lib/i18n/navigation"
 import { cn } from "@/lib/utils"
 import { useRoleStore, useWishlistStore } from "@/stores/shell"
-import type { PopoverName } from "@/stores/shell-ui"
+import type { SitePopoverName } from "@/stores/shell-ui"
 
 import { LocaleCurrency } from "./locale-currency"
+import { PopoverFrame } from "./popover-frame"
 
 const AppQr = dynamic(() => import("./app-qr").then((module) => module.AppQr), { ssr: false, loading: () => <Skeleton className="size-36 rounded-control" /> })
 const NotificationsPanel = dynamic(() => import("./notifications-panel").then((module) => module.NotificationsPanel), {
@@ -37,7 +37,7 @@ const NotificationsPanel = dynamic(() => import("./notifications-panel").then((m
   ),
 })
 
-const WIDTHS: Record<PopoverName, string> = { locale: "w-80", wishlist: "w-96", app: "w-80", notifications: "w-[26rem]", account: "w-64" }
+const WIDTHS: Record<SitePopoverName, string> = { locale: "w-80", wishlist: "w-96", app: "w-80", notifications: "w-[26rem]", account: "w-64" }
 
 function WishlistPanel({ onClose }: { onClose: () => void }) {
   const t = useTranslations("popovers.wishlist")
@@ -204,37 +204,12 @@ function AccountPanel({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** The one popover behind the header's buttons. It hangs from the button that asked and hands focus back to it. */
-export function UtilityPopovers({ name, anchor, onClose }: { name: PopoverName; anchor: HTMLElement; onClose: () => void }) {
+/** The one popover behind the header's buttons. It hangs from the button that asked and hands focus back to it (the frame is shared with the console, P7a). */
+export function UtilityPopovers({ name, anchor, onClose }: { name: SitePopoverName; anchor: HTMLElement; onClose: () => void }) {
   const t = useTranslations("popovers")
   return (
-    <PopoverPrimitive.Root
-      open
-      modal={false}
-      onOpenChange={(open, details) => {
-        if (open) return
-        // A press on the button that opened it is its own toggle: let the click do that, or it would close and reopen.
-        if (details.reason === "outside-press" && anchor.contains(details.event.target as Node)) return
-        onClose()
-      }}
-    >
-      <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Positioner anchor={anchor} side="bottom" align="end" sideOffset={8} collisionPadding={12} className="isolate z-50">
-          <PopoverPrimitive.Popup
-            data-slot="popover-content"
-            data-utility-popover={name}
-            aria-label={t(`titles.${name}`)}
-            finalFocus={() => anchor}
-            className={cn(
-              "max-h-[calc(100dvh-5.5rem)] max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) overflow-y-auto rounded-card bg-popover p-3.5 text-sm text-popover-foreground shadow-xl ring-1 ring-foreground/10 outline-hidden transition-[opacity,scale] duration-150 ease-karvan data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
-              WIDTHS[name],
-            )}
-            data-lenis-prevent=""
-          >
-            {name === "locale" ? <LocaleCurrency /> : name === "wishlist" ? <WishlistPanel onClose={onClose} /> : name === "app" ? <AppPanel /> : name === "notifications" ? <NotificationsPanel onClose={onClose} /> : <AccountPanel onClose={onClose} />}
-          </PopoverPrimitive.Popup>
-        </PopoverPrimitive.Positioner>
-      </PopoverPrimitive.Portal>
-    </PopoverPrimitive.Root>
+    <PopoverFrame anchor={anchor} onClose={onClose} name={name} label={t(`titles.${name}`)} className={WIDTHS[name]}>
+      {name === "locale" ? <LocaleCurrency /> : name === "wishlist" ? <WishlistPanel onClose={onClose} /> : name === "app" ? <AppPanel /> : name === "notifications" ? <NotificationsPanel onClose={onClose} /> : <AccountPanel onClose={onClose} />}
+    </PopoverFrame>
   )
 }

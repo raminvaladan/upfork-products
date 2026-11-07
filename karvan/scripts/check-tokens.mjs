@@ -26,6 +26,7 @@ const allowedColour = (rel) =>
   rel === "src/app/manifest.ts" ||
   // A map paints in strings it can parse, resolved from the tokens at runtime (UpFork L-W0AP).
   rel === "src/components/maps/karvan-map.tsx" ||
+  rel === "src/components/maps/token-color.ts" ||
   rel === "src/lib/contrast.ts" ||
   rel === "src/lib/colors.ts" ||
   rel === "src/config/theme.ts" ||

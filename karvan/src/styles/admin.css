@@ -1,0 +1,1893 @@
+/*
+ * Karvan Ops (§10): the console's shell, its page head, the dashboard and the chart kit. Every colour is a token, so both themes and every
+ * preset are designed from here; directions are logical, so Persian mirrors without a second rule. Grids are sized by the content column
+ * (container queries), not the window: beside the rail at 768 the page is about 650 px (LESSONS P6b.12).
+ */
+@layer components {
+  /* ---- The shell -------------------------------------------------------------------------------------------------------------- */
+  .admin-app {
+    --rail-w: 4.75rem;
+    --side-w: var(--admin-side-w, 17rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+    background-color: var(--background);
+  }
+  @media (min-width: 48rem) {
+    .admin-app {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+  .console-sidebar {
+    display: none;
+  }
+  .console-sidebar.is-sheet {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    background-color: var(--sidebar);
+    color: var(--sidebar-foreground);
+  }
+  @media (min-width: 48rem) {
+    .console-sidebar:not(.is-sheet) {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      inline-size: var(--rail-w);
+      border-inline-end: 1px solid var(--sidebar-border);
+      background-color: var(--sidebar);
+      color: var(--sidebar-foreground);
+      transition: inline-size 260ms var(--ease-karvan);
+    }
+  }
+  /* Folding and widening are choices from 1280 px; under that a rail is all there's room for. Both come from <html> attributes the boot script sets, so the first paint is right. */
+  @media (min-width: 80rem) {
+    .console-sidebar:not(.is-sheet) {
+      inline-size: var(--side-w);
+    }
+    html[data-admin-rail] .console-sidebar:not(.is-sheet) {
+      inline-size: var(--rail-w);
+    }
+  }
+  html[data-admin-resizing] .console-sidebar,
+  html[data-admin-resizing] .dock-corners {
+    transition: none !important;
+  }
+  html[data-admin-resizing] {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  /* What a folded rail hides: a label folds by its own width, so icons never move and nothing is clipped by the sidebar's edge. */
+  .console-sidebar .console-nav-label {
+    overflow: hidden;
+    max-inline-size: 0;
+    opacity: 0;
+    white-space: nowrap;
+    transition:
+      max-inline-size 260ms var(--ease-karvan),
+      opacity 160ms var(--ease-karvan);
+  }
+  .console-sidebar.is-sheet .console-nav-label {
+    max-inline-size: 16rem;
+    opacity: 1;
+  }
+  @media (min-width: 80rem) {
+    html:not([data-admin-rail]) .console-sidebar .console-nav-label {
+      max-inline-size: 16rem;
+      opacity: 1;
+      transition:
+        max-inline-size 260ms var(--ease-karvan),
+        opacity 200ms 80ms var(--ease-karvan);
+    }
+  }
+
+  .console-sidebar-head {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    block-size: 4rem;
+    padding-inline: 0.75rem;
+    border-block-end: 1px solid var(--sidebar-border);
+  }
+  /* In the phone's sheet the sheet's own close button sits at the head's end: the switcher stops short of it. */
+  .console-sidebar.is-sheet .console-sidebar-head {
+    padding-inline-end: 3.25rem;
+  }
+  .console-workspace {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--radius-control);
+    text-align: start;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .console-workspace:hover {
+      background-color: var(--sidebar-accent);
+    }
+  }
+  .console-workspace-mark {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--radius-control);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .console-menu-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.75rem 0.75rem 0.25rem;
+    padding-inline: 0.75rem 0.375rem;
+    block-size: 2.5rem;
+    border: 1px solid var(--sidebar-border);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+  }
+  .console-menu-search:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .console-menu-input {
+    min-inline-size: 0;
+    flex: 1;
+    background: transparent;
+    font-size: 0.875rem;
+    outline: none;
+  }
+  .console-menu-input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .console-menu-input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .console-menu-clear {
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 999px;
+    color: var(--muted-foreground);
+  }
+  .console-search-rail {
+    margin: 0.75rem 0.75rem 0;
+    inline-size: auto;
+  }
+  .console-nav {
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    padding: 0.25rem 0.75rem 0.75rem;
+    scrollbar-width: thin;
+  }
+  .console-nav-none {
+    padding: 0.75rem 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+  .console-nav-group + .console-nav-group {
+    margin-block-start: 0.5rem;
+  }
+  .console-nav-heading {
+    padding: 0.75rem 1rem 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity 160ms var(--ease-karvan);
+  }
+  [lang^="fa"] .console-nav-heading {
+    letter-spacing: 0;
+    font-size: 0.75rem;
+  }
+  /* On the rail a group's label gives way to a hairline, so the groups still read as groups without words (LESSONS P7a design). */
+  @media (min-width: 48rem) {
+    .console-sidebar:not(.is-sheet) .console-nav-heading {
+      block-size: 0.75rem;
+      padding-block: 0;
+      opacity: 0;
+    }
+    .console-sidebar:not(.is-sheet) .console-nav-group + .console-nav-group {
+      border-block-start: 1px solid var(--sidebar-border);
+      padding-block-start: 0.375rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    html:not([data-admin-rail]) .console-sidebar .console-nav-heading {
+      block-size: auto;
+      padding: 0.75rem 1rem 0.25rem;
+      opacity: 1;
+    }
+    html:not([data-admin-rail]) .console-sidebar .console-nav-group + .console-nav-group {
+      border-block-start: 0;
+      padding-block-start: 0;
+    }
+  }
+  .console-nav ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+  }
+  .console-nav-line {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .console-nav-link {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-inline-size: 0;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 2.5rem;
+    padding-inline: 1rem;
+    border-radius: var(--radius-control);
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 150ms var(--ease-karvan),
+      color 150ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .console-nav-link:hover {
+      background-color: var(--sidebar-accent);
+      color: var(--foreground);
+    }
+  }
+  .console-nav-link[aria-current="page"] {
+    background-color: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .console-nav-link.is-inside {
+    color: var(--foreground);
+  }
+  .console-nav-link[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.5rem;
+    inset-inline-start: -0.75rem;
+    inline-size: 3px;
+    border-start-end-radius: 3px;
+    border-end-end-radius: 3px;
+    background-color: var(--primary);
+  }
+  .console-nav-icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .console-nav-badge {
+    margin-inline-start: auto;
+  }
+  .console-nav-badge .header-badge {
+    position: static;
+    translate: none;
+  }
+  /* On the rail the count sits on its icon's corner, as a dot with its number. */
+  @media (min-width: 48rem) {
+    .console-sidebar:not(.is-sheet) .console-nav-badge {
+      position: absolute;
+      inset-block-start: 0.125rem;
+      inset-inline-start: 2rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    html:not([data-admin-rail]) .console-sidebar .console-nav-badge {
+      position: static;
+    }
+  }
+  .console-nav-toggle {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    margin-inline-start: 0.125rem;
+    border-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+    transition:
+      background-color 150ms var(--ease-karvan),
+      rotate 220ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .console-nav-toggle:hover {
+      background-color: var(--sidebar-accent);
+      color: var(--foreground);
+    }
+  }
+  .console-nav-toggle[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+  .console-nav-toggle svg {
+    transition: rotate 220ms var(--ease-karvan);
+  }
+  @media (min-width: 48rem) {
+    .console-sidebar:not(.is-sheet) .console-nav-toggle,
+    .console-sidebar:not(.is-sheet) .console-nav-children {
+      display: none;
+    }
+  }
+  @media (min-width: 80rem) {
+    html:not([data-admin-rail]) .console-sidebar .console-nav-toggle {
+      display: grid;
+    }
+    html:not([data-admin-rail]) .console-sidebar .console-nav-children {
+      display: grid;
+    }
+  }
+  /* A nested group opens by its own height: a grid row from 0fr to 1fr eases both ways, with no measured height to go stale. */
+  .console-nav-children {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 260ms var(--ease-karvan),
+      opacity 200ms var(--ease-karvan),
+      visibility 0s 260ms;
+    visibility: hidden;
+  }
+  .console-nav-children[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 260ms var(--ease-karvan),
+      opacity 200ms 60ms var(--ease-karvan),
+      visibility 0s;
+  }
+  .console-nav-children ul {
+    padding-block: 0.125rem 0.25rem;
+    margin-inline-start: 1.625rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--sidebar-border);
+  }
+  .console-nav-sublink {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition:
+      background-color 150ms var(--ease-karvan),
+      color 150ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .console-nav-sublink:hover {
+      background-color: var(--sidebar-accent);
+      color: var(--foreground);
+    }
+  }
+  .console-nav-sublink[aria-current="page"] {
+    color: var(--primary-text);
+    font-weight: 600;
+  }
+  /* A rail's names, on hover or keyboard focus only: rendered only while shown, so nothing hidden can widen the page. */
+  .console-tip {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .console-sidebar:not(.is-sheet) :is(.console-nav-link, .console-workspace):is(:hover, :focus-visible) .console-tip {
+      position: absolute;
+      inset-inline-start: calc(100% + 0.625rem);
+      top: 50%;
+      z-index: 40;
+      display: block;
+      translate: 0 -50%;
+      padding: 0.375rem 0.625rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--foreground);
+      color: var(--background);
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: var(--shadow-md);
+      pointer-events: none;
+    }
+  }
+  @media (min-width: 80rem) {
+    html:not([data-admin-rail]) .console-sidebar .console-tip {
+      display: none !important;
+    }
+  }
+  .console-sidebar-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+    padding: 0.75rem;
+    border-block-start: 1px solid var(--sidebar-border);
+  }
+  .console-foot-links {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+  }
+  .console-foot-links .console-nav-link,
+  .console-fold {
+    min-block-size: 2.25rem;
+  }
+  .console-live {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem;
+    border: 1px solid var(--sidebar-border);
+    border-radius: var(--radius-base);
+    background-color: var(--card);
+    transition: border-color 150ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .console-live:hover {
+      border-color: var(--primary);
+    }
+  }
+  .console-live-thumb {
+    inline-size: 3.5rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+  }
+  @media (min-width: 48rem) {
+    .console-sidebar:not(.is-sheet) .console-live {
+      display: none;
+    }
+    .console-sidebar:not(.is-sheet) .console-sidebar-foot > a.console-nav-link[data-console-live] {
+      display: flex;
+    }
+  }
+  @media (min-width: 80rem) {
+    html:not([data-admin-rail]) .console-sidebar .console-live {
+      display: flex;
+    }
+  }
+  .console-user {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.375rem 0.5rem;
+  }
+  .console-user.is-folded {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .console-fold {
+    display: none;
+  }
+  @media (min-width: 80rem) {
+    .console-fold {
+      display: flex;
+    }
+  }
+  .console-fold-icon {
+    transition: rotate 260ms var(--ease-karvan);
+  }
+  [dir="rtl"] .console-fold-icon {
+    scale: -1 1;
+  }
+  html[data-admin-rail] .console-fold-icon {
+    rotate: 180deg;
+  }
+  .console-kbd {
+    margin-inline-start: auto;
+    padding: 0.0625rem 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: var(--card);
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+  }
+  /* The resize handle: a hairline that thickens on hover or focus, wide enough to catch. Only where the width is a choice. */
+  .console-resize {
+    display: none;
+  }
+  @media (min-width: 80rem) {
+    html:not([data-admin-rail]) .console-resize {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: -0.3125rem;
+      z-index: 31;
+      display: block;
+      inline-size: 0.625rem;
+      cursor: col-resize;
+      touch-action: none;
+    }
+    .console-resize::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 50%;
+      inline-size: 2px;
+      translate: calc(var(--dir, 1) * -50%) 0;
+      background-color: var(--primary);
+      opacity: 0;
+      transition: opacity 150ms var(--ease-karvan);
+    }
+    .console-resize:is(:hover, :focus-visible)::after,
+    html[data-admin-resizing] .console-resize::after {
+      opacity: 1;
+    }
+    .console-resize:focus-visible {
+      outline: none;
+    }
+  }
+
+  /*
+   * The dock's corners start where the page does, not under the sidebar (P6b.8's rule, for the console's wrapper), and follow its fold and its
+   * width at the sidebar's own pace. The page-bar slot (the DataTable's bulk bar) centres in the content column, clear of the pill's corner.
+   */
+  @media (min-width: 48rem) {
+    html:has(.admin-app) .dock-corners {
+      padding-inline-start: calc(4.75rem + 1.25rem);
+      transition:
+        transform 320ms var(--ease-karvan),
+        padding-inline-start 260ms var(--ease-karvan);
+    }
+    html:has(.admin-app) .dock-column {
+      padding-inline-start: 4.75rem;
+      transition: padding-inline-start 260ms var(--ease-karvan);
+    }
+  }
+  @media (min-width: 80rem) {
+    html:not([data-admin-rail]):has(.admin-app) .dock-corners {
+      padding-inline-start: calc(var(--admin-side-w, 17rem) + 1.25rem);
+    }
+    html:not([data-admin-rail]):has(.admin-app) .dock-column {
+      padding-inline-start: var(--admin-side-w, 17rem);
+    }
+  }
+
+  /* ---- The top bar ----------------------------------------------------------------------------------------------------------- */
+  .console-column {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .console-topbar {
+    --header-hover: var(--muted);
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    block-size: 4rem;
+    padding-inline: clamp(0.75rem, 2vw, 1.75rem);
+    border-block-end: 1px solid var(--border);
+    background-color: color-mix(in oklab, var(--background) 88%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+  .console-crumbs {
+    flex-shrink: 1;
+  }
+  .console-crumb {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    border-radius: var(--radius-sm);
+  }
+  a.console-crumb:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .console-crumb.is-current {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .console-crumb-sep {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    scale: var(--dir, 1) 1;
+  }
+  .console-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    block-size: 2.5rem;
+    min-inline-size: 2.5rem;
+    margin-inline-start: 0.5rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    transition: background-color 150ms var(--ease-karvan);
+  }
+  @media (min-width: 64rem) {
+    .console-search {
+      inline-size: min(24rem, 30vw);
+      padding-inline: 1rem 0.5rem;
+    }
+  }
+  @media (hover: hover) {
+    .console-search:hover {
+      background-color: color-mix(in oklab, var(--foreground) 9%, var(--muted));
+    }
+  }
+  .console-create {
+    margin-inline-start: 0.25rem;
+  }
+  .console-range {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    block-size: 2.5rem;
+    max-inline-size: 22rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: border-color 150ms var(--ease-karvan);
+  }
+  .console-range.is-compact {
+    border-color: transparent;
+    background-color: transparent;
+  }
+  @media (hover: hover) {
+    .console-range:hover {
+      border-color: var(--input-strong);
+    }
+  }
+  .console-range-chip {
+    padding: 0.0625rem 0.4375rem;
+    border-radius: 999px;
+    background-color: var(--primary-soft);
+    color: var(--primary-text);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+  .console-range-option {
+    min-block-size: 2.5rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition:
+      border-color 150ms var(--ease-karvan),
+      background-color 150ms var(--ease-karvan);
+  }
+  .console-range-option[aria-checked="true"] {
+    border-color: var(--primary);
+    background-color: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .console-main {
+    flex: 1;
+    min-inline-size: 0;
+    padding: clamp(1rem, 2vw, 1.75rem);
+    padding-block-end: calc(var(--dock-h, 0px) + 2.5rem);
+  }
+  .console-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    container-type: inline-size;
+    container-name: console;
+  }
+  .console-spin {
+    animation: console-spin 900ms linear infinite;
+  }
+  @keyframes console-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .console-spin {
+      animation: none;
+    }
+  }
+
+  /* ---- The page head (one pattern for every console page) ------------------------------------------------------------------------ */
+  .console-page-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem 1.5rem;
+    align-items: end;
+  }
+  @container console (min-width: 52rem) {
+    .console-page-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+  .console-page-eyebrow {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+  .console-page-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 2.6vw, 2.125rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  [lang^="fa"] .console-page-title {
+    letter-spacing: 0;
+    line-height: 1.45;
+  }
+  .console-page-description {
+    max-inline-size: 70ch;
+    margin-block-start: 0.375rem;
+    color: var(--muted-foreground);
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+  }
+  .console-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .console-page-updated {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+  .console-page-tabs {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    border-block-end: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .console-page-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem;
+    border-block-end: 2px solid transparent;
+    margin-block-end: -1px;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .console-page-tab[aria-selected="true"] {
+    border-color: var(--primary);
+    color: var(--foreground);
+  }
+  .console-page-tab-count {
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    font-size: 0.6875rem;
+  }
+
+  /* ---- Notifications, palette ---------------------------------------------------------------------------------------------------- */
+  .console-inbox-tabs,
+  .console-palette-kinds {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-control);
+    background-color: var(--muted);
+  }
+  .console-palette-kinds {
+    margin: 0.5rem 0.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .console-inbox-tab,
+  .console-palette-filter {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-block-size: 2rem;
+    padding-inline: 0.625rem;
+    border-radius: calc(var(--radius-control) - 0.25rem);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 150ms var(--ease-karvan),
+      color 150ms var(--ease-karvan);
+  }
+  .console-inbox-tab[aria-selected="true"],
+  .console-palette-filter[aria-checked="true"] {
+    background-color: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--shadow-xs);
+  }
+  .console-inbox-tab-count,
+  .console-palette-filter-count {
+    min-inline-size: 1.25rem;
+    padding: 0 0.3125rem;
+    border-radius: 999px;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .console-palette-filter-count {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+  }
+  .console-palette-filter[aria-checked="true"] .console-palette-filter-count {
+    background-color: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .console-palette-kind {
+    flex-shrink: 0;
+    padding: 0.0625rem 0.4375rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+  }
+  .console-inbox-decisions {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.625rem;
+    border-radius: var(--radius-base);
+    background-color: var(--warning-soft);
+  }
+  /* The text keeps a basis and the buttons wrap under it on a phone, so "Approve refund" is never cut by the panel's edge. */
+  .console-inbox-decision {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+  }
+  .console-inbox-link {
+    padding-inline: 0.5rem;
+    color: var(--primary-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .console-inbox-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---- The dashboard ---------------------------------------------------------------------------------------------------------- */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    gap: 1rem;
+  }
+  @container console (min-width: 40rem) {
+    .dashboard-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dashboard-grid > .span-8,
+    .dashboard-grid > .span-12 {
+      grid-column: span 2;
+    }
+  }
+  @container console (min-width: 68rem) {
+    .dashboard-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .dashboard-grid > .span-4 {
+      grid-column: span 4;
+    }
+    .dashboard-grid > .span-8 {
+      grid-column: span 8;
+    }
+    .dashboard-grid > .span-12 {
+      grid-column: span 12;
+    }
+  }
+  .arrange-item {
+    display: grid;
+    min-inline-size: 0;
+  }
+  .arrange-item[data-dragging] {
+    z-index: 10;
+  }
+  .arrange-item[data-dragging] .widget {
+    box-shadow: var(--shadow-lg);
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .dashboard-editbar,
+  .dashboard-hidden {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-base);
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+  .dashboard-hidden {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+  .dashboard-show {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-block-size: 2rem;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--card);
+    font-size: 0.8125rem;
+  }
+
+  /* A card: equal heights in a row, its body grows, a thin moving line on its top edge while it refreshes. */
+  .widget {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding: 1rem 1.125rem 1.125rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+    color: var(--card-foreground);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+  }
+  .widget.is-editing {
+    border-style: dashed;
+    border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+  }
+  /* The title keeps room for itself; a card's own tabs go to a line of their own when they'd squeeze it (the revenue card at 390). */
+  .widget-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-block-end: 0.875rem;
+  }
+  .widget-head > .min-w-0 {
+    flex: 1 1 13rem;
+  }
+  .widget-head > .widget-tabs {
+    order: 10;
+  }
+  .widget-head > .widget-move {
+    order: 9;
+  }
+  .widget-head > [data-widget-menu] {
+    order: 11;
+  }
+  .widget-title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .widget-description {
+    margin-block-start: 0.125rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+  .widget-tool {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--radius-control);
+    color: var(--muted-foreground);
+    transition:
+      background-color 150ms var(--ease-karvan),
+      color 150ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .widget-tool:hover {
+      background-color: var(--muted);
+      color: var(--foreground);
+    }
+  }
+  .widget-handle {
+    cursor: grab;
+    touch-action: none;
+  }
+  .widget-handle:active {
+    cursor: grabbing;
+  }
+  .widget-move {
+    display: inline-flex;
+  }
+  .widget-tabs {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 0.125rem;
+    padding: 0.1875rem;
+    border-radius: var(--radius-control);
+    background-color: var(--muted);
+  }
+  .widget-tab {
+    min-block-size: 1.875rem;
+    min-inline-size: 2.75rem;
+    padding-inline: 0.5rem;
+    border-radius: calc(var(--radius-control) - 0.1875rem);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition:
+      background-color 180ms var(--ease-karvan),
+      color 180ms var(--ease-karvan);
+  }
+  .widget-tab[aria-selected="true"] {
+    background-color: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--shadow-xs);
+  }
+  .widget-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    container-type: inline-size;
+  }
+  .widget-state {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 12rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+  }
+  .widget-state-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 999px;
+  }
+  /* The empty state's mark: three soft dots, the shape of "nothing yet", drawn in the theme's own muted tones. */
+  .widget-state-dots {
+    inline-size: 3.5rem;
+    block-size: 0.875rem;
+    background:
+      radial-gradient(circle at 0.4375rem 50%, var(--border) 0.3125rem, transparent 0.3375rem),
+      radial-gradient(
+        circle at 1.75rem 50%,
+        color-mix(in oklab, var(--primary) 30%, var(--border)) 0.3125rem,
+        transparent 0.3375rem
+      ),
+      radial-gradient(circle at 3.0625rem 50%, var(--border) 0.3125rem, transparent 0.3375rem);
+  }
+  .widget-progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: 2px;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+  }
+  .widget-progress::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inline-size: 35%;
+    background-color: var(--primary);
+    animation: widget-progress 1.1s var(--ease-karvan) infinite;
+  }
+  @keyframes widget-progress {
+    from {
+      inset-inline-start: -35%;
+    }
+    to {
+      inset-inline-start: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .widget-progress::after {
+      animation: none;
+      inset-inline-start: 0;
+      inline-size: 100%;
+      opacity: 0.4;
+    }
+  }
+  .widget-more {
+    align-self: flex-start;
+    color: var(--primary-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .widget-more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .widget-stat {
+    display: block;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .widget-stat.is-muted {
+    color: var(--muted-foreground);
+  }
+  .widget-stat-label {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+  /* Display-size numbers in Persian are proportional: tabular pads every digit to the width of ۳ (LESSONS P1.12). */
+  [lang^="fa"] :is(.widget-stat, .kpi-value, .kit-donut-total) {
+    font-variant-numeric: proportional-nums;
+  }
+
+  /* KPIs: as many columns as six cards' words need, from the content column (three at 768 beside the rail, six from about 1100 px). */
+  /* Six figures: two, three or six to a row by the card's own width, never five and one left over (LESSONS P7a). */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  /* One height for a card and its skeleton, so the row doesn't move when the figures arrive (CLS). Two to a row a long label takes two lines. */
+  .kpi-grid > * {
+    min-block-size: 8.5rem;
+  }
+  @container (min-width: 34rem) {
+    .kpi-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .kpi-grid > * {
+      min-block-size: 7.5rem;
+    }
+  }
+  @container (min-width: 60rem) {
+    .kpi-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  .kpi-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    block-size: 100%;
+    padding: 0.875rem 0.875rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    background-color: color-mix(in oklab, var(--muted) 40%, var(--card));
+    transition:
+      border-color 150ms var(--ease-karvan),
+      background-color 150ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .kpi-card:hover {
+      border-color: color-mix(in oklab, var(--primary) 50%, var(--border));
+      background-color: var(--card);
+    }
+  }
+  .kpi-label {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .kpi-value {
+    font-size: 1.5rem;
+    font-weight: 650;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  [lang^="fa"] .kpi-value {
+    letter-spacing: 0;
+  }
+  .kpi-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-start: auto;
+  }
+  .kpi-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .kpi-delta.is-up {
+    color: var(--success-text);
+  }
+  .kpi-delta.is-down {
+    color: var(--destructive-text);
+  }
+  .kpi-delta-icon {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+  /* An up-right arrow points into the reading direction: in Persian it leans left, as the sparkline beside it runs right to left. */
+  [dir="rtl"] .kpi-delta-icon,
+  [dir="rtl"] .dest-growth svg {
+    scale: -1 1;
+  }
+  /* 5.5rem where there's room, less beside the delta in a phone's half-width card (126 px for both at 390); it never leaves its card (LESSONS P7a.14). */
+  .kpi-spark {
+    flex: 0 1 5.5rem;
+    min-inline-size: 0;
+    block-size: 1.75rem;
+  }
+
+  /* Revenue, pipeline, departures, actions, activity, destinations */
+  .revenue-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+  }
+  .pipeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1rem;
+  }
+  .pipeline-legend {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+    inline-size: 100%;
+  }
+  .pipeline-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 2.25rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+  }
+  @media (hover: hover) {
+    .pipeline-row:hover {
+      background-color: var(--muted);
+    }
+  }
+  .pipeline-swatch {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    flex-shrink: 0;
+    border-radius: 3px;
+  }
+  .departures-list,
+  .actions-list,
+  .activity-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .departure-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 0.875rem;
+    padding: 0.5rem;
+    border-radius: var(--radius-base);
+  }
+  .departure-row:nth-child(odd) {
+    background-color: color-mix(in oklab, var(--muted) 45%, transparent);
+  }
+  .departure-photo {
+    inline-size: 2.75rem;
+    border-radius: var(--radius-sm);
+  }
+  .departure-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+  .departure-guide {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-inline-size: 0;
+  }
+  .departure-fill {
+    display: grid;
+    gap: 0.1875rem;
+    grid-column: 2 / -1;
+  }
+  .departure-fill-bar {
+    display: block;
+    block-size: 0.375rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    overflow: hidden;
+  }
+  .departure-fill-bar > span {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background-color: var(--primary);
+  }
+  .departure-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    justify-self: start;
+  }
+  .departure-status.is-guaranteed {
+    background-color: var(--success-soft);
+    color: var(--success-text);
+  }
+  .departure-status.is-risk {
+    background-color: var(--warning-soft);
+    color: var(--warning-text);
+  }
+  .departure-status.is-open {
+    background-color: var(--lapis-soft);
+    color: var(--lapis-text);
+  }
+  .departure-open,
+  .action-go {
+    justify-self: end;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: border-color 150ms var(--ease-karvan);
+  }
+  @media (hover: hover) {
+    .departure-open:hover,
+    .action-go:hover {
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+  }
+  @container console (min-width: 44rem) {
+    .departure-row {
+      grid-template-columns: auto minmax(0, 1fr) minmax(8rem, 11rem) auto auto;
+    }
+    .departure-fill {
+      grid-column: auto;
+    }
+  }
+  .action-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 3.25rem;
+    padding: 0.375rem 0.25rem;
+    border-block-end: 1px solid var(--border);
+  }
+  .action-item:last-child {
+    border-block-end: 0;
+  }
+  .action-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--radius-control);
+  }
+  .action-icon.tone-warning {
+    background-color: var(--warning-soft);
+    color: var(--warning-text);
+  }
+  .action-icon.tone-lapis {
+    background-color: var(--lapis-soft);
+    color: var(--lapis-text);
+  }
+  .action-icon.tone-accent {
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .action-icon.tone-primary {
+    background-color: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .action-icon.tone-destructive {
+    background-color: var(--destructive-soft);
+    color: var(--destructive-text);
+  }
+  .action-refunds {
+    display: grid;
+    gap: 0.375rem;
+    margin-block-start: auto;
+    padding: 0.625rem;
+    border-radius: var(--radius-base);
+    background-color: color-mix(in oklab, var(--muted) 55%, transparent);
+  }
+  .action-refund {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding-block: 0.375rem;
+  }
+  .team-on-duty {
+    display: grid;
+    gap: 0.5rem;
+    margin-block-start: auto;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--border);
+  }
+  .team-list {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .team-list > li + li {
+    margin-inline-start: -0.375rem;
+  }
+  .dest-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  @container console (min-width: 56rem) {
+    .dest-grid {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: stretch;
+    }
+  }
+  .dest-map {
+    position: relative;
+    min-block-size: 16rem;
+    aspect-ratio: 2 / 1;
+    border-radius: var(--radius-base);
+    background-color: color-mix(in oklab, var(--muted) 60%, var(--card));
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .dest-still {
+    position: absolute;
+    inset: 0;
+  }
+  .dest-still-land {
+    fill: color-mix(in oklab, var(--muted-foreground) 22%, var(--card));
+  }
+  .dest-bubble {
+    fill: color-mix(in oklab, var(--primary) 42%, transparent);
+    stroke: var(--primary);
+    stroke-width: 1.2;
+  }
+  .map-live {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 500ms var(--ease-karvan);
+  }
+  .map-live.is-ready {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .dest-map-foot {
+    position: absolute;
+    inset-inline: 0.625rem;
+    inset-block-end: 0.625rem;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-start;
+  }
+  .dest-map-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-block-size: 2rem;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--card);
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-xs);
+  }
+  .dest-map-failed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    font-size: 0.75rem;
+    box-shadow: var(--shadow-xs);
+  }
+  .dest-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 0;
+  }
+  .dest-name:hover span:last-child {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .dest-growth {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .dest-growth.is-up {
+    color: var(--success-text);
+  }
+  .dest-growth.is-down {
+    color: var(--destructive-text);
+  }
+  .heat-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+  }
+  .heat-legend-step {
+    inline-size: 1.25rem;
+    block-size: 0.625rem;
+    border-radius: 2px;
+    background-color: var(--heat-bg);
+  }
+
+  /* ---- The chart kit ---------------------------------------------------------------------------------------------------------- */
+  .chart-frame {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .chart-frame-tools {
+    position: absolute;
+    inset-block-start: -0.25rem;
+    inset-inline-end: 0;
+    z-index: 2;
+    display: flex;
+    gap: 0.25rem;
+  }
+  .chart-frame:has(> .chart-frame-tools) > :is(.chart-frame-body, .chart-table-wrap) {
+    margin-block-start: 2rem;
+  }
+  .chart-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-block-size: 1.875rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  @media (hover: hover) {
+    .chart-tool:hover {
+      background-color: var(--muted);
+      color: var(--foreground);
+    }
+  }
+  .chart-tool[aria-pressed="true"] {
+    background-color: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .chart-summary {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .chart-table-wrap {
+    position: relative;
+    max-block-size: 20rem;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+  }
+  .chart-table-wrap:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .chart-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  .chart-table th {
+    position: sticky;
+    top: 0;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: start;
+  }
+  .chart-table td {
+    padding: 0.4375rem 0.75rem;
+    border-block-start: 1px solid var(--border);
+  }
+  .kit-chart .recharts-cartesian-axis-tick text {
+    font-size: 0.6875rem;
+  }
+  [lang^="fa"] .kit-chart .recharts-cartesian-axis-tick text {
+    font-size: 0.75rem;
+  }
+  .kit-num {
+    font-variant-numeric: tabular-nums;
+  }
+  .kit-tooltip {
+    min-inline-size: 11rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    font-size: 0.75rem;
+    box-shadow: var(--shadow-lg);
+  }
+  .kit-tooltip-label {
+    margin-block-end: 0.25rem;
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+  .kit-tooltip li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.125rem;
+  }
+  .kit-tooltip-swatch {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background-color: currentColor;
+  }
+  .kit-tooltip-swatch.is-dashed {
+    block-size: 0;
+    border-block-start: 2px dashed currentColor;
+    background: none;
+  }
+  .kit-spark {
+    overflow: visible;
+  }
+  .kit-spark path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .kit-spark-line {
+    stroke: var(--primary);
+    stroke-width: 1.75;
+  }
+  .kit-spark.is-success .kit-spark-line {
+    stroke: var(--success);
+  }
+  .kit-spark.is-destructive .kit-spark-line {
+    stroke: var(--destructive);
+  }
+  .kit-spark-ghost {
+    stroke: var(--muted-foreground);
+    stroke-width: 1.25;
+    stroke-dasharray: 3 3;
+    opacity: 0.55;
+  }
+  .kit-donut {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .kit-donut-hole {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .kit-donut-total {
+    font-size: 1.5rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .kit-donut-label {
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+  .kit-funnel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+  .kit-funnel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .kit-funnel-track {
+    block-size: 0.625rem;
+    margin-block-start: 0.25rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    overflow: hidden;
+  }
+  .kit-funnel-bar {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background-color: var(--chart-1);
+  }
+  .kit-funnel-meta {
+    margin-block-start: 0.1875rem;
+    font-size: 0.6875rem;
+  }
+  .kit-barlist {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .kit-barlist-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 2.5rem;
+    padding-inline: 0.625rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    isolation: isolate;
+  }
+  .kit-barlist-fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: color-mix(in oklab, var(--chart-1) 16%, transparent);
+  }
+  .kit-barlist-label {
+    min-inline-size: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+  .kit-barlist-meta {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+  .kit-barlist-value {
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+
+  /*
+   * The heatmap: one hue in five lightness steps, the theme's primary mixed into the card, so it reads in both themes and under colour-vision
+   * deficiency (lightness carries it, P1.18); every cell also says its number. The darkest steps take the light text that reads on them.
+   */
+  /* Relative: each cell's `sr-only` label is absolutely placed, and without a positioned box inside the scroller it widened the page by 315 px at 390 (Meridian 4.2). */
+  .kit-heat-wrap {
+    position: relative;
+    overflow-x: auto;
+    border-radius: var(--radius-base);
+  }
+  .kit-heat-wrap:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .kit-heat {
+    inline-size: 100%;
+    min-inline-size: 44rem;
+    border-collapse: separate;
+    border-spacing: 3px;
+    table-layout: fixed;
+    font-size: 0.75rem;
+  }
+  .kit-heat-corner,
+  .kit-heat-row {
+    inline-size: 12rem;
+  }
+  .kit-heat-col {
+    padding-block-end: 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .kit-heat-row {
+    max-inline-size: 12rem;
+    padding-inline-end: 0.5rem;
+    font-weight: 500;
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kit-heat-row > bdi {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kit-heat-cell,
+  .heat-legend-step {
+    --heat-bg: var(--muted);
+  }
+  .kit-heat-cell {
+    block-size: 2.125rem;
+    border-radius: 4px;
+    background-color: var(--heat-bg);
+    color: var(--foreground);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .kit-heat-cell[data-step="none"] {
+    background-color: transparent;
+    background-image: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--border) 70%, transparent) 0 1px,
+      transparent 1px 6px
+    );
+  }
+  [data-step="1"] {
+    --heat-bg: color-mix(in oklab, var(--primary) 14%, var(--card));
+  }
+  [data-step="2"] {
+    --heat-bg: color-mix(in oklab, var(--primary) 30%, var(--card));
+  }
+  [data-step="3"] {
+    --heat-bg: color-mix(in oklab, var(--primary) 50%, var(--card));
+  }
+  [data-step="4"] {
+    --heat-bg: color-mix(in oklab, var(--primary) 74%, var(--card));
+  }
+  [data-step="5"] {
+    --heat-bg: var(--primary);
+  }
+  .kit-heat-cell:is([data-step="4"], [data-step="5"]) {
+    color: var(--primary-foreground);
+  }
+  .kit-heat-cell[data-step="3"] {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+}

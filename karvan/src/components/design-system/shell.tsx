@@ -30,6 +30,9 @@ export const SECTION_IDS = [
   "icons",
   "photography",
   "direction",
+  "table",
+  "charts",
+  "forms",
 ] as const
 
 const MODE_ICONS: Record<ThemeMode, typeof Sun> = { light: Sun, dark: Moon, system: Monitor }

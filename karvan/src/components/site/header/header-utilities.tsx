@@ -28,7 +28,7 @@ export function Badge({ count, label }: { count: number; label: string }) {
   )
 }
 
-/** A header button that opens one of the utility popovers on its first press, loading it on approach. My Karvan's top bar reuses it (P6a). */
+/** A header button that opens one of the utility popovers on its first press, loading it on approach. My Karvan's top bar (P6a) and the console's (P7a) reuse it; a console name loads the console's chunk. */
 export function PopoverButton({ name, label, className, children }: { name: PopoverName; label: string; className?: string; children: ReactNode }) {
   const locale = useLocale() as Locale
   const open = useShellUi((state) => state.popover?.name === name)
@@ -40,8 +40,8 @@ export function PopoverButton({ name, label, className, children }: { name: Popo
       aria-expanded={open}
       className={cn("header-control", className)}
       data-popover-trigger={name}
-      onPointerEnter={() => preloadPopovers(locale)}
-      onFocus={() => preloadPopovers(locale)}
+      onPointerEnter={() => preloadPopovers(locale, name)}
+      onFocus={() => preloadPopovers(locale, name)}
       onClick={(event: MouseEvent<HTMLButtonElement>) => void togglePopover(name, event.currentTarget, locale)}
     >
       {children}

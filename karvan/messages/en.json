@@ -192,7 +192,10 @@
       "data": "Tables and charts",
       "icons": "Icons",
       "direction": "Both directions",
-      "photography": "Photography"
+      "photography": "Photography",
+      "table": "Data table",
+      "charts": "Charts",
+      "forms": "Forms"
     },
     "presets": {
       "firouzeh": {
@@ -993,6 +996,11 @@
       "avatarsNote": "Avatars are drawn on the server from a seed, in one tasteful style: no real person's photograph is ever attached to an invented name. Initials show while one loads.",
       "creditsTitle": "The photographs keep their licences",
       "creditsNote": "{count} photographs from Wikimedia Commons: {bySa} CC BY-SA, {by} CC BY, {zero} CC0 and {pd} public domain. Each is credited, with its author, licence and a link, in docs/CREDITS.md and on the credits page, and pnpm images:placeholders swaps them all for branded placeholders before you ship."
+    },
+    "kit": {
+      "tableLede": "The console's one table, here over every booking in the demo's book: sort by several columns, filter by facets, save views, pin and resize, select and act, export, and read it as cards where it's narrow.",
+      "chartsLede": "The console's charts on the book's own numbers: each says what it shows in a sentence, reads as a table, exports as CSV or PNG, and runs right to left in Persian.",
+      "formsLede": "The console's forms: a stepper that checks one step at a time, autosave, a review of the changes before saving, rich text and a file drop, on the site's own fields."
     }
   },
   "shell": {
@@ -6729,5 +6737,743 @@
         }
       }
     }
+  },
+  "admin": {
+    "meta": {
+      "dashboard": {
+        "title": "Operations dashboard",
+        "description": "Today's bookings, money, departures and what needs a decision, from the book."
+      }
+    },
+    "shell": {
+      "sidebar": "Console menu",
+      "navLabel": "Console pages",
+      "searchMenu": "Search the menu",
+      "searchMenuPlaceholder": "Find a page",
+      "clearSearch": "Clear the search",
+      "searchMenuNone": "No page is called “{query}”.",
+      "searchMenuFound": "{count, plural, one {# page found} other {# pages found}}",
+      "groups": {
+        "overview": "Overview",
+        "operations": "Operations",
+        "catalog": "Catalog",
+        "customers": "Customers",
+        "partners": "Partners",
+        "marketing": "Marketing",
+        "finance": "Finance",
+        "content": "Content",
+        "settings": "Settings"
+      },
+      "badges": {
+        "refunds": "{count, plural, one {# refund waiting} other {# refunds waiting}}",
+        "reviews": "{count, plural, one {# review to moderate} other {# reviews to moderate}}",
+        "leads": "{count, plural, one {# lead with no reply} other {# leads with no reply}}",
+        "support": "{count, plural, one {# conversation unread} other {# conversations unread}}",
+        "bookings": "{count, plural, one {# booking needs action} other {# bookings need action}}"
+      },
+      "openGroup": "Open {name}",
+      "closeGroup": "Close {name}",
+      "resize": "Resize the menu",
+      "resizeValue": "{px, number} pixels wide",
+      "help": "Help centre",
+      "whatsNew": "What's new",
+      "liveSite": "View live site",
+      "liveSiteBody": "The site travelers see",
+      "liveSiteNewTab": "View live site, opens in a new tab",
+      "newTab": "(opens in a new tab)",
+      "fold": "Fold the menu",
+      "unfold": "Unfold the menu",
+      "role": "Owner, full access",
+      "workspace": {
+        "label": "Workspace: {company}, {office}. Change workspace",
+        "title": "Workspaces",
+        "switched": "Now on {office}",
+        "oneBook": "In this demo both offices share one book, so the numbers don't change.",
+        "current": "Current workspace"
+      },
+      "whatsNewDialog": {
+        "title": "What's new in the console",
+        "body": "The parts that changed most recently.",
+        "dashboard": {
+          "title": "A dashboard you can arrange",
+          "body": "Hide, refresh and drag the widgets, or move them with the keyboard. Your layout stays in this browser."
+        },
+        "table": {
+          "title": "One table for every list",
+          "body": "Sort by several columns, filter by facets, save a view, pin and resize columns, and export what you see as a spreadsheet."
+        },
+        "search": {
+          "title": "Search everything with Ctrl K",
+          "body": "Bookings, customers, tours and invoices in one box, in English or Persian."
+        },
+        "shortcuts": {
+          "title": "Keyboard shortcuts",
+          "body": "Press ? for the list: g then b opens bookings, c then b starts a new one."
+        }
+      },
+      "breadcrumbs": "You are here",
+      "console": "Console",
+      "create": "Create",
+      "createTitle": "Create new",
+      "accountOf": "Account menu for {name}",
+      "profile": "My profile",
+      "security": "Security",
+      "signOut": "Sign out",
+      "signedOut": "You've signed out of the console.",
+      "themeLight": "Switch to light theme",
+      "themeDark": "Switch to dark theme",
+      "language": "Show the console in {language}",
+      "density": "Compact rows",
+      "menu": "Open the menu",
+      "search": "Search bookings, customers, tours…",
+      "notifications": "Notifications",
+      "notificationsCount": "{count, plural, =0 {Nothing new} one {# needs you} other {# need you}}",
+      "menuTitle": "Console menu",
+      "menuBody": "Every page of the console, grouped as in the sidebar.",
+      "tabsLabel": "Console on this phone",
+      "searchShort": "Search",
+      "menuShort": "Menu"
+    },
+    "shortcuts": {
+      "names": {
+        "newBooking": "Booking",
+        "newTour": "Tour",
+        "newCustomer": "Customer",
+        "newCoupon": "Coupon",
+        "newInvoice": "Invoice"
+      }
+    },
+    "range": {
+      "presets": {
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "12m": "Last 12 months"
+      },
+      "trigger": "Date range: {range}, {compare}. Change it",
+      "comparing": "compared with the period before",
+      "notComparing": "no comparison",
+      "vsPrevious": "vs before",
+      "title": "Date range",
+      "custom": "Pick days on the calendar",
+      "compare": "Compare with the period before",
+      "compareBody": "Deltas and the dashed line use the same number of days just before.",
+      "apply": "Use these days",
+      "short": {
+        "7d": "7D",
+        "30d": "30D",
+        "90d": "90D",
+        "12m": "12M"
+      }
+    },
+    "page": {
+      "updated": "Updated {when}",
+      "refresh": "Refresh"
+    },
+    "table": {
+      "count": "{count, plural, one {# row} other {# rows}}",
+      "countOf": "{shown, number} of {total, number}",
+      "searchPlaceholder": "Search",
+      "errorTitle": "This list didn't load",
+      "errorBody": "Nothing was changed. Try again; if it keeps failing, the demo's network switch may be set to fail.",
+      "retry": "Try again",
+      "emptyTitle": "Nothing here yet",
+      "emptyBody": "Records appear here as soon as there are any.",
+      "noMatchTitle": "No rows match",
+      "noMatchBody": "Loosen a filter or clear the search to see more.",
+      "clearAll": "Clear all",
+      "peekBody": "A quick look; the full page has everything.",
+      "openPage": "Open the full page",
+      "selectAll": "Select every row",
+      "rowActions": "Row actions",
+      "sortHint": "Shift-click to sort by more than one column",
+      "resizeColumn": "Resize the {name} column",
+      "selectRow": "Select {id}",
+      "filterBy": "Filter by {name}",
+      "clearFilter": "Clear this filter",
+      "saveView": "Save view",
+      "viewName": "Name this view",
+      "viewNamePlaceholder": "For example, Unpaid in June",
+      "viewSaveBody": "It keeps these filters, the sort and the search, in this browser.",
+      "saveViewButton": "Save the view",
+      "views": "Saved views",
+      "deleteView": "Delete the view {name}",
+      "search": "Search the rows",
+      "clearSearch": "Clear the search",
+      "columns": "Columns",
+      "showColumns": "Show columns",
+      "pinColumns": "Pin to the start",
+      "unpin": "Unpin",
+      "pin": "Pin",
+      "resetColumns": "Reset columns",
+      "density": "Row height",
+      "comfortable": "Comfortable rows",
+      "compact": "Compact rows",
+      "export": "Export CSV",
+      "removeFilter": "Remove the filter {name}: {value}",
+      "bulkLabel": "Actions for the selected rows",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "exportSelected": "Export",
+      "clearSelection": "Clear the selection"
+    },
+    "chart": {
+      "asChart": "Chart",
+      "asTable": "View as table",
+      "export": "Export {name}",
+      "csv": "Data as CSV",
+      "png": "Picture as PNG"
+    },
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "deposit_paid": "Deposit paid",
+      "fully_paid": "Fully paid",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "dashboard": {
+      "greeting": {
+        "night": "Working late, {name}",
+        "morning": "Good morning, {name}",
+        "afternoon": "Good afternoon, {name}",
+        "evening": "Good evening, {name}",
+        "day": "Welcome back, {name}"
+      },
+      "lead": "Showing {range}. Every figure is counted from the bookings, payments and traffic in the book.",
+      "exportButton": "Export",
+      "editLayout": "Edit layout",
+      "doneEditing": "Done",
+      "editHint": "Drag a card by its handle, or use Move up and Move down. Your layout stays in this browser.",
+      "reset": "Reset layout",
+      "hiddenCount": "{count, plural, one {# card hidden:} other {# cards hidden:}}",
+      "names": {
+        "kpis": "Key figures",
+        "revenue": "Revenue and bookings",
+        "pipeline": "Booking pipeline",
+        "departures": "Departures this week",
+        "actions": "Action center",
+        "funnel": "Conversion funnel",
+        "channels": "Channel performance",
+        "activity": "Recent activity",
+        "destinations": "Top destinations",
+        "tours": "Top tours",
+        "occupancy": "Occupancy, next 12 weeks"
+      },
+      "export": {
+        "kpi": "Figure",
+        "from": "From",
+        "to": "To",
+        "value": "Value",
+        "previous": "Period before",
+        "unit": "Unit",
+        "ratio": "ratio",
+        "count": "count",
+        "change": "Change"
+      },
+      "dragInstructions": "To pick up a card, press Space on its handle. Move it with the arrow keys, press Space again to drop it, or Escape to cancel.",
+      "dragStart": "Picked up {name}.",
+      "dragOver": "{name} is at place {place, number} of {count, number}.",
+      "dragEnd": "{name} dropped at place {place, number} of {count, number}.",
+      "dragCancel": "Cancelled. {name} is back where it was.",
+      "widget": {
+        "moveLabel": "Move {name}",
+        "moveUp": "Move {name} up",
+        "moveDown": "Move {name} down",
+        "menu": "Options for {name}",
+        "refresh": "Refresh",
+        "report": "View report",
+        "hide": "Hide this card",
+        "errorTitle": "This card didn't load",
+        "errorBody": "The rest of the dashboard is fine. Try this one again.",
+        "retry": "Try again",
+        "drag": "Drag {name}"
+      },
+      "kpis": {
+        "title": "Key figures",
+        "emptyTitle": "No bookings in this period",
+        "emptyBody": "Pick a longer range, or one that ends today, to see the figures.",
+        "names": {
+          "grossBookings": "Gross bookings value",
+          "netRevenue": "Net revenue",
+          "bookings": "Bookings",
+          "travelers": "Travelers",
+          "averageOrder": "Avg. order value",
+          "conversion": "Conversion rate"
+        },
+        "exact": "Exactly {now}. Period before: {before}",
+        "noBefore": "Nothing before",
+        "summary": "{name}: {now}, against {before} the period before, {change}."
+      },
+      "revenue": {
+        "title": "Revenue and bookings",
+        "description": "{days, plural, one {The last day} other {The last # days}}, money received net of refunds",
+        "emptyTitle": "No money moved in this range",
+        "emptyBody": "Choose a longer range to see revenue and bookings.",
+        "rangeLabel": "Range of the chart",
+        "revenue": "Net revenue",
+        "bookings": "Bookings",
+        "before": "Period before",
+        "summary": "Over {days, plural, one {the last day} other {the last # days}}, net revenue was {revenue} from {bookings} bookings, against {before} in the same length of time before.",
+        "columns": {
+          "from": "From",
+          "revenue": "Net revenue",
+          "bookings": "Bookings",
+          "previous": "Period before"
+        }
+      },
+      "pipeline": {
+        "title": "Booking pipeline",
+        "description": "Every booking in the book, by where it stands",
+        "emptyTitle": "No bookings yet",
+        "emptyBody": "Bookings appear here by status as they come in.",
+        "summary": "{total} bookings: {list}.",
+        "status": "Status",
+        "count": "Bookings",
+        "share": "Share",
+        "bookings": "bookings"
+      },
+      "departures": {
+        "title": "Departures this week",
+        "description": "{count, plural, =0 {Nothing leaves in the next seven days} one {# group leaves in the next seven days} other {# groups leave in the next seven days}}",
+        "emptyTitle": "No departures this week",
+        "emptyBody": "The next groups to leave will show here, with their seats and payments.",
+        "seats": "{sold, number} of {capacity, number} seats",
+        "paid": "{share} paid",
+        "guaranteed": "Guaranteed",
+        "atRisk": "At risk",
+        "open": "On sale",
+        "manifest": "Open manifest",
+        "all": "All {count, number} departures this week"
+      },
+      "actions": {
+        "title": "Action center",
+        "description": "{count, plural, =0 {Nothing is waiting} one {# thing waits on the team} other {# things wait on the team}}",
+        "emptyTitle": "Nothing waits on you",
+        "emptyBody": "Refunds, balances, reviews, quiet leads and passports that need a look land here.",
+        "items": {
+          "refunds": {
+            "title": "{count, plural, =0 {No refunds waiting} one {# refund to decide} other {# refunds to decide}}",
+            "body": "Requested by travelers who cancelled",
+            "go": "Review"
+          },
+          "balances": {
+            "title": "{count, plural, =0 {No balances due this week} one {# balance due in 7 days} other {# balances due in 7 days}}",
+            "body": "Unpaid parts of a booking falling due",
+            "go": "Remind"
+          },
+          "reviews": {
+            "title": "{count, plural, =0 {No reviews to moderate} one {# review to moderate} other {# reviews to moderate}}",
+            "body": "Waiting before they appear on a tour",
+            "go": "Moderate"
+          },
+          "leads": {
+            "title": "{count, plural, =0 {Every lead has a reply} one {# lead with no reply for 24 h} other {# leads with no reply for 24 h}}",
+            "body": "Custom-trip requests nobody has answered",
+            "go": "Reply"
+          },
+          "passports": {
+            "title": "{count, plural, =0 {No passports to check} one {# passport expiring too soon} other {# passports expiring too soon}}",
+            "body": "Under six months' validity after an upcoming trip",
+            "go": "Check"
+          }
+        },
+        "oldest": "Decide now",
+        "approved": "Refund for {ref} approved. The traveler sees it on their trip.",
+        "approveFailed": "The refund wasn't approved. Try again.",
+        "approving": "Approving…",
+        "approve": "Approve"
+      },
+      "funnel": {
+        "title": "Conversion funnel",
+        "description": "From a visit to a confirmed booking, in this range",
+        "emptyTitle": "No visits in this range",
+        "emptyBody": "Traffic and bookings appear here once there are any.",
+        "summary": "{sessions} sessions led to {confirmed} confirmed bookings, {rate} of visits.",
+        "step": "Step",
+        "count": "People",
+        "rate": "Carried on",
+        "drop": "Left here",
+        "steps": {
+          "sessions": "Sessions",
+          "views": "Tour views",
+          "checkouts": "Checkout started",
+          "payment": "Payment",
+          "confirmed": "Confirmed"
+        },
+        "carried": "{rate} carried on",
+        "dropped": "{count} left"
+      },
+      "channels": {
+        "title": "Channel performance",
+        "description": "Where this range's revenue came from",
+        "emptyTitle": "No traffic in this range",
+        "emptyBody": "Channels appear here once visitors arrive.",
+        "summary": "Revenue by channel: {list}.",
+        "channel": "Channel",
+        "sessions": "Sessions",
+        "bookings": "Bookings",
+        "conversion": "Conversion",
+        "revenue": "Revenue",
+        "names": {
+          "direct": "Direct",
+          "organic": "Organic search",
+          "paid": "Paid ads",
+          "agents": "Agents",
+          "referrals": "Referrals"
+        },
+        "meta": "{bookings} bookings, {rate}"
+      },
+      "activity": {
+        "title": "Recent activity",
+        "emptyTitle": "Nothing has happened yet",
+        "emptyBody": "Changes the team makes appear here as they happen.",
+        "someone": "Someone",
+        "team": "{count, plural, =0 {Nobody on duty} one {# on duty now} other {# on duty now}}",
+        "actions": {
+          "booking_created": "<b>{who}</b> created booking <id>{what}</id>",
+          "booking_status_changed": "<b>{who}</b> changed the status of <id>{what}</id>",
+          "booking_edited": "<b>{who}</b> edited booking <id>{what}</id>",
+          "booking_note_added": "<b>{who}</b> left a note on <id>{what}</id>",
+          "payment_recorded": "<b>{who}</b> recorded a payment, <id>{what}</id>",
+          "payment_failed": "A payment failed, <id>{what}</id>",
+          "refund_requested": "<b>{who}</b> logged a refund request, <id>{what}</id>",
+          "refund_approved": "<b>{who}</b> approved refund <id>{what}</id>",
+          "refund_rejected": "<b>{who}</b> declined refund <id>{what}</id>",
+          "invoice_sent": "<b>{who}</b> sent invoice <id>{what}</id>",
+          "departure_guide_assigned": "<b>{who}</b> assigned a guide to <id>{what}</id>",
+          "departure_capacity_changed": "<b>{who}</b> changed the seats on <id>{what}</id>",
+          "tour_edited": "<b>{who}</b> edited a tour, <id>{what}</id>",
+          "tour_published": "<b>{who}</b> published a tour, <id>{what}</id>",
+          "customer_edited": "<b>{who}</b> updated a customer's details",
+          "customer_note_added": "<b>{who}</b> left a note on a customer",
+          "review_approved": "<b>{who}</b> approved a review",
+          "review_replied": "<b>{who}</b> replied to a review",
+          "review_hidden": "<b>{who}</b> hid a review",
+          "coupon_created": "<b>{who}</b> created coupon <id>{what}</id>",
+          "lead_stage_changed": "<b>{who}</b> moved a lead on, <id>{what}</id>",
+          "lead_assigned": "<b>{who}</b> took a lead, <id>{what}</id>",
+          "ticket_assigned": "<b>{who}</b> took a support conversation, <id>{what}</id>",
+          "ticket_resolved": "<b>{who}</b> resolved <id>{what}</id>",
+          "settings_changed": "<b>{who}</b> changed the settings",
+          "user_signed_in": "<b>{who}</b> signed in"
+        }
+      },
+      "tours": {
+        "title": "Top tours",
+        "description": "The best sellers by revenue, with their rating and how full they run",
+        "emptyTitle": "No tours have sold yet",
+        "emptyBody": "Tours appear here once they're booked.",
+        "tour": "Tour",
+        "bookings": "Bookings",
+        "revenue": "Revenue",
+        "rating": "Rating",
+        "occupancy": "Occupancy",
+        "ratingOf": "{rating} from {count, plural, one {# review} other {# reviews}}",
+        "noReviews": "No reviews yet"
+      },
+      "occupancy": {
+        "title": "Occupancy, next 12 weeks",
+        "description": "Seats sold and held of the seats on sale, by tour and week",
+        "emptyTitle": "Nothing leaves in the next 12 weeks",
+        "emptyBody": "Departures appear here as they're scheduled.",
+        "tour": "Tour",
+        "noDeparture": "No departure that week",
+        "week": "Week of {from} to {to}",
+        "cell": "{tour}, week of {from}: {share} full",
+        "legendLow": "Empty",
+        "legendHigh": "Full"
+      },
+      "destinations": {
+        "title": "Top destinations",
+        "description": "Revenue in this range by each tour's first destination, and growth on the period before",
+        "emptyTitle": "No revenue in this range",
+        "emptyBody": "Destinations rank here once money comes in.",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "liveMap": "Live map",
+        "mapFailed": "The live map couldn't load, so this is the still.",
+        "retry": "Try again",
+        "new": "New",
+        "summary": "The top three: {list}."
+      }
+    },
+    "form": {
+      "fix": "{count, plural, one {One field needs a look before this can go on.} other {# fields need a look before this can go on.}}",
+      "errors": {
+        "required": "This is needed.",
+        "email": "That doesn't look like an e-mail address, such as name@example.com.",
+        "phone": "Write the number with its area code, at least six digits.",
+        "min": "At least {count, number} characters, please.",
+        "max": "At most {count, number} characters, please.",
+        "invalid": "This doesn't look right."
+      },
+      "wizard": {
+        "steps": "Steps",
+        "stepOf": "Step {step, number} of {count, number}",
+        "next": "Continue",
+        "back": "Back",
+        "done": "done",
+        "current": "you are here",
+        "todo": "still to do"
+      },
+      "autosave": {
+        "idle": "Changes are kept as a draft as you type.",
+        "saving": "Saving the draft…",
+        "saved": "Draft saved {when}",
+        "justNow": "just now",
+        "failed": "The draft couldn't be saved here; it's still on screen."
+      },
+      "diff": {
+        "title": "{count, plural, one {Save one change?} other {Save # changes?}}",
+        "body": "Each field as it was and as it will be.",
+        "empty": "(empty)",
+        "keepEditing": "Keep editing",
+        "save": "{count, plural, one {Save the change} other {Save # changes}}"
+      },
+      "rich": {
+        "toolbar": "Formatting",
+        "bold": "Bold",
+        "italic": "Italic",
+        "heading": "Heading",
+        "bullets": "Bulleted list",
+        "numbers": "Numbered list",
+        "quote": "Quote",
+        "undo": "Undo",
+        "redo": "Redo"
+      },
+      "drop": {
+        "prompt": "Drop files here, or press to choose",
+        "release": "Let go to add them",
+        "limits": "Up to {files} files, {size, number} MB each: photos or PDFs",
+        "tooLarge": "{name} is over 5 MB.",
+        "tooMany": "{count, plural, one {Only # file at a time.} other {Only # files at a time.}}",
+        "wrongType": "{name} isn't a photo or a PDF.",
+        "uploading": "Uploading, {share}",
+        "ready": "Ready, {size}",
+        "remove": "Remove {name}",
+        "stays": "In this demo files stay in your browser: nothing is uploaded."
+      }
+    },
+    "kit": {
+      "table": {
+        "title": "Every booking in the book",
+        "note": "{count, number} rows: over 200, so only the rows on screen are drawn. Press a row to open it, Space to select it, and Shift-click a header to sort by two columns.",
+        "ref": "Reference",
+        "customer": "Customer",
+        "tour": "Tour",
+        "status": "Status",
+        "channel": "Channel",
+        "start": "Starts",
+        "seats": "Seats",
+        "total": "Total",
+        "paid": "Paid",
+        "created": "Booked on",
+        "dates": "Dates",
+        "money": "Money",
+        "moneyLine": "{paid} paid of {total}",
+        "views": {
+          "all": "All",
+          "pending": "Awaiting payment",
+          "paid": "Paid",
+          "cancelled": "Cancelled"
+        },
+        "remind": "Send a reminder",
+        "reminded": "{count, plural, one {Reminder ready for # booking} other {Reminders ready for # bookings}}",
+        "remindedBody": "The demo sends nothing; a live site would e-mail each traveler.",
+        "open": "Open the booking",
+        "copy": "Copy the reference",
+        "copied": "{ref} copied",
+        "search": "Search by reference, name or tour",
+        "count": "{count, plural, one {# booking} other {# bookings}}",
+        "countOf": "{shown, number} of {total, number} bookings"
+      },
+      "charts": {
+        "combo": "Area, bars and a ghost line",
+        "comboNote": "Revenue as an area, bookings as bars on their own axis, and the period before as a dashed line. 90 days in weeks.",
+        "bars": "Bars",
+        "barsNote": "Revenue by channel over 90 days.",
+        "donut": "Donut and legend",
+        "donutNote": "Every booking by status; the counts add up to the total in the hole.",
+        "funnel": "Funnel",
+        "funnelNote": "Each step a share of the first, with who carried on and who left.",
+        "barlist": "Ranked list",
+        "barlistNote": "Destinations by revenue, each bar its share of the whole.",
+        "spark": "Sparklines",
+        "sparkNote": "The shape of each key figure over 90 days, drawn in the reading direction.",
+        "heatmap": "Heatmap",
+        "heatmapNote": "Occupancy by tour and week: one hue in five steps of lightness, with the number in every cell."
+      },
+      "forms": {
+        "wizard": "Stepper, autosave, rich text and a file drop",
+        "wizardNote": "Continue checks only this step. What you type is kept as a draft in this browser.",
+        "diff": "An edit with its review",
+        "diffNote": "Change a field and save: the review lists each change as it was and as it will be.",
+        "submit": "Save the contact",
+        "submitted": "{name} saved",
+        "submittedBody": "In the demo it stays on this page.",
+        "optional": "(optional)",
+        "steps": {
+          "contact": "Contact",
+          "contactBody": "Who to write to.",
+          "trip": "The trip",
+          "tripBody": "When and what kind.",
+          "details": "Details",
+          "detailsBody": "Anything the team should know."
+        },
+        "fields": {
+          "name": "Full name",
+          "email": "E-mail",
+          "phone": "Phone",
+          "phoneCountry": "Phone's country",
+          "country": "Country",
+          "start": "Earliest start",
+          "style": "Travel style",
+          "address": "Postal address",
+          "story": "Notes for the trip designer",
+          "files": "Passport scans or tickets",
+          "vip": "VIP care"
+        },
+        "placeholders": {
+          "name": "Alex Morgan",
+          "country": "Choose a country",
+          "start": "Pick a day",
+          "style": "Choose a style",
+          "address": "12 Example Street, New York",
+          "story": "What would make this trip theirs"
+        },
+        "hints": {
+          "story": "Bold, lists and quotes; English and Persian read in their own direction.",
+          "vip": "A senior designer answers within the day."
+        },
+        "styles": {
+          "culture": "Culture and history",
+          "food": "Food and markets",
+          "nature": "Nature and walking",
+          "adventure": "Adventure"
+        },
+        "sample": {
+          "name": "Kamogawa Stays",
+          "city": "Kyoto",
+          "terms": "Net 30 days"
+        },
+        "edit": {
+          "name": "Supplier name",
+          "email": "Bookings e-mail",
+          "city": "City",
+          "terms": "Payment terms"
+        },
+        "saveChanges": "Save changes",
+        "noChanges": "Nothing has changed yet.",
+        "savedChanges": "Changes saved"
+      }
+    }
+  },
+  "adminPalette": {
+    "title": "Search the console",
+    "description": "Bookings, customers, tours, invoices and pages. Use the arrow keys and Enter.",
+    "placeholder": "A reference, a name, a tour, an invoice…",
+    "filterLabel": "What to search",
+    "filters": {
+      "all": "All",
+      "booking": "Bookings",
+      "customer": "Customers",
+      "tour": "Tours",
+      "invoice": "Invoices"
+    },
+    "kinds": {
+      "booking": "Booking",
+      "customer": "Customer",
+      "tour": "Tour",
+      "invoice": "Invoice"
+    },
+    "invoiceStatus": {
+      "paid": "Paid",
+      "partial": "Part paid",
+      "unpaid": "Unpaid",
+      "overdue": "Overdue",
+      "void": "Void"
+    },
+    "tourDays": "{days, plural, one {# day} other {# days}}",
+    "loadFailed": "The search couldn't load the records.",
+    "retry": "Try again",
+    "none": "Nothing matches “{query}”",
+    "noneBody": "Try a booking reference such as TRV-, part of a name in English or Persian, or an invoice number.",
+    "sections": {
+      "recent": "Opened recently",
+      "kindMore": "{kind}, first 5 of {count, number}",
+      "pages": "Pages",
+      "create": "Create"
+    },
+    "create": {
+      "newBooking": "New booking",
+      "newTour": "New tour",
+      "newCustomer": "New customer",
+      "newCoupon": "New coupon",
+      "newInvoice": "New invoice"
+    },
+    "recentHint": "Records you open from here are listed first next time.",
+    "hints": {
+      "move": "to move",
+      "open": "to open",
+      "close": "to close"
+    }
+  },
+  "adminShortcuts": {
+    "title": "Keyboard shortcuts",
+    "body": "Press a key, or two one after the other. None of them works while you're typing in a field.",
+    "groups": {
+      "go": "Go to",
+      "create": "Create",
+      "console": "The console"
+    },
+    "names": {
+      "dashboard": "Dashboard",
+      "bookings": "Bookings",
+      "departures": "Departures",
+      "tours": "Tours",
+      "customers": "Customers",
+      "support": "Support inbox",
+      "refunds": "Refunds",
+      "reports": "Reports",
+      "settings": "Settings",
+      "newBooking": "New booking",
+      "newTour": "New tour",
+      "newCustomer": "New customer",
+      "newCoupon": "New coupon",
+      "newInvoice": "New invoice",
+      "search": "Search the console",
+      "slash": "Search the console",
+      "fold": "Fold or unfold the menu",
+      "theme": "Light or dark",
+      "help": "This list"
+    },
+    "then": "then",
+    "note": "On a Mac, ⌘ works where Ctrl is shown."
+  },
+  "adminInbox": {
+    "title": "Notifications",
+    "markAll": "Mark all read",
+    "tabsLabel": "Which notifications",
+    "tabs": {
+      "all": "All",
+      "mentions": "Mentions",
+      "system": "System"
+    },
+    "loadFailed": "Notifications didn't load.",
+    "retry": "Try again",
+    "mentioned": "{who} mentioned you on {ref}",
+    "mentionsEmpty": "Nobody has mentioned you",
+    "mentionsEmptyBody": "When a colleague writes @ and your first name in a booking's notes, it lands here.",
+    "decisions": "{count, plural, one {# refund waiting for a decision} other {# refunds waiting for a decision}}",
+    "refundTitle": "Refund of {amount} requested",
+    "review": "Review",
+    "approved": "Refund for {ref} approved. The traveler sees it on their trip.",
+    "approveFailed": "The refund wasn't approved. Try again.",
+    "approving": "Approving…",
+    "approve": "Approve refund",
+    "empty": "You're all caught up.",
+    "unread": "Unread",
+    "summary": "{count, plural, one {# notification} other {# notifications}}",
+    "settings": "Notification settings"
   }
 }

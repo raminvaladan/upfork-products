@@ -34,7 +34,14 @@ export const STORE_KEYS = {
   searches: "karvan-searches",
   /** My Karvan's sidebar folded to icons: "1", or nothing (P6a). Not a zustand store, so the boot script reads it as a plain string. */
   accountRail: "karvan-account-rail",
+  /** The console's sidebar folded to icons: "1", or nothing (P7a), read by the boot script like `accountRail`. */
+  adminRail: "karvan-admin-rail",
+  /** The console's sidebar width in px, dragged or keyed (P7a); the boot script writes it into `--admin-side-w`. */
+  adminWidth: "karvan-admin-width",
 } as const
+
+/** The console sidebar's width range and default, in px. The boot script ignores a saved value outside it. */
+export const ADMIN_SIDEBAR = { min: 224, max: 384, initial: 272 } as const
 
 /** The browser chrome colour (<meta name="theme-color">), which can't read CSS variables: Firouzeh's background. */
 export const THEME_COLOR = { light: "#FBF8F3", dark: "#081118" } as const
@@ -53,4 +60,6 @@ export const themeBootScript = `(function(){try{var d=document.documentElement,g
   STORE_KEYS.role,
 )});if(r.role&&r.role!=="guest"&&!(r.until&&r.until<=Date.now()))d.setAttribute("data-role",r.role);var a=g(${JSON.stringify(
   STORE_KEYS.announce,
-)}).dismissed;if(a)d.setAttribute("data-announce-dismissed",a);if(localStorage.getItem(${JSON.stringify(STORE_KEYS.accountRail)})==="1")d.setAttribute("data-account-rail","")}catch(e){}})();`
+)}).dismissed;if(a)d.setAttribute("data-announce-dismissed",a);if(localStorage.getItem(${JSON.stringify(STORE_KEYS.accountRail)})==="1")d.setAttribute("data-account-rail","");if(localStorage.getItem(${JSON.stringify(
+  STORE_KEYS.adminRail,
+)})==="1")d.setAttribute("data-admin-rail","");var w=+localStorage.getItem(${JSON.stringify(STORE_KEYS.adminWidth)});if(w>=${ADMIN_SIDEBAR.min}&&w<=${ADMIN_SIDEBAR.max})d.style.setProperty("--admin-side-w",w+"px")}catch(e){}})();`

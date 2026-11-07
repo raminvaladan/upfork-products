@@ -444,40 +444,40 @@ Routes
 ## P7a — Ops: shell + kit (§10.1, §10.3, rows 42–49, Shared DataTable)
 
 Routes
-- [ ] `/admin` · `admin.dashboard` — key page
+- [x] `/admin` · `admin.dashboard` — key page
 
 Shell (§10.1)
-- [ ] Sidebar: collapsible to an icon rail, resizable, remembers its state; grouped with section labels; count badges (pending refunds …); nested items animate open; keyboard navigable; search-in-menu field; workspace switcher "Karvan Journeys — Istanbul office"; bottom: "View live site" card with site thumbnail, help, what's new, user card with role
-- [ ] Top bar: breadcrumbs; global search (⌘K across bookings / customers / tours / invoices, type filters, recent items); Quick create (+: booking, tour, customer, coupon, invoice); date-range context picker; notifications (All / Mentions / System, actionable "Approve refund"); theme + locale + density toggles; avatar menu
-- [ ] Keyboard-shortcuts dialog (`?`): `g d` dashboard, `g b` bookings, `c b` create booking, …
-- [ ] Page-header pattern: title, description, primary + secondary actions, optional tabs, last-updated + refresh
-- [ ] RTL-perfect, dark first-class, responsive to tablet and usable on mobile with card layouts for tables; no marketing header or footer inside the console (§15)
+- [x] Sidebar: collapsible to an icon rail, resizable, remembers its state; grouped with section labels; count badges (pending refunds …); nested items animate open; keyboard navigable; search-in-menu field; workspace switcher "Karvan Journeys — Istanbul office"; bottom: "View live site" card with site thumbnail, help, what's new, user card with role
+- [x] Top bar: breadcrumbs; global search (⌘K across bookings / customers / tours / invoices, type filters, recent items); Quick create (+: booking, tour, customer, coupon, invoice); date-range context picker; notifications (All / Mentions / System, actionable "Approve refund"); theme + locale + density toggles; avatar menu
+- [x] Keyboard-shortcuts dialog (`?`): `g d` dashboard, `g b` bookings, `c b` create booking, …
+- [x] Page-header pattern: title, description, primary + secondary actions, optional tabs, last-updated + refresh
+- [x] RTL-perfect, dark first-class, responsive to tablet and usable on mobile with card layouts for tables; no marketing header or footer inside the console (§15)
 
 Shared DataTable (§12, used by every admin list)
-- [ ] Multi-sort · faceted filters · global search · column visibility / pinning / resizing
-- [ ] Row selection + floating bulk-action bar · saved views · density toggle · CSV export
-- [ ] Sticky header · virtualization for > 200 rows (`@tanstack/react-virtual`) · row-actions menu · side-peek drawer
-- [ ] Keyboard navigation · URL-synced state (nuqs) · skeleton / empty / error states · responsive card mode under 768 px
-- [ ] Clickable rows: a row whose record has a page opens it wherever it is clicked (BUILD-RULES)
+- [x] Multi-sort · faceted filters · global search · column visibility / pinning / resizing
+- [x] Row selection + floating bulk-action bar · saved views · density toggle · CSV export
+- [x] Sticky header · virtualization for > 200 rows (`@tanstack/react-virtual`) · row-actions menu · side-peek drawer
+- [x] Keyboard navigation · URL-synced state (nuqs) · skeleton / empty / error states · responsive card mode under 768 px
+- [x] Clickable rows: a row whose record has a page opens it wherever it is clicked (BUILD-RULES)
 
 Kits
-- [ ] Chart kit (shadcn Charts / Recharts): custom tooltips, gradients, tabular numbers, accessible summary + "view as table" toggle, CSV/PNG export hook, mirrors x-axis in RTL
-- [ ] Form kit (react-hook-form + zod): fields, wizard / stepper, autosave, diff review, rich-text field (Tiptap), dropzone with mock progress
+- [x] Chart kit (shadcn Charts / Recharts): custom tooltips, gradients, tabular numbers, accessible summary + "view as table" toggle, CSV/PNG export hook, mirrors x-axis in RTL
+- [x] Form kit (react-hook-form + zod): fields, wizard / stepper, autosave, diff review, rich-text field (Tiptap), dropzone with mock progress
 
 Dashboard `/admin` (§10.3, rows 42–49)
-- [ ] Top: greeting + date-range picker + compare toggle (vs previous period) + "Export"
-- [ ] 1 KPI row — 6 cards: Gross bookings value, Net revenue, Bookings, Travelers, Avg. order value, Conversion rate; delta vs previous period, sparkline, tooltip with exact values, click-through to report (row 42)
-- [ ] 2 Revenue & bookings combo chart (area revenue + bars bookings), range tabs 7D / 30D / 90D / 12M, previous-period ghost line (row 43)
-- [ ] 3 Departures this week: tour photo, date, guide avatar, seat-fill bar (sold / capacity), payment completeness, status (Guaranteed / At risk), "Open manifest" (row 46)
-- [ ] 4 Booking pipeline: status donut (Pending, Confirmed, Deposit paid, Fully paid, Completed, Cancelled) + legend with counts
-- [ ] 5 Conversion funnel with correct math: Sessions → Tour views → Checkout started → Payment → Confirmed, step conversion % and drop-off (row 45)
-- [ ] 6 Top destinations: MapLibre bubble map + ranked list with flags, revenue, growth (row 48)
-- [ ] 7 Top tours table: bookings, revenue, rating, occupancy % (row 49)
-- [ ] 8 Occupancy heatmap: next 12 weeks × top tours (row 46)
-- [ ] 9 Action center: pending refunds, unpaid balances due in 7 days, reviews awaiting moderation, leads with no reply > 24 h, expiring passports on upcoming departures — each actionable (row 44)
-- [ ] 10 Channel performance: Direct, Organic, Paid, Agents, Referrals (row 47)
-- [ ] 11 Recent activity feed (who did what, with avatars) and team on duty
-- [ ] Widget chrome: menu (refresh, view report, hide), skeleton loading, empty / error states; optional drag-to-rearrange layout, persisted
+- [x] Top: greeting + date-range picker + compare toggle (vs previous period) + "Export"
+- [x] 1 KPI row — 6 cards: Gross bookings value, Net revenue, Bookings, Travelers, Avg. order value, Conversion rate; delta vs previous period, sparkline, tooltip with exact values, click-through to report (row 42)
+- [x] 2 Revenue & bookings combo chart (area revenue + bars bookings), range tabs 7D / 30D / 90D / 12M, previous-period ghost line (row 43)
+- [x] 3 Departures this week: tour photo, date, guide avatar, seat-fill bar (sold / capacity), payment completeness, status (Guaranteed / At risk), "Open manifest" (row 46)
+- [x] 4 Booking pipeline: status donut (Pending, Confirmed, Deposit paid, Fully paid, Completed, Cancelled) + legend with counts
+- [x] 5 Conversion funnel with correct math: Sessions → Tour views → Checkout started → Payment → Confirmed, step conversion % and drop-off (row 45)
+- [x] 6 Top destinations: MapLibre bubble map + ranked list with flags, revenue, growth (row 48)
+- [x] 7 Top tours table: bookings, revenue, rating, occupancy % (row 49)
+- [x] 8 Occupancy heatmap: next 12 weeks × top tours (row 46)
+- [x] 9 Action center: pending refunds, unpaid balances due in 7 days, reviews awaiting moderation, leads with no reply > 24 h, expiring passports on upcoming departures — each actionable (row 44)
+- [x] 10 Channel performance: Direct, Organic, Paid, Agents, Referrals (row 47)
+- [x] 11 Recent activity feed (who did what, with avatars) and team on duty
+- [x] Widget chrome: menu (refresh, view report, hide), skeleton loading, empty / error states; optional drag-to-rearrange layout, persisted
 
 ---
 
@@ -720,14 +720,14 @@ the Demo Navigator (P3), `/design-system` (P1) and `docs/`.
 | [x] | 39 | Notification preferences → notification centre + matrix with Push and quiet hours | P6b |
 | [x] | 40 | Profile form → Profile + Security (2FA, sessions) + Preferences + Privacy | P6b |
 | [x] | 41 | Referral card → rewards hub | P6b |
-| [ ] | 42 | Admin KPI cards → KPIs with sparkline, period compare, drill-down | P7a |
-| [ ] | 43 | Weekly revenue chart → revenue & bookings combo, range tabs, previous-period ghost | P7a |
-| [ ] | 44 | Report mini-cards → action center | P7a |
-| [ ] | 45 | Booking funnel (wrong math) → correct conversion funnel with drop-offs | P7a |
-| [ ] | 46 | Booking target bars → departures seat-fill list + occupancy heatmap | P7a |
-| [ ] | 47 | Social media overview → channel performance | P7a |
-| [ ] | 48 | Top destinations by revenue → bubble map + ranked list | P7a |
-| [ ] | 49 | Dashboard package table → top tours table with occupancy | P7a |
+| [x] | 42 | Admin KPI cards → KPIs with sparkline, period compare, drill-down | P7a |
+| [x] | 43 | Weekly revenue chart → revenue & bookings combo, range tabs, previous-period ghost | P7a |
+| [x] | 44 | Report mini-cards → action center | P7a |
+| [x] | 45 | Booking funnel (wrong math) → correct conversion funnel with drop-offs | P7a |
+| [x] | 46 | Booking target bars → departures seat-fill list + occupancy heatmap | P7a |
+| [x] | 47 | Social media overview → channel performance | P7a |
+| [x] | 48 | Top destinations by revenue → bubble map + ranked list | P7a |
+| [x] | 49 | Dashboard package table → top tours table with occupancy | P7a |
 | [ ] | 50 | Bookings month calendar → Month / Week / Timeline calendar with drag reschedule + Kanban board | P7b |
 | [ ] | 51 | Create / Edit booking forms → wizard with live summary; diff review before save | P7b |
 | [ ] | 52 | Booking detail → tabs + activity timeline + communication log + documents | P7b |
@@ -745,7 +745,7 @@ the Demo Navigator (P3), `/design-system` (P1) and `docs/`.
 | [ ] | 64 | Reviews & ratings table → moderation queue with sentiment, replies, feature toggle | P7d |
 | [ ] | 65 | "Menu level" demo + docs link → removed; Demo Navigator + `/design-system` + `docs/` | P7g |
 | [x] | 66 | Floating heartbeat "Buy Now" → removed; the "Get Karvan" link lives only in the Demo Navigator | P3 |
-| [ ] | DT | **Shared DataTable** (multi-sort, faceted filters, global search, column visibility / pinning / resizing, selection + floating bulk bar, saved views, density, CSV export, sticky header, virtualization > 200 rows, row actions, side peek, keyboard navigation, URL state, skeleton / empty / error, card mode < 768 px) | P7a |
+| [x] | DT | **Shared DataTable** (multi-sort, faceted filters, global search, column visibility / pinning / resizing, selection + floating bulk bar, saved views, density, CSV export, sticky header, virtualization > 200 rows, row actions, side peek, keyboard navigation, URL state, skeleton / empty / error, card mode < 768 px) | P7a |
 
 Row 66 is the one row `docs/PHASES.md` does not list; it is placed in P3 with the Demo Navigator (DECISIONS).
 

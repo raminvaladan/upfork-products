@@ -277,7 +277,7 @@ export const ROUTES: readonly Route[] = Object.freeze([
 
   // ---- Admin: "Karvan Ops" (brief §10.2). 65 pages + the /admin/settings redirect ---------------------------
   // Overview
-  admin({ id: "admin.dashboard", path: "/admin", phase: "P7a", key: true }),
+  admin({ id: "admin.dashboard", path: "/admin", phase: "P7a", key: true, status: "built" }),
   admin({ id: "admin.reports", path: "/admin/reports", phase: "P7g" }),
   // Operations
   admin({ id: "admin.bookings", path: "/admin/bookings", phase: "P7b", key: true }),

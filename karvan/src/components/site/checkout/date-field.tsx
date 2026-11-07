@@ -15,7 +15,7 @@ import type { FieldProblem } from "@/lib/site/checkout"
 import { dateOf, dayOf } from "@/lib/site/trip-search"
 import { cn } from "@/lib/utils"
 
-import { FieldError, FieldLabel, FieldWarning } from "./fields"
+import { FieldError, FieldLabel, FieldWarning, type ErrorScope } from "./fields"
 
 // P3's Jalali-aware picker, on the first open: a calendar is a fair weight for a form that may never need one more than twice.
 const LocaleCalendar = dynamic(() => import("@/components/ui/date-picker").then((module) => module.LocaleCalendar), { ssr: false, loading: () => <Skeleton className="m-2 h-80 w-[21.5rem]" /> })
@@ -61,6 +61,7 @@ export function DateField({
   to,
   defaultDay,
   optional,
+  errorScope,
 }: {
   id: string
   label: string
@@ -77,6 +78,7 @@ export function DateField({
   /** Where the calendar opens with no value. */
   defaultDay: ISODate
   optional?: string
+  errorScope?: ErrorScope
 }) {
   const locale = useLocale() as Locale
   const [open, setOpen] = useState(false)
@@ -146,7 +148,7 @@ export function DateField({
           />
         </PopoverContent>
       </Popover>
-      <FieldError id={`${id}-error`} problem={problem} />
+      <FieldError id={`${id}-error`} problem={problem} scope={errorScope} />
       {action}
       {warning ? <FieldWarning id={`${id}-warning`}>{warning}</FieldWarning> : null}
     </div>
