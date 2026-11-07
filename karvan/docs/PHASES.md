@@ -165,10 +165,50 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
   tour), 200 and `noindex` on all 12 auth and system pages in both, no `value` on a password field in any page's HTML, no
   third-party script on `/login`, the manifest and its five icons, and the OG image in both languages (the Persian one opened:
   joined letters, right to left). P5b's time: 09:47 to 16:00 building and proving, plus about an hour for the fix.
+- From P6a: P4c's `earlier-day.spec.ts` "with the browser on the next day, at 1440" failed in e2e and 5 of 5 alone on 2026-11-07:
+  `/deals` re-sorts the server's cards by the browser's own day (`dealsFor`), so a row slides one place (CLS 0.040), and once in
+  five a block on `/` moved from y 847 to 381, unexplained (LESSONS P6a.12). P4a's `home.spec.ts` axe at 390 fails 5 of 5: the app
+  band's clipped back phone sits behind the press marquee's wordmark and axe reads 2.41:1 that nobody sees (P6a.14); keeping
+  `.app-devices` inside the band's box at 390 ends it. `next start` sends `force-static` route handlers' JSON uncompressed (P6a.9:
+  the account's two files, every tour's `trip` file, P3's tour index and panel strings): move them into `public/` or say a proxy
+  compresses them. Avatar addresses spell the seed's readable ids (`/api/avatar/cus-sara-ahmadi.svg`, P6a.7): hash the seed.
+  `pickDate` and `openList` are copied into `account.spec.ts` from `checkout.spec.ts`: one test kit. The guard still runs in the
+  browser (P5b's gap); nothing private is in the HTML, every row is fetched after the session is read.
+- At the review, from P6a: its 11 questions in `docs/PROGRESS.md`, all new promises: "Give $100, get $100"; the tiers (Explorer 0,
+  Voyager 5,000, Nomad Elite 15,000; «کاوشگر»، «رهنورد»، «کوچ‌نشین ویژه»); a date change costs only the fare difference, no fee;
+  a coupon keeps its amount on a re-price; an added traveler buys a seat at today's fare for their age; "replies within one working
+  day" and the refund's 2 + 5 to 10 working days; six months' passport validity; the trip pack two weeks before; attachments and
+  review photos stay in the browser; the new visa support letter and insurance certificate; one insurance per booking. Phrases:
+  «پسندها» (the phone's Wishlist tab), «آمادگی سفر», the weather line «میانگین سال‌ها، نه پیش‌بینی», «سفرم را نگه می‌دارم», the visa
+  letter's opening. Also: the weather chips are climate averages, said as such; "Visa applied" left out because the book has no
+  visa field; Pay now is card only.
+- Seen by the orchestrator re-running P6a on 44f702c (2026-11-07, 03:15 to 04:43 Iran, on mains): every check, 276 unit, plain
+  build, e2e 45 of 46 (the same P4c earlier-day test at 1440 as P6a's), and the whole fixture suite 427 passed, 1 failed, 1
+  skipped in 1.0 h. P4a's home axe test passed this time. **The failure is P6a's own** `account.spec.ts:709` "axe finds nothing
+  serious on the overview …": `target-size` on the phone tab bar's first link at 390 in English, "partially obscured (smallest
+  space is 77.6px by 11px)". Alone, `--repeat-each=5`: **2 of 5 failed**, so it isn't load. P6a's own whole run passed it. The
+  likely cover is the dock's "Demo" pill (`DemoPill`, shown when `siteConfig.demoMode`), which the page snapshot lists right after
+  the "My Karvan on this phone" navigation; not measured. If so, a visitor to the demo can meet it, so **P6b looks at it first**: where
+  the dock sits over the account tab bar at 390, and when. On `next start` (`p6a-facts.mts`, installed Chrome, signed in as the
+  demo traveler): 200 and `noindex` on the three routes in both languages; another customer's ref, a guest-of-someone-else's ref
+  and `TRV-ZZZZZZ` give the same 200, the same words and server HTML identical to the character; `not-a-ref` and P6b's eight
+  pages 404; `/api/account/me` holds only `cus-sara-ahmadi` rows and no other customer's e-mail; no other
+  customer's trip card or e-mail on `/account` or `/account/trips`; a guest at `/account/trips` lands on
+  `/login?next=%2Faccount%2Ftrips`. Also checked: `LANDING.traveler` is `/account`; `cancelQuote` is `refundPct` of what was paid;
+  no MapLibre in the account code, the world map is a 32 KB gzipped file fetched when near the screen. The sitemap crawl wasn't
+  run: its script lived in a scratch folder that is gone. P6a's time: 19:19 to 03:13 with the restart's stop, about 6.3 h of work.
 
 ## Notes for later phases (from the orchestrator)
 
-- **P6a and P7a (from P5b):** read P5b's Handover in `docs/PROGRESS.md` first: the session and role API, the guard on `/account/*`
+- **P6b (from P6a):** first, the orchestrator's finding above: `account.spec.ts:709`'s axe fails 2 of 5 alone at 390 in English
+  on the tab bar's first link, likely under the dock's "Demo" pill. Read P6a's Handover in `docs/PROGRESS.md` first. A page under `(account)/account/…` sits in `AccountShell`
+  behind the guard with nothing to add; its sidebar, "More" and tab-bar row is already in `ACCOUNT_NAV`. Read rows only through
+  `useAccount()` and never trust an id from the address: find it in `rows`, and give "not yours" and "no such" one answer, as
+  P6a's trip page does (DECISIONS P6a.3). Take each page out of `P6B_ALLOWED` in `tests/fixtures/account.spec.ts` as you build it
+  (the test fails while a built page is still listed). The rewards page reads `rewardStanding`, as the tier card does. The weather
+  label's placeholder on the overview wants a full line's height (CLS 0.00004, P6a's Known gaps).
+
+- **P6a and P7a (from P5b; P6a's part done: `LANDING.traveler` is `/account`, the checkout's `/account/trips/<ref>` allowance is gone):** read P5b's Handover in `docs/PROGRESS.md` first: the session and role API, the guard on `/account/*`
   and `/admin/*` (how a new prefix gets it), `loadCurrentCustomer`, the claimed bookings, and where the home reads the onboarding
   choices. Signing in to an unbuilt private page lands on its 404 until you build it; `LANDING` sends people home until then.
   A traveler's two-step switch is P6b's security page. `next` goes through `safeNext` only: never read `?next=` anywhere else.
