@@ -432,3 +432,119 @@ Ramin, verbatim: «آره، ادامه بده». Settled as recommended:
 - **Checks:** `npm run check -- swivel-rail`: no problems, no type errors, 477 KB gzipped, ready to pack.
 
 **Lessons: 49 entries in `LESSONS.md`** (22 design, 11 tools, 11 my-mistake, 5 not-in-docs).
+
+## P7: demos, docs, listing and the checks (2026-11-07)
+
+- **preflight, run late:** it was run at the end of P7, not at its start, and is noted here as it happened. The task was packaging and listing (the import planner, the builder's posters, the install check, `git archive`), with the product's packages. Nothing about packaging came back. The lessons were the motion ones already applied, plus L-H8MN (mount what cannot be seen yet one frame after the click), a lead for the opening tap's 88–125 ms (P6), not tried. `search_lessons` for the install check's error ("Two different types with this name exist … VoidOrUndefinedOnly") and for Chrome's loopback refusal: none fits (LESSONS 52, 56).
+- **Built:**
+  - **Demos (§17):** `store` (the poster), `in-a-page` (a section in a scrolling page with its own bag button) and `front-only` (no side photos). LISTING names them in that order, with no note after them. The test screens (`turn-strips`, `cases`) moved to `work/swivel-rail/demos-qa/` and do not ship.
+  - **`fromShopifyProducts`** for Storefront API products, with no network calls. `scripts/qa/shopify-test.mts`: 8 of 8 checks pass (colourways in variant order, swatches, sizes with stock, a missing quantity, front-only, a colour's own picture, gallery order, length).
+  - **README** in full; **PHOTOS.md**, one row per view (24) and the grain's own seeded script (LESSONS 53); **LISTING.md** and `LISTING-description.md` (no fences).
+  - **Removed:** the `filters` prop, which did nothing (LESSONS 54), and 16 unused back-view rail and shadow files.
+  - **Added after the first checks:** `labels.count` for the badge and quantities (LESSONS 55). The close controls' ref is typed as a ref object (LESSONS 56).
+- **Names kept on purpose:** the product folder and the ZIP keep the slug `swivel-rail`. The kit's pack and check take nothing a buyer sees from it: the title, URL name and words come from `LISTING.md` and `package.json`. `check-words` allows "swivel" only in that folder name.
+- **Files changed outside the product and `work/`:** none. `irinlayer/` is untouched; the builder and the install check were run as they are.
+- **Checks:**
+
+| Check | Result |
+|---|---|
+| `npm run check -- swivel-rail` | no problems, no type errors, web export in 51.7 s, 474 KB of JavaScript gzipped (budget 600), 2.79 MB of fonts and pictures; ready to pack |
+| `check-words` | 25 files, no banned words; "swivel" only in the folder's own name |
+| UpFork's import planner on the folder (`import-plan.mts`) | 0 problems, 0 warnings; title "Turnrail — Clothing Rail & Product Detail for React Native & Expo", URL name `turnrail-clothing-rail-react-native`, categories Commerce, Carousels, Gestures; demos store, in-a-page, front-only; 17 files, 46 assets, 9 packages. The 44 @2x and @3x pictures are dropped (LESSONS 50) |
+| The same on the ZIP | the same: 115 entries, 0 problems, 0 warnings, the same title, URL name, categories and demo order, 17 files, 46 assets, 9 packages |
+| UpFork's mobile builder (`build.mjs`, run by `builder-run.mjs`, LESSONS 52) | ok, 1.88 MB page, the store demo; phone posters 375 × 812 @2× in light and dark with every garment in view drawn (`review/p7/posters-builder.png`) |
+| UpFork's install check (`check.mjs`, a fresh Expo app, strict `tsc`, web export) | first run: stopped at `controls.tsx:348`, two copies of React's types (LESSONS 56). After the fix: ok in 175.1 s, the seven packages at the SDK's versions (Gesture Handler 2.32.0, Reanimated 4.5.1, Worklets 0.10.1, SVG 15.15.4, safe area 5.7.0, expo-haptics 57.0.3, expo-font 57.0.4), no type packages to add |
+| The ZIP (`npm run pack`, LESSONS 51) | `mobile-kit/dist/swivel-rail.zip` (git-ignored, kept locally), from 1ba58ca: 115 files, 3,001,815 bytes, sha256 `788f104ebb9a4dc51ae5113d662752909b9d02b2a5710d2998bddfe180168881`; 0 of its 25 text files has a CR |
+
+- **Proofs added in P7:**
+  - **A rejected promise:** the pill shows the reason in place, with the sizes as they were (`review/p7/fail-pill.png`).
+  - **The purchase right to left in Persian:** `review/p7/rtlbuy.png`; after `labels.count`, the same purchase on a fresh build shows the bag badge and the quantity in Persian digits, like the prices (`review/p7/rtlbuy2.png`, 361 samples, no errors).
+  - **360 × 800:** rail and open detail, 0 overlaps and nothing cut off (`review/p7/screens/`).
+- **Ready for tomorrow's pictures** (Ramin, relayed 2026-11-07: «بگو کارشون رو کامل تمام کنند هر دو سشن بقیه عکسها رو فردا میدم که توی جای خالی قرار بدن»):
+  - **Each empty slot's own data, matched to its prompt.** `catalogue.json` already held all fourteen, but seven had been written before the prompts were final. Brought in line with `clothing-image-prompts.txt`:
+    - g05 is Washed sage (was "Washed stone"), with a lined hood and flat drawcords;
+    - g06 is Cream and brown, with brown nylon at the collar, chest pocket and cuffs;
+    - g07 is Cobalt ripstop with black shoulder panels (was a graphite three-layer shell);
+    - g08 has an open collar with no buttons and is Ecru stripe (was a three-button collar);
+    - g09 has a blue and white candy stripe and a point collar (was navy, with a camp collar);
+    - g10 has a round neck and small pearl buttons (was a V neck);
+    - g12 is a Burgundy wool blend with welt pockets (was olive nylon);
+    - g14 is Khaki, with an elastic waist and toggle cords at the hems.
+    
+    g11 and g13 already matched. Names, prices and sizes are unchanged. Today's demo data is unchanged too: a stand-in shows its source's data until its own pictures land (`make_data.py` on today's set gives the shipped file byte for byte).
+  - **g05's own pair:** g05 Washed sage and g05b Washed black replace g01's two colourways as soon as their fronts land.
+  - **Dry run** on a scratch copy of `Temp\garments` (never written): g02's five views renamed g06, g01 and g01b renamed g05 and g05b, g03's front alone as g09, and g02's front enlarged 1.5×.
+    - The first run found three faults: a crash in `check_incoming.py`, the build ignoring that crash, and the see-through gate stopping on the enlarged front's soft edge (LESSONS 57). All three are fixed.
+    - The rerun: 14 slots, 7 real (g01–g06, g09) and 7 stand-ins. g05 hangs with its own pair and sizes, g06 as the Bexal fleece, g09 front-only as the Ommer shirt, and the enlarged g02 front exports at the same detail size as before. It has 1,332 px of garment, above the 1,200 a 3× phone needs, so its 3× note is gone; at its own size it was 1.35×. `photos_rows.py` wrote 40 PHOTOS rows from it, and reproduces today's 24 exactly.
+  - **The steps for when they land:** `docs/NEW-PICTURES.md`, every command in order and what to look at.
+  - **a05–a07** are Drape's (Hangline's) accessories; Swivel's slot plan has none.
+- **Pictures:** Ramin's enlarged fronts (g01, g01b, g02, g03, g04) have not arrived. `Temp\garments` still holds 33 files, the newest from 2026-11-06 16:27. So the 3× ratio stays as P1 measured it: the detail hero is drawn at 1.27–1.31× its file on a 3× phone (`review/p1/softness-3x.png`), and nothing can fix that without bigger masters. When the fronts come, `docs/NEW-PICTURES.md` has the steps. `check_incoming.py` now prints each picture's 3× ratio against the detail's 400 pt box: today's fronts are 1.35–1.46×, and the sides and backs 1.18–1.49×.
+
+### Acceptance (§18)
+
+**Honesty**
+- [x] Ramin approved the photographs (P0 decision, 2026-11-06), the P1 stills and turn model A («آره، ادامه بده»).
+- [x] Every picture has a `PHOTOS.md` row, each labelled AI-generated; no logo, print, designer piece or face (P0 inspection, V1).
+- [x] `check-words` passes. The store and product names were searched in P0 (Ostrel, Turnrail: no exact match). Each garment name's words were searched twice for fashion use on 2026-11-06, and seven first picks were replaced after collisions (P0, "Names"). No reviews, press or people anywhere.
+
+**The rail**
+- [x] Every hook on the rail in every frame: 0.001 pt (P2, P6 films).
+- [x] Never see-through, doubled or thinner than about a third: thinnest 0.355 of its front; drawn once in every flight; swaps clean (P2–P6).
+- [x] Shadows from one light; short in front of long reads as two; real bunches: P1 stills, approved by Ramin.
+- [x] Tags never overlap: 0 tag faults (P6, LESSONS 49).
+- [~] Not the reference's store: V1–V24. Beside Drape: `review/p1/siblings.png`, against Drape's P1 stills only, not against Drape's finished product.
+
+**Motion**
+- [x] Drag from the first pixel, flicks land, chained steps one move, a new drag continues (P2).
+- [x] Turn and centring one motion; neighbours make room in it (V11, V12).
+- [x] No hard cut or dissolve: every hand-over within 0.03 pt, the sheet never faded (P3–P6).
+- [x] No text reflow or overlap: 0 frames with two cards (V8).
+- [ ] Idle 0 animation frames (yes) and the builder's posters settle (yes); **not all §14 budgets are met**: frame p95 on the drag (19.0–20.4 ms), the step (17.6–19.5) and the bag flight (17.8–19.3) against 17.5; the opening tap's 88–125 ms mount; the first piece on fast 4G at about 2.15 s against 2 s; 0–2 long frames a move; card-slot renders during moves. All measured on a machine at 40–50% load, none on a phone (P6).
+
+**Buying**
+- [x] Price, colour, size with stock, size guide, add, the flight, quantity, remove and undo, checkout callback (P3, P4).
+- [x] No size chosen by default, sizes in order, one chosen chip in every frame (V17–V19).
+- [x] Every pill state, a rejected promise included (`review/p7/fail-pill.png`).
+- [x] Text at least 4.5:1 against real pixels: lowest 5.58:1 (P5).
+
+**Everywhere**
+- [x] 320 × 568, 360 × 800, 375 × 812, 390 × 844, 430 × 932, 844 × 390, 820 × 1180, 1024 × 1366: 0 overlaps, nothing cut off (P5, P7).
+- [~] Mouse and touch, light and dark, LTR and RTL, reduced motion: the purchase driven in each (P3–P5, P7). Text at 1.3× only through a CSS stand-in on the screens, and the purchase was not driven at 1.3×. The phone's own text size cannot be read on the web.
+- [~] Labels and actions on the web's accessibility tree, and Esc in the right order: yes (P5). Android's back button, VoiceOver and TalkBack: wired, not run on a device.
+- [x] A section in a host's scrolling page, `chrome="none"` and a host `BagButton` (P5).
+- [x] `npm run check` passes; the import plan has 0 problems on the folder and on the ZIP; UpFork's mobile build and both posters show every garment (run with `builder-run.mjs`, LESSONS 52); the install check passes
+- [ ] V1–V24: all closed except **V3** (five real pieces across fourteen slots), open until Ramin's next batch of pictures.
+- [x] `LESSONS.md` has real entries from every phase, design ones included: 57 entries (23 design, 14 my-mistake, 12 tools, 8 not-in-docs).
+
+**Also not built or not done:** filters (§7.5, optional; one category); 2× pictures in a listing until the planner keeps them (LESSONS 50); the enlarged fronts.
+
+### For Ramin
+
+Each choice I took so as not to stop, with the alternative. All can be undone.
+
+1. **Sharp pictures in a listing.** UpFork's importer keeps only the 1x pictures and drops the 44 @2x and @3x files (LESSONS 50), so a listed Turnrail would be soft on every 2× and 3× phone.
+   - Taken: nothing changed. The ZIP still carries every density file. The change belongs in irinlayer's `planMobileImport`, outside this job.
+   - Recommended: the planner keeps a density file next to its base file.
+   - Alternative: ship the 2x pictures as the base files (sharp everywhere, about 2.5 times the bytes on 1x screens).
+2. **UpFork's install check and two copies of React's types** (LESSONS 56).
+   - Taken: Turnrail no longer uses `Ref`, and the check passes.
+   - Recommended for UpFork: install a product's packages where the app's own `@types/react` is seen, so other products with Gesture Handler and a `Ref` prop do not fail where a buyer would not.
+   - Alternative: leave it.
+3. **Filters (§7.5, optional).**
+   - Taken: not built. The rail has one category until tomorrow's pictures.
+   - Alternative: category chips above the rail once the pictures bring Knitwear, Shirts, Dresses and Trousers.
+4. **The opening tap** (88–125 ms before the flight starts, P6).
+   - Taken: left as it is.
+   - Alternative: keep one detail sheet mounted and only change its piece (it costs memory while closed), or mount the part of the sheet still below the screen a frame later (L-H8MN).
+5. **The slots' own words, matched to the prompts** (above).
+   - Taken, as asked.
+   - Alternative: the earlier colour names and details, which no longer describe the pictures.
+6. **The folder and ZIP keep the slug `swivel-rail`.** Nothing a buyer sees comes from it (the import plan takes the title and URL name from LISTING).
+   - Taken: kept, as the brief said.
+   - Alternative: rename both to `turnrail-rail`, a folder rename and a new ZIP name.
+
+**Waiting on pictures:** g05–g14 and g05b (58 pictures in the prompt file); the five enlarged fronts; V3; the filters decision; a new g04-back (on hold); and, after they land, `docs/NEW-PICTURES.md` from step 1, a new ZIP and its sha256.
+
+**Commits in P7:** aa2a601 (demos, README, listing, Shopify mapper), 1ba58ca (the checks pass; slots ready for new pictures), and this note.
+
+**Lessons: 57 entries in `LESSONS.md`** (23 design, 14 my-mistake, 12 tools, 8 not-in-docs).
