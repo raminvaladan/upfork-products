@@ -22,7 +22,21 @@ const LOCALE_INFO: Record<Locale | "ar", LocaleInfo> = {
 
 export const localeInfo = (locale: Locale): LocaleInfo => LOCALE_INFO[locale]
 export const directionOf = (locale: Locale) => localeInfo(locale).dir
-export const intlTag = (locale: Locale) => localeInfo(locale).intl
+/**
+ * The calendar a signed-in traveler chose in My Karvan's preferences (P6b, DECISIONS P6b.8), or null for the language's own: Gregorian
+ * in English, Jalali in Persian. Set in the browser only, and only where the dates are drawn after the session is read (every account
+ * page's rows), so a page the server rendered never disagrees with its hydration.
+ */
+let calendarChoice: "gregorian" | "jalali" | null = null
+export const setCalendarChoice = (choice: "gregorian" | "jalali" | null) => {
+  calendarChoice = choice
+}
+export const calendarOf = (locale: Locale): "gregorian" | "jalali" => calendarChoice ?? (locale === "fa" ? "jalali" : "gregorian")
+export const intlTag = (locale: Locale) => {
+  const tag = localeInfo(locale).intl
+  if (calendarChoice === null || calendarOf(locale) === (locale === "fa" ? "jalali" : "gregorian")) return tag
+  return calendarChoice === "jalali" ? `${tag}-u-ca-persian` : tag.replace("-ca-persian", "-ca-gregory")
+}
 /**
  * What goes between items in a line. Not a middle dot in Persian: "·" beside a Persian digit is a Persian zero, so "۲ بزرگ‌سال · ۱ اتاق" reads as ten rooms (docs/LESSONS.md, P5a.2).
  */

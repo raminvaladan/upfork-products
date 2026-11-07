@@ -107,7 +107,9 @@ export function useDockMeasure(dock: RefObject<HTMLDivElement | null>, column: R
       if (!column.current || !corners.current) return
       const stacked = wide.matches ? 0 : column.current.offsetHeight
       const beside = wide.matches ? Math.max(column.current.offsetHeight, ...[...column.current.querySelectorAll<HTMLElement>("[data-cookie-consent]")].map((card) => card.offsetHeight + 72)) : 0
-      root.style.setProperty("--dock-lift", `${stacked}px`)
+      // The corners already stand on the tab bar's height in CSS (`--dock-base`, shell.css): lift them by the rest of the column only.
+      const base = wide.matches ? 0 : Number.parseFloat(getComputedStyle(corners.current).insetBlockEnd) || 0
+      root.style.setProperty("--dock-lift", `${stacked - base}px`)
       root.style.setProperty("--dock-h", `${Math.ceil(Math.max(beside, stacked + corners.current.offsetHeight))}px`)
     }
     const observer = new ResizeObserver(measure)

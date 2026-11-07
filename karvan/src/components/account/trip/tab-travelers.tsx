@@ -1,10 +1,11 @@
 "use client"
 
-import { AlertTriangle, PencilLine, Plus, UserRound } from "lucide-react"
+import { PencilLine, Plus, UserRound } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
 
+import { ExpiryChip, expiryState } from "@/components/account/expiry-chip"
 import { useAccountMoney } from "@/components/account/parts"
 import { CountryPicker } from "@/components/site/checkout/country-picker"
 import { DateField } from "@/components/site/checkout/date-field"
@@ -45,12 +46,11 @@ const draftOf = (row: Traveler | null, index: number): TravelerDraft => {
 /** The rule passport warnings use, written once for the page: valid six months after the trip ends (`EXPIRY_WARN_MONTHS`), the common rule and not every country's (DECISIONS P6a.9). */
 function PassportChip({ expiry, today, endDate }: { expiry: ISODate; today: ISODate; endDate: ISODate }) {
   const t = useTranslations("account.trip.travelers")
-  const warn = expiry <= today ? "expired" : passportWarning(expiry, today, endDate) ? "short" : "ok"
+  const warn = expiryState(expiry, today, "passport", endDate) as "ok" | "short" | "expired"
   return (
-    <span className={cn("account-chip", warn === "ok" ? "bg-success-soft text-success-text" : warn === "short" ? "bg-warning-soft text-warning-text" : "bg-destructive-soft text-destructive-text")} data-passport={warn}>
-      {warn !== "ok" ? <AlertTriangle aria-hidden="true" className="size-3.5" /> : null}
+    <ExpiryChip state={warn} data-passport={warn}>
       {t(`passport.${warn}`)}
-    </span>
+    </ExpiryChip>
   )
 }
 

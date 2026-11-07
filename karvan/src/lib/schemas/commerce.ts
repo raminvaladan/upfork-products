@@ -148,6 +148,8 @@ export const review = z.object({
   body: z.string().min(1),
   photoIds: z.array(z.string()),
   helpful: z.number().int().min(0),
+  /** Published without a name (§9.7): every public reading shows "A traveler from <country>", and only the console sees who (P6b). */
+  anonymous: z.boolean().optional(),
   status: z.enum(["published", "pending", "hidden"]),
   reply: z.object({ staffId: z.string(), body: z.string(), createdAt: isoInstant }).nullable(),
   createdAt: isoInstant,

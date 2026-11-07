@@ -412,32 +412,32 @@ Routes
 ## P6b — My Karvan II (§9.4–9.11, rows 38–41)
 
 Routes
-- [ ] `/account/wishlist` · `account.wishlist`
-- [ ] `/account/wishlist/[collection]` · `account.wishlist.collection` — dynamic
-- [ ] `/account/payments` · `account.payments`
-- [ ] `/account/rewards` · `account.rewards`
-- [ ] `/account/reviews` · `account.reviews`
-- [ ] `/account/travelers` · `account.travelers`
-- [ ] `/account/messages` · `account.messages`
-- [ ] `/account/messages/[thread]` · `account.messages.thread` — dynamic
-- [ ] `/account/notifications` · `account.notifications`
-- [ ] `/account/settings` · `account.settings` — redirect → `/account/settings/profile`
-- [ ] `/account/settings/profile` · `account.settings.profile`
-- [ ] `/account/settings/security` · `account.settings.security`
-- [ ] `/account/settings/preferences` · `account.settings.preferences`
-- [ ] `/account/settings/privacy` · `account.settings.privacy`
+- [x] `/account/wishlist` · `account.wishlist`
+- [x] `/account/wishlist/[collection]` · `account.wishlist.collection` — dynamic
+- [x] `/account/payments` · `account.payments`
+- [x] `/account/rewards` · `account.rewards`
+- [x] `/account/reviews` · `account.reviews`
+- [x] `/account/travelers` · `account.travelers`
+- [x] `/account/messages` · `account.messages`
+- [x] `/account/messages/[thread]` · `account.messages.thread` — dynamic
+- [x] `/account/notifications` · `account.notifications`
+- [x] `/account/settings` · `account.settings` — redirect → `/account/settings/profile`
+- [x] `/account/settings/profile` · `account.settings.profile`
+- [x] `/account/settings/security` · `account.settings.security`
+- [x] `/account/settings/preferences` · `account.settings.preferences`
+- [x] `/account/settings/privacy` · `account.settings.privacy`
 
-- [ ] Wishlist (§9.4): collections (boards) with cover mosaics, create / rename / share, move items, notes per item, price-drop alerts toggle, compare from wishlist, sort by price / date added; collection page
-- [ ] Payments (§9.5, row 38): saved methods as card visuals with brand and expiry warnings, set default, remove with confirm; add-card dialog with live preview; transaction history (TanStack table, filters, download receipt); invoices; refund-status tracker; gift-card & credit balance
-- [ ] Rewards (§9.6, row 41): tier hero Explorer → Voyager → Nomad Elite with progress and benefits comparison, points history, ways to earn, redeem catalog (vouchers, upgrades), referral (unique link + QR, share buttons, invited friends with statuses, rewards earned), gift cards owned
-- [ ] Reviews (§9.7): to-review list, published reviews (edit, delete, operator replies), composer (overall + category stars, prompted text, photos, traveler type, publish anonymously)
-- [ ] Travelers & Documents (§9.8): saved co-traveler profiles (name, relationship, gender, DOB, nationality, masked passport, expiry chip, dietary / accessibility); document vault (passport scans, visas, vaccination) with expiry reminders
-- [ ] Messages (§9.9): inbox of threads (per booking + general), unread states, search, thread view with attachments, quick replies, satisfaction rating when resolved
-- [ ] Notifications (§9.10, row 39): centre (All / Bookings / Payments / Deals / System, mark all read, grouped by day) + preferences matrix (booking updates, payment reminders, price drops, trip tips, newsletters, security × Email, SMS, WhatsApp, Push) with quiet hours
-- [ ] Settings → Profile (§9.11, row 40): avatar upload with crop, personal info, home airport, bio
-- [ ] Settings → Security: password change with strength meter, 2FA setup (QR + recovery codes), active sessions / devices with sign-out, login history
-- [ ] Settings → Preferences: language, currency, calendar (Gregorian / Jalali), units, travel interests, dietary needs, seat / room preferences, marketing consent
-- [ ] Settings → Privacy: download my data, delete account (typed confirmation)
+- [x] Wishlist (§9.4): collections (boards) with cover mosaics, create / rename / share, move items, notes per item, price-drop alerts toggle, compare from wishlist, sort by price / date added; collection page
+- [x] Payments (§9.5, row 38): saved methods as card visuals with brand and expiry warnings, set default, remove with confirm; add-card dialog with live preview; transaction history (TanStack table, filters, download receipt); invoices; refund-status tracker; gift-card & credit balance
+- [x] Rewards (§9.6, row 41): tier hero Explorer → Voyager → Nomad Elite with progress and benefits comparison, points history, ways to earn, redeem catalog (vouchers, upgrades), referral (unique link + QR, share buttons, invited friends with statuses, rewards earned), gift cards owned
+- [x] Reviews (§9.7): to-review list, published reviews (edit, delete, operator replies), composer (overall + category stars, prompted text, photos, traveler type, publish anonymously)
+- [x] Travelers & Documents (§9.8): saved co-traveler profiles (name, relationship, gender, DOB, nationality, masked passport, expiry chip, dietary / accessibility); document vault (passport scans, visas, vaccination) with expiry reminders
+- [x] Messages (§9.9): inbox of threads (per booking + general), unread states, search, thread view with attachments, quick replies, satisfaction rating when resolved
+- [x] Notifications (§9.10, row 39): centre (All / Bookings / Payments / Deals / System, mark all read, grouped by day) + preferences matrix (booking updates, payment reminders, price drops, trip tips, newsletters, security × Email, SMS, WhatsApp, Push) with quiet hours
+- [x] Settings → Profile (§9.11, row 40): avatar upload with crop, personal info, home airport, bio
+- [x] Settings → Security: password change with strength meter, 2FA setup (QR + recovery codes), active sessions / devices with sign-out, login history
+- [x] Settings → Preferences: language, currency, calendar (Gregorian / Jalali), units, travel interests, dietary needs, seat / room preferences, marketing consent
+- [x] Settings → Privacy: download my data, delete account (typed confirmation)
 
 ---
 
@@ -716,10 +716,10 @@ the Demo Navigator (P3), `/design-system` (P1) and `docs/`.
 | [ ] | 35 | User stat cards → next-trip countdown hero + readiness checklist + stat tiles | P6a |
 | [ ] | 36 | Recent bookings table → trip cards with status, payment progress, next action | P6a |
 | [ ] | 37 | Booking status stepper → boarding-pass summary + timestamped timeline | P6a |
-| [ ] | 38 | Saved cards grid → wallet with card visuals, default / expiry, add-card preview | P6b |
-| [ ] | 39 | Notification preferences → notification centre + matrix with Push and quiet hours | P6b |
-| [ ] | 40 | Profile form → Profile + Security (2FA, sessions) + Preferences + Privacy | P6b |
-| [ ] | 41 | Referral card → rewards hub | P6b |
+| [x] | 38 | Saved cards grid → wallet with card visuals, default / expiry, add-card preview | P6b |
+| [x] | 39 | Notification preferences → notification centre + matrix with Push and quiet hours | P6b |
+| [x] | 40 | Profile form → Profile + Security (2FA, sessions) + Preferences + Privacy | P6b |
+| [x] | 41 | Referral card → rewards hub | P6b |
 | [ ] | 42 | Admin KPI cards → KPIs with sparkline, period compare, drill-down | P7a |
 | [ ] | 43 | Weekly revenue chart → revenue & bookings combo, range tabs, previous-period ghost | P7a |
 | [ ] | 44 | Report mini-cards → action center | P7a |

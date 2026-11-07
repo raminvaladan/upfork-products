@@ -29,6 +29,21 @@ export const customer = z.object({
     budget: z.enum(["under-1500", "1500-3000", "3000-5000", "5000-plus"]).optional(),
     pace: z.enum(["slow", "balanced", "full"]).optional(),
     homeCity: z.string().optional(),
+    /** From My Karvan's settings (P6b). One record with onboarding's answers, so both read and write the same fields (DECISIONS P6b.9). */
+    calendar: z.enum(["gregorian", "jalali"]).optional(),
+    units: z.enum(["metric", "imperial"]).optional(),
+    dietary: z.array(z.enum(DIETARY)).optional(),
+    seat: z.enum(["window", "aisle", "any"]).optional(),
+    room: z.enum(["double", "twin", "single", "any"]).optional(),
+    marketing: z.boolean().optional(),
+    bio: z.string().optional(),
+    /** Topic → channel → on, and the hours nothing but security comes through (§9.10). */
+    notify: z
+      .object({
+        matrix: z.record(z.string(), z.record(z.string(), z.boolean())),
+        quiet: z.object({ on: z.boolean(), from: z.string(), to: z.string() }),
+      })
+      .optional(),
   }),
   referredBy: z.string().nullable(),
   source: channel,
@@ -81,8 +96,44 @@ export const rewardEvent = z.object({
   bookingId: z.string().nullable(),
   label: localizedText,
   createdAt: isoDate,
+  /** A redemption from the rewards catalog (P6b): what was bought, its voucher code, and the gift card a travel credit became. */
+  redemption: z.object({ itemId: z.string(), code: z.string(), giftCardId: z.string().nullable() }).optional(),
 })
 export type RewardEvent = z.infer<typeof rewardEvent>
+
+/**
+ * A friend a traveler invited (§9.6): the inviter's own record, so it holds the friend's first name and initial only, never their
+ * customer id or e-mail. "travelled" is when the inviter's 1,000 points arrive (a `referral` reward row).
+ */
+export const referral = z.object({
+  id: z.string().regex(/^ref-[a-z0-9]+$/),
+  customerId: z.string(),
+  friendName: localizedText,
+  status: z.enum(["invited", "joined", "booked", "travelled"]),
+  invitedAt: isoDate,
+  /** The reward row it earned, once the friend has travelled. */
+  rewardId: z.string().nullable(),
+})
+export type Referral = z.infer<typeof referral>
+
+/**
+ * A document in the vault (§9.8): what it is, whose, and when it ends. The file itself is never in the book: it stays in the browser that
+ * added it (DECISIONS P6b.6), and a passport's number is never here either, only its last four through the traveler row.
+ */
+export const travelDocument = z.object({
+  id: z.string().regex(/^doc-[a-z0-9]+$/),
+  customerId: z.string(),
+  travelerId: z.string(),
+  kind: z.enum(["passport", "visa", "vaccination", "insurance", "other"]),
+  /** ISO 3166 alpha-2 for a visa or a passport, else null. */
+  country: z.string().length(2).nullable(),
+  label: localizedText,
+  /** Null for a document that doesn't end (a yellow fever certificate is for life). */
+  expiry: isoDate.nullable(),
+  file: z.object({ name: z.string(), size: z.number().int().nonnegative(), type: z.string() }).nullable(),
+  addedAt: isoDate,
+})
+export type TravelDocument = z.infer<typeof travelDocument>
 
 export const savedPaymentMethod = z.object({
   id: z.string(),

@@ -1,5 +1,7 @@
 import { DANIEL_ID, SARA_ID } from "@/lib/mock/ids"
-import type { NewApplication } from "@/lib/mock/mutations"
+import type { NewApplication, NewDocument, NewSavedCard, TravelerInput } from "@/lib/mock/mutations"
+import type { Review } from "@/lib/schemas/commerce"
+import type { Thread } from "@/lib/schemas/content"
 import type { Customer, WishlistCollection } from "@/lib/schemas/people"
 
 import { ApiError, paginate, service, withBook, type ListQuery } from "./client"
@@ -146,4 +148,30 @@ export const accountApi = service("account", {
         toReview: db.bookings.filter((booking) => booking.customerId === customerId && booking.status === "completed" && !reviewed.has(booking.id)).map((booking) => ({ booking, tour: book.byId(db.tours, booking.tourId) ?? null })),
       }
     }),
+})
+
+/**
+ * My Karvan's writes (P6b), on the press: each takes the session's customer and refuses a row that isn't theirs as not found, so the
+ * pages never trust an id from the address. Reads come from `useAccount()`, which already holds only the session's rows.
+ */
+export const myKarvanApi = service("myKarvan", {
+  createCollection: (customerId: string, name: string, tourId?: string) => withBook("myKarvan.createCollection", (book) => book.mutations.createOwnCollection(book.live(), customerId, name, tourId)),
+  renameCollection: (id: string, customerId: string, name: string) => withBook("myKarvan.renameCollection", (book) => book.mutations.renameOwnCollection(book.live(), id, customerId, name)),
+  removeCollection: (id: string, customerId: string) => withBook("myKarvan.removeCollection", (book) => book.mutations.removeOwnCollection(book.live(), id, customerId)),
+  setItem: (id: string, customerId: string, tourId: string, change: { note?: string | null; priceAlert?: boolean } | null) => withBook("myKarvan.setItem", (book) => book.mutations.setCollectionItem(book.live(), id, customerId, tourId, change)),
+  moveItem: (customerId: string, tourId: string, from: string | null, to: string) => withBook("myKarvan.moveItem", (book) => book.mutations.moveToCollection(book.live(), customerId, tourId, from, to)),
+  addCard: (customerId: string, card: NewSavedCard, makeDefault: boolean) => withBook("myKarvan.addCard", (book) => book.mutations.addOwnMethod(book.live(), customerId, card, makeDefault)),
+  setDefaultCard: (customerId: string, id: string) => withBook("myKarvan.setDefaultCard", (book) => book.mutations.setDefaultMethod(book.live(), customerId, id)),
+  removeCard: (customerId: string, id: string) => withBook("myKarvan.removeCard", (book) => book.mutations.removeOwnMethod(book.live(), customerId, id)),
+  redeem: (customerId: string, itemId: string, requestId: string) => withBook("myKarvan.redeem", (book) => book.mutations.redeemReward(book.live(), customerId, itemId, requestId)),
+  updateReview: (id: string, customerId: string, patch: Partial<Pick<Review, "rating" | "scores" | "body" | "travelerType" | "anonymous">>) => withBook("myKarvan.updateReview", (book) => book.mutations.updateOwnReview(book.live(), id, customerId, patch)),
+  removeReview: (id: string, customerId: string) => withBook("myKarvan.removeReview", (book) => book.mutations.removeOwnReview(book.live(), id, customerId)),
+  saveTraveler: (customerId: string, input: Omit<TravelerInput, "save">) => withBook("myKarvan.saveTraveler", (book) => book.mutations.saveOwnTraveler(book.live(), customerId, input)),
+  removeTraveler: (customerId: string, id: string) => withBook("myKarvan.removeTraveler", (book) => book.mutations.removeOwnTraveler(book.live(), customerId, id)),
+  saveDocument: (customerId: string, input: NewDocument) => withBook("myKarvan.saveDocument", (book) => book.mutations.saveOwnDocument(book.live(), customerId, input)),
+  removeDocument: (customerId: string, id: string) => withBook("myKarvan.removeDocument", (book) => book.mutations.removeOwnDocument(book.live(), customerId, id)),
+  startThread: (customerId: string, input: { subject: string; body: string; language: "en" | "fa"; topic: Thread["topic"]; bookingId: string | null }) => withBook("myKarvan.startThread", (book) => book.mutations.startOwnThread(book.live(), customerId, input)),
+  readThread: (id: string, customerId: string) => withBook("myKarvan.readThread", (book) => book.mutations.readOwnThread(book.live(), id, customerId)),
+  rateThread: (id: string, customerId: string, score: number) => withBook("myKarvan.rateThread", (book) => book.mutations.rateOwnThread(book.live(), id, customerId, score)),
+  markRead: (customerId: string, ids?: string[]) => withBook("myKarvan.markRead", (book) => book.mutations.markNotificationsRead(book.live(), customerId, ids)),
 })

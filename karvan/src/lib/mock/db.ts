@@ -3,11 +3,11 @@ import { regions, travelStyles } from "@/lib/mock/content/catalog-misc"
 import type { DestinationCore, Departure, Extra, RegionRecord, Stay, TourCore, TourQuestion, TravelStyleRecord, WaitlistEntry } from "@/lib/schemas/catalog"
 import type { Banner, Booking, Coupon, GiftCard, Invoice, Lead, MetricDay, Payment, Refund, Review } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
-import type { Agent, Application, Customer, Guide, Payout, RewardEvent, RoleRecord, SavedPaymentMethod, Staff, Supplier, Traveler, WishlistCollection } from "@/lib/schemas/people"
+import type { Agent, Application, Customer, Guide, Payout, Referral, RewardEvent, RoleRecord, SavedPaymentMethod, Staff, Supplier, Traveler, TravelDocument, WishlistCollection } from "@/lib/schemas/people"
 
 import { buildBookings } from "./gen/bookings"
 import { buildCatalog } from "./gen/catalog"
-import { buildAgents, buildCollections, buildCustomers, buildGuides, buildRoles, buildSavedMethods, buildStaff, buildSuppliers, buildTravelers } from "./gen/people"
+import { buildAgents, buildCollections, buildCustomers, buildDocuments, buildGuides, buildReferrals, buildRoles, buildSavedMethods, buildStaff, buildSuppliers, buildTravelers } from "./gen/people"
 import {
   buildAudit,
   buildBanners,
@@ -47,6 +47,9 @@ export type Db = {
   collections: WishlistCollection[]
   rewards: RewardEvent[]
   savedMethods: SavedPaymentMethod[]
+  /** Friends a traveler invited, and the vault's documents (P6b). */
+  referrals: Referral[]
+  documents: TravelDocument[]
   staff: Staff[]
   roles: RoleRecord[]
   guides: Guide[]
@@ -109,6 +112,7 @@ export function buildDb(today: ISODate): Db {
   const reviews = buildReviews(today, tours, bookings, customers, staff)
   const leads = buildLeads(today, tours, bookings, customers, staff, costOf)
   const threads = buildThreads(today, bookings, customers, staff)
+  const rewards = buildRewards(today, bookings, reviews, customers)
   return {
     today,
     destinations,
@@ -123,8 +127,10 @@ export function buildDb(today: ISODate): Db {
     customers,
     travelers,
     collections: buildCollections(today, customers, tours),
-    rewards: buildRewards(today, bookings, reviews, customers),
+    rewards,
     savedMethods: buildSavedMethods(today, customers),
+    referrals: buildReferrals(today, rewards),
+    documents: buildDocuments(today),
     staff,
     roles: buildRoles(),
     guides: buildGuides(),

@@ -7,6 +7,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { reviewsApi } from "@/lib/api/bookings"
+import { myKarvanApi } from "@/lib/api/people"
 import type { Trip } from "@/lib/account/trips"
 import { formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
@@ -44,13 +45,15 @@ function Stars({ name, label, value, onChange }: { name: string; label: string; 
  * and photos. Photos stay in this browser (DECISIONS P6a.11): the review row is the one P6b's reviews page reads, and it carries no file.
  * The thanks stays on screen after sending, though the trip now has its review (LESSONS P5b.11).
  */
-export function ReviewPrompt({ trip, customerId, customer, focus, onLeaving }: { trip: Trip; customerId: string; customer: Customer | null; focus: boolean; onLeaving: (leaving: boolean) => void }) {
+export function ReviewPrompt({ trip, customerId, customer, focus, onLeaving, existing, onDone }: { trip: Trip; customerId: string; customer: Customer | null; focus: boolean; onLeaving: (leaving: boolean) => void; existing?: Review; onDone?: () => void }) {
   const t = useTranslations("account.trip.review")
   const locale = useLocale() as Locale
-  const [overall, setOverall] = useState(0)
-  const [scores, setScores] = useState<Record<(typeof REVIEW_SCORES)[number], number>>({ guide: 0, accommodation: 0, value: 0, itinerary: 0 })
-  const [body, setBody] = useState("")
-  const [type, setType] = useState<(typeof TYPES)[number] | null>(null)
+  // P6b: the reviews page writes and edits with this composer too, the same `reviews` rows (DECISIONS P6b.4).
+  const [overall, setOverall] = useState(existing?.rating ?? 0)
+  const [scores, setScores] = useState<Record<(typeof REVIEW_SCORES)[number], number>>(existing?.scores ?? { guide: 0, accommodation: 0, value: 0, itinerary: 0 })
+  const [body, setBody] = useState(existing?.body ?? "")
+  const [type, setType] = useState<(typeof TYPES)[number] | null>(existing?.travelerType ?? null)
+  const [anonymous, setAnonymous] = useState(existing?.anonymous ?? false)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [refused, setRefused] = useState<string | null>(null)
   const [attempted, setAttempted] = useState(false)
@@ -86,6 +89,14 @@ export function ReviewPrompt({ trip, customerId, customer, focus, onLeaving }: {
     setState("sending")
     onLeaving(true)
     try {
+      if (existing) {
+        await myKarvanApi.updateReview(existing.id, customerId, { rating: overall, scores: scores as Review["scores"], body: body.trim(), travelerType: type, anonymous })
+        toast.success(t("edited"))
+        setState("idle")
+        onLeaving(false)
+        onDone?.()
+        return
+      }
       const input: Parameters<typeof reviewsApi.submit>[0] = {
         tourId: trip.booking.tourId,
         bookingId: trip.booking.id,
@@ -98,9 +109,11 @@ export function ReviewPrompt({ trip, customerId, customer, focus, onLeaving }: {
         travelerType: type,
         body: body.trim(),
         photoIds: [],
+        anonymous,
       }
       await reviewsApi.submit(input)
       setState("sent")
+      onDone?.()
     } catch {
       toast.error(t("failed"))
       setState("idle")
@@ -119,9 +132,9 @@ export function ReviewPrompt({ trip, customerId, customer, focus, onLeaving }: {
     )
   }
   return (
-    <section ref={box} className="account-card account-review" aria-labelledby="review-title" data-review-prompt="open">
+    <section ref={box} className="account-card account-review" aria-labelledby="review-title" data-review-prompt={existing ? "edit" : "open"}>
       <h2 id="review-title" className="type-h3">
-        {t("title", { title: trip.tour?.title ?? trip.booking.id })}
+        {existing ? t("editTitle", { title: trip.tour?.title ?? trip.booking.id }) : t("title", { title: trip.tour?.title ?? trip.booking.id })}
       </h2>
       <p className="text-[0.875rem] text-muted-foreground">{t("lead")}</p>
       <form
@@ -186,10 +199,24 @@ export function ReviewPrompt({ trip, customerId, customer, focus, onLeaving }: {
             </ul>
           ) : null}
         </div>
-        <Button type="submit" className="h-11 justify-self-start" disabled={state === "sending"} aria-busy={state === "sending" || undefined} data-review-send="">
-          {state === "sending" ? <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : null}
-          {t("send")}
-        </Button>
+        <label className="flex items-start gap-2.5 text-[0.875rem]" data-review-anonymous={anonymous ? "on" : "off"}>
+          <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} className="mt-0.5 size-4 shrink-0 accent-primary" />
+          <span>
+            {t("anonymous")}
+            <span className="block text-xs text-muted-foreground">{anonymous ? t("anonymousOn") : t("anonymousOff", { name: customer?.name[locale] ?? "" })}</span>
+          </span>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" className="h-11" disabled={state === "sending"} aria-busy={state === "sending" || undefined} data-review-send="">
+            {state === "sending" ? <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : null}
+            {existing ? t("saveEdit") : t("send")}
+          </Button>
+          {onDone ? (
+            <Button type="button" variant="ghost" className="h-11" onClick={onDone}>
+              {t("cancel")}
+            </Button>
+          ) : null}
+        </div>
       </form>
     </section>
   )

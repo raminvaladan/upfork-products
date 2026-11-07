@@ -9,7 +9,6 @@ import ICAL from "ical.js"
 import "../../src/lib/mock/runtime"
 import { readOverlay, resetOverlay } from "../../src/lib/api/overlay-store"
 import { addDays, demoToday, diffDays, instantOn } from "../../src/lib/clock"
-import { ROUTES } from "../../src/config/routes"
 import { exactMoney } from "../../src/lib/currency"
 import { formatDay, formatNumber } from "../../src/lib/format"
 import { SARA_ID } from "../../src/lib/mock/ids"
@@ -33,8 +32,6 @@ const PAST_UNREVIEWED = "TRV-Q8LS3E"
 type Lang = "en" | "fa"
 const at = (lang: Lang, path: string) => `${lang === "fa" ? "/fa" : ""}${path}`
 const SESSION = (role: "traveler" | "admin", account: string) => JSON.stringify({ state: { role, account, until: Date.now() + 86_400_000 }, version: 0 })
-/** P6b's pages, which the sidebar and these pages link to and which answer 404 until P6b builds them. P6b removes each from this list. */
-const P6B_ALLOWED = ["/account/wishlist", "/account/payments", "/account/rewards", "/account/reviews", "/account/travelers", "/account/messages", "/account/notifications", "/account/settings"]
 
 async function prepare(page: Page, { session, overlay, theme = "light", rail = false }: { session?: string | null; overlay?: string; theme?: "light" | "dark"; rail?: boolean } = {}) {
   await (await page.context().newCDPSession(page)).send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "no-preference" }] })
@@ -680,7 +677,7 @@ test.describe("the shell and the overview", () => {
     expect(formatDay("fa", TODAY)).toMatch(/[۰-۹]/)
   })
 
-  test("every link on the account pages answers, except P6b's pages, named one by one", async ({ page }) => {
+  test("every link on the account pages answers, P6b's pages included", async ({ page }) => {
     test.setTimeout(180_000)
     await prepare(page)
     const seen = new Set<string>()
@@ -695,15 +692,11 @@ test.describe("the shell and the overview", () => {
         if (seen.has(clean)) continue
         seen.add(clean)
         const status = (await page.request.get(clean)).status()
-        const bare = clean.replace(/^\/fa/, "").split("?")[0] as string
-        if (status >= 400 && !P6B_ALLOWED.includes(bare)) bad.push(`${clean} ${status}`)
-        if (status < 400 && P6B_ALLOWED.includes(bare)) bad.push(`${clean} answers ${status}: take it out of P6B_ALLOWED`)
+        if (status >= 400) bad.push(`${clean} ${status}`)
       }
     }
+    // P6b built the last of the pages the sidebar and these pages link to: the allowance P6a left (`P6B_ALLOWED`) is gone.
     expect(bad).toEqual([])
-    // The allowance is exactly P6b's planned routes that these pages link to.
-    const planned = new Set(ROUTES.filter((route) => route.phase === "P6b" && route.status !== "built").map((route) => route.path))
-    for (const path of P6B_ALLOWED) expect(planned.has(path), path).toBe(true)
   })
 
   test("axe finds nothing serious on the overview, My Trips and every tab, with errors showing, at 390 and 1440, both directions", async ({ browser }) => {

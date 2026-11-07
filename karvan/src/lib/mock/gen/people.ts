@@ -6,7 +6,7 @@ import { DANIEL_ID, SARA_ID } from "@/lib/mock/ids"
 import { createRng, type Rng } from "@/lib/mock/rng"
 import type { TourCore } from "@/lib/schemas/catalog"
 import type { LocalizedText } from "@/lib/schemas/common"
-import type { Agent, Customer, Guide, SavedPaymentMethod, Staff, Supplier, Traveler, WishlistCollection } from "@/lib/schemas/people"
+import type { Agent, Customer, Guide, Referral, RewardEvent, SavedPaymentMethod, Staff, Supplier, Traveler, TravelDocument, WishlistCollection } from "@/lib/schemas/people"
 
 /** Everyone in the book. Ids and names draw on their own streams, so they stay the same on every day. */
 
@@ -207,7 +207,8 @@ export function buildSavedMethods(today: ISODate, customers: readonly Customer[]
 export function buildCollections(today: ISODate, customers: readonly Customer[], tours: readonly TourCore[]): WishlistCollection[] {
   const collections: WishlistCollection[] = [
     {
-      id: "col-sara-japan",
+      // Opaque, because a collection's id is its page's address (LESSONS P6a.7: ids spelt from a name reach every URL they key).
+      id: "col-j4p2nx",
       customerId: SARA_ID,
       name: { en: "Japan next year", fa: "ژاپن، سال بعد" },
       createdAt: addDays(today, -160),
@@ -216,7 +217,7 @@ export function buildCollections(today: ISODate, customers: readonly Customer[],
       ],
     },
     {
-      id: "col-sara-spring",
+      id: "col-s7k3wq",
       customerId: SARA_ID,
       name: { en: "With Nika, in spring", fa: "با نیکا، در بهار" },
       createdAt: addDays(today, -74),
@@ -238,4 +239,40 @@ export function buildCollections(today: ISODate, customers: readonly Customer[],
     collections.push({ id: `col-${pad(index + 1)}`, customerId: customer.id, name: rng.pick(wishlistNames), createdAt: addDays(today, -rng.int(30, 400)), items })
   })
   return collections
+}
+
+/**
+ * Friends a traveler invited (§9.6), from the inviter's side: one who travelled for every `referral` reward row (its 1,000 points), and
+ * for the demo traveler three more at the other stages, so every status shows. First names only: the inviter's record never holds the
+ * friend's customer id or e-mail.
+ */
+export function buildReferrals(today: ISODate, rewards: readonly RewardEvent[]): Referral[] {
+  const rows: Referral[] = []
+  for (const event of rewards) {
+    if (event.kind !== "referral") continue
+    const rng = createRng("referral", event.id)
+    const pool = rng.chance(0.4) ? namePools.persian : namePools.international
+    const first = rng.pick(rng.chance(0.5) ? pool.female : pool.male)
+    rows.push({ id: `ref-${event.id.slice(5)}`, customerId: event.customerId, friendName: { en: first.en, fa: first.fa }, status: "travelled", invitedAt: addDays(event.createdAt, -rng.int(40, 120)), rewardId: event.id })
+  }
+  rows.push(
+    { id: "ref-s01", customerId: SARA_ID, friendName: { en: "Leila", fa: "لیلا" }, status: "booked", invitedAt: addDays(today, -48), rewardId: null },
+    { id: "ref-s02", customerId: SARA_ID, friendName: { en: "Tom", fa: "تام" }, status: "joined", invitedAt: addDays(today, -19), rewardId: null },
+    { id: "ref-s03", customerId: SARA_ID, friendName: { en: "Ana", fa: "آنا" }, status: "invited", invitedAt: addDays(today, -4), rewardId: null },
+  )
+  return rows
+}
+
+/**
+ * The demo traveler's vault (§9.8) beyond the passports her traveler rows already hold: yellow fever certificates from the Kenya and
+ * Zanzibar trip, which are valid for life (WHO, since 2016), and that trip's Kenyan eTA, which runs out soon. No file: files stay in
+ * the browser that added them (DECISIONS P6b.6).
+ */
+export function buildDocuments(today: ISODate): TravelDocument[] {
+  const yellowFever = { en: "Yellow fever certificate (ICVP)", fa: "کارت بین‌المللی واکسن تب زرد" }
+  return [
+    { id: "doc-s01", customerId: SARA_ID, travelerId: "trv-sara", kind: "vaccination", country: null, label: yellowFever, expiry: null, file: null, addedAt: addDays(today, -96) },
+    { id: "doc-s02", customerId: SARA_ID, travelerId: "trv-sara-kaveh", kind: "vaccination", country: null, label: yellowFever, expiry: null, file: null, addedAt: addDays(today, -96) },
+    { id: "doc-s03", customerId: SARA_ID, travelerId: "trv-sara", kind: "visa", country: "ke", label: { en: "Kenya eTA", fa: "مجوز سفر الکترونیکی کنیا (eTA)" }, expiry: addDays(today, 11), file: null, addedAt: addDays(today, -79) },
+  ]
 }

@@ -2007,3 +2007,224 @@ Phrases I'd like a second Persian ear on: «پسندها» for the phone's Wishl
 ### Lessons recorded
 
 P6a.1 to P6a.14 in `docs/LESSONS.md`, the moment each was understood: the world map's lines across the antimeridian (P6a.1, not in docs); 16.8 KB of password code on the overview through a helper's file (P6a.2) and the success page riding along with the boarding pass (P6a.3), both found by listing the page's chunks; a boarding pass beside an eight-step line squeezing the title, the steps run across under it (P6a.4, design); a test reading storage before a simulated-latency write (P6a.5); a refund test that chose its tour by name (P6a.6); ids spelt from a person's name reaching every avatar's address (P6a.7, design); an `sr-only` file input with no name (P6a.8); `next start` sending force-static route handlers uncompressed (P6a.9, not in docs); a 2.6-second state that a loaded machine never polled (P6a.10); a phone's tab strip that didn't show the tab the address chose (P6a.11, design); and, for P8, P4c's deals re-sorting in a browser a day ahead (P6a.12, design); a countdown test that assumed the evening (P6a.13); axe reading a clipped phone behind a moving wordmark on P4a's home (P6a.14). Four of the fourteen are `kind: design`.
+
+## P6b — My Karvan II: wishlist, payments, rewards, reviews, travelers, messages, notifications, settings (2026-11-07)
+
+The fourteen routes of PLAN's P6b, both languages, all `built`, inside P6a's shell and guard. First, the orchestrator's finding on P6a's phone tab bar.
+
+### Time (BUILD-RULES "Time")
+
+| Stage | Start | End |
+|---|---|---|
+| Reading, preflight | 09:14 | 09:17 |
+| The tab bar's cover: measured frame by frame, fixed in the shell, a fixture build and the test alone `--repeat-each=10` (10 passed, 30.4 m, running while I built), measured again in both languages and on the site's own dock, the lesson | 09:17 | 10:04 |
+| Building: the data layer and the seed, the 14 routes and their components, the strings in both languages, the styles | 09:28 | 10:35 |
+| Unit tests, the first fixture build, the spec written and its first run, decisions P6b.1 to P6b.16 | 10:35 | 10:50 |
+| The spec's failures fixed, the shared test kit, the whole spec again (21 of 21, 4.6 m), the unit suite | 10:50 | 11:12 |
+| Review sheets of 13 states at 390 and 1440, the fixes they showed and lessons P6b.5 to P6b.11, PROGRESS drafted | 11:12 | 11:23 |
+| The changed files' five specs on a fixture build (186 of 186, 28.5 m); meanwhile the light checks and the eight message problems they found | 11:23 | 11:54 |
+| The final fixture build; sheets of the 44 states and axe, two runs at a time; the 768 overflow and the thread list's focus fixed, lessons P6b.12 and P6b.13; a second fixture build and the touched states again | 11:54 | 13:09 |
+| Motion frames and paused documents; the frames' two findings fixed (P6b.14, P6b.15); a third fixture build, the frames again, typecheck and lint | 13:09 | 13:26 |
+| The plain build, weight (travelers over its target: the forms on intent, P6b.16, a second plain build, weight again), chunks, e2e, P4c's test alone, P6a's pages | 13:26 | 13:48 |
+| The whole fixture suite, once, on mains: 449 of 450, 1 skipped, none failed | 13:48 | 14:50 |
+| One string fixed meanwhile; the plain build, unit suite, typecheck and lint on the final code; PROGRESS, the commit and the push | 14:50 | 14:56 |
+
+### First: the orchestrator's finding on P6a
+
+`account.spec.ts:709`'s axe failed 2 of 5 alone on the phone tab bar's first link at 390 ("partially obscured, smallest space 77.6px by 11px"). **Measured** (`.cache/p6b/cover.mts`, every animation frame from the first paint, five loads): until the dock's effect measured `--dock-lift`, 1.1 to 2.1 s after navigation here, the Demo pill sat at y 844–888 on the Home tab at 835–899 (overlap 2,930 px²), then slid up 320 ms. The 11 px is exactly the tab's strip below the pill. Whenever the page's data arrived before the dock had measured, axe met the pill on the tab; a visitor meets it on every load, and on `/deals` as a member the site's own dock measured only at 6.1 s. **Fixed in the shell** for both docks: the corners stand on the tab bar's height in CSS from the first paint (`--dock-base`), and the measure adds only what floats above it (LESSONS P6b.1). After: the pill at 778–822 from the first painted frame, overlap 0, no slide, in both languages. **The test alone, `--repeat-each=10`: 10 passed (30.4 m).** On the sheets the same pill also sat on the sidebar's "Fold the menu" from 768 px; on account pages the corners now start after the sidebar and follow its fold.
+
+### What was built
+
+14 routes `built`, both languages, inside P6a's shell and guard, `noindex` in their metadata and the registry:
+
+- **Wishlist** `/account/wishlist`: boards with cover mosaics laid out by their count (one photo fills, two split, three are one tall and two small, four a square), "New collection" in place, the hearts this browser saved that no board holds ("Saved on this device", with Move to… or Start a collection), saved places as chips, a summary of saved trips, alerts on and today's price drops, compare (up to three, into the site's own `/compare`) and sort (recently saved, price either way) in the address. **A collection** `/account/wishlist/[collection]`: rename in place, share (the trips' public links by Web Share or the clipboard, and a sentence saying why), delete with a confirm in place, a note per trip, a price-drop alert switch per trip, move to another board, take off, add from this device's hearts. Someone else's board and a made-up id get one answer; a malformed id is the server's 404.
+- **Payments** `/account/payments` (§12 row 38): three equal tiles (paid, due next with Pay now, gift card and travel credit); the wallet as cards (the night band, the single-colour brand mark, four digits, expiry) in as many columns as fit a card and its words, default, expiry warnings, make default without moving the card, remove with a confirm in place; add a card in a dialog on P5a's `CardForm` with its live preview and demo cards, loaded on intent, keeping brand, last four and expiry only; the history as a sortable table with filters in the address (loaded on intent), a row opening its trip, a receipt PDF per payment, a card per payment under 64rem (a phone, and a tablet beside the rail); invoices with their PDF; the refund road (asked, reviewed, sent, in your bank); gift cards held with what's left and their codes.
+- **Rewards** `/account/rewards` (row 41): the tier hero from `rewardStanding` (the tier card's own numbers) with a track of the three thresholds; the catalog (three travel credits, a transfer, an upgrade) with Redeem asking once in place, the voucher shown after; ways to earn; the referral (a link from a hashed code, Copy, Share where the browser has it, a QR, friends with their stage, points earned); the points history; gift cards held; the benefits table with "You're here".
+- **Reviews** `/account/reviews`: trips waiting for a review (with their points), published reviews as readers see them with the operator's replies, Edit (the composer in edit mode) and Delete; P6a's one composer, now with "Publish without my name".
+- **Travelers and documents** `/account/travelers`: saved co-travelers (relationship, gender, age, nationality, masked passport with its chip, diet, accessibility), add and edit with the checkout's fields and rules (the form loaded on intent), remove (a booked traveler stays on their booking); what needs a look at the top; the document vault (each passport from its traveler, visas, vaccinations, insurance, other) with expiry chips, files kept in this browser's IndexedDB under a neutral name, 5 MB at most; its add form loaded on intent.
+- **Messages** `/account/messages`: the inbox, about a trip or general, unread three ways (a dot at the reading start, the weight, the words "New reply") and "Not opened by our team yet" the other way, tabs and search in the address, a new general message in place. **A thread** `/account/messages/[thread]`: P6a's thread code, now `ThreadView`, with attachments, quick replies, the coordinator, "resolved" with a one-press 1-to-5 rating; opening it marks it read.
+- **Notifications** `/account/notifications` (row 39): All, Bookings, Payments, Deals, System with unread counts, Mark all read, grouped by day in the reader's calendar and time zone, fifteen at a time; the matrix of six topics by four channels (a table from 768 px, a card per topic on a phone), security by e-mail locked on, quiet hours; saved as each switch moves; the first sentence says the demo sends nothing.
+- **Settings** (row 40): `/account/settings` redirects to Profile on the server; four links under one head. **Profile**: a photo cropped to 256 px in the browser (drag, zoom, wheel), loaded on intent; name, the e-mail read-only with why, phone, country, city, home airport, a few words. **Security**: change the password against its hash with P5b's meter (an account made here; the shared demo traveler's is fixed and the card says so); two-step sign-in with a QR, a key, one code to prove it and ten recovery codes, loaded on intent; devices with this browser real and three examples, "Sign out other devices"; sign-ins for 90 days. **Preferences**: language, currency, calendar (applied at once to every account page), units, interests, budget, pace, diet, seat, room, marketing consent, each saved as chosen. **Privacy**: download my data as JSON, and delete the account in three steps.
+- Also: `/two-factor` takes an authenticator app's code for a traveler who set one up and their own recovery codes; every sign-in in this browser is recorded; the shell's avatar shows the traveler's photo; P6a's overview links all answer now and `P6B_ALLOWED` is gone.
+
+### Weight, on `next start`, in installed Chrome
+
+`npx tsx scripts/qa/account-p6b.mts weight 289.2`, signed in as the demo traveler, on the final plain build. Gzipped JavaScript on top of the shell's 289.2 KB (P5a's figure), warmed, both languages, 390 and 1440: the same in all four readings. The document runs from English to Persian; LCP and CLS are the highest of the four. On mains, CPU about 20% (13:27).
+
+| Page | JS | Target | Document | Target | LCP (highest) | CLS (highest) | Data files |
+|---|---|---|---|---|---|---|---|
+| `/account/wishlist` | +51.0 KB | 70 | 26.4 to 29.3 KB | 60 | 404 ms | 0.00001 | 90.5 KB (the tour index) |
+| `/account/wishlist/col-s7k3wq` | +54.6 KB | 70 | 26.5 to 29.3 KB | 60 | 336 ms | 0.00001 | 90.5 KB |
+| `/account/payments` | +64.9 KB | 90 | 28.2 to 31.4 KB | 70 | 392 ms | 0.00001 | 68.0 KB |
+| `/account/rewards` | +62.0 KB | 90 | 26.0 to 28.8 KB | 70 | 328 ms | 0.00001 | 68.0 KB |
+| `/account/reviews` | +50.7 KB | 70 | 25.0 to 27.6 KB | 60 | 316 ms | 0.00001 | 68.0 KB |
+| `/account/travelers` | +51.0 KB | 70 | 28.0 to 31.2 KB | 60 | 348 ms | 0.00001 | 68.0 KB |
+| `/account/messages` | +46.9 KB | 70 | 26.0 to 28.8 KB | 60 | 336 ms | 0.00001 | 68.0 KB |
+| `/account/messages/TCK-1003` | +47.2 KB | 90 | 26.1 to 28.9 KB | 70 | 304 ms | 0.00001 | 68.0 KB |
+| `/account/notifications` | +50.3 KB | 70 | 26.1 to 28.8 KB | 60 | 344 ms | 0.00001 | 68.0 KB |
+| `/account/settings/profile` | +67.2 KB | 70 | 27.9 to 31.2 KB | 60 | 304 ms | 0.00009 | 68.0 KB |
+| `/account/settings/security` | +83.0 KB | 90 | 27.3 to 30.3 KB | 70 | 320 ms | 0.00009 | 68.0 KB |
+| `/account/settings/preferences` | +48.9 KB | 70 | 25.9 to 28.7 KB | 60 | 308 ms | 0.00009 | 68.0 KB |
+| `/account/settings/privacy` | +48.7 KB | 70 | 25.8 to 28.5 KB | 60 | 304 ms | 0.00009 | 68.0 KB |
+
+Every JavaScript and document target met. **Not on the first measurement:** `/account/travelers` was +80.6 KB, over its 70 by 10.6: the traveler form and the vault's add form, with the checkout's date, country and error code, came with the first load. They load on intent now, and the page is 29.6 KB lighter (LESSONS P6b.16). Every CLS above zero is Persian at 1440, with no named source (`?`), the same pattern P6a read as the Persian font's swap; English and 390 read 0.00000. The paused document gives 0.0000 everywhere (Checks).
+
+**What loads on intent, and the chunk listing** (`QA_ACCOUNT=cus-sara-ahmadi node scripts/qa/page-chunks.mjs …`, beyond `/checkout/failed`, the shell with least on it; the script now signs in and marks P6b's on-intent pieces): wishlist 63.7 KB, a collection 67.3, payments 77.0, rewards 73.9, reviews 63.4, travelers 63.1, messages 59.6, notifications 63.0, profile 78.7, security 94.1, preferences 61.2, privacy 61.0. On first load **none** carries the QR library except rewards (the referral QR is on that page), none the PDF kit, none the card form; the payments page's filters, the add-card dialog with its card form, the receipt and invoice PDFs, the avatar crop, the two-step setup with its QR and the traveler and document forms each arrive on hover, focus or press. Security carries the password meter and the hashing (the password change is on the page); rewards carries `digest` (SHA-256, for the referral code) from the 7 KB hashing module. **A thread** lists 197.4 KB: opening an unread thread marks it read, and every write in the demo goes through the book (DECISIONS P6a.1), so its chunks (about 137 KB) arrive after the page has drawn. A live API sends one request instead.
+
+### Checks
+
+On mains throughout (`BatteryStatus` 2, 100%, read at 11:17, 11:33, 13:27 and 13:48, before the whole suite). No other session's builds this time: CPU 10 to 40% except while two QA runs shared it (up to 91%), free memory 1.2 to 2.6 GB of 7.7.
+
+| Check | Result |
+|---|---|
+| typecheck, lint, build | `typecheck 0`, `lint 0` (13:21); after the travelers forms moved (13:33) `tsc --noEmit` 0 and `eslint` on the changed files 0; the plain build `exit 0` (13:35) and the fixture builds `exit 0`. On the final code (14:53): `typecheck 0`, `lint 0`, `build 0` |
+| test:unit | 289 passed (55.7s, 11:55) on the code before the final runs; the new `formatTimeAgo` test alone 1 passed. On the final code (14:53): **290 passed** (45.2s). 13 of them are `tests/unit/account-p6b.spec.ts` (listed below) |
+| tokens | Token guard: 693 files under src/, no raw colours, no physical direction classes |
+| contrast | 1020 pairs in 12 themes: 0 below their minimum; 0 chart palettes under the colour-vision floor (0.06) |
+| messages | 5167 keys in en and fa, same keys and arguments; routes namespace 129 of 129. The first run (11:30) found 8 problems (Fixed after looking) |
+| seed:check, images:check | "All volumes match", "Every number agrees"; `images: ok` (280 photographs, 58.3 of 60 MB) |
+| The tab bar's cover, first | `account.spec.ts:709` alone `--repeat-each=10` after the shell's fix: **10 passed (30.4m)**; it failed 2 of 5 before |
+| `tests/fixtures/account-p6b.spec.ts`, on fixture builds | The first runs failed on what "Fixed after looking" lists from the spec; then **21 of 21 (4.6m, 11:12)**; its payments test again with the order check on the third build: 1 passed |
+| The changed files' specs, on one fixture build | `account-p6b`, `account`, `auth`, `shell`, `checkout`: **186 of 186 (28.5m, 11:23 to 11:54)**. `account.spec.ts`'s link test now reaches every P6b page (`P6B_ALLOWED` is gone) |
+| test:fixtures, the whole suite once | **449 passed, 0 failed, 1 skipped** of 450 (59.2m, one worker, on a fresh fixture build, 13:48 to 14:50, on mains, CPU 10 to 20%). The skipped one is `tours.spec.ts`'s live map, which skips itself when the tile server doesn't answer from this network. Both of P6a's failures passed: its overview countdown and P4a's `home.spec.ts` "axe and no sideways scroll on / at 390" (5 of 5 failed alone in P6a; P6b's only change near it is the dock's corners). `account-p6b.spec.ts`'s 21 and `account.spec.ts`'s axe test (line 702 now, 709 before P6b took out `P6B_ALLOWED`) passed in it |
+| test (e2e, plain build) | **45 passed, 1 failed** (4.3m, two workers): P4c's `earlier-day.spec.ts` "with the browser on the next day, at 1440", `/deals` 0.040 against 0.01, the reading P6a recorded. Alone `--repeat-each=5`: **5 of 5 failed**, 0.04003 each time, so not load; P4c's cause (LESSONS P6a.12), left for P8 as P6a said. Every other e2e test passed, the plain build's "no Demo Navigator" check among them |
+| Axe: every state, every width, both directions, light and dark, errors and steps showing | 44 states. On the final fixture build: `wishlist` at all five widths and the other 43 at 390, 768 and 1440 (1366 and 1600 sit between the same breakpoints as 1440, 80 to 110rem), x 2 directions x 2 themes: **4 serious, all one finding** (a resolved thread's list at 390, LESSONS P6b.13). `security-own` didn't draw (my script's fault). On the rebuilt build, the 8 states the fixes touched (five payments states, both threads, `security-own`) at 390, 768 and 1440: **0 serious or critical** |
+| Sheets | **220 sheets**: 44 states x 390/768/1366/1440/1600, each light and dark in both languages (4 frames a sheet, tall pages scrolled by `mouse.wheel`, `prefers-reduced-transparency: no-preference`), in `.cache/qa/p6b`. 165 on the final build; the five payments states, `security-own` and the five after it (55) on the rebuilt build. **No console errors**; sideways scroll only on payments at 768 (fixed, P6b.12), none after. The states: the wishlist (boards, a new board, empty), a collection (with a note open, someone else's), payments (with the add-card dialog, its errors, the filters, empty), rewards (asking, redeemed, empty), reviews (writing, editing, empty), travelers (adding a traveler, adding a document, empty), messages (a new one, empty), a thread (open, resolved, someone else's), notifications (and empty), profile (and the photo crop), security (the QR, the code, the recovery codes, two-step on, an account made here), preferences, privacy (and both delete steps), an admin. Opened at a readable size, from the final runs: the wishlist at 1440, payments at 768 after the fix, security for an account made here at 1440, the delete step at 390, notifications at 768; from the review run before them, all 13 states at 390 and 1440 |
+| Motion (third build) | `account-p6b.mts motion`, at 1440 in English and 390 in Persian. **A card added and made default** (11 frames each): the wallet, the dialog, the number typed with the picture filling in, the security code with the card turned, saving, the new card in place with "Card ending 4242 saved", then "Make default" with the order kept and the chip arriving. **A reward redeemed** (8): asked once in place, the press pending, the voucher on the card, the hero after. **A message sent** (8): a quick reply, sent, "now" under it, the typing dots. The first runs showed the card jumping to the first slot and "in 21 seconds" (P6b.14, P6b.15) |
+| Paused document (`scripts/qa/paused-document.mjs`, `QA_ACCOUNT=cus-sara-ahmadi`, final build) | 16 pages (all 13 P6b pages, and payments, rewards and notifications in Persian) x 2 cuts x 390 and 1440: **64 readings, all 0.0000** |
+| P6a's leftover, the weather label | `scripts/qa/account.mts weight` on the final plain build: the overview's CLS **0.00000** in English at both widths (P6a read 0.00004), 0.00001 in Persian at 1440, the font's pattern |
+| Weight, LCP, CLS | See "Weight" |
+
+**The Playwright tests P6b added.** `tests/fixtures/account-p6b.spec.ts` (21): signed out, every P6b page goes to sign in and comes back; another customer's collection and thread give exactly the missing one's answer, a malformed id the server's 404; an admin gets the staff notice on every page, and every page is noindex (meta and sitemap); the wishlist: create, rename, move, note, share, compare and sort; a card added keeps only brand, last four and expiry, made default with the order kept, removed, the declining card refused; transaction filters in the address and a receipt with the payment's own name; a reward redeemed once on a double click, the balance never below zero, the referral link copied; a review written, edited, deleted, and published without a name no reader sees; a co-traveler added and edited with no passport number in full anywhere, a document over the limit refused; a thread searched, opened (read), replied to with a quick reply, a resolved one rated; a new general message to the support desk; notifications marked read, grouped by day, preferences and quiet hours kept after a reload, the demo sending nothing; `/account/settings` is the profile, an avatar cropped and kept in this browser; the calendar reaching the account's dates; the password changed on an account made here and the old one refused; two-step sign-in the whole road (on, sign out, the code, a recovery code once, off needs the password); the data download holds only the session's rows; delete for an account made here, and for the demo traveler, touching nobody else; blocked storage, Persian digits, nothing personal in any address; axe at 390 and 1440 on every page and its dialogs. `tests/unit/account-p6b.spec.ts` (13): every P6b write refuses another customer's row with the made-up id's answer; the rows never carry another's card, board, document, referral or gift card; a board's whole road; a saved card's fields and one default; a redemption with one request id spends once; the referral reward's worth; a review's points once per trip; a document and a general thread; SHA-1, HMAC-SHA1 and TOTP against RFC 6238's vectors; a code once per step and each recovery code once; deleting touches nobody else; a stamp just after the minute's tick reads "now".
+
+### Fixed after looking, or after a test
+
+**From the spec's first runs** (each fixed, then the whole spec again: 21 of 21, 4.6m, 11:12):
+
+- **"Every page is noindex" failed on the sitemap**: the test's pattern matched more than a page's own address; it ends at `</loc>` now. The pages and the sitemap were right.
+- **The compare box was covered by its own label**: a click on the checkbox landed on the label's overlay. The test presses the label, as a person does; the box is still a real checkbox with its name.
+- **The date fields and the country list** were found by placeholder in each test; `tests/fixtures/kit.ts` now has `pickDate`, `openList` and `pickCountry`, the same steps the checkout's spec takes.
+- **A document saved with its scan said "added in another browser"** for a moment: the row re-rendered the card before IndexedDB held the file. `putFile` now announces the file (`FILES_EVENT`) and the card reads it again (LESSONS P6b.4).
+- **The time under your own message failed contrast, 3.9:1** (axe at 390 in dark): 80% opacity on 11 px text over the teal bubble. Full strength now, and no opacity on text anywhere on these pages (LESSONS P6b.9).
+- **The password change's mismatch** was read from the wrong element; the form's alert is `[data-form-alert="error"]`, which is what the page shows.
+- **`tests/unit/legal.spec.ts`** failed on two new browser keys, `karvan-avatar` and `karvan-files`: both are now in the storage notice (`lib/content/legal/storage-keys.ts`), what they hold and for how long.
+
+**From the review sheets** (13 states at 390 and 1440, both languages, both themes, 11:14 to 11:21):
+
+- **The wallet's cards at three columns** left the words beside each card picture about 100 px: two columns until 110rem, three after (LESSONS P6b.10).
+- **The redeem catalog's five rewards** left a hole in a grid of three at 1440: a six-column grid with spans fills every row at every width (P6b.11).
+- **The referral link's field** shared its row with two buttons on a phone and showed nine characters: a row of its own under 40rem.
+- **"Write a review"** wrapped onto two lines in Persian on the reviews page's waiting cards: the button keeps its line and the title wraps instead.
+- **The settings links on a phone** hid "Privacy" past the strip's end in Persian: four columns, no strip (P6b.6).
+- **Seventy notifications at once** made the phone's page 11,105 px tall, with the preferences below them all: fifteen at a time, "Show more" (P6b.7).
+- **The quiet hours' labels** were "22:00" in Persian: Persian digits through the locale's time format.
+- **An inbox preview starting with an English word** in a Persian row began at the wrong end: `<bdi dir="auto">`.
+- **A card stretched to its row's height spread its own rows apart** (the inbox, the coordinator, the refunds, the matrix's cards on a phone): `content-start`, so the words stay together and the cards stay equal.
+- **A traveler with no diet** read "None" on the travelers page, as if nothing had been asked: "No dietary needs noted" / «نیاز غذایی‌ای ثبت نشده».
+- **The Demo pill at 1440** sat on the sidebar's "Fold the menu": the corners start after the sidebar now and follow its fold (P6b.8).
+- **"Give $100.00, get $100.00"** on the referral card: whole amounts through `formatMoney`'s whole-unit form, "$100".
+
+**From the checks**: `check:messages` found two empty strings (refund steps that always have a date, and the passport's label placeholder that is never drawn) and two Persian strings left in English (the invoice's "PDF", the profile's example name). The empty keys are gone and the code asks only for the hints a step can show; «فایل PDF» and «مریم رضایی».
+
+**From the final runs** (sheets, axe and frames on the final fixture build, 11:56 to 13:20; each fixed, then that state's sheets, axe or frames again on the rebuilt build):
+
+- **The payments page scrolled sideways at 768**, 76 px in English and 45 in Persian, with the dialog and the filters too: beside the rail the page is 652 px, the history table needed 863 and two wallet columns left 62 px beside each card picture. The wallet's columns now come from the room a card needs (28rem, `auto-fill`), and the history is a card per payment under 64rem and a table whose trip column truncates above it (LESSONS P6b.12). Measured after: no overflow at 768, 1024 and 1280 in both languages; the five payments states' 25 sheets and their axe again.
+- **Axe: a resolved thread's message list at 390** (`scrollable-region-focusable`, 4 runs): it scrolls and nothing in it takes focus. The list takes focus with a visible ring (P6b.13). Axe again on both threads: 0.
+- **"Make default" moved the pressed card to the first slot**, putting another card under the pointer: the wallet keeps the order it first drew (P6b.14); the spec now checks the order holds.
+- **A message just sent read "in 21 seconds"**: the minute clock behind a stamp taken now. Within a minute either side is "now" in the shared `formatTimeAgo` (P6b.15), with a unit test.
+- **Two faults in my QA script, not the site**: the "account made here" state signed in as a fixed id while `register` makes a fresh one (its sheets and axe timed out), and the frames' card form never typed a security code, so the dialog rightly refused to save. Both fixed; that state's sheets and axe and the frames are from the rebuilt build.
+- **One line of the delete step mixed persons** for the demo traveler: "the photo *you* added", then "Files this browser kept for *her*". Now "Files you added in this browser" / «فایل‌هایی که در این مرورگر اضافه کرده‌اید». Seen on the final sheets while the whole suite ran, so this one string is newer than that run's build; `check:messages` after it, and the plain build and unit suite below are on it.
+
+### Departures from the brief and why
+
+- **The transaction history is not TanStack Table** (§9.5 named it): a plain sortable table, because a traveler has a few dozen rows and P7a builds the console's DataTable (DECISIONS P6b.5). TanStack Table wasn't added to a traveler's page, so there was nothing to measure for it.
+- **"Share" a collection sends the trips' public links**, not a public page of the board: the demo has no server to hold one (P6b.2).
+- **The shared demo traveler's password can't be changed** (P5b.3's rule): the security page says so and offers to make an account, where the change works and is tested. Her two-step sign-in can be turned on, in this browser.
+- **Units are kept, not applied**: the pages say the demo shows metric (open question 11).
+- **Devices other than this browser, and their sign-ins, are examples**, labelled so (P6b.11).
+- **Axe at three widths, not five, for 43 of the 44 states** on the final build: 390, 768 and 1440 (the wishlist at all five). 1366 and 1600 lie between the same breakpoints as 1440 (80 to 110rem), so they change wrapping, not which parts are drawn; this saved about 35 minutes of a run that had the CPU at 91%. The sheets are at all five widths.
+- **I changed code from earlier phases**, listed in the Handover: P3's dock (CSS and `useDockMeasure`), P5a's card form, document buttons, PDF kit and QR, P5b's sign-in, accounts, preferences, two-step page and storage notice test, P4b/P4c/P4a's public review readers (one helper, no change for the seed), P6a's shell, `AccountGate`, review composer, Messages tab, travelers tab, layout messages and its spec's allowance, and the seed (two collection ids, the referral points and label, two new collections); the shared `formatTimeAgo` ("now" within a minute, P6b.15) and `scripts/qa/page-chunks.mjs` (signs in, marks P6b's on-intent pieces).
+
+### Known gaps
+
+- **A review written here doesn't appear on its tour page** in the demo: the tour pages are rendered from the seed on the server. The thanks says so (P6b.4). P8 or a live backend.
+- **The guest hearts aren't merged into the account** (P6b.1); a live site would on its server.
+- **The vault's files and the photo stay in this browser** (P6b.6): another browser shows the record without its file, and says so.
+- **`checkout.spec.ts` and `account.spec.ts` keep their own copies** of `openList` and `pickDate`; `tests/fixtures/kit.ts` has them now (Handover, P8).
+- **Opening an unread thread loads the demo's book** (about 137 KB gzipped, after the page has drawn) to mark it read, as every demo write does (DECISIONS P6a.1). A live API sends one request.
+- **P6a's leftover, the overview's weather label placeholder**, is closed: a full line's height (`min-height: 1lh`), the overview's CLS 0.00000 in English (Checks).
+
+### Lessons used (preflight)
+
+`preflight` on 2026-11-07 with this phase's sentence and package.json's versions returned L-X0AC, L-ZD37, L-VHAN, L-YA1K, L-GATW, L-MS62, L-GPEG, L-7Z8Y, L-KQTH, L-X4GZ. `search_lessons` for `__name is not defined page.addInitScript tsx` found nothing that fits (LESSONS P6b.2).
+
+| Lesson | What it says | Held here? |
+|---|---|---|
+| L-ZD37 | Every visible Link prefetched its dynamic route | **Yes.** Every link on the P6b pages is `IntentLink` |
+| L-VHAN | nuqs' ISO dates a day early east of UTC | Not met: no nuqs here; dates of birth and expiry go through the checkout's `DateField`, tested in Persian and English |
+| L-KQTH | A custom input under shadcn's FormControl loses its label | Not met: no shadcn Form; fields are the checkout's own, labelled |
+| L-X0AC, L-YA1K, L-GATW, L-MS62, L-GPEG, L-7Z8Y, L-X4GZ | memo, Recharts, `cn`, the sidebar's skeleton, ESLint, cmdk, vaul | Not relevant to this phase |
+| P6a.2, P6a.3 (ours) | A helper beside heavy code brings it along | **Yes, before measuring**: `CardMark` moved out of `card-form.tsx`, `patchCustomer` out of `accounts.ts` (which carries PBKDF2), so the wallet and the preference pages don't carry the card form or the hashing; the chunk listing confirms (Weight) |
+| P6a.7 (ours) | Ids spelt from a name reach every address | **Yes**: the demo traveler's collections were `col-sara-japan` and `col-sara-spring`, their pages' addresses; now `col-j4p2nx` and `col-s7k3wq`; the referral code is a hash of the customer id |
+| P6a.8 (ours) | A hidden file input needs a name and no tab stop | **Yes**: the vault's, the photo's and the thread's inputs are `tabIndex={-1}` with the button's words |
+| P6a.10 (ours) | Don't `toBeVisible()` a moment | **Yes**: the thread test waits for "Delivered", the state that lasts |
+| P6a.11 (ours) | A strip that scrolls must show the chosen item | **Not at first**: the settings links hid "Privacy" at 390 in Persian; they're four columns on a phone now (LESSONS P6b.6) |
+| P5a.2 (ours) | "·" beside a Persian digit reads as zero | **Yes**: every separator on these pages is `separator(locale)`, «، » in Persian |
+| P5b.2 (ours) | `crypto.subtle` missing on the LAN server | **Yes**: TOTP is plain JavaScript (`lib/auth/totp.ts`) |
+| P5b.3 (ours) | A meter that counts classes calls `Password1!` strong | **Yes**: the password change uses P5b's `StrengthMeter` and `newPasswordProblem` |
+| P5b.4 (ours) | A controlled password field puts the password in the HTML | **Yes**: the password change and "turn off" read uncontrolled `PasswordField`s on submit |
+| P5b.11 (ours) | A success that clears the state its page draws flashes the empty state | **Yes**: a review sent from the reviews page keeps its thanks in place (`leaving`), and a redemption keeps its voucher on the card |
+| P4d.7 (ours) | `noindex` in two places | **Yes**: metadata and the registry, and the spec reads the meta tag and the sitemap |
+
+### Open questions for Ramin
+
+New promises the pages make, each true of the demo and each a real policy on a live site. Still open from P6a: "Give $100, get $100" and the tier names and thresholds (Explorer from 0, Voyager from 5,000 points ever earned, Nomad Elite from 15,000; «کاوشگر»، «رهنورد»، «کوچ‌نشین ویژه»).
+
+1. **What a point is worth: 10 cents** (one point per $10 of a finished trip, so 1% back), and the catalog: $25, $50 and $100 of travel credit for 250, 500 and 1,000 points, a private airport transfer for 800, a room upgrade on the next trip for 1,500. Credit is valid a year (DECISIONS P6b.12).
+2. **The referral reward is now 1,000 points**, worth the $100 the card promises; the seed gave 500 ($50). Paid the day after the friend is back from a first trip; one reward per friend. In the demo the link opens sign-up and carries nothing (P6b.12).
+3. **The tier benefits table**: points and redemptions for everyone; first call on a freed seat and the same coordinator "when they're free" from Voyager; a room upgrade when the stay has one free on arrival and a welcome gift at the first hotel for Nomad Elite. None of them is checked by any code: they're promises.
+4. **Saved cards**: Visa, Mastercard and American Express only; the brand, last four and expiry kept, "never the number or the security code"; "a live site hands the card to its payment provider". No PCI claim is made (P6b.6).
+5. **Notification channels**: the page says first that the demo sends nothing. Words to check: "Security e-mails stay on", quiet hours "No texts, WhatsApp messages or push notifications in these hours… security alerts still come through", the newsletter "about once a month".
+6. **Login history is kept 90 days** (P6b.11), and "Sign out other devices" acts on three example devices, said as such.
+7. **What deleting an account does** (P6b.13): bookings, payments and invoices stay "as the law asks" under "Former traveler"; reviews stay without a name; the e-mail can register again. For the demo traveler it resets this browser's changes to her. "As the law asks" is a general statement about keeping financial records; a lawyer should word it for the operator's country.
+8. **Anonymous reviews** show "A Karvan traveler" and the country, everywhere public; "Our team still knows it's yours." A review's 150 points stay if it's deleted.
+9. **Recovery codes**: ten, eight characters, each once; "shown only now".
+10. **Files and the photo stay in the browser** (P6b.6): the vault and the profile say so; a live site needs storage for them, encrypted.
+11. **Units** are kept but not applied ("The demo's pages still show metric"): a live site would convert the weather and distances.
+
+Phrases I'd like a second Persian ear on: «علاقه‌مندی‌ها» page lead «…قیمتشان را هم ما زیر نظر داریم»; «نگه‌داشته در همین دستگاه»; «گاوصندوق مدارک» for the document vault; «ساعت‌های آرام» for quiet hours; «ورود دومرحله‌ای» and «برنامهٔ احراز هویت»; «مسافر پیشین» for a closed account; «یکی از مسافران کاروان» for an anonymous author; the delete word «حذف»; «{give} بدهید، {get} بگیرید» for "Give $100, get $100"; «تیم ما هنوز آن را باز نکرده» for "Not opened by our team yet".
+
+### Handover
+
+**P7a (the console's shell and kit).**
+- **The table piece:** none to extend. The payments page's history is a plain sortable `<table>` (`components/account/payments/transactions.tsx`, DECISIONS P6b.5): no TanStack, no virtualising. P7a builds the shared DataTable from scratch as PLAN says; if it wants a phone card mode, `.tx-table`'s `@media not (min-width: 48rem)` block in `styles/account-mine.css` turns rows into label-value cards without changing the table's semantics.
+- **Two shell fixes reach the console too:** the dock's corners stand on a member's tab bar from the first paint (`--dock-base` in `shell.css`, LESSONS P6b.1), and on account pages they start after the sidebar (`html:has(.account-app) .dock-corners` in `account.css`). The console's own shell will want the second rule for its sidebar: copy it with `.admin-app` (or whatever wraps it).
+- **Size the console's grids by its content column, not the window** (LESSONS P6b.12): beside a rail at 768 the page is about 650 px. `repeat(auto-fill, minmax(min(100%, N), 1fr))` and a table that turns to cards by the width it needs plus the shell; look at 768 first.
+- `PageMessages` (`components/account/page-messages.tsx`) gives a page its own namespaces on top of a layout's, through P6a's `LazyIntl`: the console's many pages can do the same instead of sending every page's words in every document.
+
+**P7d (customers, reviews, support).** What the console must read to see a traveler's changes, all in the book with the overlay applied (`live()`):
+- **Reviews:** `reviews` rows, new field `anonymous` (the console shows the name anyway: `authorName` is kept; `publicAuthor` is only for public pages). Edits patch the row; a deleted review is in the overlay's `removed`. Its 150 points are a `rewards` row `rwd-rev-b<ref>`.
+- **Support threads:** `threads` rows. A general conversation from `/account/messages` has `bookingId: null` and `assigneeId` the first support lead on duty (`startOwnThread`); a trip's starts with its coordinator (P6a's `startBookingThread`). Opening a thread sets `unreadByCustomer: false`; a traveler's reply sets `status: "open"`, `unreadByStaff: true`; a rating on a resolved thread is `satisfaction` 1 to 5. The inbox shows "Not opened by our team yet" from `unreadByStaff`, so the support inbox clearing it is what the traveler sees.
+- **Customers:** `customer.preferences` gained `calendar`, `units`, `dietary`, `seat`, `room`, `bio`, `notify` (matrix and quiet hours); marketing consent is the `newsletter` tag. A closed account (P6b.13) is a customer with `deactivated: true`, name "Former traveler"/«مسافر پیشین», empty e-mail and phone; its `accounts` row is gone. Saved travelers are `travelers` rows without `bookingOnly`; the vault is the new `documents` collection (file metadata only). GDPR export in the console can reuse `exportOf` from `components/account/settings/privacy-page.tsx` (it takes `AccountRows`).
+- **Security:** a traveler's two-step sign-in lives in the overlay's `security` rows (`lib/auth/security.ts`, keyed by customer id) and, for an account made here, the account row's `twoFactor`; `signIns` rows are this browser's sign-ins. An admin "reset two-step" for a traveler is `disableTwoStep(customerId)`.
+- **Notifications:** `markNotificationsRead` (the book's) writes `read: true`; a traveler's matrix decides nothing in the demo (nothing is sent).
+
+**P7e (money).**
+- **Saved cards:** `savedMethods` rows (`brand`, `last4`, `expiryMonth`, `expiryYear`, `isDefault`), one default per customer at most, written by `addOwnMethod`, `setDefaultMethod`, `removeOwnMethod`.
+- **Points:** `rewards` rows; a redemption is `kind: "redeemed"` with `redemption: { itemId, code, giftCardId }`, id `rwd-x<request id>`. Travel credit is a `giftCards` row with `purchaserId` = `recipientEmail`'s customer and `message` "Travel credit bought with Karvan points": the gift card admin (§10.13) lists it with the others and its balance comes from payments with `giftCardId`, as P5a's do.
+- **Referrals:** the new `referrals` collection (`customerId` is the inviter; `status` invited, joined, booked, travelled; `rewardId` the 1,000-point row). P7e's referral leaderboard counts these; `REFERRAL_POINTS` and `REFERRAL_FRIEND_CENTS` are in `lib/account/programme.ts` with the catalog, `POINT_CENTS` and the notification defaults.
+- **Refunds:** the payments page reads `refunds` rows and draws the road from `status`, `requestedAt` and `processedAt` (P2a.11's two working days and five to ten in the bank); approving one in the console moves the traveler's tracker.
+- **Receipts:** `DocumentButton` takes `kind="receipt"` and `payment`, and `downloadBookingDocument(ref, "receipt", locale, paymentId)` draws one payment's receipt (`ReceiptDocument` in `lib/pdf/booking-docs.tsx`). New strings `documents.receiptTitle`, `receiptOn`, `receivedFrom`.
+
+**P8.**
+- The QA script is `npx tsx scripts/qa/account-p6b.mts matrix|motion|axe|scan|weight [state…]` (P6a's, with P6b's 45 states; sheets in `.cache/qa/p6b`).
+- `tests/fixtures/kit.ts` has `openList`, `pickDate` and `pickCountry`; `checkout.spec.ts` and `account.spec.ts` still have their own copies (P6a's Known gaps): point them here.
+- Known gaps below, each with where it lives.
+
+**What I extended (reuse these, don't copy them):** `formatTimeAgo` (`lib/format/index.ts`, shared with the site) reads anything within a minute either side as "now" (P6b.15); `ThreadView`'s message list takes focus (P6b.13); `scripts/qa/page-chunks.mjs` signs in with `QA_ACCOUNT` and marks the QR, PDF, card form and two-step code; `ReviewPrompt` takes `existing` and `onDone` and has "publish without my name"; P6a's Messages tab is now `ThreadView` (`components/account/thread-view.tsx`), which the thread page shows too, with `quickReplies` and `footer`; P6a's passport chip is `ExpiryChip` and `expiryState` (`components/account/expiry-chip.tsx`); `CardMark` has its own file (`checkout/card-mark.tsx`, `card-form.tsx` re-exports it) and `CardForm` takes `keptNote`; `DocumentButton` takes `receipt`, `payment` and `ariaLabel`; `BookingQr` takes `size`; `patchCustomer` moved to `lib/auth/customer-patch.ts` (re-exported by `accounts.ts`) with `patchPreferences`; `savePreferences` keeps P6b's fields; `whoIs` reads a traveler's two-step; `finishSignIn` records the sign-in; the two-step page takes an app's code and the traveler's own recovery codes; `intlTag` follows `setCalendarChoice`; `AccountGate` sets it; `submitReview` writes the review's points; the account slice and rows gained `savedMethods`, `referrals`, `documents`, `giftCards`; `rewardLabels` gained `credit`; `REWARD_TIERS` is re-exported from `lib/account/trips.ts`; the shell's top-bar avatar shows the traveler's photo (`useAvatar`, `avatarSrc`); the dock's corners and `useDockMeasure` (P6b.1). New in the book: `referrals`, `documents`, `review.anonymous`, `rewardEvent.redemption`, the customer's preference fields, and the P6b mutations at the end of `mutations.ts` behind `myKarvanApi` (`lib/api/people.ts`).
+
+**What B11's app mockup can capture now:** the wishlist's boards with their mosaics; the wallet with two cards and an expiry warning; the rewards tier hero and the catalog with a voucher just redeemed; the inbox with an unread reply; a thread with quick replies; the notification centre grouped by day; the two-step setup's QR; and on a phone every one of them with the tab bar and "More".
+
+### Lessons recorded
+
+P6b.1 to P6b.16 in `docs/LESSONS.md`, each written when it happened: twelve `kind: design` (P6b.1 the floating corners on the tab bar, P6b.5 the matrix as cards on a phone, P6b.6 the settings links, P6b.7 seventy notifications, P6b.8 the pill on the sidebar, P6b.9 opacity on a coloured bubble, P6b.10 and P6b.12 a fixed picture's words and a rail's column, P6b.11 five in a grid of three, P6b.13 a scrolling list's focus, P6b.14 re-sorting under the pointer, P6b.15 "in 21 seconds"), two `tools` (P6b.2 tsx's `__name` in an init script, P6b.3 CRLF and a multi-line replace), two `my-mistake` (P6b.4 the vault's row before its file, P6b.16 two forms in the first load).

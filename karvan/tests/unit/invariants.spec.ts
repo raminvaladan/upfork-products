@@ -97,6 +97,8 @@ test.describe("every record fits its schema", () => {
     { name: "collections", schema: people.wishlistCollection },
     { name: "rewards", schema: people.rewardEvent },
     { name: "savedMethods", schema: people.savedPaymentMethod },
+    { name: "referrals", schema: people.referral },
+    { name: "documents", schema: people.travelDocument },
     { name: "staff", schema: people.staff },
     { name: "roles", schema: people.roleRecord },
     { name: "guides", schema: people.guide },

@@ -9,6 +9,7 @@ import { customersApi, DEMO_TRAVELER_ID, partnersApi } from "@/lib/api/people"
 import { photoAlt } from "@/lib/api/photos.server"
 import { addDays, demoToday, diffDays } from "@/lib/clock"
 import type { Locale } from "@/lib/i18n/locales"
+import { publicAuthor } from "@/lib/site/review-author"
 import type { TicketCouponData } from "@/components/site/cards/ticket-coupon"
 import type { TourCard } from "@/lib/tour-cards"
 
@@ -131,8 +132,8 @@ export async function getHomeData(locale: Locale) {
     const tour = tourById.get(review.tourId) as TourCard
     return {
       id: review.id,
-      author: review.authorName,
-      avatarSeed: review.customerId ?? review.authorName,
+      author: publicAuthor(review, locale).name,
+      avatarSeed: publicAuthor(review, locale).seed,
       country: review.authorCountry,
       language: review.language,
       rating: review.rating,

@@ -257,6 +257,55 @@ function InvoiceDocument({ data, s, locale }: { data: Detail; s: Strings; locale
   )
 }
 
+/** One payment's receipt (P6b's transaction history): what was paid, when, how, toward which trip, and where the trip stands after it. */
+function ReceiptDocument({ data, s, locale, paymentId }: { data: Detail; s: Strings; locale: Locale; paymentId: string }) {
+  const ui = kit(locale)
+  const { booking, tour, customer, payments, money: bookingMoney } = data
+  const payment = payments.find((item) => item.id === paymentId)
+  if (!payment) throw new Error(`no payment ${paymentId} on ${booking.id}`)
+  const currency = booking.currency
+  const totals = money(locale, booking, bookingMoney.paidCents, bookingMoney.dueCents)
+  return (
+    <Document title={`${s.receiptTitle} ${payment.id}`} author={siteConfig.company.legalName.en}>
+      <KarvanPage locale={locale} footer={fill(s.footer, { name: siteConfig.company.legalName[locale], licence: siteConfig.company.licence })}>
+        <Head ui={ui} locale={locale} title={s.receiptTitle} reference={payment.id.toUpperCase()} sub={fill(s.receiptOn, { date: formatDay(locale, payment.createdAt.slice(0, 10)) })} />
+        <View style={{ ...ui.row, gap: 16, marginBottom: 14 }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <ui.Label>{s.receivedFrom}</ui.Label>
+            <Latin bold end={ui.rtl}>{customer?.name.en ?? ""}</Latin>
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <ui.Label>{s.from}</ui.Label>
+            <ui.P>{siteConfig.company.legalName[locale]}</ui.P>
+            <ui.P muted size={8.5}>{siteConfig.company.address[locale]}</ui.P>
+          </View>
+        </View>
+        <Facts
+          ui={ui}
+          items={[
+            { label: s.booking, value: booking.id, latin: true },
+            { label: s.trip, value: tour?.title[locale] ?? "" },
+            { label: s.dates, value: formatDayRange(locale, booking.startDate, booking.endDate) },
+            { label: s.currency, value: s[`currency_${currency}`] ?? currency },
+          ]}
+        />
+        <View style={{ marginTop: 4, gap: 2 }}>
+          <ui.Line label={paymentLabel(payment, s)} value={plain(exactMoney(locale, payment.amountCents, currency))} strong />
+        </View>
+        <View style={{ marginTop: 12, gap: 0.5 }}>
+          <ui.Line label={s.total} value={totals.total} />
+          <ui.Line label={s.paid} value={totals.paid} />
+          <ui.Line label={s.due} value={totals.due} strong />
+        </View>
+        <View style={{ marginTop: 10, gap: 1 }}>
+          <ui.P muted size={8}>{fill(s.chargedNote, { currency: s[`currency_${currency}`] ?? currency })}</ui.P>
+          <ui.P muted size={8}>{s.sampleNote}</ui.P>
+        </View>
+      </KarvanPage>
+    </Document>
+  )
+}
+
 function TicketDocument({ data, s, locale, qr }: { data: Detail; s: Strings; locale: Locale; qr: { d: string; box: string } }) {
   const ui = kit(locale)
   const { booking, tour, travelers, money: bookingMoney } = data
@@ -391,11 +440,13 @@ function InsuranceDocument({ data, s, locale, extra }: { data: Detail; s: String
 }
 
 /** The whole cost of a document sits behind this call. It reads the book, the strings and the fonts now, and not before. */
-export async function downloadBookingDocument(reference: string, kind: "voucher" | "invoice" | "ticket" | "visa" | "insurance", locale: Locale) {
+export async function downloadBookingDocument(reference: string, kind: "voucher" | "invoice" | "ticket" | "visa" | "insurance" | "receipt", locale: Locale, paymentId?: string) {
   const [data, strings] = await Promise.all([bookingsApi.detail(reference), fetch(`/api/shell/${locale}/documents`).then((response) => (response.ok ? (response.json() as Promise<{ documents: Strings }>) : Promise.reject(new Error(String(response.status)))))])
   if (!data) throw new Error(`no booking ${reference}`)
   const s = strings.documents
   const trackUrl = `${window.location.origin}${locale === "fa" ? "/fa" : ""}/track-booking?ref=${reference}`
+  // A receipt's file is named by the payment, never by anything typed (no passport, no name).
+  if (kind === "receipt") return downloadPdf(<ReceiptDocument data={data} s={s} locale={locale} paymentId={paymentId ?? ""} />, `karvan-receipt-${(paymentId ?? reference).toLowerCase()}.pdf`)
   if (kind === "invoice") return downloadPdf(<InvoiceDocument data={data} s={s} locale={locale} />, `karvan-invoice-${data.invoice?.id ?? reference}.pdf`)
   if (kind === "visa") return downloadPdf(<VisaLetterDocument data={data} s={s} locale={locale} />, `karvan-visa-letter-${reference}.pdf`)
   if (kind === "insurance") {

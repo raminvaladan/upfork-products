@@ -2,7 +2,7 @@
 
 import { RotateCcw, ShieldCheck } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import type { ReactNode } from "react"
+import { useEffect, type ReactNode } from "react"
 
 import { Illustration, type IllustrationName } from "@/components/media/illustrations"
 import { IntentLink } from "@/components/site/intent-link"
@@ -11,7 +11,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { useAccount } from "@/lib/account/use-account"
 import type { AccountRows } from "@/lib/account/rows"
 import { exactMoney } from "@/lib/currency"
-import type { Locale } from "@/lib/i18n/locales"
+import { setCalendarChoice, type Locale } from "@/lib/i18n/locales"
 import { cn } from "@/lib/utils"
 import { useRoleStore } from "@/stores/shell"
 
@@ -93,6 +93,11 @@ function LoadFailed({ retry }: { retry: () => void }) {
  */
 export function AccountGate({ skeleton, children }: { skeleton: ReactNode; children: (rows: AccountRows, customerId: string) => ReactNode }) {
   const state = useAccount()
+  const calendar = state.kind === "ready" ? (state.rows.customer?.preferences.calendar ?? null) : null
+  // The traveler's calendar (P6b's preferences) for every date on an account page, drawn after this point; the site's own pages keep the
+  // language's calendar, so it goes back when the page does (DECISIONS P6b.8).
+  setCalendarChoice(calendar)
+  useEffect(() => () => setCalendarChoice(null), [])
   if (state.kind === "staff") return <StaffNotice />
   if (state.kind === "failed") return <LoadFailed retry={state.retry} />
   if (state.kind !== "ready") return <div aria-busy="true">{skeleton}</div>

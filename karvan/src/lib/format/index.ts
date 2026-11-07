@@ -65,7 +65,9 @@ export const formatRelativeDay = (locale: Locale, day: ISODate, today: ISODate) 
 export function formatTimeAgo(locale: Locale, instant: ISOInstant, now: number) {
   const seconds = Math.round((new Date(instant).getTime() - now) / 1000)
   const abs = Math.abs(seconds)
-  if (abs < 60) return formatRelative(locale, Math.round(seconds), "second")
+  // `useNow()` ticks once a minute, so something stamped a moment ago can be up to a minute ahead of it: within a minute either side is
+  // "now", never "in 21 seconds" (LESSONS P6b.15).
+  if (abs < 60) return formatRelative(locale, 0, "second")
   if (abs < 3_600) return formatRelative(locale, Math.round(seconds / 60), "minute")
   if (abs < 86_400) return formatRelative(locale, Math.round(seconds / 3_600), "hour")
   if (abs < 2_592_000) return formatRelative(locale, Math.round(seconds / 86_400), "day")

@@ -4,6 +4,8 @@
  * gzipped size, and the libraries whose marks are found in it. Against a server on :6602 (LESSONS P5b.13).
  *
  *   node scripts/qa/page-chunks.mjs /login /register ...     MSYS_NO_PATHCONV=1 in Git Bash
+ *
+ * `QA_ACCOUNT=cus-…` signs each page in as that traveler first, for My Karvan's pages (P6b), as `paused-document.mjs` does.
  */
 import { readFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
@@ -22,6 +24,11 @@ const MARKS = {
   countries: /Afghanistan|"AF"/,
   overlay: /karvan:demo-data/,
   messages: /auth\.errors|termsRequired/,
+  // P6b's pieces that load on intent: none of them should be in a page's first load.
+  qr: /qrcode|QRCodeSVG/,
+  pdf: /@react-pdf|PDFDocument|pdfkit/,
+  "card form": /data-card-field/,
+  "2fa setup": /otpauth:/,
 }
 const pathsOf = async (page, path) => {
   const urls = []
@@ -34,6 +41,12 @@ const browser = await chromium.launch({ channel: "chrome" })
 const base = new Set(await pathsOf(await browser.newPage(), "/checkout/failed"))
 for (const path of process.argv.slice(2)) {
   const page = await browser.newPage()
+  if (process.env.QA_ACCOUNT) {
+    await page.addInitScript((account) => {
+      localStorage.setItem("karvan-role", JSON.stringify({ state: { role: "traveler", account, until: Date.now() + 86_400_000 }, version: 0 }))
+      localStorage.setItem("karvan-consent", JSON.stringify({ state: { decided: true, preferences: false, analytics: false, marketing: false }, version: 0 }))
+    }, process.env.QA_ACCOUNT)
+  }
   const own = (await pathsOf(page, path)).filter((url) => !base.has(url))
   let total = 0
   console.log(path)

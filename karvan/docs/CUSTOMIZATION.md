@@ -28,6 +28,11 @@ Sign-in is a demo that runs in the browser (DECISIONS P5b). Before real accounts
 - **Social sign-in** opens our own step in `components/auth/social.tsx`: replace it with your OAuth provider's redirect.
 - `NEXT_PUBLIC_STATUS_URL` adds a status link to the error page; `NEXT_PUBLIC_MAINTENANCE_UNTIL` and `NEXT_PUBLIC_LAUNCH_AT` (ISO moments) set the maintenance and coming-soon countdowns.
 - **Offline:** there's no service worker. To make `/offline` the page shown when a navigation fails, add one that serves it on a failed navigation, and test with Playwright's `serviceWorkers: "block"` off.
+- **Two-step sign-in** (P6b): `lib/auth/totp.ts` is a standard RFC 6238 TOTP; move the secret and the recovery codes' fingerprints from the browser (`lib/auth/security.ts`) to your server, check codes there, and drop the "what your app shows now" demo box in `components/auth/two-factor.tsx` and the setup's `DemoCode`.
+- **My Karvan's files and photo** stay in the visitor's browser (IndexedDB `karvan-files`, `karvan-avatar`). A live site uploads them to encrypted storage at `putFile` (`lib/account/file-store.ts`) and `setAvatar` (`lib/account/avatar.ts`).
+- **Merge a guest's hearts at sign-in** on your server: the demo shows them as "Saved on this device" instead (DECISIONS P6b.1).
+- **Deleting an account** (`lib/account/close.ts`) closes a customer as "Former traveler" and keeps bookings and payments: word the page's "as the law asks" for your country with your lawyer.
+- **Saved cards** keep a brand, four digits and an expiry; with a payment provider, keep its token instead and let it hold the card.
 
 ## Colours
 

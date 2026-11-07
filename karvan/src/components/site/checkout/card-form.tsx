@@ -1,24 +1,16 @@
 "use client"
 
-import { CreditCard, Lock } from "lucide-react"
+import { Lock } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 
-import { BrandMark, type BrandMarkName } from "@/components/icons/marks"
-
 import { brandInfo, cardBrand, cardDigits, cardProblems, DEMO_CARDS, formatExpiry, groupCardNumber, maxCardLength, previewCardNumber, type CardBrand, type CardField, type CardFields } from "@/lib/site/card"
 import type { FieldProblem } from "@/lib/site/checkout"
-import { cn } from "@/lib/utils"
 
+import { CardMark } from "./card-mark"
 import { TextField } from "./fields"
 
-const MARK_OF: Partial<Record<CardBrand, BrandMarkName>> = { visa: "visa", mastercard: "mastercard", amex: "americanexpress" }
-
-/** P1's single-colour marks (DECISIONS P1.16): they take the text colour, so the card brand is named and nothing here wears another company's livery. A brand without a mark gets the card icon; its name is in the sentence for a screen reader. */
-export function CardMark({ brand, className }: { brand: CardBrand; className?: string }) {
-  const mark = MARK_OF[brand]
-  return mark ? <BrandMark name={mark} className={className} /> : <CreditCard aria-hidden="true" className={cn("opacity-70", className)} />
-}
+export { CardMark }
 
 /** What the brand on a card shows from the first digits. Inside `dir="ltr"`: a card reads left to right on a Persian page too, because the card does. */
 function CardPreview({ card, flipped, brand }: { card: CardFields; flipped: boolean; brand: CardBrand }) {
@@ -78,7 +70,7 @@ const ORDER: CardField[] = ["number", "name", "expiry", "cvc"]
 /**
  * The card form (§8.15): a preview that follows what's typed and flips for the code on the back, brand detection, Luhn, and Persian digits read as digits. The number is `dir="ltr"` inside RTL. **Nothing here is ever stored:** the fields live in the page's memory, never in session, local storage, the address, the overlay or a log, and the booking keeps a brand and four digits.
  */
-export function CardForm({ card, onChange, attempted, today }: { card: CardFields; onChange: (card: CardFields) => void; attempted: boolean; today: string }) {
+export function CardForm({ card, onChange, attempted, today, keptNote }: { card: CardFields; onChange: (card: CardFields) => void; attempted: boolean; today: string; keptNote?: string }) {
   const t = useTranslations("checkout.card")
   const base = useId()
   const [cvcFocus, setCvcFocus] = useState(false)
@@ -151,7 +143,7 @@ export function CardForm({ card, onChange, attempted, today }: { card: CardField
         </div>
         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
           <Lock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-          {t("kept")}
+          {keptNote ?? t("kept")}
         </p>
       </div>
     </div>

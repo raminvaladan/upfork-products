@@ -25,6 +25,10 @@ export function sliceFor(db: Db, customerId: string): AccountSlice {
     rewards: mine(db.rewards),
     collections: mine(db.collections),
     notifications: db.notifications.filter((row) => row.audience === "traveler" && row.recipientId === customerId),
+    savedMethods: mine(db.savedMethods),
+    referrals: mine(db.referrals),
+    documents: mine(db.documents),
+    giftCards: db.giftCards.filter((card) => card.purchaserId === customerId || (email !== undefined && card.recipientEmail.toLowerCase() === email)),
     leads: email ? db.leads.filter((row) => row.email.toLowerCase() === email) : [],
   }
 }

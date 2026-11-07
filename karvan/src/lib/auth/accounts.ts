@@ -1,5 +1,6 @@
 import { collectionOf, readOverlay, updateOverlay } from "@/lib/api/overlay-store"
 import { fromBase64Url, HASH_ITERATIONS, pbkdf2, randomBytes, sameBytes, toBase64Url } from "@/lib/auth/hash"
+import { hasTwoStep } from "@/lib/auth/security"
 import { normalizePassword } from "@/lib/auth/strength"
 import { toLatinDigits } from "@/lib/digits"
 import type { Locale } from "@/lib/i18n/locales"
@@ -38,9 +39,10 @@ export const accountByCustomer = (customer: string) => accountsOf().find((item) 
 /** Who an address belongs to, if anyone: what sign-in, a magic link and "forgot password" all ask first. */
 export function whoIs(email: string): { role: AccountRole; account: string; customer: string; twoFactor: boolean; verified: boolean } | null {
   const demo = demoAccount(email)
-  if (demo) return { role: demo.role, account: demo.account, customer: demo.account, twoFactor: demo.twoFactor, verified: true }
+  // A traveler's own two-step sign-in, turned on in My Karvan (P6b), counts the same as an account that always has one.
+  if (demo) return { role: demo.role, account: demo.account, customer: demo.account, twoFactor: demo.twoFactor || hasTwoStep(demo.account), verified: true }
   const mine = registeredAccount(email)
-  return mine ? { role: "traveler", account: mine.id, customer: mine.customer, twoFactor: mine.twoFactor, verified: mine.verifiedAt !== null } : null
+  return mine ? { role: "traveler", account: mine.id, customer: mine.customer, twoFactor: mine.twoFactor || hasTwoStep(mine.customer), verified: mine.verifiedAt !== null } : null
 }
 
 /** The same answer from a token's account id: a demo person's id, or a registered account's. */
@@ -68,15 +70,7 @@ export async function passwordMatches(email: string, password: string): Promise<
 
 const customersCreated = () => (readOverlay().collections.customers?.created ?? {}) as unknown as Record<string, Customer>
 
-/** Merges a change into a customer: the created row if the visitor made it, a patch over the seed's if not. */
-export function patchCustomer(id: string, patch: Partial<Customer>) {
-  updateOverlay((draft) => {
-    const collection = collectionOf(draft, "customers")
-    const created = collection.created[id] as unknown as Customer | undefined
-    if (created) collection.created[id] = { ...created, ...patch } as unknown as Record<string, unknown> & { id: string }
-    else collection.patched[id] = { ...collection.patched[id], ...(patch as object) }
-  })
-}
+export { patchCustomer } from "@/lib/auth/customer-patch"
 
 /** Bookings this browser made for a customer: what a guest's checkout left, and what signing up claims. */
 export const bookingsOf = (customer: string) => Object.values(readOverlay().collections.bookings?.created ?? {}).filter((row) => row.customerId === customer).length
@@ -139,6 +133,8 @@ function patchAccount(id: string, patch: Partial<Account>) {
 }
 
 export const markVerified = (id: string) => patchAccount(id, { verifiedAt: nowInstant() })
+/** The account row's flag follows the traveler's two-step setting, so P7d's console reads it where P5b left it. */
+export const setAccountTwoFactor = (id: string, on: boolean) => patchAccount(id, { twoFactor: on })
 
 /** A reset link's new password: a new salt too. The demo accounts' passwords are fixed, so the page says so instead. */
 export async function setPassword(id: string, password: string) {

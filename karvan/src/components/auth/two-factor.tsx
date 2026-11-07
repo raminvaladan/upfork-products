@@ -10,7 +10,10 @@ import { AuthField, CheckRow, FormAlert, useFlow } from "@/components/auth/kit"
 import { OtpField } from "@/components/auth/otp-field"
 import { IntentLink } from "@/components/site/intent-link"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { hasTwoStep, securityOf, spendOwnRecovery, spendTotp } from "@/lib/auth/security"
 import { finishSignIn, startTwoFactor } from "@/lib/auth/sign-in"
+import { stepOf, totpAt, TOTP_STEP_SECONDS } from "@/lib/auth/totp"
+import { useSecondNow } from "@/lib/clock-react"
 import { consumeToken, nextRecoveryCode, spendRecoveryCode, TRUST_DAYS, trustDevice } from "@/lib/auth/tokens"
 import { formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
@@ -22,6 +25,26 @@ import { useRouter } from "@/lib/i18n/navigation"
  * code that empties the boxes and says so, a recovery code instead, and "trust this device" for thirty days (`karvan-trusted-device`).
  * The session starts only here, after the code.
  */
+/** For a traveler with an authenticator app (P6b): what the app shows now, in the demo's inbox, so a visitor without the app can go on. */
+function AppCodeInbox({ account }: { account: string }) {
+  const t = useTranslations("auth.twoFactor")
+  const locale = useLocale() as Locale
+  const now = useSecondNow()
+  const secret = securityOf(account).totp?.secret
+  if (!secret || now === null) return null
+  const step = stepOf(now)
+  return (
+    <DemoInbox
+      item={{ kind: "two-factor", value: totpAt(secret, step), until: (step + 1) * TOTP_STEP_SECONDS * 1000, known: true }}
+      extra={
+        <p className="text-[0.8125rem]" data-demo-app-code="">
+          {t("demoApp", { seconds: formatNumber(locale, TOTP_STEP_SECONDS) })}
+        </p>
+      }
+    />
+  )
+}
+
 export function TwoFactor() {
   const t = useTranslations("auth.twoFactor")
   const locale = useLocale() as Locale
@@ -67,7 +90,9 @@ export function TwoFactor() {
   const submitCode = (value: string) => {
     if (done.current || busy) return
     setBusy(true)
-    const verdict = consumeToken("two-factor", value, pending.account)
+    // An authenticator app's code when the traveler set one up in My Karvan (P6b), the demo inbox's code otherwise.
+    const own = hasTwoStep(pending.account)
+    const verdict = own ? (spendTotp(pending.account, value) ? ({ ok: true } as const) : ({ ok: false, reason: "unknown" } as const)) : consumeToken("two-factor", value, pending.account)
     if (verdict.ok) return succeed()
     setBusy(false)
     setCode("")
@@ -86,6 +111,13 @@ export function TwoFactor() {
         onSubmit={(event) => {
           event.preventDefault()
           if (useRecovery) {
+            const own = spendOwnRecovery(pending.account, recovery)
+            if (own === "ok") return succeed()
+            if (own !== "unknown") {
+              setProblem(own === "used" ? "recoveryUsed" : "recoveryWrong")
+              document.getElementById("two-factor-recovery")?.focus()
+              return
+            }
             const verdict = spendRecoveryCode(pending.account, recovery)
             if (verdict.ok) return succeed()
             setProblem(verdict.reason === "used" ? "recoveryUsed" : "recoveryWrong")
@@ -136,7 +168,9 @@ export function TwoFactor() {
           {useRecovery ? t("useCode") : t("useRecovery")}
         </button>
       </form>
-      {flow.inbox?.["two-factor"] ? (
+      {hasTwoStep(pending.account) ? (
+        <AppCodeInbox account={pending.account} />
+      ) : flow.inbox?.["two-factor"] ? (
         <DemoInbox
           item={flow.inbox["two-factor"]}
           extra={

@@ -4009,7 +4009,10 @@
       "coupon_scheduled": "That code isn't open yet.",
       "coupon_exhausted": "That code has been used up.",
       "coupon_min_spend": "This code starts at {amount}. It's on your booking and works once you reach that.",
-      "codeFailed": "We couldn't check that just now. Try again in a moment."
+      "codeFailed": "We couldn't check that just now. Try again in a moment.",
+      "docLabel": "Say what the document is.",
+      "docCountry": "Choose the country it's for.",
+      "docExpiry": "Choose the day it ends, or tick that it doesn't."
     },
     "country": {
       "search": "Search: {label}",
@@ -4596,7 +4599,10 @@
     "insurancePeriod": "Period of cover",
     "insuranceWhat": "What it covers",
     "insuranceNote": "This certificate summarises the cover on booking {ref}. The insurer's full policy wording is what applies.",
-    "insuranceClaim": "To make a claim, write to your coordinator with the booking reference."
+    "insuranceClaim": "To make a claim, write to your coordinator with the booking reference.",
+    "receiptTitle": "Receipt",
+    "receiptOn": "Paid on {date}",
+    "receivedFrom": "Received from"
   },
   "auth": {
     "meta": {
@@ -4676,7 +4682,9 @@
       "codeExpired": "That code has expired. Ask for a new one.",
       "codeTries": "Too many wrong codes, so this one no longer works. Ask for a new one.",
       "recoveryWrong": "That isn't one of your recovery codes. They look like ABCD-1234.",
-      "recoveryUsed": "That recovery code has been used. Each one works once."
+      "recoveryUsed": "That recovery code has been used. Each one works once.",
+      "passwordNotCurrent": "That isn't your current password.",
+      "passwordSame": "Choose a password you haven't used here."
     },
     "strength": {
       "empty": "Not set yet",
@@ -4831,7 +4839,8 @@
       "demoRecovery": "A recovery code for the demo: <code></code>",
       "newCode": "Get a new code",
       "done": "You're signed in.",
-      "leaving": "Signing you in…"
+      "leaving": "Signing you in…",
+      "demoApp": "This is what your authenticator app shows now. It changes every {seconds} seconds."
     },
     "magic": {
       "title": "Sign in with a link",
@@ -5034,6 +5043,58 @@
       "trip": {
         "title": "Your trip",
         "description": "Days, documents, travelers, payments and changes for one trip."
+      },
+      "wishlist": {
+        "title": "Wishlist",
+        "description": "Trips you've saved, sorted into collections, with their prices watched."
+      },
+      "collection": {
+        "title": "A collection",
+        "description": "One of your wishlist's collections."
+      },
+      "payments": {
+        "title": "Payments",
+        "description": "Your saved cards, every payment and receipt, invoices, refunds and gift cards."
+      },
+      "rewards": {
+        "title": "Rewards",
+        "description": "Your tier, your points and what they buy, and the friends you've invited."
+      },
+      "reviews": {
+        "title": "Reviews",
+        "description": "Trips waiting for your review, and the reviews you've published."
+      },
+      "travelers": {
+        "title": "Travelers and documents",
+        "description": "The people you travel with, and your passports, visas and certificates."
+      },
+      "messages": {
+        "title": "Messages",
+        "description": "Every conversation with the Karvan team, about a trip or anything else."
+      },
+      "thread": {
+        "title": "A conversation",
+        "description": "One of your conversations with the Karvan team."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Everything we've told you, and how you'd like to hear from us."
+      },
+      "profile": {
+        "title": "Profile",
+        "description": "Your photo, your details, your home airport and a few words about you."
+      },
+      "security": {
+        "title": "Security",
+        "description": "Your password, two-step sign-in, devices and sign-ins."
+      },
+      "preferences": {
+        "title": "Preferences",
+        "description": "Language, currency, calendar and how you like to travel."
+      },
+      "privacy": {
+        "title": "Privacy",
+        "description": "Download your data, or delete your account."
       }
     },
     "shell": {
@@ -5712,7 +5773,960 @@
         "send": "Publish review",
         "failed": "We couldn't publish it. Try again.",
         "thanksTitle": "Thank you",
-        "thanksBody": "Your review is published on the tour page, and it's in your reviews."
+        "thanksBody": "It's in your reviews now, and its points are on their way. In this demo the tour pages show their sample reviews.",
+        "editTitle": "Your review of {title}",
+        "edited": "Review updated.",
+        "saveEdit": "Save changes",
+        "cancel": "Cancel",
+        "anonymous": "Publish without my name",
+        "anonymousOn": "Readers will see “A Karvan traveler” and your country. Our team still knows it's yours.",
+        "anonymousOff": "Readers will see it as {name}."
+      }
+    },
+    "wishlist": {
+      "title": "Wishlist",
+      "lead": "Trips you've saved, in collections you can sort, note and share. We watch their prices for you.",
+      "new": "New collection",
+      "nameLabel": "Collection name",
+      "namePlaceholder": "Honeymoon ideas",
+      "nameNeeded": "Give the collection a name.",
+      "create": "Create",
+      "cancel": "Cancel",
+      "save": "Save",
+      "created": "“{name}” is ready.",
+      "renamed": "Renamed.",
+      "failed": "That didn't go through. Please try again.",
+      "defaultName": "My next trips",
+      "moveNew": "A new collection",
+      "movedNew": "Started “{name}”: rename it whenever you like.",
+      "moved": "Moved to “{name}”.",
+      "move": "Move to…",
+      "moveTo": "Move {title} to a collection",
+      "startBoard": "Start a collection",
+      "unsave": "Remove {title} from your saved trips",
+      "empty": {
+        "title": "Nothing saved yet",
+        "body": "Tap the heart on any trip and it lands here. Group them into collections, like “Japan 2027”, and we'll tell you when one gets cheaper.",
+        "browse": "Browse trips"
+      },
+      "summary": {
+        "saved": "{count, plural, =0 {No trips saved} one {# trip saved} other {# trips saved}}",
+        "alerts": "{count, plural, =0 {No price alerts on} one {# price alert on} other {# price alerts on}}",
+        "drops": "{count, plural, one {# saved trip is cheaper today} other {# saved trips are cheaper today}}",
+        "noDrops": "No price drops today"
+      },
+      "boards": {
+        "title": "Collections",
+        "lead": "Open one to add notes, turn price alerts on, or share it.",
+        "count": "{count, plural, =0 {Empty} one {# trip} other {# trips}}",
+        "updated": "updated {date}"
+      },
+      "loose": {
+        "title": "Saved on this device",
+        "lead": "Hearts from your browsing, not in a collection yet. They stay in this browser until you sort them."
+      },
+      "sort": {
+        "label": "Sort saved trips",
+        "prefix": "Sort:",
+        "added": "Recently saved",
+        "price-low": "Price, lowest first",
+        "price-high": "Price, highest first"
+      },
+      "places": {
+        "title": "Saved places",
+        "lead": "Destinations you've hearted.",
+        "remove": "Remove {name} from saved places"
+      },
+      "from": "From {price}",
+      "dropped": "{amount} less",
+      "watching": "Watching the price",
+      "meta": "{place} · {days, plural, one {# day} other {# days}}",
+      "compareOne": "Compare {title}",
+      "compareShort": "Compare",
+      "compareHint": "Tick up to {count} trips to compare them side by side.",
+      "comparePicked": "{count} of {limit} picked",
+      "compare": "{count, plural, =0 {Compare} other {Compare #}}",
+      "back": "All collections",
+      "rename": "Rename",
+      "share": "Share",
+      "shareCopied": "The trips' links are copied: paste them anywhere.",
+      "shareNote": "Sharing sends the trips' own public pages. A page for the collection itself needs the live site's server.",
+      "delete": "Delete collection",
+      "deleteAsk": "Delete this collection? The trips stay saved on this device.",
+      "deleteYes": "Delete",
+      "keep": "Keep it",
+      "deleted": "Collection deleted.",
+      "noteAdd": "Add a note",
+      "noteLabel": "Your note on {title}",
+      "notePlaceholder": "Only if we can go in November",
+      "alert": "Price-drop alert",
+      "alertOf": "Price-drop alert for {title}",
+      "alertOn": "We'll tell you when it gets cheaper.",
+      "alertOff": "Price alert off.",
+      "removeFrom": "Take {title} out of this collection",
+      "removed": "Taken out of the collection.",
+      "addFromDevice": "Add trips saved on this device",
+      "add": "Add",
+      "missing": {
+        "title": "We can't find that collection in your account",
+        "body": "It may have been deleted, or the link belongs to someone else's wishlist.",
+        "back": "Back to your wishlist"
+      },
+      "emptyBoard": {
+        "title": "This collection is empty",
+        "body": "Save trips with the heart, then add them here.",
+        "fromDevice": "{count, plural, one {You have # trip saved on this device: add it below.} other {You have # trips saved on this device: add them below.}}"
+      }
+    },
+    "payments": {
+      "title": "Payments",
+      "lead": "Saved cards, every payment with its receipt, invoices, refunds and what's on your gift cards.",
+      "tiles": {
+        "paid": "Paid on your trips",
+        "paidNote": "{count, plural, one {Across # trip} other {Across # trips}}",
+        "due": "Due next",
+        "dueOn": "By {date}, for {trip}",
+        "nothingDue": "Nothing to pay right now.",
+        "pay": "Pay now",
+        "credit": "Gift cards and travel credit",
+        "creditNote": "Use the code at checkout, on any trip.",
+        "earn": "Turn points into credit"
+      },
+      "cards": {
+        "title": "Saved cards",
+        "lead": "The card you mark as default is the one checkout offers first.",
+        "add": "Add a card",
+        "valid": "Valid to",
+        "name": "{brand} ending {last4}",
+        "brands": {
+          "visa": "Visa",
+          "mastercard": "Mastercard",
+          "amex": "American Express"
+        },
+        "default": "Default",
+        "makeDefault": "Make default",
+        "madeDefault": "{name} is now your default card.",
+        "expired": "Expired: add a new card to use it again.",
+        "soon": "{count, plural, =0 {Expires at the end of this month} one {Expires next month} other {Expires in # months}}",
+        "until": "Valid until {month}/{year}",
+        "remove": "Remove",
+        "removeAsk": "Remove this card?",
+        "removeDefaultAsk": "Remove your default card? Your newest other card becomes the default.",
+        "removeYes": "Remove",
+        "keep": "Keep it",
+        "removed": "{name} removed.",
+        "failed": "That didn't go through. Please try again.",
+        "emptyTitle": "No saved cards",
+        "emptyBody": "Save one here or at checkout, and paying a balance takes one press.",
+        "kept": "We keep only each card's brand, last four digits and expiry, never the number or the security code. A live site hands the card to its payment provider."
+      },
+      "add": {
+        "title": "Add a card",
+        "lead": "Watch the card fill in as you type. The number and the code stay in this window and are gone when it closes.",
+        "kept": "Only the brand, the last four digits and the expiry are saved, in this browser.",
+        "makeDefault": "Make this my default card",
+        "firstDefault": "Your first card becomes your default",
+        "save": "Save card",
+        "cancel": "Cancel",
+        "added": "Card ending {last4} saved.",
+        "declined": "This card was declined. Try another, or the demo card that goes through.",
+        "brandRefused": "We can save Visa, Mastercard and American Express cards.",
+        "failed": "The card couldn't be saved. Please try again."
+      },
+      "history": {
+        "title": "Payment history",
+        "count": "{count, plural, =0 {No payments} one {# payment} other {# payments}}",
+        "caption": "Your payments, newest first. Each row opens its trip's payments.",
+        "filters": "Filters",
+        "filterStatus": "Filter by status",
+        "filterStatusPrefix": "Status:",
+        "filterMethod": "Filter by method",
+        "filterMethodPrefix": "Method:",
+        "filterTrip": "Filter by trip",
+        "filterTripPrefix": "Trip:",
+        "all": "All",
+        "allTrips": "All trips",
+        "none": "No payments yet: they appear here as soon as you pay for a trip.",
+        "noMatch": "No payment matches these filters.",
+        "clear": "Clear filters",
+        "columns": {
+          "date": "Date",
+          "trip": "Trip",
+          "method": "Method",
+          "status": "Status",
+          "amount": "Amount",
+          "receipt": "Receipt"
+        },
+        "kinds": {
+          "deposit": "Deposit",
+          "balance": "Balance",
+          "full": "Paid in full",
+          "installment": "Instalment"
+        },
+        "methods": {
+          "card": "Card",
+          "paypal": "PayPal",
+          "wallet": "Apple or Google Pay",
+          "bank_transfer": "Bank transfer",
+          "usdt": "USDT (TRC-20)",
+          "gift_card": "Gift card"
+        },
+        "statuses": {
+          "succeeded": "Paid",
+          "pending": "Waiting",
+          "failed": "Failed"
+        },
+        "receipt": "Receipt",
+        "receiptOf": "Receipt for the payment of {date}",
+        "making": "Making…",
+        "docFailed": "The receipt couldn't be made. Try again."
+      },
+      "invoices": {
+        "title": "Invoices",
+        "none": "An invoice appears here with a trip's first payment.",
+        "voided": "voided",
+        "download": "PDF",
+        "downloadOf": "PDF of invoice {id}",
+        "making": "Making…",
+        "failed": "The invoice couldn't be made. Try again."
+      },
+      "refunds": {
+        "title": "Refunds",
+        "none": "No refunds. If you cancel a trip, its refund and each step of it show here.",
+        "stepsLabel": "Where the refund is",
+        "steps": {
+          "asked": "Asked for",
+          "reviewed": "Reviewed",
+          "sent": "Sent back",
+          "bank": "In your bank"
+        },
+        "hint": {
+          "sent": "After the review",
+          "bank": "5 to 10 working days after it's sent"
+        },
+        "by": "by {date}",
+        "rejected": "Not approved: your coordinator has written to you",
+        "note": "We review a refund within 2 working days. Banks usually show it 5 to 10 working days after we send it."
+      },
+      "gifts": {
+        "title": "Gift cards and travel credit",
+        "lead": "Cards sent to your e-mail, and credit you've bought with points.",
+        "buy": "Buy a gift card",
+        "none": "No gift cards or credit yet. Points turn into travel credit on the rewards page.",
+        "usePoints": "Use my points",
+        "fromPoints": "Travel credit from points",
+        "received": "Gift card",
+        "copy": "Copy the code",
+        "copied": "Code copied.",
+        "expired": "Expired",
+        "until": "Valid until {date}, of {of}",
+        "sent": "{count, plural, one {You've sent # gift card to someone else.} other {You've sent # gift cards to other people.}}"
+      }
+    },
+    "rewards": {
+      "title": "Rewards",
+      "lead": "Points come with every trip you finish and every review you write. Spend them on travel credit and extras.",
+      "hero": {
+        "overline": "Your tier",
+        "toNext": "{points} more points ever earned and you're {tier}.",
+        "top": "You're at the top tier. Thank you for travelling with us.",
+        "balance": "Points to spend",
+        "lifetime": "Points ever earned",
+        "from": "from {points}",
+        "trackLabel": "{points} points ever earned: {tier}"
+      },
+      "benefits": {
+        "title": "What each tier brings",
+        "lead": "Your tier follows the points you've ever earned, so spending points never lowers it.",
+        "caption": "Benefits of Explorer, Voyager and Nomad Elite",
+        "benefit": "Benefit",
+        "you": "You're here",
+        "yes": "Included",
+        "no": "Not included",
+        "rows": {
+          "points": "A point for every $10 of a finished trip",
+          "redeem": "Travel credit and extras from your points",
+          "waitlist": "First call on a seat when a full date frees one",
+          "coordinator": "The same coordinator for every trip, when they're free",
+          "upgrade": "A room upgrade when the stay has one free on arrival",
+          "welcome": "A welcome gift waiting at your first hotel"
+        }
+      },
+      "earn": {
+        "title": "Ways to earn",
+        "lead": "Points arrive by themselves: nothing to claim.",
+        "ways": {
+          "trip": {
+            "title": "Finish a trip",
+            "body": "One point for every $10 the trip cost, the day after you're home.",
+            "action": "Find a trip"
+          },
+          "review": {
+            "title": "Review a trip",
+            "body": "{points} points for each trip you review, once per trip.",
+            "action": "Write a review"
+          },
+          "referral": {
+            "title": "Invite a friend",
+            "body": "{points} points, worth {value}, when a friend you invited comes back from their first trip.",
+            "action": "Get your link"
+          }
+        }
+      },
+      "redeem": {
+        "title": "Spend your points",
+        "lead": "You have {points} points to spend.",
+        "points": "{points} points",
+        "worth": "worth {value}",
+        "redeem": "Redeem",
+        "short": "{points} more points needed",
+        "ask": "Spend {points} points on this?",
+        "yes": "Yes, redeem",
+        "no": "Not now",
+        "done": "{name} is yours.",
+        "failed": "That didn't go through, and no points were spent. Please try again.",
+        "yours": "Yours: keep this code",
+        "copy": "Copy the code",
+        "copied": "Code copied.",
+        "creditWhere": "It's in Payments as travel credit. Use the code at checkout, like a gift card.",
+        "voucherWhere": "Send the code to your coordinator in a message and they'll add it to your next trip.",
+        "items": {
+          "credit-25": {
+            "name": "{value} travel credit",
+            "body": "Off any trip at checkout, valid for a year."
+          },
+          "credit-50": {
+            "name": "{value} travel credit",
+            "body": "Off any trip at checkout, valid for a year."
+          },
+          "credit-100": {
+            "name": "{value} travel credit",
+            "body": "Off any trip at checkout, valid for a year."
+          },
+          "transfer": {
+            "name": "A private airport transfer",
+            "body": "Arrival and departure on your next trip, instead of the shared shuttle."
+          },
+          "upgrade": {
+            "name": "A room upgrade",
+            "body": "One category up for every night of your next trip, where the stay has one."
+          }
+        }
+      },
+      "history": {
+        "title": "Points history",
+        "none": "No points yet. Your first finished trip brings them, and so does your first review."
+      },
+      "referral": {
+        "overline": "Invite a friend",
+        "title": "Give {give}, get {get}",
+        "body": "Your friend gets {give} off their first trip. When they're back from it, {points} points come to you, worth the same.",
+        "linkLabel": "Your invitation link",
+        "copy": "Copy link",
+        "copied": "Link copied: send it to a friend.",
+        "copyFailed": "The link couldn't be copied. Select it and copy it yourself.",
+        "share": "Share",
+        "shareTitle": "A trip with Karvan",
+        "shareText": "{give} off your first trip with Karvan, from me.",
+        "terms": "One reward per friend, for their first trip. The {points} points arrive the day after they're home.",
+        "demo": "In this demo the link opens sign-up. On a live site it would carry your invitation with it.",
+        "qrLabel": "QR code of your invitation link",
+        "qrHint": "Let a friend scan it with their phone.",
+        "friends": "Friends you've invited",
+        "earned": "{points} points earned from invitations",
+        "noFriends": "No invitations yet. Send your link and you'll see each friend here.",
+        "invited": "Invited {date}",
+        "status": {
+          "invited": "Invited",
+          "joined": "Joined",
+          "booked": "Booked a trip",
+          "travelled": "Travelled: points paid"
+        }
+      },
+      "gifts": {
+        "title": "Gift cards you hold",
+        "none": "None yet. Travel credit you buy with points lands here too.",
+        "all": "See them in Payments"
+      }
+    },
+    "reviews": {
+      "title": "Reviews",
+      "lead": "What you thought of your trips, for the travelers choosing after you. Edit a review whenever you like.",
+      "empty": {
+        "title": "Nothing to review yet",
+        "body": "When you're back from a trip, it waits for you here. Your review helps the next traveler choose.",
+        "trips": "See my trips"
+      },
+      "toReview": {
+        "title": "Waiting for your review",
+        "lead": "Trips you've finished and haven't reviewed.",
+        "points": "{points} points when you publish",
+        "write": "Write a review"
+      },
+      "publishedTitle": "Your published reviews",
+      "publishedLead": "As readers see them, with our team's replies.",
+      "published": "Published {date}",
+      "rating": "{n} out of 5",
+      "scores": {
+        "guide": "Guide",
+        "accommodation": "Stays",
+        "value": "Value",
+        "itinerary": "The days"
+      },
+      "types": {
+        "couple": "As a couple",
+        "family": "With family",
+        "friends": "With friends",
+        "solo": "On my own"
+      },
+      "shownAs": "Shown as {name}",
+      "shownAnonymous": "Published without your name",
+      "reply": "{name} replied",
+      "team": "The Karvan team",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteAsk": "Delete this review? Its points stay yours.",
+      "deleteYes": "Delete",
+      "keep": "Keep it",
+      "deleted": "Review deleted.",
+      "failed": "That didn't go through. Please try again.",
+      "onTourPage": "Tour page"
+    },
+    "travelers": {
+      "title": "Travelers and documents",
+      "lead": "The people you travel with, saved once so a booking takes seconds, and the papers each of them needs.",
+      "add": "Add a traveler",
+      "people": "Saved travelers",
+      "attention": "{count, plural, one {One document needs a look} other {# documents need a look}}",
+      "expiredOn": "expired on {date}",
+      "endsOn": "{count, plural, =0 {ends today} one {ends tomorrow} other {ends on {date}, in # days}}",
+      "passportTrip": "ends {date}, too soon for the next trip",
+      "age": "{count, plural, one {# year old} other {# years old}}",
+      "genders": {
+        "female": "Female",
+        "male": "Male"
+      },
+      "born": "Born",
+      "nationality": "Nationality",
+      "passport": "Passport",
+      "expires": "Passport expires",
+      "accessYes": "Has accessibility needs: your coordinator will ask what helps.",
+      "accessNo": "No accessibility needs noted",
+      "edit": "Edit",
+      "editOf": "Edit {name}",
+      "remove": "Remove",
+      "removeAsk": "Remove from saved travelers? Trips they're booked on keep them.",
+      "removeYes": "Remove",
+      "keep": "Keep",
+      "removed": "{name} removed from saved travelers.",
+      "failed": "That didn't go through. Please try again.",
+      "empty": {
+        "title": "No travelers saved",
+        "body": "Save the people you travel with, and every booking fills their details in for you."
+      },
+      "form": {
+        "addTitle": "A new traveler",
+        "editTitle": "Edit {name}",
+        "relationship": "Who are they to you?",
+        "relationshipNeeded": "Choose one.",
+        "relationships": {
+          "self": "You",
+          "spouse": "Partner",
+          "child": "Child",
+          "parent": "Parent",
+          "sibling": "Brother or sister",
+          "friend": "Friend"
+        },
+        "passportHint": "As printed. We keep only the last four digits.",
+        "access": "Accessibility needs",
+        "accessHint": "Steps, walking distances, a room near the lift: your coordinator asks what helps before each trip.",
+        "save": "Save",
+        "add": "Save traveler",
+        "cancel": "Cancel",
+        "saved": "{name} saved.",
+        "added": "{name} added to your travelers.",
+        "failed": "The traveler couldn't be saved. Please try again."
+      },
+      "vault": {
+        "title": "Document vault",
+        "lead": "Passports, visas and certificates, with their end dates watched. Files you add stay in this browser: nothing is uploaded.",
+        "leadMemory": "This browser isn't keeping files right now (private mode or blocked storage), so a file you add is here only until you leave the page. Nothing is uploaded.",
+        "add": "Add a document",
+        "addTitle": "A new document",
+        "whose": "Whose is it?",
+        "kind": "What is it?",
+        "kinds": {
+          "passport": "Passport scan",
+          "visa": "Visa",
+          "vaccination": "Vaccination",
+          "insurance": "Insurance",
+          "other": "Something else"
+        },
+        "label": "Name",
+        "placeholders": {
+          "visa": "Schengen visa",
+          "vaccination": "Yellow fever certificate",
+          "insurance": "Travel insurance policy",
+          "other": "Driving licence"
+        },
+        "country": "Country",
+        "expiry": "Ends on",
+        "noEnd": "It doesn't end",
+        "forLife": "Doesn't end",
+        "number": "Number",
+        "attach": "Add a scan or photo",
+        "replace": "Choose another file",
+        "attachNote": "A photo or a PDF, up to {limit} MB. It stays in this browser.",
+        "chosen": "{type} file, {size} MB, ready",
+        "tooBig": "That file is {size} MB: the limit is {limit} MB.",
+        "wrongType": "Choose a photo (JPG, PNG, WebP, HEIC) or a PDF.",
+        "save": "Save document",
+        "cancel": "Cancel",
+        "added": "Document saved.",
+        "failed": "That didn't go through. Please try again.",
+        "none": "No documents yet. Passports appear here as soon as a traveler is saved.",
+        "passportOf": "Passport",
+        "fromProfile": "From the traveler's details",
+        "noScan": "No scan added",
+        "scanHere": "{type} scan on this device, {size} MB: open",
+        "scanElsewhere": "The scan was added in another browser",
+        "remove": "Remove",
+        "removeAsk": "Remove this document and its file?",
+        "removeYes": "Remove",
+        "keep": "Keep",
+        "removed": "Document removed.",
+        "chips": {
+          "ok": "Valid",
+          "expired": "Expired",
+          "passportShort": "Renew before travelling",
+          "soon": "{count, plural, =0 {Ends today} one {Ends tomorrow} other {Ends in # days}}",
+          "none": "Valid for life"
+        },
+        "reminders": "A passport should be valid for six months after a trip ends; a visa or certificate is flagged 30 days before its end. On a live site a reminder also goes out by the channels you chose in Notifications."
+      },
+      "noDiet": "No dietary needs noted"
+    },
+    "inbox": {
+      "title": "Messages",
+      "lead": "Every conversation with us, about a trip or anything else. Your coordinator usually replies within one working day.",
+      "tabsLabel": "Which conversations",
+      "tabs": {
+        "all": "All",
+        "unread": "Unread",
+        "unreadCount": "Unread ({count})",
+        "trips": "About a trip",
+        "general": "General"
+      },
+      "search": "Search messages",
+      "searchPlaceholder": "Search subjects and messages",
+      "clear": "Clear the search",
+      "listLabel": "Conversations, newest first",
+      "noMatch": "No conversation matches that.",
+      "showAll": "Show all",
+      "you": "You",
+      "newReply": "New reply",
+      "unreadSr": " (unread)",
+      "notSeen": "Not opened by our team yet",
+      "status": {
+        "open": "Waiting for our reply",
+        "waiting": "Waiting for yours",
+        "resolved": "Resolved"
+      },
+      "topics": {
+        "booking": "A trip",
+        "payment": "Payments",
+        "documents": "Documents",
+        "change": "A change",
+        "complaint": "A problem",
+        "general": "General"
+      },
+      "empty": {
+        "title": "No messages yet",
+        "body": "Ask us anything, about a trip you've booked or one you're thinking of. A real person answers."
+      },
+      "new": {
+        "open": "New message",
+        "title": "Write to us",
+        "about": "What's it about?",
+        "general": "Something else",
+        "topic": "Topic",
+        "topics": {
+          "general": "A question",
+          "payment": "Payments",
+          "documents": "Documents",
+          "change": "A change",
+          "complaint": "A problem"
+        },
+        "subject": "Subject",
+        "subjectPlaceholder": "A question about visas",
+        "subjectNeeded": "Give it a subject.",
+        "body": "Message",
+        "bodyPlaceholder": "Write as much as you like.",
+        "bodyNeeded": "Write your message.",
+        "reply": "A coordinator usually replies within one working day. You'll find the reply here.",
+        "send": "Send",
+        "cancel": "Cancel",
+        "sent": "Sent. It's in your messages.",
+        "failed": "The message wasn't sent. Please try again."
+      },
+      "thread": {
+        "back": "All messages",
+        "conversation": "The conversation",
+        "openTrip": "Open the trip",
+        "status": {
+          "open": "Waiting for our reply",
+          "waiting": "Waiting for yours",
+          "resolved": "Resolved"
+        },
+        "topics": {
+          "booking": "A trip",
+          "payment": "Payments",
+          "documents": "Documents",
+          "change": "A change",
+          "complaint": "A problem",
+          "general": "General"
+        },
+        "replyTime": "Your coordinator usually replies within one working day. Replying here reopens a resolved conversation.",
+        "resolved": "We marked this resolved. Reply if it isn't.",
+        "rate": "How did we do?",
+        "rated": "You rated this {n} out of 5. Press a star to change it.",
+        "starsOf": "{count, plural, one {# star} other {# stars}}",
+        "thanks": "Thank you for the rating.",
+        "failed": "That didn't go through. Please try again.",
+        "quick": {
+          "thanks": "Thank you!",
+          "call": "Could you call me?",
+          "check": "I'll check and come back to you.",
+          "photo": "I've attached a photo."
+        },
+        "missing": {
+          "title": "We can't find that conversation in your account",
+          "body": "It may belong to someone else, or the link has a typo.",
+          "back": "Back to messages"
+        }
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "lead": "News about your trips and payments, offers on trips you've saved, and anything about your account.",
+      "centre": "Recent",
+      "markAll": "Mark all read",
+      "allRead": "{count, plural, =0 {Nothing was unread} one {# marked read} other {# marked read}}",
+      "failed": "That didn't go through. Please try again.",
+      "tabsLabel": "Kinds of notification",
+      "tabs": {
+        "all": "All",
+        "booking": "Bookings",
+        "payment": "Payments",
+        "deal": "Deals",
+        "system": "System"
+      },
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "unreadSr": " (unread)",
+      "empty": {
+        "title": "You're all caught up",
+        "body": "Nothing here yet. News about your trips will appear as it happens.",
+        "kind": "Nothing of this kind yet."
+      },
+      "prefs": {
+        "title": "How we reach you",
+        "lead": "Choose, for each kind of news, where it should reach you. Changes are saved as you make them.",
+        "demo": "This is a demo, so nothing is sent: no e-mail, text, WhatsApp message or notification will reach you. On a live site, these switches decide what does.",
+        "caption": "Notification topics by channel",
+        "topic": "Topic",
+        "cell": "{topic} by {channel}",
+        "channels": {
+          "email": "Email",
+          "sms": "SMS",
+          "whatsapp": "WhatsApp",
+          "push": "Push"
+        },
+        "topics": {
+          "booking": {
+            "name": "Booking updates",
+            "what": "Confirmations, changes to dates, guides and meeting points"
+          },
+          "payment": {
+            "name": "Payment reminders",
+            "what": "A balance coming due, receipts, refunds"
+          },
+          "drops": {
+            "name": "Price drops",
+            "what": "When a trip you've saved gets cheaper"
+          },
+          "tips": {
+            "name": "Trip tips",
+            "what": "What to pack and know, before you go"
+          },
+          "news": {
+            "name": "Newsletter",
+            "what": "New trips and stories, about once a month"
+          },
+          "security": {
+            "name": "Security",
+            "what": "A new sign-in, a password or two-step change"
+          }
+        },
+        "locked": "Security e-mails stay on: a new sign-in or a password change has to reach you.",
+        "saved": "Saved.",
+        "failed": "That wasn't saved. Please try again.",
+        "quiet": {
+          "title": "Quiet hours",
+          "lead": "No texts, WhatsApp messages or push notifications in these hours. E-mail waits in your inbox anyway, and security alerts still come through.",
+          "from": "Quiet from",
+          "fromPrefix": "From",
+          "to": "Quiet until",
+          "toPrefix": "Until",
+          "zone": "In this device's time zone."
+        }
+      },
+      "older": "{count, plural, one {Show # older} other {Show older ({count} more)}}"
+    },
+    "settings": {
+      "nav": {
+        "title": "Settings",
+        "lead": "Your profile, your account's security, how you like things, and your data.",
+        "label": "Settings sections",
+        "profile": "Profile",
+        "security": "Security",
+        "preferences": "Preferences",
+        "privacy": "Privacy"
+      },
+      "profile": {
+        "photo": "Profile photo",
+        "photoNote": "A JPG, PNG or WebP up to {limit} MB, cropped to a square here in your browser. It stays in this browser and isn't uploaded.",
+        "choose": "Add a photo",
+        "change": "Change photo",
+        "remove": "Remove photo",
+        "removed": "Photo removed.",
+        "saved": "Photo saved.",
+        "tooBig": "That photo is over {limit} MB.",
+        "crop": {
+          "title": "Frame your photo",
+          "lead": "Drag it to place it in the circle, and zoom to fit.",
+          "zoom": "Zoom",
+          "zoomIn": "Zoom in",
+          "zoomOut": "Zoom out",
+          "kept": "Kept as a small square in this browser only.",
+          "cancel": "Cancel",
+          "keep": "Use this photo"
+        },
+        "details": "Your details",
+        "name": "Full name",
+        "namePlaceholder": "Alex Morgan",
+        "email": "E-mail",
+        "emailNote": "This is the address you sign in with. Changing it would need a confirmation e-mail, which the demo doesn't send.",
+        "phone": "Phone",
+        "country": "Country",
+        "city": "City",
+        "cityPlaceholder": "New York",
+        "home": "Home airport",
+        "homePlaceholder": "Choose an airport",
+        "homeNote": "Flight times on destination pages start from here.",
+        "bio": "About you",
+        "bioPlaceholder": "Slow mornings, long walks and a good local market.",
+        "bioNote": "Your coordinators read this before your trips. {left} characters left.",
+        "save": "Save details",
+        "detailsSaved": "Details saved.",
+        "failed": "That didn't go through. Please try again.",
+        "optional": "(optional)"
+      },
+      "security": {
+        "password": {
+          "title": "Password",
+          "shared": "This is the demo traveler everyone signs in with, so her password stays as it is. Create your own account to try changing a password.",
+          "makeOwn": "Create an account",
+          "current": "Current password",
+          "new": "New password",
+          "save": "Change password",
+          "changed": "Password changed. Use the new one next time you sign in."
+        },
+        "twoStep": {
+          "title": "Two-step sign-in",
+          "offLead": "After your password, a code from an authenticator app on your phone: someone with your password alone can't get in.",
+          "onLead": "On since {date}. You have {left} unused recovery codes.",
+          "on": "On",
+          "off": "Off",
+          "turnOn": "Turn on",
+          "turnOff": "Turn off",
+          "offAsk": "Turning it off needs your password.",
+          "password": "Your password",
+          "keep": "Keep it on",
+          "turnedOff": "Two-step sign-in is off."
+        },
+        "setup": {
+          "title": "Set up two-step sign-in",
+          "stepsLabel": "Setup steps",
+          "steps": {
+            "1": "Scan",
+            "2": "Check",
+            "3": "Keep the codes"
+          },
+          "qrLabel": "QR code for your authenticator app",
+          "scan": "Open an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, 1Password or any other) and scan this.",
+          "keyLabel": "Or type this key",
+          "scanned": "I've added it",
+          "cancel": "Cancel",
+          "codeLabel": "The six digits the app shows",
+          "demoCode": "No app at hand? This is the demo, so here is the code it would show now: <code></code>, for another {seconds} seconds.",
+          "verify": "Check the code",
+          "back": "Back",
+          "codesLead": "Keep these recovery codes somewhere safe. Each one signs you in once if your phone isn't with you. They're shown only now.",
+          "copy": "Copy codes",
+          "copied": "Codes copied.",
+          "download": "Download as a file",
+          "fileTitle": "Karvan recovery codes",
+          "fileNote": "Each code works once. Keep this file somewhere only you can open.",
+          "kept": "I've kept them somewhere safe",
+          "finish": "Turn on two-step sign-in",
+          "on": "Two-step sign-in is on. You'll be asked for a code the next time you sign in."
+        },
+        "devices": {
+          "title": "Devices",
+          "lead": "Where your account is signed in.",
+          "signOutOthers": "Sign out other devices",
+          "signedOutAll": "{count, plural, =0 {No other device was signed in} one {Signed out of # other device} other {Signed out of # other devices}}",
+          "thisOne": "This browser",
+          "now": "Now",
+          "signedOut": "Signed out",
+          "example": "Example",
+          "demo": "Only this browser is real. The others are examples in this demo, so signing them out shows what a live site does."
+        },
+        "history": {
+          "title": "Recent sign-ins",
+          "lead": "The last {days} days. Sign-ins in this browser are real; the others are examples.",
+          "thisBrowser": "This browser",
+          "ok": "Signed in",
+          "failed": "Wrong password",
+          "methods": {
+            "password": "with a password",
+            "magic": "with a sign-in link",
+            "google": "with Google"
+          }
+        }
+      },
+      "preferences": {
+        "saved": "Saved.",
+        "site": "Language and how things are shown",
+        "language": "Language",
+        "languageHint": "The site's language, and the one we write to you in.",
+        "currency": "Currency",
+        "currencyHint": "Prices are shown in it; a trip is charged in the currency you book in.",
+        "currencies": {
+          "USD": "US dollar",
+          "EUR": "Euro",
+          "GBP": "Pound",
+          "AED": "Dirham",
+          "TRY": "Lira",
+          "IRT": "Toman"
+        },
+        "calendar": "Calendar",
+        "calendarHint": "For every date in My Karvan. Today is {today}.",
+        "calendars": {
+          "gregorian": "Gregorian",
+          "jalali": "Persian (Jalali)"
+        },
+        "units": "Units",
+        "unitsHint": "Kept with your profile. The demo's pages still show metric.",
+        "unitNames": {
+          "metric": "Metric (°C, km)",
+          "imperial": "Imperial (°F, miles)"
+        },
+        "trips": "How you like to travel",
+        "styles": "Travel interests",
+        "stylesHint": "The trips we suggest start from these. The same as you chose when you joined.",
+        "styleNames": {
+          "adventure": "Adventure",
+          "cultural": "Culture",
+          "beach": "Beaches",
+          "honeymoon": "Honeymoon",
+          "wildlife": "Wildlife",
+          "family": "Family",
+          "wellness": "Wellness",
+          "luxury": "Luxury"
+        },
+        "budgetLabel": "A trip, per person",
+        "budget": {
+          "under": "Under {amount}",
+          "over": "{amount} and up",
+          "between": "{from} to {to}"
+        },
+        "pace": "How full the days are",
+        "paces": {
+          "slow": "Slow",
+          "balanced": "Balanced",
+          "full": "Full"
+        },
+        "dietary": "Dietary needs",
+        "dietaryHint": "Yours. Each traveler's own are on their details.",
+        "diet": {
+          "vegetarian": "Vegetarian",
+          "vegan": "Vegan",
+          "halal": "Halal",
+          "kosher": "Kosher",
+          "gluten_free": "Gluten-free",
+          "lactose_free": "Lactose-free",
+          "nut_allergy": "Nut allergy"
+        },
+        "seat": "Seat on flights and trains",
+        "seats": {
+          "window": "Window",
+          "aisle": "Aisle",
+          "any": "No preference"
+        },
+        "room": "Room",
+        "rooms": {
+          "double": "One large bed",
+          "twin": "Two beds",
+          "single": "A room of my own",
+          "any": "No preference"
+        },
+        "marketing": "Offers and the newsletter",
+        "marketingHint": "New trips, seasonal offers and the monthly letter, by e-mail. Never sold or shared. You can stop them here at any time."
+      },
+      "privacy": {
+        "download": {
+          "title": "Download your data",
+          "lead": "Everything your account holds, {count} records, as one JSON file: your details, travelers, trips, payments, messages, reviews, points, wishlist and settings.",
+          "button": "Download my data",
+          "done": "Downloaded.",
+          "note": "Files you added stay in this browser and aren't in the download; their records are. Keys for two-step sign-in aren't included."
+        },
+        "delete": {
+          "title": "Delete your account",
+          "lead": "Your sign-in and your personal details go. Bookings and payments stay with us, as the law asks, under a former traveler with no name.",
+          "leadDemo": "This is the demo traveler every visitor shares, so she can't be deleted. Doing it here takes back everything this browser changed for her and signs you out.",
+          "start": "Delete my account…",
+          "goes": "What goes",
+          "stays": "What stays",
+          "gone": {
+            "signIn": "Your sign-in: this e-mail can make a new account",
+            "profile": "Your name, e-mail, phone, photo and the words about you",
+            "saved": "Saved travelers who aren't on a booking, documents, collections and cards",
+            "settings": "Notifications, preferences and two-step sign-in",
+            "files": "Files and the photo this browser kept",
+            "demoChanges": "Bookings, payments, cards and collections made in this browser",
+            "demoSettings": "Settings, two-step sign-in and the photo you added",
+            "demoFiles": "Files you added in this browser"
+          },
+          "kept": {
+            "bookings": "Bookings, payments and invoices, under “Former traveler”",
+            "reviews": "Your reviews, without your name",
+            "others": "Everything about anyone else",
+            "demoTraveler": "The demo traveler, as the next visitor will find her"
+          },
+          "next": "Continue",
+          "keep": "Keep my account",
+          "word": "DELETE",
+          "type": "To confirm, type <word></word> below.",
+          "typeHint": "It must match exactly.",
+          "confirm": "Delete my account",
+          "confirmDemo": "Reset and sign out",
+          "done": "Your account is deleted. You're signed out.",
+          "doneDemo": "The demo traveler is back as she was. You're signed out.",
+          "failed": "That didn't go through. Nothing was deleted."
+        }
       }
     }
   }

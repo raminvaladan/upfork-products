@@ -3138,3 +3138,214 @@ const typed = (form.elements.namedItem("password") as HTMLInputElement).value
 - fix: None in P6a, which doesn't touch the home (no change under `components/site/home` or in `home.css`). For P8: keep `.app-devices` inside the band's box at 390 (or clip the phones themselves), so no box reaches the next section.
 - check: `.cache/p6a-press.mts` (axe on the home at 390 with the test's device, printing the related node) and `.cache/p6a-press-shot.mts` (the boxes and a screenshot).
 - evidence: `.cache/qa/p6a/whole-run-home-axe-error-context.md`, `.cache/qa/p6a/home-axe-alone.log` (5 failed), `.cache/qa/p6a/press-overlap-390.png`.
+
+## P6b.1 — A floating button lifted by a measured CSS variable sat on the phone's tab bar for 1 to 4 s of every load, until hydration measured it
+- kind: design
+- rule: If a fixed layer is lifted above other floating parts by a variable that JS measures, give it a CSS default from the same parts (here the tab bar's height) and let JS add only the rest: before hydration the default is what shows.
+- applies_to: other: floating corner buttons positioned over a measured dock (a CSS custom property set by a ResizeObserver after hydration)
+- packages: next@16.4.3, react@19.3.1, @axe-core/playwright@4.14.0, Chrome (installed, through Playwright 1.64.1)
+- assumed: The orchestrator saw axe's `target-size` fail 2 of 5 on My Karvan's first tab at 390 ("partially obscured (smallest space is 77.6px by 11px)") and thought of load. The dock was built so nothing lands on anything: its corners ride `translateY(-var(--dock-lift))`, measured from the column of floating parts.
+- happened: Recorded every animation frame from the first paint at 390 (English, signed in): `--dock-lift` was unset until the dock's effect measured it, 1.1 to 2.1 s after navigation here (5 loads), and all that time the Demo pill was at y 844–888, on the Home tab at y 835–899 (overlap 2,930 px²); then it slid up 320 ms to 778–822. The 11 px axe reported is exactly the tab's strip below the pill (888 to 899). axe ran after `[data-next-trip]` and a wait for running animations; whenever the page's data arrived before the dock had measured (or before the slide began), axe met the pill on the tab. A visitor meets it on every load: on `/deals` as a member the site's own dock measured at 6.1 s, so the same pill sat on its Explore tab for 3.7 s.
+- why: The measured value only exists after hydration, and the default `0px` means "nothing below me", which is false whenever the tab bar is in the column from the first paint (the boot script's `data-role` shows it before any script runs).
+- fix: `src/styles/shell.css`: `--dock-base` on `.dock`, set to `calc(4rem + 2px + env(safe-area-inset-bottom))` (the bar's 4rem tab and glass's two 1px borders) under 48rem when a member's `[data-bottom-tabs]` is in the column, and `.dock-corners { inset-block-end: var(--dock-base) }`. `useDockMeasure` lifts by the column's height minus the base it reads back from the corners' computed style, so a pixel of difference is corrected, not kept. One rule for My Karvan's `FocusedDock` and the site's `Dock`.
+- check: The same frame log on the rebuilt fixture build: the pill at 778–822 from the first painted frame (211 to 408 ms), overlap 0 in every frame, the measure arriving as `0px` with no slide; Persian the same at the right edge (pill 301–378, tab 311–389). `account.spec.ts:709` alone `--repeat-each=10`: 10 passed (30.4 m), where the orchestrator saw 2 of 5 fail.
+- evidence: `.cache/p6b/cover-before.log`, `.cache/p6b/cover-after.log`, `.cache/p6b/cover-after-fa.log`, `.cache/p6b/cover-after-site.log`, `.cache/p6b/cover-fix-run.log`; the script `.cache/p6b/cover.mts` with `cover-init.js`.
+- snippet:
+```css
+/* before: 0 until JS has measured, so the corners start on the tab bar */
+.dock-corners { inset-block-end: 0; transform: translateY(calc(var(--dock-lift, 0px) * -1)); }
+/* after: the bar's own height in CSS from the first paint; JS adds only what floats above it */
+@media not (min-width: 48rem) {
+  html:is([data-role="traveler"], [data-role="admin"]) .dock:has(> .dock-column > .dock-tabs [data-bottom-tabs]) {
+    --dock-base: calc(4rem + 2px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.dock-corners { inset-block-end: var(--dock-base); }
+```
+
+## P6b.2 — A Playwright init script written as a function and run with tsx threw `__name is not defined` in the page, silently
+- kind: tools
+- rule: If a function passed to `page.addInitScript` or `page.evaluate` from a tsx-run script does nothing, listen for `pageerror`: tsx's esbuild wraps named inner functions in `__name()`. Pass a string or a `{ path }` file.
+- applies_to: tsx@4, @playwright/test@>=1.40 (addInitScript, evaluate with a function argument)
+- packages: tsx@4.23.15, @playwright/test@1.64.1, Node 22.23.1
+- assumed: A function given to `addInitScript` is serialised with `toString()` and runs in the page as written, as it does from a Playwright test file.
+- happened: The frame logger for P6b.1 recorded nothing on five loads: no error in the script's output, an empty array. With `page.on("pageerror")`: `pageerror: __name is not defined`. The function's own source, printed from the same script: `()=>{const tick=__name(()=>1,"tick");return tick}`.
+- why: tsx compiles with esbuild's `keepNames`, which rewrites each named function and arrow assigned to a const as `__name(fn, "name")` and defines `__name` at the top of the module. `toString()` carries the call into the page, where `__name` doesn't exist; the init script stops at its first named inner function. Playwright's own test runner doesn't use keepNames, so the same code works in a spec.
+- fix: The logger moved to a plain `.js` file passed as `addInitScript({ path })` (`.cache/p6b/cover-init.js`); small ones can be a string.
+- check: `.cache/p6b/name-trap.mts`: with the function, `pageerror: __name is not defined` and `log: []`; the `{ path }` logger in `.cache/p6b/cover.mts` then recorded every frame (`.cache/p6b/cover-before.log`).
+- evidence: The two printed lines above; `search_lessons` for the error found nothing that fits.
+- snippet:
+```ts
+// before (run with tsx): throws in the page, nothing logged
+await page.addInitScript(() => { const tick = () => log.push(1); tick() })
+// after
+await page.addInitScript({ path: ".cache/p6b/cover-init.js" })
+```
+
+## P6b.3 — A script's multi-line find-and-replace changed nothing in a CRLF file, and said nothing: 68 of this repo's 664 source files are CRLF
+- kind: tools
+- rule: Before a scripted `replace()` of text that spans lines, normalise `\r\n` to `\n`, require exactly one match, and write the file's own endings back. With `core.autocrlf=true` some files are CRLF in the working tree.
+- applies_to: other: Node scripts editing source files in a Windows checkout with git's core.autocrlf=true
+- packages: git (core.autocrlf=true), Node 22.23.1
+- assumed: The working tree's files have LF line endings like the repository's, so a pattern copied with `\n` from a file matches it.
+- happened: Extending P6a's review composer, a `node -e` script replaced a two-line signature and threw `missing export function ReviewPrompt(...)`, only because it checked first; without the check `String.replace` returns the string unchanged and the edit is lost silently. `git ls-files --eol src` here: 68 files `w/crlf`, 572 `w/lf`, all `i/lf`; `review-prompt.tsx` and `mutations.ts` are among the CRLF ones, files written by tools since are LF.
+- why: `core.autocrlf=true` converts LF to CRLF when git writes a file to the working tree (a checkout, a rebase), and back on commit. Files a tool writes afterwards keep the tool's LF, so one folder mixes both, and a `\n` in a pattern never meets a `\r\n`.
+- fix: `.cache/p6b/edit.cjs`: reads the file, notes whether it has `\r\n`, matches on the `\n` form, refuses unless each pattern matches exactly once, and writes CRLF back where it found it.
+- check: The same edit through `edit.cjs` applied to `review-prompt.tsx` and kept it `w/crlf`; every later edit of a CRLF file in this phase went through it or the Edit tool.
+- evidence: `git ls-files --eol src | awk '{print $2}' | sort | uniq -c` → `68 w/crlf`, `572 w/lf`, `4 w/mixed`, `20 w/none`; `git config core.autocrlf` → `true`.
+
+## P6b.4 — A document saved with its scan said "added in another browser": the row's write re-rendered the card before the file was stored
+- kind: my-mistake
+- rule: When a record and its file live in two stores (a row in local data, the bytes in IndexedDB), the row's subscribers render before the bytes land. Write the bytes first, or have the file store announce each save and look again.
+- applies_to: other: a client store that notifies on write (useSyncExternalStore over localStorage) beside IndexedDB for files
+- packages: react@19.3.1, Chrome (installed, through Playwright 1.64.1)
+- assumed: `await saveDocument(...)` then `await putFile(doc.id, file)` is one save: the card that shows the file reads IndexedDB when it appears, by which time the file is there.
+- happened: `account-p6b.spec.ts`, the vault: after saving a passport scan, `expect(locator('[data-doc-open]')).toHaveCount(1)` failed, `unexpected value "0"`, while the same test had just counted one file in IndexedDB. The card read "The scan was added in another browser".
+- why: The mutation writes the row into the overlay, which notifies its subscribers at once; React renders the new card and its effect asks IndexedDB, which is empty, before the page's code reaches `putFile`. Nothing asks again.
+- fix: `putFile` dispatches `karvan:files` when the bytes are stored, and a document's file line looks again on it (`lib/account/file-store.ts`, `travelers/vault.tsx`). The row can't wait for the file: the file is keyed by the id the row gets.
+- check: The same test on the rebuilt fixture build: the card offers "PDF scan on this device… open", one file in IndexedDB, the kept name `passport.pdf`.
+- evidence: `.cache/p6b/` run logs: the failing assertion above, then `ok 9 … travelers and documents …` in `spec-run2.log`.
+
+## P6b.5 — A 6-by-4 notification matrix needs 395 px in Persian and 437 in English at 390: a card per topic, not a table, on a phone
+- kind: design
+- rule: If a preferences matrix (topics × channels) must fit a phone, measure the table's scrollWidth in each language first; when it overflows, make each topic a card of labelled switches in a 2×2 grid, and keep the table from 48rem.
+- applies_to: other: notification preference matrices, any table of switches, in RTL and LTR at 390 px
+- packages: next@16.4.3, Chrome (installed, through Playwright 1.64.1)
+- assumed: Four short channel names (Email, SMS, WhatsApp, Push) leave room at 390 for a topic column, and Persian, with shorter words here, would fit if English did.
+- happened: The same table forced on at 390 (`.cache/p6b/matrix-measure.mts`): in a card 356 px wide the table needs 395 px in Persian and 437 in English; each switch's cell takes 76 px, so the topic and its line get 90 px (Persian) or 111 px (English), and each row grows to 112 or 147 px of wrapped words. English is the worse of the two: its topic lines are longer.
+- why: Four 44 px switches with their cell padding take about 300 px before any words; a topic name and its one-line explanation then wrap into a narrow column. The table's minimum width is the switches', not the words'.
+- fix: `.matrix-wide` (the table) from 48rem; under it `.matrix-cards`: one card per topic, its name and line on top, the four channels as label-and-switch pairs in two columns. Both are rendered; CSS shows one, and `display: none` keeps the other out of the accessibility tree.
+- check: The sheets at 390 in both languages: six cards, no sideways scroll, every switch labelled ("Booking updates by SMS"); the measurement above for the table.
+- evidence: `.cache/p6b/matrix-measure.log`: `fa {"card":356,"table":395,"topicColumn":90,"topicHeight":112,"cell":76}`, `en {"card":356,"table":437,"topicColumn":111,"topicHeight":147,"cell":76}`.
+
+## P6b.6 — The settings links on a phone hid the chosen one, "Privacy", past the strip's end in Persian: P6a.11 again, for links
+- kind: design
+- rule: A row of section links that scrolls sideways on a phone hides whichever section is last in reading order. With four or fewer, give them equal columns and drop their icons below 40rem; past that, scroll the chosen one into the strip (P6a.11).
+- applies_to: other: sub-navigation link strips (settings sections) at 390 px, RTL and LTR
+- packages: next@16.4.3, Chrome (installed, through Playwright 1.64.1)
+- assumed: P6a.11's fix lives in `PillTabs`, and a plain list of four short links ("Profile", "Security", "Preferences", "Privacy") fits a phone anyway.
+- happened: The first look at `/fa/account/settings/privacy` at 390 (`.cache/qa/p6b/look/settings_privacy-390-dark-fa.jpg`): the strip read «نمایه، امنیت، ترجیح‌ها» and then «حریم خ», cut at the left edge, on the very page it was naming. With icons and 0.875rem padding the four links need more than the 358 px a phone gives them, and in Persian the last in reading order is at the far left, where a strip that starts at the right overflows.
+- why: The strip was `overflow-x: auto` with `white-space: nowrap`, sized for 1440; nothing brought the current link into view.
+- fix: Under 40rem `.settings-nav ul` is `grid-template-columns: repeat(4, minmax(0, 1fr))`, links centred, icons hidden, words allowed to wrap (`styles/account-mine.css`).
+- check: `.cache/p6b/phone-measure.mts` at 390 in Persian on each settings page: every link inside the strip's box (`"inView":true`), 44 px tall; the sheets at 390.
+- evidence: `.cache/p6b/phone-measure.log`: privacy `{"linkLeft":17,"linkRight":106,"stripLeft":16,"stripRight":374,"inView":true}`; the first look's picture before.
+
+## P6b.7 — Seventy notifications at once made the phone's page 11,105 px tall, with the preferences below all of them
+- kind: design
+- rule: If a list page also holds settings below the list, measure the page's height at 390 with real data; page the list (the latest few, then "Show older") so the settings are reachable without minutes of scrolling.
+- applies_to: other: activity or notification centres with a settings section underneath, on a phone
+- packages: next@16.4.3, Chrome (installed, through Playwright 1.64.1)
+- assumed: Grouping by day keeps a notification centre short enough, and seventy rows is a demo's ordinary history.
+- happened: The first look at `/fa/account/notifications` at 390 was a full-page picture 11,105 px tall (`.cache/qa/p6b/look/notifications-390-dark-fa.jpg`): 70 notifications in 40-odd day groups before "How we reach you".
+- why: Every day group is a heading and a card; on a phone each notification takes two or three lines, so the list grew with the history while the matrix, the part a person comes to change, stayed at the bottom.
+- fix: The centre shows the fifteen newest (counting within the chosen tab), then "Show older (55 more)" adds thirty at a time; "Mark all read" still marks every one in the tab.
+- check: The same page at 390 in Persian on the next build: 3,964 px tall, 15 rows, the preferences starting at y 2,356.
+- evidence: `.cache/p6b/phone-measure.log`: `notifications fa 390 height 3964 rows 15 prefs top 2356`; before, the picture's own height, 11,105 px.
+
+## P6b.8 — On a desktop the Demo pill sat on the sidebar's "Fold the menu": a page's floating corners started at the window's edge, not the page's
+- kind: design
+- rule: In an app shell with a fixed sidebar, inset the floating corner buttons by the sidebar's width (and follow its fold), or they land on the sidebar's footer. Check each state: open, folded, the rail, and RTL.
+- applies_to: other: a fixed dock of corner buttons over an app shell with a sticky sidebar (My Karvan)
+- packages: next@16.4.3, Chrome (installed, through Playwright 1.64.1)
+- assumed: The dock's corners (P3) and P6a's sidebar never meet: one floats over the page, the other is in the flow.
+- happened: The first look at 1440 (`.cache/qa/p6b/look/wishlist-1440-light-en.jpg`): the pill at about x 20–113, y 838–878, over the fold button (x 12–251, y 844–888), its label showing only "…menu"; from 768 px it sat on the rail's lowest icons the same way, and in Persian at the right edge over the same button.
+- why: `.dock-corners` spans the window (`inset-inline: 0`) with 1.25rem of padding: right for marketing pages, where nothing is at the bottom corner, wrong beside a sidebar whose footer is there.
+- fix: `account.css`: from 48rem `html:has(.account-app) .dock-corners { padding-inline-start: calc(4.75rem + 1.25rem) }` (the rail), from 80rem `calc(16.5rem + 1.25rem)` unless `data-account-rail` is set, with a 260 ms transition, the fold's own.
+- check: `.cache/p6b/pill-desk.mts` on the next build: the pill at x 284–378 beside a sidebar ending at 264 (1440, open), 96–190 beside 76 (folded, and the rail at 1024), 1079–1156 beside 1176 in Persian; "pill over sidebar: false" in all four.
+- evidence: `.cache/p6b/pill-desk-after.log`; the first look's picture before.
+
+## P6b.9 — The time under your own message failed contrast (3.9:1): 80% opacity on 11 px text over the teal bubble; P6a's axe never met one
+- kind: design
+- rule: Don't soften small text with `opacity` on a strongly coloured surface: it blends toward the surface and loses the contrast the full colour had. Use the full foreground there, and soften only on neutral surfaces; seed the state (a message of your own) that axe must see.
+- applies_to: other: chat bubbles, badges and any small caption on a brand-coloured fill
+- packages: @axe-core/playwright@4.14.0, Chrome (installed, through Playwright 1.64.1)
+- assumed: P6a's thread passed axe at every width, so its bubbles were checked.
+- happened: The P6b spec's axe at 1440 in English on `/account/messages/TCK-1001`: `color-contrast` on `.account-bubble-mine … > .opacity-80.mt-1.text-[0.6875rem]`, "insufficient color contrast of 3.9 (foreground color: #cee4e3, background color: #0c7a75, font size: 8.3pt (11px))". P6a's trip page had no message of the traveler's in its seeded thread, so its axe only ever met the coordinator's grey bubbles.
+- why: `opacity: 0.8` mixes the primary foreground with the teal behind it; on the grey bubble the same 80% still passes because the foreground is dark on light.
+- fix: `ThreadView` drops the opacity on the traveler's own bubbles and keeps it on the coordinator's (`components/account/thread-view.tsx`).
+- check: The same spec's axe on the rebuilt build: 390 dark and 1440 light, both languages, all thirteen pages and their dialogs, nothing serious (`spec-run2.log`, 21 passed).
+- evidence: The failure text above (first run of `account-p6b.spec.ts` axe), then `ok 21 … axe finds nothing serious …`.
+
+## P6b.10 — A saved card's words beside its 13rem card picture got about 100 px at three columns: two columns until 110rem
+- kind: design
+- rule: Before putting a fixed-width visual (a card picture, a thumbnail) and its words side by side in a grid of N columns, work out the words' width at each breakpoint: column − padding − visual − gap. Under about 240 px, drop a column or stack the visual on top.
+- applies_to: other: wallet or list items with a fixed-width picture beside text, in a multi-column grid
+- packages: next@16.4.3, Chrome (installed, through Playwright 1.64.1)
+- assumed: Three cards a row at 1440 makes a wallet look full, and the card picture's 13rem leaves plenty beside it.
+- happened: The first look at `/account/payments` at 1440 (`.cache/qa/p6b/look/payments-1440-light-en.jpg`): "Visa ending 4242" broke over two lines, "Mastercard ending 5100" over two, "Expires in 3 months" over two and "Make default" squeezed its button. The content column there is about 1,104 px: three columns of about 357 px, minus 32 px of padding, the 208 px picture and a 16 px gap, leave about 101 px for the words.
+- why: The picture is fixed (a bank card's proportions at 13rem); every px a third column takes comes out of the words.
+- fix: `.wallet` is two columns from 48rem and three only from 110rem (`styles/account-mine.css`); under 30rem the picture sits on top of its words. Later the same day this was wrong at 768, beside the rail: P6b.12 replaced it with columns by the room a card needs.
+- check: The review sheet at 1440 (`.cache/qa/p6b/payments-1440.jpg`): each card's name and expiry on one line, the buttons side by side.
+- evidence: The first look's picture and the review sheet, same build day.
+
+## P6b.11 — Five rewards in a grid of three left a hole at 1440; a six-column grid with spans fills every row at every width
+- kind: design
+- rule: If a grid's item count doesn't divide by its columns (five in three), don't leave the hole: lay it on a common multiple (six) and give items spans (three of 2 + two of 3), and at two columns let an odd last item span the row.
+- applies_to: other: a fixed catalog of cards in a responsive grid (BUILD-RULES: never a hole beside equal cards)
+- packages: next@16.4.3, tailwindcss@4.3.3
+- assumed: Three columns from 64rem and five from 96rem would cover it, and the gap at 1440 would read as the row's end.
+- happened: The first look at `/account/rewards` at 1440: three credits on the first row, then the transfer and the upgrade, and an empty third of the second row beside the upgrade.
+- why: Five cards in three columns always leave a hole; equal-height cards make the empty third conspicuous.
+- fix: `.redeem-grid` is `repeat(6, minmax(0, 1fr))` from 40rem: each card spans 3 (two a row), and an odd last one spans the row; from 64rem the three credits span 2 and the two extras 3, which is also how the catalog reads (credits, then things); from 96rem five equal columns.
+- check: The review sheet at 1440 (`.cache/qa/p6b/rewards-1440.jpg`): two full rows; at 390, one column.
+- evidence: The first look's picture and the review sheet.
+
+## P6b.12 — The payments page scrolled sideways at 768 in both languages: its breakpoints counted the window, and beside the rail the page is 652 px
+- kind: design
+- rule: In an app shell with a sidebar or rail, size a page's grids and tables by the content column, not the window: at each breakpoint subtract the rail and the padding first. Prefer `repeat(auto-fill, minmax(min(100%, N), 1fr))` with N the room an item needs, and switch a table to cards by the width the table needs plus the shell. Look at 768, where the rail appears and the column is narrowest.
+- applies_to: other: any page inside an app shell with a rail or sidebar (accounts, consoles), with multi-column grids or tables
+- packages: next@16.4.3, tailwindcss@4.3.3, Chrome (installed, through Playwright 1.64.1)
+- assumed: The review sheets at 390 and 1440 covered the layouts: a phone's cards below 48rem, the desktop's table and two wallet columns above it.
+- happened: The final sheet run (`account-p6b.mts matrix`, 768 px): "payments 768 light en: scrolls sideways by 76px", 45 in Persian, the same with the dialog and the filters open. Measured (`.cache/p6b/overflow.mts`): the history `table.tx-table` 863 px wide from x 96 in a column that ends at 748, and a wallet card's "Make default" button at x 671 to 799. At 768 the rail takes 76 px and the padding 40: two wallet columns of 318 px leave 62 px beside the 13rem card picture, and the table switched from cards to columns at exactly 48rem.
+- why: Both rules were written against the window (`@media (min-width: 48rem)`), but the account shell's icon rail starts at the same 48rem, so the first width with columns is the narrowest page there is. P6b.10's two columns were measured at 1440 only.
+- fix: `.wallet` is `repeat(auto-fill, minmax(min(100%, 28rem), 1fr))`, so a column exists only when a card and its words fit (one at 768 and 1024, two from about 1280, three on a very wide screen); the history is a card per payment under 64rem, and from 64rem a table whose trip column takes what the others leave and truncates (`td:nth-child(2) { inline-size: 100%; max-inline-size: 0 }`, the others `nowrap`) (`styles/account-mine.css`).
+- check: pending: the payments states' sheets and axe again on the rebuilt fixture build, at all five widths.
+- evidence: The run's problem lines and `overflow.mts`'s output above.
+
+## P6b.13 — A resolved thread's message list failed axe at 390 (`scrollable-region-focusable`): it scrolls, and nothing in it takes focus
+- kind: design
+- rule: A box with `overflow: auto` that can hold only text needs `tabIndex={0}` and a visible focus ring, or a keyboard can't scroll it. Axe flags it only when the box actually overflows and has no focusable child, so seed a state with a long thread and no links or files in it.
+- applies_to: other: chat threads, logs, terms boxes, any capped-height scrolling list of text
+- packages: @axe-core/playwright@4.14.0, Chrome (installed, through Playwright 1.64.1)
+- assumed: P6a's thread passed axe at every width, and P6b's open thread too, so the list was fine.
+- happened: The final axe run (`account-p6b.mts axe`) on `thread-resolved` at 390, both languages, light and dark: "scrollable-region-focusable ol", "Element should have focusable content. Element should be focusable". At 390 the resolved thread's messages overflow the list's 32rem; the open threads it had checked held an attachment link or were short enough not to scroll.
+- why: `.account-bubbles` has `max-height: 32rem; overflow-y: auto`; a keyboard scrolls a box only through something focusable inside it or the box itself.
+- fix: The `ol` takes focus (`tabIndex={0}`, its `aria-label` already names it) and shows the ring on `:focus-visible` (`components/account/thread-view.tsx`, `styles/account.css`). It reaches P6a's Messages tab too, which is the same component.
+- check: pending: `thread-resolved` and `thread` in axe on the rebuilt fixture build.
+- evidence: The four axe lines above.
+
+## P6b.14 — "Make default" moved the pressed card to the first slot: the card under the pointer became another card
+- kind: design
+- rule: Don't re-sort a list on an action taken inside it. Sort when the page first draws the list, then hold that order: new items join at the end, removed ones leave, and a changed attribute (default, pinned, read) shows on the item where it is.
+- applies_to: other: wallets, address books, any list sorted by a flag the list itself can change
+- packages: react@19.3.1, Chrome (installed, through Playwright 1.64.1)
+- assumed: Sorting the default card first on every render keeps the wallet tidy.
+- happened: The final frames (`account-p6b.mts motion`, `.cache/qa/p6b/motion-card-1440-en.jpg`): after "Make default" on the Mastercard in the second row, the next frame drew the Mastercard first and the Visa where the Mastercard had been, so the pointer rested on the Visa's "Make default".
+- why: `Wallet` sorted `[...cards]` by `isDefault` on every render, and the press changes `isDefault`.
+- fix: `Wallet` keeps the order it first drew in state (the default first, then by expiry), appends new cards, drops removed ones, and never re-sorts (`components/account/payments/wallet.tsx`).
+- check: `account-p6b.spec.ts`'s payments test reads the cards' order before and after "Make default" and expects it unchanged; the motion frames again on the rebuilt build.
+- evidence: The frames above.
+
+## P6b.15 — A message just sent read "in 21 seconds": a minute's clock behind a timestamp taken now
+- kind: design
+- rule: When relative times are drawn against a clock that ticks coarsely (a minute), anything within one tick either side of it is "now". Never print a future relative time for something that has already happened.
+- applies_to: other: chat bubbles, activity feeds, notifications, "saved 2 minutes ago" lines
+- packages: next-intl@4.14.9 (Intl.RelativeTimeFormat with `numeric: "auto"`), Chrome (installed, through Playwright 1.64.1)
+- assumed: `formatTimeAgo` against `useNow()` reads correctly for every stamp, and a message's time can only be in the past.
+- happened: The final frames (`account-p6b.mts motion`, `.cache/qa/p6b/motion-message-1440-en.jpg`): the traveler's "Thank you!" sent on `/account/messages/TCK-1003` showed "in 21 seconds" under the bubble, and kept it for the run's 2.4 s of frames.
+- why: `useNow()` is a minute tick (`subscribeToMinute`, `minuteNow`), while the message is stamped by `nowInstant()` at the press; until the next tick the stamp is ahead of "now", and `formatTimeAgo` printed the difference as a future second count.
+- fix: `formatTimeAgo` reads any difference under a minute, either way, as `formatRelative(…, 0, "second")`, "now" / «اکنون» (`lib/format/index.ts`). It reaches every place that uses it: the thread, the inbox, the security page's sign-ins, the overview's activity, the site's notification panel.
+- check: `tests/unit/account-p6b.spec.ts` "a message stamped a moment after the minute's tick reads 'now'"; the motion frames again on the rebuilt build.
+- evidence: The frames above; the unit test, 1 passed.
+
+## P6b.16 — The travelers page carried +80.6 KB of JavaScript over the shell against a target of 70: two forms nobody had opened yet
+- kind: my-mistake
+- rule: A page whose forms open on a press (add, edit) should load them on intent: `lazy()` behind a `Suspense` skeleton of the form's height, preloaded on the button's `pointerenter` and `focus`. Measure on the production build before assuming a page is light; borrowed form fields bring their whole kit (dates, countries, rules, error words).
+- applies_to: other: list pages with add or edit forms in place (travelers, addresses, documents)
+- packages: next@16.4.3, react@19.3.1, Chrome (installed, through Playwright 1.64.1)
+- assumed: The travelers page is a list and would sit near the others (47 to 65 KB over the shell).
+- happened: `account-p6b.mts weight 289.2` on the plain build: "/account/travelers js 369.8 over shell 80.6", both languages, 390 and 1440. `page-chunks.mjs` (now signed in with `QA_ACCOUNT`) listed a 13.9 KB chunk with the checkout's date field, country list and error words and a 17.9 KB one with the vault and its add form.
+- why: `TravelerForm` and the vault's `DocumentForm` were imported statically, so the checkout's `DateField`, `CountryPicker`, `TextField` and `travelerProblems` came with the first load, though they appear only after "Add a traveler", "Edit" or "Add a document".
+- fix: `TravelerForm` is `lazy()` in `travelers-page.tsx`, and `DocumentForm` moved to its own file (`document-form.tsx`) loaded the same way from `vault.tsx`; each button preloads it on hover and focus; `mb` moved to `lib/account/file-store.ts` for both.
+- check: The same measurement on the rebuilt plain build: "/account/travelers js 340.2 over shell 51.0" in both languages and widths, CLS 0.00000 to 0.00001; the travelers tests in `account-p6b.spec.ts` (add, edit, the vault with its file) in the whole fixture suite.
+- evidence: The two weight lines above.

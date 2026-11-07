@@ -1,8 +1,8 @@
 import { nextDueOf, pendingOf } from "@/lib/api/bookings"
 import { addDays, diffDays, type ISODate } from "@/lib/clock"
-import { bookingMoney, rewardStanding, type BookingMoney } from "@/lib/mock/selectors/money"
+import { bookingMoney, REWARD_TIERS, rewardStanding, type BookingMoney } from "@/lib/mock/selectors/money"
 
-export { rewardStanding }
+export { rewardStanding, REWARD_TIERS }
 import { refundPct } from "@/lib/pricing"
 import type { Booking, Invoice, Payment, Refund, Review } from "@/lib/schemas/commerce"
 import type { Thread } from "@/lib/schemas/content"

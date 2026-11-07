@@ -1,8 +1,8 @@
 import type { Overlay } from "@/lib/api/overlay-store"
 import { applyCollection } from "@/lib/mock/apply"
-import type { Booking, Invoice, Lead, Payment, Refund, Review } from "@/lib/schemas/commerce"
+import type { Booking, GiftCard, Invoice, Lead, Payment, Refund, Review } from "@/lib/schemas/commerce"
 import type { Notification, Thread } from "@/lib/schemas/content"
-import type { Customer, RewardEvent, Traveler, WishlistCollection } from "@/lib/schemas/people"
+import type { Customer, Referral, RewardEvent, SavedPaymentMethod, Traveler, TravelDocument, WishlistCollection } from "@/lib/schemas/people"
 
 /**
  * The signed-in traveler's own records, and nobody else's (DECISIONS P6a.1). The demo traveler's seeded rows come from
@@ -24,13 +24,19 @@ export type AccountRows = {
   rewards: RewardEvent[]
   collections: WishlistCollection[]
   notifications: Notification[]
+  /** P6b: saved cards (brand, last four and expiry only), friends invited, the vault's documents, and gift cards held or sent. */
+  savedMethods: SavedPaymentMethod[]
+  referrals: Referral[]
+  documents: TravelDocument[]
+  /** Gift cards have no customer id: the ones this person bought (`purchaserId`) or holds (sent to their e-mail). */
+  giftCards: GiftCard[]
   /** Custom-trip requests from /plan-a-trip, matched by the customer's e-mail: a lead has no customer id (§9.2's Requests tab). */
   leads: Lead[]
 }
 
 export type AccountSlice = Omit<AccountRows, "customer"> & { customer: Customer | null }
 
-export const EMPTY_SLICE: AccountSlice = { customer: null, travelers: [], bookings: [], payments: [], refunds: [], invoices: [], threads: [], reviews: [], rewards: [], collections: [], notifications: [], leads: [] }
+export const EMPTY_SLICE: AccountSlice = { customer: null, travelers: [], bookings: [], payments: [], refunds: [], invoices: [], threads: [], reviews: [], rewards: [], collections: [], notifications: [], leads: [], savedMethods: [], referrals: [], documents: [], giftCards: [] }
 
 const own = <T extends { customerId: string | null }>(rows: readonly T[], customerId: string) => rows.filter((row) => row.customerId === customerId)
 
@@ -52,6 +58,10 @@ export function accountRows(slice: AccountSlice, overlay: Overlay, customerId: s
     rewards: own(merged("rewards"), customerId),
     collections: own(merged("collections"), customerId),
     notifications: merged("notifications").filter((row) => row.audience === "traveler" && row.recipientId === customerId),
+    savedMethods: own(merged("savedMethods"), customerId),
+    referrals: own(merged("referrals"), customerId),
+    documents: own(merged("documents"), customerId),
+    giftCards: merged("giftCards").filter((card) => card.purchaserId === customerId || (email !== null && card.recipientEmail.trim().toLowerCase() === email)),
     leads: email ? merged("leads").filter((row) => row.email.trim().toLowerCase() === email) : [],
   }
 }

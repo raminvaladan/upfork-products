@@ -10,7 +10,9 @@ import type { Extra, TourCore } from "@/lib/schemas/catalog"
 import type { Booking, GiftCard, Invoice, Lead, Payment, PaymentMethod, Refund, Review, ScheduleItem } from "@/lib/schemas/commerce"
 import type { DisplayCurrency } from "@/lib/schemas/common"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
-import type { Application, Customer, Traveler } from "@/lib/schemas/people"
+import type { Application, Customer, RewardEvent, SavedPaymentMethod, Traveler, TravelDocument, WishlistCollection } from "@/lib/schemas/people"
+import { EARN_WAYS, POINT_CENTS, REDEEM_CATALOG } from "@/lib/account/programme"
+import { rewardLabels } from "@/lib/mock/content/phrases/ops"
 
 import { bookingMoney, couponView, departureById, giftCardView, offeredExtraIds } from "./selectors/core"
 
@@ -711,11 +713,18 @@ export function decideRefund(db: Db, refundId: string, decision: "completed" | "
 
 // ---- Reviews ----------------------------------------------------------------------------------------------------------
 
-export type NewReview = Pick<Review, "tourId" | "bookingId" | "customerId" | "authorName" | "authorCountry" | "language" | "rating" | "scores" | "travelerType" | "body" | "photoIds">
+export type NewReview = Pick<Review, "tourId" | "bookingId" | "customerId" | "authorName" | "authorCountry" | "language" | "rating" | "scores" | "travelerType" | "body" | "photoIds"> & { anonymous?: boolean }
+
+const REVIEW_POINTS = EARN_WAYS.find((way) => way.id === "review")?.points ?? 150
 
 export function submitReview(input: NewReview): Review {
   const review: Review = { ...input, id: `rev-${freshId("v")}`, helpful: 0, status: "published", reply: null, createdAt: nowInstant() }
-  return createRecord("reviews", review)
+  createRecord("reviews", review)
+  // A trip's review earns its points once (P6b): the reward row's id is the booking's, as the seed's are, so writing again after a delete earns nothing more.
+  if (review.bookingId && review.customerId) {
+    createRecord("rewards", { id: `rwd-rev-b${review.bookingId.slice(4).toLowerCase()}`, customerId: review.customerId, kind: "review", points: REVIEW_POINTS, bookingId: review.bookingId, label: rewardLabels.review, createdAt: demoToday() })
+  }
+  return review
 }
 
 export function askQuestion(input: { tourId: string; name: string; question: string }) {
@@ -758,5 +767,225 @@ export function markNotificationsRead(db: Db, recipientId: string, ids?: string[
     }
   })
   return unread.length
+}
+
+// ---- My Karvan II: a traveler's own rows (P6b) ------------------------------------------------------------------------
+// Each finds the row in the live book and refuses one that isn't the session customer's with the same "not found" as one that doesn't
+// exist (DECISIONS P6a.3): a page can't learn another customer's ids by trying them.
+
+type Owned = "collections" | "savedMethods" | "reviews" | "travelers" | "documents" | "threads"
+function ownRow<K extends Owned>(db: Db, name: K, id: string, customerId: string): RowOf<K> {
+  const row = byId(db[name] as unknown as readonly { id: string; customerId: string | null }[], id)
+  if (!row || row.customerId !== customerId) throw new ApiError("not_found", `${name} ${id}`)
+  return row as unknown as RowOf<K>
+}
+const typed = (text: string) => ({ en: text, fa: text })
+const cleanName = (text: string) => text.trim().replace(/\s+/g, " ").slice(0, 60)
+
+/** A new board, empty or with a first tour. */
+export function createOwnCollection(db: Db, customerId: string, name: string, tourId?: string): WishlistCollection {
+  const title = cleanName(name)
+  if (!title) throw new ApiError("invalid", "A collection needs a name")
+  if (tourId && !byId(db.tours, tourId)) throw new ApiError("not_found", `tour ${tourId}`)
+  const today = demoToday()
+  return createRecord("collections", { id: `col-${freshId("v")}`, customerId, name: typed(title), createdAt: today, items: tourId ? [{ tourId, addedAt: today, note: null, priceAlert: false }] : [] })
+}
+
+export function renameOwnCollection(db: Db, id: string, customerId: string, name: string) {
+  ownRow(db, "collections", id, customerId)
+  const title = cleanName(name)
+  if (!title) throw new ApiError("invalid", "A collection needs a name")
+  return updateRecord(db, "collections", id, { name: typed(title) })
+}
+
+export function removeOwnCollection(db: Db, id: string, customerId: string) {
+  ownRow(db, "collections", id, customerId)
+  removeRecord("collections", id)
+}
+
+type ItemChange = { note?: string | null; priceAlert?: boolean }
+/** A note or the price-drop alert on one saved tour; `null` takes the tour off the board. */
+export function setCollectionItem(db: Db, id: string, customerId: string, tourId: string, change: ItemChange | null) {
+  const board = ownRow(db, "collections", id, customerId)
+  if (!board.items.some((item) => item.tourId === tourId)) throw new ApiError("not_found", `item ${tourId}`)
+  const edit = (item: WishlistCollection["items"][number]) => {
+    if (item.tourId !== tourId || change === null) return item
+    const note = change.note === undefined ? item.note : change.note && change.note.trim() ? typed(change.note.trim().slice(0, 280)) : null
+    return { ...item, note, priceAlert: change.priceAlert ?? item.priceAlert }
+  }
+  const items = change === null ? board.items.filter((item) => item.tourId !== tourId) : board.items.map(edit)
+  return updateRecord(db, "collections", id, { items })
+}
+
+/** Into a board, from another board (`from`) or from the hearts on this device (`from` null). It keeps its note, alert and date. */
+export function moveToCollection(db: Db, customerId: string, tourId: string, from: string | null, to: string) {
+  const target = ownRow(db, "collections", to, customerId)
+  if (!byId(db.tours, tourId)) throw new ApiError("not_found", `tour ${tourId}`)
+  const source = from ? ownRow(db, "collections", from, customerId) : null
+  if (from === to) return target
+  const carried = source?.items.find((item) => item.tourId === tourId) ?? { tourId, addedAt: demoToday(), note: null, priceAlert: false }
+  if (source) updateRecord(db, "collections", source.id, { items: source.items.filter((item) => item.tourId !== tourId) })
+  const items = target.items.some((item) => item.tourId === tourId) ? target.items : [carried, ...target.items]
+  return updateRecord(db, "collections", to, { items })
+}
+
+// Saved cards: a brand, four digits and an expiry, never more (§9.5). The type has no room for a number.
+export type NewSavedCard = Pick<SavedPaymentMethod, "brand" | "last4" | "expiryMonth" | "expiryYear">
+
+export function addOwnMethod(db: Db, customerId: string, card: NewSavedCard, makeDefault: boolean): SavedPaymentMethod {
+  if (!/^\d{4}$/.test(card.last4) || !["visa", "mastercard", "amex"].includes(card.brand)) throw new ApiError("invalid", "Not a card we keep")
+  const today = demoToday()
+  const [year, month] = [Number(today.slice(0, 4)), Number(today.slice(5, 7))]
+  if (card.expiryMonth < 1 || card.expiryMonth > 12 || card.expiryYear < year || (card.expiryYear === year && card.expiryMonth < month)) throw new ApiError("invalid", "This card has expired")
+  const mine = db.savedMethods.filter((item) => item.customerId === customerId)
+  const row: SavedPaymentMethod = { id: `pm-${freshId("v")}`, customerId, brand: card.brand, last4: card.last4, expiryMonth: card.expiryMonth, expiryYear: card.expiryYear, isDefault: mine.length === 0 || makeDefault }
+  updateOverlay((draft) => {
+    const methods = collectionOf(draft, "savedMethods")
+    if (row.isDefault) {
+      for (const item of mine) {
+        if (item.id in methods.created) (methods.created[item.id] as Record<string, unknown>).isDefault = false
+        else methods.patched[item.id] = { ...methods.patched[item.id], isDefault: false }
+      }
+    }
+    methods.created[row.id] = row
+  })
+  return row
+}
+
+export function setDefaultMethod(db: Db, customerId: string, id: string) {
+  ownRow(db, "savedMethods", id, customerId)
+  updateOverlay((draft) => {
+    const methods = collectionOf(draft, "savedMethods")
+    for (const item of db.savedMethods) {
+      if (item.customerId !== customerId) continue
+      const isDefault = item.id === id
+      if (item.id in methods.created) (methods.created[item.id] as Record<string, unknown>).isDefault = isDefault
+      else methods.patched[item.id] = { ...methods.patched[item.id], isDefault }
+    }
+  })
+}
+
+/** Removing the default makes the newest other card the default, so there's always one while any are left. */
+export function removeOwnMethod(db: Db, customerId: string, id: string) {
+  const row = ownRow(db, "savedMethods", id, customerId)
+  removeRecord("savedMethods", id)
+  const left = db.savedMethods.filter((item) => item.customerId === customerId && item.id !== id)
+  const next = left.at(-1)
+  if (row.isDefault && next) setDefaultMethod({ ...db, savedMethods: left }, customerId, next.id)
+}
+
+/**
+ * Points spent on one item of the catalog (§9.6). `requestId` is made once per press by the page: a second call with it (a double
+ * click, a retry) finds the row already there and spends nothing more. The balance is the reward rows' sum and never goes below zero.
+ */
+export function redeemReward(db: Db, customerId: string, itemId: string, requestId: string): RewardEvent {
+  const item = REDEEM_CATALOG.find((entry) => entry.id === itemId)
+  if (!item) throw new ApiError("not_found", `reward ${itemId}`)
+  if (!/^[a-z0-9]{6,24}$/.test(requestId)) throw new ApiError("invalid", "A bad request id")
+  const id = `rwd-x${requestId}`
+  const done = byId(db.rewards, id)
+  if (done) {
+    if (done.customerId !== customerId) throw new ApiError("not_found", `reward ${id}`)
+    return done
+  }
+  const balance = db.rewards.filter((row) => row.customerId === customerId).reduce((sum, row) => sum + row.points, 0)
+  if (balance < item.points) throw new ApiError("invalid", "Not enough points")
+  const customer = byId(db.customers, customerId)
+  if (!customer) throw new ApiError("not_found", `customer ${customerId}`)
+  const today = demoToday()
+  const raw = codeOf(8, nowInstant(), ++counter)
+  const code = `${item.kind === "credit" ? "KARVAN" : "KRV"}-${raw.slice(0, 4)}-${raw.slice(4)}`
+  let giftCardId: string | null = null
+  if (item.kind === "credit") {
+    // A travel credit is a gift card in the traveler's own name: the checkout's gift card field already takes those.
+    const card: GiftCard = { id: `gft-${freshId("v")}`, code, initialCents: item.valueCents, purchaserId: customerId, recipientName: customer.name, recipientEmail: customer.email, message: rewardLabels.credit, issuedAt: today, expiresAt: addMonths(today, 12) }
+    createRecord("giftCards", card)
+    giftCardId = card.id
+  }
+  return createRecord("rewards", { id, customerId, kind: "redeemed", points: -item.points, bookingId: null, label: rewardLabels.redeemed, createdAt: today, redemption: { itemId, code, giftCardId } })
+}
+export const pointsValueCents = (points: number) => points * POINT_CENTS
+
+/** A review's words, stars and name choice, edited by its author; the operator's reply stays. */
+export function updateOwnReview(db: Db, reviewId: string, customerId: string, patch: Partial<Pick<Review, "rating" | "scores" | "body" | "travelerType" | "anonymous">>) {
+  ownRow(db, "reviews", reviewId, customerId)
+  if (patch.body !== undefined && patch.body.trim().length < 20) throw new ApiError("invalid", "A review needs a few words")
+  return updateRecord(db, "reviews", reviewId, { ...patch, ...(patch.body === undefined ? {} : { body: patch.body.trim() }) })
+}
+
+/** Taken down by its author. The points it earned stay: they were for writing it, and writing it again earns nothing more. */
+export function removeOwnReview(db: Db, reviewId: string, customerId: string) {
+  ownRow(db, "reviews", reviewId, customerId)
+  removeRecord("reviews", reviewId)
+}
+
+/** A saved co-traveler (§9.8), not tied to a trip: edited in place, or new. */
+export function saveOwnTraveler(db: Db, customerId: string, input: Omit<TravelerInput, "save">): Traveler {
+  const { id, ...fields } = input
+  if (id) {
+    ownRow(db, "travelers", id, customerId)
+    return updateRecord(db, "travelers", id, { ...fields, bookingOnly: false })
+  }
+  return createRecord("travelers", { ...fields, id: `trv-${freshId("v")}`, customerId })
+}
+
+/** Off the saved list. Someone named on a booking keeps their row for that booking (`bookingOnly`), so no trip loses a traveler. */
+export function removeOwnTraveler(db: Db, customerId: string, id: string) {
+  ownRow(db, "travelers", id, customerId)
+  if (db.bookings.some((booking) => booking.travelerIds.includes(id))) return updateRecord(db, "travelers", id, { bookingOnly: true })
+  removeRecord("travelers", id)
+  return null
+}
+
+export type NewDocument = Pick<TravelDocument, "travelerId" | "kind" | "country" | "label" | "expiry" | "file"> & { id?: string }
+export function saveOwnDocument(db: Db, customerId: string, input: NewDocument): TravelDocument {
+  const traveler = byId(db.travelers, input.travelerId)
+  if (!traveler || traveler.customerId !== customerId) throw new ApiError("not_found", `traveler ${input.travelerId}`)
+  const { id, ...fields } = input
+  if (id) {
+    ownRow(db, "documents", id, customerId)
+    return updateRecord(db, "documents", id, fields)
+  }
+  return createRecord("documents", { ...fields, id: `doc-${freshId("v")}`, customerId, addedAt: demoToday() })
+}
+export function removeOwnDocument(db: Db, customerId: string, id: string) {
+  ownRow(db, "documents", id, customerId)
+  removeRecord("documents", id)
+}
+
+/** A general conversation from the inbox (§9.9), with the support desk: its first lead on duty, or its first lead. */
+export function startOwnThread(db: Db, customerId: string, input: { subject: string; body: string; language: "en" | "fa"; topic: Thread["topic"]; bookingId: string | null }): Thread {
+  if (input.bookingId) return startBookingThread(db, input.bookingId, customerId, input)
+  const desk = db.staff.find((person) => person.role === "support" && person.onDuty) ?? db.staff.find((person) => person.role === "support") ?? (db.staff[0] as Db["staff"][number])
+  const highest = db.threads.reduce((top, thread) => Math.max(top, Number(thread.id.slice(4))), 0)
+  return createRecord("threads", {
+    id: `TCK-${String(highest + 1).padStart(4, "0")}`,
+    customerId,
+    bookingId: null,
+    language: input.language,
+    subject: input.subject.trim().slice(0, 120),
+    topic: input.topic,
+    priority: "normal",
+    status: "open",
+    assigneeId: desk.id,
+    satisfaction: null,
+    unreadByStaff: true,
+    unreadByCustomer: false,
+    messages: [{ id: `msg-${freshId("v")}`, from: "customer", staffId: null, body: input.body.trim(), createdAt: nowInstant() }],
+  })
+}
+
+/** Opened by its traveler: their unread mark goes, the operator's stays. */
+export function readOwnThread(db: Db, threadId: string, customerId: string) {
+  const thread = ownRow(db, "threads", threadId, customerId)
+  return thread.unreadByCustomer ? updateRecord(db, "threads", threadId, { unreadByCustomer: false }) : thread
+}
+
+/** One to five stars on a resolved conversation (§9.9); a second rating replaces the first. */
+export function rateOwnThread(db: Db, threadId: string, customerId: string, score: number) {
+  const thread = ownRow(db, "threads", threadId, customerId)
+  if (thread.status !== "resolved") throw new ApiError("invalid", "Only a resolved conversation can be rated")
+  if (!Number.isInteger(score) || score < 1 || score > 5) throw new ApiError("invalid", "One to five")
+  return updateRecord(db, "threads", threadId, { satisfaction: score })
 }
 

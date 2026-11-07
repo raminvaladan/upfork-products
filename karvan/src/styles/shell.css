@@ -361,10 +361,25 @@ html:not([data-role="admin"]) .when-admin {
 .dock-corners > * {
   pointer-events: auto;
 }
+/*
+ * A member's tab bar is in the column from the first paint, but `--dock-lift` arrives only when the dock has hydrated and measured: on a
+ * phone the Demo pill and the corner buttons sat on the bar's first and last tab for one to two seconds of every load, then slid up
+ * (docs/LESSONS.md, P6b.1). So the corners start above the bar in CSS, from the same parts the bar is made of (a 4rem tab, glass's two
+ * 1px borders, the home indicator's inset), and the measure adds only what sits above it, minus this, so a difference of a pixel is
+ * corrected rather than kept.
+ */
+.dock {
+  --dock-base: 0px;
+}
+@media not (min-width: 48rem) {
+  html:is([data-role="traveler"], [data-role="admin"]) .dock:has(> .dock-column > .dock-tabs [data-bottom-tabs]) {
+    --dock-base: calc(4rem + 2px + env(safe-area-inset-bottom, 0px));
+  }
+}
 .dock-corners {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: 0;
+  inset-block-end: var(--dock-base);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;

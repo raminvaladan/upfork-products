@@ -18,7 +18,7 @@ test("two builds of the same day are identical", () => {
 
 test("a different day changes the dates, not the records", () => {
   const a = buildDb(DAY)
-  const stable = ["destinations", "tours", "stays", "extras", "customers", "travelers", "collections", "savedMethods", "staff", "roles", "guides", "agents", "suppliers", "bookings", "payments", "refunds", "invoices", "reviews", "coupons", "giftCards", "banners", "leads", "threads", "notifications", "audit", "rewards"] as const
+  const stable = ["destinations", "tours", "stays", "extras", "customers", "travelers", "collections", "savedMethods", "referrals", "documents", "staff", "roles", "guides", "agents", "suppliers", "bookings", "payments", "refunds", "invoices", "reviews", "coupons", "giftCards", "banners", "leads", "threads", "notifications", "audit", "rewards"] as const
   for (const offset of [1, 7, 37, 180, 400]) {
     const b = buildDb(addDays(DAY, offset))
     for (const name of stable) {

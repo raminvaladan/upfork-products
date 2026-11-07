@@ -173,6 +173,23 @@
       display: none;
     }
   }
+  /*
+   * The dock's corners start where the page does, not under the sidebar: from 768 px the Demo pill sat on the rail's lowest icon and,
+   * from 1280, on "Fold the menu" (P6b; LESSONS P6b.1 is the phone's case). They follow the fold at the sidebar's own pace.
+   */
+  @media (min-width: 48rem) {
+    html:has(.account-app) .dock-corners {
+      padding-inline-start: calc(4.75rem + 1.25rem);
+      transition:
+        transform 320ms var(--ease-karvan),
+        padding-inline-start 260ms var(--ease-karvan);
+    }
+  }
+  @media (min-width: 80rem) {
+    html:not([data-account-rail]):has(.account-app) .dock-corners {
+      padding-inline-start: calc(16.5rem + 1.25rem);
+    }
+  }
   .account-sidebar-foot {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -565,6 +582,10 @@
   .account-weather {
     position: relative;
     z-index: 1;
+  }
+  /* The label's placeholder is a 12 px bar in a 16 px line: held to the line, so the chips under it don't move 4 px when the climate arrives (P6a's CLS 0.00004, fixed in P6b). */
+  .account-weather > p {
+    min-height: 1lh;
   }
   .account-weather-chip {
     display: inline-flex;
@@ -1279,6 +1300,11 @@
     max-height: 32rem;
     overflow-y: auto;
     padding: 0.25rem;
+    border-radius: var(--radius-md);
+  }
+  .account-bubbles:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   .account-bubble {
     max-inline-size: min(36rem, 88%);

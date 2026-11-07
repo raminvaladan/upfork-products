@@ -227,10 +227,11 @@ export const trustNotes: LocalizedText[] = [
 ]
 
 /** The line in the points history for each way of earning or spending. */
-export const rewardLabels: Record<"trip" | "review" | "referral" | "redeemed", LocalizedText> = {
+export const rewardLabels: Record<"trip" | "review" | "referral" | "redeemed" | "credit", LocalizedText> = {
+  credit: { en: "Travel credit bought with Karvan points", fa: "اعتبار سفر که با امتیاز کاروان خریده شد" },
   trip: { en: "Points for a completed trip", fa: "امتیاز سفر انجام‌شده" },
   review: { en: "Points for writing a review", fa: "امتیاز نوشتن نظر" },
-  referral: { en: "Points for a friend who booked", fa: "امتیاز دوستی که رزرو کرد" },
+  referral: { en: "Points for a friend's first trip", fa: "امتیاز نخستین سفر دوستی که دعوت کردید" },
   redeemed: { en: "Points spent on a reward", fa: "امتیاز خرج‌شده برای جایزه" },
 }
 

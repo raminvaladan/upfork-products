@@ -14,6 +14,7 @@ import { getShellData } from "@/lib/site/shell-data.server"
 import "@/styles/forms.css"
 import "@/styles/sections.css"
 import "@/styles/account.css"
+import "@/styles/account-mine.css"
 
 /** The shell reads the book's numbers once a day, like the site's (DECISIONS P2a.1). */
 export const revalidate = 86_400
@@ -29,11 +30,14 @@ export default async function AccountLayout({ children, params }: LayoutProps<"/
   // Every account page draws trips from the catalog: the browser starts it with the document (DECISIONS P6a.1).
   preload(`/api/account/${locale}/catalog`, { as: "fetch", crossOrigin: "anonymous" })
   const [t, data, all] = await Promise.all([getTranslations("shell"), getShellData(locale as Locale), getMessages()])
+  // P6b's pages bring their own words (`PageMessages`), so the shell and P6a's pages don't carry them in every document.
+  const { wishlist, payments, rewards, reviews, travelers, inbox, notifications, settings, ...shared } = all.account
+  void [wishlist, payments, rewards, reviews, travelers, inbox, notifications, settings]
   const messages = {
     common: all.common,
     shell: all.shell,
     cards: all.cards,
-    account: all.account,
+    account: shared,
     auth: { guard: all.auth.guard },
     deals: { ui: { countdown: all.deals.ui.countdown } },
     track: { ui: { steps: all.track.ui.steps } },

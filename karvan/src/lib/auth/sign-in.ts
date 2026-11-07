@@ -3,6 +3,7 @@
 import { passwordMatches, whoIs } from "@/lib/auth/accounts"
 import { landingFor } from "@/lib/auth/guard"
 import { safeNext } from "@/lib/auth/next"
+import { recordSignIn } from "@/lib/auth/security"
 import { issueToken, isTrusted, readFlow, updateFlow, type Pending } from "@/lib/auth/tokens"
 import { useRoleStore } from "@/stores/shell"
 
@@ -15,6 +16,8 @@ export type SignInStep = { step: "signed-in"; to: string } | { step: "verify" } 
 
 export function finishSignIn(pending: Pending): string {
   useRoleStore.getState().signIn({ role: pending.role, account: pending.account, remember: pending.remember })
+  // The security page's history of this browser's own sign-ins (P6b).
+  if (pending.role === "traveler") recordSignIn(pending.account)
   updateFlow((flow) => ({ ...flow, pending: undefined, inbox: undefined }))
   // `next` was checked when the step began; it's checked again here, the one place a sign-in leaves from (LESSONS P5b.14).
   return safeNext(pending.next) ?? landingFor(pending.role)

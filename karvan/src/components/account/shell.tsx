@@ -18,6 +18,7 @@ import { useAccount, useTripCatalog } from "@/lib/account/use-account"
 import { formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
 import { usePathname } from "@/lib/i18n/navigation"
+import { avatarSrc, useAvatar } from "@/lib/account/avatar"
 import { safeStorage } from "@/lib/safe-storage"
 import { cn } from "@/lib/utils"
 import { useRoleStore } from "@/stores/shell"
@@ -48,9 +49,11 @@ function useMember() {
   const role = useRoleStore((state) => state.role)
   const account = useRoleStore((state) => state.account)
   const { people } = useShellData()
-  if (role === "admin") return { seed: people.admin.seed, name: people.admin.name }
-  if (account?.startsWith("cus-v")) return { seed: account, name: null }
-  return { seed: people.traveler.seed, name: people.traveler.name }
+  // A photo the traveler added in Profile (P6b) stands in for the seed's drawing, in this browser.
+  const photo = useAvatar(role === "traveler" ? account : null)
+  if (role === "admin") return { seed: people.admin.seed, name: people.admin.name, src: avatarSrc(null, people.admin.seed) }
+  if (account?.startsWith("cus-v")) return { seed: account, name: null, src: avatarSrc(photo, account) }
+  return { seed: people.traveler.seed, name: people.traveler.name, src: avatarSrc(photo, people.traveler.seed) }
 }
 
 /** A progress ring: the share is drawn, the words say it. */
@@ -199,7 +202,7 @@ function TopBar() {
         </IntentLink>
         <PopoverButton name="account" label={member.name ? t("accountOf", { name: member.name }) : tu("account")} className="ms-1 px-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/avatar/${encodeURIComponent(member.seed)}.svg`} alt="" width={30} height={30} className="size-7.5 rounded-full bg-muted" />
+          <img src={member.src} alt="" width={30} height={30} className="size-7.5 rounded-full bg-muted object-cover" />
         </PopoverButton>
       </div>
     </header>

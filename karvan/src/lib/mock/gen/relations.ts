@@ -1,4 +1,5 @@
 import { addDays, diffDays, instantOn, monthKeyOf, monthOf, weekdayOf, yearOf, type ISODate } from "@/lib/clock"
+import { REFERRAL_POINTS } from "@/lib/account/programme"
 import { bannerSeasons, couponContent, banners as bannerContent } from "@/lib/mock/content/marketing"
 import { namePools } from "@/lib/mock/content/people"
 import { giftMessages, leadRequests, rewardLabels } from "@/lib/mock/content/phrases/ops"
@@ -217,7 +218,7 @@ export function buildRewards(today: ISODate, bookings: readonly Booking[], revie
   customers.forEach((customer, index) => {
     const rng = createRng("reward-extra", customer.id)
     if (customer.id === SARA_ID || rng.chance(0.08)) {
-      events.push({ id: `rwd-r${pad(index)}`, customerId: customer.id, kind: "referral", points: 500, bookingId: null, label: rewardLabels.referral, createdAt: addDays(today, -rng.int(20, 300)) })
+      events.push({ id: `rwd-r${pad(index)}`, customerId: customer.id, kind: "referral", points: REFERRAL_POINTS, bookingId: null, label: rewardLabels.referral, createdAt: addDays(today, -rng.int(20, 300)) })
     }
     if (customer.id === SARA_ID) {
       events.push({ id: `rwd-x${pad(index)}`, customerId: customer.id, kind: "redeemed", points: -400, bookingId: null, label: rewardLabels.redeemed, createdAt: addDays(today, -rng.int(10, 90)) })

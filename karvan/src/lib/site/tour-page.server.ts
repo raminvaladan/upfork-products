@@ -10,6 +10,7 @@ import { partnersApi } from "@/lib/api/people"
 import { dayOfInstant, demoToday } from "@/lib/clock"
 import { formatDays, formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
+import { publicAuthor } from "@/lib/site/review-author"
 import type { ItineraryPdfStrings } from "@/lib/pdf/itinerary"
 import type { CompareTour } from "@/lib/site/compare"
 import type { Review } from "@/lib/schemas/commerce"
@@ -45,9 +46,9 @@ export function reviewChips(reviews: readonly Review[]): ReviewChip[] {
     .slice(0, 5)
 }
 
-const toReviewCard = (review: Review, staff: Map<string, string>): ReviewCard => ({
+const toReviewCard = (review: Review, staff: Map<string, string>, locale: Locale): ReviewCard => ({
   id: review.id,
-  author: review.authorName,
+  author: publicAuthor(review, locale).name,
   country: review.authorCountry,
   language: review.language,
   rating: review.rating,
@@ -73,7 +74,7 @@ async function reviewsOf(tourId: string, locale: Locale) {
   const sorted = [...page.items].sort(ORDER(locale))
   const byType = { solo: 0, couple: 0, family: 0, friends: 0 }
   for (const review of sorted) byType[review.travelerType] += 1
-  return { summary: { ...summary, byType }, cards: sorted.map((review) => toReviewCard(review, staff)), raw: sorted }
+  return { summary: { ...summary, byType }, cards: sorted.map((review) => toReviewCard(review, staff, locale)), raw: sorted }
 }
 
 export const reviewsResource = async (slug: string, locale: Locale) => {

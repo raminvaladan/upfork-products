@@ -33,6 +33,24 @@ export const storageKeys: StorageKey[] = [
     personal: false,
   },
   {
+    key: "karvan-avatar",
+    where: "local",
+    holds: {
+      en: "The profile photo you added in My Karvan, cropped to a small square in your browser. Only here: it isn't uploaded.",
+      fa: "عکس نمایه‌ای که در «کاروان من» گذاشته‌اید، در مرورگر خودتان به یک مربع کوچک بریده شده. فقط همین‌جاست و جایی فرستاده نمی‌شود.",
+    },
+    personal: true,
+  },
+  {
+    key: "karvan-files",
+    where: "local",
+    holds: {
+      en: "The scans and photos you added to My Karvan's document vault, in your browser's own database (IndexedDB). Only here: they aren't uploaded.",
+      fa: "تصویرها و اسکن‌هایی که به گاوصندوق مدارک «کاروان من» اضافه کرده‌اید، در پایگاه دادهٔ خود مرورگر (IndexedDB). فقط همین‌جاست و جایی فرستاده نمی‌شود.",
+    },
+    personal: true,
+  },
+  {
     key: "karvan-wishlist",
     where: "local",
     holds: {

@@ -8,6 +8,7 @@ import { partnersApi } from "@/lib/api/people"
 import { photoAlt } from "@/lib/api/photos.server"
 import { demoToday } from "@/lib/clock"
 import type { Locale } from "@/lib/i18n/locales"
+import { publicAuthor } from "@/lib/site/review-author"
 import { priceBooking, singleRoomsFor } from "@/lib/pricing"
 import type { TravelStyle } from "@/lib/schemas/common"
 import { newestCodes, toTourCardData, type TourCardData } from "@/lib/site/tour-card-data"
@@ -111,7 +112,7 @@ export const getStylePage = cache(async (slug: string, locale: Locale): Promise<
     places,
     reviews: wall.map((review) => {
       const tour = tourIds.get(review.tourId) as (typeof inStyle)[number]
-      return { id: review.id, author: review.authorName, seed: review.customerId ?? review.authorName, country: review.authorCountry, language: review.language, rating: review.rating, body: review.body, place: (tour.destinationNames[0] as { en: string; fa: string })[locale], verified: review.bookingId !== null, createdAt: review.createdAt, photo: review.photoIds[0] ?? null }
+      return { id: review.id, author: publicAuthor(review, locale).name, seed: publicAuthor(review, locale).seed, country: review.authorCountry, language: review.language, rating: review.rating, body: review.body, place: (tour.destinationNames[0] as { en: string; fa: string })[locale], verified: review.bookingId !== null, createdAt: review.createdAt, photo: review.photoIds[0] ?? null }
     }),
     reviewCount: own.length,
     faqs: editorial.faqs.map((item) => ({ q: item.q[locale], a: item.a[locale] })),

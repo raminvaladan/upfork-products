@@ -13,12 +13,12 @@ import { cn } from "@/lib/utils"
 /** The visa letter and the insurance certificate are a trip page's (P6a); the first three are the success page's and `/track-booking`'s too. */
 export type DocumentKind = "voucher" | "invoice" | "ticket" | "visa" | "insurance"
 
-const ICONS = { voucher: FileText, invoice: Receipt, ticket: Ticket, visa: Stamp, insurance: ShieldCheck }
+const ICONS = { voucher: FileText, invoice: Receipt, ticket: Ticket, visa: Stamp, insurance: ShieldCheck, receipt: Receipt }
 
 /**
  * A PDF on a click, and only on a click: this file holds a button, and the kit, the fonts and the book's rows all arrive when it's pressed. Used on the success page and on `/track-booking`, so both give the same document.
  */
-export function DocumentButton({ reference, kind, label, making, failed, compact }: { reference: string; kind: DocumentKind; label: string; making: string; failed: string; compact?: boolean }) {
+export function DocumentButton({ reference, kind, label, making, failed, compact, payment, ariaLabel }: { reference: string; kind: DocumentKind | "receipt"; label: string; making: string; failed: string; compact?: boolean; payment?: string; ariaLabel?: string }) {
   const locale = useLocale() as Locale
   const [state, setState] = useState<"idle" | "making" | "failed">("idle")
   const Icon = compact ? Download : ICONS[kind]
@@ -30,11 +30,12 @@ export function DocumentButton({ reference, kind, label, making, failed, compact
         disabled={state === "making"}
         data-document={kind}
         data-document-state={state}
+        aria-label={ariaLabel}
         onClick={async () => {
           setState("making")
           try {
             const { downloadBookingDocument } = await import("@/lib/pdf/booking-docs")
-            await downloadBookingDocument(reference, kind, locale)
+            await downloadBookingDocument(reference, kind, locale, payment)
             setState("idle")
           } catch (error) {
             console.error(error)

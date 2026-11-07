@@ -14,14 +14,17 @@ export { BUDGETS, BUDGET_RANGE, PACES, PACE_LEVELS, pickTours, readPreferences, 
 
 /** Saves them. A seeded customer's note is kept: their record is read from the book once, here, so the patch doesn't drop it. */
 export async function savePreferences(customer: string, prefs: Preferences) {
-  const created = readOverlay().collections.customers?.created[customer] as Customer | undefined
+  const collection = readOverlay().collections.customers
+  const created = collection?.created[customer] as Customer | undefined
+  // P6b's settings live in the same record: what they set (calendar, notifications, diet…) stays when onboarding saves again.
+  const kept = (created ?? (collection?.patched[customer] as Partial<Customer> | undefined))?.preferences ?? {}
   let note: Customer["preferences"]["note"] = created?.preferences.note ?? null
   if (!created) {
     const { customersApi } = await import("@/lib/api/people")
     note = (await customersApi.detail(customer))?.customer.preferences.note ?? null
   }
   patchCustomer(customer, {
-    preferences: { styles: prefs.styles, note, budget: prefs.budget, pace: prefs.pace, homeCity: prefs.homeCity },
+    preferences: { ...kept, styles: prefs.styles, note, budget: prefs.budget, pace: prefs.pace, homeCity: prefs.homeCity },
     ...(prefs.currency ? { currency: prefs.currency } : {}),
     ...(prefs.locale ? { locale: prefs.locale } : {}),
   })

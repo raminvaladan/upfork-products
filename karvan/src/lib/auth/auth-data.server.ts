@@ -3,6 +3,7 @@ import "server-only"
 import { reviewsApi } from "@/lib/api/bookings"
 import { toursApi } from "@/lib/api/catalog"
 import type { Locale } from "@/lib/i18n/locales"
+import { publicAuthor } from "@/lib/site/review-author"
 
 /** Each sign-in page's own photograph, and the place it shows, in the order the pages take their quotes. */
 export const AUTH_PAGES = {
@@ -33,5 +34,5 @@ export async function authQuotes(locale: Locale, page: AuthPage): Promise<AuthQu
     .sort((a, b) => a.id.localeCompare(b.id))
   const index = Object.keys(AUTH_PAGES).indexOf(page)
   const start = (index * PER_PAGE) % Math.max(1, short.length - PER_PAGE)
-  return short.slice(start, start + PER_PAGE).map((review) => ({ id: review.id, text: review.body, by: review.authorName, trip: titles.get(review.tourId) as string }))
+  return short.slice(start, start + PER_PAGE).map((review) => ({ id: review.id, text: review.body, by: publicAuthor(review, locale).name, trip: titles.get(review.tourId) as string }))
 }
