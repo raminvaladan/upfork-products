@@ -197,10 +197,62 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
   `/login?next=%2Faccount%2Ftrips`. Also checked: `LANDING.traveler` is `/account`; `cancelQuote` is `refundPct` of what was paid;
   no MapLibre in the account code, the world map is a 32 KB gzipped file fetched when near the screen. The sitemap crawl wasn't
   run: its script lived in a scratch folder that is gone. P6a's time: 19:19 to 03:13 with the restart's stop, about 6.3 h of work.
+- From P6b: P4c's earlier-day test at 1440 still fails in e2e (P6a.12's `/deals` re-sort). **`checkout.spec.ts:545`** "the full
+  number and the code never reach storage …" failed once in the orchestrator's whole run on 2898e61, and not for a leak: its bare
+  `987` (the test's card code) matched a booking's `createdAt` `…T11:50:34.987Z`, and storage held no `cvc` key. Alone it then
+  failed 1 of 10 (that message was lost to the next run's clean), passed 10 of 10 and 30 of 30. Look for the code outside timestamps
+  and generated ids (`INV-` numbers are six random digits), or check the `cvc` key and the code as a whole value. P6b's Known gaps:
+  a review written here doesn't reach its tour page (the seed renders those on the server, P6b.4); the guest hearts aren't merged
+  into the account; the vault's files and the profile photo stay in this browser (P6b.6); `checkout.spec.ts` and `account.spec.ts`
+  keep their own `openList` and `pickDate` while `tests/fixtures/kit.ts` has them; opening an unread thread loads the demo's book
+  (about 137 KB gzipped) to mark it read; axe ran at 390, 768 and 1440 for 43 of the 44 states (the wishlist at all five). The
+  traveler's TOTP secret sits in localStorage (DECISIONS P6b.10): the docs must tell a buyer it lives on the server. `robots.txt`
+  writes `Host: http://localhost` when `NEXT_PUBLIC_SITE_URL` is unset (`.env.example` sets it): the review link and the listing's
+  README must set it.
+- At the review, from P6b: its 11 questions in `docs/PROGRESS.md`, all new promises: a point is worth 10 cents (1% back) and the
+  catalog ($25, $50, $100 of credit for 250, 500, 1,000 points, a private transfer for 800, a room upgrade for 1,500, credit valid a
+  year); the referral reward is now 1,000 points, the $100 the card promises (the seed gave 500); the tier benefits, which no code
+  checks; saved cards are Visa, Mastercard and American Express only, "never the number or the security code", no PCI claim; the
+  notification words ("Security e-mails stay on", quiet hours, the newsletter "about once a month"); login history kept 90 days,
+  three example devices; what deleting an account does ("as the law asks" wants a lawyer's wording for the operator's country);
+  anonymous reviews as "A Karvan traveler" and the country, their 150 points kept if deleted; ten recovery codes of eight
+  characters; the files and photo in the browser; units kept, not applied. Still open from P6a: "Give $100, get $100" and the tiers.
+  Phrases: the wishlist's lead «…قیمتشان را هم ما زیر نظر داریم», «نگه‌داشته در همین دستگاه», «گاوصندوق مدارک», «ساعت‌های آرام»,
+  «ورود دومرحله‌ای» and «برنامهٔ احراز هویت», «مسافر پیشین», «یکی از مسافران کاروان», «حذف», «{give} بدهید، {get} بگیرید», «تیم
+  ما هنوز آن را باز نکرده». Also: the shared demo traveler's password can't be changed (P5b.3), her two-step can be turned on in
+  this browser; the payment history isn't TanStack Table (P6b.5); "Share" a collection sends the trips' public links.
+- Seen by the orchestrator re-running P6b on 2898e61 (2026-11-07, 14:58 to 16:23 Iran, on mains; tree clean, HEAD = origin/main,
+  only `karvan/` changed): every check, 290 unit, plain build, e2e 45 of 46 (the earlier-day test above), the sitemap crawl (rewritten
+  as `p6b-sitemap.mjs`): 306 addresses, all 200 with no `noindex` and their own canonical, none private, and 682 same-site links not
+  in it followed, none at 400 or above; the whole fixture suite 449 passed, 1 failed (`checkout.spec.ts:545`, above) in 56 min.
+  P6a's axe case, now `account.spec.ts:702`, alone `--repeat-each=10`: **10 passed** (16.5 min), so P6b.1's `--dock-base` holds.
+  On `next start` (`p6b-facts.mts`, installed Chrome, as the demo traveler): the 13 pages plus another's and a missing collection
+  and thread, in both languages, 200 and `noindex` with no other customer's e-mail in the HTML; `/account/settings` 307 to
+  `…/profile`; another's collection (`col-001`, `col-077`) and thread (`TCK-1005`, `TCK-1043`) give server HTML identical to
+  `col-zzzz99`'s and `TCK-9998`'s once the id is swapped, and in the browser the same status and words (143 and 121 characters);
+  eight malformed ids 404; `/api/account/me` holds only `cus-sara-ahmadi` rows, saved cards with exactly their seven fields,
+  passports only masked, no run of 13 to 19 digits; no page draws a foreign id or another customer's e-mail or full name. Adding
+  4242 4242 4242 4242 (code 737): the wallet 2 to 3, the overlay keeps the seven fields, and neither storage nor any request
+  address holds the number, the name or the code. A passport edited to K99887766 shows "•••• 7766" only. The data download holds
+  Sara's rows only (7 bookings, 3 cards) and no secret. Two-step end to end through `/login`: set up with a real TOTP code, 10
+  recovery codes; the next sign-in asks for the code and the app's code lets her in, a wrong one doesn't; a recovery code works
+  once; turning it off refuses a wrong password. A guest on all 13 pages lands on `/login?next=`. P6b's time: 09:14 to 14:56,
+  about 5.7 h.
 
 ## Notes for later phases (from the orchestrator)
 
-- **P6b (from P6a):** first, the orchestrator's finding above: `account.spec.ts:709`'s axe fails 2 of 5 alone at 390 in English
+- **P7a, P7d and P7e (from P6b):** read P6b's Handover in `docs/PROGRESS.md` first. P7a: the payment history is a plain `<table>`,
+  nothing to extend (`.tx-table` in `styles/account-mine.css` turns rows into cards on a phone); the dock's corners stand on the tab
+  bar from the first paint (`--dock-base`), and the console's wrapper wants its own copy of `html:has(.account-app) .dock-corners`
+  so the Demo pill doesn't sit on its sidebar; size grids by the content column, not the window (about 650 px beside a rail at 768,
+  P6b.12), and look at 768 first; `PageMessages` gives a page its own namespaces. P7d: reviews' `anonymous` (the console still shows
+  the name), `threads` (clearing `unreadByStaff` is what the traveler sees as opened), customers' `deactivated` and new preference
+  fields, `documents`, `exportOf` for an export, `disableTwoStep(customerId)` for an admin reset. P7e: `savedMethods`, rewards
+  redemptions and travel credit as `giftCards` rows, `referrals` with `REFERRAL_POINTS`, refunds' road from `status`,
+  `requestedAt` and `processedAt`, receipts through `DocumentButton kind="receipt"`.
+
+- **P6b (from P6a, done: the pill measured and fixed in the shell, P6b.1; the axe case passed 10 of 10 alone in P6b and in the
+  orchestrator's re-run):** first, the orchestrator's finding above: `account.spec.ts:709`'s axe fails 2 of 5 alone at 390 in English
   on the tab bar's first link, likely under the dock's "Demo" pill. Read P6a's Handover in `docs/PROGRESS.md` first. A page under `(account)/account/…` sits in `AccountShell`
   behind the guard with nothing to add; its sidebar, "More" and tab-bar row is already in `ACCOUNT_NAV`. Read rows only through
   `useAccount()` and never trust an id from the address: find it in `rows`, and give "not yours" and "no such" one answer, as
