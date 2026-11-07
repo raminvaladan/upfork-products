@@ -7,7 +7,8 @@ Reads build_set.py's records (slots.json, manifest.json, gallery.json in its wor
 review/real) and catalogue.json; the pictures are already in the product's assets. A real slot gets its own catalogue data; a stand-in takes all
 of it from its look's source except its id, and says so in `standIn` (slots.json, Ramin's plan).
 
-Run: python -I make_data.py [work dir]   (after build_set.py --dest ../../../../products/swivel-rail/assets/garments)
+Run: python -I make_data.py [work dir] [out file]   (after build_set.py --dest ../../../../products/swivel-rail/assets/garments)
+The out file defaults to the product's lib/demo-garments.ts; a dry run writes elsewhere.
 """
 from __future__ import annotations
 
@@ -95,7 +96,7 @@ def main() -> None:
         lines.append("  },")
         out += lines
     out += ["];", ""]
-    dest = PRODUCT / "lib" / "demo-garments.ts"
+    dest = Path(sys.argv[2]) if len(sys.argv) > 2 else PRODUCT / "lib" / "demo-garments.ts"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text("\n".join(out), encoding="utf8", newline="\n")
     print(dest, len(slots), "slots")

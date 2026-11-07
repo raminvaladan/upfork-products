@@ -10,7 +10,8 @@ import { garments } from '../lib/demo-garments';
 /**
  * The turn, frame by frame: 24 stills of one step along the rail, for checking the turn by eye
  * (no frame see-through, thin or flat). On the web, `?strip=A` or `B` picks the model and
- * `A-front` or `B-front` the front-only turn; `T` (or `T-front`) shows single pieces at 24 angles.
+ * `A-front` or `B-front` the front-only turn; `T` (or `T-front`) shows single pieces at 24 angles,
+ * those named in `?ids=` (g05,g06…) or the first four real ones.
  */
 const CELL = { w: 300, h: 330 };
 const FRAMES = 24;
@@ -19,6 +20,13 @@ function variant(): { model: 'middle' | 'settle'; frontOnly: boolean; single: bo
   // The kit's shell keeps the address's query but not its hash, so the choice rides in `?strip=`.
   const h = Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('strip') ?? '' : '';
   return { model: h.startsWith('B') ? 'settle' : 'middle', frontOnly: h.endsWith('front'), single: h.startsWith('T'), draw: h.endsWith('box') ? 1 : 0 };
+}
+
+/** The single-piece strips' pieces: `?ids=g05,g06` (in that order), or the first four real ones. */
+function pieces(): (typeof garments)[number][] {
+  const ids = Platform.OS === 'web' && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('ids') : null;
+  if (ids) return ids.split(',').map((id) => garments.find((g) => g.id === id)).filter((g): g is (typeof garments)[number] => g !== undefined);
+  return [garments[1], garments[2], garments[0], garments[3]];
 }
 
 /** One piece at one angle, on its own, for the single-piece strips. */
@@ -82,7 +90,7 @@ export default function TurnStrips({ scheme = 'light' }: { scheme?: Scheme }) {
     return (
       <ScrollView style={{ backgroundColor: c.surface }} contentContainerStyle={styles.grid}>
         <Text style={[styles.title, { color: c.ink }]}>{`One piece at 24 angles, side-on to facing you · ${v.frontOnly ? 'front-only turn' : v.draw ? 'box composite of both photos' : 'perspective turn with a wipe to the side photo'}`}</Text>
-        {[garments[1], garments[2], garments[0], garments[3]].map((g) => (
+        {pieces().map((g) => (
           <View key={g.id} style={styles.row}>
             {Array.from({ length: FRAMES }, (_, k) => (
               <Angle key={k} g={g} theta={90 * (1 - k / (FRAMES - 1))} frontOnly={v.frontOnly} draw={v.draw} scheme={scheme} />

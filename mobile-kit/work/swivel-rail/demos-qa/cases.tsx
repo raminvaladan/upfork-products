@@ -62,6 +62,7 @@ const PERSIAN: Partial<TurnrailLabels> = {
   increase: 'یکی بیشتر',
   decrease: 'یکی کمتر',
   rail: 'رگال لباس',
+  count: (n) => FA_DIGITS(String(n)),
   onRail: (i, n, name, price, mark) => `${FA_DIGITS(String(i))} از ${FA_DIGITS(String(n))}، ${name}، ${price}${mark ? `، ${mark}` : ''}`,
 };
 

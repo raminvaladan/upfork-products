@@ -92,7 +92,10 @@ def check(dir_: Path) -> list[dict]:
             continue
         front = load(dir_, f"{gid}-front")
         fi, fa = front
-        px_2x = spec["length"] * SPEC["scale"]["detail_px_per_cm_1x"] * 2 / fi["length_px"]
+        # Master pixels to the detail at 2x, as export.py sizes the front: its box's height, unless
+        # the front is shorter (never enlarged) or so wide that the box's width limits it.
+        box_w, box_h = SPEC["scale"]["detail_box_2x"]
+        px_2x = min(box_h, fi["length_px"], box_w * fi["length_px"] / fi["width_px"]) / fi["length_px"]
         for view in ("side", "side90"):
             other = load(dir_, f"{gid}-{view}")
             if not other:
@@ -124,7 +127,8 @@ def main() -> None:
     for r in rows:
         print(json.dumps(r))
     (dir_ / "pairs.json").write_text(json.dumps(rows, indent=1), encoding="utf8")
-    sys.exit(0 if all(r["ok"] for r in rows) else 1)
+    # 2 for a pair to look at (a report, not a stop); a crash exits 1, which build_set.py stops on.
+    sys.exit(0 if all(r["ok"] for r in rows) else 2)
 
 
 if __name__ == "__main__":

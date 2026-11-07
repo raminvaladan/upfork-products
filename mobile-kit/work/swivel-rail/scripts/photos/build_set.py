@@ -104,17 +104,22 @@ def main() -> None:
     masters.mkdir(parents=True, exist_ok=True)
     a.dest.mkdir(parents=True, exist_ok=True)
     files = pictures(a.folder)
-    run("check_incoming.py", str(a.folder))
+    # A report step that crashes stops the build: on 2026-11-07 check_incoming.py read a setting
+    # renamed at P1, and the build carried on without its report.
+    if run("check_incoming.py", str(a.folder)):
+        sys.exit("check_incoming.py failed (see above)")
     hanging = [str(p) for s, p in files.items() if s.startswith("g") and s.split("-", 1)[-1] in HANGING and s not in SLOTS["hold"]]
     for old in masters.glob("*"):  # a held or removed picture must not linger as a master
         old.unlink()
     if run("pipeline.py", "--out", str(masters), *hanging):
         sys.exit("pipeline failed")
-    run("match.py", str(masters))
+    if run("match.py", str(masters)):
+        sys.exit("match.py failed (see above)")
     gate = sorted(str(p) for p in masters.glob("g*.png") if not p.stem.endswith("-shadow"))
     if run("seethrough.py", *gate):
         sys.exit("V10 gate failed: a master has see-through pixels or specks (see above)")
-    run("pairs.py", str(masters))
+    if run("pairs.py", str(masters)) not in (0, 2):  # 2: a pair to look at, reported above
+        sys.exit("pairs.py failed (see above)")
     if run("export.py", str(masters), str(a.dest)):
         sys.exit("export over budget")
     g = gallery(files, a.dest)

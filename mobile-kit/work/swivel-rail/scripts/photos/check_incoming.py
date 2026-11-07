@@ -96,7 +96,10 @@ def main() -> None:
     unknown = sorted(set(files) - set(want))
     missing = [n for n in want if n not in files]
     remake, usable, results = {}, {}, {}
-    detail_2x = 2 * SPEC["scale"]["detail_px_per_cm_1x"]
+    # The detail draws a piece in a box (garments.json scale.detail_box_2x, 800 px tall at 2x since
+    # P1): a garment shorter than that is enlarged on every 2x phone, and shorter than 1.5 times
+    # that on a 3x phone (the 3x ratio Ramin's enlarged fronts are for).
+    box_2x = SPEC["scale"]["detail_box_2x"][1]
     for name in want:
         if name not in files:
             continue
@@ -122,9 +125,10 @@ def main() -> None:
         spec = SPEC["garments"].get(base_id(gid))
         if spec and q["length"]:
             have = q["length"] / q["scale"]
-            need = spec["length"] * detail_2x
-            if have < need:
-                remake.setdefault(name, []).append(f"garment {have:.0f} px long, the phone's detail view needs {need:.0f}")
+            if have < box_2x:
+                remake.setdefault(name, []).append(f"garment {have:.0f} px long, the detail at 2x needs {box_2x}")
+            elif have < 1.5 * box_2x:
+                usable.setdefault(name, []).append(f"garment {have:.0f} px long: enlarged {1.5 * box_2x / have:.2f}x in the detail on a 3x phone")
         if q["touches"]:
             remake.setdefault(name, []).append("garment touches the edge: not wholly in frame")
         if not q["hook"]:

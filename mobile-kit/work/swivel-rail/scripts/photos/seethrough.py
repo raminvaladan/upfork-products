@@ -22,11 +22,18 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 
-def see_through(alpha: np.ndarray, reach: int = 3, deep: int = 6) -> tuple[int, int]:
+# The distances are for a master about 1000 px tall, the size of Ramin's first pictures. A bigger
+# picture has a wider soft edge in pixels: g02-front enlarged 1.5x put its cuff's edge 6.7 px in,
+# against 5.4 px at its own size. So both distances grow with the master's height above that.
+REF_HEIGHT = 1000
+
+
+def see_through(alpha: np.ndarray, reach: float = 3, deep: float = 6) -> tuple[int, int]:
+    s = max(1.0, alpha.shape[0] / REF_HEIGHT)
     clear = alpha < 5
-    near_clear = ndi.binary_dilation(clear, iterations=reach)
+    near_clear = ndi.binary_dilation(clear, iterations=max(1, round(reach * s)))
     partial = (alpha >= 5) & (alpha < 250)
-    inside = ndi.distance_transform_edt(alpha >= 128) > deep
+    inside = ndi.distance_transform_edt(alpha >= 128) > deep * s
     return int((partial & inside).sum()), int((partial & ~near_clear & ~inside).sum())
 
 

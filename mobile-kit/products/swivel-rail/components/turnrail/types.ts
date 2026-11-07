@@ -136,6 +136,8 @@ export type TurnrailLabels = {
   onRail: (i: number, n: number, name: string, price: string, mark?: string) => string;
   /** A size as it is spoken: "M" as "Medium". */
   sizeName: (label: string) => string;
+  /** A count as shown: the bag's badge and a line's quantity (Persian digits, say). */
+  count: (n: number) => string;
 };
 
 export type TurnrailProps = {

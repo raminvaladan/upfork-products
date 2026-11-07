@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, PixelRatio, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { type SharedValue, useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -117,7 +117,7 @@ function useFocusIn(when: boolean) {
   return ref;
 }
 
-function SheetHead({ title, onClose, colours, fonts, labels, right, focusRef }: { title?: string; onClose: () => void; colours: TurnrailColours; fonts: Fonts; labels: TurnrailLabels; right?: ReactNode; focusRef?: React.Ref<View> }) {
+function SheetHead({ title, onClose, colours, fonts, labels, right, focusRef }: { title?: string; onClose: () => void; colours: TurnrailColours; fonts: Fonts; labels: TurnrailLabels; right?: ReactNode; focusRef?: RefObject<View | null> }) {
   return (
     <View style={styles.head}>
       <CloseButton onPress={onClose} colours={colours} label={labels.close} focusRef={focusRef} />
@@ -482,7 +482,7 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onRes
                         accessibilityState={{ disabled: l.quantity <= 1 }} style={styles.step}>
                         <Text style={[styles.stepText, { color: l.quantity > 1 ? colours.ink : colours.muted }]}>−</Text>
                       </Pressable>
-                      <Text style={[styles.qty, { color: colours.ink, fontFamily: fonts.text }]}>{l.quantity}</Text>
+                      <Text style={[styles.qty, { color: colours.ink, fontFamily: fonts.text }]}>{labels.count(l.quantity)}</Text>
                       <Pressable onPress={() => onQuantity(l.id, l.quantity + 1)} disabled={!more} accessibilityRole="button" accessibilityLabel={labels.increase}
                         accessibilityState={{ disabled: !more }} style={styles.step}>
                         <Text style={[styles.stepText, { color: more ? colours.ink : colours.muted }]}>+</Text>

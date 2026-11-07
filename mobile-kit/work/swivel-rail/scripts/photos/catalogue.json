@@ -40,54 +40,54 @@
     },
     "g05": {
       "name": "Idrel hoodie", "kind": "Heavy hoodie", "category": "Knitwear", "price": 79, "hanger": "top",
-      "colourways": { "g05": { "name": "Washed stone", "swatch": "#B9B2A6" }, "g05b": { "name": "Washed black", "swatch": "#2A2826" } },
+      "colourways": { "g05": { "name": "Washed sage", "swatch": "#8F9A84" }, "g05b": { "name": "Washed black", "swatch": "#2A2826" } },
       "sizes": [["XS", 6], ["S", 9], ["M", 7], ["L", 5], ["XL", 4]],
-      "description": "Brushed-back cotton, garment washed for a soft hand, with a double-layer hood and a deep kangaroo pocket.",
+      "description": "Heavy brushed-back cotton, garment washed for a soft hand, with a lined hood, flat drawcords and a deep kangaroo pocket.",
       "material": "100% organic cotton.", "care": "Machine wash cold. Do not tumble dry.",
       "fit": "Long and loose, with dropped shoulders.",
       "chart": { "unit": "cm", "rows": [["XS", 116, 70, 58], ["S", 122, 72, 59], ["M", 128, 74, 60], ["L", 134, 76, 61], ["XL", 140, 78, 62]], "cols": ["chest", "length", "sleeve"] }
     },
     "g06": {
       "name": "Bexal half-zip fleece", "kind": "Half-zip fleece", "category": "Knitwear", "price": 89, "hanger": "top",
-      "colourways": { "g06": { "name": "Oat", "swatch": "#CDBEA4" } },
+      "colourways": { "g06": { "name": "Cream and brown", "swatch": "#E3D9C6" } },
       "sizes": [["XS", 4], ["S", 6], ["M", 6], ["L", 3], ["XL", 2]],
-      "description": "Deep-pile fleece with a funnel neck, a short zip and a zipped chest pocket in a contrast weave.",
-      "material": "100% recycled polyester fleece.", "care": "Machine wash cold. Line dry.",
+      "description": "Deep-pile fleece with a half zip, and brown nylon at the collar, the chest pocket and the cuffs.",
+      "material": "Body 100% recycled polyester fleece. Panels 100% nylon.", "care": "Machine wash cold. Line dry.",
       "fit": "Relaxed, hip length.",
       "chart": { "unit": "cm", "rows": [["XS", 110, 64, 60], ["S", 116, 66, 61], ["M", 122, 68, 62], ["L", 128, 70, 63], ["XL", 134, 72, 64]], "cols": ["chest", "length", "sleeve"] }
     },
     "g07": {
       "name": "Sarvo shell jacket", "kind": "Technical shell", "category": "Outerwear", "price": 159, "hanger": "top",
-      "colourways": { "g07": { "name": "Graphite", "swatch": "#4A4C4E" } },
+      "colourways": { "g07": { "name": "Cobalt", "swatch": "#2E4FA8" } },
       "sizes": [["XS", 3], ["S", 5], ["M", 4], ["L", 4], ["XL", 1]],
-      "description": "A three-layer shell that keeps the rain out, with a peaked hood, taped seams and a hem you can draw in.",
-      "material": "Face 100% recycled polyamide. Membrane polyurethane.", "care": "Machine wash cold. Tumble dry low to renew the finish.",
+      "description": "A light ripstop shell with black shoulder panels, a hood with a toggle, two zipped hip pockets and cuffs you can close.",
+      "material": "100% recycled polyamide ripstop.", "care": "Machine wash cold. Tumble dry low to renew the finish.",
       "fit": "Regular, room for a fleece underneath.",
       "chart": { "unit": "cm", "rows": [["XS", 108, 68, 62], ["S", 114, 70, 63], ["M", 120, 72, 64], ["L", 126, 74, 65], ["XL", 132, 76, 66]], "cols": ["chest", "length", "sleeve"] }
     },
     "g08": {
       "name": "Jorva knit polo", "kind": "Knit polo", "category": "Knitwear", "price": 69, "hanger": "top",
-      "colourways": { "g08": { "name": "Cream", "swatch": "#E7DFCC" } },
+      "colourways": { "g08": { "name": "Ecru stripe", "swatch": "#E6DDC8" } },
       "sizes": [["XS", 5], ["S", 7], ["M", 6], ["L", 3], ["XL", 2]],
-      "description": "An open-stitch cotton knit with a three-button collar and ribbed cuffs, light enough for summer nights.",
+      "description": "A fine cotton knit with thin brown stripes, an open collar with no buttons, and ribbed cuffs and hem.",
       "material": "100% cotton.", "care": "Hand wash cold. Dry flat.",
       "fit": "Boxy, short sleeve, a little cropped.",
       "chart": { "unit": "cm", "rows": [["XS", 104, 60, 22], ["S", 110, 62, 23], ["M", 116, 64, 24], ["L", 122, 66, 25], ["XL", 128, 68, 26]], "cols": ["chest", "length", "sleeve"] }
     },
     "g09": {
       "name": "Ommer striped shirt", "kind": "Boxy shirt", "category": "Shirts", "price": 64, "hanger": "top",
-      "colourways": { "g09": { "name": "Navy stripe", "swatch": "#3B4A66" } },
+      "colourways": { "g09": { "name": "Blue stripe", "swatch": "#7C9BD0" } },
       "sizes": [["XS", 4], ["S", 6], ["M", 5], ["L", 4], ["XL", 3]],
-      "description": "Crisp cotton poplin in a wide stripe, a camp collar and a straight hem made to wear untucked.",
+      "description": "Crisp cotton poplin in a blue and white candy stripe, with a point collar and a straight hem to wear untucked.",
       "material": "100% cotton poplin.", "care": "Machine wash at 30°. Iron warm.",
-      "fit": "Wide and straight. Take your usual size.",
+      "fit": "Oversized and boxy. Take your usual size.",
       "chart": { "unit": "cm", "rows": [["XS", 112, 72, 58], ["S", 118, 74, 59], ["M", 124, 76, 60], ["L", 130, 78, 61], ["XL", 136, 80, 62]], "cols": ["chest", "length", "sleeve"] }
     },
     "g10": {
       "name": "Kelmo mohair cardigan", "kind": "Cropped cardigan", "category": "Knitwear", "price": 95, "hanger": "top", "badge": "new",
       "colourways": { "g10": { "name": "Lilac", "swatch": "#B7A7C7" } },
       "sizes": [["XS", 3], ["S", 4], ["M", 3], ["L", 2], ["XL", 1]],
-      "description": "A fluffy mohair blend knitted loose and short, with a V neck and five shell buttons.",
+      "description": "A fluffy mohair blend knitted loose and short, with a round neck and small pearl buttons.",
       "material": "48% mohair, 30% polyamide, 22% wool.", "care": "Hand wash cold. Dry flat.",
       "fit": "Cropped above the waist, soft and loose.",
       "chart": { "unit": "cm", "rows": [["XS", 98, 46, 56], ["S", 104, 47, 57], ["M", 110, 48, 58], ["L", 116, 49, 59], ["XL", 122, 50, 60]], "cols": ["chest", "length", "sleeve"] }
@@ -103,10 +103,10 @@
     },
     "g12": {
       "name": "Talve bomber jacket", "kind": "Cropped bomber", "category": "Outerwear", "price": 129, "hanger": "top",
-      "colourways": { "g12": { "name": "Olive", "swatch": "#5E6043" } },
+      "colourways": { "g12": { "name": "Burgundy", "swatch": "#6B2633" } },
       "sizes": [["XS", 3], ["S", 6], ["M", 4], ["L", 4], ["XL", 2]],
-      "description": "A short nylon bomber with ribbed collar, cuffs and waistband, and a sleeve pocket for small things.",
-      "material": "Shell 100% nylon. Padding 100% recycled polyester.", "care": "Machine wash cold. Line dry.",
+      "description": "A short wool-blend bomber with a ribbed collar, cuffs and hem in the same colour, and two welt pockets.",
+      "material": "Shell 60% wool, 40% polyamide. Lining 100% recycled polyester.", "care": "Dry clean, or hand wash cold.",
       "fit": "Cropped at the waist, roomy in the sleeve.",
       "chart": { "unit": "cm", "rows": [["XS", 106, 52, 61], ["S", 112, 53, 62], ["M", 118, 54, 63], ["L", 124, 55, 64], ["XL", 130, 56, 65]], "cols": ["chest", "length", "sleeve"] }
     },
@@ -121,9 +121,9 @@
     },
     "g14": {
       "name": "Ilvan parachute cargos", "kind": "Parachute trousers", "category": "Trousers", "price": 85, "hanger": "trousers",
-      "colourways": { "g14": { "name": "Sand", "swatch": "#C6B594" } },
+      "colourways": { "g14": { "name": "Khaki", "swatch": "#A59D78" } },
       "sizes": [["XS", 4], ["S", 6], ["M", 5], ["L", 3], ["XL", 2]],
-      "description": "Light crinkled nylon with deep cargo pockets, a drawcord waist and toggles at the ankle to gather the leg.",
+      "description": "Light crinkled nylon with flap pockets on the thighs, an elastic waist and toggle cords at the hems to gather the leg.",
       "material": "100% nylon.", "care": "Machine wash cold. Line dry.",
       "fit": "Loose, with an elastic waist. Pull the toggles for a tapered leg.",
       "chart": { "unit": "cm", "rows": [["XS", null, 102, null, 66], ["S", null, 104, null, 72], ["M", null, 106, null, 78], ["L", null, 108, null, 84], ["XL", null, 110, null, 90]], "cols": ["chest", "length", "sleeve", "waist"] }

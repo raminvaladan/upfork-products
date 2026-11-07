@@ -106,6 +106,7 @@ export const LABELS: TurnrailLabels = {
   rail: 'Garment rail',
   onRail: (i, n, name, price, mark) => `${i} of ${n}, ${name}, ${price}${mark ? `, ${mark.toLowerCase()}` : ''}`,
   sizeName: (label) => SIZE_NAMES[label.toUpperCase()] ?? label,
+  count: (n) => String(n),
 };
 
 const SIZE_NAMES: Record<string, string> = {

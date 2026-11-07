@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, findNodeHandle, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -299,11 +299,11 @@ export function BagButton({ count, onPress, colours, labels, textFont, accent, o
         {shown > 0 ? (
           <View style={[styles.count, { backgroundColor: accent }]}>
             <View style={styles.countClip}>
-              <Text style={[styles.countText, styles.countSpace, { fontFamily: textFont }]}>{Math.max(was, shown)}</Text>
+              <Text style={[styles.countText, styles.countSpace, { fontFamily: textFont }]}>{labels.count(Math.max(was, shown))}</Text>
               {was > 0 && was !== shown ? (
-                <Roll key={shown} from={was} to={shown} colour={colours.onAccent} textFont={textFont} />
+                <Roll key={shown} from={was} to={shown} show={labels.count} colour={colours.onAccent} textFont={textFont} />
               ) : (
-                <Text style={[styles.countText, styles.countAt, { color: colours.onAccent, fontFamily: textFont }]}>{shown}</Text>
+                <Text style={[styles.countText, styles.countAt, { color: colours.onAccent, fontFamily: textFont }]}>{labels.count(shown)}</Text>
               )}
             </View>
           </View>
@@ -325,7 +325,7 @@ export function focusOn(node: unknown) {
   if (tag != null) AccessibilityInfo.setAccessibilityFocus(tag);
 }
 
-function Roll({ from, to, colour, textFont }: { from: number; to: number; colour: string; textFont?: string }) {
+function Roll({ from, to, show, colour, textFont }: { from: number; to: number; show: (n: number) => string; colour: string; textFont?: string }) {
   const t = useSharedValue(0);
   useEffect(() => {
     t.value = withTiming(1, { duration: 260, easing: outCubic });
@@ -335,15 +335,15 @@ function Roll({ from, to, colour, textFont }: { from: number; to: number; colour
   const neu = useAnimatedStyle(() => ({ transform: [{ translateY: up * ROLL * (1 - t.value) }] }));
   return (
     <>
-      <Animated.Text style={[styles.countText, styles.countAt, { color: colour, fontFamily: textFont }, old]}>{from}</Animated.Text>
-      <Animated.Text style={[styles.countText, styles.countAt, { color: colour, fontFamily: textFont }, neu]}>{to}</Animated.Text>
+      <Animated.Text style={[styles.countText, styles.countAt, { color: colour, fontFamily: textFont }, old]}>{show(from)}</Animated.Text>
+      <Animated.Text style={[styles.countText, styles.countAt, { color: colour, fontFamily: textFont }, neu]}>{show(to)}</Animated.Text>
     </>
   );
 }
 const ROLL = 15;
 
 /** One close control for every sheet in the component. */
-export function CloseButton({ onPress, colours, label, focusRef }: { onPress: () => void; colours: TurnrailColours; label: string; focusRef?: React.Ref<View> }) {
+export function CloseButton({ onPress, colours, label, focusRef }: { onPress: () => void; colours: TurnrailColours; label: string; focusRef?: RefObject<View | null> }) {
   return (
     <Pressable ref={focusRef} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6}
       style={({ pressed }) => [styles.close, { backgroundColor: pressed ? colours.line : 'transparent' }]}>

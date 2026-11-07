@@ -3,6 +3,9 @@ src/ at its paths, its demos in LISTING order, its packages beyond the workspace
 would host them (here a local server), each picture with its size; posters allowed to fetch from that origin.
 
 python -I builder-job.py <work-dir> <asset-origin>
+
+The builder takes only http(s) addresses for assets (a data: address leaves its require unresolved). Run the job with
+builder-run.mjs: Chrome refuses the posters' page any request to a loopback server, see there.
 """
 import json
 import shutil
@@ -24,11 +27,12 @@ for f in sorted((product / "assets").rglob("*")):
     if not f.is_file() or "@" in f.name or f.suffix in (".txt",):
         continue
     rel = f.relative_to(product).as_posix()
+    url = f"{origin}/{rel}"
     if f.suffix == ".ttf":
-        assets[rel] = {"url": f"{origin}/{rel}", "kind": "font"}
+        assets[rel] = {"url": url, "kind": "font"}
     else:
         w, h = Image.open(f).size
-        assets[rel] = {"url": f"{origin}/{rel}", "kind": "image", "width": w, "height": h}
+        assets[rel] = {"url": url, "kind": "image", "width": w, "height": h}
 job = {
     "format": "mobile",
     "workDir": str(work),
