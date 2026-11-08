@@ -78,7 +78,7 @@ for (const key of Object.keys(fa)) {
 }
 
 // A Persian string with no Persian letter was left untranslated. Names and codes opt out through this list.
-const latinAllowed = /^(checkout\.(travelers\.placeholders\.(givenName|familyName|passport)|card\.(namePlaceholder|expiryPlaceholder|previewName|previewExpiry)|wallet\.names\.|payment\.onDate|payment\.methods\.(paypal|apple_pay|google_pay|usdt)|billing\.namePlaceholder)|checkoutFailed\.wallets\.|designSystem\.(type\.fonts\.|tokens\.names\.)|common\.brandNames\.|customizer\.latinFonts\.|routes\.(adminSettingsApi|systemSitemapXml|systemRobots)$|footer\.copyright$|search\.when\.flexRange$|auth\.social\.names\.|auth\.verify\.app\.)/
+const latinAllowed = /^(checkout\.(travelers\.placeholders\.(givenName|familyName|passport)|card\.(namePlaceholder|expiryPlaceholder|previewName|previewExpiry)|wallet\.names\.|payment\.onDate|payment\.methods\.(paypal|apple_pay|google_pay|usdt)|billing\.namePlaceholder)|checkoutFailed\.wallets\.|designSystem\.(type\.fonts\.|tokens\.names\.)|common\.brandNames\.|customizer\.latinFonts\.|routes\.(adminSettingsApi|systemSitemapXml|systemRobots)$|footer\.copyright$|search\.when\.flexRange$|auth\.social\.names\.|auth\.verify\.app\.|adminBookings\.actions\.(methods\.(paypal|usdt)|referencePlaceholder)$|adminDepartures\.manifest\.(csvExport|pdfExport)$)/
 for (const [key, value] of Object.entries(fa)) {
   if (latinAllowed.test(key) || String(value).includes("@")) continue
   if (/[a-zA-Z]/.test(String(value)) && !/[؀-ۿ]/.test(String(value)) && String(value) === String(en[key])) {

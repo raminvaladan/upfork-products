@@ -228,8 +228,30 @@ export const departure = z.object({
   band: z.enum(["low", "shoulder", "high"]),
   guideId: z.string(),
   cancelled: z.boolean(),
+  /** How the group moves (§10.5's transport assignment, P7b): set from the manifest, none in the seed. */
+  transport: z
+    .object({
+      kind: z.enum(["coach", "minibus", "van", "train", "boat", "flight"]),
+      supplierId: z.string().nullable(),
+      /** As the operator writes it: a plate, a coach number, a flight. */
+      vehicle: z.string(),
+      pickup: z.string(),
+      /** "07:30", the operator's clock on the first day. */
+      pickupTime: z.string(),
+    })
+    .optional(),
 })
 export type Departure = z.infer<typeof departure>
+
+/** Days a tour (or every tour, `tourId` null) doesn't leave (§10.5, P7b): bulk-create skips them and says so. */
+export const blackout = z.object({
+  id: z.string().regex(/^blk-[a-z0-9-]+$/),
+  tourId: z.string().nullable(),
+  from: isoDate,
+  to: isoDate,
+  reason: localizedText,
+})
+export type Blackout = z.infer<typeof blackout>
 
 export const waitlistEntry = z.object({
   id: z.string(),

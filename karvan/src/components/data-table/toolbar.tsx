@@ -134,7 +134,8 @@ export function Toolbar<T>({
   disabled: boolean
 }) {
   const t = useTranslations("admin.table")
-  const facets = specs.filter((spec) => spec.facet)
+  const locale = useLocale() as Locale
+  const facets = specs.filter((spec) => spec.facet && !spec.facet.hidden)
   const applied = facets.flatMap((spec) => ((table.getColumn(spec.id)?.getFilterValue() as string[] | undefined) ?? []).map((value) => ({ spec, value })))
   const hideable = table.getAllLeafColumns().filter((column) => column.getCanHide())
   return (
@@ -145,6 +146,13 @@ export function Toolbar<T>({
             <span key={view.id} className="dt-view-wrap">
               <button type="button" className="dt-view" aria-pressed={view.id === activeView} onClick={() => onView(view)} data-view={view.id}>
                 {view.label}
+                {view.count === null ? (
+                  <span className="dt-view-count" aria-hidden="true" data-view-count="" />
+                ) : view.count !== undefined ? (
+                  <span className="dt-view-count" data-view-count={view.count}>
+                    {formatNumber(locale, view.count)}
+                  </span>
+                ) : null}
               </button>
               {view.own ? (
                 <button type="button" className="dt-view-delete" aria-label={t("deleteView", { name: view.label })} onClick={() => onDeleteView(view.id)} data-view-delete={view.id}>
@@ -167,9 +175,13 @@ export function Toolbar<T>({
             </button>
           ) : null}
         </label>
-        {facets.map((spec) => (
-          <FacetFilter key={spec.id} table={table} spec={spec} />
-        ))}
+        {facets.length > 0 ? (
+          <div className="dt-facets" role="group" aria-label={t("filters")}>
+            {facets.map((spec) => (
+              <FacetFilter key={spec.id} table={table} spec={spec} />
+            ))}
+          </div>
+        ) : null}
         <span className="dt-count" aria-live="polite" data-table-count="">
           {count}
         </span>

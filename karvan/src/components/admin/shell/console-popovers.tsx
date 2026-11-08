@@ -77,7 +77,7 @@ function InboxPanel({ onClose }: { onClose: () => void }) {
         data && data.mentions.length > 0 ? (
           <ul className="-mx-1 flex max-h-96 flex-col gap-0.5 overflow-y-auto" data-lenis-prevent="">
             {data.mentions.map((mention) => (
-              <li key={`${mention.bookingId}:${mention.note.createdAt}`}>
+              <li key={`${mention.bookingId}:${mention.note.createdAt}`} data-inbox-mention={mention.bookingId}>
                 <IntentLink href={`/admin/bookings/${mention.bookingId}` as never} onClick={onClose} className="flex items-start gap-2.5 rounded-control p-2 transition-colors duration-150 hover:bg-muted">
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lapis-soft text-lapis-text" aria-hidden="true">
                     <AtSign className="size-4" />

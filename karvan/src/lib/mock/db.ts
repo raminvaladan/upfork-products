@@ -1,10 +1,11 @@
 import type { ISODate } from "@/lib/clock"
 import { regions, travelStyles } from "@/lib/mock/content/catalog-misc"
-import type { DestinationCore, Departure, Extra, RegionRecord, Stay, TourCore, TourQuestion, TravelStyleRecord, WaitlistEntry } from "@/lib/schemas/catalog"
+import type { Blackout, DestinationCore, Departure, Extra, RegionRecord, Stay, TourCore, TourQuestion, TravelStyleRecord, WaitlistEntry } from "@/lib/schemas/catalog"
 import type { Banner, Booking, Coupon, GiftCard, Invoice, Lead, MetricDay, Payment, Refund, Review } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
 import type { Agent, Application, Customer, Guide, Payout, Referral, RewardEvent, RoleRecord, SavedPaymentMethod, Staff, Supplier, Traveler, TravelDocument, WishlistCollection } from "@/lib/schemas/people"
 
+import { buildBlackouts } from "./gen/blackouts"
 import { buildBookings } from "./gen/bookings"
 import { buildCatalog } from "./gen/catalog"
 import { buildAgents, buildCollections, buildCustomers, buildDocuments, buildGuides, buildReferrals, buildRoles, buildSavedMethods, buildStaff, buildSuppliers, buildTravelers } from "./gen/people"
@@ -39,6 +40,8 @@ export type Db = {
   stays: Stay[]
   extras: Extra[]
   departures: Departure[]
+  /** Days no new departure goes on (P7b). */
+  blackouts: Blackout[]
   waitlist: WaitlistEntry[]
   /** Questions visitors ask on a tour page: none in the seed, they live in the overlay (P4b). */
   tourQuestions: TourQuestion[]
@@ -122,6 +125,7 @@ export function buildDb(today: ISODate): Db {
     stays,
     extras,
     departures,
+    blackouts: buildBlackouts(today),
     waitlist: buildWaitlist(today, departures, bookings, customers),
     tourQuestions: [],
     customers,

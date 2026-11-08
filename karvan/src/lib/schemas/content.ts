@@ -74,6 +74,10 @@ export const threadMessage = z.object({
   /** Written in the thread's language. */
   body: z.string().min(1),
   createdAt: isoInstant,
+  /** How staff sent it from the console (P7b). Nothing leaves the demo: the row is the record that it was written. */
+  channel: z.enum(["email", "whatsapp", "portal"]).optional(),
+  /** The console template it started from: confirmation, reminder, payment link, pre-trip, departure note, or none. */
+  template: z.string().optional(),
 })
 export type ThreadMessage = z.infer<typeof threadMessage>
 
@@ -134,6 +138,8 @@ export const auditEvent = z.object({
   /** From the documentation ranges (RFC 5737), never a real address. */
   ip: z.string(),
   createdAt: isoInstant,
+  /** What changed, as codes and numbers the console words (P7b): `from`/`to` statuses or departures, totals in cents, a reason as typed. */
+  detail: z.record(z.string(), z.union([z.string(), z.number(), z.null()])).optional(),
 })
 export type AuditEvent = z.infer<typeof auditEvent>
 

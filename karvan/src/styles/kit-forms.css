@@ -81,6 +81,7 @@
   .kit-wizard-main {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     gap: 1.25rem;
   }
   @container (min-width: 52rem) {
@@ -88,8 +89,10 @@
       grid-template-columns: minmax(0, 1fr) 15rem;
     }
   }
+  /* `align-content: start` with the main grid's `align-items: start`: a summary beside it that grows doesn't stretch the step's rows (P7b). */
   .kit-wizard-body {
     display: grid;
+    align-content: start;
     gap: 1rem;
     min-inline-size: 0;
   }

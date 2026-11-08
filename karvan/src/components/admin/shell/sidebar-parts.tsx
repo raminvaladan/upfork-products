@@ -27,15 +27,20 @@ export function WorkspaceSwitcher({ folded }: { folded: boolean }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn("console-workspace", folded && "is-folded")}
-        aria-label={t("label", { company, office: office.name[locale] })}
+        aria-label={folded ? t("label", { company, office: office.name[locale] }) : undefined}
         data-console-workspace=""
       >
         <span className="console-workspace-mark" aria-hidden="true">
           <Building2 className="size-4.5" />
         </span>
+        {/* Named by what it shows, with the rest for a screen reader: an aria-label that didn't hold the two visible lines as one string was
+            axe's label-content-name-mismatch, serious (P7b). Folded, the lines are hidden and the sr-only words still name it. */}
         <span className="console-nav-label min-w-0 flex-1 text-start">
+          <span className="sr-only">{t("prefix")} </span>
           <span className="block truncate text-sm font-semibold">{company}</span>
+          <span className="sr-only">{locale === "fa" ? "، " : ", "}</span>
           <span className="block truncate text-xs text-muted-foreground">{office.name[locale]}</span>
+          <span className="sr-only">{t("suffix")}</span>
         </span>
         <ChevronsUpDown aria-hidden="true" className="console-nav-label size-4 shrink-0 text-muted-foreground" />
       </DropdownMenuTrigger>

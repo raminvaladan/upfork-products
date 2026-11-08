@@ -217,7 +217,7 @@ function InvoiceDocument({ data, s, locale }: { data: Detail; s: Strings; locale
           <View key={`${line.kind}-${index}`} style={{ ...ui.row, borderBottomWidth: 0.5, borderBottomColor: INK.line, paddingVertical: 4, gap: 8 }}>
             {cell(line.label[locale], cols.label)}
             {cell(formatNumber(locale, line.quantity), cols.qty, { muted: true })}
-            {cell(line.kind === "discount" ? `−${plain(shown[index] as string).replace(/^[-−]/, "")}` : plain(shown[index] as string), cols.amount, { end: true })}
+            {cell(line.amountCents < 0 ? `−${plain(shown[index] as string).replace(/^[-−]/, "")}` : plain(shown[index] as string), cols.amount, { end: true })}
           </View>
         ))}
         <View style={{ marginTop: 8, gap: 0.5 }}>

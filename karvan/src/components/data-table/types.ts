@@ -25,7 +25,8 @@ export type ColumnSpec<T> = {
   /** Words the global search finds this row by, in both languages. */
   search?: (row: T) => string
   /** A faceted filter in the toolbar, its options' words. Counts come from the rows. */
-  facet?: { label: (value: string) => string; order?: readonly string[] }
+  /** `hidden`: no menu or chip in the toolbar, only the saved views filter by it (P7b: a queue a booking is in, which isn't a column). */
+  facet?: { label: (value: string) => string; order?: readonly string[]; hidden?: boolean }
   /** A status chip's colour by value. */
   tone?: (value: string) => Tone
   /** The status or text to show for a value (statuses, codes). */
@@ -79,6 +80,9 @@ export type TableView = {
   search?: string
   /** Saved here by someone (can be deleted), not the page's own. */
   own?: boolean
+  /** The view's own count, from the selector that defines it (P7b): shown on its tab, never a count of what's drawn. `null` while it is
+   * being counted: an empty pill of the same width holds its place, so the tabs don't move when the numbers arrive (CLS 0). */
+  count?: number | null
 }
 
 export type Density = "comfortable" | "compact"

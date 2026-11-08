@@ -2454,3 +2454,217 @@ Persian I'd like a second ear on: «کنسول» for the console; «همکارا
 ### Lessons recorded
 
 P7a.1 to P7a.19 in `docs/LESSONS.md`, each written when it happened (P7a.1 once it was measured, at 23:49): eight `kind: design` (P7a.2 six KPIs falling five and one, P7a.3 a card's tabs squeezing its title, P7a.4 an id and a name in one isolate, P7a.9 hidden labels widening the page, P7a.13 "in 39 minutes", P7a.14 sparklines leaving their cards, P7a.16 cards without their table's box, P7a.17 labels running together), two `tools` (P7a.1 the type check's memory and next-intl's missing keys, P7a.6 shadcn's dialog width), nine `my-mistake` (P7a.5 the overlay's order, P7a.7 `.topo` on an absolute layer, P7a.8 Recharts' tab stops and a picture holding links, P7a.10 React Compiler and the window virtualiser, P7a.11 "Clear all" in the address, P7a.12 dnd-kit's keyboard in a test, P7a.15 a status inside a listbox, P7a.18 keys lost between open and focus, P7a.19 an earlier spec's booking in my test's book).
+
+## P7b — Ops: bookings and departures (2026-11-08)
+
+The nine routes of PLAN's P7b in both languages, all `built` and `noindex`, inside P7a's console. Every action writes through the book (`lib/mock/mutations.ts`) with its audit event and reuses its sums; every page reads the same rows.
+
+### Time (BUILD-RULES "Time")
+
+| Stage | Start | End |
+|---|---|---|
+| Reading (PLAN's P7b, §10.4, §10.5, BUILD-RULES, P7a's handover, the book), `preflight` and its lessons | 09:51 | 10:05 |
+| The code: schemas and mutations, selectors and the ops API, the nine pages, both languages' words, the unit tests and the spec, to the first type check (1,382 MB, 150.5 s) | 10:05 | 10:43 |
+| Fixture builds #1 and #2, spec run 1 (13 of 18: P7b.5, P7b.6, P7b.7 and the drag's target off the box), lint and the light checks | 10:43 | 11:28 |
+| The fixes, fixture builds #3 and #4, the failed tests again (wizard, edit, storage then drag passed; axe found the heatmap legend's contrast) | 11:28 | 11:53 |
+| Heat step 4's ink (P7b.8), fixture build #5, axe 1 of 1, the four timing tests ten times each (40 of 40) | 11:53 | 12:11 |
+| The sheets on build #5 (two restarts for the phone calendar's wait in my script), with the type check, lint, a plain build, unit and the light checks beside them | 12:10 | 13:25 |
+| Axe on 27 open states (12 serious: P7b.9, P7b.10), the fixes, fixture build #6, the touched states' axe (0), spec and sheets; motion | 12:51 | 13:40 |
+| Weight on the plain build: over 200 on two pages and CLS up to 0.016; the chunk listing; P7b.11 to P7b.13, plain builds #2 to #5 | 13:40 | 14:28 |
+| INP: one reading per interaction swung 150 to 490 ms; five each, a profile, P7b.14, plain builds #6 and #7, five each again | 14:28 | 15:08 |
+| The paused document (24 readings), e2e (46 of 46), fixture build #7 (the final one) | 15:08 | 15:21 |
+| On the final code: typecheck, lint, unit (319), the light checks; then **the final sheets** (186 and 16 wide), motion (12 sets) and axe (136 runs, 0) from build #7 | 15:21 | 16:23 |
+| **The whole fixture suite, once, on mains** (`BatteryStatus` 2, 100%, CPU 20% when it began): **487 of 489** | 16:23 | 17:49 |
+| The two failures alone ×5 (my list test after its wait 5 of 5; P4a's home axe 5 of 5 failed, P8's); the weight on the final plain build | 17:49 | 18:00 |
+| PROGRESS, the commit and the push | 18:00 | 18:15 |
+
+The laptop ran on its battery (`BatteryStatus` 1) from the start: 83% at 09:51, 35% at 10:57 under the type check and the first fixture build (the orchestrator was told at 10:58). On mains (`BatteryStatus` 2) from 11:12 to the end, 100% before the whole run.
+
+### What was built
+
+The nine routes of PLAN's P7b, both languages, all `built`, `noindex`, behind P7a's guard and in its shell:
+
+- **`/admin/bookings`** (§10.4): P7a's DataTable written as columns over `useBookingRows` (now carrying each booking's queues, destination, agent, assignee, travelers and next due day), newest first. Saved views as tabs with the selectors' counts (All 320, Needs action 33 = the sidebar's badge = `bookingsNeedingAction`, Upcoming departures, Unpaid balance, Cancelled), facets for status, payment status, tour, destination, departure range, agent and channel; status and payment chips, a payment bar, travelers' initials; bulk reminder (a logged message per booking), export, change status (the machine's label moves) and assign. A press on a row opens the side peek (summary, quick actions, the page's link); the reference is the page's link. On a phone, cards drawn by the window as it scrolls.
+- **`/admin/bookings/calendar`** (row 50): Month, Week and Timeline (a row per tour, 42 days), coloured by tour style, a mini-calendar (Jalali in Persian, weeks from Saturday there and Monday in English) and filters by style, status and tour. A booking dragged to another date of its tour, or moved by keyboard (Space, arrows, Space), or from its card's "Move to another date" list, opens the confirm with `previewMove`'s new total, difference and refund; "+N more" opens the day's list, modal with its own close (LESSONS P7b.9). The mini-calendar keeps one box from the first paint, six weeks always, its cells fitting the 17rem column. On a phone, the month is dots with the day's list under it and the week an agenda.
+- **`/admin/bookings/board`**: a column per status with its count, money and (Pending, Confirmed) WIP limit; a drop judged by the status machine (written, asks for a payment, opens Cancel, or refused with its reason); keyboard by the card's handle.
+- **`/admin/bookings/new`** and **`/admin/bookings/[ref]/edit`** (row 51): one wizard on P7a's kit, seven steps (customer found or made inline, tour and date with what's left, travelers by age and names, extras, pricing by hand with its reason, payment or a payment link, review), a live summary that is the site's quote; duplicate from `?from=`. Edit is the same form, re-priced by `requote`, saved after `DiffReview`.
+- **`/admin/bookings/[ref]`** (row 52): reference, status and payment chips, the quick actions (Record payment, Send confirmation, Refund, Edit, Duplicate, Print, Cancel), and six tabs: Overview (trip and its manifest, customer, travelers with passport as kept and their flags, rooms, extras), Payments (schedule part by part, transactions, refunds), Documents (voucher, invoice, e-tickets and receipts through `downloadBookingDocument`), Messages (the e-mail and WhatsApp log, a composer with four templates filled with the booking's facts), Activity (the audit, worded) and Notes (with @mentions offered as you type).
+- **`/admin/departures`** (§10.5): every departure with capacity, sold, held, waitlist, seats left, the share taken, how far from guaranteed, the guide, the seat price (an offer struck through), against the base, the season; views Upcoming, At risk, Filling up, In a blackout, Past. Dialogs: add dates by a rule with the dates' preview, seasonal pricing with each date before and after, blackout dates.
+- **`/admin/departures/calendar`**: the heatmap, a row per tour and a column per week, five steps of the theme's primary with the share in every cell, at-risk ringed, blackout weeks hatched, each cell its manifest's link.
+- **`/admin/departures/[id]`**: the manifest. Seats and the guarantee, flags at a glance, each traveler with booking, nationality, passport (last four and validity), dietary, medical and access flags and whether they were messaged; the rooming list made from the bookings; transport (vehicle, supplier, pick-up point and time); the bookings and the waitlist; the activity; CSV and PDF; message all travelers; departure settings (capacity, guide, price, offer price).
+
+### Weight, on `next start`, in installed Chrome
+
+`npx tsx scripts/qa/ops.mts weight`, signed in as staff (`stf-daniel-rezaei`), on the final plain build (17:55 to 18:00, on mains; the same within 0.2 KB at 14:24 on the build before the INP fixes). Gzipped JavaScript fetched within 2.5 s of load, over the shell's own (`/checkout/failed`, measured in the same run: 310.3 KB), warmed, both languages, 390 and 1440. **The book is data and is listed apart**, as in P7a: the same three chunks of modules on every console page (`page-chunks.mjs` names them by their rows), now **147.0 KB** (111.7 + 23.5 + 11.8; P7a's 142.4 plus the mutations and the blackouts written here).
+
+| Page | JS over the shell | of it, the book | the page's code | Target | Document | Target | LCP | CLS: English, and 390 | CLS: Persian at 1440 (17:55; 14:24) |
+|---|---|---|---|---|---|---|---|---|---|
+| `/admin/bookings` | 297.3 KB | 147.0 | **150.3 KB** | 200 | 34.8 to 38.6 KB | 90 | 172 to 448 ms | **0.00000** | 0.00024; 0.00024 |
+| `/admin/bookings/calendar` | 291.9 (en), 317.2 (fa) | 147.0 | **144.9, 170.2** | 200 | 39.3 to 40.7 | 90 | 172 to 240 | **0.00000** | 0.01152; 0.00000 |
+| `/admin/bookings/board` | 257.6 | 147.0 | **110.6** | 200 | 34.7 to 38.6 | 90 | 208 to 356 | **0.00000** | 0.00000; 0.00000 |
+| `/admin/bookings/new` | 289.9 | 147.0 | **142.9** | 200 | 36.7 to 41.1 | 90 | 180 to 532 | **0.00000** | 0.00801; 0.00801 |
+| `/admin/bookings/[ref]` | 263.0 | 147.0 | **116.0** | 200 | 34.6 to 38.4 | 90 | 228 to 1164 | **0.00000** | 0.00014; 0.00014 |
+| `/admin/bookings/[ref]/edit` | 289.9 | 147.0 | **142.9** | 200 | 36.8 to 41.2 | 90 | 228 to 928 | **0.00000** | 0.00708; 0.00034 |
+| `/admin/departures` | 308.3 | 147.0 | **161.3** | 200 | 34.6 to 38.1 | 90 | 160 to 496 | **0.00000** | 0.00017; 0.00017 |
+| `/admin/departures/calendar` | 284.7 (en), 310.0 (fa) | 147.0 | **137.7, 163.0** | 200 | 38.5 to 39.3 | 90 | 204 to 272 | **0.00000** | 0.00048; 0.00048 |
+| `/admin/departures/[id]` | 265.6 | 147.0 | **118.6** | 200 | 34.1 to 37.7 | 90 | 188 to 1040 | **0.00000** | 0.00014; 0.00014 |
+
+**Code: met on all nine**, 111 to 170 KB. The Persian calendars carry 25.3 KB more: the Jalali day picker, loaded on demand. **Document: met**, 34 to 41 KB. **LCP**: under 1.2 s everywhere; the booking's page, its edit and the manifest at 1440 are the slow ones (about 1 s: their largest block is drawn after the booking's query). **CLS: 0.00000 in English everywhere and at 390 in both languages. Not met in Persian at 1440**: 0 to 0.0115 depending on the load, every source the Persian font replacing its fallback in the head, the top bar or the sidebar's foot (Known gaps). The same pages read 0.00000 in English, and the probe's second, warm load of the Persian calendar read 0.
+
+**What the first reading found (13:47) and what changed:** code over 200 on the Persian bookings calendar (224.9) and the Persian heatmap (212.7), and CLS up to 0.0158. The calendars, the board, the heatmap and the manifest imported two links from the list pages and so loaded the DataTable, TanStack Table and Virtual, 39.9 KB (P7b.11); the view tabs widened as their counts came, "Updated now" pushed the page's actions, the count line pushed the filters, the Persian mini-calendar's skeleton was another size (P7b.13), and the edit wizard's rows stretched to its summary (P7b.12).
+
+**On intent, checked in the chunk listing** (`QA_ACCOUNT=stf-daniel-rezaei node scripts/qa/page-chunks.mjs` on the nine pages, both calendars in both languages): TanStack Table and Virtual only on the two lists; dnd-kit (12.5 KB) only on the bookings calendar and the board; **no** Recharts, `@react-pdf`, Tiptap, cmdk, MapLibre or react-dropzone in any first load (the documents, the manifest's PDF and ⌘K load when asked for).
+
+**INP** (`QA_REPEAT=5 npx tsx scripts/qa/ops.mts inp`, final plain build, 15:01 to 15:08; five readings of each interaction, median and worst): the list's sort **24 to 48 ms** (worst 48), a status facet **32 to 56** (56), one key of search 32 to 56 (152 once), the calendar's switch to Week 24 to 56 (56) and to Timeline 88 to 120 (176), a board drop by keyboard 72 (216 once; its other readings 56 to 72), a wizard step 56 to 72 (104): **every median under 125 ms** in both languages at 390 and 1440. Before P7b.14 the sort's medians were 160 to 320 and the facet's 72 to 240.
+
+**The paused document** (`QA_ACCOUNT=stf-daniel-rezaei node scripts/qa/paused-document.mjs` on the list, the calendar and a booking's page, both languages, the document held 1.5 s at its marker and at its boundary, 15:08 to 15:10): 24 readings, **all 0.0000**.
+
+### Checks
+
+On mains from 11:12 (see "Time"); 100% and CPU 20% when the whole run began.
+
+| Check | Result |
+|---|---|
+| typecheck | On the final code (15:21): `exit 0`, peak **693 MB**, 38.2 s, with TypeScript's incremental build info; the first, cold one (10:43) peaked at **1,382 MB** in 150.5 s (P7a's 1.1 GB, 58 s), and one beside the sheets at 1,291 MB in 212 s |
+| lint | `exit 0`, no warnings, on the final code (15:22 to 15:26) |
+| build | The final plain build `exit 0` (14:58 to 15:01, compiled in 74 s); six plain builds and seven fixture builds in all, every one `exit 0` |
+| test:unit | **319 passed** (1.8 m, 15:26 to 15:28). `tests/unit/ops.spec.ts` (19): the queues against `bookingsNeedingAction`; a staff move as My Karvan's, its confirm's numbers written and a cheaper date's refund; an edit of the date alone the same sum; a wizard booking priced by the checkout's quote, once per draft; a payment link writing no payment; staff's price changes as lines with their reason; cancel by `refundPct` or a chosen share; the balance moving the status; a note's @mention; a reminder as a logged message Sara sees; the board's machine and the bulk change; bulk-create's preview, a new blackout, seasonal pricing; message all; recurrence; the rooming rules; the Jalali month |
+| tokens, contrast, messages, seed, images (final code) | Token guard: 789 files under src/, no raw colours, no physical direction classes. Contrast: 1020 pairs in 12 themes, 0 below their minimum, 0 chart palettes under the colour-vision floor (0.06). Messages: **6686 keys** in en and fa, same keys and arguments; routes 129 of 129. "All volumes match", "Every number agrees". Images: 284 of 284 slots, 58.3 of 60 MB, ok |
+| `tests/fixtures/ops.spec.ts` (18) | Run 1 on build #2: 13 of 18 (11:15 to 11:28). The five again on builds #3 to #5 until each passed (wizard, edit, storage, drag, axe); after build #6's fixes the two touched tests (Month's "+N more", bulk-create) 2 of 2; on the final build, in the whole run: **17 of 18** in the whole run, and the 18th, after its test's wait, **5 of 5** alone (see the whole suite) |
+| The new timing tests, `--repeat-each=10` (build #5) | The calendar drag with its confirm, the calendar by keyboard, the board's drops and refusals, the 390 cards drawn as the window scrolls: **40 of 40** (4.3 m, 12:06 to 12:11) |
+| test:fixtures, the whole suite once | **487 passed, 2 failed** of 489, none skipped (1.4 h, one worker, `--no-build` on the final fixture build, 16:23:49 to 17:49:26, on mains, CPU 20% when it began). The two: **P4a's `home.spec.ts` axe at 390** (the press marquee's 2.41:1, P6a's reading; alone ×5, 5 of 5 failed: P8's), and **my list test** ("each view's count…"), which read the first row the moment it chose the "partial" filter; since P7b.14 a filter lands a moment later, as a transition, so it clicked a row about to change. The test now waits for the facet's chosen count, drawn in the same commit as the rows: alone ×5, **5 of 5**. P7a's table tests (sort, facet, views) passed in the same run. `checkout.spec.ts:545` and `tours.spec.ts:405`, listed as known, passed |
+| test (e2e, plain build) | **46 of 46** (5.6 m, two workers, 15:10 to 15:16), P4c's `earlier-day.spec.ts` among them this time |
+| Axe | The spec's own pass (every P7b page at rest, 390 and 1440, light and dark, both languages) passed on build #5. The QA script on the open states (27 states, 390 and 1440, both languages and themes, 216 runs, 12:51 to 13:12): **12 serious**, two findings (P7b.9, P7b.10), fixed. On the final build (16:13 to 16:23): 17 states with the pages, their open states and the touched ones, 136 runs, **0 serious or critical** |
+| Sheets | **186 sheets** from the final build: all 62 states at 390, 768 and 1440, each light and dark in both languages (a frame per screen down the tall states, scrolled by `mouse.wheel`, `prefers-reduced-transparency: no-preference`), and **16** of the key pages (list, calendar Month, Week and Timeline, board, booking, manifest, heatmap) at 1366 and 1600. No sideways scroll, no console error in any |
+| Motion | `ops.mts motion` at 1440 in English and Persian on the final build, animations at a tenth of their speed: the calendar drag and its confirm (8 frames), a board drop (9), a wizard step (7), the peek opening (8), a booking tab switch (7), the rooming list made (8) |
+| Paused document, weight, LCP, CLS, INP | See "Weight" |
+
+### Fixed after looking, or after a test
+
+- **The page head's title squeezed by seven actions** (LESSONS P7b.1, design): the booking's quick actions are their own row under the head.
+- **Status chips inside the h1** (LESSONS P7b.2, design): the title is the reference; the chips are the description's line.
+- **The phone's toolbar filled the first screen** (LESSONS P7b.3, design): views and facets are one line each that scrolls in itself.
+- **The first view applied only when pressed** (LESSONS P7b.4): the table's first view is its default state.
+- **The wizard's Continue became Submit before its own click ended** (LESSONS P7b.5): each button keyed.
+- **Axe named the bell and the workspace switcher by an `aria-hidden` count that came later** (LESSONS P7b.6).
+- **Departures' cards grew past a 390 screen with a long tour name** (LESSONS P7b.7, design).
+- **White figures on the heatmap's step 4** (LESSONS P7b.8, design): 3.14:1, now the page's ink in the light theme.
+- **The day's "+N more" list left the chips under it as targets** (LESSONS P7b.9, design): modal with its own close.
+- **The recurrence preview's list scrolled with no way in by keyboard** (LESSONS P7b.10).
+- **Two links imported from a list page brought the DataTable to four pages** (LESSONS P7b.11).
+- **The edit wizard's rows grew 31 px when its summary filled in** (LESSONS P7b.12, design).
+- **Counts, "Updated now" and the Persian mini-calendar moved the page when they arrived** (LESSONS P7b.13, design); the mini-calendar also ran 26 px past its column.
+- **The list's sort and facet took 160 to 320 ms to paint** (LESSONS P7b.14, design).
+- **The spec's drag dropped on a date outside the timeline's box**: the test scrolls the timeline to the chip and reads the target's date before letting go.
+- **The departures list hid the price override column**; it shows, and the Persian "keep as is" reads «همین‌طور بماند».
+
+### Departures from the brief and why
+
+- **A press on a bookings row opens the peek, not the page** (DECISIONS P7b.2): §10.4 asks for exactly this, against BUILD-RULES' clickable rows; the reference stays a link and the peek ends in the page's link. Open question 1.
+- **The timeline's rows are tours, not departures.** §10.4 allows either; a tour's row shows all its dates as drop targets for its bookings, which is what a move needs. Departures by row are the heatmap's (§10.5).
+- **In Month a trip shows on the day it leaves**, as a chip naming its tour; Week and Timeline draw it across its days. A month of 8-day bars over 30 to 60 trips would be unreadable at a cell's width.
+- **"Message all travelers" writes one message per booking**, to the traveler who booked for the others, and marks each of that booking's travelers: a traveler has no address of their own in the book (§11).
+- **The rooming list is made each time, not stored**: from the bookings as they are now, so it can't go stale after a change; the CSV and the PDF are what a hotel keeps.
+- **Blackout dates are a new collection**, seeded with two closures, because nothing in §11 held them; bulk-create skips them. A date already on sale inside one is listed, not moved.
+- **WIP limits on two columns only** (Pending, Confirmed): the columns where work waits on someone. Open question 5.
+- **The DataTable gained four things the bookings list needed**, each off by default for other tables: `rowOpens`, a view's `count`, `facet.hidden`, and the first view as the table's default state. On a phone its views and facets are one line each that scrolls in itself.
+- **Older phases' shared code changed where a P7b page needed it**, each kept to what the pages share and checked by the whole fixture run: P7a's DataTable (sort, filter and view changes as transitions; a view's count `null` while counted; the count line's kept width; the phone card's grid track), P7a's form kit (the wizard's columns no longer stretch each other; Continue never retyped as Submit), P7a's `PageHeader` ("Updated now" keeps its place), P7a's heatmap step 4 (dark ink in the light theme), P7a's shell (the bell's and the workspace switcher's accessible names), and P1's `lib/i18n/format.ts` (each `Intl` formatter made once per locale and options, the same output). LESSONS P7b.4 to P7b.8 and P7b.12 to P7b.14.
+
+### Known gaps
+
+- **Persian pages at 1440 move on some loads: CLS 0 to 0.0115** (the bookings calendar 0.01152 in one run and 0 in the other, the edit 0.00708 and 0.00034, the new booking 0.00801 in both, the rest 0.00014 to 0.00048). Every source is the Persian font replacing its fallback: the top bar's range and Create grow 7 px, the search's placeholder 163 → 168 px, a page description re-wraps and moves what's under it 25 px, the sidebar's foot moves. Vazirmatn isn't preloaded by P1's choice (`lib/fonts.ts`, so English pages don't pay for it), and its fallback is measured but not exact. English, and every page at 390, read 0.00000. For P8: preload the Persian file on `/fa` routes only, or tighten the fallback's metrics.
+- **The dashboard's Recharts is as P7a left it** (its open question 10): not this phase's.
+- **The Demo pill floats over the bottom of the calendar's filter column and the board's first column** at 1440, as it does over every console page's corner (P7a's dock): the page scrolls under it. For P8 with the dock.
+- **A pointer drag on the timeline to a date outside its visible weeks** relies on dnd-kit's auto-scroll at the box's edge; the keyboard and the card's date list reach every date without it.
+- **A traveler has no address of their own**, so "Message all travelers" writes to each booking's lead (DECISIONS P7b.13).
+- **INP's worst readings**: of five readings each, one board drop read 216 ms (the other four 56 to 72) and one search key 152 (the others 48 to 64): the laptop's other work, not the page; every median is under 125 ms.
+- **Older failures left for P8**, as the brief lists them. In this phase's runs only P4a's `home.spec.ts` axe at 390 failed (the press marquee's 2.41:1, P6a's reading; 5 of 5 alone); P4c's `earlier-day.spec.ts` (e2e, 46 of 46), `checkout.spec.ts:545` and `tours.spec.ts:405` (the whole run) passed this time.
+
+### Open questions for Ramin
+
+New promises and invented words, each true of the demo:
+
+1. **A press on a bookings row opens the side peek**, as §10.4 asks, not the page as BUILD-RULES' clickable rows say; the reference in the row is a link to the page, Ctrl or ⌘ opens it in a new tab, and the peek ends in "Open the full page" (DECISIONS P7b.2). Every other table still opens the page. One prop to turn back (`rowOpens`).
+2. **The message templates** (`lib/admin/templates.ts`), in both languages: Booking confirmed ("Your place on … is confirmed. Your voucher and invoice are on your trip's page"), Payment reminder ("A friendly reminder that $X is due on … You can pay it from your trip's page … If you've already paid, thank you, and please ignore this note"), Payment link ("The seats are held for you while you pay"), Getting ready ("Please check that every passport is valid for six months after you travel") and the departure note's greeting and sign-off. Each is signed with the staff member's first name and "Karvan". The link is the traveler's trip page on `NEXT_PUBLIC_SITE_URL`.
+3. **"Send a payment link"** writes the payment link message to the booking's conversation and makes the booking with no payment, waiting as pending; "The seats are held for you while you pay" promises a hold the demo keeps (pending holds seats) but doesn't time.
+4. **Everything that sends says it doesn't**: "Nothing leaves the demo: the traveler reads it in My Karvan" after a reminder, a confirmation, a composer message, a payment link and "Message all travelers". A real site wires these to its mailer and WhatsApp.
+5. **WIP limits**: Pending 12, Confirmed 15 (the seed has 12 and 14, so Pending sits at its limit). Any number is a guess about a team's capacity; the two columns where work waits are the ones limited.
+6. **The board's allowed moves** (DECISIONS P7b.3): a move to Deposit or Fully paid asks for the payment; back to Pending and from paid back to Confirmed are refused ("money received doesn't un-pay: refund it instead"); Completed only after the trip's last day with nothing owed; Completed and Cancelled are final.
+7. **The recurrence wording**: "Add dates by a rule", "Leaves on", "How often: Every week / Every 2 weeks …", the states "To add", "Already on sale", "Blackout", "In the past", "Out of season", and "At most 120 dates in one rule". Out-of-season days are skipped (the book's rule that a tour never leaves outside `seasonMonths`); a team may want to allow them.
+8. **Seasonal pricing** is "the tour's base price plus or minus a share (−30% to +50%) for the dates in a window"; a date on offer keeps its share off. A season by price per band (low, shoulder, high) is P7c's tour builder's.
+9. **The two blackouts seeded**: "Nowruz: both offices closed" (March 20–24) and "Year end: no guides on duty" (December 31 – January 1), at their next date. Invented, like the offices.
+10. **The manifest's flags**: dietary needs, medical notes, access needs, "passports to check" (valid less than six months after the trip's last day) and "names to come". The medical flag shows only that there is a note, never what (the book keeps no diagnosis).
+11. **The rooming rules** (DECISIONS P7b.13): singles for what was paid alone, a double for a couple (a spouse on the booking), twins for other pairs, "Twin share, to be matched" for an adult left over ("The guide matches a roommate of the same sex"), children in the party's first room (a triple or a family room), a cot for an infant, never across bookings, names as on the passport.
+12. **Staff's price changes**: a seat price by hand, a discount up to 50%, an amount either way, with one reason that shows on the invoice line ("Adjustment: …") and in the activity. Whether a discount's reason should show on the traveler's invoice is yours: today it does for the amount, not for the share ("Discount 10%").
+13. **Cancel offers three refunds**: the policy's share, all of it ("as a goodwill gesture"), or nothing; the audit keeps which and what the policy said.
+14. **The peek's and the board's colours**: tour styles in six colours, beach with wellness and honeymoon with luxury sharing one (DECISIONS P7b.6).
+
+Persian I'd like a second ear on: «نیازمند اقدام» (Needs action), «مانده‌حساب پرداخت‌نشده» (Unpaid balance), «حرکت‌های پیش رو», «تابلو» for the board, «خط زمانی», «فهرست مسافران» and «فهرست اتاق‌ها», «دو تخت اشتراکی، هم‌اتاقی در راه» (twin share), «دونفرهٔ تخت دبل» / «دونفرهٔ دو تخت» (double / twin), «نام در راه است» (name to come), «حد قطعی شدن» (guarantee threshold), «روزهای بسته» (blackout dates), «نقشهٔ پرشدگی» (the heatmap), «تعدیل قیمت» (adjustment), «پیوند پرداخت», «رونوشت» (Duplicate), «کارهای سریع».
+
+### Lessons used (preflight)
+
+`preflight` at 09:52 with this phase's sentence and its packages (`@tanstack/react-table`, `@tanstack/react-virtual`, `nuqs`, `@dnd-kit/*`, `react-day-picker`, `@daypicker/persian`, `date-fns`, `@react-pdf/renderer`, `react-hook-form`, `zod` and the rest of `package.json`) returned L-X0AC, L-ZD37, L-VHAN, L-YA1K, L-KQTH, L-GPEG, L-KFMB, L-GNKE, L-N221, L-TPZF. `date-fns-jalali` isn't a dependency: the Jalali days come from `Intl` with `ca-persian` (`lib/admin/calendar-days.ts`), cached as P2a.2 says.
+
+| Lesson | What it says | Held here? |
+|---|---|---|
+| L-GNKE | A click after a dnd-kit drop lands on the dropped item | **Yes**: `useDropGuard` ignores the calendar card's and the board card's link for 400 ms after a drag |
+| L-VHAN | nuqs' ISO dates a day early east of UTC | **Applied by design**: no date in the address; the list's departure facet is a range code; the calendars keep their day in state; picked days go through `dayOf`/`dateOf` |
+| L-ZD37 | Every visible Link prefetched its route | **Yes**: every console link is `IntentLink` |
+| L-N221 | State stays with the instance without a key | **Yes**: the wizard's form is keyed by mode and reference, so a duplicate after an edit starts fresh |
+| L-TPZF | `expect` in a loop costs milliseconds | **Yes**: the spec's per-date preview check is one `expect` per date, at most 31 |
+| L-X0AC | A prop derived from position defeats memo | Not met: no memoised list items |
+| L-YA1K, L-KQTH, L-GPEG, L-KFMB | Recharts edge labels; shadcn FormControl; ESLint 10; Base UI primitives | Not met: no chart, no FormControl, no ESLint change, nothing shipped alone |
+| P0.3 (ours) | Jalali calendar from `@daypicker/persian` | **Yes**: the mini-calendars are `LocaleCalendar`, which loads it in Persian; `weekStartsOn` 6 there, 1 in English |
+| P0.7 (ours) | TanStack Table 9's hook is `useTable` | **Yes**, through P7a's DataTable |
+| P1.12 (ours) | Tabular Persian digits look spaced | **Yes**: counts and money in tables tabular; the seat cards' figures proportional |
+| P1.18 (ours) | Series collapse under colour blindness | **Yes**: tour styles on P1's six checked chart tokens (DECISIONS P7b.6) |
+| P1.19 (ours) | A badge vanishes on a selected row | **Yes**: statuses keep their families; selection stays the primary tint |
+| P1.23, P1.24 (ours) | Sheet sides in RTL; Base UI drawer | **Yes**: the peek is P7a's `side="end"` sheet |
+| P1.28, P3.18 (ours) | A labelled date button must contain its text; "2nd" in English day labels | **Yes**: every booking chip's `aria-label` starts with its reference and holds its tour; the mini-calendars are `LocaleCalendar` |
+| P2a.2 (ours) | A formatter per call froze a dashboard | **Yes**: `calendar-days.ts` makes each `Intl` formatter once and caches each day's Jalali parts |
+| P2a.11, P2a.12, P3.22, P4c.25 (ours) | Days are the demo's, never the machine's | **Yes**: ISO days and `addDays` throughout; `nowInstant()` stamps every write; the unit tests run on the frozen day |
+| P3.6 (ours) | A Button's touch target is `::after` | **Yes**: the calendar's dots are their own spans, nothing on `::after` |
+| P3.12 (ours) | Echo the Jalali month the reader used | **Yes**: the month view in Persian is a Jalali month (`monthBounds`), labelled as one |
+| P3.19 (ours) | Arrow keys by geometry inside a panel | **Yes**: `jumpCoordinates` goes to the nearest enabled target that way on screen, no RTL branch; the timeline proves it in Persian |
+| P4b.1, P4b.13, P5a.8, P5a.9, P5a.10, P5a.21 (ours) | react-pdf in Persian, fonts, columns | **Yes**: the manifest PDF goes through `downloadPdf` (fresh fonts), every Persian `Text` has `direction` and `textAlign`, Latin names and references are runs of their own, columns of words fill their cell |
+| P4b.5 (ours) | react-pdf takes no WebP | Not met: the manifest has no photograph |
+| P4b.15 (ours) | No date isn't "no seats" | **Yes**: the wizard's seat limit without a date is 16 (the largest party), not 0 |
+| P4c.5 (ours) | Persian digits in forms | **Yes**: every amount, share, capacity and time goes through `toLatinDigits` before it's read |
+| P4c.8, P4c.9 (ours) | Sticky heads in a scroller; Jalali months over Gregorian data | **Yes**: the timeline's and the heatmap's names stick inside their own box; the heatmap labels weeks in the reader's calendar |
+| P4d.16 (ours) | A drawer opened already scrolled | **Yes**: the peek opens at its top (P7a's sheet) |
+| P5a.2 (ours) | "·" beside a Persian digit reads as zero | **Yes**: every joined line uses "، " in Persian |
+| P5a.13 (ours) | Keep the price, today's share and what's left apart | **Yes**: the summary shows the total and what's recorded today separately; an edit shows paid and left |
+| P5b.5 (ours) | zod skips an object refine | **Yes**: the wizard's resolver checks across fields beside zod's shapes |
+| P7a.5, P7a.13 (ours) | Latest by time, filtered by now | **Yes**: a booking's activity sorts by `createdAt`; every write is stamped `nowInstant()` |
+| P7a.10 (ours) | `useWindowVirtualizer` needs `"use no memo"` | **Yes**, through P7a's `CardList`; the spec sees cards drawn at 390 after twelve wheel turns |
+| P7a.11 (ours) | One write for several filters | **Yes**: a view writes its filters in one `setUrl`; the default view's filters are read, never written |
+| P7a.12 (ours) | dnd-kit's keyboard starts in a timeout | **Yes**: the specs wait for `aria-pressed="true"` before the first arrow |
+| P7a.16 (ours) | A boxed table keeps its cards | **Yes**: the bookings list has no `maxHeight`, so the window scrolls its cards |
+| P7a.19 (ours) | Reset the overlay before a spec computes from `live()` | **Yes**: `ops.spec.ts` resets before all and before each expectation it computes |
+
+### Handover
+
+**P7c–P7g (the rest of the console).**
+
+- **The mutations I added, and what reads each** (all in `lib/mock/mutations.ts`, through the overlay, each with an audit event whose `detail` the Activity tab words):
+  - `moveBookingDates(db, ref, null, departureId, staffId)`: staff's move, P6a's sum; `previewMove` is its confirm. Read by the booking, the calendar, the departure's seats (`departureById`), the tour page's dates (DECISIONS P7b.11) and, when cheaper, the refunds below.
+  - `cancelBooking(db, ref, reason, { pct, actorId })`: the policy's share or staff's. `requestRefund(db, ref, cents, reason, staffId)`: a pending `refunds` row; `refundRoom` is what can still go back. Both are read by the action center, the refunds badge, the inbox's "Approve refund" (`decideRefund`) and Sara's payments page.
+  - `recordPayment(db, ref, cents, method, staffId, reference?)`: a `payments` row; the status follows what's paid. Read by `bookingMoney` everywhere (the list's bars, the dashboard's KPIs, Sara's trip and payments pages, the documents).
+  - `moveBookingStatus` and `changeBookingStatuses` (the machine, `lib/admin/booking-flow.ts`), `assignBookings`, `addBookingNote` (Mentions, `staffInbox`), `sendBookingMessages` (a thread row with `channel` and `template`, a notification, an audit; Sara's messages page and notifications).
+  - `createConsoleBooking` (the checkout's `createBooking` with `draftId`, `pricing`, `adjustments`, `agentId`, `assigneeId`, `notes`) and `editBooking`/`previewEdit` (`requote` with what changed).
+  - Departures: `planDepartures`/`createDepartures`, `updateDeparture` (capacity, guide, price, offer, transport, cancelled), `planSeasonPrice`/`applySeasonPrice`, `addBlackout`/`removeBlackout`, `messageDeparture`.
+  - New schema: a line kind `adjustment`, `booking.pricing`, `auditEvent.detail`, `threadMessage.channel` and `template`, `departure.transport`, the `blackouts` collection (seeded by `gen/blackouts.ts`), nine audit actions.
+- **A list page with views and bulk actions, beyond P7a's example** (`components/admin/bookings/list-page.tsx`, `departures/list-page.tsx`): a view that isn't a column's value is a hidden column (`required: true, hidden: true`) with `facet: { hidden: true }`, whose value is "1" or "0" from a selector; the view filters `{ q_x: ["1"] }`, and its tab shows `count` from the selector (`bookingQueueCounts`), never a count of rows drawn. The table's first view is its default state (P7b: a list that should open on "Upcoming" gives that view first). A bulk action that needs an answer sets the chosen ids in the page's state and the page draws the dialog (`AssignDialog`, `StatusDialog` in `bookings/actions.tsx`); one that doesn't writes at once and says what it did in a toast. `rowOpens="peek"` makes a row open the peek where §10 asks for it.
+- **The calendar and the board as pieces** (P7c's departures in a tour, P7f's leads): `components/admin/ops-dnd.ts` has `jumpCoordinates` (the keyboard jumps to the nearest enabled drop target that way on screen, so disable the targets that can't take what's held) and `useDropGuard` (L-GNKE's 400 ms). `lib/admin/calendar-days.ts` is the reader's month (Jalali in Persian), week start and labels. The board is one `DndContext` with a droppable per column and a draggable per card handle; the verdict per column (`judgeMove`) drives the column's look while dragging and the drop's outcome. P7f's lead pipeline can take the same shape with its own machine.
+- **The wizard's steps** (`components/admin/bookings/wizard-page.tsx`), for P7c's tour builder: one `useForm` with a resolver that checks across fields beside zod's (P5b.5), steps as `WizardStep`s with their fields, a step component per step reading `useWatch`, the summary in `aside` (open beside the form from 52rem of its container, a one-line total that opens on a phone), a `draftId` made in the first press's event (never in render: the React Compiler lint refuses `Math.random` there), and the edit as the same form with `diffValues` over a flat `editable(values)` before `DiffReview`.
+- **The manifest's exports**: the CSV through P7a's `buildCsv` (BOM, CRLF, a passport as kept, no whole number) for the travelers and for the rooming list; the PDF in `lib/pdf/manifest-doc.tsx` (`downloadManifest(data, rooms, locale, strings)`, the strings from the page), on the site's PDF kit with its Persian rules.
+- **P7e (money) must read** the `refunds` rows written here (`reason` as typed, `requestedAt`, `processedBy` once decided), `payments` with `reference` as staff typed it, the `adjustment` lines on invoices (negative ones drawn like discounts in the invoice PDF now), and the `payment.recorded` audit's `detail` (booking, amount, method, from and to status) for its ledger's "who".
+- **Pieces shared between sibling pages live apart from the page that draws a table** (LESSONS P7b.11): `bookings/views.tsx` (the List/Calendar/Board tabs, New booking) and `departures/views.tsx` (the tabs, `DepartureTools` with its three dialogs, `DEPARTURE_TONES`). Importing a value from a list page brings TanStack Table and Virtual (40 KB) with it; a type import (`import type { BookingRow }`) costs nothing.
+- **What a later console page gets for free from the kit now:** a view's `count: null` while its selector runs (an empty pill holds the place); the table's count line keeps 9rem from 40rem up; `PageHeader` keeps "Updated now" in place until the data and the clock arrive; the wizard's two columns don't stretch each other; sort, filter and view changes are transitions (INP); P1's number, date, relative-time, list and plural formatters are cached. A mini-calendar beside a page goes in `.ops-mini-box` with `fixedWeeks` and `[--cell-size:--spacing(9)]` (the Persian calendar loads on demand behind a skeleton of that box's height).
+- **⌘K, shortcuts and badges** needed nothing: bookings already opened `admin.bookings.detail`. Mentions has its first rows (`data-inbox-mention` added for tests).
+
+**P8.** The QA script is `npx tsx scripts/qa/ops.mts matrix|shot|motion|axe|weight|inp [state…]` (sheets in `.cache/qa/p7b`; `shot <state> <width> <lang> <theme>` takes one full-size picture to read; `QA_REPEAT=5` gives INP's median and worst of five, since one reading swings by 100 ms or more on this laptop; `QA_SINCE=<ms>` resumes a matrix, skipping sheets made after that time). The spec is `tests/fixtures/ops.spec.ts`, the unit tests `tests/unit/ops.spec.ts`.
+
+### Lessons recorded
+
+P7b.1 to P7b.14 in `docs/LESSONS.md`, each written when it was understood: nine `kind: design` (P7b.1 seven actions squeezing a page head's title, P7b.2 chips inside an h1, P7b.3 a phone's toolbar filling the first screen, P7b.7 a card's implicit grid track taking a long name's width, P7b.8 a heat step's number white on a mid teal, P7b.9 a non-modal popover leaving the chips it covers as targets, P7b.12 a grid row stretching the wizard's other column, P7b.13 holding the place of whatever arrives after the first paint, P7b.14 sorts and filters as transitions with formatters made once), three `my-mistake` (P7b.4 a first view that only applied when pressed, P7b.10 a scrolling preview list with no way in by keyboard, P7b.11 two links imported from a list page bringing the DataTable along), two `not-in-docs` (P7b.5 a wizard's Continue retyped to Submit before its own click ended, P7b.6 axe's name check reading an `aria-hidden` count after the page's late data).

@@ -31,6 +31,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import { parseAsString, useQueryStates } from "nuqs"
 import {
+  startTransition,
   Suspense,
   useDeferredValue,
   useEffect,
@@ -63,6 +64,7 @@ import { BulkBar } from "./bulk-bar"
 import { renderCell, sortsDescFirst } from "./columns"
 import { readPrefs, writePrefs } from "./prefs"
 import { Toolbar } from "./toolbar"
+import { useInlineSize } from "@/lib/use-inline-size"
 import type { BulkAction, ColumnSpec, DataTableStatus, Density, RouteLink, RowAction, TableView } from "./types"
 
 /** One feature set for every table in the console, at module scope so the row models stay stable (TanStack v9's rule). */
@@ -138,6 +140,11 @@ export type DataTableProps<T> = {
   /** Over this many rows the body is virtualised (§12: over 200). */
   virtualizeOver?: number
   toolbar?: boolean
+  /**
+   * What a press on a row does when it has a page: open the page (the default, BUILD-RULES' clickable rows), or the side peek with the page's
+   * link in it (§10.4's bookings list, DECISIONS P7b.2). The record's name stays a link to its page, and Ctrl or ⌘ opens the page in a new tab.
+   */
+  rowOpens?: "page" | "peek"
   /** Unit for the count line: "{count} bookings". */
   countLabel?: (count: number, total: number) => string
 }
@@ -151,20 +158,6 @@ const isInteractive = (target: EventTarget | null) =>
       "a, button, input, label, [role='checkbox'], [role='menuitem'], [data-no-row-click]",
     ),
   )
-
-/** Measures an element's inline size: card mode follows the table's own column, so a folded sidebar or a rail changes it. */
-function useInlineSize(ref: React.RefObject<HTMLElement | null>) {
-  const [size, setSize] = useState<number | null>(null)
-  useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return
-    setSize(element.getBoundingClientRect().width)
-    const observer = new ResizeObserver(([entry]) => entry && setSize(entry.contentRect.width))
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [ref])
-  return size
-}
 
 function compareValues(a: unknown, b: unknown, collator: Intl.Collator) {
   if (a === null || a === undefined || a === "") return b === null || b === undefined || b === "" ? 0 : 1
@@ -244,6 +237,7 @@ function DataTableInner<T>({
   virtualizeOver = 200,
   toolbar = true,
   countLabel,
+  rowOpens = "page",
 }: DataTableProps<T>) {
   const t = useTranslations("admin.table")
   const locale = useLocale() as Locale
@@ -278,8 +272,19 @@ function DataTableInner<T>({
   const selectable = bulkActions.length > 0
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 
-  const sorting = useMemo(() => decodeSort(url[`${urlKey}sort`] as string), [url, urlKey])
-  const columnFilters = useMemo(() => decodeFilters(url[`${urlKey}f`] as string), [url, urlKey])
+  // The first view is the table's default state (P7b): with nothing in the address, its filters and sort apply, so a list whose first view
+  // is "Upcoming" opens on upcoming rows. A first view of "All" has neither, as before.
+  const untouched = !url[`${urlKey}view`] && !url[`${urlKey}f`]
+  // By its words, not its object: a page may pass a new array of views on every render.
+  const firstKey = JSON.stringify([views[0]?.filters ?? null, views[0]?.sort ?? null])
+  const sorting = useMemo(() => {
+    const [, sort] = JSON.parse(firstKey) as [unknown, SortingState | null]
+    return url[`${urlKey}sort`] || !untouched || !sort ? decodeSort(url[`${urlKey}sort`] as string) : sort
+  }, [url, urlKey, untouched, firstKey])
+  const columnFilters = useMemo(() => {
+    const [filters] = JSON.parse(firstKey) as [Record<string, string[]> | null]
+    return untouched && filters ? Object.entries(filters).map(([key, value]) => ({ id: key, value })) : decodeFilters(url[`${urlKey}f`] as string)
+  }, [url, urlKey, untouched, firstKey])
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(() => {
     const out: VisibilityState = {}
     for (const spec of specs) if (spec.hidden) out[spec.id] = false
@@ -398,14 +403,15 @@ function DataTableInner<T>({
         typeof updater === "function"
           ? (updater as (old: SortingState) => SortingState)(sorting)
           : (updater as SortingState)
-      void setUrl({ [`${urlKey}sort`]: encodeSort(next) || null })
+      // A transition: the press paints at once and the rows follow without holding the next frame (INP; LESSONS P7b.14).
+      startTransition(() => void setUrl({ [`${urlKey}sort`]: encodeSort(next) || null }))
     },
     onColumnFiltersChange: (updater: unknown) => {
       const next =
         typeof updater === "function"
           ? (updater as (old: ColumnFiltersState) => ColumnFiltersState)(columnFilters)
           : (updater as ColumnFiltersState)
-      void setUrl({ [`${urlKey}f`]: encodeFilters(next) || null })
+      startTransition(() => void setUrl({ [`${urlKey}f`]: encodeFilters(next) || null }))
     },
     onColumnVisibilityChange: setColumnVisibility,
     onColumnPinningChange: setColumnPinning,
@@ -447,13 +453,16 @@ function DataTableInner<T>({
   const activeView = (url[`${urlKey}view`] as string) || (views[0]?.id ?? "")
   const applyView = (view: TableView) => {
     setSearch(view.search ?? "")
-    void setUrl({
-      [`${urlKey}view`]: view.id === views[0]?.id ? null : view.id,
-      [`${urlKey}f`]: view.filters
-        ? encodeFilters(Object.entries(view.filters).map(([key, value]) => ({ id: key, value }))) || null
-        : null,
-      [`${urlKey}sort`]: view.sort ? encodeSort(view.sort) || null : null,
-    })
+    startTransition(
+      () =>
+        void setUrl({
+          [`${urlKey}view`]: view.id === views[0]?.id ? null : view.id,
+          [`${urlKey}f`]: view.filters
+            ? encodeFilters(Object.entries(view.filters).map(([key, value]) => ({ id: key, value }))) || null
+            : null,
+          [`${urlKey}sort`]: view.sort ? encodeSort(view.sort) || null : null,
+        }),
+    )
   }
   const clearAll = () => {
     setSearch("")
@@ -492,6 +501,10 @@ function DataTableInner<T>({
 
   const open = (row: T, event?: MouseEvent | KeyboardEvent) => {
     const link = rowLink?.(row)
+    if (link && peek && rowOpens === "peek" && !(event && (event.metaKey || event.ctrlKey))) {
+      openPeek(row)
+      return
+    }
     if (link) {
       const href = linkHref(link)
       if (event && (event.metaKey || event.ctrlKey))
@@ -553,7 +566,7 @@ function DataTableInner<T>({
           density={rowDensity}
           onDensity={setDensity}
           onExport={() => void exportCsv()}
-          count={count}
+          count={status === "pending" ? "" : count}
           disabled={status !== "success"}
         />
       ) : null}

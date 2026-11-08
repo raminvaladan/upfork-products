@@ -39,6 +39,12 @@ const LABELS = {
 
 export type QuoteExtra = { id: string; name: LocalizedText; priceCents: number; unit: "per_person" | "per_booking" }
 export type QuoteCoupon = Pick<Coupon, "code" | "kind" | "value" | "minSpendCents">
+/**
+ * Staff's change to a price (the console's wizard, P7b): a share off what the seats and extras come to after any coupon, or an amount either
+ * way. Each is a line of its own, before tax, its reason in the label; the audit keeps who and why. Booked, it's an amount from then on, as a
+ * coupon is (`requote`).
+ */
+export type QuoteAdjustment = { label: LocalizedText; pct?: number; amountCents?: number }
 
 export type QuoteInput = {
   /** The departure's price per adult, after its deal if it has one. */
@@ -50,6 +56,7 @@ export type QuoteInput = {
   singleRooms: number
   extras: QuoteExtra[]
   coupon?: QuoteCoupon | null
+  adjustments?: readonly QuoteAdjustment[]
 }
 
 export type Quote = {
@@ -92,7 +99,16 @@ export function quote(input: QuoteInput): Quote {
     const label = { en: `Coupon ${input.coupon.code}`, fa: `کد تخفیف ${input.coupon.code}` }
     lines.push(line("discount", label, 1, -discountCents))
   }
-  const taxCents = Math.round((subtotalCents - discountCents) * TAX_RATE)
+  // Staff's adjustments, in their order, never taking the price below nothing.
+  let adjusted = subtotalCents - discountCents
+  for (const adjustment of input.adjustments ?? []) {
+    const raw = adjustment.pct !== undefined ? -Math.round((adjusted * adjustment.pct) / 100) : (adjustment.amountCents ?? 0)
+    const amount = Math.max(-adjusted, raw)
+    if (amount === 0) continue
+    adjusted += amount
+    lines.push(line("adjustment", adjustment.label, 1, amount))
+  }
+  const taxCents = Math.round(adjusted * TAX_RATE)
   lines.push(line("tax", LABELS.tax, 1, taxCents))
   return { lines, subtotalCents, discountCents, taxCents, totalCents: sumLines(lines) }
 }
@@ -232,7 +248,19 @@ export function refundTiers(freeCancellation: boolean): RefundTier[] {
 
 // ---- A booked trip changed (P6a): one way to re-price it, so the preview and the booking can't disagree ------------------------------
 
-export type RequoteChange = { unitPriceCents?: number; adults?: number; children?: number; infants?: number; addExtras?: QuoteExtra[] }
+export type RequoteChange = {
+  unitPriceCents?: number
+  adults?: number
+  children?: number
+  infants?: number
+  addExtras?: QuoteExtra[]
+  /** The console's edit (P7b): the whole new list of extras, single rooms and adjustments, each replacing the booking's own. */
+  extras?: QuoteExtra[]
+  singleRooms?: number
+  adjustments?: readonly QuoteAdjustment[]
+  /** The tour's supplement, for an edit adding the first single room: a booking without one has no line to read it from. */
+  singleSupplementCents?: number
+}
 
 /**
  * A booking's own lines read back into `quote`, one thing changed, and priced again: a new date's seat price, a traveler more, an extra.
@@ -249,15 +277,18 @@ export function requote(lines: readonly BookingLine[], units: Readonly<Record<st
     .filter((item) => item.kind === "extra" && item.extraId !== null)
     .map((item) => ({ id: item.extraId as string, name: item.label, priceCents: item.unitCents, unit: units[item.extraId as string] ?? (item.quantity === seatsBefore && seatsBefore > 1 ? "per_person" : "per_booking") }))
   const code = discount ? discount.label.en.replace(/^Coupon /, "") : ""
+  // A booking's adjustments stay the amounts they were, like its coupon, unless the edit names new ones.
+  const kept: QuoteAdjustment[] = lines.filter((item) => item.kind === "adjustment").map((item) => ({ label: item.label, amountCents: item.amountCents }))
   return quote({
     unitPriceCents: change.unitPriceCents ?? adult?.unitCents ?? 0,
-    singleSupplementCents: single?.unitCents ?? 0,
+    singleSupplementCents: single?.unitCents ?? change.singleSupplementCents ?? 0,
     adults: change.adults ?? adult?.quantity ?? 1,
     children: change.children ?? find("child")?.quantity ?? 0,
     infants: change.infants ?? find("infant")?.quantity ?? 0,
-    singleRooms: single?.quantity ?? 0,
-    extras: [...extras, ...(change.addExtras ?? [])],
+    singleRooms: change.singleRooms ?? single?.quantity ?? 0,
+    extras: [...(change.extras ?? extras), ...(change.addExtras ?? [])],
     coupon: discount ? { code, kind: "fixed", value: -discount.amountCents, minSpendCents: 0 } : null,
+    adjustments: change.adjustments ?? kept,
   })
 }
 

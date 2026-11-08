@@ -56,7 +56,10 @@ export function PageHeader({
         <div className="console-page-actions">
           {onRefresh ? (
             <span className="console-page-updated" aria-live="polite">
-              {updatedAt && now ? <span className="max-sm:hidden">{t("updated", { when: formatTimeAgo(locale, new Date(updatedAt).toISOString(), now) })}</span> : null}
+              {/* Its place is kept, invisible, until the data and the clock arrive: the actions beside it don't move (CLS 0, P7b). */}
+              <span className={cn("max-sm:hidden", !(updatedAt && now) && "invisible")} aria-hidden={updatedAt && now ? undefined : true}>
+                {t("updated", { when: updatedAt && now ? formatTimeAgo(locale, new Date(updatedAt).toISOString(), now) : formatTimeAgo(locale, new Date(0).toISOString(), 0) })}
+              </span>
               <button type="button" className="header-control" onClick={onRefresh} disabled={refreshing} aria-label={t("refresh")} data-page-refresh="">
                 <RefreshCw aria-hidden="true" className={cn("size-4", refreshing && "console-spin")} />
               </button>

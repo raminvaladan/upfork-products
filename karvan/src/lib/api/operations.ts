@@ -4,6 +4,8 @@ import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
 import type { NewContact, NewLead, GiftPurchase } from "@/lib/mock/mutations"
 
 import { ApiError, paginate, service, withBook, type Book, type ListQuery } from "./client"
+import { nextDueOf } from "./bookings"
+import { bucketOf } from "./ops"
 
 /** The console's other rooms: reports, marketing, pipeline, support, and the words (§10.3, §10.6, §10.11, §10.13, §10.15). */
 
@@ -71,21 +73,45 @@ export const consoleApi = service("console", {
   /** "Approve refund" from the notifications: the refunds row itself, the same the queue (P7e) and the traveler's tracker (P6b) read. */
   approveRefund: (refundId: string, staffId: string) => withBook("console.approveRefund", (book) => book.mutations.decideRefund(book.live(), refundId, "completed", staffId)),
   markRead: (staffId: string, ids?: string[]) => withBook("console.markRead", (book) => book.mutations.markNotificationsRead(book.live(), staffId, ids)),
-  /** Every booking, as the DataTable shows them: money and seats beside each. P7b's list reads this too. */
+  /**
+   * Every booking, as the DataTable shows them: money and seats beside each, the queues it is in (P7b's saved views, `bookingQueues`), its
+   * departure's range as a code, and the people around it. The list, the board and the calendar all read this one query.
+   */
   bookingRows: () =>
     withBook("console.bookingRows", (book) => {
       const db = book.live()
+      const queues = book.ops.bookingQueues(db)
       return db.bookings.map((booking) => {
         const customer = book.byId(db.customers, booking.customerId)
         const tour = book.byId(db.tours, booking.tourId)
+        const destination = tour ? book.byId(db.destinations, tour.destinationIds[0] as string) : undefined
+        const agent = booking.agentId ? book.byId(db.agents, booking.agentId) : undefined
+        const assignee = book.byId(db.staff, booking.assigneeId)
         return {
           booking,
           money: book.core.bookingMoney(db, booking),
           seats: book.core.seatsOf(booking),
           customer: customer ? { id: customer.id, name: customer.name, avatarSeed: customer.avatarSeed, countryCode: customer.countryCode } : null,
-          tour: tour ? { id: tour.id, title: tour.title, destinationId: tour.destinationIds[0] ?? "" } : null,
+          tour: tour ? { id: tour.id, title: tour.title, destinationId: tour.destinationIds[0] ?? "", style: tour.styles[0] ?? "cultural", freeCancellation: tour.freeCancellation } : null,
+          destination: destination ? { id: destination.id, name: destination.name } : null,
+          agent: agent ? { id: agent.id, company: agent.company } : null,
+          assignee: assignee ? { id: assignee.id, name: assignee.name, avatarSeed: assignee.avatarSeed } : null,
+          travelers: booking.travelerIds.flatMap((id) => {
+            const traveler = book.byId(db.travelers, id)
+            return traveler ? [{ id: traveler.id, name: traveler.name, kind: traveler.kind }] : []
+          }),
+          nextDue: nextDueOf(booking.schedule, book.core.bookingMoney(db, booking).paidCents),
+          range: bucketOf(db.today, booking.startDate),
+          queues: { action: queues.action.has(booking.id), upcoming: queues.upcoming.has(booking.id), unpaid: queues.unpaid.has(booking.id), cancelled: queues.cancelled.has(booking.id) },
         }
       })
+    }),
+  /** The saved views' counts, each its selector's length (P7b): the tabs read these, never a count of what's drawn. */
+  bookingQueueCounts: () =>
+    withBook("console.bookingQueueCounts", (book) => {
+      const db = book.live()
+      const queues = book.ops.bookingQueues(db)
+      return { all: db.bookings.length, action: queues.action.size, upcoming: queues.upcoming.size, unpaid: queues.unpaid.size, cancelled: queues.cancelled.size }
     }),
 })
 

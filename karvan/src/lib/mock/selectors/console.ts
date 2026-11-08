@@ -18,6 +18,21 @@ export function bookingsNeedingAction(db: Db): Booking[] {
   return db.bookings.filter((booking) => booking.status === "pending" || due.has(booking.id))
 }
 
+/**
+ * The bookings list's saved views (§10.4, P7b), each a selector: Needs action is the sidebar's count; Upcoming departures leave within 30 days;
+ * Unpaid balance still owes money and isn't cancelled or over; Cancelled is cancelled. A tab's count is its list's length.
+ */
+export function bookingQueues(db: Db) {
+  const action = new Set(bookingsNeedingAction(db).map((booking) => booking.id))
+  const soon = addDays(db.today, 30)
+  const open = (booking: Booking) => booking.status !== "cancelled" && booking.status !== "completed"
+  const upcoming = new Set(db.bookings.filter((booking) => open(booking) && booking.startDate > db.today && booking.startDate <= soon).map((booking) => booking.id))
+  const unpaid = new Set(db.bookings.filter((booking) => open(booking) && bookingMoney(db, booking).dueCents > 0).map((booking) => booking.id))
+  const cancelled = new Set(db.bookings.filter((booking) => booking.status === "cancelled").map((booking) => booking.id))
+  return { action, upcoming, unpaid, cancelled }
+}
+export type BookingQueue = keyof ReturnType<typeof bookingQueues>
+
 /** The sidebar's badges. `refunds` is the action center's `pendingRefunds.length`, by construction. */
 export function consoleBadges(db: Db) {
   const actions = actionCenter(db)

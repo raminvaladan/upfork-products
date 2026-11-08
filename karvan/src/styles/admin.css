@@ -1886,6 +1886,11 @@
   .kit-heat-cell:is([data-step="4"], [data-step="5"]) {
     color: var(--primary-foreground);
   }
+  /* White on the light theme's step 4 measured 3.14:1 (axe, P7b.8); the page's ink on it is about 5.5:1. Dark keeps the primary's ink. */
+  :root:not(.dark) .kit-heat-cell[data-step="4"] {
+    color: var(--foreground);
+    font-weight: 600;
+  }
   .kit-heat-cell[data-step="3"] {
     color: var(--foreground);
     font-weight: 600;

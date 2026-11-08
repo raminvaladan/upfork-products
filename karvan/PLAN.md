@@ -484,26 +484,26 @@ Dashboard `/admin` (§10.3, rows 42–49)
 ## P7b — Ops: bookings, departures (§10.4, §10.5, rows 50–52)
 
 Routes
-- [ ] `/admin/bookings` · `admin.bookings` — key page
-- [ ] `/admin/bookings/calendar` · `admin.bookings.calendar`
-- [ ] `/admin/bookings/board` · `admin.bookings.board`
-- [ ] `/admin/bookings/new` · `admin.bookings.new`
-- [ ] `/admin/bookings/[ref]` · `admin.bookings.detail` — dynamic
-- [ ] `/admin/bookings/[ref]/edit` · `admin.bookings.edit` — dynamic
-- [ ] `/admin/departures` · `admin.departures`
-- [ ] `/admin/departures/calendar` · `admin.departures.calendar`
-- [ ] `/admin/departures/[id]` · `admin.departures.detail` — dynamic
+- [x] `/admin/bookings` · `admin.bookings` — key page
+- [x] `/admin/bookings/calendar` · `admin.bookings.calendar`
+- [x] `/admin/bookings/board` · `admin.bookings.board`
+- [x] `/admin/bookings/new` · `admin.bookings.new`
+- [x] `/admin/bookings/[ref]` · `admin.bookings.detail` — dynamic
+- [x] `/admin/bookings/[ref]/edit` · `admin.bookings.edit` — dynamic
+- [x] `/admin/departures` · `admin.departures`
+- [x] `/admin/departures/calendar` · `admin.departures.calendar`
+- [x] `/admin/departures/[id]` · `admin.departures.detail` — dynamic
 
-- [ ] Bookings list (§10.4): saved-view tabs (All, Needs action, Upcoming departures, Unpaid balance, Cancelled); faceted filters (status, payment status, tour, destination, departure range, agent, channel); column visibility; density; row selection with bulk actions (send reminder, export, change status, assign); status chips; payment progress bar; traveler avatars; row click → side-peek drawer with summary and quick actions + full-page link
-- [ ] Calendar (row 50): Month / Week / **Timeline** (resource rows = tours / departures); colour by tour style; drag to reschedule with confirm; "+3 more" popover; mini-calendar + filters sidebar
-- [ ] Board: kanban by status with drag-and-drop, column totals, WIP indicators
-- [ ] Create booking wizard (row 51): customer (search or create inline) → tour & departure (availability shown) → travelers by type → extras → pricing (overrides, discounts, coupon, manual adjustment with reason) → payment (record deposit / full, method, send payment link) → review; live summary panel
-- [ ] Booking detail (row 52): header with ref, status, quick actions (Send confirmation, Record payment, Refund, Cancel, Duplicate, Print); tabs Overview (trip, customer, travelers, rooms), Payments (schedule, transactions, refunds), Documents (generate voucher / invoice / e-tickets), Communication (email / WhatsApp log + composer with templates), Activity timeline (audit of every change), Notes (internal, @mentions)
-- [ ] Edit booking: same form as create with a diff summary before saving (row 51)
-- [ ] Departures list (§10.5): per tour — capacity, sold, held, waitlist, guaranteed threshold, guide, price overrides
-- [ ] Availability calendar heatmap; bulk-create departures (recurrence rule, e.g. every Monday Apr–Oct); seasonal pricing; blackout dates
-- [ ] Departure detail / manifest: traveler list with passport / dietary / medical flags, rooming-list generator, transport assignment, export PDF / CSV, message all travelers
-- [ ] The booking made in `/checkout` (P5a) is listed here; admin records a balance payment and the traveler sees it (§17 demo journey)
+- [x] Bookings list (§10.4): saved-view tabs (All, Needs action, Upcoming departures, Unpaid balance, Cancelled); faceted filters (status, payment status, tour, destination, departure range, agent, channel); column visibility; density; row selection with bulk actions (send reminder, export, change status, assign); status chips; payment progress bar; traveler avatars; row click → side-peek drawer with summary and quick actions + full-page link
+- [x] Calendar (row 50): Month / Week / **Timeline** (resource rows = tours / departures); colour by tour style; drag to reschedule with confirm; "+3 more" popover; mini-calendar + filters sidebar
+- [x] Board: kanban by status with drag-and-drop, column totals, WIP indicators
+- [x] Create booking wizard (row 51): customer (search or create inline) → tour & departure (availability shown) → travelers by type → extras → pricing (overrides, discounts, coupon, manual adjustment with reason) → payment (record deposit / full, method, send payment link) → review; live summary panel
+- [x] Booking detail (row 52): header with ref, status, quick actions (Send confirmation, Record payment, Refund, Cancel, Duplicate, Print); tabs Overview (trip, customer, travelers, rooms), Payments (schedule, transactions, refunds), Documents (generate voucher / invoice / e-tickets), Communication (email / WhatsApp log + composer with templates), Activity timeline (audit of every change), Notes (internal, @mentions)
+- [x] Edit booking: same form as create with a diff summary before saving (row 51)
+- [x] Departures list (§10.5): per tour — capacity, sold, held, waitlist, guaranteed threshold, guide, price overrides
+- [x] Availability calendar heatmap; bulk-create departures (recurrence rule, e.g. every Monday Apr–Oct); seasonal pricing; blackout dates
+- [x] Departure detail / manifest: traveler list with passport / dietary / medical flags, rooming-list generator, transport assignment, export PDF / CSV, message all travelers
+- [x] The booking made in `/checkout` (P5a) is listed here; admin records a balance payment and the traveler sees it (§17 demo journey)
 
 ---
 

@@ -75,12 +75,23 @@ export function Wizard<T extends FieldValues>({ form, steps, onSubmit, submitLab
             ) : (
               <span />
             )}
+            {/* Two buttons with their own keys, never one that changes its type: the step's check resolves in microtasks, React re-renders
+                before the click's default action runs, and a reused node that has just become type="submit" submitted the form from the step
+                before the last (LESSONS P7b.5). Continue also cancels its own default. */}
             {last ? (
-              <Button type="submit" disabled={form.formState.isSubmitting} data-wizard-submit="">
+              <Button key="submit" type="submit" disabled={form.formState.isSubmitting} data-wizard-submit="">
                 {submitLabel}
               </Button>
             ) : (
-              <Button type="button" onClick={() => void next()} data-wizard-next="">
+              <Button
+                key="next"
+                type="button"
+                onClick={(event) => {
+                  event.preventDefault()
+                  void next()
+                }}
+                data-wizard-next=""
+              >
                 {t("next")}
                 <ChevronNext aria-hidden="true" className="size-4" />
               </Button>

@@ -3577,3 +3577,257 @@ await page.addInitScript({ path: ".cache/p6b/cover-init.js" })
 - fix: `tests/fixtures/admin.spec.ts`: `test.beforeAll(() => resetOverlay())` beside its `afterAll`.
 - check: `account.spec.ts` and `admin.spec.ts` run together in one worker, the account file first: the admin file passes.
 - evidence: `.cache/whole-run.txt` before; PROGRESS, P7a after. For P8: `account.spec.ts` could clear the overlay after its last guest booking too.
+
+## P7b.1 — Seven quick actions in a page head squeezed a booking's reference to one word per line at 1440
+- kind: design
+- rule: If a record's page has more than three actions, give them a row of their own under the title; a head's action slot beside the title takes two or three before the title starves.
+- applies_to: other: a console page head with a flexible title column beside a non-wrapping row of actions
+- packages: next@16.4.3, react@19.3.1
+- assumed: P7a's `PageHeader` puts actions beside the title and lets them wrap under it on a phone, so any number of buttons would fit on a wide screen.
+- happened: on `/admin/bookings/TRV-W4CA9N` at 1440 the seven quick actions (Record payment, Send confirmation, Refund, Edit, Duplicate, Print, Cancel) took about 950 px; the title column kept what was left, about 120 px, and "TRV-W4CA9N", the customer, the tour and the dates came out one word per line, 700 px tall, with the tabs pushed under the fold.
+- why: the head is a flex row whose title block shrinks to its minimum and whose actions don't; a reference without spaces breaks at its hyphen.
+- fix: the booking's page and the manifest leave `actions` empty and draw the actions as a wrapping row (`.ops-quick`) under the head, then the tabs (`OpsTabs`, PageHeader's own tab strip on its own) after the record's summary, so the order reads title, facts, what you can do, sections.
+- check: `npx tsx scripts/qa/ops.mts shot detail 1440 en light` before: title in a 120 px column; after: one line for the reference, one for the chips and facts, one for the seven buttons.
+- evidence: `.cache/qa/p7b/shot-detail-1440-en-light.png` (first take, 11:12) and the sheet after the rebuild.
+- snippet:
+  ```tsx
+  // Before: <PageHeader title={…} actions={<SevenButtons />} tabs={…} />
+  <PageHeader title={ref} description={<Chips + facts />} onRefresh={…} />
+  <div className="ops-quick" role="group">{/* seven buttons, wrapping */}</div>
+  <OpsTabs tabs={…} tab={tab} onTab={setTab} />
+  ```
+
+## P7b.2 — Status chips inside the page's h1 took the display face and size, and their words were cut inside the pill
+- kind: design
+- rule: Never put a chip or badge inside a heading: it inherits the heading's face, size and line height. Keep the heading to its words and put the chips in the line under it.
+- applies_to: other: a pill-shaped status chip sized in rem with `overflow: hidden`, inside a display-face heading
+- packages: next@16.4.3
+- assumed: the chip sets its own font size, so it would look the same anywhere.
+- happened: on the booking's page "Deposit paid" and "Part paid" inside the h1 (Instrument Serif, about 2.5rem) drew as "osit p" and "rt pa": the chip's box kept its small padding and height while the text took the heading's size, and the pill clipped it. On the manifest "On sale" came out in the serif face.
+- why: the chip sets colours and padding but inherits `font-family`, `line-height` and letter shapes from its parent; its fixed height and `overflow: hidden` then crop the larger text.
+- fix: the title is the reference alone (in the mono face, 0.85em); the chips start the description line (`.ops-head-line`).
+- check: the same shot after the fix: both chips read whole, at the table's chip size, in both languages.
+- evidence: `.cache/qa/p7b/shot-detail-1440-en-light.png`, `.cache/qa/p7b/shot-manifest-1440-en-light.png` (first takes) and after.
+- snippet:
+  ```tsx
+  // Before: title={<span><bdi>{ref}</bdi><StatusChip>…</StatusChip></span>}
+  title={<bdi dir="ltr" className="ops-ref-title">{ref}</bdi>}
+  description={<span className="ops-head-line"><StatusChip>…</StatusChip>…</span>}
+  ```
+
+## P7b.3 — On a phone, a list's five views and seven facets filled the whole first screen before its first card
+- kind: design
+- rule: If a list's controls wrap into rows on a phone, make the views one line and the facets one line, each scrolling sideways inside itself, so the first record shows on the first screen.
+- applies_to: other: a data table's toolbar of wrapping chips at 390 px
+- packages: next@16.4.3
+- assumed: P7a's toolbar, which wraps its views and facets, would leave room on a phone; the design-system table had four facets and four views.
+- happened: `/fa/admin/bookings` at 390 in dark: the title and description, the New booking button, the view switch, five views in three rows, the search and seven facets in three rows, the count and the tools; the first card's top edge sat at 690 of 844 px, under the Demo pill.
+- why: each chip row wraps at about 360 px of content width, and Persian labels ("مانده‌حساب پرداخت‌نشده") are long.
+- fix: `.dt-views` and a new `.dt-facets` group (`display: contents` on a wide screen, so nothing changes there) become `flex-wrap: nowrap; overflow-x: auto` under 40rem, each chip `flex-shrink: 0`; the page itself never scrolls sideways.
+- check: `npx tsx scripts/qa/ops.mts shot list 390 fa dark` before (first card at 690 px) and after the rebuild; the spec's "no sideways scroll" holds at 390.
+- evidence: `.cache/qa/p7b/shot-list-390-fa-dark.png` (11:20, before) and after.
+- snippet:
+  ```css
+  .dt-facets { display: contents; }
+  @media (max-width: 39.99rem) {
+    .dt-views, .dt-facets { display: flex; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .dt-views > *, .dt-facets > * { flex-shrink: 0; }
+  }
+  ```
+
+## P7b.4 — A list whose first view was "Upcoming" opened on every departure, past ones first: a view applied only when pressed
+- kind: my-mistake
+- rule: If a table's saved views live in the address, decide what an empty address means: make the first view the default state (its filters and sort apply until anything is in the address), or put "All" first.
+- applies_to: other: a TanStack Table whose filters, sort and view are kept in the URL (nuqs)
+- packages: @tanstack/react-table@9.3.1, nuqs@2.10.2
+- assumed: highlighting the first view's tab meant its filters were on.
+- happened: `/admin/departures` opened with "Upcoming 636" pressed and 713 rows listed, starting with May 2025, "Left".
+- why: P7a's DataTable takes the active view from the address (empty means the first) but its filters and sort only from the address, which a view writes when pressed. With "All" first, as on the design-system table and the bookings list, the two meant the same.
+- fix: with no `view` and no `f` in the address, the table reads its first view's filters and sort (by their JSON, since pages pass a new array each render). "Clear all" then returns to the first view, which is what an empty address now means.
+- check: `shot departures 1440 en light` before: 713 rows from 2025; after: 636 upcoming, nearest first; the bookings list (first view All) unchanged, 320 rows.
+- evidence: `.cache/qa/p7b/shot-departures-1440-en-light.png` before and after.
+- snippet:
+  ```ts
+  const untouched = !url[`${key}view`] && !url[`${key}f`]
+  const firstKey = JSON.stringify([views[0]?.filters ?? null, views[0]?.sort ?? null])
+  const columnFilters = useMemo(() => {
+    const [filters] = JSON.parse(firstKey)
+    return untouched && filters ? Object.entries(filters).map(([id, value]) => ({ id, value })) : decodeFilters(url[`${key}f`])
+  }, [url, key, untouched, firstKey])
+  ```
+
+## P7b.5 — A wizard's Continue on the step before the last submitted the form: React had already turned that button into Submit
+- kind: not-in-docs
+- rule: If a stepper's Next and Submit share one spot, give them different `key`s (or call `preventDefault()` in Next's handler): a state change made in a microtask after the click re-renders before the click's default action, and a reused button that became type="submit" submits.
+- applies_to: react@>=18, react-hook-form@>=7 (an async `trigger` before the step changes)
+- packages: react@19.3.1, react-dom@19.3.1, react-hook-form@7.91.0
+- assumed: the click's default action is decided when the event starts, on a `type="button"`, so whatever the handler changes can't submit.
+- happened: in the booking wizard, Continue on step 6 (Payment) went to Review and the booking was made at once; the Review's "Make the booking" sat disabled (`isSubmitting`) and the spec timed out on it (`locator.click: element is not enabled`, then `element was detached`). A probe printed step 6, then the wizard was gone: the page had navigated to the new booking.
+- why: Continue's handler awaits `form.trigger()`; with a resolver that awaits nothing, it settles in the microtask checkpoint that runs after the click listener and before the button's activation behaviour. `go(at + 1)` then re-renders synchronously there, the same `<button>` node's `type` becomes "submit" (the last step's button is the same component in the same place), and the activation behaviour submits the form.
+- fix: `components/forms/wizard.tsx` (P7a's kit): `key="next"` and `key="submit"`, so the clicked node is unmounted rather than retyped, and Continue's handler calls `event.preventDefault()`.
+- check: the probe again: step 6, Continue, the Review step shows with "Make the booking" enabled and nothing written; the spec's wizard and edit tests then reach their own submit.
+- evidence: `.cache/probe/wizard.mts` output before (the wizard gone after step 6) and after; `test-results/fixtures/ops-the-wizard-a-booking-*/error-context.md`.
+- snippet:
+  ```tsx
+  // Before: {last ? <Button type="submit">…</Button> : <Button type="button" onClick={() => void next()}>…</Button>}
+  {last ? (
+    <Button key="submit" type="submit">…</Button>
+  ) : (
+    <Button key="next" type="button" onClick={(event) => { event.preventDefault(); void next() }}>…</Button>
+  )}
+  ```
+
+## P7b.6 — axe passed the console's head on load and failed it a second later: the bell's count and the workspace's two lines weren't in their names
+- kind: not-in-docs
+- rule: If a button has an aria-label, every word or digit it shows must be in that label, an `aria-hidden` badge count included: axe's label-content-name-mismatch reads what's on screen. Run axe again after the page's late data, not only at load.
+- applies_to: @axe-core/playwright@4.14.0, other: buttons named by aria-label that show a count or two lines of text
+- packages: @axe-core/playwright@4.14.0
+- assumed: a count drawn `aria-hidden` with its words in an `sr-only` span is out of the name check, and P7a's axe test on the dashboard (passing) covered the shell on every console page.
+- happened: P7b's spec ran axe on `/admin/bookings` right after the list drew and found `label-content-name-mismatch` (serious) on `#base-ui-…` once in 72 runs; a probe running axe three times on the same page found nothing at 0 ms and both buttons at 800 ms and 1,600 ms: the bell (`aria-label="Notifications"` over a badge showing "7") and the workspace switcher (`aria-label="Workspace: Karvan Journeys, Istanbul, head office. Change workspace"` over two block lines, which axe joins without the comma).
+- why: the badge arrives with the inbox's query after the page's own data; axe takes visible text, `aria-hidden` or not, and compares it with the accessible name.
+- fix: the bell's label is "Notifications, 7 need you" when it shows a count (the count in the reader's digits, so Persian's «۷» is in its name too); the workspace switcher drops its aria-label while its lines show and is named by its content with `sr-only` words around it ("Workspace:", ", ", ". Change workspace"), keeping the label only when the rail is folded and the lines are hidden.
+- check: `.cache/probe/axe.mts /admin/bookings 1440 light` (three runs, 0, 800 and 1,600 ms after the list): before 0, 2 and 2 findings; after the rebuild 0, 0, 0.
+- evidence: the probe's output; `tests/fixtures/ops.spec.ts` "axe finds nothing serious on every page" failed with this one finding before.
+- snippet:
+  ```tsx
+  <PopoverButton name="consoleInbox" label={waiting > 0 ? `${t("notifications")}, ${t("notificationsCount", { count: waiting })}` : t("notifications")}>
+  // Workspace: no aria-label while its text shows
+  <span className="sr-only">{t("prefix")} </span><span>{company}</span><span className="sr-only">, </span><span>{office}</span><span className="sr-only">{t("suffix")}</span>
+  ```
+
+## P7b.7 — A data table's phone cards grew past the screen with a long name: the card's grid had no column, so its track was the title's width
+- kind: design
+- rule: A grid container with one implicit column sizes it to its widest child's min-content: give a card that holds a nowrap title `grid-template-columns: minmax(0, 1fr)`.
+- applies_to: other: CSS grid cards with a `white-space: nowrap; text-overflow: ellipsis` title inside a flex row
+- packages: tailwindcss@4.3.3
+- assumed: the title's `overflow: hidden; text-overflow: ellipsis` would shorten it to the card.
+- happened: `/fa/admin/departures` at 390 scrolled sideways by 87 px; a probe listed each card's top row and fields at 377 to 446 px wide, following its tour's name («مسیر دبلیو و فیتز روی: از تورس دل پاینه…»). The bookings list, whose card titles are six-letter references, never showed it.
+- why: `.dt-card` is `display: grid` without a template; its implicit column is `auto`, whose minimum is the min-content of the nowrap title, so the ellipsis never had a narrower box to work in.
+- fix: `styles/data-table.css`: `.dt-card { grid-template-columns: minmax(0, 1fr) }` (P7a's DataTable, so every table's cards).
+- check: `.cache/probe/overflow.mts /fa/admin/departures 390` before: overflow 87, cards up to 446 px; after the rebuild: overflow 0; the spec's 390 pass over every P7b page.
+- evidence: the probe's output before and after.
+- snippet:
+  ```css
+  .dt-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
+  ```
+
+## P7b.8 — A heat step's number was white on a mid teal: the steps were checked as fills, never as the background of the text they carry
+- kind: design
+- rule: A colour scale whose cells print a number is a set of text backgrounds: check each step's ink against it at the size it is set in, in every theme, and switch the ink where the step crosses the middle.
+- applies_to: other: heatmaps and calendars whose cells are shaded steps of one colour with a figure inside
+- packages: @axe-core/playwright@4.14.0
+- assumed: P7a's kit chose white for steps 4 and 5 and dark ink below, so every step read; `check:contrast` passed its 1020 pairs.
+- happened: the spec's axe pass flagged `a[data-heat-cell="dep_26_20261120"]` on `/admin/departures/calendar`, light, 1440, in both languages; a probe read `#ffffff` on `#5d9c97`, 3.14:1 against the 4.5:1 an 11px figure needs. Step 5 (the primary itself) was 5.2:1; in dark, step 4 already took the primary's dark ink and passed.
+- why: step 4 is 74% primary over the light card, so it sits near the middle of the lightness range where white loses; the contrast check covers token pairs, not the kit's mixed steps.
+- fix: `styles/admin.css` (P7a's kit, so the dashboard's occupancy heatmap too): `:root:not(.dark) .kit-heat-cell[data-step="4"] { color: var(--foreground); font-weight: 600 }`.
+- check: `.cache/probe/heat.mts` printed each step's colours and axe's ratio before; after the rebuild axe finds no `color-contrast` on the heat cells in either theme or language.
+- evidence: the probe's output before and after.
+- snippet:
+  ```css
+  :root:not(.dark) .kit-heat-cell[data-step="4"] { color: var(--foreground); font-weight: 600; }
+  ```
+
+## P7b.9 — A "+3 more" popover left the chips it covered as live targets: axe's target size counts what a non-modal popup hides
+- kind: design
+- rule: A popup that opens over other controls either leaves them reachable and uncovered, or is modal: make a list that sits on top of clickable items modal, with its own close, so what it covers leaves the reading order and the pointer's reach until it closes.
+- applies_to: other: calendars' "+N more" lists, any Base UI `Popover` whose popup lands over other buttons
+- packages: @base-ui/react@1.9.0, @axe-core/playwright@4.14.0
+- assumed: a popover is the user's own choice and closes on a click outside, so what it covers is not a fault.
+- happened: `scripts/qa/ops.mts axe calendar-more` with the WCAG 2.2 tags flagged `target-size` at 1440 in both languages and themes: two month chips (`#base-ui-_r_3_`, `#base-ui-_r_9_`) "partially obscured", 104 by 12.6 px of safe space. The spec's axe at rest never opened the popover, so never saw it.
+- why: a non-modal Base UI popover leaves the page live; the chips under it are still focusable and clickable through their uncovered strip, so they are targets smaller than 24 px.
+- fix: `components/admin/bookings/calendar-page.tsx`: `<Popover modal>` with a `Popover.Close` ("Close the day's list") in the popup. Base UI's focus manager is modal only when a Close part is rendered (`modal !== false && hasClosePart` in `PopoverPopup`), and then marks the rest of the page `aria-hidden`.
+- check: the same axe run on the next build: no `target-size` on `calendar-more`; the spec's Month test still opens it, finds its chips and closes it with Escape.
+- evidence: `.cache/qa/p7b` axe log before and after.
+- snippet:
+  ```tsx
+  <Popover modal>
+    <PopoverTrigger render={<button type="button" className="ops-more" />}>{t("more", { count })}</PopoverTrigger>
+    <PopoverContent><PopoverPrimitive.Close render={<Button size="icon-sm" aria-label={t("moreClose")} />}><X /></PopoverPrimitive.Close>…</PopoverContent>
+  </Popover>
+  ```
+
+## P7b.10 — The recurrence preview's list scrolled inside its box without a way in by keyboard
+- kind: my-mistake
+- rule: A box with `overflow: auto` whose content has nothing focusable takes `tabIndex={0}` and a name, or a keyboard user can't scroll it.
+- applies_to: other: preview and result lists capped with `max-block-size` and `overflow-y: auto`
+- packages: @axe-core/playwright@4.14.0
+- assumed: the dialog's own scroll would carry the list.
+- happened: axe flagged `scrollable-region-focusable` on `.ops-preview-list` in "Add dates by a rule" at 390 and 1440, both languages and themes (8 of the 12 findings on the open states); a weekly rule over a year lists 52 dates, past the 22rem cap.
+- why: the list's rows are text and chips, none focusable, so Tab skips the box and its hidden rows.
+- fix: `components/admin/departures/dialogs.tsx`: both preview lists (recurrence and season) `tabIndex={0} aria-label={t("preview")}`.
+- check: the same axe run on the next build finds none.
+- evidence: `.cache/qa/p7b` axe log before and after.
+- snippet:
+  ```tsx
+  <ol className="ops-preview-list" tabIndex={0} aria-label={t("preview")}>…</ol>
+  ```
+
+## P7b.11 — Two links imported from the list page brought the DataTable to the calendar and the board: 39.9 KB of TanStack Table and Virtual each
+- kind: my-mistake
+- rule: A page's small shared pieces (view tabs, a "New" button, a colour map) live in their own module, never in a page component that imports a heavy kit: a value import of the page module puts everything it imports in the importer's first load.
+- applies_to: other: Next.js App Router client pages that share pieces between sibling routes
+- packages: next@16.4.3, @tanstack/react-table@9.3.1
+- assumed: importing `BookingsViews` and `NewBookingButton` from `bookings/list-page.tsx` costs those two components.
+- happened: `page-chunks.mjs` listed `01x-crqrtd53e.js 39.9 KB tanstack table, virtual` on `/fa/admin/bookings/calendar` and `/fa/admin/departures/calendar`, neither of which draws a table; with the book (147.0 KB) set apart, the Persian calendar was 224.9 KB of code against 200, the heatmap 212.7.
+- why: the calendar, the board, the heatmap and the manifest imported values from the list pages (the view tabs, `DepartureTools`, `DEPARTURE_TONES`), and the list pages import `DataTable`.
+- fix: `components/admin/bookings/views.tsx` and `components/admin/departures/views.tsx` hold the shared pieces; the board keeps only `import type { BookingRow }` from the list page (erased at build).
+- check: the weight run on the next plain build: the bookings calendar 291.7 KB over the shell in English and 317.1 in Persian (was 346.5 and 371.9), the board 257.4 (was 316.5), the heatmap 284.4 and 309.8 (were 334.3 and 359.7); without the book every page is 110 to 170 KB.
+- evidence: `scripts/qa/ops.mts weight` and `page-chunks.mjs` before and after.
+- snippet:
+  ```ts
+  // calendar-page.tsx
+  import { BookingsViews, NewBookingButton } from "./views" // not "./list-page"
+  import type { BookingRow } from "./list-page" // a type: no code
+  ```
+
+## P7b.12 — The edit wizard's rows grew 31 px each when its price summary filled in: a grid row stretches its other column
+- kind: design
+- rule: A two-column grid whose side column grows after load (a live summary, a price) takes `align-items: start`, and a grid inside the main column `align-content: start`, or the main column's rows share the growth.
+- applies_to: other: CSS grid layouts with a form beside a summary, sticky or not
+- packages: tailwindcss@4.3.3
+- assumed: the form's rows are as tall as their content.
+- happened: CLS 0.0138 (English) and 0.0158 (Persian) at 1440 on `/admin/bookings/TRV-W4CA9N/edit`; a probe read the step's title 52 → 83 px, its hint 26 → 57, its fields 57 → 88, the nav 63 → 94: every row exactly 31 px taller, when the summary beside it received its lines.
+- why: `.kit-wizard-main` (P7a's form kit) is a grid with the default `align-items: stretch`, so the body stretched to the aside's new height, and the body, itself a grid with `align-content: normal`, spread the extra height over its auto rows.
+- fix: `styles/kit-forms.css`: `.kit-wizard-main { align-items: start }`, `.kit-wizard-body { align-content: start }`; and the edit's summary shows the booking's own lines and total until the first preview returns (an unchanged preview repeats them).
+- check: the next weight run: the edit page CLS 0.00000 at 1440 and 390 in English, the new-booking page 0.00000 in English.
+- evidence: `.cache/probe/edit-shift.mts` (each block's top and height early and settled) and the weight runs.
+- snippet:
+  ```css
+  .kit-wizard-main { display: grid; align-items: start; }
+  .kit-wizard-body { display: grid; align-content: start; }
+  ```
+
+## P7b.13 — Whatever arrives after the first paint needs its place held at its own size: counts, "Updated now", a calendar loaded on demand
+- kind: design
+- rule: For each piece that fills in after load, hold its place at the size it will have: an empty pill as wide as three digits for a count, the invisible "Updated now" for the time stamp, a box of the loaded calendar's height (always six weeks) for a picker that loads on demand, and a minimum width for a count line that can read "636 of 713 departures".
+- applies_to: other: console toolbars, page headers and side panels whose numbers come from a query
+- packages: react-day-picker@10.0.2, @daypicker/persian@10.0.2
+- assumed: a few pixels of tabs widening when their counts come in don't count, and a skeleton of any size is fine for a lazy calendar.
+- happened: the bookings list moved at about 1 s (CLS 0.0047): five view tabs each 32 px wider as their counts arrived, "Updated now" pushing the page's actions 77 px, and the filters 16 px left when "320 bookings" replaced an empty count. On the Persian calendars the Jalali month arrived behind a 344 by 320 px skeleton in a 272 px column, so the filters under it moved 47 px (0.0023); the loaded calendar was 298 px wide, 26 px over its column.
+- why: the counts are a second query; the time stamp waits for the data and the clock; `next/dynamic` draws P1's skeleton for the Persian calendar, sized for a popover, not this column.
+- fix: `TableView.count` is `null` while counting (an empty pill, `min-inline-size: 2rem`, with a no-break space for its line); `PageHeader` keeps "Updated now" in place, invisible, until both arrive; `.dt-count` keeps 9rem from 40rem up; the mini calendars sit in `.ops-mini-box` (22.5rem tall, the skeleton filling it), with `fixedWeeks` and 36 px cells so they fit the 17rem column.
+- check: the weight run on the next plain build: CLS 0.00000 on the bookings list, both calendars and the board in both languages at 390 and 1440; the probe `.cache/probe/mini.mts` reads the box 272 by 360 in both languages.
+- evidence: `.cache/probe/cls.mts` (layout-shift entries with each source's rectangles) before and after.
+- snippet:
+  ```tsx
+  {view.count === null ? <span className="dt-view-count" aria-hidden="true" /> : <span className="dt-view-count">{formatNumber(locale, view.count)}</span>}
+  ```
+
+## P7b.14 — A sort of 320 bookings took 160 to 320 ms to paint with only 21 rows drawn: the table's state changes now run as transitions
+- kind: design
+- rule: A press that re-renders a large client view (a sort, a filter, a saved view) sets its state inside `startTransition`, so the press paints at once and the new rows follow without holding the frame; and a formatter (`Intl.NumberFormat`, `DateTimeFormat`, `RelativeTimeFormat`, `PluralRules`) is made once per locale and options, never per call. Judge INP on several readings, never one.
+- applies_to: other: React 19 data tables with URL state (nuqs), console lists with many formatted numbers
+- packages: react@19.3.1, nuqs@2.10.2, @tanstack/react-table@9.3.1
+- assumed: with the table virtualized (21 rows at 1440, 8 cards at 390) a sort was cheap; one INP reading per interaction was enough.
+- happened: one reading of the list sort read 152 ms, the next 232, then 488; five readings each gave medians of 160 to 320 ms for the sort and 72 to 240 for the status facet, against 200. A CPU profile of one sort showed no hot spot: React's render, TanStack's row models, about 43 ms of garbage collection, and 22 ms in P1's `formatNumber`, which built a new `Intl.NumberFormat` on every call.
+- why: the sort's state is the address (nuqs), and its update re-rendered the page synchronously inside the click, so the next paint waited for all of it; every number on the page also paid for a fresh formatter.
+- fix: `components/data-table/data-table.tsx`: `onSortingChange`, `onColumnFiltersChange` and `applyView` call `setUrl` inside `startTransition`; `lib/i18n/format.ts` keeps each formatter in a map keyed by kind, locale and options. `scripts/qa/ops.mts inp` takes `QA_REPEAT` and prints the median and the worst.
+- check: `QA_REPEAT=5 npx tsx scripts/qa/ops.mts inp` on the next plain build: the sort's medians 24 to 48 ms, the facet's 32 to 56, the timeline switch 88 to 120, every interaction's median under 125 ms in both languages at 390 and 1440.
+- evidence: `.cache/probe/profile.mts` (a CPU profile of one press) and the INP runs before and after.
+- snippet:
+  ```tsx
+  onSortingChange: (updater) => {
+    const next = typeof updater === "function" ? updater(sorting) : updater
+    startTransition(() => void setUrl({ sort: encodeSort(next) || null }))
+  },
+  ```

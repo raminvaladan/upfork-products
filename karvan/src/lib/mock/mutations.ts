@@ -1,20 +1,24 @@
 import { ApiError } from "@/lib/api/errors"
 import { collectionOf, updateOverlay } from "@/lib/api/overlay-store"
-import { addMonths, demoToday, diffDays, nowInstant } from "@/lib/clock"
+import { addMonths, demoToday, diffDays, monthOf, nowInstant, type ISODate } from "@/lib/clock"
 import { chargedAmount, chargedUnits, RATES } from "@/lib/currency"
 import { byId, type CollectionName, type Db, type RowOf } from "@/lib/mock/db"
 import { SARA_ID } from "@/lib/mock/ids"
 import { codeOf } from "@/lib/mock/rng"
-import { amendSchedule, couponProblem, paymentSchedule, quote, refundPct, requote, type PaymentPlan, type Quote, type QuoteExtra, type RequoteChange } from "@/lib/pricing"
-import type { Extra, TourCore } from "@/lib/schemas/catalog"
-import type { Booking, GiftCard, Invoice, Lead, Payment, PaymentMethod, Refund, Review, ScheduleItem } from "@/lib/schemas/commerce"
+import { amendSchedule, couponProblem, paymentSchedule, quote, refundPct, requote, roundPrice, type PaymentPlan, type Quote, type QuoteAdjustment, type QuoteExtra, type RequoteChange } from "@/lib/pricing"
+import type { Blackout, Departure, Extra, TourCore } from "@/lib/schemas/catalog"
+import type { Booking, BookingPricing, GiftCard, Invoice, Lead, Payment, PaymentMethod, Refund, Review, ScheduleItem } from "@/lib/schemas/commerce"
 import type { DisplayCurrency } from "@/lib/schemas/common"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
 import type { Application, Customer, RewardEvent, SavedPaymentMethod, Traveler, TravelDocument, WishlistCollection } from "@/lib/schemas/people"
 import { EARN_WAYS, POINT_CENTS, REDEEM_CATALOG } from "@/lib/account/programme"
+import { judgeMove, type MoveFacts } from "@/lib/admin/booking-flow"
+import { consoleAdjustments, pricingTouched, samePricing } from "@/lib/admin/console-price"
+import { recurrenceDates, type RecurrenceRule } from "@/lib/admin/recurrence"
+import { buildDeparture, departureId } from "@/lib/mock/gen/departures"
 import { rewardLabels } from "@/lib/mock/content/phrases/ops"
 
-import { bookingMoney, couponView, departureById, giftCardView, offeredExtraIds } from "./selectors/core"
+import { bookingMoney, couponView, departureById, giftCardView, offeredExtraIds, seatsOf } from "./selectors/core"
 
 /**
  * What a visitor can change. Each function checks against the live book, writes only to the overlay, and returns the new
@@ -54,7 +58,7 @@ export function removeRecord<K extends CollectionName>(name: K, id: string) {
   })
 }
 
-const audit = (action: AuditEvent["action"], entityType: AuditEvent["entityType"], entityId: string, actorId = SYSTEM_ACTOR): AuditEvent => ({
+const audit = (action: AuditEvent["action"], entityType: AuditEvent["entityType"], entityId: string, actorId = SYSTEM_ACTOR, detail?: AuditEvent["detail"]): AuditEvent => ({
   id: `aud-${freshId("v")}`,
   actorId,
   action,
@@ -62,6 +66,7 @@ const audit = (action: AuditEvent["action"], entityType: AuditEvent["entityType"
   entityId,
   ip: "192.0.2.1",
   createdAt: nowInstant(),
+  ...(detail ? { detail } : {}),
 })
 
 const notify = (recipientId: string, kind: Notification["kind"], title: Notification["title"], body: Notification["body"], href: string): Notification => ({
@@ -167,7 +172,8 @@ export type NewBooking = {
   singleRooms: number
   extraIds: string[]
   couponCode?: string | null
-  pay: "deposit" | "full" | "none"
+  /** "none" writes a payment that waits for the money (a transfer); "link" writes none: a payment link was sent instead (P7b). */
+  pay: "deposit" | "full" | "none" | "link"
   method: PaymentMethod
   channel?: Booking["channel"]
   /** How it's split. Without one, `pay` decides: "full" is all at once, and anything else a deposit and a balance. */
@@ -183,6 +189,18 @@ export type NewBooking = {
   billing?: Invoice["billing"]
   /** A guest's record, written with the booking: the customer doesn't exist until now. */
   newCustomer?: Customer
+  // The console's wizard (P7b). The price is still `quote`'s: these are its inputs, not a second sum.
+  /** Staff's seat price instead of the departure's, audited with its reason. */
+  unitPriceCents?: number
+  adjustments?: readonly QuoteAdjustment[]
+  agentId?: string | null
+  assigneeId?: string
+  /** Who made it, for the audit: the console's staff member. Without one, the checkout's system actor. */
+  actorId?: string
+  /** What the audit says beside "created": a reason for a price change, the booking it was duplicated from. */
+  auditDetail?: AuditEvent["detail"]
+  pricing?: Booking["pricing"]
+  notes?: Booking["notes"]
 }
 
 /** A reference nobody else has: B17's alphabet, drawn until it's free. */
@@ -222,7 +240,7 @@ export function createBooking(db: Db, input: NewBooking): Booking {
   if (input.couponCode && (!coupon || coupon.startsAt > db.today || coupon.endsAt < db.today)) throw new ApiError("invalid", "This code isn't valid")
   const extras: QuoteExtra[] = input.extraIds.map((id) => byId(db.extras, id) as Extra)
   const priced = quote({
-    unitPriceCents: departure.effectivePriceCents,
+    unitPriceCents: input.unitPriceCents ?? departure.effectivePriceCents,
     singleSupplementCents: tour.singleSupplementCents,
     adults: input.adults,
     children: input.children,
@@ -230,6 +248,7 @@ export function createBooking(db: Db, input: NewBooking): Booking {
     singleRooms: input.singleRooms,
     extras,
     coupon,
+    adjustments: input.adjustments,
   })
   const today = demoToday()
   const now = nowInstant()
@@ -241,7 +260,7 @@ export function createBooking(db: Db, input: NewBooking): Booking {
   // The card pays first. What it doesn't cover of today's part is what the method pays, now or when the money arrives.
   const giftCents = gift ? Math.min(first.amountCents, gift.balanceCents) : 0
   const restCents = first.amountCents - giftCents
-  const paidNow = giftCents + (input.pay === "none" ? 0 : restCents)
+  const paidNow = giftCents + (input.pay === "none" || input.pay === "link" ? 0 : restCents)
   const ref = freshRef(db)
   const status: Booking["status"] = paidNow >= total ? "fully_paid" : paidNow >= first.amountCents ? "deposit_paid" : "pending"
   const currency = input.currency ?? customer.currency
@@ -262,14 +281,15 @@ export function createBooking(db: Db, input: NewBooking): Booking {
     schedule,
     status,
     channel: input.channel ?? "direct",
-    agentId: null,
-    assigneeId: SYSTEM_ACTOR,
+    agentId: input.agentId ?? null,
+    assigneeId: input.assigneeId ?? SYSTEM_ACTOR,
     couponId: priced.discountCents > 0 && coupon ? coupon.id : null,
     currency,
     createdAt: now,
     cancelledAt: null,
-    notes: [],
+    notes: input.notes ?? [],
     ...(input.draftId ? { draftId: input.draftId } : {}),
+    ...(input.pricing ? { pricing: input.pricing } : {}),
   }
   updateOverlay((draft) => {
     if (input.newCustomer) collectionOf(draft, "customers").created[customer.id] = customer as unknown as Record<string, unknown> & { id: string }
@@ -294,14 +314,14 @@ export function createBooking(db: Db, input: NewBooking): Booking {
     const charged = (cents: number) => (exact ? chargedUnits(cents, currency) : chargedAmount(cents, currency))
     const giftCharged = exact ? chargedUnits(giftCents, currency) : chargedAmount(giftCents, currency)
     if (gift && giftCents > 0) addPayment({ ...makePayment(booking, giftCents, "gift_card", first.kind), reference: gift.code, giftCardId: gift.id, chargedAmount: giftCharged })
-    if (restCents > 0) {
+    if (restCents > 0 && input.pay !== "link") {
       const rest = makePayment(booking, restCents, input.method, first.kind)
       const chargedRest = gift && exact ? charged(first.amountCents) - giftCharged : charged(restCents)
       // A method that waits for the money writes a row that says so: nothing in the ledger, seats only held, until someone sees it arrive.
       const waitingReference = input.method === "bank_transfer" ? `TRF-${ref.slice(4)}` : input.method === "usdt" ? `TRC20-${ref.slice(4)}` : null
       addPayment({ ...rest, status: input.pay === "none" ? "pending" : "succeeded", chargedAmount: chargedRest, reference: input.reference ?? waitingReference ?? rest.reference })
     }
-    const event = audit("booking.created", "booking", ref)
+    const event = audit("booking.created", "booking", ref, input.actorId ?? SYSTEM_ACTOR, input.auditDetail)
     collectionOf(draft, "audit").created[event.id] = event
     const notice = notify(customer.id, "booking", { en: "Your booking is in", fa: "رزروتان ثبت شد" }, { en: `Reference ${ref}. We'll be in touch with the next steps.`, fa: `شماره رزرو ${ref}. برای قدم‌های بعدی با شما تماس می‌گیریم.` }, `/account/trips/${ref}`)
     collectionOf(draft, "notifications").created[notice.id] = notice
@@ -508,14 +528,14 @@ function makePayment(booking: Pick<Booking, "id" | "customerId" | "currency">, a
   }
 }
 
-export function recordPayment(db: Db, bookingId: string, amountCents: number, method: PaymentMethod): Payment {
+export function recordPayment(db: Db, bookingId: string, amountCents: number, method: PaymentMethod, actorId = SYSTEM_ACTOR, reference?: string): Payment {
   const booking = byId(db.bookings, bookingId)
   if (!booking) throw new ApiError("not_found", `booking ${bookingId}`)
   const money = bookingMoney(db, booking)
   if (booking.status === "cancelled") throw new ApiError("invalid", "This booking is cancelled")
   if (amountCents <= 0 || amountCents > money.dueCents) throw new ApiError("invalid", "The amount doesn't fit what's due")
   const kind: Payment["kind"] = amountCents === booking.totalCents ? "full" : money.paidCents === 0 ? "deposit" : "balance"
-  const made = makePayment(booking, amountCents, method, kind)
+  const made = { ...makePayment(booking, amountCents, method, kind), ...(reference ? { reference } : {}) }
   // The last payment on a booking made at checkout closes it to the cent: what was shown as the total, less what has been charged.
   const closes = Boolean(booking.draftId) && amountCents === money.dueCents
   const chargedSoFar = db.payments.filter((item) => item.bookingId === bookingId && item.status === "succeeded").reduce((sum, item) => sum + item.chargedAmount, 0)
@@ -525,21 +545,23 @@ export function recordPayment(db: Db, bookingId: string, amountCents: number, me
     const bookings = collectionOf(draft, "bookings")
     const status: Booking["status"] = money.paidCents + amountCents >= booking.totalCents ? "fully_paid" : "deposit_paid"
     bookings.patched[bookingId] = { ...bookings.patched[bookingId], status }
-    const event = audit("payment.recorded", "payment", payment.id)
+    const event = audit("payment.recorded", "payment", payment.id, actorId, { booking: bookingId, amount: amountCents, method, from: booking.status, to: status })
     collectionOf(draft, "audit").created[event.id] = event
   })
   return payment
 }
 
 /** Cancels a booking: its seats go back at once, and the policy decides what's owed back. */
-export function cancelBooking(db: Db, bookingId: string, reason: Refund["reason"]): { booking: Booking; refund: Refund | null } {
+export function cancelBooking(db: Db, bookingId: string, reason: Refund["reason"], options: { pct?: number; actorId?: string } = {}): { booking: Booking; refund: Refund | null } {
   const booking = byId(db.bookings, bookingId)
   if (!booking) throw new ApiError("not_found", `booking ${bookingId}`)
   if (booking.status === "cancelled" || booking.status === "completed") throw new ApiError("invalid", "This booking can't be cancelled")
   const now = nowInstant()
   const money = bookingMoney(db, booking)
   const tour = byId(db.tours, booking.tourId) as TourCore
-  const pct = refundPct(diffDays(demoToday(), booking.startDate), tour.freeCancellation)
+  // The policy's share (§8.3), unless staff choose another: the console shows both, and the audit keeps which.
+  const policy = refundPct(diffDays(demoToday(), booking.startDate), tour.freeCancellation)
+  const pct = options.pct === undefined ? policy : Math.max(0, Math.min(100, Math.round(options.pct)))
   const paymentRow = db.payments.find((payment) => payment.bookingId === bookingId && payment.status === "succeeded")
   const refund: Refund | null =
     paymentRow && money.paidCents > 0 && pct > 0
@@ -560,7 +582,7 @@ export function cancelBooking(db: Db, bookingId: string, reason: Refund["reason"
     const bookings = collectionOf(draft, "bookings")
     bookings.patched[bookingId] = { ...bookings.patched[bookingId], status: "cancelled", cancelledAt: now }
     if (refund) collectionOf(draft, "refunds").created[refund.id] = refund
-    const event = audit("booking.status_changed", "booking", bookingId)
+    const event = audit("booking.status_changed", "booking", bookingId, options.actorId ?? SYSTEM_ACTOR, { from: booking.status, to: "cancelled", pct, policy, refund: refund?.amountCents ?? 0 })
     collectionOf(draft, "audit").created[event.id] = event
   })
   return { booking: { ...booking, status: "cancelled", cancelledAt: now }, refund }
@@ -578,12 +600,19 @@ function ownChangeable(db: Db, bookingId: string, customerId: string) {
 
 export const extraUnits = (db: Pick<Db, "extras">) => Object.fromEntries(db.extras.map((extra) => [extra.id, extra.unit])) as Record<string, Extra["unit"]>
 
-/** A new price on a booking: the lines, the total, the schedule by `amendSchedule`, the status by what's paid, and a refund when what's paid is now more than the price. */
-function applyPrice(db: Db, booking: Booking, priced: Quote, patch: Partial<Booking>): { booking: Booking; refund: Refund | null } {
+/** What a new price does to a booking, written nowhere: the schedule by `amendSchedule`, the status by what's paid, and what comes back. The console's confirm shows this, and `applyPrice` writes exactly it. */
+export function priceChange(db: Db, booking: Booking, priced: Quote) {
   const money = bookingMoney(db, booking)
   const { schedule, refundCents } = amendSchedule(booking.schedule, money.paidCents, priced.totalCents, demoToday())
   const paidUp = money.paidCents >= priced.totalCents
   const status: Booking["status"] = booking.status === "deposit_paid" || booking.status === "fully_paid" ? (paidUp ? "fully_paid" : "deposit_paid") : booking.status
+  return { lines: priced.lines, schedule, refundCents, status, paidCents: money.paidCents, totalBefore: booking.totalCents, totalAfter: priced.totalCents, dueAfter: Math.max(0, priced.totalCents - money.paidCents) }
+}
+export type PriceChange = ReturnType<typeof priceChange>
+
+/** A new price on a booking: the lines, the total, the schedule by `amendSchedule`, the status by what's paid, and a refund when what's paid is now more than the price. */
+function applyPrice(db: Db, booking: Booking, priced: Quote, patch: Partial<Booking>, actorId = booking.customerId, action: AuditEvent["action"] = "booking.edited", detail?: AuditEvent["detail"]): { booking: Booking; refund: Refund | null } {
+  const { schedule, refundCents, status } = priceChange(db, booking, priced)
   const paymentRow = db.payments.find((payment) => payment.bookingId === booking.id && payment.status === "succeeded")
   const refund: Refund | null =
     refundCents > 0 && paymentRow
@@ -594,7 +623,7 @@ function applyPrice(db: Db, booking: Booking, priced: Quote, patch: Partial<Book
     const bookings = collectionOf(draft, "bookings")
     bookings.patched[booking.id] = { ...bookings.patched[booking.id], ...patch, lines: priced.lines, totalCents: priced.totalCents, schedule, status }
     if (refund) collectionOf(draft, "refunds").created[refund.id] = refund
-    const event = audit("booking.edited", "booking", booking.id, booking.customerId)
+    const event = audit(action, "booking", booking.id, actorId, { ...detail, totalBefore: booking.totalCents, totalAfter: priced.totalCents, refund: refund?.amountCents ?? 0 })
     collectionOf(draft, "audit").created[event.id] = event
   })
   return { booking: next, refund }
@@ -637,15 +666,40 @@ export function saveBookingTraveler(db: Db, bookingId: string, customerId: strin
   return { traveler, ...applyPrice(db, booking, requote(booking.lines, extraUnits(db), party), { travelerIds, ...party }) }
 }
 
-/** Another date of the same tour, at its own price, re-priced by `requote`: the fare difference the Manage tab showed. */
-export function moveBookingDates(db: Db, bookingId: string, customerId: string, departureId: string) {
-  const booking = ownChangeable(db, bookingId, customerId)
+/** A booking staff may change (the console, P7b): any customer's, neither cancelled nor over. */
+function changeable(db: Db, bookingId: string) {
+  const booking = byId(db.bookings, bookingId)
+  if (!booking) throw new ApiError("not_found", `booking ${bookingId}`)
+  if (booking.status === "cancelled" || booking.status === "completed") throw new ApiError("invalid", "This booking can't be changed")
+  return booking
+}
+
+/** The new price and dates of a move, before anything is written: My Karvan's Manage tab and the console's confirm both run this. */
+function moveQuote(db: Db, booking: Booking, departureId: string) {
   const departure = departureById(db, departureId)
   const seats = booking.adults + booking.children + booking.infants
   if (!departure || departure.tourId !== booking.tourId || departure.cancelled || departure.startDate <= demoToday() || departure.id === booking.departureId) throw new ApiError("invalid", "That date can't be booked")
   if (departure.seatsLeft < seats) throw new ApiError("invalid", "Not enough seats on that date")
   const change: RequoteChange = { unitPriceCents: departure.salePriceCents ?? departure.priceCents }
-  return applyPrice(db, booking, requote(booking.lines, extraUnits(db), change), { departureId: departure.id, startDate: departure.startDate, endDate: departure.endDate })
+  return { departure, priced: requote(booking.lines, extraUnits(db), change) }
+}
+
+/** What a move would do (the calendar's confirm, P7b): the same `requote` and `amendSchedule` the move itself runs, written nowhere. */
+export function previewMove(db: Db, bookingId: string, departureId: string) {
+  const booking = changeable(db, bookingId)
+  const { departure, priced } = moveQuote(db, booking, departureId)
+  return { ...priceChange(db, booking, priced), departure: { id: departure.id, startDate: departure.startDate, endDate: departure.endDate, seatsLeft: departure.seatsLeft } }
+}
+
+/**
+ * Another date of the same tour, at its own price, re-priced by `requote`: the fare difference the Manage tab showed. A traveler moves their
+ * own (`customerId`); staff move anyone's (`customerId` null, P7b) by the same sum, audited as theirs.
+ */
+export function moveBookingDates(db: Db, bookingId: string, customerId: string | null, departureId: string, actorId?: string) {
+  const booking = customerId === null ? changeable(db, bookingId) : ownChangeable(db, bookingId, customerId)
+  const { departure, priced } = moveQuote(db, booking, departureId)
+  const detail = { from: booking.departureId, to: departure.id, fromDate: booking.startDate, toDate: departure.startDate }
+  return applyPrice(db, booking, priced, { departureId: departure.id, startDate: departure.startDate, endDate: departure.endDate }, actorId ?? booking.customerId, customerId === null ? "booking.rescheduled" : "booking.edited", detail)
 }
 
 /** The first message about a trip: a thread with the trip's own coordinator, in the reader's language. Later ones go through `sendThreadMessage`. */
@@ -689,17 +743,20 @@ export function replyOwnThread(db: Db, threadId: string, customerId: string, bod
   return sendThreadMessage(db, threadId, "customer", body)
 }
 
-export function setBookingStatus(db: Db, bookingId: string, status: Booking["status"]) {
+export function setBookingStatus(db: Db, bookingId: string, status: Booking["status"], actorId = SYSTEM_ACTOR) {
+  const before = byId(db.bookings, bookingId)
   const updated = updateRecord(db, "bookings", bookingId, { status })
-  const event = audit("booking.status_changed", "booking", bookingId)
-  createRecord("audit", event)
+  createRecord("audit", audit("booking.status_changed", "booking", bookingId, actorId, { from: before?.status ?? null, to: status }))
   return updated
 }
 
 export function addBookingNote(db: Db, bookingId: string, staffId: string, body: Booking["notes"][number]["body"]) {
   const booking = byId(db.bookings, bookingId)
   if (!booking) throw new ApiError("not_found", `booking ${bookingId}`)
-  return updateRecord(db, "bookings", bookingId, { notes: [...booking.notes, { staffId, body, createdAt: nowInstant() }] })
+  if (!body.en.trim()) throw new ApiError("invalid", "A note needs words")
+  const updated = updateRecord(db, "bookings", bookingId, { notes: [...booking.notes, { staffId, body, createdAt: nowInstant() }] })
+  createRecord("audit", audit("booking.note_added", "booking", bookingId, staffId))
+  return updated
 }
 
 export function decideRefund(db: Db, refundId: string, decision: "completed" | "rejected", staffId: string) {
@@ -989,3 +1046,407 @@ export function rateOwnThread(db: Db, threadId: string, customerId: string, scor
   return updateRecord(db, "threads", threadId, { satisfaction: score })
 }
 
+
+// ---- The console (P7b): staff's changes to bookings and departures ------------------------------------------------------------
+// Each writes through the overlay with its audit event and reuses the book's own sums: `quote` for a new booking (the checkout's), `requote`
+// and `amendSchedule` for a changed one (My Karvan's), `refundPct` for a cancellation. A second way to price, schedule or cancel would be a bug.
+
+/** The next free ticket number; `offset` keeps a batch of new threads from sharing one, since the batch reads one snapshot of the book. */
+const nextTicket = (db: Db, offset = 0) => `TCK-${String(db.threads.reduce((top, thread) => Math.max(top, Number(thread.id.slice(4)) || 0), 0) + 1 + offset).padStart(4, "0")}`
+
+type Words = { en: string; fa: string }
+
+export type StaffMessage = {
+  channel: "email" | "whatsapp"
+  /** In both languages when it's a template's; what staff typed when not. The traveler's language picks. */
+  subject: Words | string
+  body: Words | string
+  template: string | null
+}
+const inLanguage = (text: Words | string, language: "en" | "fa") => (typeof text === "string" ? text : text[language])
+
+/**
+ * A message about a booking, written into its conversation with the traveler and logged on the booking: the console sends nothing (P7b). Sara
+ * sees it on her messages page and as a notification, as she would a real one.
+ */
+function writeBookingMessage(db: Db, booking: Booking, message: StaffMessage, staffId: string, offset: number): Thread {
+  const customer = byId(db.customers, booking.customerId)
+  const language: "en" | "fa" = customer?.locale === "fa" ? "fa" : "en"
+  const subject = inLanguage(message.subject, language).trim().slice(0, 120)
+  const body = inLanguage(message.body, language).trim()
+  if (!body) throw new ApiError("invalid", "A message needs words")
+  const entry = { id: `msg-${freshId("v")}`, from: "staff" as const, staffId, body, createdAt: nowInstant(), channel: message.channel, ...(message.template ? { template: message.template } : {}) }
+  const existing = db.threads
+    .filter((thread) => thread.bookingId === booking.id && thread.customerId === booking.customerId)
+    .sort((a, b) => (b.messages.at(-1)?.createdAt ?? "").localeCompare(a.messages.at(-1)?.createdAt ?? ""))[0]
+  const thread = existing
+    ? updateRecord(db, "threads", existing.id, { messages: [...existing.messages, entry], status: "waiting", unreadByCustomer: true, unreadByStaff: false })
+    : createRecord("threads", {
+        id: nextTicket(db, offset),
+        customerId: booking.customerId,
+        bookingId: booking.id,
+        language,
+        subject: subject || booking.id,
+        topic: "booking",
+        priority: "normal",
+        status: "waiting",
+        assigneeId: booking.assigneeId,
+        satisfaction: null,
+        unreadByStaff: false,
+        unreadByCustomer: true,
+        messages: [entry],
+      } satisfies Thread)
+  createRecord("notifications", notify(booking.customerId, "booking", { en: "A message about your trip", fa: "پیامی دربارهٔ سفرتان" }, { en: subject, fa: subject }, `/account/messages/${thread.id}`))
+  createRecord("audit", audit("booking.message_sent", "booking", booking.id, staffId, { channel: message.channel, template: message.template, thread: thread.id }))
+  return thread
+}
+
+/** One or many bookings' messages (the composer, Send confirmation, the bulk reminder, a departure's "message all"), each its own logged row. */
+export function sendBookingMessages(db: Db, items: readonly { bookingId: string; message: StaffMessage }[], staffId: string): Thread[] {
+  let fresh = 0
+  return items.map((item) => {
+    const booking = byId(db.bookings, item.bookingId)
+    if (!booking) throw new ApiError("not_found", `booking ${item.bookingId}`)
+    const hasThread = db.threads.some((thread) => thread.bookingId === booking.id && thread.customerId === booking.customerId)
+    return writeBookingMessage(db, booking, item.message, staffId, hasThread ? 0 : fresh++)
+  })
+}
+
+export function assignBookings(db: Db, bookingIds: readonly string[], assigneeId: string, staffId: string) {
+  if (!byId(db.staff, assigneeId)) throw new ApiError("not_found", `staff ${assigneeId}`)
+  return bookingIds.map((id) => {
+    const before = byId(db.bookings, id)
+    if (!before) throw new ApiError("not_found", `booking ${id}`)
+    const row = updateRecord(db, "bookings", id, { assigneeId })
+    createRecord("audit", audit("booking.assigned", "booking", id, staffId, { from: before.assigneeId, to: assigneeId }))
+    return row
+  })
+}
+
+/** What the status machine needs to know about a booking (`lib/admin/booking-flow.ts`). */
+export function moveFactsOf(db: Db, booking: Booking): MoveFacts {
+  const money = bookingMoney(db, booking)
+  return { firstPartCents: booking.schedule[0]?.amountCents ?? booking.totalCents, paidCents: money.paidCents, dueCents: money.dueCents, endDate: booking.endDate, today: demoToday() }
+}
+
+/** A status change by hand (the board, the detail page): only the moves `judgeMove` allows. Money and cancellations have their own doors. */
+export function moveBookingStatus(db: Db, bookingId: string, to: Booking["status"], staffId: string) {
+  const booking = byId(db.bookings, bookingId)
+  if (!booking) throw new ApiError("not_found", `booking ${bookingId}`)
+  const verdict = judgeMove(booking.status, to, moveFactsOf(db, booking))
+  if (verdict.kind !== "allowed") throw new ApiError("invalid", `Not a move by hand: ${verdict.kind === "forbidden" ? verdict.reason : verdict.kind}`)
+  return setBookingStatus(db, bookingId, to, staffId)
+}
+
+/** The bulk bar's "Change status": each booking the machine allows moves; the others stay, each with its reason, for the page to say. */
+export function changeBookingStatuses(db: Db, bookingIds: readonly string[], to: Booking["status"], staffId: string) {
+  const done: string[] = []
+  const skipped: { id: string; reason: string }[] = []
+  for (const id of bookingIds) {
+    const booking = byId(db.bookings, id)
+    if (!booking) {
+      skipped.push({ id, reason: "missing" })
+      continue
+    }
+    const verdict = judgeMove(booking.status, to, moveFactsOf(db, booking))
+    if (verdict.kind === "allowed") {
+      setBookingStatus(db, id, to, staffId)
+      done.push(id)
+    } else skipped.push({ id, reason: verdict.kind === "forbidden" ? verdict.reason : verdict.kind })
+  }
+  return { done, skipped }
+}
+
+/** What can still go back to the traveler: what's been paid, less refunds out and refunds already waiting. */
+export function refundRoom(db: Db, booking: Booking) {
+  const money = bookingMoney(db, booking)
+  const waiting = db.refunds.filter((refund) => refund.bookingId === booking.id && refund.status === "pending").reduce((sum, refund) => sum + refund.amountCents, 0)
+  return Math.max(0, money.paidCents - money.refundedCents - waiting)
+}
+
+/** A refund from the booking's page: a `refunds` row waiting for its decision, where the action center, the badge and the inbox see it at once. */
+export function requestRefund(db: Db, bookingId: string, amountCents: number, reason: Words, staffId: string): Refund {
+  const booking = byId(db.bookings, bookingId)
+  if (!booking) throw new ApiError("not_found", `booking ${bookingId}`)
+  if (!Number.isInteger(amountCents) || amountCents <= 0 || amountCents > refundRoom(db, booking)) throw new ApiError("invalid", "The amount doesn't fit what's been paid")
+  if (!reason.en.trim()) throw new ApiError("invalid", "A refund needs its reason")
+  const paymentRow = db.payments.find((payment) => payment.bookingId === bookingId && payment.status === "succeeded")
+  if (!paymentRow) throw new ApiError("invalid", "Nothing has been paid")
+  const refund: Refund = { id: `rfd-${freshId("v")}`, bookingId, customerId: booking.customerId, paymentId: paymentRow.id, amountCents, status: "pending", reason, requestedAt: nowInstant(), processedAt: null, processedBy: null }
+  createRecord("refunds", refund)
+  createRecord("audit", audit("refund.requested", "refund", refund.id, staffId, { booking: bookingId, amount: amountCents }))
+  return refund
+}
+
+export type ConsoleBookingInput = {
+  /** Made once per wizard: a second press of Create finds the booking the first made (the checkout's rule, P5a). */
+  draftId: string
+  customerId: string | null
+  newCustomer: { name: string; email: string; phone: string; countryCode: string; locale: "en" | "fa" } | null
+  departureId: string
+  adults: number
+  children: number
+  infants: number
+  singleRooms: number
+  travelerIds: string[]
+  extraIds: string[]
+  couponCode: string | null
+  pricing: BookingPricing
+  pay: "deposit" | "full" | "link" | "none"
+  method: PaymentMethod
+  channel: Booking["channel"]
+  agentId: string | null
+  assigneeId: string
+  duplicatedFrom: string | null
+  note: string | null
+}
+
+/** A booking made in the console's wizard (§10.4): the checkout's shape, its own `draftId`, priced by the same `quote` with staff's inputs. */
+export function createConsoleBooking(db: Db, input: ConsoleBookingInput, staffId: string): Booking {
+  const already = db.bookings.find((item) => item.draftId === input.draftId)
+  if (already) return already
+  if (pricingTouched(input.pricing) && !(input.pricing.reason ?? "").trim()) throw new ApiError("invalid", "A price changed by hand needs its reason")
+  const departure = departureById(db, input.departureId)
+  if (!departure) throw new ApiError("not_found", `departure ${input.departureId}`)
+  const tour = byId(db.tours, departure.tourId) as TourCore
+  const offered = offeredExtraIds(tour)
+  if (input.extraIds.some((id) => !offered.includes(id))) throw new ApiError("invalid", "An extra this tour doesn't offer")
+  if (input.agentId && !byId(db.agents, input.agentId)) throw new ApiError("not_found", `agent ${input.agentId}`)
+  if (!byId(db.staff, input.assigneeId)) throw new ApiError("not_found", `staff ${input.assigneeId}`)
+  let newCustomer: Customer | undefined
+  if (!input.customerId) {
+    const fresh = input.newCustomer
+    if (!fresh || !fresh.name.trim() || !fresh.email.includes("@")) throw new ApiError("invalid", "A new customer needs a name and an e-mail")
+    const id = `cus-${freshId("v")}`
+    newCustomer = {
+      id,
+      name: { en: fresh.name.trim(), fa: fresh.name.trim() },
+      email: fresh.email.trim(),
+      phone: fresh.phone.trim(),
+      countryCode: fresh.countryCode,
+      city: { en: "", fa: "" },
+      locale: fresh.locale,
+      currency: "USD",
+      avatarSeed: id,
+      tags: [],
+      preferences: { styles: [], note: null },
+      referredBy: null,
+      source: input.channel === "agents" ? "agents" : "direct",
+      createdAt: nowInstant(),
+      deactivated: false,
+    } as Customer
+  } else if (!byId(db.customers, input.customerId)) throw new ApiError("not_found", `customer ${input.customerId}`)
+  const pricing: BookingPricing = { ...input.pricing, reason: (input.pricing.reason ?? "").trim() || null }
+  const note = input.note?.trim()
+  return createBooking(db, {
+    customerId: input.customerId ?? (newCustomer as Customer).id,
+    departureId: input.departureId,
+    adults: input.adults,
+    children: input.children,
+    infants: input.infants,
+    travelerIds: input.travelerIds,
+    singleRooms: input.singleRooms,
+    extraIds: input.extraIds,
+    couponCode: input.couponCode,
+    pay: input.pay,
+    method: input.method,
+    channel: input.channel,
+    currency: "USD",
+    draftId: input.draftId,
+    newCustomer,
+    unitPriceCents: pricing.unitPriceCents ?? undefined,
+    adjustments: consoleAdjustments(pricing),
+    agentId: input.agentId,
+    assigneeId: input.assigneeId,
+    actorId: staffId,
+    auditDetail: { duplicatedFrom: input.duplicatedFrom, reason: pricing.reason, pay: input.pay },
+    pricing: pricingTouched(pricing) ? pricing : undefined,
+    notes: note ? [{ staffId, body: { en: note, fa: note }, createdAt: nowInstant() }] : [],
+  })
+}
+
+export type BookingEdit = {
+  departureId: string
+  adults: number
+  children: number
+  infants: number
+  singleRooms: number
+  extraIds: string[]
+  travelerIds: string[]
+  pricing: BookingPricing
+  assigneeId: string
+  channel: Booking["channel"]
+  agentId: string | null
+}
+
+/** An edit's new price and fields, written nowhere: `requote` from the booking's own lines with what changed (P6a's way), never a new sum. */
+function planEdit(db: Db, booking: Booking, edit: BookingEdit) {
+  const tour = byId(db.tours, booking.tourId) as TourCore
+  const departure = departureById(db, edit.departureId)
+  if (!departure || departure.tourId !== booking.tourId || departure.cancelled) throw new ApiError("invalid", "That date can't be booked")
+  const moved = departure.id !== booking.departureId
+  if (moved && departure.startDate <= demoToday()) throw new ApiError("invalid", "That date has left")
+  const seats = edit.adults + edit.children + edit.infants
+  const room = departure.seatsLeft + (moved ? 0 : booking.adults + booking.children + booking.infants)
+  if (edit.adults < 1) throw new ApiError("invalid", "A booking needs at least one adult")
+  if (seats > room) throw new ApiError("invalid", "Not enough seats on that date")
+  const offered = offeredExtraIds(tour)
+  if (edit.extraIds.some((id) => !offered.includes(id))) throw new ApiError("invalid", "An extra this tour doesn't offer")
+  if (pricingTouched(edit.pricing) && !(edit.pricing.reason ?? "").trim()) throw new ApiError("invalid", "A price changed by hand needs its reason")
+  // An extra already on the booking keeps the price it was booked at; a new one is at the catalogue's.
+  const extras: QuoteExtra[] = edit.extraIds.map((id) => {
+    const booked = booking.lines.find((line) => line.kind === "extra" && line.extraId === id)
+    const extra = byId(db.extras, id) as Extra
+    return { id, name: booked?.label ?? extra.name, priceCents: booked?.unitCents ?? extra.priceCents, unit: extra.unit }
+  })
+  const unchanged = samePricing(booking.pricing, edit.pricing)
+  // The seat price: staff's own when given; the new date's on a move, or when an earlier override is taken away; otherwise as booked.
+  const dateUnit = departure.salePriceCents ?? departure.priceCents
+  const unitPriceCents = edit.pricing.unitPriceCents ?? (moved || (booking.pricing?.unitPriceCents ?? null) !== null ? dateUnit : undefined)
+  const priced = requote(booking.lines, extraUnits(db), {
+    unitPriceCents,
+    adults: edit.adults,
+    children: edit.children,
+    infants: edit.infants,
+    singleRooms: edit.singleRooms,
+    extras,
+    // Untouched, the booking's adjustments stay the amounts they were, as a coupon does; touched, they're worked out again.
+    adjustments: unchanged ? undefined : consoleAdjustments(edit.pricing),
+    singleSupplementCents: tour.singleSupplementCents,
+  })
+  const pricing = pricingTouched(edit.pricing) ? { ...edit.pricing, reason: (edit.pricing.reason ?? "").trim() || null } : undefined
+  const patch: Partial<Booking> = {
+    departureId: departure.id,
+    startDate: departure.startDate,
+    endDate: departure.endDate,
+    adults: edit.adults,
+    children: edit.children,
+    infants: edit.infants,
+    singleRooms: edit.singleRooms,
+    travelerIds: edit.travelerIds,
+    assigneeId: edit.assigneeId,
+    channel: edit.channel,
+    agentId: edit.agentId,
+    pricing,
+  }
+  return { priced, patch, moved, departure }
+}
+
+export function previewEdit(db: Db, bookingId: string, edit: BookingEdit) {
+  const booking = changeable(db, bookingId)
+  return priceChange(db, booking, planEdit(db, booking, edit).priced)
+}
+
+/** The console's edit (row 51), saved after its diff review: one re-pricing, one schedule, one audit event with the reason. */
+export function editBooking(db: Db, bookingId: string, edit: BookingEdit, staffId: string) {
+  const booking = changeable(db, bookingId)
+  const { priced, patch, moved, departure } = planEdit(db, booking, edit)
+  const detail = { reason: edit.pricing.reason?.trim() || null, ...(moved ? { from: booking.departureId, to: departure.id, fromDate: booking.startDate, toDate: departure.startDate } : {}) }
+  return applyPrice(db, booking, priced, patch, staffId, "booking.edited", detail)
+}
+
+// ---- Departures (§10.5) ---------------------------------------------------------------------------------------------------------
+
+export type DeparturePlanInput = { tourId: string; rule: RecurrenceRule; capacity: number | null; guideId: string | null; priceCents: number | null }
+export type PlannedDeparture = { date: ISODate; id: string; state: "new" | "exists" | "blackout" | "past" | "off_season"; blackout: Blackout | null }
+
+/** Bulk-create's preview, and the list the mutation makes: the same function, so what the dialog shows is what is made. */
+export function planDepartures(db: Db, input: DeparturePlanInput): PlannedDeparture[] {
+  const tour = byId(db.tours, input.tourId)
+  if (!tour) throw new ApiError("not_found", `tour ${input.tourId}`)
+  return recurrenceDates(input.rule).map((date) => {
+    const id = departureId(tour, date)
+    const blackout = db.blackouts.find((item) => (item.tourId === null || item.tourId === tour.id) && date >= item.from && date <= item.to) ?? null
+    const existing = byId(db.departures, id)
+    const state: PlannedDeparture["state"] = date <= db.today ? "past" : existing && !existing.cancelled ? "exists" : blackout ? "blackout" : !tour.seasonMonths.includes(monthOf(date)) ? "off_season" : "new"
+    return { date, id, state, blackout }
+  })
+}
+
+export function createDepartures(db: Db, input: DeparturePlanInput, staffId: string) {
+  const tour = byId(db.tours, input.tourId) as TourCore
+  if (input.guideId && !byId(db.guides, input.guideId)) throw new ApiError("not_found", `guide ${input.guideId}`)
+  if (input.capacity !== null && (input.capacity < 8 || input.capacity > 24)) throw new ApiError("invalid", "Capacity runs from 8 to 24")
+  const plan = planDepartures(db, input)
+  const created: Departure[] = []
+  for (const item of plan) {
+    if (item.state !== "new") continue
+    const built = buildDeparture(tour, item.date, db.destinations, item.id)
+    const row: Departure = { ...built, capacity: input.capacity ?? built.capacity, guideId: input.guideId ?? built.guideId, priceCents: input.priceCents ?? built.priceCents, salePriceCents: input.priceCents ? null : built.salePriceCents, cancelled: false }
+    createRecord("departures", row)
+    createRecord("audit", audit("departure.created", "departure", row.id, staffId, { date: item.date, capacity: row.capacity, price: row.priceCents }))
+    created.push(row)
+  }
+  return { created, skipped: plan.filter((item) => item.state !== "new") }
+}
+
+export type DeparturePatch = Partial<Pick<Departure, "capacity" | "guideId" | "priceCents" | "salePriceCents" | "transport" | "cancelled">>
+
+/** A departure's own settings from the manifest: capacity never below the seats taken, a guide from the roster, no cancelling a date with travelers on it. */
+export function updateDeparture(db: Db, id: string, patch: DeparturePatch, staffId: string): Departure {
+  const view = departureById(db, id)
+  if (!view) throw new ApiError("not_found", `departure ${id}`)
+  if (patch.capacity !== undefined && (!Number.isInteger(patch.capacity) || patch.capacity < Math.max(8, view.sold + view.held) || patch.capacity > 24)) throw new ApiError("invalid", "Capacity can't go below the seats taken, or outside 8 to 24")
+  if (patch.guideId && !byId(db.guides, patch.guideId)) throw new ApiError("not_found", `guide ${patch.guideId}`)
+  if (patch.cancelled && view.sold + view.held > 0) throw new ApiError("invalid", "Move or cancel its bookings first")
+  if (patch.priceCents !== undefined && patch.priceCents < 1000) throw new ApiError("invalid", "Not a price")
+  const row = updateRecord(db, "departures", id, patch)
+  const keys = Object.keys(patch)
+  const action: AuditEvent["action"] = keys.length === 1 && patch.capacity !== undefined ? "departure.capacity_changed" : keys.length === 1 && patch.guideId ? "departure.guide_assigned" : "departure.edited"
+  const detail: NonNullable<AuditEvent["detail"]> = {}
+  if (patch.capacity !== undefined) Object.assign(detail, { capacityBefore: view.capacity, capacityAfter: patch.capacity })
+  if (patch.guideId) Object.assign(detail, { guideBefore: view.guideId, guideAfter: patch.guideId })
+  if (patch.priceCents !== undefined) Object.assign(detail, { priceBefore: view.priceCents, priceAfter: patch.priceCents })
+  if (patch.transport) Object.assign(detail, { transport: patch.transport.kind })
+  createRecord("audit", audit(action, "departure", id, staffId, detail))
+  return row
+}
+
+export type SeasonPriceInput = { tourId: string; from: ISODate; to: ISODate; pct: number }
+
+/** Seasonal pricing (§10.5): every upcoming date of a tour in the window priced at its base plus the season's share; a deal keeps its share off. */
+export function planSeasonPrice(db: Db, input: SeasonPriceInput) {
+  const tour = byId(db.tours, input.tourId)
+  if (!tour) throw new ApiError("not_found", `tour ${input.tourId}`)
+  if (!Number.isFinite(input.pct) || input.pct < -30 || input.pct > 50) throw new ApiError("invalid", "A season's share runs from -30% to +50%")
+  const priceCents = roundPrice((tour.basePriceCents * (100 + input.pct)) / 100)
+  return db.departures
+    .filter((item) => item.tourId === tour.id && !item.cancelled && item.startDate > db.today && item.startDate >= input.from && item.startDate <= input.to)
+    .map((item) => ({ id: item.id, startDate: item.startDate, before: item.priceCents, after: priceCents, saleBefore: item.salePriceCents, saleAfter: item.salePriceCents === null ? null : roundPrice((priceCents * item.salePriceCents) / item.priceCents) }))
+}
+
+export function applySeasonPrice(db: Db, input: SeasonPriceInput, staffId: string) {
+  const plan = planSeasonPrice(db, input)
+  for (const item of plan) {
+    if (item.before === item.after) continue
+    updateRecord(db, "departures", item.id, { priceCents: item.after, salePriceCents: item.saleAfter })
+    createRecord("audit", audit("departure.edited", "departure", item.id, staffId, { priceBefore: item.before, priceAfter: item.after, season: input.pct }))
+  }
+  return plan
+}
+
+export function addBlackout(db: Db, input: Omit<Blackout, "id">, staffId: string): Blackout {
+  if (input.to < input.from) throw new ApiError("invalid", "A blackout ends after it starts")
+  if (input.tourId && !byId(db.tours, input.tourId)) throw new ApiError("not_found", `tour ${input.tourId}`)
+  if (!input.reason.en.trim()) throw new ApiError("invalid", "A blackout needs its reason")
+  const row = createRecord("blackouts", { ...input, id: `blk-${freshId("v")}` })
+  createRecord("audit", audit("departure.blackout_added", "departure", row.id, staffId, { from: row.from, to: row.to, tour: row.tourId }))
+  return row
+}
+
+export function removeBlackout(db: Db, id: string, staffId: string) {
+  const row = byId(db.blackouts, id)
+  if (!row) throw new ApiError("not_found", `blackout ${id}`)
+  removeRecord("blackouts", id)
+  createRecord("audit", audit("departure.blackout_removed", "departure", id, staffId, { from: row.from, to: row.to }))
+}
+
+/** "Message all travelers" (§10.5): one logged message in each booking's conversation, to the traveler who booked for the others. */
+export function messageDeparture(db: Db, departureId: string, items: readonly { bookingId: string; message: StaffMessage }[], staffId: string) {
+  const onIt = new Set(db.bookings.filter((booking) => booking.departureId === departureId && booking.status !== "cancelled").map((booking) => booking.id))
+  if (items.some((item) => !onIt.has(item.bookingId))) throw new ApiError("invalid", "A booking that isn't on this departure")
+  const threads = sendBookingMessages(db, items, staffId)
+  const travelers = items.reduce((sum, item) => sum + seatsOf(byId(db.bookings, item.bookingId) as Booking), 0)
+  createRecord("audit", audit("departure.messaged", "departure", departureId, staffId, { bookings: items.length, travelers }))
+  return threads
+}

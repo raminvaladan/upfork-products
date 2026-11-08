@@ -17,14 +17,14 @@ export const bookingStatus = z.enum(BOOKING_STATUSES)
 export type BookingStatus = z.infer<typeof bookingStatus>
 
 export const bookingLine = z.object({
-  kind: z.enum(["adult", "child", "infant", "single_supplement", "extra", "discount", "tax"]),
+  kind: z.enum(["adult", "child", "infant", "single_supplement", "extra", "discount", "adjustment", "tax"]),
   /** What the line says on an invoice. */
   label: localizedText,
   /** Set on `extra` lines. */
   extraId: z.string().nullable(),
   quantity: z.number().int().min(1),
   unitCents: cents,
-  /** Always quantity × unit. A discount is negative. */
+  /** Always quantity × unit. A discount is negative; an `adjustment` (P7b: staff's price override, discount or manual change, with its reason in the label) is either. */
   amountCents: cents,
 })
 export type BookingLine = z.infer<typeof bookingLine>
@@ -68,8 +68,16 @@ export const booking = z.object({
   notes: z.array(z.object({ staffId: z.string(), body: localizedText, createdAt: isoInstant })),
   /** The checkout's draft that made this booking: a second confirm of the same draft finds it instead of booking again. */
   draftId: z.string().optional(),
+  /**
+   * Staff's pricing inputs from the console's wizard (P7b), as typed: a seat price instead of the departure's, a share off, an amount either
+   * way, and the one reason for them. The lines hold what they came to; these let an edit show and change them.
+   */
+  pricing: z
+    .object({ unitPriceCents: positiveCents.nullable(), discountPct: z.number().min(0).max(100).nullable(), adjustmentCents: cents.nullable(), reason: z.string().nullable() })
+    .optional(),
 })
 export type Booking = z.infer<typeof booking>
+export type BookingPricing = NonNullable<Booking["pricing"]>
 
 // ---- Payments, refunds, invoices (§11, §10.14) --------------------------------------------------------------------
 

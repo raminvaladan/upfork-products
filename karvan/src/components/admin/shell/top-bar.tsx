@@ -201,7 +201,8 @@ export function ConsoleTopBar({ onMenu }: { onMenu: () => void }) {
       <div className="ms-auto flex shrink-0 items-center gap-0.5">
         <RangePicker compact className="max-lg:hidden" />
         <QuickCreate />
-        <PopoverButton name="consoleInbox" label={t("notifications")} className="ms-1">
+        {/* The name holds the count the badge shows ("Notifications, 7 need you"): axe's label-content-name-mismatch, serious, once the badge drew (P7b). */}
+        <PopoverButton name="consoleInbox" label={waiting > 0 ? `${t("notifications")}${locale === "fa" ? "، " : ", "}${t("notificationsCount", { count: waiting })}` : t("notifications")} className="ms-1">
           <Bell aria-hidden="true" />
           <Badge count={waiting} label={t("notificationsCount", { count: waiting })} />
         </PopoverButton>
