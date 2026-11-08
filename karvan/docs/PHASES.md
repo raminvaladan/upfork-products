@@ -282,10 +282,68 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
   load, fresh context after a warming visit): 650.4 KB on `/admin` in both languages at both widths, 350.1 over `/checkout/failed`'s
   300.3 by the same count, so about 208 of code once the book's 142.4 is set apart: over 200 either way, as P7a says. Documents 29.2
   and 32.3 KB. P7a's time: 18:05 to 02:12, about 8.1 h, with one stop when the internet dropped.
+- From P7b: **Persian pages at 1440 move on some loads, CLS 0 to 0.0115**, every source Vazirmatn replacing its fallback (the top
+  bar's range and Create, the search's placeholder, a description re-wrapping, the sidebar's foot): it isn't preloaded (P1's
+  `lib/fonts.ts`, so English pages don't pay for it) and its fallback's metrics aren't exact; English and every page at 390 read 0.
+  Preload the Persian file on `/fa` routes only, or tighten the fallback. The Demo pill floats over the calendar's filter column and
+  the board's first column at 1440 (P7a's dock). A pointer drag on the timeline to a date outside its visible weeks relies on
+  dnd-kit's auto-scroll; the keyboard and the card's date list reach every date. "Message all travelers" writes to each booking's
+  lead, since a traveler has no address of their own (§11). P7b changed older shared code where its pages needed it, each checked
+  by the whole run: P7a's DataTable (sort, filter and view as transitions, a view's `count`, `rowOpens`, `facet.hidden`, the first
+  view as default), the form kit, `PageHeader`, the heatmap's step 4 ink, the shell's accessible names, and P1's
+  `lib/i18n/format.ts` (formatters made once). The type check now peaks at 693 MB warm and 1,382 MB cold (150 s): watch it. P4a's
+  home axe at 390 failed in P7b's whole run and 5 of 5 alone (the marquee). A booking's page answers a lower-case reference
+  (`/admin/bookings/trv-…`) with the booking: harmless, but the canonical form is upper case.
+- At the review, from P7b: its 14 questions in `docs/PROGRESS.md`: a press on a bookings row opens the side peek, as §10.4 asks,
+  not the page as BUILD-RULES' clickable rows say (one prop, `rowOpens`); the message templates' words (confirmed, reminder,
+  payment link, getting ready, the departure note), signed with the staff member's first name; "Send a payment link" holds the
+  seats with no timer; "Nothing leaves the demo: the traveler reads it in My Karvan" wherever something would be sent; WIP limits
+  Pending 12, Confirmed 15; the board's allowed moves (paid can't go back to Pending, Completed only after the trip with nothing
+  owed, Completed and Cancelled final); the recurrence wording and that out-of-season days are skipped; seasonal pricing as −30%
+  to +50% on the base; the two invented blackouts (Nowruz, year end); the manifest's five flags (a medical note shows only that one
+  exists); the rooming rules (twin share "to be matched" by the guide, children in the party's first room, never across bookings);
+  staff's price changes and whether a discount's reason shows on the traveler's invoice; Cancel's three refunds (the policy's
+  share, all, nothing); tour styles in six colours, two pairs sharing. Phrases: «نیازمند اقدام», «مانده‌حساب پرداخت‌نشده»,
+  «حرکت‌های پیش رو», «تابلو», «خط زمانی», «فهرست مسافران», «فهرست اتاق‌ها», «دو تخت اشتراکی، هم‌اتاقی در راه», «دونفرهٔ تخت دبل»
+  and «دونفرهٔ دو تخت», «نام در راه است», «حد قطعی شدن», «روزهای بسته», «نقشهٔ پرشدگی», «تعدیل قیمت», «پیوند پرداخت»,
+  «رونوشت», «کارهای سریع». Still open from P7a: question 10, Recharts on the dashboard's first screen.
+- Seen by the orchestrator re-running P7b on e2c4443 (2026-11-08, from 18:04 Iran, on mains; tree clean, HEAD = origin/main, only
+  `karvan/` changed): every check (789 files under the token guard, 6,686 message keys), 319 unit, plain build, **e2e 46 of 46**,
+  the sitemap crawl (rebuilt as `~/.claude/karvan-orchestrator/sitemap-crawl.mjs`, the scratch copy having been cleaned away):
+  306 addresses, all 200 with no `noindex` and their own canonical, none private, 682 same-site links not in it followed, none at
+  400 or above; **the whole fixture suite 488 passed, 1 failed** of 489 (1.5 h, 18:33 to 20:03, with P7b's list test as fixed
+  after its own whole run): the one is P4a's home axe at 390, the press marquee's fourth wordmark at 2.41:1, P8's. On `next start` (`p7b-facts.mts`, installed Chrome): the nine routes in both languages 200 with
+  `noindex` and no customer e-mail in the HTML, six malformed references and ids 404; a guest at `/admin/bookings` lands on
+  `/login?next=%2Fadmin%2Fbookings`, Sara at `/fa/admin/departures` gets the forbidden answer. The five views' counts (All 320,
+  Needs action 33, Upcoming 72, Unpaid 78, Cancelled 40) equal `bookingQueues`; Needs action equals `bookingsNeedingAction` and the
+  sidebar's badge, and its table holds 33 rows. Three departures' seats left and sold agree in the manifest, the selector and the
+  tour page's dates. A move from the calendar's card list (`TRV-UWWLXQ`, 14 dates offered) confirms with `previewMove`'s total and
+  refund and writes that departure and total. Bulk-create on `persian-heartland`, Mondays April to October 2027: the preview's 30
+  dates in `planDepartures`' states (17 new, 13 out of season), exactly those 17 made, the first on the tour page in the same
+  browser (DECISIONS P7b.11); a daily rule over Nowruz plans 5 blackout days and nothing new. The manifest's CSV: BOM, 7 rows for 7
+  travelers, 7 masked passports, nothing like a whole number, no e-mail, no formula cell. An unknown booking and departure get their
+  designed answers. **§17's journey on Sara:** she books `persian-heartland` at checkout (deposit), the booking is hers and is found
+  in the console's list, staff record the balance (due 450,360 to 0, fully paid), two payments sum to its total, her trip shows 2 of
+  2 parts paid and her payments page both. 1,307 same-site addresses and requests: none holds an e-mail, a name, a phone, a card or
+  a passport. Weight by my own count at 1440 (gzipped scripts within 2.5 s, fresh context after a warming visit): 253 to 312 KB over
+  `/checkout/failed`'s 301.1, so about 106 to 165 of code once P7b's 147.0 KB of book is set apart, under 200 on all nine; documents
+  32.8 to 39.9 KB. P7b's time: 09:51 to 18:15, about 8.4 h, the first 1.3 h on battery.
 
 ## Notes for later phases (from the orchestrator)
 
-- **P7b–P7g (from P7a):** read P7a's Handover in `docs/PROGRESS.md` first: joining the console (flip the route to `built`, nothing
+- **P7c–P7g (from P7b):** read P7b's Handover in `docs/PROGRESS.md` first: the mutations it added and what reads each, a list
+  page with views (a hidden column with `facet.hidden` whose tab shows the selector's `count`), bulk actions that ask (a dialog the
+  page draws) or don't (a toast), the calendar and board pieces (`components/admin/ops-dnd.ts`: `jumpCoordinates`, `useDropGuard`;
+  `lib/admin/calendar-days.ts`), and the wizard's shape. **Import nothing but types from a list page** (P7b.11: a value brings the
+  DataTable, 40 KB); shared pieces live in `bookings/views.tsx` and `departures/views.tsx`. P7c: the tour builder can copy the
+  wizard (one `useForm`, steps with their fields, the summary aside, `draftId` made in an event, edit as `diffValues` over a flat
+  shape); a season by price band is yours (P7b's seasonal pricing is a share on the base); a departure made in the console reaches
+  the tour page in the same browser (P7b.11). P7d: booking notes with @mentions and staff messages are `threads` rows with `channel`
+  and `template`. P7e: read the `refunds`, `payments` (with `reference`), `adjustment` lines and the `payment.recorded` audit's
+  `detail` written here. P7f: the lead pipeline can take the board's shape with its own machine.
+
+- **P7b–P7g (from P7a; P7b's part done: cards at 390 after scrolling, Needs action = `bookingsNeedingAction`, Mentions filled,
+  "Open manifest" lands, all in P7b's spec; Needs action also in the orchestrator's re-run):** read P7a's Handover in `docs/PROGRESS.md` first: joining the console (flip the route to `built`, nothing
   else to list), `PageHeader` and `.console-page`, the DataTable written as columns (`useBookingRows` is every booking with its
   money, customer and tour), the chart and form kits, `Near` with the lazy drawings for anything heavy below the first screen,
   ⌘K's `searchIndex`, `SHORTCUTS`, badges from `consoleBadges`. P7b: the bookings list is the first window-scrolled card list:
