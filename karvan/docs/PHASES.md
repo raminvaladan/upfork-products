@@ -238,8 +238,62 @@ share one working tree, and Windows locks `.next` during a build. The orchestrat
   recovery codes; the next sign-in asks for the code and the app's code lets her in, a wrong one doesn't; a recovery code works
   once; turning it off refuses a wrong password. A guest on all 13 pages lands on `/login?next=`. P6b's time: 09:14 to 14:56,
   about 5.7 h.
+- From P7a: **the console's code on `/admin` is 232 KB over the shell against 200** (P7a's reading; the mock book's 142 KB listed
+  apart as data), all of the excess Recharts (127 KB) drawing the revenue chart and the pipeline donut on the first screen: open
+  question 10 below, P7a suggests plain SVG for those two, in P8 or with P7g's reports. P7a's Known gaps: every console link but
+  `/admin` 404s until its phase (the allowance is the registry's `planned`, so a flip ends it with no test edit); the window-scrolled
+  card list (a list page with no `maxHeight`) has no page yet and was last seen working before P7a.16, so P7b's bookings list proves
+  it; Mentions is empty until P7b's booking notes; the type check takes 1.1 GB and 58 s and ran out of heap without the console's
+  strings (P7a.1): watch it as P7b–P7g add namespaces; P4a's `home.spec.ts` "axe and no sideways scroll on / at 390" still fails on
+  the press marquee's fourth wordmark (2.41:1, P6a.14), in P7a's whole run and 5 of 5 alone, and passed in the orchestrator's
+  whole run: a marquee that moves, so it depends on where the wordmark is when axe reads it. P4c's earlier-day test at 1440 failed
+  in P7a's e2e (`/deals` 0.04003) and passed in the orchestrator's. The QA script is `scripts/qa/admin.mts`.
+- At the review, from P7a: its 10 questions in `docs/PROGRESS.md`: the workspace switcher's two offices from `siteConfig`
+  ("Istanbul, head office", "Isfahan, trip desk", and `company.shortName` "Karvan Journeys"); "What's new"'s four entries about the
+  console; the action center's words and buttons ("Remind" opens the bookings list and sends nothing; the six-month passport rule);
+  the CSV's columns in the reader's language with statuses as words, not codes; money in US dollars in the console in both
+  languages; Mentions as notes naming @First; the role line "Owner, full access"; the greeting by the reader's clock ("Working
+  late" after midnight); the revenue card keeps its own 7D/30D/90D/12M tabs and doesn't follow the page's range; and Recharts on the
+  first screen (keep it and move the target to about 240, or draw two charts plain). Phrases: «کنسول», «همکاران» (Partners),
+  «سرنخ‌ها», «کارهای منتظر», «کارنامهٔ کانال‌ها», «پرشدگی», «وقت بخیر», «نام بردن از شما», «حرکت‌ها», «فهرست مسافران»,
+  «قطعی / در خطر / در حال فروش», «ذخیرهٔ نما», «سنجاق».
+- Seen by the orchestrator re-running P7a on 7f475ae (2026-11-08, from 02:15 Iran, on mains; tree clean, HEAD = origin/main, only
+  `karvan/` changed): every check (751 files under the token guard), 300 unit, plain build, **e2e 46 of 46**, the sitemap crawl
+  (`p6b-sitemap.mjs`): 306 addresses, all 200 with no `noindex` and their own canonical, none private (`/admin` is disallowed in
+  robots), 682 same-site links not in it followed, none at 400 or above; **the whole fixture suite 470 passed, 0 failed, 1 skipped**
+  of 471 (1.1 h, 02:37 to 03:48; P4a's home axe test at 390 passed in it); the skip is `tours.spec.ts:405`'s live map, which skips
+  itself when the tile server doesn't answer: alone `--repeat-each=3` at 03:48, 2 passed and 1 skipped again, so openfreemap
+  answers this network only some of the time. On `next start` (`p7a-facts.mts`, installed
+  Chrome): `/admin` and `/fa/admin` 200 with `noindex` and no customer e-mail in the HTML; a guest lands on `(/fa)/login?next=%2Fadmin`;
+  the demo traveler gets the forbidden answer at the same address and no KPI card; staff through `/login` with the password, a wrong
+  second-step code kept out, the demo inbox's code lands on `/admin`. Every console address on the dashboard (84, the sidebar's 53
+  among them) checked against the registry: the one built route 200, the 83 planned ones 404, none else. The five sidebar badges
+  equal `consoleBadges` and the action center (refunds 5, reviews 11, leads 7, support 35, bookings 33). The six KPIs and their
+  previous values and deltas for 30 days equal `kpis`; the funnel's table (7,312 > 2,630 > 242 > 43 > 42) holds its own rates and
+  drop-offs; the donut adds to 320, the book. Approve on a seed refund (`rfd-012`) writes `completed` and `processedBy` staff and the
+  badge drops; **the whole loop on the demo traveler:** Sara cancels `TRV-W4CA9N` in My Karvan, her refund reads `pending` on her
+  payments page, appears in the console's inbox with the badge 4 to 5, staff approve it, the badge is 4 again and her page reads
+  `completed`. A booking made through `/checkout` (2 adults, deposit) moves Bookings 9 to 10 over 7 days, gross bookings by exactly its
+  total, the donut by one, and heads the activity. The map: no tile or MapLibre request and a still before scrolling, live in view.
+  The DataTable on `/design-system`: `aria-rowcount` 322 for 321 bookings with at most 28 rows in the DOM, the last row reachable;
+  sorting writes `sort=total.desc`, the largest total first, through a reload; the CSV has a BOM, CRLF, 321 rows, no e-mail and no
+  cell that would run as a formula; at 390 in Persian, cards with Persian digits and no sideways scroll. 1,323 same-site addresses
+  and requests: none holds an e-mail, a name, a phone, a card or a passport. Weight by my own count (gzipped scripts within 2.5 s of
+  load, fresh context after a warming visit): 650.4 KB on `/admin` in both languages at both widths, 350.1 over `/checkout/failed`'s
+  300.3 by the same count, so about 208 of code once the book's 142.4 is set apart: over 200 either way, as P7a says. Documents 29.2
+  and 32.3 KB. P7a's time: 18:05 to 02:12, about 8.1 h, with one stop when the internet dropped.
 
 ## Notes for later phases (from the orchestrator)
+
+- **P7b–P7g (from P7a):** read P7a's Handover in `docs/PROGRESS.md` first: joining the console (flip the route to `built`, nothing
+  else to list), `PageHeader` and `.console-page`, the DataTable written as columns (`useBookingRows` is every booking with its
+  money, customer and tour), the chart and form kits, `Near` with the lazy drawings for anything heavy below the first screen,
+  ⌘K's `searchIndex`, `SHORTCUTS`, badges from `consoleBadges`. P7b: the bookings list is the first window-scrolled card list:
+  its spec must see cards drawn at 390 after scrolling (P7a.10, a component calling `useWindowVirtualizer` needs `"use no memo"`);
+  "Needs action" is `bookingsNeedingAction`, the sidebar's count (33 in the seed); booking notes naming `@First` fill Mentions;
+  the departures card opens `admin.departures.detail`. P7e: "Approve refund" is `decideRefund` on the same rows, and the
+  orchestrator saw the traveler's page follow it. P7g: the KPI cards open the reports with `?tab=…&kpi=<id>`. Every phase: measure
+  the type check's memory (P7a.1) and list the book apart from code when weighing.
 
 - **P7a, P7d and P7e (from P6b):** read P6b's Handover in `docs/PROGRESS.md` first. P7a: the payment history is a plain `<table>`,
   nothing to extend (`.tx-table` in `styles/account-mine.css` turns rows into cards on a phone); the dock's corners stand on the tab
