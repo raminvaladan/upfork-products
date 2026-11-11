@@ -23,3 +23,6 @@ next-env.d.ts
 
 # The listing ZIP lives here but is made from a commit, never committed (its sha256 is in LISTING.md)
 drape-rail.zip
+
+# Polish round sheets (before and after crops, looks, states), made from .review
+docs/polish-*.png

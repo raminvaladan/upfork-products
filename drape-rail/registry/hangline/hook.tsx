@@ -1,5 +1,4 @@
-// One drawn hook for every hanger: brushed steel, a stem rising from the hanger's neck and a curl that wraps
-// the bar. Its geometry is fixed so the layout can put the curl's inner top exactly on the rail's top edge.
+// One drawn hook for every hanger: brushed steel, a stem rising from the hanger's neck and a curl over the bar. Its geometry is fixed so the layout can put the curl's inner top exactly on the rail's top edge.
 
 export const HOOK_VIEW = { w: 40, h: 100 };
 /** y (in view units) of the curl's inner top, which rests on the rail's top edge. */
@@ -35,13 +34,15 @@ export function Hook({ height, id }: { height: number; id: string }) {
           <stop offset="1" stopColor="var(--hl-steel-dark)" />
         </linearGradient>
       </defs>
-      {/* stem from the neck up, the curl over the bar, a short turned-down tip */}
+      {/* stem from the neck up and the curl over the bar. The steel is drawn behind every piece (room.tsx), so the
+          curl stops at the bar's top edge, where it would pass behind the bar: the first half of the curl's far
+          side, split at its middle (polish, LESSONS 76). */}
       <path
-        d={`M ${HOOK_STEM_X} 100 L ${HOOK_STEM_X} 30 C ${HOOK_STEM_X} 19 ${HOOK_STEM_X - 3} 14.5 ${HOOK_STEM_X - 9} 14.5 C ${HOOK_STEM_X - 15} 14.5 ${HOOK_STEM_X - 18.5} 19 ${HOOK_STEM_X - 18.5} 25 C ${HOOK_STEM_X - 18.5} 28.5 ${HOOK_STEM_X - 17} 31 ${HOOK_STEM_X - 15} 32`}
+        d={`M ${HOOK_STEM_X} 100 L ${HOOK_STEM_X} 30 C ${HOOK_STEM_X} 19 ${HOOK_STEM_X - 3} 14.5 ${HOOK_STEM_X - 9} 14.5 C ${HOOK_STEM_X - 12} 14.5 ${HOOK_STEM_X - 14.375} 15.625 ${HOOK_STEM_X - 16} 17.5`}
         fill="none"
         stroke={`url(#${id}-steel)`}
         strokeWidth="3.4"
-        strokeLinecap="round"
+        strokeLinecap="butt"
       />
     </svg>
   );

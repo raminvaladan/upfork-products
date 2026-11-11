@@ -302,16 +302,14 @@
   filter: blur(2px);
 }
 
-/* steel */
-.hl-bar-steel {
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--hl-steel-light) 0%, var(--hl-steel-mid) 38%, var(--hl-steel-dark) 100%);
-  backface-visibility: visible;
+/* steel: flat projected tubes between the wall and the pieces (room.tsx, Tube) */
+.hl-steel {
+  position: absolute;
+  pointer-events: none;
 }
 
-.hl-bar-under {
-  background: linear-gradient(90deg, var(--hl-steel-dark), var(--hl-steel-mid) 45%, var(--hl-steel-dark));
-  backface-visibility: visible;
+.hl-steel svg {
+  display: block;
 }
 
 .hl-arm-cap {
@@ -377,6 +375,14 @@
 .hl-hook {
   position: absolute;
   overflow: visible;
+}
+
+/* Firefox draws no SVG that sits untransformed inside a preserve-3d piece: the hooks were missing there since P1.
+   A transform of its own brings them back. Firefox only, so Chrome gets no layer per hook (polish, LESSONS 77). */
+@supports (-moz-appearance: none) {
+  .hl-hook {
+    transform: translateZ(0);
+  }
 }
 
 .hl-piece:focus-visible .hl-photo {

@@ -181,6 +181,7 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   return (
     <>
       <div className="hl-stage" data-mirror={rtl || undefined} style={{ perspective: `${g.P}px`, perspectiveOrigin: `${g.ox}px ${g.oy}px` }}>
+        {/* Drawn back to front: the wall with its shadows (3D), the steel (flat, smooth edges), then the pieces (3D). */}
         <div className="hl-world">
           <div className="hl-wall" style={{ left: wall.x0, top: wall.y0, width: wall.x1 - wall.x0, height: wall.y1 - wall.y0, transform: `translateZ(${g.wallZ}px)` }}>
             <RailShadows g={g} wall={wall} />
@@ -198,7 +199,10 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
               );
             })}
           </div>
-          <RailBars g={g} />
+        </div>
+        <Steel g={g} />
+        <div className="hl-world">
+          <ArmCap g={g} />
           {garments.map((gm, i) => (
             <Piece
               key={gm.id}
@@ -425,23 +429,81 @@ function PhotoLayers({ ph, w, onReady, onSrc, priority }: { ph: Colourway["photo
   );
 }
 
-function RailBars({ g }: { g: RoomGeometry }) {
+/** The steel, drawn flat. Chrome draws the edges of a 3D-turned box without smoothing them, in one world or in its
+ * own, with or without a clear margin, so the turned bars showed stair steps at device pixel ratios 1 to 1.5
+ * (polish, LESSONS 76). Each bar is drawn instead as a round tube, projected: its two edges are straight lines that
+ * meet at the bar's vanishing point, so a band of the tube's shading is a wedge through that point. The bands are
+ * stacked from the shaded side to the lit side, each spilling past the tube, and one smooth clip cuts the tube's
+ * outline. The steel is a flat layer between the wall and the pieces: every hook is drawn in front of it, and a
+ * hook's tip ends where it would pass behind the bar (hook.tsx). */
+const STEEL_BANDS: [number, string][] = [
+  // [far edge of the band across the tube, 0 = lit edge, 1 = shaded edge; its colour]
+  [1.5, "var(--hl-steel-dark)"],
+  [0.9, "color-mix(in srgb, var(--hl-steel-mid) 22%, var(--hl-steel-dark))"],
+  [0.78, "color-mix(in srgb, var(--hl-steel-mid) 48%, var(--hl-steel-dark))"],
+  [0.66, "color-mix(in srgb, var(--hl-steel-mid) 74%, var(--hl-steel-dark))"],
+  [0.54, "var(--hl-steel-mid)"],
+  [0.42, "color-mix(in srgb, var(--hl-steel-light) 40%, var(--hl-steel-mid))"],
+  [0.31, "color-mix(in srgb, var(--hl-steel-light) 72%, var(--hl-steel-mid))"],
+  [0.2, "var(--hl-steel-light)"],
+  [0.09, "color-mix(in srgb, var(--hl-steel-light) 45%, var(--hl-steel-mid))"],
+];
+
+type Pt = { x: number; y: number };
+
+function Tube({ g, a, b, r, className }: { g: RoomGeometry; a: Vec3; b: Vec3; r: number; className: string }) {
+  const pa = project(g, a);
+  const pb = project(g, b);
+  const len = Math.hypot(pb.x - pa.x, pb.y - pa.y) || 1;
+  // across the tube in the picture, towards the light (it comes from the upper left)
+  let n = { x: -(pb.y - pa.y) / len, y: (pb.x - pa.x) / len };
+  if (n.x + n.y > 0) n = { x: -n.x, y: -n.y };
+  const at = (p: { x: number; y: number; s: number }, f: number): Pt => ({ x: p.x + n.x * r * p.s * (1 - 2 * f), y: p.y + n.y * r * p.s * (1 - 2 * f) });
+  const outline = [at(pa, 0), at(pb, 0), at(pb, 1), at(pa, 1)];
+  const xs = outline.map((p) => p.x);
+  const ys = outline.map((p) => p.y);
+  const pad = 2 + r * Math.max(pa.s, pb.s);
+  const x0 = Math.floor(Math.min(...xs) - pad);
+  const y0 = Math.floor(Math.min(...ys) - pad);
+  const w = Math.ceil(Math.max(...xs) + pad) - x0;
+  const h = Math.ceil(Math.max(...ys) + pad) - y0;
+  const pt = (p: Pt) => `${(p.x - x0).toFixed(2)} ${(p.y - y0).toFixed(2)}`;
+  const clip = `polygon(${outline.map((p) => `${(p.x - x0).toFixed(2)}px ${(p.y - y0).toFixed(2)}px`).join(", ")})`;
+  return (
+    <div className={`hl-steel ${className}`} style={{ left: x0, top: y0, width: w, height: h, clipPath: clip }} aria-hidden="true">
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} focusable="false">
+        {STEEL_BANDS.map(([f, fill]) => (
+          <polygon key={f} points={[at(pa, -0.5), at(pb, -0.5), at(pb, f), at(pa, f)].map(pt).join(" ")} style={{ fill }} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+function Steel({ g }: { g: RoomGeometry }) {
   const t = RAIL_T * g.H;
-  const dx = g.railEnd.x - g.railStart.x;
-  const dz = g.railEnd.z - g.railStart.z;
-  const len = Math.hypot(dx, dz);
-  const armLen = g.front.z - g.armRoot.z;
+  const r = t / 2;
+  const y = g.railY + r;
   const capOut = 0.012 * g.H;
+  const d = { x: g.railEnd.x - g.railStart.x, z: g.railEnd.z - g.railStart.z };
+  const dl = Math.hypot(d.x, d.z);
+  // the rail runs a radius past its bracket, so its end covers the bracket's joint
+  const past = { x: g.railEnd.x + (d.x / dl) * r, y, z: g.railEnd.z + (d.z / dl) * r };
   return (
     <>
-      <div className="hl-bar-under" style={{ width: len, height: t, transform: `translate3d(${g.railStart.x}px, ${g.railY + t}px, ${g.railStart.z}px) rotateY(${RAIL_ANGLE}deg) rotateX(-90deg)` }} />
-      <div className="hl-bar-steel hl-rail" style={{ width: len, height: t, transform: `translate3d(${g.railStart.x}px, ${g.railY}px, ${g.railStart.z}px) rotateY(${RAIL_ANGLE}deg)` }} />
-      <div className="hl-bar-steel hl-arm" style={{ width: armLen + capOut, height: t, transform: `translate3d(${g.front.x}px, ${g.railY}px, ${g.front.z + capOut}px) rotateY(90deg)` }} />
-      <div className="hl-bar-under hl-arm-under" style={{ width: t, height: armLen + capOut, transform: `translate3d(${g.front.x - t / 2}px, ${g.railY + t}px, ${g.front.z + capOut}px) rotateX(-90deg)` }} />
-      <div className="hl-arm-cap" style={{ width: t * 1.05, height: t * 1.05, transform: `translate3d(${g.front.x - t * 0.525}px, ${g.railY - t * 0.025}px, ${g.front.z + capOut}px)` }} />
-      <div className="hl-bar-steel hl-stub" style={{ width: g.railEnd.z - g.wallZ, height: t, transform: `translate3d(${g.railEnd.x}px, ${g.railY}px, ${g.railEnd.z}px) rotateY(90deg)` }} />
+      <Tube g={g} className="hl-stub" r={r} a={{ x: g.railEnd.x, y, z: g.railEnd.z }} b={{ x: g.railEnd.x, y, z: g.wallZ }} />
+      <Tube g={g} className="hl-rail" r={r} a={{ x: g.railStart.x, y, z: g.railStart.z }} b={past} />
+      <Tube g={g} className="hl-arm" r={r} a={{ x: g.front.x, y, z: g.front.z + capOut }} b={{ x: g.armRoot.x, y, z: g.armRoot.z }} />
     </>
   );
+}
+
+/** The arm's end faces the viewer, so its cap is never turned: it stays with the pieces, in front of the front
+ * piece's hook, which curls round it. */
+function ArmCap({ g }: { g: RoomGeometry }) {
+  const t = RAIL_T * g.H;
+  const capOut = 0.012 * g.H;
+  return <div className="hl-arm-cap" style={{ width: t * 1.05, height: t * 1.05, transform: `translate3d(${g.front.x - t * 0.525}px, ${g.railY - t * 0.025}px, ${g.front.z + capOut}px)` }} />;
 }
 
 /** Where the evening lamp's pool sits, in the scene's own pixels: on the wall behind the front piece. */

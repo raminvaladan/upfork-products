@@ -541,3 +541,24 @@ What I did not know before building this, written down as it happened, first att
 - **Why:** a queued piece is turned 70 degrees and stands back, about 0.7 of its size at the first place. The 480 px file already gives it more than one pixel of picture per pixel of screen, top to bottom.
 - **Do:** a queued piece asks for 0.75 of its width (the 480 px file at 1x), and for its full size once it starts towards the front. A piece more than three quarters of a step past the last place drawn loads nothing, its shadows included, until the rail brings it that close. At that point it is still nearly the wall's tone. Each switch only turns on, so nothing loads twice (`room.tsx`). Measure the first view by kind of file, not only in total: the fronts were the 1,216 KB.
 - **Evidence:** 1,660 KB before, 1,100 KB with the smaller queue, 854 KB with the far pieces waiting (`.review/firstview2.mjs`: wall 193, fronts 464, near shadows 75, far shadows 123). Stepping the whole rail (`.review/browse.mjs`): each piece reaches the front with the file its width needs (760 to 960 px, or 480 where that is enough), every far piece is loaded before it shows, no picture broken, console clean.
+
+## Polish round (Ramin's review of P8, 2026-11-11)
+
+### 76. Chrome draws a 3D-turned box's edges without smoothing: draw thin steel flat, as a projected tube (kind: not-in-docs)
+
+- **Assumed:** a thin bar turned with `rotateY` would be anti-aliased like any other drawing, or at least once it stood in its own 3D world or carried a clear margin inside its box.
+- **Happened:** Ramin saw the rod as stair steps on his monitor. At 400% the rail and the arm stepped along both edges at device pixel ratios 1 to 1.5 (2 and 3 hide it). Three tries changed nothing that mattered:
+  - a 3 px clear margin with the steel painted in the content box, so the painted edge lay inside the box's picture: slightly softer at 1.25x, the arm unchanged, and dark specks where the arm's two faces now overlapped;
+  - the bars in a world of their own, so no hook plane could split them: the same steps;
+  - a conic gradient centred on the bar's vanishing point, to shade a flat tube: Chrome resolves a span of a quarter of a degree to one flat colour.
+- **Why:** the steps are the edge of the turned box itself, which the compositor draws unsmoothed. Smoothing applies where a shape is painted, not where a turned layer is placed.
+- **Do:** draw the steel flat, from the geometry: each bar is a round tube projected by the same camera (`room.tsx`, `Tube`). Its two edges are straight lines that meet at the bar's vanishing point, so each band of its shading is a wedge through that point. The bands are stacked from the shaded side to the lit side, each spilling past the tube, and one `clip-path` cuts the outline. Stacked bands with a shared edge would harden it (each adds its own partial pixel), and bands that only touch leave a seam of wall between them. The flat steel is one layer between the wall and the pieces, so every hook is in front of it: the hook's curl now stops at the bar's top edge, where it would pass behind (`hook.tsx`).
+- **Evidence:** `docs/polish-rod-before-after.png` (Chrome, light and dark, DPR 1, 1.25, 1.5, 2 and 3, the same places before and after at 400%). Also smooth in Edge, Firefox 141, the small rail, the section, right to left and the phone (`.review/rod/`). `motion.mjs`: 0 problems in 7 scenarios, every hook on the rail line.
+
+### 77. Firefox drew no hooks at all: an untransformed SVG inside a preserve-3d piece is skipped (kind: not-in-docs)
+
+- **Assumed:** the rail looked the same in Firefox, since every check ran in Chrome and nothing failed.
+- **Happened:** checking the rod in Firefox showed no hook on any hanger, front or queue, and the same on the committed P8 code. The hook's SVG was there, visible, 7 × 45 px, with its stroke resolved. A flat stroke in place of the gradient did not bring it back.
+- **Do:** give the hook a transform of its own (`translateZ(0)`). Firefox then draws it. The rule sits under `@supports (-moz-appearance: none)`, so Chrome does not make a layer for each of the 28 hooks.
+- **Also found:** Playwright's WebKit on Windows flattens the whole 3D room, before and after (the pieces face front in a row and the hooks stand above the rail). It cannot stand in for Safari on a Mac, which keeps `preserve-3d`, so Safari stays untested here.
+- **Evidence:** `.review/rod/_ff-tries.png` (with and without the transform), `.review/rod/firefox/` after.
