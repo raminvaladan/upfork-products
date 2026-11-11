@@ -3831,3 +3831,142 @@ await page.addInitScript({ path: ".cache/p6b/cover-init.js" })
     startTransition(() => void setUrl({ sort: encodeSort(next) || null }))
   },
   ```
+
+## P7c.1 — An exact-text edit script missed a line that was plainly there: 77 of the repo's source files are CRLF, 712 LF
+- kind: tools
+- rule: If a scripted replacement says "missing" for text you can see, check the file's line ends (`git ls-files --eol`): match `\r\n` when the file has it, and write it back the same way.
+- applies_to: other: scripted edits (node, sed) on a Windows checkout with mixed line endings
+- packages: git 2.x on Windows, node 22.23.1
+- assumed: The checkout's text files all end lines the same way, so a pattern with `\n` matches any of them.
+- happened: `missing:       singleSupplement: tour.singleSupplementCents,` for `src/lib/site/tour-page.server.ts`; `cat -A` even showed plain `$` line ends for that range, while `JSON.stringify(slice)` showed `\r\n`. `git ls-files --eol src` counts 77 `w/crlf`, 712 `w/lf` and 4 `w/mixed`.
+- why: Files written on this machine by different tools keep the ends they were written with; Git leaves them as committed (no `.gitattributes` normalising text).
+- fix: One small helper (`ed.cjs` in the session's scratchpad) that reads the file, turns the pattern's `\n` into `\r\n` when the file holds `\r\n`, insists on exactly one match, and writes it back.
+- check: The same edit applied once and `pnpm typecheck` passed; `git diff --stat` shows only the intended lines, with no whole-file line-ending change.
+- evidence: `git ls-files --eol src | awk '{print $2}' | sort | uniq -c` → 77 w/crlf, 712 w/lf, 4 w/mixed, 16 w/none.
+- snippet:
+  ```js
+  const crlf = s.includes("\r\n")
+  if (crlf) { a = a.replaceAll("\n", "\r\n"); b = b.replaceAll("\n", "\r\n") }
+  const at = s.indexOf(a)
+  if (at < 0 || s.indexOf(a, at + 1) >= 0) throw new Error("not exactly one match")
+  ```
+
+## P7c.2 — A message key built from an id passed the type check and failed the build: only the prerender's loading state asked for it
+- kind: my-mistake
+- rule: If a key is built from a value (`t(\`kpis.${id}Note\` as "kpis.draftNote")`), list every value it can take, including what renders before the data arrives, and have a key for each: the cast hides the gap from tsc.
+- applies_to: next-intl@4.14.x, next@16.4.x static prerender of a client page
+- packages: next-intl 4.14.9, next 16.4.3
+- assumed: The KPI cards ask for `kpis.totalNote` never, because "total" shows the archived count instead.
+- happened: `Error: MISSING_MESSAGE: adminCatalog.tours.kpis.totalNote (fa)` at `tours-list.tsx:250`, then `Export encountered an error on /[locale]/(admin)/admin/tours/page`: the "archived" branch needs the KPIs' data (`item.id === "total" && kpis`), and the prerender renders with none, so it fell to the template key. The same build also failed on `No messages at adminDepartures.tools` for `/fa/admin/tours/new`: a page-words list (`ConsoleMessages` names) naming a namespace that doesn't exist.
+- why: The cast to a literal key satisfies next-intl's types for every value; nothing at type time sees which values occur. The static export renders each page's first, data-less state once, on the server, and next-intl throws there rather than printing the key.
+- fix: A `totalNote` in both languages; the words list names `adminDepartures.create`. Before the next build, a node check walks every dynamic namespace and key family the pages use (styles, units, stay types, amenities, the planner's states) against both message files: 0 missing.
+- check: Fixture build #4 prerendered all 456 pages; the check printed only "checked".
+- evidence: Build log lines 19 and 48 of the failed build; 195 s to the failure, three and a half minutes a whole fixture build on this laptop.
+
+## P7c.3 — A page-level nuqs value stopped the build ("useSearchParams() should be wrapped in a suspense boundary"); the fallback is the same page at its default
+- kind: design
+- rule: If a statically rendered page reads the address for its layout (nuqs, useSearchParams), suspend only the reader and give the boundary the same component at the default value as its fallback: same DOM, no blank, no shift.
+- applies_to: nuqs@2.10.x with next@16.4.x app router, statically prerendered pages
+- packages: nuqs 2.10.2, next 16.4.3
+- assumed: The DataTable already has its own Suspense, so a `useQueryState("layout")` beside it in the page is covered.
+- happened: `⨯ useSearchParams() should be wrapped in a suspense boundary at page "/[locale]/admin/tours"`, from `ToursList` itself (outside the table's boundary); the export stopped.
+- why: The static export can't know the query; a hook that reads it bails out to client rendering up to the nearest Suspense, and there was none above the page component.
+- fix: `ToursListPage` renders `<Suspense fallback={<ToursList layout="table" setLayout={noop} />}><ToursListFromAddress /></Suspense>`; only the reader calls `useQueryState`. A skeleton fallback would have drawn a different page and moved when the real one arrived; the page itself at "table" is what the address holds on almost every visit.
+- check: The next build prerendered `/admin/tours` in both languages; the paused-document run on it (PROGRESS, "Weight") reads the layout's CLS.
+- evidence: Fixture build #2's log; the change is `components/admin/catalog/tours-list.tsx`.
+
+## P7c.4 — dnd-kit's sortable keyboard stayed "over day 1" when the lifted day card was open and tall; the centres' jump moved it
+- kind: not-in-docs
+- rule: If a sortable list's items can be expanded (tall), give its KeyboardSensor a getter that jumps by the targets' centres (P7b's `jumpCoordinates`), not `sortableKeyboardCoordinates`, or ArrowDown on an open item finds nothing below it.
+- applies_to: @dnd-kit/sortable@10.x with @dnd-kit/core@6.3.x, a vertical list of items of very different heights
+- packages: @dnd-kit/sortable 10.0.0, @dnd-kit/core 6.3.1
+- assumed: `sortableKeyboardCoordinates` with `verticalListSortingStrategy` moves the lifted item to the next one on ArrowDown, whatever their heights; it did in the gallery's grid of equal tiles.
+- happened: In the itinerary the first day card opens by default (its body some 800 px tall). After Space (lift confirmed by `aria-pressed="true"`) and ArrowDown, the live region read `Over day 1.` and the drop left the order as it was; the same keys on the gallery moved photograph 1 to place 2.
+- why: Not investigated past the measurement: sortable's getter looks for the next droppable from the lifted item's own rectangle, and an item taller than the gap to the next one's top leaves no candidate that way. The jump by centres compares the targets' middles, so the next card (centre below the open card's centre) is the nearest that way.
+- fix: `components/admin/catalog/builder/sortable-live.tsx`: `coordinateGetter: layout === "list" ? jumpCoordinates : sortableKeyboardCoordinates`.
+- check: `catalog.spec.ts` "itinerary: a day moved by keyboard" failed with `unexpected value "Over day 1."` on build #5 and passed on build #6; the gallery's keyboard test passed on both.
+- evidence: spec runs on fixture builds #5 and #6 (PROGRESS, "Time").
+
+## P7c.5 — A plural's count passed as Persian digits printed «ناعدد» ("not a number") where the number of days should be
+- kind: design
+- rule: If a message has `{count, plural, …}`, pass the number itself and let ICU's `#` print it in the reader's digits; a string from `formatNumber` (e.g. "۷") isn't a number to ICU, and Persian Intl spells NaN «ناعدد».
+- applies_to: next-intl@4.14.x (intl-messageformat), any ICU plural in Persian
+- packages: next-intl 4.14.9
+- assumed: Formatting every number with the reader's digits before handing it to a message is always right, as it is for a plain `{count}`.
+- happened: The phone's builder at 390 in Persian read «ناعدد روز.» above the day cards (`t("lead", { count: formatNumber(locale, values.length) })` against `{count, plural, =0 {…} other {# روز.}}`); English read "7 days." because "7" happened to parse.
+- why: The plural selector and `#` need a number; given the string "۷" the argument becomes NaN, `#` formats NaN in the locale, and fa-IR's NaN is «ناعدد».
+- fix: Every plural (`lead`, `mealsShort`, `addCount`, `repriceBody`, `existing`, `missing`, the checklist's items, `blocked`) gets the number; plain `{count}` placeholders (no plural) keep `formatNumber`.
+- check: the builder's day at 390 in Persian, dark, before («ناعدد روز.») and on the next build after (`.cache/qa/p7c-old/shot-builder-day-390-fa-dark.png`); the final sheet `.cache/qa/p7c/builder-day-390.jpg`.
+- evidence: the shot above; the eight call sites in `components/admin/catalog/builder/`.
+
+## P7c.6 — Eight wizard steps on `auto-fit` fell seven and one at 1440, with the longer names cut ("What's includ…")
+- kind: design
+- rule: A stepper with a fixed number of steps gets column counts that divide it (8 → 4 or 8), set by its container's width, and a one-line scrolling strip on a phone; never `auto-fit`, which leaves one step alone on a row.
+- applies_to: other: P7a's form-kit Wizard (`.kit-steps`, `repeat(auto-fit, minmax(min(100%, 9rem), 1fr))`) with eight steps
+- packages: tailwindcss 4.3.3 (container queries)
+- assumed: P7b's seven-step wizard sat fine on `auto-fit`, so eight would too.
+- happened: At 1440 the console's column held seven 9rem tracks: steps 1 to 7 on the first row, "Review and p…" alone on the second, and "What's includ…" and "Search and sh…" cut (`.cache/qa/p7c/shot-builder-media-1440-en-light.png`). At 768 the same rule happened to give two rows of four.
+- why: `auto-fit` takes as many tracks as fit, which for eight items is rarely a divisor of eight; the labels then get a track too narrow for their words.
+- fix: `styles/admin-catalog.css`: `.tb-page .kit-steps` is 4 columns, 8 from a 66rem console, and under 40rem a flex row that scrolls inside itself; the step names got shorter (Inclusions, SEO, Publish; «خدمات و قوانین»، «سئو»، «انتشار»), the step's own heading and hint keep the long words.
+- check: the builder's sheets on fixture builds #9 and #10: one row of eight at 1366, 1440 and 1600, two of four at 768, a strip at 390 that scrolls inside itself (once P7c.9 kept its words inside it).
+- evidence: the shot above against `.cache/qa/p7c/builder-*.jpg` (PROGRESS, "Sheets").
+
+## P7c.7 — `run-fixtures.mjs -g "a tour made in it"` ran the whole suite (505 tests) instead of one: the script joins its arguments with spaces and hands them to a shell
+- kind: tools
+- rule: Through `scripts/run-fixtures.mjs`, give `-g` a pattern with no spaces or shell characters (`-g "bookable.at.the.checkout"`, dots for spaces); a `|` in it is a pipe. Read the "Running N tests" line before waiting on the run.
+- applies_to: other: this repo's `scripts/run-fixtures.mjs` (any wrapper that builds a command line with `join(" ")` and `shell: true`)
+- packages: @playwright/test 1.64.1
+- assumed: The wrapper passes its arguments on as they came, the way `pnpm exec playwright test` would take them.
+- happened: The log said "Running 505 tests using 1 worker": the shell split the title into `-g a` and four path filters (`tour`, `made`, `in`, `it`), and "in" and "it" match most spec files. Ten minutes went before I read the log; I stopped it.
+- why: `process.argv.slice(2).join(" ")` loses the quoting the first shell removed, and `spawnSync(..., { shell: true })` splits the string again.
+- fix: The pattern written with dots (`-g "bookable.at.the.checkout"`): "Running 1 test", 53.8 s. The wrapper is P0's and every phase calls it, so it's left as it is (P8 could pass an argument array without a shell).
+- check: the same command with the dotted pattern ran 1 test.
+- evidence: the two logs' "Running" lines (505 against 1), 14:38 and 14:48.
+
+## P7c.8 — Four labelled bulk actions ran into one another at 768 ("PublishUnpublishDuplicateExport"): the dock sizes the bar, and each button's `min-inline-size` let it shrink under its words
+- kind: design
+- rule: A bar whose width comes from its slot, not its content, needs a rule for when its content doesn't fit: make it a container and drop to icons (words kept for screen readers) under the width its labelled actions need. An explicit `min-inline-size` on a flex item replaces `min-width: auto`, so a `nowrap` label then spills over its neighbour instead of pushing.
+- applies_to: other: P7a's DataTable bulk bar in P6b's dock slot (`.dock-bar`, `min(100% - 22rem, 44rem)` from 48rem); any flex row of buttons in a fixed-width bar
+- packages: tailwindcss 4.3.3
+- assumed: The bar is as wide as the content column, as P7b's bookings list showed it at 1440, and labels hide only under `sm` (40rem of window).
+- happened: The tours list at 768 with three rows chosen: the bar was 340 px (768 − the 76 px rail − 22rem), each action 40 px wide, and the labels of Unpublish and Duplicate overflowed their buttons onto the next; in Persian the four words sat on top of each other (`.cache/qa/p7c/list-bulk-768.jpg`, first sheet of build #8).
+- why: The window is over 40rem, so the labels show; the slot is under 44rem minus 22rem; `.dt-bulk-action { min-inline-size: 2.5rem }` lets flex shrink the buttons to 40 px.
+- fix: `styles/data-table.css`: `.dt-bulk { container: dt-bulk / inline-size }` and under 40rem of the bar's own width each action's words are visually hidden (the sr-only rules), so it shows icons as on a phone.
+- check: a probe measuring the bar's buttons at 768 in Persian on build #8: before, 2 of 4 overflow; with the rule injected, 0 of 4, icons only (`.cache/qa/probe/bulk.png`); the final sheet after the next build.
+- evidence: the probe's two readings, and `list-bulk-768.jpg` of builds #8 and #9.
+
+## P7c.9 — The builder scrolled sideways by 406 px at 390 though its step strip scrolled inside itself: the steps' `sr-only` words escaped the scroller
+- kind: my-mistake
+- rule: Give a horizontal scroller that holds `sr-only` text (or anything absolutely positioned) `position: relative`. An absolute box is clipped by an `overflow` box only when that box, or something inside it, is its containing block; otherwise it overflows the page from wherever the scroll puts it.
+- applies_to: tailwindcss@>=4 <5, other: `sr-only` inside any `overflow-x: auto` strip (tabs, steps, chips)
+- packages: tailwindcss 4.3.3
+- assumed: `overflow-x: auto` keeps everything inside the strip, as it did for the steps themselves.
+- happened: The QA matrix said "builder 390: scrolls sideways by 406px" (355 in Persian); the Persian sheet showed a blank page (the RTL page opens scrolled to the far side). A probe listing what ends past 390 found the steps (inside the scroller, harmless) and their `span.sr-only` ("Step 5 of 8, not done"), the last at right = 796 = the page's `scrollWidth`.
+- why: The kit's step list has no positioned box between the `sr-only` spans and the page, so their containing block is outside the scroller; they're laid out at the steps' places and the scroller doesn't clip them.
+- fix: `.tb-page .kit-steps { position: relative }` in the strip's 40rem container query (`styles/admin-catalog.css`).
+- check: the probe on `/fa/admin/tours/new` at 390 with the rule injected: `scrollWidth 390 client 390`; the builder's 390 sheets of the next build without the matrix's sideways line.
+- evidence: the matrix log of build #8 and the probe's two readings (796 against 390).
+
+## P7c.10 — Continue on a step with nine problems kept focus on Continue, at the foot, with every problem above it out of view: `trigger(..., { shouldFocus: true })` can't focus a field drawn through a `Controller` without its ref
+- kind: my-mistake
+- rule: When a form's fields are `Controller`s, either pass `field.ref` to the input or, after a failed check, focus the first `[aria-invalid="true"]` yourself, once the errors are drawn (two animation frames), and scroll it to the middle (the sticky top bar hides a field scrolled to the top edge).
+- applies_to: react-hook-form@7, other: P7a's `Wizard` (`components/forms/wizard.tsx`)
+- packages: react-hook-form 7.91
+- assumed: `shouldFocus: true` focuses the first failing field, as it does with `register`.
+- happened: A probe on build #8, `/admin/tours/new` at 1440, Continue on the empty Basics step: `document.activeElement` was the Continue button at `scrollY` 1486, with nine `[data-field-error]` above. The matrix's "invalid" sheet showed the foot of the step, the first problems off screen.
+- why: React Hook Form focuses through each field's registered ref; the builder's `PairField` and `TextBox` render `Controller` and never hand `field.ref` to their inputs, so there was nothing to focus and the call did nothing, silently.
+- fix: P7a's `Wizard.next`: when `trigger` fails and focus isn't already on an invalid field, the first `[aria-invalid="true"]` in the step's body takes focus (`preventScroll`) and `scrollIntoView({ block: "center" })`. P7b's wizard keeps its own behaviour (its focus is already on an invalid field).
+- check: the same probe on build #9: focus on `INPUT#tb-title-en` at 1440 and at 390, in view.
+- evidence: the probe's two readings, and the `builder-invalid` sheets of builds #8 and #9.
+
+## P7c.11 — The first press on a day's "Add a stop" opened nothing: pointing at the list swapped the plain markup for dnd-kit's, and the click landed between the two
+- kind: design
+- rule: When a list turns interactive on intent by drawing itself again (a lazy dnd-kit), make the intent the handle itself (pointer over, touch on, or focus on the handle), and only preload the module when the pointer enters the list. A click needs its press and its release on the same node; a redraw between them loses it, with no error.
+- applies_to: @dnd-kit/core@6, other: any "static until intent" component whose live version renders new DOM
+- packages: @dnd-kit/core 6.3.1, @dnd-kit/sortable 10.0.0
+- assumed: Loading dnd-kit when the pointer enters the list is invisible: the handles are drawn from the start, so nothing moves.
+- happened: The QA matrix's pin state ("Add a stop", then wait for the picker) timed out at 768 on builds #8, #9 and #10, alone as well as in parallel. A probe: the first click on `[data-day-card="1"] [data-add-stop]` opened nothing and left the list `data-sortable="live"`; a second click opened the picker; with a 1.5 s hover first, the first click opened it.
+- why: Playwright's click, like a quick hand, moves onto the button and presses at once. `onPointerEnter` on the list started the swap; React replaced every item's DOM between the press and the release, so the browser fired no click.
+- fix: `Sortable` (`components/admin/catalog/builder/sortable.tsx`): `onPointerEnter` and focus only call `load()`; the swap waits for a `pointerover`, `focus` or `touchstart` whose target is inside `[data-drag-handle]`. The QA script's pointer drag waits for `data-sortable="live"` after pointing at the handle, as the spec already did.
+- check: the same probe on the next build: the first click opens the picker; the pin state's sheets without the setup's timeout; the media and itinerary spec tests (keyboard and pointer) and their ten-fold runs.
+- evidence: the probe's readings (first click lost, second opens; with a pause, opens) on build #10, and the matrix logs of builds #8 to #10.

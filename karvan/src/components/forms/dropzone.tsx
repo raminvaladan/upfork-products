@@ -19,12 +19,12 @@ export type DroppedFile = { id: string; name: string; size: number; type: string
  * A file drop (P7a's form kit; P7c's gallery and P7f's media library take it): react-dropzone, loaded when a pointer, a focus or a file
  * comes near. Files dropped on it before then are kept and handed over. Uploads are mock: a bar fills, nothing leaves the browser.
  */
-export function Dropzone({ id, label, files, onFiles }: { id: string; label: string; files: DroppedFile[]; onFiles: (files: DroppedFile[]) => void }) {
+export function Dropzone({ id, label, files, onFiles, onBlobs }: { id: string; label: string; files: DroppedFile[]; onFiles: (files: DroppedFile[]) => void; onBlobs?: (files: { id: string; file: File }[]) => void }) {
   const t = useTranslations("admin.form.drop")
   const locale = useLocale() as Locale
   const [wanted, setWanted] = useState(false)
   const [early, setEarly] = useState<File[]>([])
-  if (wanted) return <Live id={id} label={label} files={files} onFiles={onFiles} early={early} />
+  if (wanted) return <Live id={id} label={label} files={files} onFiles={onFiles} early={early} onBlobs={onBlobs} />
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault()
     setEarly([...event.dataTransfer.files])

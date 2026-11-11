@@ -1,6 +1,6 @@
 import type { ISODate } from "@/lib/clock"
 import { regions, travelStyles } from "@/lib/mock/content/catalog-misc"
-import type { Blackout, DestinationCore, Departure, Extra, RegionRecord, Stay, TourCore, TourQuestion, TravelStyleRecord, WaitlistEntry } from "@/lib/schemas/catalog"
+import type { Blackout, DestinationBody, DestinationCore, Departure, TourBody, Extra, RegionRecord, Stay, TourCore, TourQuestion, TravelStyleRecord, WaitlistEntry } from "@/lib/schemas/catalog"
 import type { Banner, Booking, Coupon, GiftCard, Invoice, Lead, MetricDay, Payment, Refund, Review } from "@/lib/schemas/commerce"
 import type { AuditEvent, Notification, Thread } from "@/lib/schemas/content"
 import type { Agent, Application, Customer, Guide, Payout, Referral, RewardEvent, RoleRecord, SavedPaymentMethod, Staff, Supplier, Traveler, TravelDocument, WishlistCollection } from "@/lib/schemas/people"
@@ -42,6 +42,9 @@ export type Db = {
   departures: Departure[]
   /** Days no new departure goes on (P7b). */
   blackouts: Blackout[]
+  /** A tour's or destination's page words as the console wrote them (P7c), by its id. None in the seed: the bodies are files (bodies.ts). */
+  tourBodies: (TourBody & { id: string })[]
+  destinationBodies: (DestinationBody & { id: string })[]
   waitlist: WaitlistEntry[]
   /** Questions visitors ask on a tour page: none in the seed, they live in the overlay (P4b). */
   tourQuestions: TourQuestion[]
@@ -126,6 +129,8 @@ export function buildDb(today: ISODate): Db {
     extras,
     departures,
     blackouts: buildBlackouts(today),
+    tourBodies: [],
+    destinationBodies: [],
     waitlist: buildWaitlist(today, departures, bookings, customers),
     tourQuestions: [],
     customers,

@@ -33,6 +33,8 @@ export type CheckoutTour = {
   ageMin: number
   singleSupplement: number
   freeCancellation: boolean
+  /** The tour's price rules as `quote` and `paymentSchedule` read them (P7c.2). */
+  rules: { childPct: number; infantPct: number; groups: readonly { min: number; pct: number }[]; depositPct: number }
 }
 
 export type CheckoutParty = { adults: number; children: number; infants: number; rooms: number }

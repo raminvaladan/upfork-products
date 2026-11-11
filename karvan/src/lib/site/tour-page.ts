@@ -37,6 +37,9 @@ export type TourDay = {
   stay: string | null
   photoId: string
   extraIds: string[]
+  /** The console's rich text (P7c), a safe subset of HTML; `body` is the same words as plain text. */
+  html?: string | null
+  activities?: string[]
 }
 
 export type StayCard = {
@@ -92,6 +95,10 @@ export type BookingFacts = {
   singleSupplement: number
   freeCancellation: boolean
   instant: boolean
+  /** The tour's price rules as `quote` reads them (P7c.2). */
+  rules: { childPct: number; infantPct: number; groups: readonly { min: number; pct: number }[]; depositPct: number }
+  /** False when this browser's book has taken the tour off sale (P7c.4): the widget says so and books nothing. */
+  onSale?: boolean
 }
 
 export type TourPageData = {
@@ -158,6 +165,9 @@ export type TourPageData = {
   similar: TourCardData[]
   alsoBooked: TourCardData[]
   seo: { title: string; description: string }
+  /** The tour's own crops, by photo id (P7c's media step): `[x, y]` in per cent, what `KarvanImage` crops by. */
+  focal?: Record<string, readonly [number, number]>
+  videoUrl?: string | null
 }
 
 export type PhotoExtra = { id: string; alt: string; credit: string | null }

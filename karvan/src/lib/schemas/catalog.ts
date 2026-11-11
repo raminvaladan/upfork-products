@@ -5,15 +5,16 @@ import {
   coords,
   groupType,
   isoDate,
+  isoInstant,
   localizedText,
   photoId,
   positiveCents,
   regionId,
   travelStyle,
 } from "./common"
-import { DESTINATION_PHOTO_SLOTS, STAY_TYPES, AMENITIES, EXTRA_TYPES, EXTRA_UNITS, MEALS } from "./vocabulary"
+import { DESTINATION_PHOTO_SLOTS, STAY_TYPES, AMENITIES, EXTRA_TYPES, EXTRA_UNITS, MEALS, PAYMENT_TERMS, TOUR_STATUSES } from "./vocabulary"
 
-export { DESTINATION_PHOTO_SLOTS, STAY_TYPES, AMENITIES, EXTRA_TYPES, EXTRA_UNITS, MEALS }
+export { DESTINATION_PHOTO_SLOTS, STAY_TYPES, AMENITIES, EXTRA_TYPES, EXTRA_UNITS, MEALS, PAYMENT_TERMS, TOUR_STATUSES }
 
 /**
  * What the shop sells. Destinations and tours are split into a light *core* (a list needs it) and a heavy *body*
@@ -46,6 +47,8 @@ export const destinationCore = z.object({
   tagline: localizedText,
   /** Daily cost of a tour here, in whole USD for one adult in a comfort room: drives coherent prices (§11). */
   costPerDayUsd: z.number().int().min(60).max(900),
+  /** The console's choice of pictures (P7c): the hero and the gallery's order, from the site's photographs. None in the seed: its slots decide. */
+  photos: z.object({ hero: photoId, gallery: z.array(photoId) }).optional(),
 })
 export type DestinationCore = z.infer<typeof destinationCore>
 
@@ -69,6 +72,8 @@ export const destinationBody = z.object({
   climate: z.object({ high: twelve, low: twelve, rainMm: twelve }),
   /** Real places here, the itinerary pool of generated tours. */
   stops: z.array(stop).min(4),
+  /** The console's own search words (P7c); the page builds them from the name and description when there are none. */
+  seo: z.object({ title: localizedText, description: localizedText }).optional(),
 })
 export type DestinationBody = z.infer<typeof destinationBody>
 
@@ -109,6 +114,16 @@ export const stay = z.object({
   roomTypes: z.array(roomType).min(1),
   amenities: z.array(z.enum(AMENITIES)).min(2),
   photoIds: z.array(photoId).min(1),
+  /** What the operator agreed with the property (P7c): rooms held a night, how long before arrival unsold rooms go back, and how it is paid. None in the seed: the stay reads its supplier's contract. */
+  contract: z
+    .object({
+      from: isoDate,
+      to: isoDate,
+      allotment: z.number().int().min(0).max(60),
+      releaseDays: z.number().int().min(0).max(60),
+      terms: z.enum(PAYMENT_TERMS),
+    })
+    .optional(),
 })
 export type Stay = z.infer<typeof stay>
 
@@ -123,16 +138,43 @@ export const extra = z.object({
   /** Empty means any tour may offer it. */
   destinationIds: z.array(z.string()),
   photoId,
+  /** Taken off sale by the console (P7c): no tour offers it and the checkout won't charge it. */
+  paused: z.boolean().optional(),
 })
 export type Extra = z.infer<typeof extra>
 
 // ---- Tour (§11, §8.2, §8.3) ------------------------------------------------------------------------------------
 
+/**
+ * A tour's own price rules (P7c's builder, DECISIONS P7c.2). Absent, the house's (`HOUSE_RULES` in lib/pricing.ts): what every seeded price
+ * was made with. A date's seat price is the base plus its season's share, a dated window first and the month's band otherwise; `quote` reads
+ * the traveler shares and the group discounts, `paymentSchedule` the deposit.
+ */
+export const tourPricing = z.object({
+  childPct: z.number().int().min(0).max(100),
+  infantPct: z.number().int().min(0).max(100),
+  /** Off every date that has no offer of its own. */
+  discountPct: z.number().int().min(0).max(50),
+  /** "6 travelers or more, 5% off the seats": the largest that applies. */
+  groups: z.array(z.object({ min: z.number().int().min(2).max(24), pct: z.number().int().min(1).max(30) })).max(3),
+  /** Each band's share on the base: low, shoulder and high season, by the month of the date (the first destination's best months). */
+  bands: z.object({ low: z.number().int().min(-30).max(50), shoulder: z.number().int().min(-30).max(50), high: z.number().int().min(-30).max(50) }),
+  /** Dated windows over the bands: P7b's seasonal pricing, written here. */
+  seasons: z.array(z.object({ id: z.string(), from: isoDate, to: isoDate, pct: z.number().int().min(-30).max(50) })).max(8),
+  /** Of the total, at booking; the balance falls due BALANCE_DUE_DAYS before. 100 asks for everything at once. */
+  depositPct: z.number().int().min(10).max(100),
+})
+export type TourPricing = z.infer<typeof tourPricing>
+
+/** A photograph as one tour shows it (P7c's media step): where to crop, and its words in both languages. */
+export const tourMedia = z.object({ focal: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]).optional(), alt: localizedText.optional() })
+export type TourMedia = z.infer<typeof tourMedia>
+
 export const tourCore = z.object({
   id: z.string().regex(/^tr-[a-z0-9-]+$/),
   slug: z.string().regex(/^[a-z0-9-]+$/),
   /** 1 to 48. Stable, and the part of a departure's id that names its tour. */
-  code: z.number().int().min(1).max(48),
+  code: z.number().int().min(1).max(99),
   kind: z.enum(["flagship", "generated"]),
   title: localizedText,
   summary: localizedText,
@@ -171,6 +213,20 @@ export const tourCore = z.object({
   extraIds: z.array(z.string()),
   /** Staff id of the designer who signs the note on the page. */
   designerId: z.string(),
+  /** The catalog's state (P7c). None is the seed's: on the site. */
+  status: z.enum(TOUR_STATUSES).optional(),
+  /** When a scheduled tour goes on: the demo's clock decides (P2a.12). */
+  publishAt: isoInstant.optional(),
+  /** Made or last changed in the console. */
+  updatedAt: isoInstant.optional(),
+  pricing: tourPricing.optional(),
+  /** By photo id: a focal point and alt text of the tour's own. */
+  media: z.record(z.string(), tourMedia).optional(),
+  videoUrl: z.string().optional(),
+  /** The builder's first press (P7c): a second press finds the tour the first made. */
+  draftId: z.string().optional(),
+  /** The most seats one booking may take (P7c's builder); the checkout refuses more. None: the checkout's own limit. */
+  maxPerBooking: z.number().int().min(1).max(12).optional(),
 })
 export type TourCore = z.infer<typeof tourCore>
 
@@ -186,6 +242,10 @@ export const itineraryDay = z.object({
   stayId: z.string().nullable(),
   photoId,
   optionalExtraIds: z.array(z.string()),
+  /** The console's rich text (P7c), a small safe subset of HTML; `body` is its plain words, for everything that reads text. */
+  html: z.object({ en: z.string(), fa: z.string() }).optional(),
+  /** Things to do that day, as the operator writes them. */
+  activities: z.array(localizedText).optional(),
 })
 export type ItineraryDay = z.infer<typeof itineraryDay>
 
@@ -228,6 +288,8 @@ export const departure = z.object({
   band: z.enum(["low", "shoulder", "high"]),
   guideId: z.string(),
   cancelled: z.boolean(),
+  /** "tour" when the sale price is the tour's own discount (P7c.2); a date's own offer has none. */
+  offer: z.enum(["tour"]).nullable().optional(),
   /** How the group moves (§10.5's transport assignment, P7b): set from the manifest, none in the seed. */
   transport: z
     .object({

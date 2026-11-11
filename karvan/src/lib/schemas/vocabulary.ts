@@ -35,6 +35,10 @@ export const AMENITIES = [
 export const EXTRA_TYPES = ["insurance", "transfer", "activity", "upgrade", "night"] as const
 export const EXTRA_UNITS = ["per_person", "per_booking"] as const
 export const MEALS = ["breakfast", "lunch", "dinner"] as const
+/** A tour in the catalog (P7c): on the site, waiting, set to go on at a time, or taken off for good. No status is the seed's: published. */
+export const TOUR_STATUSES = ["published", "draft", "scheduled", "archived"] as const
+/** How a hotel or camp is paid (P7c's stays): what the contract says, never a number someone could misread. */
+export const PAYMENT_TERMS = ["prepaid", "on_arrival", "net_30", "net_60"] as const
 
 /** §10.3's pipeline, in its order. */
 export const BOOKING_STATUSES = ["pending", "confirmed", "deposit_paid", "fully_paid", "completed", "cancelled"] as const
@@ -91,6 +95,15 @@ export const AUDIT_ACTIONS = [
   "departure.blackout_removed",
   "tour.edited",
   "tour.published",
+  "tour.created",
+  "tour.unpublished",
+  "tour.scheduled",
+  "tour.archived",
+  "tour.repriced",
+  "destination.edited",
+  "extra.edited",
+  "extra.created",
+  "stay.edited",
   "customer.edited",
   "customer.note_added",
   "review.approved",

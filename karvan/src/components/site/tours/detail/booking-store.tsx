@@ -8,7 +8,7 @@ import { useTrackRecentlyViewed } from "@/components/site/recently-viewed-rail"
 import { hasOverlayChanges, subscribeOverlay } from "@/lib/api/overlay-store"
 import { useToday } from "@/lib/clock-react"
 import type { ISODate } from "@/lib/clock"
-import { couponProblem, partyProblem, priceBooking, roomRange, singleRoomsFor, type QuoteCoupon } from "@/lib/pricing"
+import { couponProblem, HOUSE_RULES, partyProblem, priceBooking, roomRange, singleRoomsFor, type QuoteCoupon } from "@/lib/pricing"
 import type { BookingFacts, DepartureRow, TourExtra } from "@/lib/site/tour-page"
 
 import { readParty } from "./party"
@@ -45,53 +45,76 @@ const DataContext = createContext<Data | null>(null)
 const firstOpen = (departures: readonly DepartureRow[]) =>
   departures.find((departure) => departure.seats > 0)?.id ?? null
 /** Seats and dates as the server rendered them, until there's a reason to look again: the visitor has booked something here, or the HTML is from an earlier day. Then, and only then, it asks the book. */
-function useLiveDepartures(tourId: string, seed: DepartureRow[], seedDay: ISODate, today: ISODate) {
+type Live = { departures: DepartureRow[]; facts: Pick<BookingFacts, "singleSupplement" | "rules" | "onSale">; extras: Map<string, Pick<TourExtra, "price" | "unit">> }
+
+/**
+ * Since P7c the console can change what a tour sells for in this browser: its dates and prices (P7b.11), its supplement, its rules, its extras' prices and
+ * whether it's on sale. Once the visitor has any change, or the HTML is from an earlier day, all of it comes from the book (DECISIONS P7c.4).
+ */
+function useLiveBooking(facts: BookingFacts, seedDay: ISODate, today: ISODate, preview: boolean): Live | null {
   const dirty = useSyncExternalStore(subscribeOverlay, hasOverlayChanges, () => false)
-  const [live, setLive] = useState<DepartureRow[] | null>(null)
+  const [live, setLive] = useState<Live | null>(null)
   const stale = seedDay !== today
   useEffect(() => {
-    if (!dirty && !stale) return
+    if (preview || (!dirty && !stale)) return
     let cancelled = false
     void import("@/lib/api/catalog")
-      .then(({ departuresApi }) => departuresApi.forTour(tourId))
-      .then((views) => {
-        if (!cancelled)
-          setLive(
-            views.map((view) => ({
-              id: view.id,
-              start: view.startDate,
-              end: view.endDate,
-              price: view.priceCents,
-              sale: view.salePriceCents,
-              status: view.status,
-              seats: Math.max(0, view.seatsLeft),
-              capacity: view.capacity,
-            })),
-          )
+      .then(({ toursApi }) => toursApi.checkout(facts.slug, null))
+      .then((found) => {
+        if (cancelled) return
+        if (!found) {
+          setLive({ departures: [], facts: { singleSupplement: facts.singleSupplement, rules: facts.rules, onSale: false }, extras: new Map() })
+          return
+        }
+        const { childPct, infantPct, groups, depositPct } = found.tour.pricing ?? HOUSE_RULES
+        setLive({
+          departures: found.upcoming.map((view) => ({
+            id: view.id,
+            start: view.startDate,
+            end: view.endDate,
+            price: view.priceCents,
+            sale: view.salePriceCents,
+            status: view.status,
+            seats: Math.max(0, view.seatsLeft),
+            capacity: view.capacity,
+          })),
+          facts: { singleSupplement: found.tour.singleSupplementCents, rules: { childPct, infantPct, groups, depositPct }, onSale: true },
+          extras: new Map(found.extras.map((extra) => [extra.id, { price: extra.priceCents, unit: extra.unit }])),
+        })
       })
       .catch(() => undefined)
     return () => {
       cancelled = true
     }
-  }, [dirty, stale, tourId])
-  return live ?? seed
+  }, [dirty, stale, preview, facts.slug, facts.singleSupplement, facts.rules])
+  return live
 }
 
 export function BookingProvider({
-  facts,
+  facts: seedFacts,
   departures,
-  extras,
+  extras: seedExtras,
   day,
+  preview = false,
   children,
 }: {
   facts: BookingFacts
   departures: DepartureRow[]
   extras: TourExtra[]
   day: ISODate
+  /** The console's preview (P7c) feeds the book's own draft: nothing to look up again. */
+  preview?: boolean
   children: ReactNode
 }) {
   const today = useToday()
-  const liveDepartures = useLiveDepartures(facts.tourId, departures, day, today)
+  const live = useLiveBooking(seedFacts, day, today, preview)
+  const liveDepartures = live?.departures ?? departures
+  const facts = useMemo(() => (live ? { ...seedFacts, ...live.facts } : seedFacts), [live, seedFacts])
+  // An extra the console paused is gone from the book's list; one it re-priced charges its new price.
+  const extras = useMemo(
+    () => (live ? seedExtras.flatMap((extra) => { const now = live.extras.get(extra.id); return now ? [{ ...extra, price: now.price, unit: now.unit }] : [] }) : seedExtras),
+    [live, seedExtras],
+  )
   const [store] = useState(() =>
     createStore<Draft>((set) => ({
       departureId: firstOpen(departures),
@@ -110,7 +133,7 @@ export function BookingProvider({
         })),
     })),
   )
-  useTrackRecentlyViewed(facts.tourId)
+  useTrackRecentlyViewed(preview ? null : facts.tourId)
 
   // A party carried from the search, once, after hydration: the server rendered the default.
   const carried = useRef(false)
@@ -187,6 +210,8 @@ export function useBookingQuote() {
           departure: { startDate: departure.start, priceCents: departure.price, salePriceCents: departure.sale },
           today,
           singleSupplementCents: facts.singleSupplement,
+          rules: facts.rules,
+          depositPct: facts.rules.depositPct,
           adults,
           children,
           infants,

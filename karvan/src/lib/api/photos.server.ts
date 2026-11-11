@@ -33,3 +33,9 @@ export const photoCredit = (id: PhotoId): PhotoCredit | null => {
 
 /** Everything `/credits` shows. */
 export const creditsPage = (): CreditsData => credits
+
+/** Every photograph the site has, as the console's picker lists them (P7c's `/api/photos`): id, category, size and alt in both languages. */
+export function photoLibrary() {
+  const all = metaFile as unknown as Record<string, { category: string; width: number; height: number; alt: LocalizedText }>
+  return Object.entries(all).map(([id, item]) => ({ id, category: item.category, width: item.width, height: item.height, alt: item.alt }))
+}

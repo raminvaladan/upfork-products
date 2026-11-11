@@ -27,6 +27,12 @@ const readDrafts = (): Record<string, Draft> => {
   }
 }
 export const readDraft = (key: string): Draft | null => readDrafts()[key] ?? null
+/** Writes a draft at once, outside the debounce: a page that opens a preview of it first (P7c's builder). */
+export function saveDraftNow(key: string, values: unknown) {
+  const all = readDrafts()
+  all[key] = { values, savedAt: nowMs() }
+  safeStorage.setItem(KEY, JSON.stringify(all))
+}
 export function clearDraft(key: string) {
   const all = readDrafts()
   delete all[key]

@@ -17,7 +17,7 @@ export const bookingStatus = z.enum(BOOKING_STATUSES)
 export type BookingStatus = z.infer<typeof bookingStatus>
 
 export const bookingLine = z.object({
-  kind: z.enum(["adult", "child", "infant", "single_supplement", "extra", "discount", "adjustment", "tax"]),
+  kind: z.enum(["adult", "child", "infant", "group_discount", "single_supplement", "extra", "discount", "adjustment", "tax"]),
   /** What the line says on an invoice. */
   label: localizedText,
   /** Set on `extra` lines. */

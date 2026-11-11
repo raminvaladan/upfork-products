@@ -13,7 +13,7 @@ import { toLatinDigits } from "@/lib/digits"
 import { formatDay, formatNumber } from "@/lib/format"
 import { useRouter } from "@/lib/i18n/navigation"
 import { separator, type Locale } from "@/lib/i18n/locales"
-import { BALANCE_DUE_DAYS, couponProblem, DEPOSIT_PCT, INSTALLMENT_COUNT, INSTALLMENT_MIN_DAYS, paymentSchedule, planProblem, type PaymentPlan } from "@/lib/pricing"
+import { BALANCE_DUE_DAYS, couponProblem, INSTALLMENT_COUNT, INSTALLMENT_MIN_DAYS, paymentSchedule, planProblem, type PaymentPlan } from "@/lib/pricing"
 import { METHODS, paymentProblems, type FieldProblem } from "@/lib/site/checkout"
 import { cn } from "@/lib/utils"
 
@@ -29,14 +29,14 @@ function PlanCards() {
   const t = useTranslations("checkout.payment")
   const locale = useLocale() as Locale
   const currency = useCurrency()
-  const { price, plan, update, departure, today } = useCheckout()
+  const { price, plan, update, departure, today, tour } = useCheckout()
   return (
     <fieldset data-plan-cards="">
       <legend className="type-h4">{t("planTitle")}</legend>
       <div className="checkout-plans mt-3">
         {PLANS.map((id) => {
           const problem = planProblem(id, today, departure.start)
-          const schedule = paymentSchedule(price.totalCents, today, departure.start, id)
+          const schedule = paymentSchedule(price.totalCents, today, departure.start, id, tour.rules.depositPct)
           const shown = exactPartsText(locale, schedule.map((item) => item.amountCents), currency)
           const on = plan === id
           return (
@@ -45,7 +45,7 @@ function PlanCards() {
                 <input type="radio" name="payment-plan" className="checkout-radio" checked={on} disabled={Boolean(problem)} onChange={() => update((current) => ({ ...current, plan: id }))} data-plan-radio={id} />
                 <span aria-hidden="true" className="checkout-radio-dot" />
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{t(`plans.${id}.title`, { pct: formatNumber(locale, DEPOSIT_PCT), count: formatNumber(locale, INSTALLMENT_COUNT) })}</span>
+                  <span className="block text-sm font-semibold">{t(`plans.${id}.title`, { pct: formatNumber(locale, tour.rules.depositPct), count: formatNumber(locale, INSTALLMENT_COUNT) })}</span>
                   <span className="block text-xs text-muted-foreground">{t(`plans.${id}.note`, { days: formatNumber(locale, BALANCE_DUE_DAYS) })}</span>
                 </span>
               </span>

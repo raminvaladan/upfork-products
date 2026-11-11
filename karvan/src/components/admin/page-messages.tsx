@@ -31,3 +31,9 @@ export async function ConsoleMessages({ names, children }: { names: readonly str
 export const BOOKING_WORDS = ["adminBookings"] as const
 export const WIZARD_WORDS = ["adminBookings", "adminWizard"] as const
 export const DEPARTURE_WORDS = ["adminDepartures", "adminBookings.problems", "adminBookings.payment", "adminBookings.actions"] as const
+/** P7c's catalog: the list, the builder, a tour's overview, destinations, extras and stays, each with the site's words it draws with. */
+export const TOURS_WORDS = ["adminCatalog", "tours.filters", "cards"] as const
+export const BUILDER_WORDS = ["adminCatalog", "adminBuilder", "tours.filters", "tours.map", "tour.itinerary", "tour.breadcrumb", "adminDepartures.band", "adminDepartures.create"] as const
+export const OVERVIEW_WORDS = ["adminCatalog"] as const
+export const DESTINATION_WORDS = ["adminCatalog", "adminBuilder.errors", "adminBuilder.lang", "adminBuilder.seo", "adminBuilder.less", "adminBuilder.more", "adminBuilder.pickDay", "tours.filters", "tour.know"] as const
+export const EXTRAS_WORDS = ["adminCatalog", "adminBuilder.errors", "adminBuilder.lang", "adminBuilder.seo", "adminBuilder.pickDay", "checkout.extras.groups", "account.trip.addons.units", "tour.stays"] as const

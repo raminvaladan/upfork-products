@@ -14,7 +14,7 @@ import { DROP_LIMITS, type DroppedFile } from "./dropzone"
 const sizeText = (locale: Locale, bytes: number) => (bytes >= 1024 * 1024 ? `${formatNumber(locale, bytes / 1024 / 1024, { maximumFractionDigits: 1 })} MB` : `${formatNumber(locale, Math.max(1, Math.round(bytes / 1024)))} KB`)
 
 /** The live dropzone, its own chunk. Each file's bar fills over about a second and a half, smoothly, then says it's ready. */
-export function DropzoneLive({ id, label, files, onFiles, early }: { id: string; label: string; files: DroppedFile[]; onFiles: (files: DroppedFile[]) => void; early: File[] }) {
+export function DropzoneLive({ id, label, files, onFiles, early, onBlobs }: { id: string; label: string; files: DroppedFile[]; onFiles: (files: DroppedFile[]) => void; early: File[]; onBlobs?: (files: { id: string; file: File }[]) => void }) {
   const t = useTranslations("admin.form.drop")
   const locale = useLocale() as Locale
   const [problems, setProblems] = useState<string[]>([])
@@ -28,8 +28,11 @@ export function DropzoneLive({ id, label, files, onFiles, early }: { id: string;
     const room = DROP_LIMITS.files - latest.current.length
     const taken = accepted.slice(0, Math.max(0, room))
     const tooMany = accepted.length - taken.length
-    const next = [...latest.current, ...taken.map((file) => ({ id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 7)}`, name: file.name, size: file.size, type: file.type, progress: 0 }))]
+    const made = taken.map((file) => ({ id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 7)}`, name: file.name, size: file.size, type: file.type, progress: 0 }))
+    const next = [...latest.current, ...made]
     onFiles(next)
+    // The files themselves, for a page that keeps them in this browser (P7c's gallery, P6b.6's store).
+    onBlobs?.(made.map((item, index) => ({ id: item.id, file: taken[index] as File })))
     const words = rejected.map(({ file, errors }) => t(errors[0]?.code === "file-too-large" ? "tooLarge" : errors[0]?.code === "too-many-files" ? "tooMany" : "wrongType", { name: file.name, count: DROP_LIMITS.files }))
     if (tooMany > 0) words.push(t("tooMany", { name: "", count: DROP_LIMITS.files }))
     setProblems(words)

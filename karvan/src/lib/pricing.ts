@@ -29,6 +29,33 @@ const INFANT_MAX_AGE = 1
 /** Prices end in a tidy $10. */
 export const roundPrice = (priceCents: number) => Math.round(priceCents / 1000) * 1000
 
+/**
+ * A tour's price rules, the one model (DECISIONS P7c.2). The seed made every price with the house's; a tour the console has priced carries its
+ * own (`TourCore.pricing`). `quote` reads the traveler shares and the group discounts, `paymentSchedule` the deposit, and `seatPrice` the
+ * base with its season's share, which the catalog writes onto each upcoming date. Nothing else prices a seat.
+ */
+export type PriceRules = {
+  childPct: number
+  infantPct: number
+  discountPct: number
+  groups: { min: number; pct: number }[]
+  bands: { low: number; shoulder: number; high: number }
+  seasons: { id: string; from: ISODate; to: ISODate; pct: number }[]
+  depositPct: number
+}
+export const HOUSE_RULES: PriceRules = { childPct: CHILD_PRICE_PCT, infantPct: INFANT_PRICE_PCT, discountPct: 0, groups: [], bands: { low: -10, shoulder: 0, high: 12 }, seasons: [], depositPct: DEPOSIT_PCT }
+export const rulesOf = (tour: { pricing?: PriceRules | undefined } | null | undefined): PriceRules => tour?.pricing ?? HOUSE_RULES
+
+/** The share on the base for a date: the dated window that holds it (the last one written wins), or its month's band. */
+export function seasonShare(rules: Pick<PriceRules, "seasons" | "bands">, date: ISODate, band: keyof PriceRules["bands"]) {
+  const window = rules.seasons.findLast((season) => date >= season.from && date <= season.to)
+  return window ? window.pct : rules.bands[band]
+}
+/** A date's seat price before any offer: the base plus its season's share, in tidy tens. */
+export const seatPrice = (baseCents: number, rules: Pick<PriceRules, "seasons" | "bands">, date: ISODate, band: keyof PriceRules["bands"]) => roundPrice((baseCents * (100 + seasonShare(rules, date, band))) / 100)
+/** The group discount a party of this many gets, 0 when none applies. */
+export const groupPct = (rules: { groups: readonly { min: number; pct: number }[] }, seats: number) => rules.groups.reduce((best, rule) => (seats >= rule.min && rule.pct > best ? rule.pct : best), 0)
+
 const LABELS = {
   adult: { en: "Adult", fa: "بزرگ‌سال" },
   child: { en: `Child, up to ${CHILD_MAX_AGE}`, fa: "کودک تا ۱۱ سال" },
@@ -57,7 +84,12 @@ export type QuoteInput = {
   extras: QuoteExtra[]
   coupon?: QuoteCoupon | null
   adjustments?: readonly QuoteAdjustment[]
+  /** The tour's rules (`rulesOf(tour)`); the house's when left out. */
+  rules?: QuoteRules
 }
+
+/** What `quote` reads of a tour's rules: the traveler shares and the group discounts. */
+export type QuoteRules = { childPct: number; infantPct: number; groups: readonly { min: number; pct: number }[] }
 
 export type Quote = {
   lines: BookingLine[]
@@ -85,11 +117,19 @@ export function couponDiscount(coupon: QuoteCoupon | null | undefined, subtotalC
 }
 
 export function quote(input: QuoteInput): Quote {
+  const rules = input.rules ?? HOUSE_RULES
   const lines: BookingLine[] = [line("adult", LABELS.adult, input.adults, input.unitPriceCents)]
-  if (input.children > 0) lines.push(line("child", LABELS.child, input.children, roundPrice((input.unitPriceCents * CHILD_PRICE_PCT) / 100)))
-  if (input.infants > 0) lines.push(line("infant", LABELS.infant, input.infants, roundPrice((input.unitPriceCents * INFANT_PRICE_PCT) / 100)))
-  if (input.singleRooms > 0) lines.push(line("single_supplement", LABELS.single, input.singleRooms, input.singleSupplementCents))
+  if (input.children > 0) lines.push(line("child", LABELS.child, input.children, roundPrice((input.unitPriceCents * rules.childPct) / 100)))
+  if (input.infants > 0) lines.push(line("infant", LABELS.infant, input.infants, roundPrice((input.unitPriceCents * rules.infantPct) / 100)))
   const seats = input.adults + input.children + input.infants
+  // A group discount is a share off the seats alone, a line of its own before any coupon.
+  const group = groupPct(rules, seats)
+  if (group > 0) {
+    const seatCents = lines.reduce((sum, item) => sum + item.amountCents, 0)
+    const amount = Math.round((seatCents * group) / 100)
+    if (amount > 0) lines.push(line("group_discount", groupLabel(seats, group), 1, -amount))
+  }
+  if (input.singleRooms > 0) lines.push(line("single_supplement", LABELS.single, input.singleRooms, input.singleSupplementCents))
   for (const extra of input.extras) {
     lines.push(line("extra", extra.name, extra.unit === "per_person" ? seats : 1, extra.priceCents, extra.id))
   }
@@ -113,6 +153,26 @@ export function quote(input: QuoteInput): Quote {
   return { lines, subtotalCents, discountCents, taxCents, totalCents: sumLines(lines) }
 }
 
+const groupLabel = (seats: number, pct: number): LocalizedText => ({
+  en: `Group of ${seats}, ${pct}% off the seats`,
+  fa: `گروه ${new Intl.NumberFormat("fa-IR").format(seats)} نفره، ${new Intl.NumberFormat("fa-IR").format(pct)}٪ کمتر برای جاها`,
+})
+
+/** The shares a booking was priced with, read back from its own lines: a booking keeps its rules when the tour's change later (P7c). */
+function rulesFromLines(lines: readonly BookingLine[]): QuoteRules {
+  const seatLines = lines.filter((item) => item.kind === "adult" || item.kind === "child" || item.kind === "infant")
+  const adult = lines.find((item) => item.kind === "adult")
+  const share = (kind: BookingLine["kind"], fallback: number) => {
+    const found = lines.find((item) => item.kind === kind)
+    return found && adult && adult.unitCents > 0 ? Math.round((found.unitCents / adult.unitCents) * 100) : fallback
+  }
+  const group = lines.find((item) => item.kind === "group_discount")
+  const seatCents = seatLines.reduce((sum, item) => sum + item.amountCents, 0)
+  const seats = seatLines.reduce((sum, item) => sum + item.quantity, 0)
+  const groupShare = group && seatCents > 0 ? Math.round((-group.amountCents / seatCents) * 100) : 0
+  return { childPct: share("child", HOUSE_RULES.childPct), infantPct: share("infant", HOUSE_RULES.infantPct), groups: groupShare > 0 ? [{ min: seats, pct: groupShare }] : [] }
+}
+
 export const sumLines = (lines: readonly Pick<BookingLine, "amountCents">[]) => lines.reduce((sum, item) => sum + item.amountCents, 0)
 
 export type PaymentPlan = "deposit" | "full" | "installments"
@@ -130,8 +190,8 @@ export function planProblem(plan: PaymentPlan, bookedOn: ISODate, startDate: ISO
 /**
  * Deposit today and the balance later, three parts, or all of it at once when the departure is too close to split. The only place a schedule's rounding happens: each part is whole cents, and whatever a division leaves goes on the first payment, so the parts always add up to the total exactly.
  */
-export function paymentSchedule(totalCents: number, bookedOn: ISODate, startDate: ISODate, plan: PaymentPlan = "deposit"): ScheduleItem[] {
-  if (plan === "full" || diffDays(bookedOn, startDate) <= BALANCE_DUE_DAYS) return [{ kind: "full", dueDate: bookedOn, amountCents: totalCents }]
+export function paymentSchedule(totalCents: number, bookedOn: ISODate, startDate: ISODate, plan: PaymentPlan = "deposit", depositPct = DEPOSIT_PCT): ScheduleItem[] {
+  if (plan === "full" || depositPct >= 100 || diffDays(bookedOn, startDate) <= BALANCE_DUE_DAYS) return [{ kind: "full", dueDate: bookedOn, amountCents: totalCents }]
   if (plan === "installments" && !planProblem(plan, bookedOn, startDate)) {
     const part = Math.floor(totalCents / INSTALLMENT_COUNT)
     const last = addDays(startDate, -BALANCE_DUE_DAYS)
@@ -141,7 +201,7 @@ export function paymentSchedule(totalCents: number, bookedOn: ISODate, startDate
       { kind: "installment", dueDate: last, amountCents: part },
     ]
   }
-  const deposit = Math.round((totalCents * DEPOSIT_PCT) / 100)
+  const deposit = Math.round((totalCents * depositPct) / 100)
   return [
     { kind: "deposit", dueDate: bookedOn, amountCents: deposit },
     { kind: "balance", dueDate: addDays(startDate, -BALANCE_DUE_DAYS), amountCents: totalCents - deposit },
@@ -171,6 +231,8 @@ export type BookingDraft = Omit<QuoteInput, "unitPriceCents"> & {
   today: ISODate
   /** Deposit unless a checkout says otherwise. */
   plan?: PaymentPlan
+  /** The tour's deposit share (`rulesOf(tour).depositPct`). */
+  depositPct?: number
 }
 
 export type BookingPrice = Quote & {
@@ -185,11 +247,11 @@ export type BookingPrice = Quote & {
   balanceDueDate: ISODate | null
 }
 
-export function priceBooking({ departure, today, plan, ...party }: BookingDraft): BookingPrice {
+export function priceBooking({ departure, today, plan, depositPct, ...party }: BookingDraft): BookingPrice {
   const unitPriceCents = departure.salePriceCents ?? departure.priceCents
   const priced = quote({ ...party, unitPriceCents })
   const regular = departure.salePriceCents === null ? priced : quote({ ...party, unitPriceCents: departure.priceCents, coupon: null })
-  const schedule = paymentSchedule(priced.totalCents, today, departure.startDate, plan)
+  const schedule = paymentSchedule(priced.totalCents, today, departure.startDate, plan, depositPct)
   const later = schedule.slice(1)
   return {
     ...priced,
@@ -260,6 +322,8 @@ export type RequoteChange = {
   adjustments?: readonly QuoteAdjustment[]
   /** The tour's supplement, for an edit adding the first single room: a booking without one has no line to read it from. */
   singleSupplementCents?: number
+  /** The tour's rules for a new party; left out, the shares the booking was priced with, read from its own lines. */
+  rules?: QuoteRules
 }
 
 /**
@@ -289,6 +353,7 @@ export function requote(lines: readonly BookingLine[], units: Readonly<Record<st
     extras: [...(change.extras ?? extras), ...(change.addExtras ?? [])],
     coupon: discount ? { code, kind: "fixed", value: -discount.amountCents, minSpendCents: 0 } : null,
     adjustments: change.adjustments ?? kept,
+    rules: change.rules ?? rulesFromLines(lines),
   })
 }
 

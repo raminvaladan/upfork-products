@@ -16,9 +16,12 @@ import { useRecentStore } from "@/stores/shell"
 const Photo = dynamic(() => import("@/components/media/karvan-image").then((module) => module.KarvanImage as ComponentType<{ id: string; alt: string; sizes: string; ratio: "16 / 10"; className: string }>), { ssr: false })
 
 /** Call on a tour's page with its id (P4b): that's all it takes for it to appear in the rail and in the palette. */
-export function useTrackRecentlyViewed(tourId: string) {
+export function useTrackRecentlyViewed(tourId: string | null) {
   const view = useRecentStore((state) => state.view)
-  useEffect(() => view(tourId), [tourId, view])
+  // Null: the console's preview of a draft (P7c), which is no visit to remember.
+  useEffect(() => {
+    if (tourId) view(tourId)
+  }, [tourId, view])
 }
 
 /**

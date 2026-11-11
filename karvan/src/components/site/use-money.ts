@@ -3,6 +3,7 @@
 import { useLocale } from "next-intl"
 
 import { defaultCurrency, formatMoney } from "@/lib/currency"
+import type { DisplayCurrency } from "@/lib/schemas/common"
 import type { Locale } from "@/lib/i18n/locales"
 import { useCurrencyStore } from "@/stores/shell"
 
@@ -13,9 +14,10 @@ export function useCurrency() {
   return chosen ?? defaultCurrency(locale)
 }
 
-/** Money in the visitor's currency: the header's switcher changes every price in the shell at once. */
-export function useMoney() {
+/** Money in the visitor's currency: the header's switcher changes every price in the shell at once. `fixed` holds one (the console's USD). */
+export function useMoney(fixed?: DisplayCurrency) {
   const locale = useLocale() as Locale
-  const currency = useCurrency()
+  const chosen = useCurrency()
+  const currency = fixed ?? chosen
   return (cents: number, options?: { compact?: boolean }) => formatMoney(locale, cents, { currency, compact: options?.compact })
 }

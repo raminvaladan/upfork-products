@@ -700,14 +700,15 @@ test.describe("search console", () => {
 })
 
 test.describe("demo navigator", () => {
-  test("lists all 129 routes, changes role, resets with a warning, and has the only Get Karvan link", async ({ page }) => {
+  test("lists all 130 routes, changes role, resets with a warning, and has the only Get Karvan link", async ({ page }) => {
     await fresh(page)
     await page.setViewportSize({ width: 1440, height: 900 })
     const problems = watch(page)
     await visit(page, LONG)
     await page.locator("[data-demo-trigger]").click()
     const panel = page.locator("[data-demo-navigator]")
-    await expect(panel.locator("[data-route-status]")).toHaveCount(129)
+    // 129 to P7b, and P7c's draft preview (/admin/preview/tours/[id]).
+    await expect(panel.locator("[data-route-status]")).toHaveCount(130)
     for (const group of ["Site", "Booking", "Auth", "Account", "Admin", "System"]) await expect(panel.locator(`[data-demo-group="${group}"]`)).toBeVisible()
     await expect(panel.locator("[data-get-karvan]")).toHaveAttribute("href", /upfork\.dev\/products\/nextjs-travel-agency-booking-template/)
     expect(await page.locator("[data-get-karvan]").count()).toBe(1)

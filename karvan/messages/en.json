@@ -160,7 +160,8 @@
     "systemSitemapXml": "sitemap.xml",
     "systemRobots": "robots.txt",
     "systemManifest": "Web app manifest",
-    "systemOg": "Social preview image"
+    "systemOg": "Social preview image",
+    "adminToursPreview": "Tour preview"
   },
   "designSystem": {
     "meta": {
@@ -2445,7 +2446,8 @@
         "failed": "We couldn't check it just now. Try again.",
         "minSpend": "This code needs {amount} before tax: {short} more to go.",
         "firstOnly": "For a first booking: we check that at payment."
-      }
+      },
+      "offSale": "This tour isn't on sale right now. A travel designer can tell you when it opens again."
     }
   },
   "destinations": {
@@ -4107,9 +4109,9 @@
         "adultsLabel": "Adults",
         "adultsHint": "{age} or over",
         "childrenLabel": "Children",
-        "childrenHint": "{from} to {to}, at 75% of the adult price",
+        "childrenHint": "{from} to {to}, at {pct}% of the adult price",
         "infantsLabel": "Infants",
-        "infantsHint": "Under {under}, at 10%",
+        "infantsHint": "Under {under}, at {pct}%",
         "roomsLabel": "Rooms",
         "roomsHint": "A room with one adult pays the single supplement",
         "noMoreSeats": "Only {seats} seats on this date",
@@ -6779,6 +6781,42 @@
       "departuresDetail": {
         "title": "Manifest",
         "description": "A departure's travelers, rooms and transport."
+      },
+      "tours": {
+        "title": "Tours",
+        "description": "Every tour in the catalog, its state, its prices and how it sells."
+      },
+      "toursNew": {
+        "title": "New tour",
+        "description": "The tour builder: eight steps, from the name to publishing."
+      },
+      "toursDetail": {
+        "title": "A tour",
+        "description": "A tour's views, bookings, revenue, dates and reviews."
+      },
+      "toursEdit": {
+        "title": "Edit a tour",
+        "description": "The tour builder over a tour, with every change shown before it saves."
+      },
+      "toursPreview": {
+        "title": "Tour preview",
+        "description": "The tour page as it would look, drawn from the draft in this browser."
+      },
+      "destinations": {
+        "title": "Destinations",
+        "description": "Every destination, its tours, dates and stays, on a map and in a table."
+      },
+      "destinationsDetail": {
+        "title": "A destination",
+        "description": "A destination's pictures, facts, climate, visa notes and search words."
+      },
+      "extras": {
+        "title": "Extras",
+        "description": "Insurance, transfers and activities, with what the checkout charges for each."
+      },
+      "stays": {
+        "title": "Stays",
+        "description": "The hotels, camps and riads the itineraries sleep in."
       }
     },
     "shell": {
@@ -6953,7 +6991,8 @@
       "selected": "{count, plural, one {# selected} other {# selected}}",
       "exportSelected": "Export",
       "clearSelection": "Clear the selection",
-      "filters": "Filters"
+      "filters": "Filters",
+      "peekEdit": "Its details, to read and change here: it has no page of its own."
     },
     "chart": {
       "asChart": "Chart",
@@ -7194,7 +7233,24 @@
           "ticket_assigned": "<b>{who}</b> took a support conversation, <id>{what}</id>",
           "ticket_resolved": "<b>{who}</b> resolved <id>{what}</id>",
           "settings_changed": "<b>{who}</b> changed the settings",
-          "user_signed_in": "<b>{who}</b> signed in"
+          "user_signed_in": "<b>{who}</b> signed in",
+          "booking_rescheduled": "<b>{who}</b> moved the dates of <id>{what}</id>",
+          "booking_assigned": "<b>{who}</b> assigned booking <id>{what}</id>",
+          "booking_message_sent": "<b>{who}</b> wrote to the traveler on <id>{what}</id>",
+          "departure_created": "<b>{who}</b> added a departure, <id>{what}</id>",
+          "departure_edited": "<b>{who}</b> edited departure <id>{what}</id>",
+          "departure_messaged": "<b>{who}</b> wrote to everyone on <id>{what}</id>",
+          "departure_blackout_added": "<b>{who}</b> closed some days to new departures",
+          "departure_blackout_removed": "<b>{who}</b> reopened some closed days",
+          "tour_created": "<b>{who}</b> started a new tour, <id>{what}</id>",
+          "tour_unpublished": "<b>{who}</b> took a tour off the site, <id>{what}</id>",
+          "tour_scheduled": "<b>{who}</b> scheduled a tour to go live, <id>{what}</id>",
+          "tour_archived": "<b>{who}</b> archived a tour, <id>{what}</id>",
+          "tour_repriced": "<b>{who}</b> changed a tour's prices, <id>{what}</id>",
+          "destination_edited": "<b>{who}</b> edited a destination, <id>{what}</id>",
+          "extra_edited": "<b>{who}</b> changed an extra, <id>{what}</id>",
+          "extra_created": "<b>{who}</b> added an extra, <id>{what}</id>",
+          "stay_edited": "<b>{who}</b> updated a stay, <id>{what}</id>"
         }
       },
       "tours": {
@@ -8609,6 +8665,858 @@
         "save": "Save",
         "saved": "Departure saved"
       }
+    }
+  },
+  "adminCatalog": {
+    "state": {
+      "published": "Published",
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "archived": "Archived"
+    },
+    "styles": {
+      "adventure": "Adventure",
+      "cultural": "Culture",
+      "beach": "Beach",
+      "honeymoon": "Honeymoon",
+      "wildlife": "Wildlife",
+      "family": "Family",
+      "wellness": "Wellness",
+      "luxury": "Luxury"
+    },
+    "problems": {
+      "generic": "That didn't save. Try once more.",
+      "network": "The connection dropped before it saved. Try again.",
+      "slug": "Another tour already has this address. Change the slug on the first step.",
+      "languages": "Write the name in both English and Persian.",
+      "price": "A price runs from $100 to $100,000.",
+      "archived": "Restore this tour first.",
+      "schedule": "Pick a moment still to come for the schedule.",
+      "climate": "In each month the high is above the low."
+    },
+    "notFound": {
+      "tourTitle": "There's no tour with this id",
+      "tourBody": "isn't in this demo's catalog. A tour made in another browser lives only in that browser.",
+      "tourList": "All tours",
+      "tourNew": "Start a new tour",
+      "destinationTitle": "There's no destination with this id",
+      "destinationBody": "isn't one of the destinations in this demo.",
+      "destinationList": "All destinations"
+    },
+    "tours": {
+      "title": "Tours",
+      "description": "Every tour in the catalog. A change here reaches the checkout and the tour page's booking box in this browser.",
+      "name": "Tour",
+      "state": "State",
+      "place": "Destination",
+      "style": "Style",
+      "days": "Days",
+      "price": "Base price",
+      "from": "From",
+      "upcoming": "Dates ahead",
+      "bookings": "Bookings",
+      "revenue": "Revenue",
+      "rating": "Rating",
+      "noReviews": "No reviews",
+      "views": {
+        "all": "All",
+        "published": "Published",
+        "draft": "Drafts",
+        "scheduled": "Scheduled",
+        "signature": "Signature",
+        "archived": "Archived"
+      },
+      "actions": {
+        "view": "Open",
+        "edit": "Edit",
+        "live": "View on the site",
+        "restore": "Restore as a draft",
+        "unpublish": "Unpublish",
+        "publish": "Publish",
+        "duplicate": "Duplicate",
+        "archive": "Archive"
+      },
+      "done": {
+        "publish": "{count, plural, =0 {Nothing to publish} one {# tour published} other {# tours published}}{skipped, plural, =0 {} other {, # already were or are archived}}",
+        "unpublish": "{count, plural, =0 {Nothing to unpublish} one {# tour taken off the site} other {# tours taken off the site}}{skipped, plural, =0 {} other {, # weren't on it}}",
+        "archive": "{count, plural, one {Archived: off the site, its bookings and dates kept} other {# archived: off the site, their bookings and dates kept}}",
+        "restore": "Restored as a draft",
+        "duplicate": "{count, plural, one {A copy is in Drafts} other {# copies are in Drafts}}"
+      },
+      "openCopy": "Open the copy",
+      "layout": "Show the tours as",
+      "layouts": {
+        "table": "Table",
+        "grid": "Cards"
+      },
+      "new": "New tour",
+      "search": "Search tours, places or slugs",
+      "emptyTitle": "No tours yet",
+      "emptyBody": "Start one with New tour: it waits in Drafts until you publish it.",
+      "select": "Choose {name}",
+      "cardActions": "Actions",
+      "count": "{count, plural, one {# tour} other {# tours}}",
+      "countOf": "{shown, number} of {total, number} tours",
+      "kpisLabel": "The catalog at a glance",
+      "kpis": {
+        "total": "Tours",
+        "published": "Published",
+        "draft": "Drafts",
+        "premium": "Signature",
+        "archivedNote": "{count, plural, =0 {None archived} one {And # archived} other {And # archived}}",
+        "publishedNote": "On the site now",
+        "draftNote": "Waiting to be published",
+        "premiumNote": "The premium line",
+        "totalNote": "Every tour except archived ones"
+      },
+      "priceSaved": "Base set to {price}. {count, plural, =0 {No dates ahead to re-price.} one {# date ahead re-priced.} other {# dates ahead re-priced.}}",
+      "editPrice": "Change the base price of {name}",
+      "priceLabel": "Base price per person, in US dollars",
+      "savePrice": "Save the price",
+      "cancelPrice": "Keep the price",
+      "priceWrong": "Type an amount of at least $100, such as 2400.",
+      "archive": {
+        "title": "Archive {name}?",
+        "withBookings": "{count, plural, one {It has # booking.} other {It has # bookings.}} Archiving takes it off the site and out of the lists; the bookings, their dates and the page stay, and you can restore it as a draft.",
+        "body": "Archiving takes it off the site and out of the lists. Nothing is deleted: you can restore it as a draft.",
+        "keep": "Keep it",
+        "confirm": "Archive"
+      },
+      "viewEmpty": {
+        "draft": {
+          "title": "No drafts",
+          "body": "A tour started with New tour waits here until it's published, its draft kept in this browser as you type."
+        },
+        "scheduled": {
+          "title": "Nothing scheduled",
+          "body": "Choose Schedule on a tour's last step and it goes on sale at the day and time you pick, by the demo's clock."
+        },
+        "archived": {
+          "title": "Nothing archived",
+          "body": "An archived tour leaves the site and these lists and keeps its bookings. Restore brings it back as a draft."
+        }
+      }
+    },
+    "overview": {
+      "errorTitle": "This tour didn't load",
+      "errorBody": "The demo's data couldn't be read just now.",
+      "retry": "Try again",
+      "done": {
+        "publish": "Published: it's on the site",
+        "unpublish": "Taken off the site, kept as a draft",
+        "restore": "Restored as a draft"
+      },
+      "facts": "{days} days · {dates} dates ahead",
+      "edit": "Edit",
+      "preview": "Preview",
+      "live": "View on the site",
+      "restore": "Restore",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "kpisLabel": "This tour over the last twelve months",
+      "kpis": {
+        "views": "Page views",
+        "conversion": "Conversion",
+        "revenue": "Revenue",
+        "occupancy": "Occupancy",
+        "rating": "Rating",
+        "viewsNote": "Last 12 months",
+        "conversionNote": "Bookings per view",
+        "revenueNote": "Paid, less refunds",
+        "occupancyNote": "Seats sold",
+        "ratingNote": "{count, plural, =0 {No reviews yet} one {# review} other {# reviews}}"
+      },
+      "viewsChart": "Views and bookings",
+      "viewsSummary": "{views} page views and {bookings} bookings in twelve months: {rate} of views became bookings.",
+      "month": "Month",
+      "bookings": "Bookings",
+      "revenueChart": "Revenue and occupancy",
+      "revenueSummary": "{revenue} taken in twelve months; departures that have left or have travelers on them were {occupancy} full.",
+      "upcoming": "Next departures",
+      "seats": "{sold} of {capacity} sold, {left} left",
+      "noDatesTitle": "No dates ahead",
+      "noDatesBody": "Add dates on the builder's Departures step.",
+      "addDates": "Add dates",
+      "recent": "Recent bookings",
+      "travelers": "{count, plural, one {{shown} traveler} other {{shown} travelers}}",
+      "noBookingsTitle": "No bookings yet",
+      "noBookingsBody": "Bookings appear here as they're made, at the checkout or in the console.",
+      "reviews": "{count, plural, =0 {Reviews} one {Reviews ({shown})} other {Reviews ({shown})}}",
+      "noReviewsTitle": "No reviews yet",
+      "noReviewsBody": "Travelers can review a tour once they're home.",
+      "photos": "{count, plural, one {{shown} photograph} other {{shown} photographs}}",
+      "editMedia": "Change the pictures"
+    },
+    "destinations": {
+      "title": "Destinations",
+      "description": "Every place the tours go, with its tours, dates and stays. A row opens its editor.",
+      "name": "Destination",
+      "region": "Region",
+      "tours": "Tours",
+      "upcoming": "Dates ahead",
+      "stays": "Stays",
+      "best": "Best months",
+      "cost": "A day, from",
+      "edited": "Words",
+      "editedStates": {
+        "edited": "Edited here",
+        "seed": "As written"
+      },
+      "map": "On the map",
+      "mapLabel": "Map of {count} destinations, each a circle as large as its dates ahead",
+      "mapNote": "Each circle is as large as the dates ahead in that place.",
+      "search": "Search destinations or countries",
+      "edit": "Edit",
+      "count": "{count, plural, one {# destination} other {# destinations}}",
+      "countOf": "{shown, number} of {total, number} destinations"
+    },
+    "destination": {
+      "errorTitle": "This destination didn't load",
+      "errorBody": "The demo's data couldn't be read just now.",
+      "retry": "Try again",
+      "description": "{region} · {tours} tours",
+      "saved": "{name} saved",
+      "photos": "Pictures",
+      "facts": "Facts",
+      "name": "Name",
+      "tagline": "One line for a card",
+      "descriptionField": "The page's opening",
+      "currency": "Currency",
+      "currencyHint": "Three capital letters, such as EUR.",
+      "timezone": "Time zone",
+      "cost": "A day's cost, from",
+      "costHint": "One adult, a comfort room, in whole dollars: what tours here are priced from.",
+      "language": "Language spoken",
+      "climate": "Best time to go",
+      "climateJalali": "Rounded normals for each month: the day's high and the night's low in °C, and the rain in millimetres.",
+      "climateHint": "Rounded normals for each month: the day's high and the night's low in °C, and the rain in millimetres.",
+      "best": "Best months",
+      "bestHint": "These months are high season for tours starting here; the months beside them are shoulder season.",
+      "climateCaption": "Climate in {name}, month by month",
+      "measure": "Measure",
+      "rows": {
+        "high": "High °C",
+        "low": "Low °C",
+        "rain": "Rain mm"
+      },
+      "cell": "{measure}, {month}",
+      "notes": "Notes for travelers",
+      "visa": "Visa",
+      "visaHint": "Keep it general and send readers to the official source: rules change.",
+      "money": "Money and tipping",
+      "seo": "Search and sharing",
+      "seoTitle": "Title for search results",
+      "seoDescription": "Description for search results",
+      "reach": "Saved here, these words show in the console, the tour builder and tour previews in this browser; the public destination page reads them once the site has a server.",
+      "save": "Save destination",
+      "toursHere": "Tours here ({count})",
+      "staysHere": "Stays here ({count})",
+      "hero": "Hero",
+      "gallery": "Gallery",
+      "earlier": "Move picture {at} earlier",
+      "later": "Move picture {at} later",
+      "makeHero": "Make picture {at} the hero",
+      "remove": "Remove picture {at}",
+      "addPhoto": "Add a picture",
+      "pickTitle": "The site's photographs",
+      "pickBody": "Choose from the pictures the site already has.",
+      "close": "Close"
+    },
+    "extras": {
+      "title": "Extras",
+      "description": "Insurance, transfers and activities. A row opens its rule.",
+      "name": "Extra",
+      "type": "Kind",
+      "price": "Price",
+      "unit": "Charged",
+      "where": "Offered in",
+      "anywhere": "Any destination",
+      "tours": "Tours",
+      "sold": "Booked",
+      "state": "Sale",
+      "states": {
+        "on": "On sale",
+        "paused": "Paused"
+      },
+      "new": "New extra",
+      "rule": "What you set here is what the checkout charges for a new booking in this browser: the price per traveler or per booking, and only while it's on sale. Bookings already made keep the price they were booked at.",
+      "search": "Search extras",
+      "count": "{count, plural, one {# extra} other {# extras}}",
+      "countOf": "{shown, number} of {total, number} extras",
+      "newTitle": "A new extra",
+      "newBody": "It's offered on the tours that list it once you add it to a tour in the builder.",
+      "saved": "{name} saved",
+      "created": "{name} added",
+      "descriptionField": "What it is",
+      "perPersonHint": "Charged once for each traveler on the booking.",
+      "perBookingHint": "Charged once for the whole booking.",
+      "whereHint": "None chosen: any tour may offer it.",
+      "onSale": "On sale",
+      "onSaleHint": "Paused, no tour offers it and the checkout won't charge it.",
+      "save": "Save rule",
+      "create": "Add extra"
+    },
+    "stays": {
+      "title": "Stays",
+      "description": "The {count} hotels, camps and riads the itineraries sleep in. A row opens its record.",
+      "name": "Stay",
+      "type": "Kind",
+      "stars": "Stars",
+      "starsLabel": "{count, plural, one {# star} other {# stars}}",
+      "rooms": "Room types",
+      "supplement": "Rooms from",
+      "contractTo": "Contract ends",
+      "terms": "Paid",
+      "termsNames": {
+        "prepaid": "In advance",
+        "on_arrival": "On arrival",
+        "net_30": "Within 30 days",
+        "net_60": "Within 60 days"
+      },
+      "tours": "Tours here",
+      "search": "Search stays or places",
+      "count": "{count, plural, one {# stay} other {# stays}}",
+      "countOf": "{shown, number} of {total, number} stays",
+      "saved": "{name} saved",
+      "photos": "Photographs",
+      "summary": "In a sentence",
+      "roomTypes": "Room types",
+      "roomName": "Room type {at}",
+      "sleeps": "Sleeps",
+      "roomSupplement": "Supplement a night",
+      "roomSupplementHint": "Per person, on top of the tour; 0 for the room the tour includes.",
+      "removeRoom": "Remove room type {at}",
+      "addRoom": "Add a room type",
+      "amenities": "Amenities",
+      "contract": "Contract",
+      "contractOwn": "Set here.",
+      "contractSupplier": "From the supplier's contract with {supplier} until it's set here.",
+      "from": "From",
+      "to": "Until",
+      "allotment": "Rooms held a night",
+      "allotmentHint": "Kept for our groups.",
+      "release": "Release, days before",
+      "releaseHint": "Unsold rooms go back to the property.",
+      "contractSpan": "{from} to {to}",
+      "save": "Save stay"
+    },
+    "preview": {
+      "label": "Preview",
+      "chip": "Preview",
+      "draftLine": "The draft as it stands in this browser. It isn't on the site, and nobody else can see it.",
+      "savedLine": "The saved tour, drawn from this browser's data. It isn't on the site until it's published.",
+      "loadingLine": "Drawing the tour page…",
+      "back": "Back to the builder",
+      "missingTitle": "Nothing to preview yet",
+      "missingBody": "Open the builder in this browser and start the tour: the preview draws the draft it keeps here.",
+      "failedTitle": "The preview didn't draw",
+      "failedBody": "The demo's data couldn't be read just now.",
+      "retry": "Try again"
+    }
+  },
+  "adminBuilder": {
+    "newTitle": "New tour",
+    "editTitle": "Edit a tour",
+    "newDescription": "Eight steps from a name to a tour on sale. Every step is checked as you go, and the draft is kept in this browser as you type.",
+    "editDescription": "Every step is open. Saving shows each change first; a new price re-prices the dates ahead.",
+    "errorTitle": "The builder didn't load",
+    "errorBody": "The demo's data couldn't be read just now.",
+    "retry": "Try again",
+    "saved": "Saved. {count, plural, =0 {No dates re-priced} one {# date re-priced} other {# dates re-priced}}{made, plural, =0 {.} one {, # date added.} other {, # dates added.}}",
+    "created": {
+      "draft": "{name} is in Drafts",
+      "publish": "{name} is published",
+      "schedule": "{name} is scheduled"
+    },
+    "notReady": "Some things the tour needs before it goes on sale are missing. The checklist says which.",
+    "nothingChanged": "Nothing has changed.",
+    "fixStep": "Something on {step} needs fixing.",
+    "submitEdit": "Review and save",
+    "submit": {
+      "draft": "Save as draft",
+      "publish": "Publish tour",
+      "schedule": "Schedule tour"
+    },
+    "less": "Fewer: {label}",
+    "more": "More: {label}",
+    "pickDay": "Pick a day",
+    "lang": {
+      "en": "English",
+      "fa": "Persian"
+    },
+    "steps": {
+      "basics": "Basics",
+      "media": "Media",
+      "itinerary": "Itinerary",
+      "pricing": "Pricing",
+      "departures": "Departures",
+      "content": "Inclusions",
+      "seo": "SEO",
+      "review": "Publish"
+    },
+    "hints": {
+      "basics": "The name in both languages, where it goes, what kind of trip it is and who it's for.",
+      "media": "The site's own photographs in the order the page shows them; the first is the cover.",
+      "itinerary": "One card a day. Drag a card by its handle, or use its arrows; the map draws the route as you add stops.",
+      "pricing": "What a seat costs and the rules the checkout prices by.",
+      "departures": "When it runs, how many it takes, and the dates to put on sale.",
+      "content": "What's included, what isn't, what to know before going, and the cancellation policy.",
+      "seo": "How the tour looks in a search result and when it's shared.",
+      "review": "What's still missing, a preview of the page, and when it goes on sale."
+    },
+    "errors": {
+      "required": "This is needed.",
+      "min": "At least {count} letters.",
+      "max": "At most {count}.",
+      "slug": "Lower-case letters, numbers and hyphens only, such as silk-road-in-autumn.",
+      "slugTaken": "Another tour has this address. Try another.",
+      "range": "Between {min} and {max}.",
+      "cover": "Add at least one photograph: the first is the cover.",
+      "video": "A YouTube or Vimeo address, starting https://.",
+      "days": "One to sixteen days.",
+      "price": "An amount from $100 to $100,000, such as 2400.",
+      "invalid": "This doesn't look right.",
+      "order": "The end comes after the start.",
+      "future": "A day from today on.",
+      "currency": "Three capital letters, such as EUR.",
+      "cost": "A whole number of dollars from 60 to 900.",
+      "climate": "Each month needs its figures, and its high above its low.",
+      "sleeps": "One to six people.",
+      "rooms": "At least one room type."
+    },
+    "diff": {
+      "title": "Name",
+      "slug": "Address",
+      "summary": "Summary",
+      "destinationIds": "Destinations",
+      "styles": "Styles",
+      "groupType": "Group",
+      "activityLevel": "Activity level",
+      "accommodation": "Accommodation",
+      "languages": "Languages",
+      "startCity": "Starts in",
+      "endCity": "Ends in",
+      "maxPerBooking": "Most travelers a booking",
+      "ageMin": "Youngest age",
+      "signature": "Signature",
+      "photos": "Photographs, in order",
+      "focal": "Focal points",
+      "alt": "Alt text",
+      "videoUrl": "Video",
+      "days": "Days",
+      "dayText": "Day descriptions (length)",
+      "stops": "Stops",
+      "meals": "Meals a day",
+      "nights": "Nights",
+      "base": "Base per person",
+      "single": "Single supplement",
+      "childPct": "Child share",
+      "infantPct": "Infant share",
+      "discountPct": "Tour discount",
+      "groups": "Group discounts",
+      "bands": "Season bands",
+      "seasons": "Dated seasons",
+      "depositPct": "Deposit",
+      "extras": "Extras offered",
+      "seasonMonths": "Months it runs",
+      "minGroup": "Guaranteed from",
+      "maxGroup": "Seats on a new date",
+      "plan": "Dates to add",
+      "inclusions": "Included",
+      "exclusions": "Not included",
+      "health": "Health",
+      "packing": "Packing",
+      "customs": "Customs",
+      "connectivity": "Connectivity",
+      "freeCancellation": "Free cancellation",
+      "instantConfirmation": "Instant confirmation",
+      "seoTitle": "Search title",
+      "seoDescription": "Search description",
+      "publish": "Going on sale"
+    },
+    "draft": {
+      "found": "A draft of this tour from {when} is kept in this browser.",
+      "earlier": "earlier",
+      "restore": "Restore the draft",
+      "discard": "Start from the saved tour"
+    },
+    "side": {
+      "noPlace": "No destination yet",
+      "days": "{count, plural, one {{shown} day} other {{shown} days}}",
+      "untitled": "Untitled tour",
+      "noStyle": "No style yet",
+      "from": "From {price} a person",
+      "noPrice": "No price yet",
+      "ready": "{done} of {count} ready",
+      "readyLabel": "How ready the tour is to publish",
+      "next": "Next: {item}",
+      "short": {
+        "names": "names in both languages",
+        "photos": "five photographs",
+        "alt": "alt text",
+        "days": "every day's words",
+        "stays": "the nights' stays",
+        "price": "a base price",
+        "dates": "a date on sale",
+        "inclusions": "what's included",
+        "know": "know before you go",
+        "seo": "search words"
+      },
+      "overview": "Back to the tour's overview"
+    },
+    "basics": {
+      "name": "Tour name",
+      "namePlaceholder": "Silk Road in Autumn",
+      "namePlaceholderFa": "جادهٔ ابریشم در پاییز",
+      "nameHint": "As the card and the page show it. The Persian name is written for Persian readers, not translated word for word.",
+      "slug": "Address",
+      "slugHint": "The page's address, {url}. It follows the English name until you change it.",
+      "slugFromName": "Make it from the English name",
+      "summary": "Summary",
+      "summaryPlaceholder": "Twelve unhurried days from Samarkand to Khiva, with a guide who grew up on the route.",
+      "summaryPlaceholderFa": "دوازده روز آرام از سمرقند تا خیوه، با راهنمایی که در همین مسیر بزرگ شده.",
+      "destinations": "Destinations",
+      "destinationsHint": "In the order the trip visits them. The first decides the price bands and the climate the page shows.",
+      "chosen": "Chosen destinations, in order",
+      "removeDestination": "Remove {name}",
+      "styles": "Travel styles",
+      "stylesHint": "One to three.",
+      "group": "Group",
+      "accommodation": "Accommodation",
+      "stays": {
+        "comfort": "Comfort",
+        "superior": "Superior",
+        "luxury": "Luxury"
+      },
+      "level": "Activity level",
+      "levelHint": "Level {level} of 5, as the tour filters show it.",
+      "languages": "Guide languages",
+      "start": "Starts in",
+      "end": "Ends in",
+      "perBooking": "Most travelers in one booking",
+      "perBookingHint": "The checkout refuses more.",
+      "age": "Youngest traveler",
+      "ageHint": "In years; 0 takes infants.",
+      "signature": "Signature",
+      "signatureHint": "The premium line: the tour's badge and the Signature view.",
+      "guide": "A guide throughout",
+      "flights": "Flights between places",
+      "designer": "Designed by",
+      "note": "The designer's note",
+      "optional": "(optional)"
+    },
+    "media": {
+      "lead": "{count, plural, =0 {No photographs yet.} one {One photograph: it's the cover.} other {# photographs. The first is the cover.}}",
+      "add": "Add photographs",
+      "emptyTitle": "No photographs yet",
+      "emptyBody": "Choose from the site's own photographs. The first one becomes the cover.",
+      "galleryLabel": "The gallery, in its order",
+      "dragHelp": "To move a photograph, press Space on its handle, use the arrow keys, and press Space again. Escape puts it back.",
+      "picked": "Picked up photograph {at}.",
+      "over": "Over place {at}.",
+      "dropped": "Dropped at place {at}.",
+      "cancelled": "Put back where it was.",
+      "handle": "Move photograph {at}",
+      "choose": "Edit photograph {at}",
+      "cover": "Cover",
+      "earlier": "Move photograph {at} earlier",
+      "later": "Move photograph {at} later",
+      "makeCover": "Make photograph {at} the cover",
+      "remove": "Remove photograph {at}",
+      "editing": "Photograph {at}",
+      "alt": "Alt text",
+      "altHint": "The site's own words are used when these are empty; write your own to describe it for this tour.",
+      "altHintNone": "What's in the picture, for someone who can't see it.",
+      "altPlaceholder": "What the photograph shows",
+      "altPlaceholderFa": "آنچه در عکس دیده می‌شود",
+      "video": "Video",
+      "videoHint": "A YouTube or Vimeo address. The page links to it; nothing is uploaded.",
+      "focal": "Focal point: press or drag on the picture, or use the arrow keys",
+      "focalAt": "{x}% across, {y}% down",
+      "focalOwn": "The photograph's own focal point. Press the picture to set one for this tour.",
+      "focalSet": "Set for this tour: {x}% across, {y}% down",
+      "focalReset": "Use the photograph's own",
+      "crops": "How the page crops it",
+      "uploadsTitle": "Your own files",
+      "uploadsBody": "Uploads stay in this browser. A live site would send them to its media library; this demo shows the site's own photographs on the tour.",
+      "uploadLabel": "Upload pictures",
+      "thisBrowser": "In this browser only",
+      "removeUpload": "Remove {name}",
+      "picker": {
+        "title": "The site's photographs",
+        "body": "Choose one or more. This tour's places come first.",
+        "category": "Show",
+        "categories": {
+          "places": "This tour's places",
+          "destinations": "All destinations",
+          "stays": "Stays",
+          "activities": "Activities",
+          "heroes": "Wide views",
+          "styles": "Travel styles",
+          "journal": "Journal"
+        },
+        "search": "Search by what's in them",
+        "searchLabel": "Search the photographs",
+        "failedTitle": "The photographs didn't load",
+        "retry": "Try again",
+        "noneTitle": "Nothing here",
+        "noneBody": "Try another group or other words.",
+        "results": "{count} photographs",
+        "inGallery": "In the gallery",
+        "cancel": "Cancel",
+        "addCount": "{count, plural, =0 {Add} one {Add # photograph} other {Add # photographs}}"
+      }
+    },
+    "itinerary": {
+      "routeLabel": "The route of {count} days",
+      "routeEmpty": "Add stops to the days and the route draws here.",
+      "lead": "{count, plural, =0 {No days yet.} one {One day.} other {# days.}}",
+      "templates": "From a template",
+      "template": {
+        "arrival": "Arrival day",
+        "travel": "Travel day",
+        "free": "Free day",
+        "goodbye": "Last day"
+      },
+      "addDay": "Add a day",
+      "emptyTitle": "No days yet",
+      "emptyBody": "Add a day, or start from a template: arrival, a travel day, a free day or the last day.",
+      "daysLabel": "The days, in order",
+      "dragHelp": "To move a day, press Space on its handle, use the up and down arrows, and press Space again. Escape puts it back.",
+      "picked": "Picked up day {day}.",
+      "over": "Over day {day}.",
+      "dropped": "Moved to day {day}.",
+      "cancelled": "Put back where it was.",
+      "handle": "Move day {day}",
+      "day": "Day {day}",
+      "untitled": "No title yet",
+      "mealsShort": "{count, plural, =0 {No meals} one {# meal} other {# meals}}",
+      "earlier": "Move day {day} earlier",
+      "later": "Move day {day} later",
+      "duplicate": "Duplicate day {day}",
+      "remove": "Remove day {day}",
+      "title": "Day title",
+      "titlePlaceholder": "Into the old city",
+      "titlePlaceholderFa": "در کوچه‌های شهر کهنه",
+      "description": "What happens, in {lang}",
+      "descriptionPlaceholder": "Morning, afternoon and evening, as a traveler would want to read it.",
+      "descriptionHint": "A few sentences: the page shows them under the day's title.",
+      "lang": {
+        "en": "English",
+        "fa": "Persian"
+      },
+      "stops": "Stops, in visiting order",
+      "removeStop": "Remove the stop {name}",
+      "addStop": "Add a stop",
+      "meals": "Meals included",
+      "stay": "Overnight",
+      "noStay": "No night here",
+      "openStay": "Open {name} in Stays",
+      "lastNight": "The last day usually has no night.",
+      "stayHint": "Choose where the group sleeps, from the stays in this tour's destinations.",
+      "image": "The day's picture",
+      "imageAt": "Photograph {at}",
+      "noPhotos": "Add photographs on the Media step first.",
+      "activities": "Things to do",
+      "activitiesHint": "One a line, in the same order in both languages.",
+      "optional": "(optional)",
+      "extras": "Extras on this day",
+      "extrasHint": "Chosen here, an extra is offered on the tour too.",
+      "pin": {
+        "title": "Add a stop",
+        "body": "One of this tour's real places, or a pin of your own: press the map, or type the coordinates.",
+        "places": "This tour's places",
+        "noPlaces": "Choose the tour's destinations on the first step to see their places.",
+        "own": "A pin of your own",
+        "mapFailed": "The map didn't load from here. The coordinates below work without it.",
+        "nameEn": "Name in English",
+        "nameFa": "Name in Persian",
+        "lat": "Latitude",
+        "lng": "Longitude",
+        "cancel": "Cancel",
+        "add": "Add stop"
+      }
+    },
+    "pricing": {
+      "base": "Base per person",
+      "baseHint": "One adult in a twin room, in a shoulder-season month. Each date's price follows from it.",
+      "single": "Single supplement",
+      "singleHint": "For a room alone, the whole trip.",
+      "child": "A child pays",
+      "childHint": "Of an adult's seat, up to 11 years old.",
+      "infant": "An infant pays",
+      "infantHint": "Under 2.",
+      "discount": "Tour discount",
+      "discountHint": "Off every date without an offer of its own.",
+      "groups": "Group discounts",
+      "groupsHint": "Off the seats when a booking has this many travelers or more; the largest that applies.",
+      "groupMin": "From travelers",
+      "groupPct": "Off the seats",
+      "removeGroup": "Remove this group discount",
+      "addGroup": "Add a group discount",
+      "bands": "Season bands",
+      "bandsHint": "A share on the base for each band. A month's band comes from {place}'s best months.",
+      "monthsLabel": "Each month's band; months the tour doesn't run are faded",
+      "seasons": "Dated seasons",
+      "seasonsHint": "A window that overrides the band, such as a festival week. The last one written wins where two overlap.",
+      "from": "From",
+      "to": "To",
+      "share": "On the base",
+      "removeSeason": "Remove this season",
+      "addSeason": "Add a dated season",
+      "deposit": "Deposit",
+      "depositHint": "Of the total, at booking; the rest falls due {days} days before departure. 100 asks for it all at once.",
+      "sampleTitle": "What the checkout would charge",
+      "sampleBody": "Two adults and a child in one room on {date} ({band}), seat {seat}:",
+      "total": "Total",
+      "sampleDeposit": "{now} today, in {parts, plural, one {one payment} other {# payments}}.",
+      "currencies": "The total in the site's currencies",
+      "currenciesNote": "At the site's display rates. The console keeps every amount in US dollars.",
+      "sampleEmpty": "Type a base price to see a quote.",
+      "repriceTitle": "Dates ahead",
+      "repriceBody": "{count, plural, one {# date ahead changes price when you save.} other {# dates ahead change price when you save.}}",
+      "repriceNone": "No date ahead changes price."
+    },
+    "departures": {
+      "season": "Months it runs",
+      "seasonHint": "No date is made outside these months.",
+      "capacity": "Seats on a new date",
+      "capacityHint": "8 to 24.",
+      "threshold": "Guaranteed from",
+      "thresholdHint": "A date runs for sure once this many seats are sold.",
+      "existing": "{count, plural, =0 {No dates on sale} one {# date on sale} other {# dates on sale}}",
+      "seats": "{sold} of {capacity} sold",
+      "noneYet": "None yet.",
+      "add": "Dates to add",
+      "addOn": "Add dates when saving",
+      "addHint": "The same planner as Departures: past days, dates already on sale, blackouts and days out of season are left out.",
+      "guide": "Guide",
+      "guideAuto": "As the roster gives",
+      "planned": "{made} of {count} will be added",
+      "planLegend": "Dark: to add. Struck through: left out (on sale already, a blackout, out of season or past)."
+    },
+    "content": {
+      "item": "Item {at}",
+      "removeItem": "Remove item {at}",
+      "addItem": "Add an item",
+      "fromTemplates": "From the templates",
+      "atLeast": "At least {count} before publishing.",
+      "inclusions": "Included",
+      "exclusions": "Not included",
+      "know": "Know before you go",
+      "fillKnow": "Fill the empty ones from the templates",
+      "knowHint": "The templates are the site's own words for any trip in this region; change them to fit.",
+      "health": "Health",
+      "connectivity": "Phones and internet",
+      "packing": "What to pack",
+      "customs": "Customs and manners",
+      "policy": "Cancellation policy",
+      "policies": {
+        "flexible": {
+          "title": "Flexible",
+          "body": "Free cancellation until 7 days before departure."
+        },
+        "standard": {
+          "title": "Standard",
+          "body": "A share back by how long before departure, as below."
+        }
+      },
+      "tiers": "What comes back",
+      "tierFrom": "{days} days or more before",
+      "tierBetween": "{from} to {to} days before",
+      "tierRefund": "{pct}% back",
+      "instant": "Instant confirmation",
+      "instantHint": "The booking is confirmed when it's paid, without waiting for a person."
+    },
+    "seo": {
+      "counter": "{count} of {max}",
+      "title": "Title for search results",
+      "titleHint": "Up to 60 characters; the site's name is added after it. Empty, the tour's name is used.",
+      "titlePlaceholder": "The tour's name",
+      "titlePlaceholderFa": "نام تور",
+      "description": "Description for search results",
+      "descriptionHint": "70 to 160 characters. Empty, the summary is used.",
+      "previewLanguage": "Preview in",
+      "lang": {
+        "en": "English",
+        "fa": "Persian"
+      },
+      "search": "In a search result",
+      "share": "When it's shared",
+      "shareHint": "Built from the same words and cover the page prints in its head.",
+      "schema": "Structured data",
+      "schemaHint": "Exactly what the page prints for search engines, from the same builder."
+    },
+    "review": {
+      "missing": "{count, plural, one {One thing to look at} other {# things to look at}}",
+      "complete": "Everything's in place",
+      "items": {
+        "names": {
+          "ok": "Name and summary in both languages",
+          "missing": "The name or summary is missing a language"
+        },
+        "photos": {
+          "ok": "Five photographs or more",
+          "missing": "{count, plural, =0 {No photographs yet: five or more} one {One photograph: five or more} other {# photographs: five or more}}"
+        },
+        "alt": {
+          "ok": "Every photograph has alt text",
+          "missing": "{count, plural, one {# photograph without alt text in both languages} other {# photographs without alt text in both languages}}"
+        },
+        "days": {
+          "ok": "Every day has its words in both languages",
+          "missing": "{count, plural, =0 {No days yet} one {# day is missing words in a language} other {# days are missing words in a language}}"
+        },
+        "stays": {
+          "ok": "Every night has a stay",
+          "missing": "{count, plural, one {# night has no stay} other {# nights have no stay}}"
+        },
+        "price": {
+          "ok": "A base price",
+          "missing": "No base price"
+        },
+        "dates": {
+          "ok": "{count, plural, one {# date to sell} other {# dates to sell}}",
+          "missing": "No date to sell"
+        },
+        "inclusions": {
+          "ok": "What's included and what isn't",
+          "missing": "Three things included and two not, at least"
+        },
+        "know": {
+          "ok": "Know before you go",
+          "missing": "Know before you go is thin"
+        },
+        "seo": {
+          "ok": "Search words the right length",
+          "missing": "A search title up to 60 and a description of 70 to 160"
+        }
+      },
+      "required": "Needed before it goes on sale",
+      "advised": "Advised",
+      "open": "Open step {at}, {step}",
+      "previewTitle": "Preview on site",
+      "previewBody": "Opens the tour page in a new tab, drawn in this browser from the draft as it stands now. Nobody else sees it.",
+      "preview": "Preview in a new tab",
+      "when": "Going on sale",
+      "choices": {
+        "publish": {
+          "title": "Publish now",
+          "body": "On the site in this browser as soon as it saves."
+        },
+        "schedule": {
+          "title": "Schedule",
+          "body": "Goes on at the moment you pick, by the demo's clock."
+        },
+        "draft": {
+          "title": "Keep as a draft",
+          "body": "Saved in the catalog, not on the site."
+        }
+      },
+      "blocked": "{count, plural, one {# needed thing is missing.} other {# needed things are missing.}}",
+      "day": "Day",
+      "time": "Time",
+      "timeHint": "24 hours, Istanbul time, such as 09:00."
     }
   }
 }

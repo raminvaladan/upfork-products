@@ -39,6 +39,9 @@ export type TourCardProps = {
   /** At the foot of the photo, beside nothing: a deal's end time on /deals. Not a link: it takes no pointer, so the card's stretched link still does. */
   mediaFoot?: ReactNode
   className?: string
+  /** Where the card goes: the tour's page by default; the console's grid (P7c) opens the tour's console page and has neither the heart nor Compare: they are the traveler's lists. */
+  href?: string
+  console?: boolean
 }
 
 /**
@@ -46,10 +49,10 @@ export type TourCardProps = {
  * row in a panel. Save and compare are real and persist; the title is the link and stretches over the card, so a click anywhere opens the tour and
  * a keyboard gets one stop. Cards in a row are the same height because the price and the button sit at the bottom (`mt-auto`), whatever the title does.
  */
-export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions, mediaFoot, className }: TourCardProps) {
+export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions, mediaFoot, className, href: target, console: inConsole = false }: TourCardProps) {
   const locale = useLocale() as Locale
   const t = useTranslations("cards.tour")
-  const href = `/tours/${tour.slug}`
+  const href = target ?? `/tours/${tour.slug}`
   const router = useRouter()
 
   if (variant === "compact") {
@@ -86,7 +89,7 @@ export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions
       <TourMedia tour={tour} sizes={sizes ?? SIZES[variant]} priority={priority} list={list}>
         <TourStamps tour={tour} />
         <div className="absolute end-2.5 top-2.5 z-2 flex flex-col gap-2">
-          <SaveTourButton tourId={tour.id} name={tour.title} />
+          {inConsole ? null : <SaveTourButton tourId={tour.id} name={tour.title} />}
           {mediaActions}
         </div>
         {mediaFoot ? <div className="pointer-events-none absolute start-2.5 bottom-2.5 z-2 max-w-[calc(100%-1.25rem)]">{mediaFoot}</div> : null}
@@ -104,7 +107,7 @@ export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions
         {list && tour.summary ? <p className="type-body-sm line-clamp-2 text-muted-foreground">{tour.summary}</p> : null}
         <TourFacts tour={tour} />
         <div className="mt-auto flex items-end justify-between gap-3 pt-1">
-          <TourPrice from={tour.from} was={tour.was} compactToman={!list} />
+          <TourPrice from={tour.from} was={tour.was} compactToman={!list} currency={inConsole ? "USD" : undefined} />
           {tour.reviews > 0 ? (
             <p className="flex shrink-0 items-center gap-1 text-[0.8125rem] font-medium" aria-label={t("ratingLabel", { rating: formatRating(locale, tour.rating), count: tour.reviews })}>
               <Star aria-hidden="true" className="size-3.5 fill-accent text-accent" />
@@ -120,7 +123,7 @@ export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions
             <span className="truncate">{t("view")}</span>
             <ArrowNext className="size-4 shrink-0" />
           </span>
-          <CompareTourButton tourId={tour.id} name={tour.title} className="relative z-2 h-10" />
+          {inConsole ? null : <CompareTourButton tourId={tour.id} name={tour.title} className="relative z-2 h-10" />}
         </div>
       </div>
     </article>
@@ -128,10 +131,11 @@ export function TourCard({ tour, variant = "grid", sizes, priority, mediaActions
 }
 
 /** The price, the old price struck through, and tomans in their spoken short form where a column is narrow (docs/LESSONS.md, P3.13). */
-export function TourPrice({ from, was, compactToman, inline }: { from: number; was: number | null; compactToman?: boolean; inline?: boolean }) {
+export function TourPrice({ from, was, compactToman, inline, currency: fixed }: { from: number; was: number | null; compactToman?: boolean; inline?: boolean; currency?: "USD" }) {
   const t = useTranslations("cards.tour")
-  const money = useMoney()
-  const currency = useCurrency()
+  const money = useMoney(fixed)
+  const chosen = useCurrency()
+  const currency = fixed ?? chosen
   const compact = compactToman && currency === "IRT"
   const now = money(from, { compact })
   const before = was === null ? null : money(was, { compact })

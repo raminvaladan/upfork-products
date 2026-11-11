@@ -1,7 +1,7 @@
 import { siteConfig } from "@/config/site"
 import { formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
-import { DEPOSIT_PCT, BALANCE_DUE_DAYS, refundTiers } from "@/lib/pricing"
+import { BALANCE_DUE_DAYS, refundTiers } from "@/lib/pricing"
 import { clusterByDistance, dedupeRoute, fitProjection, routePath } from "@/lib/site/map-geometry"
 import type { TourDay } from "@/lib/site/tour-page"
 
@@ -56,6 +56,8 @@ export type ItineraryPdfData = {
   inclusions: readonly string[]
   exclusions: readonly string[]
   freeCancellation: boolean
+  /** The tour's own deposit share (`rulesOf(tour).depositPct`), what its checkout asks for. */
+  depositPct: number
   strings: ItineraryPdfStrings
 }
 
@@ -226,7 +228,7 @@ function ItineraryDocument({
         </View>
         <View wrap={false} style={{ marginTop: 14, padding: 10, backgroundColor: INK.soft, borderRadius: 6 }}>
           <ui.H2>{strings.terms}</ui.H2>
-          <ui.Bullet>{strings.deposit.replace("{pct}", formatNumber(locale, DEPOSIT_PCT))}</ui.Bullet>
+          <ui.Bullet>{strings.deposit.replace("{pct}", formatNumber(locale, data.depositPct))}</ui.Bullet>
           <ui.Bullet>{strings.balance.replace("{days}", formatNumber(locale, BALANCE_DUE_DAYS))}</ui.Bullet>
           {tiers.map((tier) => (
             <ui.Bullet key={tier.fromDays}>

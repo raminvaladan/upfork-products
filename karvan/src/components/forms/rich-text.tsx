@@ -20,8 +20,10 @@ const warm = () => {
  * it will look and takes focus; keys typed while the editor arrives are kept and land in it (LESSONS P3.11's rule for the palette).
  * Paragraphs take their own direction (`dir="auto"`), so English inside Persian reads right.
  */
-export function RichTextField({ id, label, value, onChange, placeholder, hint }: { id: string; label: string; value: string; onChange: (html: string) => void; placeholder: string; hint?: string }) {
+export function RichTextField({ id, label, value, onChange, placeholder, hint, dir: own, lang }: { id: string; label: string; value: string; onChange: (html: string) => void; placeholder: string; hint?: string; dir?: "ltr" | "rtl"; lang?: string }) {
   const locale = useLocale() as Locale
+  // A text in a given language (P7c's day in Persian on an English page) keeps that language's direction.
+  const dir = own ?? (locale === "fa" ? "rtl" : "ltr")
   const [wanted, setWanted] = useState(false)
   const typed = useRef("")
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -35,7 +37,7 @@ export function RichTextField({ id, label, value, onChange, placeholder, hint }:
     <div className="min-w-0" data-rich-text={wanted ? "editor" : "preview"}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {wanted ? (
-        <Editor id={id} value={value} onChange={onChange} placeholder={placeholder} dir={locale === "fa" ? "rtl" : "ltr"} seedRef={typed} label={label} />
+        <Editor id={id} value={value} onChange={onChange} placeholder={placeholder} dir={dir} seedRef={typed} label={label} />
       ) : (
         <div
           id={id}
@@ -44,7 +46,8 @@ export function RichTextField({ id, label, value, onChange, placeholder, hint }:
           aria-label={label}
           tabIndex={0}
           className={cn("kit-rich kit-rich-preview", !value && "is-empty")}
-          dir={locale === "fa" ? "rtl" : "ltr"}
+          dir={dir}
+          lang={lang}
           onPointerEnter={warm}
           onPointerDown={() => setWanted(true)}
           onFocus={() => {

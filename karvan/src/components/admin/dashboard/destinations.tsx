@@ -150,3 +150,71 @@ export function DestinationsMap({ rows }: { rows: readonly Row[] }) {
     </div>
   )
 }
+
+/**
+ * The destinations page's map (P7c): the same still and live map as the dashboard's card, a bubble per place sized by `weight` (its upcoming
+ * dates), and no list beside it: the page's table is the list.
+ */
+export function PlacesMap({ places, label }: { places: readonly { destination: Row["destination"]; weight: number }[]; label: string }) {
+  const t = useTranslations("admin.dashboard.destinations")
+  const f = useConsoleFormat()
+  const box = useRef<HTMLDivElement>(null)
+  const [wanted, setWanted] = useMapWanted(box, "0px")
+  const [status, setStatus] = useState<MapStatus>("loading")
+  const [attempt, setAttempt] = useState(0)
+  const [near, setNear] = useState(false)
+  const rows = places.map((place) => ({ destination: place.destination, revenueCents: place.weight, growth: null }) as unknown as Row)
+  const max = Math.max(0, ...places.map((place) => place.weight))
+  const onBox = (node: HTMLDivElement | null) => {
+    box.current = node
+    if (!node || near) return
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setNear(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: "400px 0px" })
+    observer.observe(node)
+  }
+  const onStyle = (map: LiveMap) => {
+    const source = map.getSource("places") as { setData?: (data: unknown) => void } | undefined
+    const data = { type: "FeatureCollection", features: places.map((place) => ({ type: "Feature", properties: { r: radiusOf(place.weight, max, 20), name: place.destination.name[f.locale] }, geometry: { type: "Point", coordinates: [place.destination.coords.lng, place.destination.coords.lat] } })) }
+    if (source?.setData) return source.setData(data)
+    map.addSource("places", { type: "geojson", data: data as never })
+    map.addLayer({ id: "places-bubbles", type: "circle", source: "places", paint: { "circle-radius": ["get", "r"], "circle-color": tokenColor("--primary", 0.42), "circle-stroke-color": tokenColor("--primary", 0.95), "circle-stroke-width": 1.5 } })
+  }
+  return (
+    // A group, not an image: it holds the live map's button (axe's nested-interactive).
+    <div ref={onBox} className="dest-map topo cat-places-map" role="group" aria-label={label} data-dest-map={wanted ? status : "still"}>
+      <Still rows={rows} max={max} near={near} />
+      {wanted ? (
+        <div className={cn("map-live absolute inset-0", status === "ready" && "is-ready")}>
+          <KarvanMap key={attempt} locale={f.locale} bounds={boundsOf(places.map((place) => place.destination.coords))} padding={24} scrollZoom={false} labels={{ zoomIn: t("zoomIn"), zoomOut: t("zoomOut") }} onStatus={setStatus} onStyle={onStyle} className="size-full" />
+        </div>
+      ) : null}
+      <div className="dest-map-foot">
+        {!wanted ? (
+          <button type="button" className="dest-map-button" onClick={() => setWanted(true)} data-dest-live="">
+            <MapIcon aria-hidden="true" className="size-3.5" />
+            {t("liveMap")}
+          </button>
+        ) : status === "failed" ? (
+          <p className="dest-map-failed" role="status" data-dest-failed="">
+            {t("mapFailed")}
+            <button
+              type="button"
+              className="dest-map-button"
+              onClick={() => {
+                setStatus("loading")
+                setAttempt(attempt + 1)
+              }}
+            >
+              <RotateCcw aria-hidden="true" className="size-3.5" />
+              {t("retry")}
+            </button>
+          </p>
+        ) : null}
+      </div>
+    </div>
+  )
+}

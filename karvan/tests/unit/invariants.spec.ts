@@ -242,6 +242,7 @@ test.describe("the registry", () => {
       "/admin/leads/[id]": reference.leads.map((item) => item.id),
       "/admin/tours/[id]": reference.tours.map((item) => item.id),
       "/admin/tours/[id]/edit": reference.tours.map((item) => item.id),
+      "/admin/preview/tours/[id]": reference.tours.map((item) => item.id),
       "/admin/destinations/[id]": reference.destinations.map((item) => item.id),
       "/admin/customers/[id]": reference.customers.map((item) => item.id),
       "/admin/support/[ticket]": reference.threads.map((item) => item.id),

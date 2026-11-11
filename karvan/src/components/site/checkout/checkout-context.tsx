@@ -305,6 +305,8 @@ export function CheckoutProvider({ offer, search: firstSearch, seedDay, children
         today: dayToPrice,
         plan,
         singleSupplementCents: offer.tour.singleSupplement,
+        rules: offer.tour.rules,
+        depositPct: offer.tour.rules.depositPct,
         adults: party.adults,
         children: party.children,
         infants: party.infants,
@@ -312,7 +314,7 @@ export function CheckoutProvider({ offer, search: firstSearch, seedDay, children
         extras: chosen.map((extra) => ({ id: extra.id, name: { en: extra.name, fa: extra.name }, priceCents: extra.price, unit: extra.unit })),
         coupon,
       }),
-    [departure.start, departure.price, departure.sale, dayToPrice, plan, offer.tour.singleSupplement, offer.tour.nights, party, chosen, coupon],
+    [departure.start, departure.price, departure.sale, dayToPrice, plan, offer.tour.singleSupplement, offer.tour.rules, offer.tour.nights, party, chosen, coupon],
   )
   const issueNow = coupon ? couponProblem(coupon, price.subtotalCents, dayToPrice) : couponIssue
   const giftCents = draft.gift ? Math.min(price.dueTodayCents, draft.gift.balanceCents) : 0

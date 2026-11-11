@@ -1,11 +1,12 @@
 import { readOverlay, overlayVersion } from "@/lib/api/overlay-store"
-import { demoToday, type ISODate } from "@/lib/clock"
+import { demoToday, nowInstant, type ISODate } from "@/lib/clock"
 
 import * as bodies from "./bodies"
 import { byId, dbFor, type Db } from "./db"
 import * as mutations from "./mutations"
 import { applyOverlay } from "./overlay"
 import * as catalog from "./selectors/catalog"
+import * as catalogAdmin from "./selectors/catalog-admin"
 import * as core from "./selectors/core"
 import * as dashboard from "./selectors/dashboard"
 import * as ops from "./selectors/console"
@@ -28,4 +29,21 @@ export function live(): Db {
   return db
 }
 
-export { bodies, byId, catalog, core, dashboard, mutations, ops }
+let shown: { from: Db; ids: string; db: Db } | undefined
+
+/**
+ * The book as the public site reads it (P7c): only the tours on sale now. A draft, an archived tour or one scheduled for later is the console's
+ * alone. With every tour on sale (the seed) it is the live book itself, so the selectors' caches are shared.
+ */
+export function site(): Db {
+  const db = live()
+  const now = nowInstant()
+  const tours = db.tours.filter((tour) => core.onSale(tour, now))
+  if (tours.length === db.tours.length) return db
+  const ids = tours.map((tour) => tour.id).join(",")
+  if (shown?.from === db && shown.ids === ids) return shown.db
+  shown = { from: db, ids, db: { ...db, tours } }
+  return shown.db
+}
+
+export { bodies, byId, catalog, catalogAdmin, core, dashboard, mutations, ops }

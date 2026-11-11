@@ -552,7 +552,11 @@ function Actions() {
           {t(PARTY_MESSAGE[party], { seats: departure?.seats ?? 0, age: facts.ageMin })}
         </p>
       ) : null}
-      {soldOut ? (
+      {facts.onSale === false ? (
+        <p role="status" className="text-[0.8125rem] font-medium" data-off-sale="">
+          {t("offSale")}
+        </p>
+      ) : soldOut ? (
         <p role="status" className="text-[0.8125rem] font-medium" data-all-full="">
           {t("allFull")}
         </p>

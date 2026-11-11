@@ -510,27 +510,28 @@ Routes
 ## P7c — Ops: catalog (§10.7, §10.8, rows 54–56)
 
 Routes
-- [ ] `/admin/tours` · `admin.tours`
-- [ ] `/admin/tours/new` · `admin.tours.new` — key page
-- [ ] `/admin/tours/[id]` · `admin.tours.detail` — dynamic
-- [ ] `/admin/tours/[id]/edit` · `admin.tours.edit` — dynamic
-- [ ] `/admin/destinations` · `admin.destinations`
-- [ ] `/admin/destinations/[id]` · `admin.destinations.detail` — dynamic
-- [ ] `/admin/extras` · `admin.extras`
-- [ ] `/admin/stays` · `admin.stays`
+- [x] `/admin/tours` · `admin.tours`
+- [x] `/admin/tours/new` · `admin.tours.new` — key page
+- [x] `/admin/tours/[id]` · `admin.tours.detail` — dynamic
+- [x] `/admin/tours/[id]/edit` · `admin.tours.edit` — dynamic
+- [x] `/admin/destinations` · `admin.destinations`
+- [x] `/admin/destinations/[id]` · `admin.destinations.detail` — dynamic
+- [x] `/admin/extras` · `admin.extras`
+- [x] `/admin/stays` · `admin.stays`
+- [x] `/admin/preview/tours/[id]` · `admin.tours.preview` — dynamic, the builder's "preview on site" (DECISIONS P7c.6)
 
-- [ ] Tours list (§10.7): table / grid toggle; KPIs (total, published, draft, premium); filters; bulk publish / unpublish; duplicate; quick-edit price; row / card actions (view, edit, view on live site, publish / unpublish, duplicate, archive)
-- [ ] Tour builder wizard (row 54), autosave drafts, step validation, side preview — step 1 Basics (name, slug, destinations multi-select, style, group type, activity level, languages, start/end city, max travelers per booking, Signature flag)
-- [ ] Step 2 Media: drag-drop gallery with reorder, set cover, focal-point picker, alt text EN / FA, video URL
-- [ ] Step 3 Itinerary builder: drag-and-drop day cards; per day title, rich-text description, stops with map pin picker, meals, overnight stay (link to Stays), activities and optional extras, image from gallery; map preview drawing the route; templates and duplicate day
-- [ ] Step 4 Pricing: base price per person, child / infant rules, single supplement, tour-level discount %, group discounts, seasonal price bands, deposit rule, currency preview
-- [ ] Step 5 Departures: dates / recurrence, capacity, guaranteed threshold
-- [ ] Step 6 Inclusions / exclusions, Know-before-you-go, Policies (from templates)
-- [ ] Step 7 SEO & sharing: meta title / description with counters, OG preview card, schema preview
-- [ ] Step 8 Review & publish: checklist of missing items, preview on site in a new tab, schedule publish
-- [ ] Tour overview page (row 56): views, conversion, revenue, occupancy, rating trend; upcoming departures; recent bookings; reviews
-- [ ] Destinations table + map + editor (row 55; §10.8): hero, gallery, facts, best-time climate data, visa notes, SEO
-- [ ] Extras catalog (insurance, transfers, activities) with pricing rules; Stays / properties directory with photos, rating, contracts, room types
+- [x] Tours list (§10.7): table / grid toggle; KPIs (total, published, draft, premium); filters; bulk publish / unpublish; duplicate; quick-edit price; row / card actions (view, edit, view on live site, publish / unpublish, duplicate, archive)
+- [x] Tour builder wizard (row 54), autosave drafts, step validation, side preview — step 1 Basics (name, slug, destinations multi-select, style, group type, activity level, languages, start/end city, max travelers per booking, Signature flag)
+- [x] Step 2 Media: drag-drop gallery with reorder, set cover, focal-point picker, alt text EN / FA, video URL
+- [x] Step 3 Itinerary builder: drag-and-drop day cards; per day title, rich-text description, stops with map pin picker, meals, overnight stay (link to Stays), activities and optional extras, image from gallery; map preview drawing the route; templates and duplicate day
+- [x] Step 4 Pricing: base price per person, child / infant rules, single supplement, tour-level discount %, group discounts, seasonal price bands, deposit rule, currency preview
+- [x] Step 5 Departures: dates / recurrence, capacity, guaranteed threshold
+- [x] Step 6 Inclusions / exclusions, Know-before-you-go, Policies (from templates)
+- [x] Step 7 SEO & sharing: meta title / description with counters, OG preview card, schema preview
+- [x] Step 8 Review & publish: checklist of missing items, preview on site in a new tab, schedule publish
+- [x] Tour overview page (row 56): views, conversion, revenue, occupancy, rating trend; upcoming departures; recent bookings; reviews
+- [x] Destinations table + map + editor (row 55; §10.8): hero, gallery, facts, best-time climate data, visa notes, SEO
+- [x] Extras catalog (insurance, transfers, activities) with pricing rules; Stays / properties directory with photos, rating, contracts, room types
 
 ---
 

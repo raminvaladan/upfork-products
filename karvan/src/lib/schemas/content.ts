@@ -133,7 +133,7 @@ export const auditEvent = z.object({
   id: z.string().regex(/^aud-[a-z0-9]+$/),
   actorId: z.string(),
   action: auditAction,
-  entityType: z.enum(["booking", "payment", "refund", "invoice", "departure", "tour", "customer", "review", "coupon", "lead", "ticket", "settings", "session"]),
+  entityType: z.enum(["booking", "payment", "refund", "invoice", "departure", "tour", "destination", "extra", "stay", "customer", "review", "coupon", "lead", "ticket", "settings", "session"]),
   entityId: z.string(),
   /** From the documentation ranges (RFC 5737), never a real address. */
   ip: z.string(),

@@ -2,109 +2,19 @@
 
 import { BedDouble, Coffee, Download, LoaderCircle, MapPin, Moon, Plus, Check, Soup, Utensils } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import dynamic from "next/dynamic"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { KarvanImage } from "@/components/media/karvan-image"
-import type { MapStatus } from "@/components/maps/karvan-map"
 import { useMoney } from "@/components/site/use-money"
 import { formatNumber } from "@/lib/format"
 import type { Locale } from "@/lib/i18n/locales"
 import type { TourDay, TourExtra } from "@/lib/site/tour-page"
 import { cn } from "@/lib/utils"
-import { useMapWanted } from "@/components/maps/use-map-wanted"
 
 import { useBookingDraft } from "./booking-store"
-import { RouteStill } from "./route-still"
-
-const RouteLive = dynamic(() => import("./route-live"), { ssr: false })
+import { RouteMap } from "./route-map"
 
 const MEAL_ICON = { breakfast: Coffee, lunch: Soup, dinner: Utensils } as const
-
-function RouteMap({
-  days,
-  activeDay,
-  onSelect,
-  label,
-}: {
-  days: readonly TourDay[]
-  activeDay: number
-  onSelect: (day: number) => void
-  label: string
-}) {
-  const t = useTranslations("tour.itinerary")
-  const m = useTranslations("tours.map")
-  const locale = useLocale() as Locale
-  const box = useRef<HTMLDivElement>(null)
-  const [wanted, setWanted] = useMapWanted(box)
-  const [status, setStatus] = useState<MapStatus>("loading")
-  const [attempt, setAttempt] = useState(0)
-  const [inView, setInView] = useState(false)
-  const stops = useMemo(() => days.flatMap((day) => day.stops), [days])
-  const marks = useMemo(() => days.map((day) => ({ day: day.day, stop: day.stops[0] })), [days])
-  useEffect(() => {
-    const element = box.current
-    if (!element) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setInView(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.35 },
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-  return (
-    <div ref={box} className="route-map" data-route-map="" data-status={wanted ? status : "still"}>
-      <RouteStill stops={stops} days={marks} activeDay={activeDay} inView={inView} label={label} onSelect={onSelect} />
-      {wanted ? (
-        <div className={cn("map-live", status === "ready" && "map-live-ready")}>
-          <RouteLive
-            key={attempt}
-            stops={stops}
-            days={marks}
-            activeDay={activeDay}
-            onSelect={onSelect}
-            onStatus={setStatus}
-            labels={{ zoomIn: m("zoomIn"), zoomOut: m("zoomOut"), marker: (day, place) => t("markerLabel", { day: formatNumber(locale, day), place }) }}
-          />
-        </div>
-      ) : null}
-      {!wanted ? (
-        <button
-          type="button"
-          className="map-tool absolute! start-3 bottom-3 z-2 font-medium lg:hidden"
-          data-open-live-map=""
-          onClick={() => setWanted(true)}
-        >
-          <MapPin aria-hidden="true" className="size-4 text-primary-text" />
-          {t("openMap")}
-        </button>
-      ) : status === "failed" ? (
-        <p
-          className="map-tool absolute! start-3 bottom-3 z-2 max-w-[calc(100%-1.5rem)] text-xs"
-          role="status"
-          data-map-failed=""
-        >
-          <span>{t("mapFailed")}</span>
-          <button
-            type="button"
-            className="min-h-9 shrink-0 rounded-control px-1.5 font-medium text-primary-text"
-            onClick={() => {
-              setStatus("loading")
-              setAttempt((value) => value + 1)
-            }}
-          >
-            {t("mapRetry")}
-          </button>
-        </p>
-      ) : null}
-    </div>
-  )
-}
 
 function OptionalExtra({ extra }: { extra: TourExtra }) {
   const t = useTranslations("tour.itinerary")
@@ -174,7 +84,19 @@ function DayCard({
             {t("dayOf", { day: formatNumber(locale, day.day), total: formatNumber(locale, total) })}
           </p>
           <h3 className="mt-0.5 type-h4">{day.title}</h3>
-          <p className="mt-2 type-body-sm text-muted-foreground">{day.body}</p>
+          {day.html ? (
+            // The console's rich text (P7c), already cut to paragraphs, emphasis and lists when the page's data was built (`sanitizeRich`).
+            <div className="tour-day-rich mt-2 type-body-sm text-muted-foreground" dangerouslySetInnerHTML={{ __html: day.html }} />
+          ) : (
+            <p className="mt-2 type-body-sm text-muted-foreground">{day.body}</p>
+          )}
+          {day.activities?.length ? (
+            <ul className="tour-day-activities mt-2" data-day-activities="">
+              {day.activities.map((activity) => (
+                <li key={activity}>{activity}</li>
+              ))}
+            </ul>
+          ) : null}
           <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem]">
             {day.stops.length > 0 ? (
               <li className="flex min-w-0 items-center gap-1.5">
@@ -258,6 +180,7 @@ export type ItineraryPdfFacts = {
   inclusions: readonly string[]
   exclusions: readonly string[]
   freeCancellation: boolean
+  depositPct: number
 }
 
 /** `@react-pdf/renderer` and its fonts load here and nowhere else: on this click. */

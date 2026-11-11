@@ -1,6 +1,6 @@
 import { addDays, diffDays, monthOf, toUtcMs, type ISODate } from "@/lib/clock"
 import { createRng } from "@/lib/mock/rng"
-import { roundPrice } from "@/lib/pricing"
+import { roundPrice, seatPrice } from "@/lib/pricing"
 import type { Departure, DestinationCore, TourCore } from "@/lib/schemas/catalog"
 
 import { guidesFor } from "./catalog"
@@ -48,10 +48,13 @@ function priceBand(tour: TourCore, destinations: readonly DestinationCore[], mon
 }
 
 /** A departure from its tour and date alone, so any id can be rebuilt on any day. */
+export const bandOf = priceBand
+
 export function buildDeparture(tour: TourCore, startDate: ISODate, destinations: readonly DestinationCore[], id = departureId(tour, startDate)): Departure {
   const rng = createRng("departure", id)
   const band = priceBand(tour, destinations, monthOf(startDate))
-  const priceCents = roundPrice(tour.basePriceCents * BAND_FACTOR[band])
+  // A tour the console has priced reads its own rules (P7c.2); the seed’s keep the factors they were made with, to the cent.
+  const priceCents = tour.pricing ? seatPrice(tour.basePriceCents, tour.pricing, startDate, band) : roundPrice(tour.basePriceCents * BAND_FACTOR[band])
   // About one departure in eight is on offer, whatever the day. A rule on the id, so it doesn't flicker.
   const dealPct = rng.chance(0.13) ? rng.pick([10, 15, 20]) : 0
   const capacity = Math.min(24, Math.max(8, rng.int(Math.max(8, tour.maxGroup - 4), tour.maxGroup)))

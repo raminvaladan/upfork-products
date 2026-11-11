@@ -1,0 +1,1463 @@
+/*
+ * P7c: the console's catalog (§10.7, §10.8): the tours list, the tour builder, a tour's overview, destinations, extras, stays and the preview
+ * tab. Tokens only, logical properties only (the token guard), both themes from the same variables. Grids size by their own container, never
+ * the window (P6b.12), and every stacked grid starts from one column.
+ */
+@layer components {
+  /* ---- Shared ------------------------------------------------------------------------------------------------------- */
+  .cat-name {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-inline-size: 0;
+  }
+  .cat-thumb {
+    flex-shrink: 0;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+  }
+  /* One column that may shrink (here and in its lists): an auto track took the bookings rows' width and pushed a phone 9 px sideways. */
+  .cat-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+  }
+  .cat-panel-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .cat-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+    margin-inline: -0.5rem;
+  }
+  .cat-list-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 3rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--radius-control);
+    transition: background-color 160ms var(--ease-karvan);
+  }
+  .cat-list-row:hover {
+    background-color: var(--muted);
+  }
+  .cat-list-row:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .cat-empty {
+    display: grid;
+    justify-items: start;
+    gap: 0.375rem;
+    padding-block: 0.5rem;
+  }
+  .cat-rule-note {
+    max-inline-size: 60rem;
+    margin-block-end: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-base);
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+
+  /* ---- The tours list ------------------------------------------------------------------------------------------------ */
+  .cat-layout {
+    display: inline-flex;
+    padding: 0.1875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+  }
+  .cat-layout-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-block-size: 2.25rem;
+    padding-inline: 0.75rem;
+    border-radius: calc(var(--radius-control) - 2px);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition:
+      background-color 180ms var(--ease-karvan),
+      color 180ms var(--ease-karvan);
+  }
+  .cat-layout-option[aria-checked="true"] {
+    background-color: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .cat-layout-option:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  /* Four KPIs: two to a row on a phone, four from 40rem of the console's column; never three and one (LESSONS P7a.2). */
+  .cat-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-block-end: 1.25rem;
+  }
+  .cat-kpis > * {
+    min-block-size: 7.5rem;
+  }
+  /* On a phone the KPIs are one line that scrolls, so the first tour shows on the first screen (LESSONS P7b.3). */
+  @container console (max-width: 30rem) {
+    .cat-kpis:not(.cat-kpis-5) {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cat-kpis:not(.cat-kpis-5) > * {
+      flex: 0 0 9.5rem;
+      min-block-size: 6.5rem;
+    }
+  }
+  @container console (min-width: 40rem) {
+    .cat-kpis {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  /* Five on a tour's overview: one, then two... never four and one: a full row of five from 64rem, otherwise rows of one width each. */
+  .cat-kpis-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cat-kpis-5 > :last-child {
+    grid-column: 1 / -1;
+  }
+  @container console (min-width: 64rem) {
+    .cat-kpis-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .cat-kpis-5 > :last-child {
+      grid-column: auto;
+    }
+  }
+  .cat-kpi {
+    inline-size: 100%;
+    text-align: start;
+  }
+  .cat-kpi:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* One line: its text while loading ("Every tour except archived ones") and once loaded ("None archived") took different lines on a phone. */
+  .cat-kpi-foot {
+    margin-block-start: auto;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cat-price {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+  .cat-price-edit {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--radius-control);
+    color: var(--muted-foreground);
+    transition:
+      background-color 160ms var(--ease-karvan),
+      color 160ms var(--ease-karvan);
+  }
+  .cat-price-edit:hover {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+  .cat-price-edit:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .cat-price-input {
+    inline-size: 6.5rem;
+    min-block-size: 2rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--input-strong);
+    border-radius: var(--radius-control);
+    background-color: var(--background);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .cat-price-input:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .cat-price-input.is-wrong {
+    border-color: var(--destructive);
+  }
+  .dt-grid-wrap {
+    padding-block: 0.75rem;
+  }
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @container console (min-width: 36rem) {
+    .cat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container console (min-width: 60rem) {
+    .cat-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container console (min-width: 84rem) {
+    .cat-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .cat-grid-item {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    min-inline-size: 0;
+  }
+  .cat-grid-item[data-selected] .tour-card {
+    border-color: var(--primary);
+  }
+  .cat-card-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .cat-card-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.5rem;
+    padding-inline-end: 0.5rem;
+    cursor: pointer;
+  }
+
+  /* ---- A tour's overview ---------------------------------------------------------------------------------------------- */
+  .cat-overview-grid,
+  .cat-overview-lists {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+    margin-block-end: 1rem;
+  }
+  @container console (min-width: 60rem) {
+    .cat-overview-grid,
+    .cat-overview-lists {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .cat-occ {
+    position: relative;
+    flex-shrink: 0;
+    inline-size: 4rem;
+    block-size: 0.375rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--muted);
+  }
+  .cat-occ > span {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-radius: inherit;
+    background-color: var(--primary);
+  }
+  .cat-reviews {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .cat-review {
+    display: grid;
+    gap: 0.25rem;
+    padding-block-end: 0.75rem;
+    border-block-end: 1px solid var(--border);
+  }
+  .cat-review:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+  .cat-photos,
+  .cat-stay-photos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  /* ---- Destinations, extras, stays ---------------------------------------------------------------------------------- */
+  /* P7a's map is 2:1 with a 16rem floor; an aspect ratio hands that floor to the width (512 px), and a phone scrolled 155 px sideways. */
+  .cat-places-map {
+    min-inline-size: 0;
+    min-block-size: 16rem;
+  }
+  @container console (width < 40rem) {
+    .cat-places-map {
+      min-block-size: 0;
+    }
+  }
+  /* Wide, the map is a band, not the whole first screen: the table under it is the page. */
+  @container console (min-width: 60rem) {
+    .cat-places-map {
+      aspect-ratio: 3 / 1;
+    }
+  }
+  .cat-editor {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+  }
+  @container console (min-width: 60rem) {
+    .cat-editor {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+  }
+  .cat-editor-main {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+  .cat-editor-aside {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+  .cat-editor-foot {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+    box-shadow: var(--shadow-sm);
+  }
+  .cat-editor-foot > p {
+    flex: 1 1 18rem;
+  }
+  .cat-hero-pick {
+    position: relative;
+  }
+  /* The climate table scrolls inside itself on a phone; the page never does (BUILD-RULES). */
+  .cat-climate-scroll {
+    position: relative;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+  .cat-climate {
+    inline-size: 100%;
+    min-inline-size: 46rem;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+  }
+  .cat-climate th {
+    padding: 0.375rem 0.25rem;
+    color: var(--muted-foreground);
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .cat-climate tbody th {
+    text-align: start;
+  }
+  .cat-climate td {
+    padding: 0.125rem;
+  }
+  .cat-climate-input {
+    inline-size: 100%;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.25rem;
+    padding-inline: 0.25rem;
+    border: 1px solid var(--input-strong);
+    border-radius: calc(var(--radius-control) - 2px);
+    background-color: var(--background);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .cat-climate-input:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .cat-climate-input.is-wrong {
+    border-color: var(--destructive);
+  }
+  .cat-climate-chart {
+    max-inline-size: 44rem;
+  }
+  .cat-room {
+    display: grid;
+    gap: 0.5rem;
+    padding-block-end: 0.75rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  /* ---- The builder ------------------------------------------------------------------------------------------------------ */
+  /* Eight steps never fall seven and one (LESSONS P7c.6): one scrolling line on a phone, two rows of four in the middle, one row of eight wide. */
+  .tb-page .kit-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @container console (min-width: 66rem) {
+    .tb-page .kit-steps {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+  }
+  @container console (max-width: 40rem) {
+    /* position: the steps' sr-only words are absolute; without a containing block inside the scroller they escape its clip and widened
+       the page to 796 px at 390 (LESSONS P7c.9). */
+    .tb-page .kit-steps {
+      position: relative;
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tb-page .kit-steps > .kit-step {
+      flex: 0 0 auto;
+    }
+  }
+  /* The side preview stays in view down a long step. */
+  @container console (min-width: 52rem) {
+    .tb-page .kit-wizard-aside {
+      position: sticky;
+      inset-block-start: 5rem;
+    }
+  }
+  .tb-fields {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    min-inline-size: 0;
+  }
+  /* A box's legend is its first line inside, not a notch in its border (a fieldset's rendered legend sits on the edge): floated, it is an
+     ordinary first item of the grid. */
+  .tb-box > legend {
+    float: inline-start;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .tb-box {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    background-color: var(--card);
+  }
+  .tb-pair {
+    display: grid;
+    gap: 0.375rem;
+    min-inline-size: 0;
+  }
+  .tb-pair-grid,
+  .tb-two,
+  .tb-three {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  @container console (min-width: 38rem) {
+    .tb-pair-grid,
+    .tb-two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tb-three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .tb-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.5rem;
+  }
+  .tb-row:has(> :nth-child(4)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr) auto;
+  }
+  .tb-row:has(> .tb-pair:first-child) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  @container console (max-width: 30rem) {
+    .tb-row:has(> :nth-child(4)) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .tb-lang-label {
+    display: block;
+    margin-block-end: 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .tb-counter {
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .tb-counter.is-off {
+    color: var(--warning-text);
+    font-weight: 600;
+  }
+  .tb-input-wrap {
+    position: relative;
+  }
+  .tb-input-wrap.has-suffix input {
+    padding-inline-end: 3rem;
+  }
+  .tb-suffix {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.75rem;
+    display: flex;
+    align-items: center;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    pointer-events: none;
+  }
+  .tb-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .tb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-block-size: 2.25rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--card);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease-karvan),
+      border-color 160ms var(--ease-karvan),
+      color 160ms var(--ease-karvan);
+  }
+  .tb-chip:hover {
+    border-color: var(--input-strong);
+  }
+  .tb-chip.is-on {
+    border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
+    background-color: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .tb-chip.is-full {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .tb-chip:has(:focus-visible),
+  .tb-chip:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .tb-chip-x {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-inline-end: -0.375rem;
+    border-radius: 999px;
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .tb-chip-x:hover {
+    background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+  .tb-order {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: 999px;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+  .tb-chosen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-block-end: 0.5rem;
+  }
+  .tb-regions {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  @container console (min-width: 38rem) {
+    .tb-regions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .tb-region {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+  }
+  .tb-region-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding-inline: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .tb-region-head:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .tb-link {
+    justify-self: start;
+    color: var(--primary-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-underline-offset: 2px;
+  }
+  .tb-link:hover {
+    text-decoration: underline;
+  }
+  .tb-count {
+    min-inline-size: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+  }
+  .tb-icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--radius-control);
+    color: var(--muted-foreground);
+    transition:
+      background-color 160ms var(--ease-karvan),
+      color 160ms var(--ease-karvan);
+  }
+  .tb-icon:hover:not(:disabled) {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+  .tb-icon:disabled {
+    opacity: 0.4;
+  }
+  .tb-icon:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .tb-empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 2rem 1rem;
+    border: 1px dashed var(--input-strong);
+    border-radius: var(--radius-base);
+    text-align: center;
+  }
+  .tb-draft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-end: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid color-mix(in oklab, var(--primary) 40%, var(--border));
+    border-radius: var(--radius-base);
+    background-color: var(--primary-soft);
+  }
+
+  /* The sortable lists (gallery, day cards): a lifted item keeps its place's height, and settles back on an eased curve. */
+  .tb-sort-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  @container console (min-width: 40rem) {
+    .tb-sort-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container console (min-width: 64rem) {
+    .tb-sort-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .tb-sort-list {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .tb-sort-item {
+    position: relative;
+    min-inline-size: 0;
+  }
+  .tb-sort-item.is-dragging {
+    z-index: 5;
+  }
+  .tb-handle {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--radius-control);
+    color: var(--muted-foreground);
+    cursor: grab;
+    touch-action: none;
+  }
+  .tb-handle:hover {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+  .tb-handle:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .tb-tile {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    background-color: var(--card);
+    transition:
+      border-color 160ms var(--ease-karvan),
+      box-shadow 200ms var(--ease-karvan);
+  }
+  .tb-tile.is-chosen {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+  .tb-tile.is-dragging,
+  .tb-day.is-dragging {
+    box-shadow: var(--shadow-md);
+  }
+  .tb-tile-photo {
+    display: block;
+    overflow: hidden;
+    border-radius: calc(var(--radius-base) - 3px);
+  }
+  .tb-tile-photo:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .tb-tile-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+  /* Two tiles across a phone leave 159 px inside each: five 36 px buttons were 188 and pushed the page 6 px sideways. 28 px wide, as tall. */
+  @container console (width < 30rem) {
+    .tb-tile-bar .tb-icon {
+      inline-size: 1.75rem;
+    }
+  }
+  .tb-cover-badge {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 999px;
+    background-color: var(--card);
+    color: var(--foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-xs);
+  }
+  .tb-media,
+  .tb-itinerary {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+  .tb-media-head,
+  .tb-days-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .tb-photo-edit {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    background-color: var(--card);
+  }
+  .tb-focal {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @container console (min-width: 44rem) {
+    .tb-focal {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+  }
+  .tb-focal-box {
+    position: relative;
+    max-block-size: 22rem;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: var(--radius-base);
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .tb-focal-box:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .tb-focal-mark {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border: 2px solid var(--night-foreground);
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--night) 35%, transparent);
+    color: var(--night-foreground);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--night) 60%, transparent);
+    translate: -50% -50%;
+    pointer-events: none;
+    transition:
+      inset-inline-start 120ms var(--ease-karvan),
+      inset-block-start 120ms var(--ease-karvan);
+  }
+  .tb-crops {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: 0.5rem;
+  }
+  @container console (min-width: 44rem) {
+    .tb-crops {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+  }
+  .tb-crop {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .tb-crop > [data-slot="karvan-image"] {
+    border-radius: var(--radius-control);
+  }
+  .tb-picker-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .tb-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    max-block-size: min(55vh, 34rem);
+    overflow-y: auto;
+  }
+  @media (min-width: 40rem) {
+    .tb-picker-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .tb-pick {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+  .tb-pick.is-on {
+    border-color: var(--primary);
+  }
+  .tb-pick.is-taken {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .tb-pick:has(:focus-visible),
+  .tb-pick:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .tb-pick-note {
+    position: absolute;
+    inset-block-end: 0.375rem;
+    inset-inline-start: 0.375rem;
+    padding: 0.125rem 0.375rem;
+    border-radius: 999px;
+    background-color: var(--card);
+    font-size: 0.6875rem;
+  }
+  .tb-uploads {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .tb-upload-list {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .tb-upload {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+  }
+  .tb-upload-thumb {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    flex-shrink: 0;
+    border-radius: calc(var(--radius-control) - 2px);
+    background-color: var(--muted);
+    object-fit: cover;
+  }
+
+  /* Day cards. */
+  .tb-route {
+    min-inline-size: 0;
+    overflow: hidden;
+    border-radius: var(--radius-base);
+  }
+  /* The tour page's own 4:3: its still is a 4:3 drawing cut to fill (`slice`), and a 16:7 band cut Kansai Airport and its line off the
+     Kyoto route (build #8's sheets). */
+  .tb-route .route-map {
+    min-block-size: 16rem;
+  }
+  .tb-route-empty {
+    display: grid;
+    place-items: center;
+    gap: 0.5rem;
+    min-block-size: 10rem;
+    padding: 1rem;
+    border: 1px dashed var(--input-strong);
+    border-radius: var(--radius-base);
+    text-align: center;
+  }
+  .tb-day {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    background-color: var(--card);
+    transition:
+      border-color 160ms var(--ease-karvan),
+      box-shadow 200ms var(--ease-karvan);
+  }
+  .tb-day.has-problem {
+    border-color: var(--destructive);
+  }
+  .tb-day-head {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+  .tb-day-toggle {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.625rem;
+    min-inline-size: 0;
+    min-block-size: 2.75rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-control);
+    text-align: start;
+  }
+  .tb-day-toggle:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .tb-day-number {
+    flex-shrink: 0;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .tb-day-meta {
+    display: none;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+  @container console (min-width: 44rem) {
+    .tb-day-meta {
+      display: inline;
+    }
+  }
+  .tb-day-chevron {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    transition: rotate 200ms var(--ease-karvan);
+  }
+  .tb-day.is-open .tb-day-chevron {
+    rotate: 180deg;
+  }
+  .tb-day-tools {
+    display: flex;
+    flex-shrink: 0;
+  }
+  @container console (max-width: 30rem) {
+    .tb-day-head {
+      flex-wrap: wrap;
+    }
+    .tb-day-toggle {
+      flex-basis: calc(100% - 2.5rem);
+    }
+    .tb-day-tools {
+      justify-content: flex-end;
+      inline-size: 100%;
+    }
+  }
+  .tb-day-body {
+    display: grid;
+    gap: 1rem;
+    padding: 0.5rem 1rem 1rem;
+    border-block-start: 1px solid var(--border);
+  }
+  .tb-stop-list {
+    display: grid;
+    gap: 0.25rem;
+    margin-block-end: 0.5rem;
+  }
+  .tb-stop {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    padding: 0.25rem 0.25rem 0.25rem 0.625rem;
+    border-radius: var(--radius-control);
+    background-color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  .tb-day-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .tb-day-photo {
+    inline-size: 3.5rem;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+  .tb-day-photo.is-on {
+    border-color: var(--primary);
+  }
+  .tb-day-photo:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+  }
+  .tb-pin {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .tb-pin {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+  .tb-pin-places {
+    display: grid;
+    gap: 0.125rem;
+    max-block-size: 20rem;
+    overflow-y: auto;
+  }
+  .tb-pin-place {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-control);
+    font-size: 0.8125rem;
+    text-align: start;
+  }
+  .tb-pin-place:hover {
+    background-color: var(--muted);
+  }
+  .tb-pin-place:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .tb-pin-map {
+    position: relative;
+    block-size: 14rem;
+    overflow: hidden;
+    border-radius: var(--radius-base);
+    background-color: var(--muted);
+  }
+  .tb-pin-failed {
+    position: absolute;
+    inset-inline: 0.75rem;
+    inset-block-end: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-control);
+    background-color: var(--card);
+    font-size: 0.75rem;
+  }
+
+  /* Pricing. */
+  .tb-months {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+  @container console (min-width: 44rem) {
+    .tb-months {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+  .tb-month {
+    padding: 0.375rem 0.25rem;
+    border-radius: calc(var(--radius-control) - 2px);
+    text-align: center;
+  }
+  .tb-month.is-low {
+    background-color: var(--muted);
+  }
+  .tb-month.is-shoulder {
+    background-color: color-mix(in oklab, var(--primary) 14%, var(--card));
+  }
+  .tb-month.is-high {
+    background-color: color-mix(in oklab, var(--primary) 30%, var(--card));
+  }
+  /* A month the tour doesn't run keeps its words' contrast (opacity would take it under 4.5:1): an outline, no fill. */
+  .tb-month.is-off {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--muted-foreground);
+  }
+  .tb-lines {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .tb-currencies {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  @container console (min-width: 40rem) {
+    .tb-currencies {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .tb-currency {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--radius-control);
+    background-color: var(--muted);
+  }
+  .tb-reprice {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  /* Departures. */
+  .tb-dates {
+    display: grid;
+    gap: 0.125rem;
+  }
+  .tb-date {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-block-size: 2.5rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-control);
+    font-size: 0.8125rem;
+  }
+  .tb-date:hover {
+    background-color: var(--muted);
+  }
+  .tb-date:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .tb-plan {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .tb-plan-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .tb-plan-date {
+    padding: 0.1875rem 0.5rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    text-decoration: line-through;
+  }
+  .tb-plan-date.is-new {
+    background-color: var(--primary-soft);
+    color: var(--primary-text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* What's included. */
+  .tb-templates {
+    display: grid;
+    gap: 0.375rem;
+    padding-block-start: 0.5rem;
+    border-block-start: 1px dashed var(--border);
+  }
+  .tb-policies {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  @container console (min-width: 38rem) {
+    .tb-policies {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    }
+  }
+  .tb-policy {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    min-block-size: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    cursor: pointer;
+    transition:
+      border-color 160ms var(--ease-karvan),
+      background-color 160ms var(--ease-karvan);
+  }
+  .tb-policy.is-on {
+    border-color: var(--primary);
+    background-color: var(--primary-soft);
+  }
+  .tb-policy.is-off {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .tb-policy:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .tb-tiers {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  /* Search and sharing. */
+  .tb-serp {
+    display: grid;
+    gap: 0.25rem;
+    max-inline-size: 38rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-control);
+    background-color: var(--background);
+  }
+  .tb-serp-url {
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tb-serp-title {
+    color: var(--lapis-text, var(--primary-text));
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+  .tb-serp-text {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+  .tb-og {
+    max-inline-size: 30rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    background-color: var(--background);
+  }
+  .tb-og-blank {
+    aspect-ratio: 1.91 / 1;
+    background-color: var(--muted);
+  }
+  .tb-og-words {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.75rem;
+  }
+  .tb-ld {
+    max-block-size: 18rem;
+    overflow: auto;
+    padding: 0.75rem;
+    border-radius: var(--radius-control);
+    background-color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    text-align: start;
+    white-space: pre;
+  }
+  .tb-ld:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+
+  /* Review. */
+  .tb-check {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .tb-check-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    min-block-size: 2.75rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--radius-control);
+  }
+  .tb-check-item.is-blocking {
+    background-color: var(--destructive-soft);
+  }
+  .tb-check-item.is-advice {
+    background-color: var(--muted);
+  }
+
+  /* The side preview. */
+  .tb-side {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .tb-side-card {
+    overflow: hidden;
+    border-radius: var(--radius-base);
+    background-color: var(--card);
+  }
+  .tb-side-blank {
+    aspect-ratio: 4 / 3;
+    background-color: color-mix(in oklab, var(--muted) 60%, var(--card));
+  }
+  /* Stacked under the form (a console under 52rem), the card lies on its side: as a 4:3 box the column's width it stood about 400 px tall,
+     empty until the first photograph, between the form and its Continue. */
+  @container console (width < 52rem) {
+    .tb-side-card {
+      display: grid;
+      grid-template-columns: 8rem minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+  .tb-side-progress {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .tb-meter {
+    inline-size: 100%;
+    block-size: 0.375rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--card);
+    appearance: none;
+  }
+  .tb-meter::-webkit-progress-bar {
+    background-color: var(--card);
+  }
+  .tb-meter::-webkit-progress-value {
+    border-radius: 999px;
+    background-color: var(--primary);
+    transition: inline-size 300ms var(--ease-karvan);
+  }
+  .tb-meter::-moz-progress-bar {
+    border-radius: 999px;
+    background-color: var(--primary);
+  }
+
+  /* ---- The preview tab ------------------------------------------------------------------------------------------------ */
+  .preview-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+    border-block-end: 1px solid var(--border);
+    background-color: var(--card);
+  }
+  .preview-bar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    max-inline-size: 95rem;
+    margin-inline: auto;
+    padding: 0.625rem 1rem;
+  }
+  .preview-chip {
+    display: inline-flex;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background-color: var(--warning-soft, var(--muted));
+    color: var(--warning-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .tour-day-rich :where(p, ul, ol) + :where(p, ul, ol) {
+    margin-block-start: 0.5rem;
+  }
+  .tour-day-rich :where(ul, ol) {
+    padding-inline-start: 1.25rem;
+  }
+  .tour-day-rich ul {
+    list-style: disc;
+  }
+  .tour-day-rich ol {
+    list-style: decimal;
+  }
+  .tour-day-activities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .tour-day-activities > li {
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background-color: var(--muted);
+    font-size: 0.75rem;
+  }
+}

@@ -31,6 +31,17 @@ export const seatsOf = (booking: Pick<Booking, "adults" | "children" | "infants"
 
 /** What a tour can add on: its own list, and on any tour with a night in it, a night before and a night after (§8.15). */
 export const offeredExtraIds = (tour: Pick<TourCore, "extraIds" | "durationDays">) => (tour.durationDays > 1 ? [...tour.extraIds, "ext-night-before", "ext-night-after"] : [...tour.extraIds])
+/** The extras a traveler can add to this tour today: the tour's own, less any the console has taken off sale (P7c). */
+export const offeredExtras = (db: Pick<Db, "extras">, tour: Pick<TourCore, "extraIds" | "durationDays">) =>
+  offeredExtraIds(tour)
+    .map((id) => byId(db.extras, id))
+    .filter((extra) => extra !== undefined && !extra.paused) as Db["extras"]
+
+/**
+ * Whether a tour is on the site at this moment (P7c): no status is the seed's, published; a scheduled one goes on at its time on the demo's clock;
+ * a draft or an archived tour isn't. The public catalog reads tours through this (`siteDb`); the console sees them all.
+ */
+export const onSale = (tour: Pick<TourCore, "status" | "publishAt">, now: string) => !tour.status || tour.status === "published" || (tour.status === "scheduled" && Boolean(tour.publishAt) && (tour.publishAt as string) <= now)
 
 /** Held by a pending booking; sold by everything else short of a cancellation. */
 const SOLD_STATUSES = new Set<Booking["status"]>(["confirmed", "deposit_paid", "fully_paid", "completed"])

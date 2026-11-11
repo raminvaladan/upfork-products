@@ -5,7 +5,7 @@ import { chargedAmount, chargedUnits, RATES } from "@/lib/currency"
 import { byId, type CollectionName, type Db, type RowOf } from "@/lib/mock/db"
 import { SARA_ID } from "@/lib/mock/ids"
 import { codeOf } from "@/lib/mock/rng"
-import { amendSchedule, couponProblem, paymentSchedule, quote, refundPct, requote, roundPrice, type PaymentPlan, type Quote, type QuoteAdjustment, type QuoteExtra, type RequoteChange } from "@/lib/pricing"
+import { amendSchedule, couponProblem, paymentSchedule, quote, refundPct, requote, rulesOf, type PaymentPlan, type Quote, type QuoteAdjustment, type QuoteExtra, type RequoteChange } from "@/lib/pricing"
 import type { Blackout, Departure, Extra, TourCore } from "@/lib/schemas/catalog"
 import type { Booking, BookingPricing, GiftCard, Invoice, Lead, Payment, PaymentMethod, Refund, Review, ScheduleItem } from "@/lib/schemas/commerce"
 import type { DisplayCurrency } from "@/lib/schemas/common"
@@ -18,7 +18,7 @@ import { recurrenceDates, type RecurrenceRule } from "@/lib/admin/recurrence"
 import { buildDeparture, departureId } from "@/lib/mock/gen/departures"
 import { rewardLabels } from "@/lib/mock/content/phrases/ops"
 
-import { bookingMoney, couponView, departureById, giftCardView, offeredExtraIds, seatsOf } from "./selectors/core"
+import { bookingMoney, couponView, departureById, giftCardView, offeredExtraIds, offeredExtras, onSale, seatsOf } from "./selectors/core"
 
 /**
  * What a visitor can change. Each function checks against the live book, writes only to the overlay, and returns the new
@@ -239,6 +239,7 @@ export function createBooking(db: Db, input: NewBooking): Booking {
   const coupon = input.couponCode ? db.coupons.find((item) => item.code === input.couponCode?.toUpperCase()) : null
   if (input.couponCode && (!coupon || coupon.startsAt > db.today || coupon.endsAt < db.today)) throw new ApiError("invalid", "This code isn't valid")
   const extras: QuoteExtra[] = input.extraIds.map((id) => byId(db.extras, id) as Extra)
+  const rules = rulesOf(tour)
   const priced = quote({
     unitPriceCents: input.unitPriceCents ?? departure.effectivePriceCents,
     singleSupplementCents: tour.singleSupplementCents,
@@ -249,11 +250,12 @@ export function createBooking(db: Db, input: NewBooking): Booking {
     extras,
     coupon,
     adjustments: input.adjustments,
+    rules,
   })
   const today = demoToday()
   const now = nowInstant()
   const total = priced.totalCents
-  const schedule = paymentSchedule(total, today, departure.startDate, input.plan ?? (input.pay === "full" ? "full" : "deposit"))
+  const schedule = paymentSchedule(total, today, departure.startDate, input.plan ?? (input.pay === "full" ? "full" : "deposit"), rules.depositPct)
   const first = schedule[0] as ScheduleItem
   const gift = input.giftCardCode ? findGiftCard(db, input.giftCardCode) : null
   if (input.giftCardCode && (!gift || gift.status !== "active")) throw new ApiError("invalid", "This gift card can't be used")
@@ -388,12 +390,14 @@ export function createCheckoutBooking(db: Db, input: CheckoutInput): Booking {
   const departure = departureById(db, input.departureId)
   if (!departure) throw new ApiError("not_found", `departure ${input.departureId}`)
   const tour = byId(db.tours, departure.tourId) as TourCore
-  const offered = offeredExtraIds(tour)
+  if (!onSale(tour, nowInstant())) throw new ApiError("invalid", "This tour isn't on sale")
+  if (tour.maxPerBooking && input.adults + input.children + input.infants > tour.maxPerBooking) throw new ApiError("invalid", `At most ${tour.maxPerBooking} travelers in one booking`)
+  const offered = offeredExtras(db, tour).map((extra) => extra.id)
   if (input.extraIds.some((id) => !offered.includes(id))) throw new ApiError("invalid", "An extra this tour doesn't offer")
   if (input.couponCode) {
     const known = db.coupons.find((item) => item.code === input.couponCode?.toUpperCase())
     if (!known) throw new ApiError("invalid", "This code isn't valid")
-    const seats = quote({ unitPriceCents: departure.effectivePriceCents, singleSupplementCents: tour.singleSupplementCents, adults: input.adults, children: input.children, infants: input.infants, singleRooms: input.singleRooms, extras: input.extraIds.map((id) => byId(db.extras, id) as Extra) })
+    const seats = quote({ unitPriceCents: departure.effectivePriceCents, singleSupplementCents: tour.singleSupplementCents, adults: input.adults, children: input.children, infants: input.infants, singleRooms: input.singleRooms, extras: input.extraIds.map((id) => byId(db.extras, id) as Extra), rules: rulesOf(tour) })
     if (couponProblem(couponView(db, known), seats.subtotalCents, db.today)) throw new ApiError("invalid", "This code can't be used")
   }
   const lead = input.travelers[0]
@@ -680,7 +684,8 @@ function moveQuote(db: Db, booking: Booking, departureId: string) {
   const seats = booking.adults + booking.children + booking.infants
   if (!departure || departure.tourId !== booking.tourId || departure.cancelled || departure.startDate <= demoToday() || departure.id === booking.departureId) throw new ApiError("invalid", "That date can't be booked")
   if (departure.seatsLeft < seats) throw new ApiError("invalid", "Not enough seats on that date")
-  const change: RequoteChange = { unitPriceCents: departure.salePriceCents ?? departure.priceCents }
+  // A new date is priced as the tour sells today: its seat price and the tour's current rules (P7c.2).
+  const change: RequoteChange = { unitPriceCents: departure.salePriceCents ?? departure.priceCents, rules: rulesOf(byId(db.tours, booking.tourId)) }
   return { departure, priced: requote(booking.lines, extraUnits(db), change) }
 }
 
@@ -1313,6 +1318,7 @@ function planEdit(db: Db, booking: Booking, edit: BookingEdit) {
     // Untouched, the booking's adjustments stay the amounts they were, as a coupon does; touched, they're worked out again.
     adjustments: unchanged ? undefined : consoleAdjustments(edit.pricing),
     singleSupplementCents: tour.singleSupplementCents,
+    rules: rulesOf(tour),
   })
   const pricing = pricingTouched(edit.pricing) ? { ...edit.pricing, reason: (edit.pricing.reason ?? "").trim() || null } : undefined
   const patch: Partial<Booking> = {
@@ -1347,12 +1353,20 @@ export function editBooking(db: Db, bookingId: string, edit: BookingEdit, staffI
 
 // ---- Departures (§10.5) ---------------------------------------------------------------------------------------------------------
 
-export type DeparturePlanInput = { tourId: string; rule: RecurrenceRule; capacity: number | null; guideId: string | null; priceCents: number | null }
+export type DeparturePlanInput = {
+  tourId: string
+  rule: RecurrenceRule
+  capacity: number | null
+  guideId: string | null
+  priceCents: number | null
+  /** The tour builder's step 5 (P7c) plans for a tour not yet in the book: its code and season as the form holds them. */
+  draft?: Pick<TourCore, "id" | "code" | "seasonMonths">
+}
 export type PlannedDeparture = { date: ISODate; id: string; state: "new" | "exists" | "blackout" | "past" | "off_season"; blackout: Blackout | null }
 
 /** Bulk-create's preview, and the list the mutation makes: the same function, so what the dialog shows is what is made. */
 export function planDepartures(db: Db, input: DeparturePlanInput): PlannedDeparture[] {
-  const tour = byId(db.tours, input.tourId)
+  const tour = input.draft ?? byId(db.tours, input.tourId)
   if (!tour) throw new ApiError("not_found", `tour ${input.tourId}`)
   return recurrenceDates(input.rule).map((date) => {
     const id = departureId(tour, date)
@@ -1390,7 +1404,8 @@ export function updateDeparture(db: Db, id: string, patch: DeparturePatch, staff
   if (patch.guideId && !byId(db.guides, patch.guideId)) throw new ApiError("not_found", `guide ${patch.guideId}`)
   if (patch.cancelled && view.sold + view.held > 0) throw new ApiError("invalid", "Move or cancel its bookings first")
   if (patch.priceCents !== undefined && patch.priceCents < 1000) throw new ApiError("invalid", "Not a price")
-  const row = updateRecord(db, "departures", id, patch)
+  // A sale price set by hand is the date's own offer, never the tour's discount (P7c.2's repricing keeps it).
+  const row = updateRecord(db, "departures", id, { ...patch, ...(patch.salePriceCents !== undefined ? { offer: null } : {}) })
   const keys = Object.keys(patch)
   const action: AuditEvent["action"] = keys.length === 1 && patch.capacity !== undefined ? "departure.capacity_changed" : keys.length === 1 && patch.guideId ? "departure.guide_assigned" : "departure.edited"
   const detail: NonNullable<AuditEvent["detail"]> = {}
@@ -1400,29 +1415,6 @@ export function updateDeparture(db: Db, id: string, patch: DeparturePatch, staff
   if (patch.transport) Object.assign(detail, { transport: patch.transport.kind })
   createRecord("audit", audit(action, "departure", id, staffId, detail))
   return row
-}
-
-export type SeasonPriceInput = { tourId: string; from: ISODate; to: ISODate; pct: number }
-
-/** Seasonal pricing (§10.5): every upcoming date of a tour in the window priced at its base plus the season's share; a deal keeps its share off. */
-export function planSeasonPrice(db: Db, input: SeasonPriceInput) {
-  const tour = byId(db.tours, input.tourId)
-  if (!tour) throw new ApiError("not_found", `tour ${input.tourId}`)
-  if (!Number.isFinite(input.pct) || input.pct < -30 || input.pct > 50) throw new ApiError("invalid", "A season's share runs from -30% to +50%")
-  const priceCents = roundPrice((tour.basePriceCents * (100 + input.pct)) / 100)
-  return db.departures
-    .filter((item) => item.tourId === tour.id && !item.cancelled && item.startDate > db.today && item.startDate >= input.from && item.startDate <= input.to)
-    .map((item) => ({ id: item.id, startDate: item.startDate, before: item.priceCents, after: priceCents, saleBefore: item.salePriceCents, saleAfter: item.salePriceCents === null ? null : roundPrice((priceCents * item.salePriceCents) / item.priceCents) }))
-}
-
-export function applySeasonPrice(db: Db, input: SeasonPriceInput, staffId: string) {
-  const plan = planSeasonPrice(db, input)
-  for (const item of plan) {
-    if (item.before === item.after) continue
-    updateRecord(db, "departures", item.id, { priceCents: item.after, salePriceCents: item.saleAfter })
-    createRecord("audit", audit("departure.edited", "departure", item.id, staffId, { priceBefore: item.before, priceAfter: item.after, season: input.pct }))
-  }
-  return plan
 }
 
 export function addBlackout(db: Db, input: Omit<Blackout, "id">, staffId: string): Blackout {
@@ -1450,3 +1442,9 @@ export function messageDeparture(db: Db, departureId: string, items: readonly { 
   createRecord("audit", audit("departure.messaged", "departure", departureId, staffId, { bookings: items.length, travelers }))
   return threads
 }
+
+// ---- The catalog (P7c): tours, destinations, extras and stays -------------------------------------------------------------------------
+
+export * from "./catalog-mutations"
+/** For the catalog's mutations (P7c), which live in their own file and write the same audit trail. */
+export { audit as auditEvent, freshId as freshRecordId }

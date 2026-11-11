@@ -40,5 +40,6 @@ test("the shell's static files answer, per language", async ({ request }) => {
   expect((await request.get("/api/shell/xx/menus")).status()).toBe(404)
   expect((await request.get("/api/shell/en/nothing")).status()).toBe(404)
   const demo = (await (await request.get("/api/shell/fa/demo")).json()) as { routes: Record<string, string> }
-  expect(Object.keys(demo.routes).length).toBe(129)
+  // 129 routes to P7b, and P7c's draft preview (/admin/preview/tours/[id]).
+  expect(Object.keys(demo.routes).length).toBe(130)
 })

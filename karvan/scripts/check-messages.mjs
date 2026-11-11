@@ -77,8 +77,9 @@ for (const key of Object.keys(fa)) {
   if (fa[key] === "") problems.push(`fa ${key} is empty`)
 }
 
-// A Persian string with no Persian letter was left untranslated. Names and codes opt out through this list.
-const latinAllowed = /^(checkout\.(travelers\.placeholders\.(givenName|familyName|passport)|card\.(namePlaceholder|expiryPlaceholder|previewName|previewExpiry)|wallet\.names\.|payment\.onDate|payment\.methods\.(paypal|apple_pay|google_pay|usdt)|billing\.namePlaceholder)|checkoutFailed\.wallets\.|designSystem\.(type\.fonts\.|tokens\.names\.)|common\.brandNames\.|customizer\.latinFonts\.|routes\.(adminSettingsApi|systemSitemapXml|systemRobots)$|footer\.copyright$|search\.when\.flexRange$|auth\.social\.names\.|auth\.verify\.app\.|adminBookings\.actions\.(methods\.(paypal|usdt)|referencePlaceholder)$|adminDepartures\.manifest\.(csvExport|pdfExport)$)/
+// A Persian string with no Persian letter was left untranslated. Names and codes opt out through this list, and so do the examples in an
+// English field (P7c's builder: its English inputs keep English placeholders whatever the page's language).
+const latinAllowed = /^(adminBuilder\.(basics\.(namePlaceholder|summaryPlaceholder)|media\.altPlaceholder|itinerary\.titlePlaceholder|seo\.titlePlaceholder)$|checkout\.(travelers\.placeholders\.(givenName|familyName|passport)|card\.(namePlaceholder|expiryPlaceholder|previewName|previewExpiry)|wallet\.names\.|payment\.onDate|payment\.methods\.(paypal|apple_pay|google_pay|usdt)|billing\.namePlaceholder)|checkoutFailed\.wallets\.|designSystem\.(type\.fonts\.|tokens\.names\.)|common\.brandNames\.|customizer\.latinFonts\.|routes\.(adminSettingsApi|systemSitemapXml|systemRobots)$|footer\.copyright$|search\.when\.flexRange$|auth\.social\.names\.|auth\.verify\.app\.|adminBookings\.actions\.(methods\.(paypal|usdt)|referencePlaceholder)$|adminDepartures\.manifest\.(csvExport|pdfExport)$)/
 for (const [key, value] of Object.entries(fa)) {
   if (latinAllowed.test(key) || String(value).includes("@")) continue
   if (/[a-zA-Z]/.test(String(value)) && !/[؀-ۿ]/.test(String(value)) && String(value) === String(en[key])) {
@@ -93,5 +94,5 @@ if (problems.length) {
 }
 const routes = Object.keys(en).filter((key) => key.startsWith("routes.")).length
 console.log(
-  `Messages: ${Object.keys(en).length} keys in en and fa, same keys and arguments. routes namespace: ${routes} of 129 (P3 fills it).`,
+  `Messages: ${Object.keys(en).length} keys in en and fa, same keys and arguments. routes namespace: ${routes} of 130 (P3 fills it).`,
 )

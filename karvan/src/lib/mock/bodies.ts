@@ -25,6 +25,9 @@ const IRAN = new Set(["dst-isfahan", "dst-shiraz", "dst-yazd"])
 export async function destinationBody(db: Db, destinationId: string): Promise<DestinationBody | null> {
   const destination = byId(db.destinations, destinationId)
   if (!destination) return null
+  // The console's words first (P7c): in the browser that wrote them, the overlay holds the whole body.
+  const edited = byId(db.destinationBodies, destinationId)
+  if (edited) return edited
   const file = IRAN.has(destinationId) ? REGION_BODIES.iran : REGION_BODIES[destination.region]
   return (await file())[destinationId] ?? null
 }
@@ -129,6 +132,8 @@ async function generatedBody(db: Db, tour: TourCore, row: GeneratedTourRow): Pro
 export async function tourBody(db: Db, tourId: string): Promise<TourBody | null> {
   const tour = byId(db.tours, tourId)
   if (!tour) return null
+  const edited = byId(db.tourBodies, tourId)
+  if (edited) return edited
   const flagship = FLAGSHIP_BODIES[tourId]
   if (flagship) return flagship()
   const { generatedTours } = await import("@/lib/mock/content/tours/generated")

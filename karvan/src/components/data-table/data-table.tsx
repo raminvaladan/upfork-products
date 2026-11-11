@@ -131,6 +131,8 @@ export type DataTableProps<T> = {
   searchPlaceholder?: string
   /** No rows at all (not "no matches"): an illustration-free sentence and a way on. */
   empty?: { title: string; body: string; action?: ReactNode }
+  /** A view with no rows of its own ("No drafts"): its sentence while nothing but the view filters the table; `null` keeps "No rows match". */
+  viewEmpty?: (viewId: string) => { title: string; body: string; action?: ReactNode } | null
   /** Prefixes the address's keys when a page has two tables. */
   urlKey?: string
   /** The scroll box's height; the default fills the window under the console's head. */
@@ -147,6 +149,12 @@ export type DataTableProps<T> = {
   rowOpens?: "page" | "peek"
   /** Unit for the count line: "{count} bookings". */
   countLabel?: (count: number, total: number) => string
+  /**
+   * A grid of the same rows (P7c's tours list: Tour Card v2): the page holds the choice ("table" or "grid") and draws each card; the table
+   * still filters, sorts, searches and selects them, so the toggle shows exactly the rows the table would.
+   */
+  layout?: "table" | "grid"
+  renderGrid?: (rows: { row: T; id: string; selected: boolean; toggle: (value?: boolean) => void }[]) => ReactNode
 }
 
 /** A row's address, from the registry. */
@@ -231,6 +239,7 @@ function DataTableInner<T>({
   rowActions,
   searchPlaceholder,
   empty,
+  viewEmpty,
   urlKey = "",
   maxHeight,
   cardBelow = 720,
@@ -238,6 +247,8 @@ function DataTableInner<T>({
   toolbar = true,
   countLabel,
   rowOpens = "page",
+  layout = "table",
+  renderGrid,
 }: DataTableProps<T>) {
   const t = useTranslations("admin.table")
   const locale = useLocale() as Locale
@@ -464,6 +475,21 @@ function DataTableInner<T>({
         }),
     )
   }
+  // Nothing filters the rows but the active view's own filters: no search, no facet of the reader's.
+  const viewOnly = (() => {
+    const own = allViews.find((view) => view.id === activeView)?.filters ?? {}
+    const keys = Object.keys(own)
+    return (
+      search === "" &&
+      columnFilters.length === keys.length &&
+      columnFilters.every((item) => {
+        const want = own[item.id]
+        const have = item.value as string[]
+        return want !== undefined && want.length === have.length && want.every((value) => have.includes(value))
+      })
+    )
+  })()
+  const ownEmpty = viewOnly && viewEmpty ? viewEmpty(activeView) : null
   const clearAll = () => {
     setSearch("")
     void setUrl({ [`${urlKey}f`]: null, [`${urlKey}view`]: null })
@@ -549,7 +575,7 @@ function DataTableInner<T>({
       : t("count", { count: total })
 
   return (
-    <div className="dt-root" data-table={id} data-density={rowDensity} data-mode={cards ? "cards" : "table"} ref={box}>
+    <div className="dt-root" data-table={id} data-density={rowDensity} data-mode={layout === "grid" && renderGrid ? "grid" : cards ? "cards" : "table"} ref={box}>
       {toolbar ? (
         <Toolbar
           table={table}
@@ -591,6 +617,12 @@ function DataTableInner<T>({
           <p className="max-w-sm text-[0.8125rem] text-muted-foreground">{empty?.body ?? t("emptyBody")}</p>
           {empty?.action}
         </div>
+      ) : shownRows.length === 0 && ownEmpty ? (
+        <div className="dt-state" role="status" data-table-state="view-empty">
+          <p className="text-sm font-semibold">{ownEmpty.title}</p>
+          <p className="max-w-sm text-[0.8125rem] text-muted-foreground">{ownEmpty.body}</p>
+          {ownEmpty.action}
+        </div>
       ) : shownRows.length === 0 ? (
         <div className="dt-state" role="status" data-table-state="no-match">
           <span className="dt-state-icon bg-muted text-muted-foreground" aria-hidden="true">
@@ -601,6 +633,10 @@ function DataTableInner<T>({
           <Button size="sm" variant="outline" onClick={clearAll} data-table-clear="">
             {t("clearAll")}
           </Button>
+        </div>
+      ) : layout === "grid" && renderGrid ? (
+        <div className="dt-grid-wrap" data-table-grid="">
+          {renderGrid(shownRows.map((row) => ({ row: row.original, id: row.id, selected: row.getIsSelected(), toggle: (value?: boolean) => row.toggleSelected(value) })))}
         </div>
       ) : cards ? (
         <CardList
@@ -651,7 +687,7 @@ function DataTableInner<T>({
                 <div className="flex items-start justify-between gap-3 border-b px-5 py-4">
                   <div className="min-w-0">
                     <SheetTitle className="truncate type-h4">{peekTitle?.(peekRow) ?? getRowId(peekRow)}</SheetTitle>
-                    <SheetDescription className="text-xs text-muted-foreground">{t("peekBody")}</SheetDescription>
+                    <SheetDescription className="text-xs text-muted-foreground">{t(rowLink ? "peekBody" : "peekEdit")}</SheetDescription>
                   </div>
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{peek(peekRow)}</div>
