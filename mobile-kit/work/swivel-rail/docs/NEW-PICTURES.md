@@ -50,6 +50,7 @@ From `mobile-kit/work/swivel-rail/scripts/photos/`, unless a step says otherwise
    node film_render.mjs "http://127.0.0.1:4817/?demo=swivel-rail/store&chrome=0&theme=light" ../../review/new/chain-samples.json ../../review/new/film-chain.png
    ```
    `film_check.py` must show the hook off the rail at 0.001 pt or less, the thinnest piece at 0.33 of its front or more, 0 tags over a piece and 0 frames with two cards. Run on today's set on 2026-11-07, the chain gave 0.001 pt, 0.355, 0 and 0, with a 3.2° swing that stopped 709 ms after the last move.
+7b. **The tap walk** (more pieces mean the cards mount further out, LESSONS 66): `node walk.mjs "http://127.0.0.1:4817/?demo=swivel-rail%2Fstore" --out ../../review/new/walk.json`. Every stop must pass, in light and dark.
 8. **UpFork's builder with posters:** serve the product folder with `gzserve.mjs` on 4818 (it sends UpFork's `Access-Control-Allow-Origin`, without which the font never loads, LESSONS 65), then `python -I builder-job.py <dir> http://127.0.0.1:4818` and, from `irinlayer/builder/`, `node <work>/scripts/qa/builder-run.mjs <dir>/job.json`. Both posters must show every piece in view, and Instrument Serif.
 9. **Commit, then pack** (the ZIP is made from what is committed), from `mobile-kit/`:
    ```

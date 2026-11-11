@@ -553,3 +553,16 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 - **Why:** the posters' page is sandboxed, an opaque origin, and a web font from another origin is a CORS request. My local asset server sent no `Access-Control-Allow-Origin`, so the browser refused the font. UpFork's own asset route sends `Access-Control-Allow-Origin: *` (`frontend/src/app/assets/[set]/[...path]/route.ts`), so on the site it loads.
 - **Fix:** `gzserve.mjs` sends the same two headers as UpFork's route. The rebuilt posters draw Instrument Serif in light and dark (`review/p8/posters-builder.png`).
 - **Rule:** a local stand-in for a host must send the host's headers, or its result says nothing about the host.
+
+### 66. On the web a disabled Pressable's children take taps through a hidden parent (kind: not-in-docs)
+
+- **Found by the supervisor, before Ramin's review:** in the store, a phone tap on "Next piece" did nothing from 11/14 (the slip dress) on. The element under the arrow was card 14's arrow (14/14), in a card that is hidden and set `pointerEvents="none"`.
+- **Why (read in React Native Web 0.21's source):**
+  - A *disabled* Pressable gets the style `pointerEvents: 'box-none'` (`exports/Pressable`, `styles.disabled`).
+  - The style compiler turns box-none into `pointer-events: none !important` on the element, plus the rule `> * { pointer-events: auto }` for its children (`StyleSheet/compiler`).
+  - The children's own `auto` beats the hidden parent's inherited `none`. The chevron's `div` and `svg` computed `auto` inside a button and a card that computed `none`.
+  - Only the last card's "Next" is disabled. The cards mount front ±3, so from 11/14 card 14 is mounted after the card shown, sits above it, and takes the tap. Card 1's disabled "Previous" sits below every other card, so it never showed.
+- **The same hole:** the bag sheet hides itself while it closes, and its "−" stepper is disabled at quantity 1.
+- **Fix at the root:** `useInert` sets the browser's `inert` on a hidden card's content and on a closing sheet. That takes the subtree out of hit-testing whatever its descendants' CSS says, and out of focus too: hidden cards' buttons were still reachable by Tab. On a phone, `pointerEvents="none"` covers the subtree, and nothing changes there.
+- **Proof:** `scripts/qa/walk.mjs`, with phone touch emulation, taps the real arrows 4→1→14→1 in light and dark. At every stop each control of the card shown (arrows, See the piece, sizes, colours, the pill) and the bag button must take its own tap, and the counter must read the stop, including a stop after an add with the bag opened and closed. On the old build: 32 stops failed, Next taken by card 13 from 11/14. On the fix: 62 of 62.
+- **Rule:** hiding from touches on the web is not proven by the hidden element's own `pointer-events`. Hit-test the controls that must stay reachable, where a finger would press them.

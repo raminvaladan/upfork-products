@@ -598,4 +598,21 @@ Ramin, relayed by the supervisor: «سلام عزیزم همه عکسها ساخ
 - **Files changed outside the product and `work/`:** none.
 - **Commits:** 91977d9 (the pictures, data and scripts), then this note. Not pushed: the push goes with the listing after Ramin's yes.
 
-**Lessons: 65 entries in `LESSONS.md`** (26 design, 16 tools, 14 my-mistake, 8 not-in-docs).
+**Lessons: 65 entries in `LESSONS.md`** (26 design, 17 tools, 14 my-mistake, 8 not-in-docs).
+
+### P8 fix: a hidden card took the taps (2026-11-11, found by the supervisor)
+
+- **The fault:** the "Next piece" arrow did nothing from 11/14 on (phone touch, 390 × 844). The hidden last card's disabled arrow sat above the card shown and took the tap (LESSONS 66). Fixed at the root with `inert` for hidden cards and closing sheets on the web (da8ecad).
+- **The walk** (`scripts/qa/walk.mjs`, new): with phone touch emulation, it taps the arrows 4→1, 1→14 and 14→1, light and dark, plus a stop after an add with the bag opened and closed. At every stop each control of the card shown must take its own tap: 9–11 per stop (arrows, See the piece, sizes, colours, the pill), plus the bag button.
+  - Old build: 32 failures, starting at 11/14.
+  - Fixed build: **62 of 62 stops**, every count right.
+- **Also shown by the walk:** with the kit's chips on (no `chrome=0`), the kit's own "Auto" theme chip lies over the store's bag button, so the bag cannot be tapped there. This is the kit's shell, not Turnrail; UpFork's preview has no chips. Ramin should open the store with `&chrome=0`.
+- **Re-run after the fix:**
+  - filmstrips: chain and the long run, hooks 0.001 pt, thinnest 0.338, 0 tags, 0 frames with two cards;
+  - `a11y.mjs` as before: the rail is a slider, no control unnamed, focus into the detail and back, into the bag and back;
+  - `npm run check`: no problems, no type errors, 480 KB gzipped.
+- **The export** is in `review/serve` again, for the supervisor's server.
+- **The ZIP**, from da8ecad: 313 files, 9,546,511 bytes, sha256 `35e094ddb7d694777d9195cafb427f785a5855b263c671a4a38e0c621114fa42`, 0 CRs. The planner on it: 0 problems, 288 assets (145 + 111 @2x + 32 @3x).
+- **Commits:** da8ecad (the fix and the walk), then this note. Not pushed.
+
+**Lessons: 66 entries in `LESSONS.md`** (26 design, 17 tools, 14 my-mistake, 9 not-in-docs).
