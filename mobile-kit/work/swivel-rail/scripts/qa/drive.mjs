@@ -26,7 +26,8 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(url, { waitUntil: 'networkidle', timeout: 120000 });
-await page.getByText('See the piece', { exact: true }).first().waitFor({ timeout: 60000 });
+// The component's own debug hook, not an English label: the Persian store has none.
+await page.waitForFunction(() => !!window.__turnrail, null, { timeout: 60000 });
 await page.evaluate(async () => {
   await Promise.all([...document.images].map((i) => (i.complete && i.naturalWidth ? null : i.decode().catch(() => null))));
 });

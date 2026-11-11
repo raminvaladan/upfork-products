@@ -64,7 +64,7 @@ export function tagLayout(frames: RailFrame[], sizes: number[], swing: number[] 
   'worklet';
   const out: TagBox[] = [];
   // How many steps each side's bunch goes out, and the room below the rail for them.
-  let deepL = 0, deepR = 0, ch0 = 0, cw0 = 0, railY = 0;
+  let deepL = 0, deepR = 0, ch0 = 0, cw0 = 0, fh0 = 0, railY = 0;
   for (let i = Math.max(0, lo); i <= Math.min(hi, frames.length - 1); i++) {
     const f = frames[i];
     if (!f) continue;
@@ -72,6 +72,7 @@ export function tagLayout(frames: RailFrame[], sizes: number[], swing: number[] 
     else deepR = Math.max(deepR, f.d);
     ch0 = Math.max(ch0, sizes[i * 4 + 1]);
     cw0 = Math.max(cw0, sizes[i * 4]);
+    fh0 = Math.max(fh0, sizes[i * 4 + 3]);
     railY = Math.max(railY, f.y);
   }
   const room = bottom - (railY + drop + THREAD) - ch0;
@@ -82,7 +83,9 @@ export function tagLayout(frames: RailFrame[], sizes: number[], swing: number[] 
   let cols = 2;
   // The ladder starts a step and a half down and its rows are a tag and a gap apart, plus a
   // point for the steps: counted as is, two columns looked enough and the last tag reached the foot.
-  while (cols < 4 && 1.5 * STEP + Math.ceil(Math.max(0, most - 1) / cols) * (ch0 + GAP + 1) > room) cols++;
+  // And the front's full tag above them: with the front at the first piece, it pushed the bunch's
+  // tags down by its own height and three columns ran out on a 320 pt phone.
+  while (cols < 4 && fh0 + GAP + 1.5 * STEP + Math.ceil(Math.max(0, most - 1) / cols) * (ch0 + GAP + 1) > room) cols++;
   const stepFor = (deep: number) => Math.max((ch0 + GAP) / cols, Math.min(STEP, room / Math.max(1, deep - 0.5)));
   const stepL = stepFor(deepL);
   const stepR = stepFor(deepR);
@@ -115,8 +118,11 @@ export function tagLayout(frames: RailFrame[], sizes: number[], swing: number[] 
       // tags were pushed down one after another past the rail's foot on a small phone.)
       // Both columns as wide as the widest price: each by its own width, a wide price outside a
       // narrow one overlapped it by the difference.
-      const end = s > 0 ? Math.min(screenLeft + screenWidth - GAP, railRight + 8) - cw0 / 2 : Math.max(screenLeft + GAP, railLeft - 8) + cw0 / 2;
-      const col = end - s * (i % cols) * (cw0 + GAP);
+      // By the physical side: right to left, the pieces after the front hang on the left (Persian
+      // tags first hung at the other end, their threads across the whole rail).
+      const side = s * dirN;
+      const end = side > 0 ? Math.min(screenLeft + screenWidth - GAP, railRight + 8) - cw0 / 2 : Math.max(screenLeft + GAP, railLeft - 8) + cw0 / 2;
+      const col = end - side * (i % cols) * (cw0 + GAP);
       const t = Math.min(1, Math.max(0, (u - 1) / 0.8));
       cx = nx + (col - nx) * (t * t * (3 - 2 * t));
       y += Math.max(0, u - 0.5) * (s < 0 ? stepL : stepR);
@@ -281,7 +287,8 @@ const styles = StyleSheet.create({
   layer: { zIndex: 1000 },
   // A fine cotton thread: drawn faint, so a long one reads as a string, not a line across the clothes.
   thread: { position: 'absolute', left: 0, top: 0, width: 0.75, height: THREAD_LEN, opacity: 0, transformOrigin: 'top', ...LAYER },
-  tag: { position: 'absolute', left: 0, top: 0, width: BOX, transformOrigin: 'top', ...LAYER },
+  // Hidden until placed: a tag mounted after the warm-up showed at the top left for its first frames.
+  tag: { position: 'absolute', left: 0, top: 0, width: BOX, opacity: 0, transformOrigin: 'top', ...LAYER },
   side: { position: 'absolute', left: 0, right: 0, top: 0, alignItems: 'center' },
   paper: { borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 6, paddingTop: 4, paddingBottom: 2, alignItems: 'center' },
   paperFull: { paddingHorizontal: 8, paddingTop: 7, paddingBottom: 4, alignItems: 'flex-start' },

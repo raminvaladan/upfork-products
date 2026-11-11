@@ -39,6 +39,8 @@ try {
             .map((el) => {
               const r = el.getBoundingClientRect();
               if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight) return null;
+              // A control on its way out takes no taps on purpose ("View bag" fading from the button).
+              if (getComputedStyle(el).pointerEvents === 'none') return null;
               const x = r.left + r.width / 2, y = r.top + r.height / 2;
               const top = document.elementFromPoint(x, y);
               const own = !!top && (top === el || el.contains(top));
