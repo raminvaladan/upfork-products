@@ -102,7 +102,9 @@ try {
         const header = document.querySelector(".hl-bar").getBoundingClientRect();
         const panel = document.querySelector(".hl-panel, .hl-detail");
         // the panel's text starts at its padding: the wall runs on under the panel's own box
-        const panelLeft = panel ? panel.getBoundingClientRect().left + parseFloat(getComputedStyle(panel).paddingLeft) : Infinity;
+        // only where the panel stands beside the room (wide): on a phone the card is below the scene
+        const wide = document.querySelector(".hl")?.getAttribute("data-mode") === "wide";
+        const panelLeft = panel && wide ? panel.getBoundingClientRect().left + parseFloat(getComputedStyle(panel).paddingLeft) : Infinity;
         const pieces = [...document.querySelectorAll(".hl-piece")];
         for (const p of painted) {
           if (!p.visible) continue;

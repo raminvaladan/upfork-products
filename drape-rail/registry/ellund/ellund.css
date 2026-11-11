@@ -32,6 +32,28 @@ body {
   color: var(--hl-muted);
 }
 
+.ell-cord svg {
+  transition: transform 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.ell-cord-bead {
+  fill: var(--hl-accent);
+}
+
+.ell-cord:hover svg {
+  transform: translateY(3px);
+}
+
+.ell-cord:active svg {
+  transform: translateY(7px);
+  transition-duration: 0.08s;
+}
+
+.ell-cord:focus-visible {
+  outline: 2px solid var(--hl-accent);
+  outline-offset: 2px;
+}
+
 @media (max-width: 699px) {
   .ell-page {
     height: auto;

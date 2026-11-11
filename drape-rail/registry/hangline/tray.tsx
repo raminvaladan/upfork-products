@@ -137,7 +137,7 @@ export function AccessoryPanel({ a, index, total, labels, fmt, variant, setVaria
           </>
         ) : null}
         <div className="hl-actions">
-          <AddToBagPill key={a.id} size={a.variants ? variant : "one"} inBag={inBag} labels={a.variants ? { ...labels, chooseSize: `Choose a ${a.variants.label.toLowerCase()}` } : labels} onAdd={onAdd} />
+          <AddToBagPill key={a.id} size={a.variants ? variant : "one"} inBag={inBag} labels={a.variants ? { ...labels, chooseSize: `Choose a ${a.variants.label.toLowerCase()}` } : labels} onAdd={onAdd} price={fmt(a.price, a.currency)} />
           <button type="button" className="hl-save" aria-pressed={saved} aria-label={saved ? labels.saved : labels.save} onClick={onSave}>
             <Heart filled={saved} />
           </button>

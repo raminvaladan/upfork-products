@@ -7,16 +7,19 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource-variable/hanken-grotesk";
 import "../ellund/ellund.css";
 import Hangline from "../hangline/hangline";
+import { useState } from "react";
 import type { HanglineStill } from "../hangline/types";
 import { accessories } from "../ellund/accessories";
 import { garments } from "../ellund/garments";
 
+/** The light's pull cord: a fine cord and a turned bead. It gives a little under the pointer and pulls down when
+ * pressed, and it switches the store between day and evening (polish: it used to do nothing in the demo). */
 export function PullCord({ dark, onToggle }: { dark: boolean; onToggle?: () => void }) {
   return (
     <button type="button" className="ell-cord" aria-pressed={dark} aria-label={dark ? "Lights on" : "Lights off"} onClick={onToggle}>
-      <svg width="22" height="40" viewBox="0 0 22 40" aria-hidden="true" focusable="false">
-        <line x1="11" y1="0" x2="11" y2="27" stroke="currentColor" strokeWidth="1.2" />
-        <path d="M11 27c2.6 0 4 1.7 4 4.2 0 2.9-1.8 5.3-4 5.3s-4-2.4-4-5.3C7 28.7 8.4 27 11 27z" fill="currentColor" />
+      <svg width="16" height="40" viewBox="0 0 16 40" aria-hidden="true" focusable="false">
+        <line x1="8" y1="0" x2="8" y2="26" stroke="currentColor" strokeWidth="1" />
+        <path d="M8 25.5c2.2 0 3.6 1.8 3.6 4.3 0 3-1.6 5.4-3.6 5.4s-3.6-2.4-3.6-5.4c0-2.5 1.4-4.3 3.6-4.3z" className="ell-cord-bead" />
       </svg>
     </button>
   );
@@ -35,7 +38,8 @@ const FA = {
 };
 const faPrice = (amount: number) => `${(amount * 1).toLocaleString("fa-IR")} یورو`;
 
-export default function Store({ theme = "light", still, failAdds, rtl }: { theme?: "light" | "dark" | "auto"; still?: HanglineStill; failAdds?: boolean; rtl?: boolean }) {
+export default function Store({ theme: initial = "light", still, failAdds, rtl }: { theme?: "light" | "dark" | "auto"; still?: HanglineStill; failAdds?: boolean; rtl?: boolean }) {
+  const [theme, setTheme] = useState(initial);
   return (
     <div className="ell-page" data-theme={theme}>
       <Hangline
@@ -54,7 +58,7 @@ export default function Store({ theme = "light", still, failAdds, rtl }: { theme
         formatPrice={rtl ? faPrice : undefined}
         onAddToBag={failAdds ? () => new Promise<void>((_, no) => setTimeout(() => no(new Error("demo failure")), 400)) : undefined}
         still={still}
-        barExtra={<PullCord dark={theme === "dark"} />}
+        barExtra={<PullCord dark={theme === "dark"} onToggle={() => setTheme(theme === "dark" ? "light" : "dark")} />}
       />
     </div>
   );

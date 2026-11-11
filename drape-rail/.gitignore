@@ -26,3 +26,6 @@ drape-rail.zip
 
 # Polish round sheets (before and after crops, looks, states), made from .review
 docs/polish-*.png
+
+# Polish round films (animated WebP), made from .review
+docs/polish-films/

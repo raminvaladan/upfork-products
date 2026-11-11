@@ -5,7 +5,7 @@
 // between opaque images, and nothing ever shows a half-loaded picture.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AddToBagPill, Price, SizeTiles, Swatches } from "./buy";
+import { AddToBagPill, nudgeSizes, Price, SizeTiles, Swatches } from "./buy";
 import { Chevron, Heart } from "./icons";
 import { markFailed } from "./room";
 import type { Accessory, Colourway, GalleryImage, Garment, HanglineLabels } from "./types";
@@ -215,7 +215,8 @@ export function DetailPanel(props: {
               inBag={props.inBag}
               labels={labels}
               onAdd={props.onAdd}
-              onNeedSize={() => sizesRef.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus()}
+              onNeedSize={() => nudgeSizes(sizesRef.current, false)}
+              price={fmt(garment.price, garment.currency)}
             />
             <button type="button" className="hl-save" aria-pressed={props.saved} aria-label={props.saved ? labels.saved : labels.save} onClick={props.onSave}>
               <Heart filled={props.saved} />

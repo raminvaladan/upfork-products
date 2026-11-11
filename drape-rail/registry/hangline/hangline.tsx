@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 // the component brings its own styles: a stylesheet nothing imports is left out by UpFork's importer (P7)
 import "./hangline.css";
-import { AddToBagPill, BagDrawer, Price, SizeGuide, SizeTiles, Swatches } from "./buy";
+import { AddToBagPill, BagDrawer, nudgeSizes, Price, SizeGuide, SizeTiles, Swatches } from "./buy";
 import { DetailPanel, type View } from "./detail";
 import { BagIcon, Chevron } from "./icons";
 import { defaultFormatPrice, defaultLabels } from "./labels";
@@ -45,7 +45,7 @@ function decodeFirst(src?: string): Promise<void> {
 }
 
 export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }) {
-  const { garments, accessories = [], theme = "auto", accent = "#7A2632", still, wheel = "page" } = props;
+  const { garments, accessories = [], theme = "auto", accent, still, wheel = "page" } = props;
   const loop = (props.loop ?? true) && garments.length > 2;
   const labels: HanglineLabels = { ...defaultLabels, ...props.labels };
   const fmt: Fmt = props.formatPrice ?? defaultFormatPrice;
@@ -590,7 +590,8 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
   const lampRaw = g ? lampAt(g) : { x: 0, y: 0 };
   const lamp = g && props.dir === "rtl" ? { x: g.stageW - lampRaw.x, y: lampRaw.y } : lampRaw;
   const style = {
-    "--hl-accent": accent,
+    // the accent is the stylesheet's own unless the host sets one (polish: a brass note in the Gallery look)
+    ...(accent ? { "--hl-accent": accent } : {}),
     "--hl-pan-ms": `${reduced ? 0 : PAN_MS}ms`,
     ...(props.wall?.src ? { "--hl-wall-src": `url(${props.wall.src})` } : {}),
     ...(props.detailTop != null ? { "--hl-detail-top": `${props.detailTop}px` } : {}),
@@ -875,6 +876,7 @@ function RailPanel({ garments, index, colourOf, colours, setColourFor, sizes, se
       <div className="hl-piece-text">
         {total > 1 ? (
           <div className="hl-counter-row">
+            <span className="hl-progress" aria-hidden="true" style={{ "--hl-p": (displayed + 1) / total } as CSSProperties} />
             <p className="hl-counter" aria-hidden="true">
               <span ref={numRef} className="hl-num hl-roll">{labels.counter(displayed + 1, total)}</span>
             </p>
@@ -904,7 +906,8 @@ function RailPanel({ garments, index, colourOf, colours, setColourFor, sizes, se
             inBag={inBag(garment, cw, size)}
             labels={labels}
             onAdd={() => onAdd(garment, cw, size as string)}
-            onNeedSize={() => sizesRef.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus()}
+            onNeedSize={() => nudgeSizes(sizesRef.current, reduced)}
+            price={fmt(garment.price, garment.currency)}
           />
           <a
             className="hl-see"

@@ -112,8 +112,21 @@ export type PillState = "idle" | "adding" | "added" | "failed";
 
 /** The pill: "Choose a size" until there is one, then "Add to bag", adding (only shown after 140 ms, so a
  * quick add does not flicker), a check, "In your bag", or the failure with the size kept. */
-export function AddToBagPill({ size, inBag, labels, onAdd, onNeedSize }: {
+/** "Choose a size" is an invitation: a click brings the sizes forward with a small sideways nudge, and focuses
+ * the first one a keyboard would reach (polish). Not with reduced motion. */
+export function nudgeSizes(el: HTMLElement | null, reduced: boolean) {
+  if (!el) return;
+  el.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();
+  const still = reduced || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (!still && typeof el.animate === "function") {
+    el.animate([{ transform: "none" }, { transform: "translateX(-5px)" }, { transform: "translateX(4px)" }, { transform: "translateX(-2px)" }, { transform: "none" }], { duration: 320, easing: "ease-out" });
+  }
+}
+
+export function AddToBagPill({ size, inBag, labels, onAdd, onNeedSize, price }: {
   size: string | null; inBag: boolean; labels: HanglineLabels; onAdd: () => Promise<void>; onNeedSize?: () => void;
+  /** the formatted price, shown after "Add to bag" once a size is chosen */
+  price?: string;
 }) {
   const [state, setState] = useState<PillState>("idle");
   const [showAdding, setShowAdding] = useState(false);
@@ -152,6 +165,8 @@ export function AddToBagPill({ size, inBag, labels, onAdd, onNeedSize }: {
           ? labels.inYourBag
           : labels.addToBag;
   const done = ready && (state === "added" || (inBag && state === "idle"));
+  // "Add to bag · €149": the price on the button itself, only while that is what a click does
+  const withPrice = !!price && ready && label === labels.addToBag && state !== "adding";
   return (
     <button
       type="button"
@@ -159,13 +174,20 @@ export function AddToBagPill({ size, inBag, labels, onAdd, onNeedSize }: {
       data-ready={ready || undefined}
       data-state={state}
       data-done={done || undefined}
-      aria-disabled={!ready || undefined}
       aria-live="polite"
       onClick={click}
     >
       {done ? <Check /> : null}
       {state === "adding" && showAdding ? <span className="hl-pill-dots" aria-hidden="true"><i /><i /><i /></span> : null}
-      <span ref={live} className="hl-pill-label">{label}</span>
+      <span ref={live} className="hl-pill-label">
+        {label}
+        {withPrice ? (
+          <>
+            <span className="hl-pill-sep" aria-hidden="true">·</span>
+            <span className="hl-pill-price hl-num">{price}</span>
+          </>
+        ) : null}
+      </span>
     </button>
   );
 }

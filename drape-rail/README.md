@@ -62,7 +62,7 @@ Replace the pictures with your own before you sell anything. Ellund, its piece n
 | `accessories` | The tray. Each has a `photo` from above, a `place` on the tray (`x`, `y`, `rotation`), a `gallery`, and optional `variants`. Left out, there is no tray |
 | `wall`, `tray` | The wall's relief and the tray's surface: `{ src }` |
 | `theme` | `"auto"` (default: your `dark` class, then the system), `"light"` or `"dark"` |
-| `accent` | The add-to-bag pill and focus rings. Default a deep oxblood, `#7A2632` |
+| `accent` | Focus rings, the chosen piece on the tray and the added state's check. Default the stylesheet's own (`--hl-accent`) |
 | `wheel` | `"page"` (default): a vertical wheel over the rail scrolls the page. `"rail"`: it moves the rail |
 | `loop` | `true` (default): an endless rail. Next after the last piece is the first, a piece that leaves at the front rejoins the rail behind the last one, and the queue is always full. `false`: the rail stops at its first and last pieces. Needs three pieces or more |
 | `openSlug`, `defaultOpenSlug`, `onOpenChange` | Which piece is open, controlled or not |
