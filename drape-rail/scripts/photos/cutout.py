@@ -61,10 +61,21 @@ def border(h: int, w: int, share: float = 0.03) -> np.ndarray:
     return m
 
 
-def key(lab: np.ndarray, model: np.ndarray, light: float, dark: float, chroma: float) -> np.ndarray:
+def key(lab: np.ndarray, model: np.ndarray, light: float, dark: float, chroma: float,
+        shadow: float = 0.0, shadow_depth: float = 30.0) -> np.ndarray:
+    """Material is lighter, much darker or more colourful than the backdrop at that place.
+
+    With `shadow` set, a pixel that is darker but no more colourful than the backdrop (its chroma step under
+    `shadow`), and not deeper than `shadow_depth`, is the backdrop in shade: a cast shadow beside a hat, or the
+    shaded gap between two legs. Those were keyed as material and showed as a grey rim (polish, LESSONS 78). Much
+    darker pixels stay material: black trousers are neutral too, but far deeper than any shadow on this backdrop.
+    """
     d = lab - model
     c = np.hypot(d[..., 1], d[..., 2])
-    return (d[..., 0] > light) | (d[..., 0] < -dark) | (c > chroma)
+    darker = d[..., 0] < -dark
+    if shadow > 0:
+        darker &= ~((d[..., 0] > -shadow_depth) & (c < shadow))
+    return (d[..., 0] > light) | darker | (c > chroma)
 
 
 def shape_from_key(raw: np.ndarray, hole_px: int, min_part: float) -> np.ndarray:
@@ -100,12 +111,22 @@ def soft_edge(rgb: np.ndarray, shape: np.ndarray, model_rgb: np.ndarray, band: i
     inner = cv2.erode(shape.astype(np.uint8), np.ones((2 * band + 1, 2 * band + 1), np.uint8)).astype(bool)
     outer = cv2.dilate(shape.astype(np.uint8), np.ones((2 * band + 1, 2 * band + 1), np.uint8)).astype(bool)
     unknown = outer & ~inner
+    # The backdrop at each pixel is the one actually beside the piece there, not the smooth surface fitted to the
+    # whole frame: a cast shadow, a shaded gap or a vignette next to the outline is what the edge pixels are mixed
+    # with. Measured on pixels clearly outside (beyond the band), averaged nearby; the fitted surface only where
+    # none is near (polish, LESSONS 78).
+    away = ~cv2.dilate(shape.astype(np.uint8), np.ones((2 * band + 3, 2 * band + 3), np.uint8)).astype(bool)
+    sig = 3.0 * band + 3.0
+    wsum = cv2.GaussianBlur(away.astype(np.float32), (0, 0), sig)
+    csum = cv2.GaussianBlur(f * away[..., None], (0, 0), sig)
+    local = csum / np.maximum(wsum, 1e-6)[..., None]
+    trust = np.clip((wsum - 0.02) / 0.1, 0.0, 1.0)[..., None]
     # the garment's own colour at each unknown pixel: the nearest certainly-inside pixel, taken one pixel
     # deeper than the band, because a generated image's outline is itself blurred over two or three pixels
     deep = cv2.erode(inner.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
     _, (iy, ix) = ndi.distance_transform_edt(~deep, return_indices=True)
     F = f[iy, ix]
-    B = model_rgb.astype(np.float32)
+    B = trust * local + (1.0 - trust) * model_rgb.astype(np.float32)
     fb = F - B
     denom = (fb * fb).sum(-1)
     a = ((f - B) * fb).sum(-1) / np.maximum(denom, 1e-3)

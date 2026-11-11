@@ -562,3 +562,15 @@ What I did not know before building this, written down as it happened, first att
 - **Do:** give the hook a transform of its own (`translateZ(0)`). Firefox then draws it. The rule sits under `@supports (-moz-appearance: none)`, so Chrome does not make a layer for each of the 28 hooks.
 - **Also found:** Playwright's WebKit on Windows flattens the whole 3D room, before and after (the pieces face front in a row and the hooks stand above the rail). It cannot stand in for Safari on a Mac, which keeps `preserve-3d`, so Safari stays untested here.
 - **Evidence:** `.review/rod/_ff-tries.png` (with and without the transform), `.review/rod/firefox/` after.
+
+### 78. A cast shadow keyed as the hat: shade is neither the piece nor the backdrop, and the edge's backdrop is the one beside it (kind: my-mistake)
+
+- **Happened:** Ramin zoomed into the Pellow bucket hat (a01) and saw its source backdrop round the brim. At 300% it was a grey band about 25 source pixels wide along the left of the brim: the hat's own cast shadow, L* 37 to 40 against a backdrop of 62 to 75. The key counts anything 22 darker than the fitted backdrop as material, so the shadow went with the hat. An audit of all 54 cut-outs found the same fault elsewhere: the shadows of a02, a04 and a06, the shaded gaps between the legs in six worn views and beside the sleeves of g12 and g14, and grey backdrop held in the mohair's fuzz (g10).
+- **Why:** a shadow is darker than the backdrop but has the backdrop's own colour, while the hat, even in its shaded creases, is warmer (a chroma step of 12 against 1 to 4). And the edge was solved against the smooth surface fitted to the whole frame, never against what actually lies beside the outline: a shadow, a gap in shade, a vignette.
+- **Do** (`cutout.py`, `pipeline.py`):
+  - a `shadow` limit per file: a darker pixel whose chroma step is under it, and not deeper than `shadow_depth`, is backdrop in shade. Black trousers stay material: neutral too, but far deeper than any shadow;
+  - keep those shadow pixels out of the backdrop's refit as well. The first run left them in: the fitted backdrop sank beside the hat, the plain backdrop further out then read as lighter material, and a grey blob joined the hat;
+  - solve the edge against the local backdrop, averaged from pixels clearly outside, with the fitted surface only where none is near;
+  - a wider solved band (`band`) for a soft material, so the mohair's fuzz becomes lilac at partial alpha, not grey;
+  - a shadow can carry a little of the piece's colour (bounce light): the hat's measured 4.5, so its limit is 7.
+- **Evidence:** `scripts/photos/audit_edges.py` (edge crops at 300% on the day and night walls, the tray and both plates, and a score per file): `.review/edges/before/` and `.review/edges/after/`; g10-worn's fringe score 17.8% → 0.6%, a02 4.6% → 0.9%, a04 6.7% → 3.4%. The hat before and after: `docs/polish-hat-before-after.png`. What the pipeline cannot clean is listed for a remake in PROGRESS.

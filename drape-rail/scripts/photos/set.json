@@ -14,16 +14,20 @@
           560,
           4096
         ]
-      ]
+      ],
+      "shadow": 7.0,
+      "shadow_depth": 45.0
     },
     "a02-top": {
-      "dark": 16.0
+      "dark": 16.0,
+      "shadow": 4.0
     },
     "a03-top": {
       "dark": 32.0
     },
     "a04-top": {
-      "dark": 22.0
+      "dark": 22.0,
+      "shadow": 4.0
     },
     "g02-worn": {
       "dark": 14.0,
@@ -115,7 +119,8 @@
           754,
           190
         ]
-      ]
+      ],
+      "shadow": 4.0
     },
     "g14-back": {
       "keep": [
@@ -125,7 +130,8 @@
           753,
           190
         ]
-      ]
+      ],
+      "shadow": 4.0
     },
     "g05-front": {
       "chroma": 3.5,
@@ -215,20 +221,25 @@
           1010,
           1456
         ]
-      ]
+      ],
+      "shadow": 4.0
     },
     "g11-worn": {
-      "dark": 16.0
+      "dark": 16.0,
+      "shadow": 4.0
     },
     "g13-worn": {
-      "dark": 16.0
+      "dark": 16.0,
+      "shadow": 4.0
     },
     "a05-top": {
-      "dark": 22.0
+      "dark": 22.0,
+      "shadow": 4.0
     },
     "a06-top": {
       "dark": 24.0,
-      "clear_holes": true
+      "clear_holes": true,
+      "shadow": 4.0
     },
     "g06-worn": {
       "drop": [
@@ -238,7 +249,8 @@
           1088,
           38
         ]
-      ]
+      ],
+      "shadow": 4.0
     },
     "g07-worn": {
       "drop": [
@@ -248,7 +260,8 @@
           1088,
           34
         ]
-      ]
+      ],
+      "shadow": 4.0
     },
     "g08-worn": {
       "drop": [
@@ -258,7 +271,8 @@
           1088,
           30
         ]
-      ]
+      ],
+      "shadow": 4.0
     },
     "g09-worn": {
       "drop": [
@@ -268,7 +282,8 @@
           1088,
           54
         ]
-      ]
+      ],
+      "shadow": 4.0
     },
     "g10-worn": {
       "drop": [
@@ -278,7 +293,8 @@
           1088,
           54
         ]
-      ]
+      ],
+      "band": 5
     },
     "g12-worn": {
       "drop": [
@@ -288,7 +304,20 @@
           1088,
           34
         ]
-      ]
+      ],
+      "shadow": 4.0
+    },
+    "g12-front": {
+      "shadow": 4.0
+    },
+    "g12-back": {
+      "shadow": 4.0
+    },
+    "g10-front": {
+      "band": 5
+    },
+    "g10-back": {
+      "band": 5
     }
   }
 }

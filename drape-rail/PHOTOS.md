@@ -30,7 +30,7 @@ No real travertine or undyed linen was found under CC0: ambientCG's 15 travertin
 
 **Not checked:** whether the image tool's terms allow its images to ship in an MIT-licensed product. The README says so too. The pictures are not covered by the MIT licence. A shop should replace them with its own.
 
-**What the pipeline did** (`scripts/photos/`): it cut each picture out of its backdrop, removed the photo's own hook above the hook point (the component draws one hook for every hanger), registered every back and second colour onto its front, and moved each back's colour onto its front's. It invents no detail: no upscaling and no inpainting. The only retouches are a crop and, for the two clip hangers, boxes where thin steel is kept (`keep` in `set.json`), listed below.
+**What the pipeline did** (`scripts/photos/`): it cut each picture out of its backdrop, removed the photo's own hook above the hook point (the component draws one hook for every hanger), registered every back and second colour onto its front, and moved each back's colour onto its front's. It invents no detail: no upscaling and no inpainting. The only retouches are a crop and, for the two clip hangers, boxes where thin steel is kept (`keep` in `set.json`), listed below. Since the polish round (2026-11-11), a cast shadow or a shaded gap is kept out of the piece (`shadow` in `set.json`: a01 to a06 but a03, the worn views with a gap between the legs, g12 and g14), the mohair's fuzz is solved over a wider edge (`band`), and every edge is cleaned against the backdrop beside it.
 
 | File | Used as | Source | Changes |
 |---|---|---|---|

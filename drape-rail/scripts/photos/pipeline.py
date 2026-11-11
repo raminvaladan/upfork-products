@@ -10,7 +10,9 @@ The source folder (default C:/Ramin/irinlayer/Temp/garments) is only read. Outpu
   measures.json         per file: hook point, steel hook height, box, shoulder line, colour, backdrop
 
 Settings per file in set.json under "files": light / dark / chroma (the key's three limits), clone (small
-marks cloned from a clean patch of the same panel: [x, y, r, dx, dy] in source px), crop ([x0, y0, x1, y1]).
+marks cloned from a clean patch of the same panel: [x, y, r, dx, dy] in source px), crop ([x0, y0, x1, y1]),
+shadow / shadow_depth (neutral shade, not material: cast shadows and shaded gaps), band (the solved edge's
+width, wider for soft materials).
 Each retouch is listed in PHOTOS.md. Nothing here invents detail: no upscaling, no inpainting.
 """
 
@@ -84,15 +86,23 @@ def process(stem: str, path: Path) -> dict:
     # First pass with strict limits, so a vignette's dark corners or a soft baked shadow are not taken for the
     # piece and kept out of the refit; the refit then follows them, and the final key uses the real limits.
     strict = (max(cfg["light"], 12.0), max(cfg["dark"], 25.0), max(cfg["chroma"], 10.0))
-    shape = C.shape_from_key(C.key(lab, model, *strict), int(400 * scale**2), 0.02)
+    shade = {"shadow": cfg.get("shadow", 0.0), "shadow_depth": cfg.get("shadow_depth", 30.0)}
+    shape = C.shape_from_key(C.key(lab, model, *strict, **shade), int(400 * scale**2), 0.02)
     # refit the backdrop through everything that is not near the garment, then key again
     from scipy import ndimage as ndi
     core = ndi.binary_fill_holes(shape)  # a highlight inside the piece is never backdrop for the refit
     away = ~cv2.dilate(core.astype(np.uint8), np.ones((25, 25), np.uint8)).astype(bool)
     for x0, y0, x1, y1 in cfg.get("not_backdrop", []):
         away[y0:y1, x0:x1] = False
+    # A cast shadow is neither the piece nor the backdrop's own surface: kept in the refit, it pulled the fitted
+    # backdrop down beside the hat, and the plain backdrop further out then read as lighter material (polish,
+    # LESSONS 78). Neutral, darker pixels stay out of the refit.
+    if shade["shadow"] > 0:
+        d0 = lab - model
+        c0 = np.hypot(d0[..., 1], d0[..., 2])
+        away &= ~((d0[..., 0] < -cfg["dark"]) & (c0 < shade["shadow"]))
     model = C.fit_backdrop(lab, away)
-    raw = C.key(lab, model, cfg["light"], cfg["dark"], cfg["chroma"])
+    raw = C.key(lab, model, cfg["light"], cfg["dark"], cfg["chroma"], **shade)
     shape = C.shape_from_key(raw, int(400 * scale**2), 0.02)
     shape = fill_material_holes(shape, lab, model)
 
@@ -132,7 +142,9 @@ def process(stem: str, path: Path) -> dict:
             yy, xx = np.ogrid[:h0, :w0]
             shape[(xx - cx) ** 2 + (yy - cy) ** 2 < (r - 3 * scale) ** 2] = False
     model_rgb = C.from_lab(model)
-    alpha, colour = C.soft_edge(rgb, shape, model_rgb, band=2, rim_allow=cfg.get("rim_allow", 10.0))
+    # band: the width of the solved edge, wider for a soft material (mohair) whose fuzz is a mix of material and
+    # backdrop over several pixels
+    alpha, colour = C.soft_edge(rgb, shape, model_rgb, band=int(cfg.get("band", 2)), rim_allow=cfg.get("rim_allow", 10.0))
     if view not in HANGER_VIEWS:
         return plain_cut(stem, path, rgb, lab, model, alpha, colour, cfg)
     hx, hy, top = C.hook_point(shape, scale)

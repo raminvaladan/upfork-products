@@ -50,10 +50,10 @@ export const accessories: (Accessory & { standIn?: string })[] = [
     "currency": "EUR",
     "description": "Heavy curb links in polished steel, with a plain clasp.",
     "photo": {
-      "src": "/hangline/accessories/a02-top-784.webp",
-      "srcSet": "/hangline/accessories/a02-top-480.webp 480w, /hangline/accessories/a02-top-784.webp 784w",
-      "width": 784,
-      "height": 784,
+      "src": "/hangline/accessories/a02-top-768.webp",
+      "srcSet": "/hangline/accessories/a02-top-480.webp 480w, /hangline/accessories/a02-top-768.webp 768w",
+      "width": 768,
+      "height": 768,
       "shadow": "/hangline/accessories/a02-shadow.webp",
       "alt": "Linko chunky chain, from above"
     },
@@ -61,10 +61,10 @@ export const accessories: (Accessory & { standIn?: string })[] = [
     "gallery": [
       {
         "kind": "detail",
-        "src": "/hangline/accessories/a02-top-784.webp",
-        "srcSet": "/hangline/accessories/a02-top-480.webp 480w, /hangline/accessories/a02-top-784.webp 784w",
-        "width": 784,
-        "height": 784,
+        "src": "/hangline/accessories/a02-top-768.webp",
+        "srcSet": "/hangline/accessories/a02-top-480.webp 480w, /hangline/accessories/a02-top-768.webp 768w",
+        "width": 768,
+        "height": 768,
         "alt": "Linko chunky chain, from above"
       },
       {
@@ -123,10 +123,10 @@ export const accessories: (Accessory & { standIn?: string })[] = [
     "currency": "EUR",
     "description": "Washed cotton twill with a curved brim and a plain back strap.",
     "photo": {
-      "src": "/hangline/accessories/a04-top-768.webp",
-      "srcSet": "/hangline/accessories/a04-top-480.webp 480w, /hangline/accessories/a04-top-768.webp 768w",
-      "width": 768,
-      "height": 768,
+      "src": "/hangline/accessories/a04-top-758.webp",
+      "srcSet": "/hangline/accessories/a04-top-480.webp 480w, /hangline/accessories/a04-top-758.webp 758w",
+      "width": 758,
+      "height": 758,
       "shadow": "/hangline/accessories/a04-shadow.webp",
       "alt": "Brimo washed cap, from above"
     },
@@ -134,10 +134,10 @@ export const accessories: (Accessory & { standIn?: string })[] = [
     "gallery": [
       {
         "kind": "detail",
-        "src": "/hangline/accessories/a04-top-768.webp",
-        "srcSet": "/hangline/accessories/a04-top-480.webp 480w, /hangline/accessories/a04-top-768.webp 768w",
-        "width": 768,
-        "height": 768,
+        "src": "/hangline/accessories/a04-top-758.webp",
+        "srcSet": "/hangline/accessories/a04-top-480.webp 480w, /hangline/accessories/a04-top-758.webp 758w",
+        "width": 758,
+        "height": 758,
         "alt": "Brimo washed cap, from above"
       },
       {
@@ -160,9 +160,9 @@ export const accessories: (Accessory & { standIn?: string })[] = [
     "description": "Small oval frames in tortoiseshell acetate.",
     "photo": {
       "src": "/hangline/accessories/a05-top-960.webp",
-      "srcSet": "/hangline/accessories/a05-top-480.webp 480w, /hangline/accessories/a05-top-960.webp 960w, /hangline/accessories/a05-top-1180.webp 1180w",
-      "width": 1180,
-      "height": 1180,
+      "srcSet": "/hangline/accessories/a05-top-480.webp 480w, /hangline/accessories/a05-top-960.webp 960w, /hangline/accessories/a05-top-1178.webp 1178w",
+      "width": 1178,
+      "height": 1178,
       "shadow": "/hangline/accessories/a05-shadow.webp",
       "alt": "Tolva sunglasses, from above"
     },
@@ -171,9 +171,9 @@ export const accessories: (Accessory & { standIn?: string })[] = [
       {
         "kind": "detail",
         "src": "/hangline/accessories/a05-top-960.webp",
-        "srcSet": "/hangline/accessories/a05-top-480.webp 480w, /hangline/accessories/a05-top-960.webp 960w, /hangline/accessories/a05-top-1180.webp 1180w",
-        "width": 1180,
-        "height": 1180,
+        "srcSet": "/hangline/accessories/a05-top-480.webp 480w, /hangline/accessories/a05-top-960.webp 960w, /hangline/accessories/a05-top-1178.webp 1178w",
+        "width": 1178,
+        "height": 1178,
         "alt": "Tolva sunglasses, from above"
       },
       {
