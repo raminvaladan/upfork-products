@@ -29,7 +29,8 @@ import { FLICK_CARRY, REDUCED, RESTING_MS, RUBBER, SNAP, swingState, swingStep, 
 import { Pool } from './rail';
 import { pieceGeometry, railLayout, RailView } from './rail-view';
 import { BagSheet, DetailSheet, detailLayout, SizeGuideSheet } from './sheets';
-import { ACCENT, accentFor, COLOURS, defaultFormatPrice, LABELS } from './theme';
+import { Fonts, Skin, SKIN } from './skin';
+import { accentFor, COLOURS, defaultFormatPrice, LABELS } from './theme';
 import type { BagLine, Garment, TurnrailProps } from './types';
 
 const SYSTEM_SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, "Times New Roman", serif' });
@@ -110,10 +111,12 @@ export default function Turnrail(props: TurnrailProps) {
   const { garments, chrome = 'full', storeName = 'Ostrel', dir = 'ltr', haptics = true } = props;
   const scheme = useScheme(props.scheme);
   const colours = useMemo(() => ({ ...COLOURS[scheme], ...props.theme }), [scheme, props.theme]);
-  const accent = accentFor(props.accent ?? ACCENT, scheme);
+  // The theme's own accent (graphite, ivory in dark), or a host's, lifted in dark.
+  const accent = props.accent ? accentFor(props.accent, scheme) : colours.accent;
+  const skin = useMemo(() => ({ ...SKIN, ...props.skin }), [props.skin]);
   const labels = useMemo(() => ({ ...LABELS, ...props.labels }), [props.labels]);
   const formatPrice = props.formatPrice ?? defaultFormatPrice;
-  const fonts = useMemo(() => ({ display: props.fonts?.display ?? SYSTEM_SERIF, text: props.fonts?.text }), [props.fonts]);
+  const fonts = useMemo(() => ({ ...props.fonts, display: props.fonts?.display ?? SYSTEM_SERIF }), [props.fonts]);
   const safe = useContext(SafeAreaInsetsContext);
   const insets = props.insets ?? safe ?? ZERO;
   const reduceMotion = useReducedMotion();
@@ -936,6 +939,8 @@ export default function Turnrail(props: TurnrailProps) {
 
   return (
     <Direction.Provider value={dirN}>
+    <Skin.Provider value={skin}>
+    <Fonts.Provider value={fonts}>
     <View ref={rootRef} style={[styles.root, { backgroundColor: colours.surface, direction: dir }, props.style]} onLayout={onLayout}>
       {W > 0 ? (
         <Animated.View testID="rail-screen" style={[StyleSheet.absoluteFill, LAYER, stepStyle]}>
@@ -1021,6 +1026,8 @@ export default function Turnrail(props: TurnrailProps) {
           onCheckout={() => props.onCheckout?.()} colours={colours} accent={accent} labels={labels} fonts={fonts} formatPrice={formatPrice} />
       ) : null}
     </View>
+    </Fonts.Provider>
+    </Skin.Provider>
     </Direction.Provider>
   );
 }

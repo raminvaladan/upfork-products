@@ -1,3 +1,4 @@
+import type { TurnrailFonts, TurnrailSkin } from './skin';
 import type { ImageSourcePropType, StyleProp, ViewStyle } from 'react-native';
 
 /** A cut-out photo of a garment on its hanger, with the photo's own hook already removed. */
@@ -86,7 +87,14 @@ export type TurnrailColours = {
   hook: string;
   shadow: string;
   dim: string;
+  /** The one accent: the primary button, the chosen size, the bag's count. */
+  accent: string;
   onAccent: string;
+  /** A swing tag's paper and its print. */
+  tag: string;
+  tagInk: string;
+  /** What the wall falls off to, at its edges and towards the floor. */
+  wallShade: string;
 };
 
 export type TurnrailLabels = {
@@ -144,8 +152,12 @@ export type TurnrailProps = {
   garments: Garment[];
   scheme?: 'light' | 'dark';
   theme?: Partial<TurnrailColours>;
+  /** The accent for both schemes, lifted in dark; leave it out to use the theme's own (`accent`). */
   accent?: string;
-  fonts?: { display?: string; text?: string };
+  /** Families already loaded: the display serif, and the interface face with a family per weight. */
+  fonts?: TurnrailFonts;
+  /** How the controls and the wall are drawn (`SKIN` has the defaults). */
+  skin?: Partial<TurnrailSkin>;
   chrome?: 'full' | 'none';
   storeName?: string;
   index?: number;

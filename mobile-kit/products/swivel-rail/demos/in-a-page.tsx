@@ -1,10 +1,10 @@
-import { useFonts } from 'expo-font';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaProvider } from 'react-native-safe-area-context';
 
-import Turnrail, { ACCENT, accentFor, BagButton, COLOURS, LABELS, type BagLine } from '../components/turnrail';
+import Turnrail, { BagButton, LABELS, type BagLine } from '../components/turnrail';
 import { garments } from '../lib/demo-garments';
+import { useLook } from '../lib/looks';
 import { type Scheme, useScheme } from '../lib/use-scheme';
 
 /**
@@ -14,9 +14,8 @@ import { type Scheme, useScheme } from '../lib/use-scheme';
  */
 export default function InAPage({ scheme: asked }: { scheme?: Scheme }) {
   const scheme = useScheme(asked);
-  const c = COLOURS[scheme];
-  const [loaded] = useFonts({ InstrumentSerif: require('../assets/fonts/InstrumentSerif-Regular.ttf') });
-  const display = loaded ? 'InstrumentSerif' : undefined;
+  const { colours: c, skin, fonts } = useLook(scheme);
+  const display = fonts?.display;
   const [bag, setBag] = useState<BagLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const count = bag.reduce((n, l) => n + l.quantity, 0);
@@ -27,16 +26,16 @@ export default function InAPage({ scheme: asked }: { scheme?: Scheme }) {
           <View style={[styles.page, { backgroundColor: c.surface }]}>
             <View style={[styles.header, { paddingTop: (insets?.top ?? 0) + 6, borderBottomColor: c.line, backgroundColor: c.surface }]}>
               <Text style={[styles.brand, { color: c.ink, fontFamily: display }]} accessibilityRole="header">Ostrel</Text>
-              <BagButton count={count} onPress={() => setBagOpen(true)} colours={c} labels={LABELS} accent={accentFor(ACCENT, scheme)} />
+              <BagButton count={count} onPress={() => setBagOpen(true)} colours={c} labels={LABELS} accent={c.accent} textFont={fonts?.textSemibold} />
             </View>
             <ScrollView contentContainerStyle={{ paddingBottom: (insets?.bottom ?? 0) + 32 }}>
               <View style={styles.intro}>
-                <Text style={[styles.kicker, { color: c.muted }]}>Autumn edit</Text>
+                <Text style={[styles.kicker, { color: c.muted, fontFamily: fonts?.textMedium }]}>Autumn edit</Text>
                 <Text style={[styles.title, { color: c.ink, fontFamily: display }]}>Coats and jackets for the cold months</Text>
-                <Text style={[styles.body, { color: c.muted }]}>Fourteen pieces, cut and stitched in small runs. Swipe the rail to turn them, and open any piece to see it close up.</Text>
+                <Text style={[styles.body, { color: c.muted, fontFamily: fonts?.text }]}>Fourteen pieces, cut and stitched in small runs. Swipe the rail to turn them, and open any piece to see it close up.</Text>
               </View>
               <View style={[styles.section, { borderColor: c.line }]}>
-                <Turnrail garments={garments} scheme={scheme} chrome="none" fonts={display ? { display } : undefined} defaultIndex={2}
+                <Turnrail garments={garments} scheme={scheme} theme={c} skin={skin} chrome="none" fonts={fonts} defaultIndex={2}
                   bag={bag} onBagChange={setBag} bagOpen={bagOpen} onBagOpenChange={setBagOpen}
                   insets={{ top: 0, bottom: 0, left: 0, right: 0 }} />
               </View>
@@ -47,7 +46,7 @@ export default function InAPage({ scheme: asked }: { scheme?: Scheme }) {
               ].map(([h, t]) => (
                 <View key={h} style={styles.block}>
                   <Text style={[styles.blockTitle, { color: c.ink, fontFamily: display }]}>{h}</Text>
-                  <Text style={[styles.body, { color: c.muted }]}>{t}</Text>
+                  <Text style={[styles.body, { color: c.muted, fontFamily: fonts?.text }]}>{t}</Text>
                 </View>
               ))}
             </ScrollView>

@@ -1,43 +1,55 @@
 import type { TurnrailColours, TurnrailLabels } from './types';
 
-/** Bone paper, a dark matte rail and wooden hangers under one warm ceiling light. */
+/**
+ * Look "Gallery": a quiet limewashed wall, a dark matte rail, wooden hangers, and graphite controls
+ * (ivory in dark), so the clothes carry the colour. Dark is a dim gallery under one warm light.
+ * Every text pair is at least 4.5:1 and every control 3:1 (work/swivel-rail/scripts/qa/palette.mts).
+ */
 export const COLOURS: Record<'light' | 'dark', TurnrailColours> = {
   light: {
-    surface: '#F2EEE7',
-    pool: '#FFFBF3',
-    ink: '#1B1A18',
-    muted: '#615C55',
-    line: 'rgba(27,26,24,0.12)',
-    card: '#FAF7F2',
-    rail: '#2A2623',
-    railLight: '#5A534D',
-    wood: '#C8A47E',
-    woodDark: '#8F6C4B',
-    hook: '#77726C',
-    shadow: '#3B2F24',
-    dim: 'rgba(24,21,18,0.34)',
-    onAccent: '#FFFFFF',
+    surface: '#E9E5DE',
+    pool: '#F7F4EF',
+    ink: '#1C1B19',
+    muted: '#5C574F',
+    line: 'rgba(28,27,25,0.14)',
+    card: '#F4F1EC',
+    rail: '#26231F',
+    railLight: '#5A544D',
+    wood: '#C9A982',
+    woodDark: '#8E6E4E',
+    hook: '#7A766F',
+    shadow: '#2E2721',
+    dim: 'rgba(20,18,16,0.36)',
+    accent: '#1C1B19',
+    onAccent: '#F7F4EF',
+    tag: '#FBF9F5',
+    tagInk: '#1C1B19',
+    wallShade: '#7D7365',
   },
   dark: {
-    surface: '#161514',
-    pool: '#2B261F',
-    ink: '#F3F0EA',
-    muted: '#A7A199',
-    line: 'rgba(243,240,234,0.14)',
-    card: '#1F1D1A',
-    rail: '#050404',
-    railLight: '#6A6159',
-    wood: '#A9855F',
-    woodDark: '#765A3E',
-    hook: '#9C978F',
+    surface: '#1A1917',
+    pool: '#2B2824',
+    ink: '#EEEAE3',
+    muted: '#A7A198',
+    line: 'rgba(238,234,227,0.14)',
+    card: '#211F1C',
+    rail: '#0B0A09',
+    railLight: '#66605A',
+    wood: '#A88763',
+    woodDark: '#735A3F',
+    hook: '#9D988F',
     shadow: '#000000',
-    dim: 'rgba(0,0,0,0.52)',
-    onAccent: '#161514',
+    dim: 'rgba(0,0,0,0.55)',
+    accent: '#EEEAE3',
+    onAccent: '#1A1917',
+    tag: '#ECE6DB',
+    tagInk: '#1C1B19',
+    wallShade: '#000000',
   },
 };
 
-/** The default accent, a deep rust: 5.8:1 on the light surface, 6.8:1 under white text. */
-export const ACCENT = '#9A4A2A';
+/** The light accent, graphite; dark mode uses the theme's own (ivory). */
+export const ACCENT = COLOURS.light.accent;
 
 /**
  * The accent for a scheme. On the dark surface the deep rust is only 2.7:1, under the 3:1 a

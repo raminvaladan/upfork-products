@@ -1,4 +1,6 @@
-Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+Instrument Serif (Regular): Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+Geist (Regular, Medium and SemiBold, Latin), static instances made from the variable font:
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
