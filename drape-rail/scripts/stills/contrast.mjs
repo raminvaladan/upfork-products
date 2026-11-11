@@ -9,7 +9,8 @@ import { chromium } from "playwright-core";
 import { startSite } from "./site.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const out = path.join(root, ".review", "contrast");
+// one folder per look when HL_LOOK is set (polish: the three looks)
+const out = path.join(root, ".review", process.env.HL_LOOK ? `contrast-${process.env.HL_LOOK}` : "contrast");
 fs.mkdirSync(out, { recursive: true });
 const { port, server } = await startSite(root);
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });

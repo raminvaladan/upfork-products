@@ -596,3 +596,13 @@ What I did not know before building this, written down as it happened, first att
 - **Found on the way:** the primary's label vanished, black on black. `.hl button { color: inherit }` outweighs a single-class `.hl-pill`, so the button's own text colour needs `.hl .hl-pill`. The old pill hid this because its grey fill happened to suit the inherited ink.
 - **And:** the accent is no longer a prop default (`#7A2632`, which drew a maroon ring on the tray). It is the stylesheet's token, so a look sets it; a host's `accent` still wins.
 - **Evidence:** the states sheet, made from real hovers, presses and keyboard focus (`scripts/stills/states.mjs`, `states_sheet.py`): `docs/polish-states-a.png`. `flows.mjs` 47/47.
+
+### 81. Three looks as tokens on an ancestor, one of them the defaults, so the pick deletes code instead of rewriting it (kind: design)
+
+- **Asked:** a new palette, offered as three complete looks (wall, accent, controls, day and night), switched by `?look=` on the review page only; after Ramin's pick the other two are removed.
+- **Do:** look A (Gallery) is the component's own defaults in `hangline.css`. Looks B (Chalk) and C (Clay) live in the demo's `registry/ellund/looks.css`, set on any ancestor with `data-look`, overriding tokens only: the wall and its light (`--hl-pool`, `--hl-fall`, `--hl-lamp-hi`, `--hl-lamp-lo`), ink and lines, the accent, the primary's colours, the control scale (corner, case, tracking, weight), the tray's tint and the display face. Picking B or C means moving its token block into `hangline.css` and deleting `looks.css`; no rule changes.
+- **The tray suits the wall without touching the pieces:** a tint layer under the pieces (`.hl-tray::before`, its colour and blend mode from the look), not a filter on the tray, which would recolour every accessory on it.
+- **The night of each look is its own room,** not an inverted day: A a warm lamp on a deep warm graphite, B a cool spot on blue-black, C an amber lamp on umber.
+- **A strike drawn in its own colour fooled the contrast check:** the measure hides the text and reads what is left behind it, so a sold-out size's diagonal in `--hl-line-strong` counted as background, 2.2 to 3.0:1. Drawn in the label's own colour (`currentColor`, at 60%), it belongs to the label, and every look passes.
+- **Checks per look:** `HL_LOOK=b` runs any harness-based check in that look (`site.mjs` passes it to the page); `contrast.mjs` then writes `.review/contrast-b/`.
+- **Evidence:** contrast on real pixels, 22 states per look, 0 failures; lowest A 5.82:1 day and 6.23:1 night, B 6.33 and 6.39, C 5.58 and 6.34. The looks sheet: `docs/polish-looks.png`.

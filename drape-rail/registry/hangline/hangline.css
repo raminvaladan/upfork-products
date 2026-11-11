@@ -1,13 +1,20 @@
 /* Hangline. Every name carries --hl-. Installed files load no fonts: they read --hl-font-display and --hl-font-text. */
 
 .hl {
-  --hl-wall: #ece8e1;
-  --hl-ink: #1a1917;
-  --hl-muted: #56524c;
-  --hl-line: rgba(26, 25, 23, 0.14);
-  --hl-line-strong: rgba(26, 25, 23, 0.34);
-  --hl-surface: #f5f2ec;
-  --hl-plate: #e3ded6;
+  /* Look A, Gallery (polish): a warm ivory plaster in gallery light, ink type, one brass note */
+  --hl-wall: #eee8de;
+  --hl-ink: #1b1916;
+  --hl-muted: #57514a;
+  --hl-line: rgba(27, 25, 22, 0.13);
+  --hl-line-strong: rgba(27, 25, 22, 0.34);
+  --hl-surface: #f6f2eb;
+  --hl-plate: #e4ddd2;
+  --hl-pool: rgba(255, 251, 243, 0.62);
+  --hl-fall: rgba(70, 52, 34, 0.08);
+  --hl-lamp-hi: rgba(255, 186, 112, 0.22);
+  --hl-lamp-lo: rgba(255, 186, 112, 0.09);
+  --hl-tray-tint: transparent;
+  --hl-tray-blend: normal;
   --hl-steel-dark: #5d5f61;
   --hl-steel-mid: #a7abae;
   --hl-steel-light: #e9ebec;
@@ -50,13 +57,13 @@
 }
 
 .hl[data-theme="dark"] {
-  --hl-wall: #1c1b19;
-  --hl-ink: #f2efe9;
-  --hl-muted: #a8a39b;
-  --hl-line: rgba(242, 239, 233, 0.14);
-  --hl-line-strong: rgba(242, 239, 233, 0.36);
-  --hl-surface: #23211e;
-  --hl-plate: #2a2825;
+  --hl-wall: #1b1916;
+  --hl-ink: #f1ebe1;
+  --hl-muted: #aba397;
+  --hl-line: rgba(241, 235, 225, 0.14);
+  --hl-line-strong: rgba(241, 235, 225, 0.38);
+  --hl-surface: #23201c;
+  --hl-plate: #2a2722;
   --hl-steel-dark: #3c3e40;
   --hl-steel-mid: #7d8184;
   --hl-steel-light: #c9ccce;
@@ -67,18 +74,18 @@
   --hl-accent: #c7a46c;
   --hl-cta-hover: #ffffff;
   --hl-cta-ink: #1c1b19;
-  --hl-tint: rgba(242, 239, 233, 0.07);
-  --hl-tint-strong: rgba(242, 239, 233, 0.13);
+  --hl-tint: rgba(241, 235, 225, 0.07);
+  --hl-tint-strong: rgba(241, 235, 225, 0.13);
 }
 
 :where(.dark) .hl[data-theme="auto"] {
-  --hl-wall: #1c1b19;
-  --hl-ink: #f2efe9;
-  --hl-muted: #a8a39b;
-  --hl-line: rgba(242, 239, 233, 0.14);
-  --hl-line-strong: rgba(242, 239, 233, 0.36);
-  --hl-surface: #23211e;
-  --hl-plate: #2a2825;
+  --hl-wall: #1b1916;
+  --hl-ink: #f1ebe1;
+  --hl-muted: #aba397;
+  --hl-line: rgba(241, 235, 225, 0.14);
+  --hl-line-strong: rgba(241, 235, 225, 0.38);
+  --hl-surface: #23201c;
+  --hl-plate: #2a2722;
   --hl-steel-dark: #3c3e40;
   --hl-steel-mid: #7d8184;
   --hl-steel-light: #c9ccce;
@@ -89,8 +96,8 @@
   --hl-accent: #c7a46c;
   --hl-cta-hover: #ffffff;
   --hl-cta-ink: #1c1b19;
-  --hl-tint: rgba(242, 239, 233, 0.07);
-  --hl-tint-strong: rgba(242, 239, 233, 0.13);
+  --hl-tint: rgba(241, 235, 225, 0.07);
+  --hl-tint-strong: rgba(241, 235, 225, 0.13);
 }
 
 .hl *,
@@ -291,8 +298,9 @@
 .hl-wall-light {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 85% 75% at var(--lx) var(--ly), rgba(255, 250, 240, 0.55), rgba(255, 250, 240, 0) 70%),
-    linear-gradient(100deg, rgba(0, 0, 0, 0) 40%, rgba(60, 50, 40, 0.07) 100%);
+  background: radial-gradient(ellipse 85% 75% at var(--lx) var(--ly), var(--hl-pool), transparent 70%),
+    linear-gradient(100deg, transparent 40%, var(--hl-fall) 100%),
+    linear-gradient(180deg, transparent 55%, var(--hl-fall) 100%);
 }
 
 .hl-wall-lamp {
@@ -309,8 +317,8 @@
 .hl[data-theme="dark"] .hl-wall-lamp,
 :where(.dark) .hl[data-theme="auto"] .hl-wall-lamp {
   opacity: 1;
-  background: radial-gradient(ellipse 30% 40% at var(--lx) var(--ly), rgba(255, 190, 120, 0.2), rgba(255, 190, 120, 0.09) 50%, rgba(255, 190, 120, 0) 100%),
-    radial-gradient(ellipse 60% 70% at var(--lx) var(--ly), rgba(255, 200, 140, 0.07), rgba(255, 200, 140, 0) 100%),
+  background: radial-gradient(ellipse 30% 40% at var(--lx) var(--ly), var(--hl-lamp-hi), var(--hl-lamp-lo) 50%, transparent 100%),
+    radial-gradient(ellipse 60% 70% at var(--lx) var(--ly), var(--hl-lamp-lo), transparent 100%),
     linear-gradient(90deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.18) 75%, rgba(0, 0, 0, 0.1) 100%);
 }
 
@@ -680,7 +688,9 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(to top right, transparent calc(50% - 0.6px), var(--hl-line-strong) calc(50% - 0.6px), var(--hl-line-strong) calc(50% + 0.6px), transparent calc(50% + 0.6px));
+  /* in the label's own colour: the strike belongs to the label */
+  background: linear-gradient(to top right, transparent calc(50% - 0.6px), currentColor calc(50% - 0.6px), currentColor calc(50% + 0.6px), transparent calc(50% + 0.6px));
+  opacity: 0.6;
 }
 
 .hl-actions {
@@ -1027,6 +1037,15 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 90% 80% at 15% 0%, rgba(255, 248, 235, 0.22), rgba(255, 248, 235, 0) 70%);
+  pointer-events: none;
+}
+
+.hl-tray::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--hl-tray-tint);
+  mix-blend-mode: var(--hl-tray-blend);
   pointer-events: none;
 }
 

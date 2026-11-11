@@ -5,16 +5,18 @@
 // wheel stays the page's, and a piece opens below the page's own header.
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource-variable/hanken-grotesk";
+import "@fontsource-variable/fraunces";
 import "../ellund/ellund.css";
+import "../ellund/looks.css";
 import Hangline from "../hangline/hangline";
 import { accessories } from "../ellund/accessories";
 import { garments } from "../ellund/garments";
 
 const HEADER = 64;
 
-export default function InAPage({ theme = "light" }: { theme?: "light" | "dark" | "auto" }) {
+export default function InAPage({ theme = "light", look = "a" }: { theme?: "light" | "dark" | "auto"; look?: "a" | "b" | "c" }) {
   return (
-    <div className="pg" data-theme={theme}>
+    <div className="pg" data-theme={theme} data-look={look}>
       <header className="pg-head" style={{ height: HEADER }}>
         <span className="pg-logo">Ellund</span>
         <nav className="pg-nav" aria-label="Site">

@@ -13,7 +13,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-D = Path(__file__).resolve().parents[2] / ".review" / "contrast"
+import os
+D = Path(__file__).resolve().parents[2] / ".review" / (f"contrast-{os.environ['HL_LOOK']}" if os.environ.get("HL_LOOK") else "contrast")
 
 
 def lum(rgb):

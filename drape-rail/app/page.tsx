@@ -6,10 +6,13 @@ import SmallRail from "@/registry/demos/small-rail";
 //   /                 the Ellund store, day      /?theme=dark     the store, evening
 //   /?demo=section    Hangline in a plain page   /?demo=small     eight pieces, no tray
 //   /?dir=rtl         the store right to left, with Persian words and prices
+//   /?look=a|b|c      the three looks for Ramin's pick (polish): a Gallery (the default), b Chalk, c Clay; combines
+//                     with theme, demo and dir
 export default async function Page({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const q = await searchParams;
   const theme = q.theme === "dark" ? "dark" : q.theme === "auto" ? "auto" : "light";
-  if (q.demo === "section") return <InAPage theme={theme} />;
-  if (q.demo === "small") return <SmallRail theme={theme} />;
-  return <Store theme={theme} rtl={q.dir === "rtl"} />;
+  const look = q.look === "b" ? "b" : q.look === "c" ? "c" : "a";
+  if (q.demo === "section") return <InAPage theme={theme} look={look} />;
+  if (q.demo === "small") return <SmallRail theme={theme} look={look} />;
+  return <Store theme={theme} rtl={q.dir === "rtl"} look={look} />;
 }

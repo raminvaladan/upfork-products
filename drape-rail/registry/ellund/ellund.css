@@ -10,7 +10,7 @@
 html,
 body {
   margin: 0;
-  background: #ece8e1;
+  background: #eee8de;
 }
 
 /* the full store: one window tall, so the room fills it; on a phone it grows with its content */
@@ -20,7 +20,7 @@ body {
 }
 
 .ell-page[data-theme="dark"] {
-  background: #1c1b19;
+  background: #1b1916;
 }
 
 .ell-cord {

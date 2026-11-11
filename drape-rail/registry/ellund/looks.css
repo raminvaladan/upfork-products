@@ -1,0 +1,175 @@
+/* Ellund's three looks, for Ramin's pick (polish round). Look A, Gallery, is the component's own defaults
+   (hangline.css). B and C are set here on any ancestor with data-look. After the pick, the two looks not chosen
+   are removed, and the chosen one becomes the defaults: the product ships one look and its night version.
+
+   B, Chalk: a bright chalk wall in cool daylight, black on white, square edges and spaced capitals.
+   C, Clay: a warm clay wall that makes the pale pieces glow, a soft serif, rounded controls in espresso. */
+
+/* ------------------------------------------------------------ B: Chalk */
+[data-look="b"] {
+  --hl-display: "Hanken Grotesk Variable", "Segoe UI", sans-serif;
+}
+
+[data-look="b"] .hl {
+  --hl-wall: #eceeeb;
+  --hl-ink: #111313;
+  --hl-muted: #4b5150;
+  --hl-line: rgba(17, 19, 19, 0.13);
+  --hl-line-strong: rgba(17, 19, 19, 0.36);
+  --hl-surface: #f6f7f5;
+  --hl-plate: #e3e6e2;
+  --hl-steel-dark: #5a5f62;
+  --hl-steel-mid: #a9aeb1;
+  --hl-steel-light: #f1f3f4;
+  --hl-pool: rgba(255, 255, 255, 0.7);
+  --hl-fall: rgba(30, 45, 50, 0.08);
+  --hl-accent: #111313;
+  --hl-cta: #111313;
+  --hl-cta-hover: #2c3131;
+  --hl-cta-ink: #f6f7f5;
+  --hl-tint: rgba(17, 19, 19, 0.06);
+  --hl-tint-strong: rgba(17, 19, 19, 0.11);
+  --hl-r: 0px;
+  --hl-badge-r: 0px;
+  --hl-ctl-h: 52px;
+  --hl-ctl-size: 12px;
+  --hl-ctl-weight: 600;
+  --hl-ctl-track: 0.12em;
+  --hl-ctl-case: uppercase;
+  --hl-tray-tint: rgba(255, 255, 255, 0.38);
+  --hl-tray-blend: soft-light;
+}
+
+[data-look="b"] .hl[data-theme="dark"],
+:where(.dark) [data-look="b"] .hl[data-theme="auto"] {
+  --hl-wall: #131517;
+  --hl-ink: #eef1f1;
+  --hl-muted: #9ba4a5;
+  --hl-line: rgba(238, 241, 241, 0.14);
+  --hl-line-strong: rgba(238, 241, 241, 0.4);
+  --hl-surface: #1a1d1f;
+  --hl-plate: #202427;
+  --hl-steel-dark: #3a3f42;
+  --hl-steel-mid: #7f878b;
+  --hl-steel-light: #d0d6d9;
+  --hl-lamp-hi: rgba(170, 205, 230, 0.13);
+  --hl-lamp-lo: rgba(170, 205, 230, 0.05);
+  --hl-accent: #eef1f1;
+  --hl-cta: #eef1f1;
+  --hl-cta-hover: #ffffff;
+  --hl-cta-ink: #131517;
+  --hl-tint: rgba(238, 241, 241, 0.07);
+  --hl-tint-strong: rgba(238, 241, 241, 0.13);
+}
+
+[data-look="b"] .hl-heading,
+[data-look="b"] .hl-name,
+[data-look="b"] .hl-bar-store {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+[data-look="b"] .hl-name {
+  font-size: 40px;
+}
+
+[data-look="b"] .hl-eyebrow,
+[data-look="b"] .hl-counter {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+}
+
+/* ------------------------------------------------------------ C: Clay */
+[data-look="c"] {
+  --hl-display: "Fraunces Variable", Georgia, serif;
+}
+
+[data-look="c"] .hl {
+  --hl-wall: #dccfbf;
+  --hl-ink: #22180f;
+  --hl-muted: #4f4234;
+  --hl-line: rgba(34, 24, 15, 0.15);
+  --hl-line-strong: rgba(34, 24, 15, 0.38);
+  --hl-surface: #e9dfd2;
+  --hl-plate: #d2c3b1;
+  --hl-steel-dark: #5e5a55;
+  --hl-steel-mid: #aaa49c;
+  --hl-steel-light: #ece8e2;
+  --hl-pool: rgba(255, 244, 228, 0.5);
+  --hl-fall: rgba(80, 50, 25, 0.1);
+  --hl-accent: #6b4426;
+  --hl-cta: #2e1f14;
+  --hl-cta-hover: #4a3322;
+  --hl-cta-ink: #f3ebe0;
+  --hl-tint: rgba(34, 24, 15, 0.07);
+  --hl-tint-strong: rgba(34, 24, 15, 0.12);
+  --hl-r: 999px;
+  --hl-badge-r: 999px;
+  --hl-ctl-h: 52px;
+  --hl-ctl-size: 14px;
+  --hl-ctl-weight: 500;
+  --hl-ctl-track: 0.005em;
+  --hl-ctl-case: none;
+  --hl-tray-tint: rgba(70, 38, 18, 0.42);
+  --hl-tray-blend: multiply;
+}
+
+[data-look="c"] .hl[data-theme="dark"],
+:where(.dark) [data-look="c"] .hl[data-theme="auto"] {
+  --hl-wall: #211913;
+  --hl-ink: #f3e9dc;
+  --hl-muted: #b5a491;
+  --hl-line: rgba(243, 233, 220, 0.14);
+  --hl-line-strong: rgba(243, 233, 220, 0.4);
+  --hl-surface: #2a2019;
+  --hl-plate: #33281f;
+  --hl-steel-dark: #3e3a35;
+  --hl-steel-mid: #857e75;
+  --hl-steel-light: #d6cfc5;
+  --hl-lamp-hi: rgba(255, 170, 90, 0.24);
+  --hl-lamp-lo: rgba(255, 170, 90, 0.09);
+  --hl-accent: #d6a15f;
+  --hl-cta: #f3e9dc;
+  --hl-cta-hover: #fff8ee;
+  --hl-cta-ink: #211913;
+  --hl-tint: rgba(243, 233, 220, 0.07);
+  --hl-tint-strong: rgba(243, 233, 220, 0.13);
+}
+
+[data-look="c"] .hl-heading,
+[data-look="c"] .hl-name {
+  font-weight: 380;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
+  letter-spacing: -0.02em;
+}
+
+[data-look="c"] .hl-bar-store {
+  font-weight: 420;
+  font-variation-settings: "SOFT" 100;
+}
+
+/* the page round the demos, in each look's own wall tone */
+:root:has([data-look="b"]) body,
+[data-look="b"] .ell-page,
+[data-look="b"].ell-page {
+  background: #eceeeb;
+}
+
+:root:has([data-look="b"] [data-theme="dark"]) body,
+[data-look="b"] .ell-page[data-theme="dark"],
+[data-look="b"].ell-page[data-theme="dark"] {
+  background: #131517;
+}
+
+:root:has([data-look="c"]) body,
+[data-look="c"] .ell-page,
+[data-look="c"].ell-page {
+  background: #dccfbf;
+}
+
+:root:has([data-look="c"] [data-theme="dark"]) body,
+[data-look="c"] .ell-page[data-theme="dark"],
+[data-look="c"].ell-page[data-theme="dark"] {
+  background: #211913;
+}
