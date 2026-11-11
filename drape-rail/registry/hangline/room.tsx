@@ -7,7 +7,7 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import { Hook, HOOK_STEM_OFFSET } from "./hook";
 import { onWall, project, QUEUE_TURN, RAIL_ANGLE, scaleAt, type RoomGeometry, type Vec3 } from "./layout";
-import type { RailMotion } from "./motion";
+import { wrapU, type RailMotion } from "./motion";
 import { depthOf, pose } from "./rail";
 import type { Colourway, Garment } from "./types";
 
@@ -41,6 +41,8 @@ type Props = {
   rtl?: boolean;
   /** the piece in front when the room first draws: the pictures it and the line need are asked for at once */
   start?: number;
+  /** an endless rail: places wrap round the seam (motion.ts) */
+  loop?: boolean;
 };
 
 export function pieceSize(g: RoomGeometry, cw: Colourway) {
@@ -49,7 +51,7 @@ export function pieceSize(g: RoomGeometry, cw: Colourway) {
   return { w: (h * ph.width) / ph.height, h };
 }
 
-export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onPiecePointer, onPieceClick, rtl, start = 0 }: Props) {
+export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onPiecePointer, onPieceClick, rtl, start = 0, loop = false }: Props) {
   const pieceEls = useRef<(HTMLAnchorElement | null)[]>([]);
   const tintEls = useRef<(HTMLSpanElement | null)[]>([]);
   const contactEls = useRef<(HTMLImageElement | null)[]>([]);
@@ -67,16 +69,35 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   const wall = wallBox(g);
   // Which pieces load their pictures, and which ask for the full size. Each only ever turns on: a file once
   // asked for is in the cache.
+  // On an endless rail a piece's place is wrapped (motion.ts), so the piece one step behind the front is the last
+  // one, at the far end: it is in reach as the piece a step back would bring in from the left. It is not in the
+  // first view's pictures: it loads once the page has loaded (seam, below).
+  const n = garments.length;
   const inReach = (u: number) => u >= -1 && u <= g.visible + REACH;
-  const [load, setLoad] = useState<boolean[]>(() => garments.map((_, i) => inReach(i - start)));
+  const [load, setLoad] = useState<boolean[]>(() => garments.map((_, i) => inReach(loop ? wrapU(i - start, n) : i - start)));
   const [full, setFull] = useState<boolean[]>(() => garments.map((_, i) => i - start >= -1 && i - start <= 0));
   const loadNow = useRef(load);
   const fullNow = useRef(full);
+  const [seam, setSeam] = useState(false);
+  useEffect(() => {
+    if (!loop) return;
+    let t = 0;
+    const later = () => {
+      t = window.setTimeout(() => setSeam(true), 1200);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+    return () => {
+      window.removeEventListener("load", later);
+      window.clearTimeout(t);
+    };
+  }, [loop]);
+  const seamRef = useRef(seam);
+  seamRef.current = seam;
 
   const paint = useCallback(
     (m: RailMotion) => {
       lastMotion.current = m;
-      const painted: PaintedPiece[] = [];
       // the line parts behind a hovered piece: each piece moves back by the hover of every piece ahead of it.
       // The parting closes again towards the far end, so the last piece never moves: moved back, a wide
       // piece's shadow reached the panel's words (P8, LESSONS 74).
@@ -86,8 +107,12 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
       let tag = -1;
       let tagHover = 0;
       let upgrade = false;
-      for (let i = 0; i < garments.length; i++) {
-        const u = i - m.pos;
+      // pieces in the order they hang along the rail, front first: on an endless rail that is not index order
+      const us = garments.map((_, i) => m.uOf(i));
+      const order = us.map((_, i) => i).sort((a, b) => us[a] - us[b]);
+      const painted: PaintedPiece[] = new Array(garments.length);
+      for (const i of order) {
+        const u = us[i];
         const hv = u > 0.6 ? m.hover[i] : 0;
         const from = ahead > 0 ? aheadU / ahead + 1 : u;
         const close = ahead > 0 ? Math.min(1, Math.max(0, (end - u) / Math.max(0.5, end - from))) : 0;
@@ -119,8 +144,8 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
             if (c) c.style.opacity = u > 0.7 ? "" : "0";
           }
         }
-        painted.push({ i, u, at: p.at, turn, swing, visible: vis, onArm: p.onArm });
-        if (!loadNow.current[i] && inReach(u)) {
+        painted[i] = { i, u, at: p.at, turn, swing, visible: vis, onArm: p.onArm };
+        if (!loadNow.current[i] && (inReach(u) || (loop && seamRef.current && u - n >= -1))) {
           loadNow.current = loadNow.current.slice();
           loadNow.current[i] = true;
           upgrade = true;
@@ -163,8 +188,12 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
         (window as unknown as { __hlG: RoomGeometry }).__hlG = g;
       }
     },
-    [g, garments, colourOf, fmt, wall, rtl],
+    [g, garments, colourOf, fmt, wall, rtl, loop, n],
   );
+  // once the page has loaded, the piece a step back would bring in from the left loads too
+  useEffect(() => {
+    if (seam && lastMotion.current) paintRef.current(lastMotion.current);
+  }, [seam]);
 
   useImperativeHandle(handle, () => ({ paint }), [paint]);
   // The decode of each photograph ends long after its first render, so the callback must reach the paint of

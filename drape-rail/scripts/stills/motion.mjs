@@ -39,6 +39,13 @@ const SCENARIOS = {
   pick: { start: 0, frames: 80, at: { 0: "m.goTo(4)" } },
   flick: { start: 1, frames: 80, drag: true },
   hover: { start: 0, frames: 50, at: { 0: "m.setHover(3)", 28: "m.setHover(null)" } },
+  // the endless rail (polish): thirty taps in a row each way, a tap every 100 ms, and a fling across the seam
+  // each way. Three more checks on every frame: no piece appears or vanishes mid-rail, no piece jumps, and at
+  // rest the queue is full.
+  next30: { start: 0, frames: 270, at: Object.fromEntries(Array.from({ length: 30 }, (_, k) => [k * 6, "m.go(1)"])) },
+  prev30: { start: 0, frames: 270, at: Object.fromEntries(Array.from({ length: 30 }, (_, k) => [k * 6, "m.go(-1)"])) },
+  flingOn: { start: 12, frames: 110, fling: 1 },
+  flingBack: { start: 1, frames: 110, fling: -1 },
 };
 let names = args.filter((a) => !a.startsWith("--"));
 if (!names.length) names = Object.keys(SCENARIOS);
@@ -67,6 +74,15 @@ try {
     for (let f = 0; f <= sc.frames; f++) {
       const cmd = sc.at?.[f];
       if (cmd) await page.evaluate((c) => { const m = window.__hl; new Function("m", c)(m); }, cmd);
+      if (sc.fling) {
+        // a long drag of three pieces over 20 frames across the seam, then a hard flick (thrown three more)
+        await page.evaluate(([f, d]) => {
+          const m = window.__hl;
+          if (f === 0) window.__drag0 = m.pos;
+          if (f <= 20) m.drag(window.__drag0 + d * (f / 20) * 3, d * (3 / 20) * 60);
+          if (f === 21) m.release(d * 16);
+        }, [f, sc.fling]);
+      }
       if (sc.drag) {
         // a finger drags two pieces' worth to the left over 14 frames, then flicks and lifts
         await page.evaluate((f) => {
@@ -110,14 +126,35 @@ try {
           if (r.width > 0 && r.bottom > header.bottom && r.top < header.bottom - 0.5) bad.push(`header: piece ${p.i} top ${r.top.toFixed(1)}`);
           if (r.width > 0 && r.right > panelLeft + 0.5 && r.left < panelLeft) bad.push(`panel: piece ${p.i} right ${r.right.toFixed(1)} > ${panelLeft.toFixed(1)}`);
         }
+        // the endless rail: a piece shows or goes only at the left exit or in the far end's tone; between two frames
+        // a drawn piece moves no further than the rail did; at rest the queue is full
+        const prev = window.__prevPaint;
+        const moved = window.__prevPos == null ? 0 : Math.abs(m.pos - window.__prevPos);
+        if (prev && !m.aside) {
+          for (const p of painted) {
+            const q = prev[p.i];
+            if (!q) continue;
+            // past an edge: off the frame at the left, or past the last place drawn, in the wall's tone
+            const beyond = (u) => u < -0.5 + 1e-6 || u > g.visible + 0.25 - 1e-6;
+            if (p.visible && !q.visible && !beyond(q.u)) bad.push(`pop in: piece ${p.i} from u ${q.u.toFixed(2)} to ${p.u.toFixed(2)}`);
+            if (!p.visible && q.visible && !beyond(p.u)) bad.push(`pop out: piece ${p.i} from u ${q.u.toFixed(2)} to ${p.u.toFixed(2)}`);
+            if (p.visible && q.visible && Math.abs(p.u - q.u) > moved + 0.01) bad.push(`jump: piece ${p.i} u ${q.u.toFixed(2)} -> ${p.u.toFixed(2)}`);
+          }
+        }
+        window.__prevPaint = painted.map((p) => ({ visible: p.visible, u: p.u }));
+        window.__prevPos = m.pos;
+        const queued = painted.filter((p) => p.visible && p.u >= 0.9).length;
+        const atRest = Math.abs(m.pos - m.target) < 0.001 && Math.abs(m.vel) < 0.001 && !m.dragging;
+        const fullQueue = Math.min(Math.floor(g.visible + 0.25), painted.length - 1);
+        if (m.loop && atRest && queued < fullQueue) bad.push(`queue not full at rest: ${queued} of ${fullQueue}`);
         const tag = document.querySelector(".hl-tag");
         if (tag && getComputedStyle(tag).visibility !== "hidden") {
           const r = tag.getBoundingClientRect();
           if (r.right > panelLeft + 0.5) bad.push(`tag crosses the panel ${r.right.toFixed(1)}`);
         }
-        return { pos: m.pos, vel: m.vel, target: m.target, swing: Math.max(...Array.from(m.swing, (_, i) => Math.abs(m.swingOf(i)))), bad };
+        return { pos: m.pos, vel: m.vel, target: m.target, swing: Math.max(...Array.from(m.swing, (_, i) => Math.abs(m.swingOf(i)))), queued, index: m.shownIndex, bad };
       }, 1 / 60);
-      frames.push({ f, t: +(f / 60).toFixed(4), pos: +probe.pos.toFixed(5), vel: +probe.vel.toFixed(4), target: probe.target, swing: +probe.swing.toFixed(3) });
+      frames.push({ f, t: +(f / 60).toFixed(4), pos: +probe.pos.toFixed(5), vel: +probe.vel.toFixed(4), target: probe.target, swing: +probe.swing.toFixed(3), queued: probe.queued, index: probe.index });
       for (const b of probe.bad) problems.push(`f${f} ${b}`);
       if (f % every === 0) await page.screenshot({ path: path.join(dir, `f${String(f).padStart(3, "0")}.png`), clip: { x: 0, y: 0, width: W, height: H } });
     }

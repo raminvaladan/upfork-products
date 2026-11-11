@@ -11,7 +11,7 @@ import { DetailPanel, type View } from "./detail";
 import { BagIcon, Chevron } from "./icons";
 import { defaultFormatPrice, defaultLabels } from "./labels";
 import { modeFor, roomGeometry, type Mode, type RoomGeometry } from "./layout";
-import { RailMotion } from "./motion";
+import { RailMotion, wrapU } from "./motion";
 import { lampAt, Room, type RoomHandle } from "./room";
 import { Sheet, SheetHandle, trapTab, usePageLock } from "./sheets";
 import { AccessoryPanel, Tray, TrayIntro } from "./tray";
@@ -46,6 +46,7 @@ function decodeFirst(src?: string): Promise<void> {
 
 export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }) {
   const { garments, accessories = [], theme = "auto", accent = "#7A2632", still, wheel = "page" } = props;
+  const loop = (props.loop ?? true) && garments.length > 2;
   const labels: HanglineLabels = { ...defaultLabels, ...props.labels };
   const fmt: Fmt = props.formatPrice ?? defaultFormatPrice;
   const syncParam = props.syncUrl ? (typeof props.syncUrl === "object" ? props.syncUrl.param : "piece") : null;
@@ -140,7 +141,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
   // piece, thrown away a moment later (P6: about 330 ms with a 4x slower CPU). Instead the scene is measured
   // again as soon as the measured mode is in the page, before it paints.
   const layoutKey = `${mode}|${short ? "true" : ""}`;
-  const g = useMemo(() => (scene && scene.w > 0 && scene.layout === layoutKey ? roomBox(scene.w, scene.h, mode) : null), [scene, mode, layoutKey]);
+  const g = useMemo(() => (scene && scene.w > 0 && scene.layout === layoutKey ? roomBox(scene.w, scene.h, mode, loop ? garments.length - 2 : Infinity) : null), [scene, mode, layoutKey, loop, garments.length]);
   useIsoLayoutEffect(() => {
     if (scene && scene.layout !== layoutKey) measureRef.current();
   }, [scene, layoutKey]);
@@ -168,13 +169,14 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
   useEffect(() => {
     const m = new RailMotion(urlStart.current ?? startIndex, {
       count: garments.length,
+      loop,
       reduced,
       onFrame: (mm) => roomRef.current?.paint(mm),
       onIndex: (i) => setShown(i),
       onDip: (jump) => dip(jump),
     });
     if (still?.hover != null) {
-      const i = startIndex + 1 + still.hover;
+      const i = loop ? (startIndex + 1 + still.hover) % garments.length : startIndex + 1 + still.hover;
       if (i < garments.length) {
         m.hover[i] = 1;
         m.hoverTarget[i] = 1;
@@ -186,7 +188,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     roomRef.current?.paint(m);
     return () => m.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [garments.length]);
+  }, [garments.length, loop]);
 
   useIsoLayoutEffect(() => {
     if (g && engineRef.current) roomRef.current?.paint(engineRef.current);
@@ -271,8 +273,8 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     (fromUrl = false) => {
       const m = engineRef.current;
       if (!m || phase === "open" || phase === "opening") return;
-      const i = m.clamp(Math.round(m.target));
-      if (i !== Math.round(m.pos)) m.goTo(i);
+      const i = m.indexAt(m.target);
+      if (i !== m.indexAt(m.pos)) m.goTo(i);
       m.setHover(null);
       m.setAside(true);
       setZoom(false);
@@ -501,7 +503,8 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     (i: number | null) => {
       const m = engineRef.current;
       if (!m || m.dragging || phase !== "rail") return;
-      m.setHover(i != null && i - m.target > 0.6 ? i : null);
+      // only a queued piece: its place counted from where the rail is heading, round the seam on an endless rail
+      m.setHover(i != null && (m.loop ? wrapU(i - m.target, m.count) : i - m.target) > 0.6 ? i : null);
     },
     [phase],
   );
@@ -513,10 +516,10 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
       if (dragged.current) return;
       const m = engineRef.current;
       if (!m || phase !== "rail") return;
-      if (i === Math.round(m.target)) openPiece();
+      if (i === m.indexAt(m.target)) openPiece();
       else {
         m.setHover(null);
-        m.goTo(i);
+        m.bring(i);
       }
     },
     [phase, openPiece],
@@ -539,6 +542,11 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
       if (e.defaultPrevented) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if ((e.key === "Home" || e.key === "End") && category$ === "clothing" && phase === "rail") {
+        engineRef.current?.goTo(e.key === "Home" ? 0 : garments.length - 1);
+        e.preventDefault();
+        return;
+      }
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
       const step = (e.key === "ArrowRight" ? 1 : -1) * (props.dir === "rtl" ? -1 : 1);
       if (category$ === "clothing" && phase === "rail") {
@@ -549,7 +557,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
         e.preventDefault();
       }
     },
-    [props.dir, phase, chosen, category$, go, choose, accessories.length],
+    [props.dir, phase, chosen, category$, go, choose, accessories.length, garments.length],
   );
 
   // Esc closes the innermost thing first: zoom, size guide, bag, then the piece or the tray's panel. It listens
@@ -622,7 +630,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
           <section ref={sceneRef} className="hl-scene" aria-roledescription="carousel" aria-label={labels.rail} tabIndex={-1} onClick={onSceneClick} onPointerDown={(e) => !(e.target as HTMLElement).closest("a, button") && sceneRef.current?.focus({ preventScroll: true })}>
             {/* start: where the rail first stands, deep link included (the room mounts only once measured, after the
                 address is read); a value that never changes after that, so a step does not re-render the room */}
-            {g ? <Room g={g} garments={garments} colourOf={colourOf} colourKey={JSON.stringify(colours)} fmt={fmt} handle={roomRef} onPiecePointer={onPiecePointer} onPieceClick={onPieceClick} rtl={props.dir === "rtl"} start={urlStart.current ?? startIndex} /> : null}
+            {g ? <Room g={g} garments={garments} colourOf={colourOf} colourKey={JSON.stringify(colours)} fmt={fmt} handle={roomRef} onPiecePointer={onPiecePointer} onPieceClick={onPieceClick} rtl={props.dir === "rtl"} start={urlStart.current ?? startIndex} loop={loop} /> : null}
             <Fallback garments={garments} colourOf={colourOf} fmt={fmt} label={labels.rail} />
           </section>
           {railPanel ? (
@@ -639,6 +647,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
               heading={props.heading}
               eyebrow={props.eyebrow}
               onStep={go}
+              loop={loop}
               onOpen={() => openPiece()}
               reduced={reduced}
               leaving={phase === "opening"}
@@ -752,10 +761,10 @@ function Fallback({ garments, colourOf, fmt, label }: { garments: Garment[]; col
 
 /** The scene covers the whole body on wide and stacked screens, so the panel sits on the same wall with no
  * seam; the rail and its pieces are placed in the room's own share of it. */
-function roomBox(w: number, h: number, mode: Mode): RoomGeometry {
-  if (mode === "wide") return roomGeometry(w * 0.6, h, mode, w, h);
-  if (mode === "stacked") return roomGeometry(w, h * 0.6, mode, w, h);
-  return roomGeometry(w, h, mode, w, h);
+function roomBox(w: number, h: number, mode: Mode, maxVisible: number): RoomGeometry {
+  if (mode === "wide") return roomGeometry(w * 0.6, h, mode, w, h, maxVisible);
+  if (mode === "stacked") return roomGeometry(w, h * 0.6, mode, w, h, maxVisible);
+  return roomGeometry(w, h, mode, w, h, maxVisible);
 }
 
 // ---------------------------------------------------------------- top bar
@@ -808,10 +817,10 @@ function TopBar({ storeName, category, setCategory, onIntent, labels, bagCount, 
 
 // ---------------------------------------------------------------- the rail's panel
 
-function RailPanel({ garments, index, colourOf, colours, setColourFor, sizes, setSizeFor, labels, fmt, heading, eyebrow, onStep, onOpen, reduced, leaving, entering, inBag, onAdd }: {
+function RailPanel({ garments, index, colourOf, colours, setColourFor, sizes, setSizeFor, labels, fmt, heading, eyebrow, onStep, onOpen, reduced, leaving, entering, inBag, onAdd, loop }: {
   garments: Garment[]; index: number; colourOf: (g: Garment) => Colourway; colours: Record<string, number>;
   setColourFor: (id: string, i: number) => void; sizes: Record<string, string | null>; setSizeFor: (id: string, s: string) => void;
-  labels: HanglineLabels; fmt: Fmt; heading?: ReactNode; eyebrow?: ReactNode; onStep: (n: number) => void; onOpen: () => void; reduced: boolean;
+  labels: HanglineLabels; fmt: Fmt; heading?: ReactNode; eyebrow?: ReactNode; onStep: (n: number) => void; onOpen: () => void; reduced: boolean; loop: boolean;
   leaving: boolean; entering: boolean; inBag: (g: Garment, c: Colourway, size: string | null) => boolean; onAdd: (g: Garment, c: Colourway, size: string) => Promise<void>;
 }) {
   // The words change when the move passes its middle: the old ones go up and out in 120 ms, the new ones come
@@ -831,7 +840,10 @@ function RailPanel({ garments, index, colourOf, colours, setColourFor, sizes, se
       return;
     }
     busy.current = true;
-    const up = index > displayed ? 1 : -1;
+    // on an endless rail, 14 to 1 is a step on: the number rolls the way the rail went, the shorter way round
+    const n = garments.length;
+    const ahead = (((index - displayed) % n) + n) % n;
+    const up = loop ? (ahead <= n / 2 ? 1 : -1) : index > displayed ? 1 : -1;
     const out = el.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-10 * up}px)`, opacity: 0 }], { duration: 120, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
     numRef.current?.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${-8 * up}px)`, opacity: 0 }], { duration: 120, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
     out.onfinish = () => {
@@ -867,10 +879,10 @@ function RailPanel({ garments, index, colourOf, colours, setColourFor, sizes, se
               <span ref={numRef} className="hl-num hl-roll">{labels.counter(displayed + 1, total)}</span>
             </p>
             <div className="hl-arrows">
-              <button type="button" className="hl-arrow" aria-label={labels.previous} aria-disabled={index === 0 || undefined} onClick={() => index > 0 && onStep(-1)}>
+              <button type="button" className="hl-arrow" aria-label={labels.previous} aria-disabled={(!loop && index === 0) || undefined} onClick={() => (loop || index > 0) && onStep(-1)}>
                 <Chevron dir={-1} />
               </button>
-              <button type="button" className="hl-arrow" aria-label={labels.next} aria-disabled={index === total - 1 || undefined} onClick={() => index < total - 1 && onStep(1)}>
+              <button type="button" className="hl-arrow" aria-label={labels.next} aria-disabled={(!loop && index === total - 1) || undefined} onClick={() => (loop || index < total - 1) && onStep(1)}>
                 <Chevron dir={1} />
               </button>
             </div>

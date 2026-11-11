@@ -64,6 +64,7 @@ Replace the pictures with your own before you sell anything. Ellund, its piece n
 | `theme` | `"auto"` (default: your `dark` class, then the system), `"light"` or `"dark"` |
 | `accent` | The add-to-bag pill and focus rings. Default a deep oxblood, `#7A2632` |
 | `wheel` | `"page"` (default): a vertical wheel over the rail scrolls the page. `"rail"`: it moves the rail |
+| `loop` | `true` (default): an endless rail. Next after the last piece is the first, a piece that leaves at the front rejoins the rail behind the last one, and the queue is always full. `false`: the rail stops at its first and last pieces. Needs three pieces or more |
 | `openSlug`, `defaultOpenSlug`, `onOpenChange` | Which piece is open, controlled or not |
 | `syncUrl` | Keeps the open piece in the address (`true` for `?piece=`, or `{ param }`), with back and deep links |
 | `category`, `onCategoryChange` | Clothing or accessories, controlled or not |
@@ -80,7 +81,7 @@ Also exported: `SizeTiles`, `SizeGuide`, `AddToBagPill`, `BagDrawer`, `fromShopi
 
 ## Behaviour
 
-- **Moving:** the arrows, the arrow keys, a drag, a flick (at most three pieces), or a click on a waiting piece. Steps chain into one move, and a new command continues from where the rail is, at its speed.
+- **Moving:** the arrows, the arrow keys (Home and End for the first and the last piece), a drag, a flick (at most three pieces), or a click on a waiting piece. Steps chain into one move, and a new command continues from where the rail is, at its speed. The rail is endless: after the last piece comes the first, and the counter runs 14 / 14, 1 / 14. A piece that leaves at the front rejoins the rail behind the last one, out of the far end's depth, so it never appears from nothing.
 - **Opening:** "See the piece", or Enter on the front piece. The rest of the rail steps aside, and the piece's view opens beside it (a card from the bottom on a phone). Esc, Back, or the browser's back closes it, and focus returns to the piece.
 - **Phones:** a vertical swipe on the scene scrolls the page and a sideways one moves the rail. The pill stays on screen, and every target is at least 44 px.
 - **Reduced motion:** a step is a short dip through the wall's tone, with no travel and no swing.

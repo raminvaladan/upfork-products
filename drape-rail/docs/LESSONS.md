@@ -574,3 +574,17 @@ What I did not know before building this, written down as it happened, first att
   - a wider solved band (`band`) for a soft material, so the mohair's fuzz becomes lilac at partial alpha, not grey;
   - a shadow can carry a little of the piece's colour (bounce light): the hat's measured 4.5, so its limit is 7.
 - **Evidence:** `scripts/photos/audit_edges.py` (edge crops at 300% on the day and night walls, the tray and both plates, and a score per file): `.review/edges/before/` and `.review/edges/after/`; g10-worn's fringe score 17.8% → 0.6%, a02 4.6% → 0.9%, a04 6.7% → 3.4%. The hat before and after: `docs/polish-hat-before-after.png`. What the pipeline cannot clean is listed for a remake in PROGRESS.
+
+### 79. An endless rail without copies: wrap each piece's place round a seam that lies where nothing is seen (kind: design)
+
+- **Asked:** the rail must never run out; the first piece goes behind the last one, the queue is always full, and no piece ever pops in, jumps or shows twice.
+- **Do:** keep one position that runs on past the ends, and give each piece one place on the rail, its index minus the position wrapped onto one turn: `[-0.55, count - 0.55)` (`motion.ts`, `wrapU`). The seam's near side is just past the left exit, where a leaving piece is already gone (u < -0.5); its far side lies past the last place drawn, where a piece has taken the wall's tone. A piece that leaves at the front therefore rejoins the rail in the depth behind the last one and comes forward out of the wall's tone, with the rail's own perspective, and no frame can draw a piece twice.
+- **What has to follow the wrap:**
+  - the hover parting walks the pieces in rail order, sorted by place, not by index;
+  - each pendulum's delay down the queue uses the wrapped place;
+  - a tap brings a piece forward by its place (`bring`); Home, End, a deep link and Back take the shorter way round (`goTo`): End from the first piece is one step back;
+  - the counter rolls the way the rail went: 14 to 1 is a step on;
+  - the piece a step back is the last one, at the far end: it loads once the page has loaded, so it is ready when Previous brings it in from the left, and it is not in the first view's bytes;
+  - a rail of few pieces draws two fewer places than it has (the small rail: 6 of 8), so the piece that rejoins is still in the wall's tone.
+- **The check's own mistake:** the first "no pop" rule judged a piece by its last drawn place. In a fast move a piece crosses the exit between two frames (from u -0.43 to -0.53), which is no pop. A piece may appear only from past an edge, and vanish only past one.
+- **Evidence:** `motion.mjs`, four new scenarios (30 Next taps, 30 Previous taps, a fling across the seam each way) with three more rules on every frame (no pop, no jump, a full queue at rest): 0 problems in 11 scenarios at 1440 × 900; the counter cycles 13, 0, 1 and 0, 13, 12; the queue is 11 at every rest and never under 10 in a move. `flows.mjs`: 6 new checks (no disabled arrow at either end, Previous from 1 is 14, Next from 14 is 1, End and Home). Films: `docs/polish-films/`.

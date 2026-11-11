@@ -58,8 +58,9 @@ export function modeFor(width: number): Mode {
   return "phone";
 }
 
-/** The room for a scene box of W x H. */
-export function roomGeometry(W: number, H: number, mode: Mode, stageW = W, stageH = H): RoomGeometry {
+/** The room for a scene box of W x H. `maxVisible` caps the places drawn: an endless rail of few pieces draws
+ * two fewer than it has, so the piece that rejoins at the far end is still in the wall's tone (polish). */
+export function roomGeometry(W: number, H: number, mode: Mode, stageW = W, stageH = H, maxVisible = Infinity): RoomGeometry {
   const phone = mode === "phone";
   const P = (phone ? 1.7 : 1.55) * H;
   const frontHeight = (phone ? 0.7 : 0.7) * H; // a typical canvas, from the hook point to the hem
@@ -80,7 +81,7 @@ export function roomGeometry(W: number, H: number, mode: Mode, stageW = W, stage
     gap: (phone ? 0.085 : 0.078) * H,
     firstGap: (phone ? 0.2 : 0.17) * H,
     light: { x: 0.3, y: 0.2, z: -1 },
-    visible: phone ? 6 : 11,
+    visible: Math.min(phone ? 6 : 11, maxVisible),
   };
   // the wall bracket, a little past the last visible piece
   const endT = g.firstGap + g.gap * (g.visible + 0.9); // just past the last piece, which takes the wall's tone

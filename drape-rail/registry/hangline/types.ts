@@ -132,6 +132,9 @@ export type HanglineProps = {
   theme?: "auto" | "light" | "dark";
   accent?: string;
   wheel?: "page" | "rail";
+  /** An endless rail: next after the last piece is the first, and the queue behind the front is always full.
+   * Default true. With false the rail stops at its first and last pieces. Needs three pieces or more. */
+  loop?: boolean;
   openSlug?: string | null;
   defaultOpenSlug?: string | null;
   onOpenChange?: (slug: string | null) => void;

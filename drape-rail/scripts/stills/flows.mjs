@@ -134,6 +134,30 @@ try {
     await wait(300);
   }
 
+  // the endless rail (polish): no arrow is ever disabled, Previous from the first piece is the last, Next from the
+  // last is the first, Home and End go to the first and the last, and the counter follows
+  const counter = () => page.evaluate(() => document.querySelector(".hl-rail-panel .hl-counter")?.textContent?.trim());
+  const settled = () => page.waitForFunction(() => !window.__hl.moving, null, { timeout: 5000 });
+  ok("loop: no arrow disabled on the first piece", (await page.locator('.hl-rail-panel .hl-arrow[aria-disabled="true"]').count()) === 0);
+  await page.click('.hl-arrow[aria-label="Previous piece"]');
+  await settled();
+  await wait(350);
+  ok("loop: Previous from the first piece is the last", (await counter()) === "14 / 14", await counter());
+  ok("loop: no arrow disabled on the last piece", (await page.locator('.hl-rail-panel .hl-arrow[aria-disabled="true"]').count()) === 0);
+  await page.click('.hl-arrow[aria-label="Next piece"]');
+  await settled();
+  await wait(350);
+  ok("loop: Next from the last piece is the first", (await counter()) === "1 / 14", await counter());
+  await page.keyboard.press("End");
+  await settled();
+  await wait(350);
+  ok("loop: End goes to the last piece, one step back", (await counter()) === "14 / 14" && Math.abs((await page.evaluate(() => window.__hl.pos))) <= 1.001, await counter());
+  await page.keyboard.press("Home");
+  await settled();
+  await wait(350);
+  ok("loop: Home goes to the first piece", (await counter()) === "1 / 14", await counter());
+  await page.mouse.move(5, 500);
+
   // opening, as a filmstrip
   await filmstrip(page, "open", () => page.click(".hl-see"), 1000);
   ok("open: the detail is a dialog", await page.locator('.hl-detail[role="dialog"]').count());

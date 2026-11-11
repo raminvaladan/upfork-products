@@ -6,6 +6,8 @@
 
 export type MotionOptions = {
   count: number;
+  /** an endless rail: after the last piece comes the first, and the queue never empties (polish) */
+  loop?: boolean;
   /** spring stiffness of the rail position, as an angular frequency (rad/s) */
   omega?: number;
   reduced?: boolean;
@@ -23,12 +25,23 @@ const SWING_GAIN = 0.085; // degrees of lean per (index/s^2) of the rail's accel
 const SWING_MAX = 3; // degrees
 const SWING_DELAY = 0.028; // s per place down the queue
 const HOVER_OMEGA = 16;
+/** Where an endless rail's seam lies, in steps behind the front: just past the left exit, where a leaving piece
+ * is already gone (u < -0.5). Its other side, count - SEAM, lies past the far end, where a piece has taken the
+ * wall's tone. So a piece that leaves at the left rejoins the rail in the depth behind the last one, and comes
+ * forward out of the wall's tone: never two places, never seen jumping (polish, LESSONS 79). */
+export const SEAM = 0.55;
+
+/** u wrapped onto one turn of an endless rail: [-SEAM, count - SEAM). */
+export function wrapU(u: number, count: number) {
+  return ((((u + SEAM) % count) + count) % count) - SEAM;
+}
 
 export class RailMotion {
   pos: number;
   vel = 0;
   target: number;
   count: number;
+  loop: boolean;
   swing: Float32Array; // degrees
   swingVel: Float32Array;
   hover: Float32Array; // 0..1 per piece
@@ -52,6 +65,7 @@ export class RailMotion {
   constructor(start: number, opts: MotionOptions) {
     this.opts = opts;
     this.count = opts.count;
+    this.loop = !!opts.loop && opts.count > 2;
     this.pos = start;
     this.target = start;
     this.shown = start;
@@ -68,13 +82,40 @@ export class RailMotion {
     return Math.max(0, Math.min(this.count - 1, i));
   }
 
-  /** Move by n pieces from where the rail is heading (several steps chain into one move). */
-  go(n: number) {
-    this.goTo(Math.round(this.target) + n);
+  /** The piece at a rail position: on an endless rail, positions run on past the ends and wrap. */
+  indexAt(p: number) {
+    const i = Math.round(p);
+    return this.loop ? ((i % this.count) + this.count) % this.count : this.clamp(i);
   }
 
+  /** A piece's place along the rail: 0 at the front, 1 the first in the queue, negative leaving at the left. */
+  uOf(i: number) {
+    const u = i - this.pos;
+    return this.loop ? wrapU(u, this.count) : u;
+  }
+
+  /** Move by n pieces from where the rail is heading (several steps chain into one move). */
+  go(n: number) {
+    this.moveTo(Math.round(this.target) + n);
+  }
+
+  /** Bring piece i to the front. On an endless rail by the shorter way round: End from the first piece is one
+   * step back, not thirteen on. */
   goTo(i: number) {
-    const t = this.clamp(Math.round(i));
+    if (!this.loop) return this.moveTo(i);
+    const cur = Math.round(this.target);
+    let d = (((i - cur) % this.count) + this.count) % this.count;
+    if (d > this.count / 2) d -= this.count;
+    this.moveTo(cur + d);
+  }
+
+  /** Bring piece i to the front from where it hangs now: a tap on a queued piece moves the rail on by its place. */
+  bring(i: number) {
+    this.moveTo(Math.round(this.pos + this.uOf(i)));
+  }
+
+  private moveTo(i: number) {
+    const t = this.loop ? Math.round(i) : this.clamp(Math.round(i));
     if (this.reduced) {
       if (t === this.target) return;
       this.target = t;
@@ -95,6 +136,14 @@ export class RailMotion {
   /** The pointer drags the rail: position follows it; speed is the pointer's. */
   drag(pos: number, vel: number) {
     this.dragging = true;
+    if (this.loop) {
+      this.pos = pos;
+      this.vel = vel;
+      this.target = Math.round(pos);
+      this.emitIndex();
+      this.wake();
+      return;
+    }
     const max = this.count - 1;
     // past either end the rail resists: it follows a third of the pointer, and never more than a third of a piece
     const over = pos < 0 ? pos : pos > max ? pos - max : 0;
@@ -112,7 +161,7 @@ export class RailMotion {
     this.vel = vel;
     // a flick throws the rail on by its speed, but never more than three pieces past where the finger let go
     const throwTo = this.pos + Math.max(-3, Math.min(3, vel * 0.22));
-    this.target = this.clamp(Math.round(throwTo));
+    this.target = this.loop ? Math.round(throwTo) : this.clamp(Math.round(throwTo));
     this.wake();
   }
 
@@ -188,7 +237,7 @@ export class RailMotion {
       this.accHistory.push({ t: this.clock, a });
       // pendulums, each pushed by the rail's acceleration a little later down the queue
       for (let i = 0; i < this.count; i++) {
-        const u = i - this.pos;
+        const u = this.uOf(i);
         const delay = Math.max(0, u) * SWING_DELAY;
         const drive = this.reduced ? 0 : this.accAt(this.clock - delay);
         const sw = this.swing[i];
@@ -252,7 +301,7 @@ export class RailMotion {
   }
 
   private emitIndex() {
-    const i = this.clamp(Math.round(this.pos));
+    const i = this.indexAt(this.pos);
     if (i !== this.shown) {
       this.shown = i;
       this.opts.onIndex?.(i);
