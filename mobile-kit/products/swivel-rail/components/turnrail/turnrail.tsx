@@ -945,7 +945,7 @@ export default function Turnrail(props: TurnrailProps) {
       {W > 0 ? (
         <Animated.View testID="rail-screen" style={[StyleSheet.absoluteFill, LAYER, stepStyle]}>
           <Animated.View style={[StyleSheet.absoluteFill, railShift]} pointerEvents="box-none">
-          <Pool width={W} height={H} colours={colours} reach={Math.max(260, railBottom * 1.15)} />
+          <Pool width={W} height={H} colours={colours} reach={Math.max(260, railBottom * 1.15)} dark={scheme === 'dark'} />
           {/* A vertical drag on the rail scrolls the page around it (§11 section mode): on the web,
               touch-action pan-y lets the browser take it; sideways stays the rail's. */}
           <GestureDetector gesture={railGesture} touchAction="pan-y">
