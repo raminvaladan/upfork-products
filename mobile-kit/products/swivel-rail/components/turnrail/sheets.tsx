@@ -384,7 +384,7 @@ export function SizeGuideSheet({ garment: g, size, onClose, colours, accent, lab
         right={
           <View style={[styles.units, { borderColor: colours.line, borderRadius: cornerOf(skin, 36) }]} accessibilityRole="radiogroup">
             {(['cm', 'in'] as const).map((u) => (
-              <Pressable key={u} onPress={() => setUnit(u)} accessibilityRole="radio" accessibilityState={{ selected: unit === u }} accessibilityLabel={u === 'cm' ? 'Centimetres' : 'Inches'} {...spaceKey(() => setUnit(u))}
+              <Pressable key={u} onPress={() => setUnit(u)} accessibilityRole="radio" accessibilityState={{ selected: unit === u }} aria-checked={unit === u} accessibilityLabel={u === 'cm' ? 'Centimetres' : 'Inches'} {...spaceKey(() => setUnit(u))}
                 {...ring(colours.ink)} style={[styles.unit, { borderRadius: cornerOf(skin, 32) }, unit === u && { backgroundColor: colours.ink }]}>
                 <Text style={[styles.unitText, labelOf(skin, 13), face('500'), { color: unit === u ? colours.surface : colours.ink}]}>{u}</Text>
               </Pressable>

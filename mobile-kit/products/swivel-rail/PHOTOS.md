@@ -8,7 +8,7 @@ Every garment picture in `assets/garments/` is **AI-generated**. None is a photo
 | Made on | 2026-11-06 (the four jackets), 2026-11-09 and 2026-11-11 (the other ten pieces) |
 | Pieces | Cropped puffer jacket in butter and in ice blue, varsity jacket, boxy leather jacket, denim jacket, hoodie in washed sage and in washed black, half-zip fleece, shell jacket, knit polo, striped shirt, mohair cardigan, satin slip dress, wool bomber jacket, baggy jeans and parachute cargo trousers (each front, side, back, worn and close-up; the denim jacket's back is left out) |
 | Changed after | Cut out from the grey backdrop, the photo's own hook removed, levelled, colour of three views matched to their front (a back and a side the tool made in another shade), sized for phones. The pictures are otherwise as made |
-| Fonts | `assets/fonts/InstrumentSerif-Regular.ttf`, Instrument Serif, © 2022 The Instrument Serif Project Authors (github.com/Instrument/instrument-serif), SIL Open Font Licence 1.1 (`assets/fonts/OFL.txt`) |
+| Fonts | `assets/fonts/InstrumentSerif-Regular.ttf`, Instrument Serif, © 2022 The Instrument Serif Project Authors (github.com/Instrument/instrument-serif); `assets/fonts/Geist-Regular.ttf`, `Geist-Medium.ttf`, `Geist-SemiBold.ttf`, Geist, © 2024 The Geist Project Authors (github.com/vercel/geist-font), static instances of the variable font. Both under the SIL Open Font Licence 1.1 (`assets/fonts/OFL.txt`) |
 
 ## Every picture
 

@@ -1,10 +1,7 @@
 // Three looks for Ramin to choose from, each a palette, a wall and a control styling, in light and
 // dark. The store demo picks one by `?look=a|b|c` on the web; "a" is the default (and the
 // component's own defaults). Once he has chosen, the other two go before listing.
-import { useFonts } from 'expo-font';
-import { useMemo } from 'react';
-
-import type { TurnrailColours, TurnrailFonts, TurnrailSkin } from '../components/turnrail';
+import type { TurnrailColours, TurnrailSkin } from '../components/turnrail';
 
 export type Look = {
   name: string;
@@ -22,7 +19,7 @@ export const LOOKS: Record<'a' | 'b' | 'c', Look> = {
     skin: { radius: 4, swatch: 'circle', labelCase: 'sentence', wall: 'limewash' },
     colours: {
       light: {
-        surface: '#E9E5DE', pool: '#F7F4EF', ink: '#1C1B19', muted: '#5C574F', line: 'rgba(28,27,25,0.14)', card: '#F4F1EC',
+        surface: '#E9E5DE', pool: '#F7F4EF', ink: '#1C1B19', muted: '#58534B', line: 'rgba(28,27,25,0.14)', card: '#F4F1EC',
         rail: '#26231F', railLight: '#5A544D', ...hangers.light, hook: '#7A766F', shadow: '#2E2721', dim: 'rgba(20,18,16,0.36)',
         accent: '#1C1B19', onAccent: '#F7F4EF', tag: '#FBF9F5', tagInk: '#1C1B19', wallShade: '#7D7365',
       },
@@ -39,7 +36,7 @@ export const LOOKS: Record<'a' | 'b' | 'c', Look> = {
     skin: { radius: 'pill', swatch: 'circle', labelCase: 'sentence', wall: 'linen' },
     colours: {
       light: {
-        surface: '#E3D9CB', pool: '#F4ECE1', ink: '#2B231D', muted: '#62564B', line: 'rgba(43,35,29,0.15)', card: '#F1E9DE',
+        surface: '#E3D9CB', pool: '#F4ECE1', ink: '#2B231D', muted: '#574C42', line: 'rgba(43,35,29,0.15)', card: '#F1E9DE',
         rail: '#2E2620', railLight: '#64574B', ...hangers.light, hook: '#7C7368', shadow: '#3A2C20', dim: 'rgba(30,22,16,0.36)',
         accent: '#4A3426', onAccent: '#F6EFE5', tag: '#FAF5EC', tagInk: '#2B231D', wallShade: '#86735E',
       },
@@ -56,7 +53,7 @@ export const LOOKS: Record<'a' | 'b' | 'c', Look> = {
     skin: { radius: 0, swatch: 'square', labelCase: 'upper', wall: 'plaster' },
     colours: {
       light: {
-        surface: '#E0E0DD', pool: '#F1F1EE', ink: '#121314', muted: '#55575A', line: 'rgba(18,19,20,0.16)', card: '#ECECE9',
+        surface: '#E0E0DD', pool: '#F1F1EE', ink: '#121314', muted: '#4C4E50', line: 'rgba(18,19,20,0.16)', card: '#ECECE9',
         rail: '#1A1B1C', railLight: '#5B5D5F', ...hangers.light, hook: '#7A7C7E', shadow: '#22262A', dim: 'rgba(14,15,16,0.38)',
         accent: '#121314', onAccent: '#F4F4F1', tag: '#FFFFFF', tagInk: '#121314', wallShade: '#6B7076',
       },
@@ -76,23 +73,3 @@ export function lookFromAddress(): 'a' | 'b' | 'c' {
   return asked === 'b' || asked === 'c' ? asked : 'a';
 }
 
-/**
- * What a demo hands Turnrail: the look's palette for the scheme, its skin, and the fonts once they
- * have loaded (Instrument Serif for display, Geist for the interface; SIL Open Font Licence,
- * assets/fonts/OFL.txt). Until they load, and anywhere they cannot, the system's faces are used.
- */
-export function useLook(scheme: 'light' | 'dark') {
-  const [loaded] = useFonts({
-    InstrumentSerif: require('../assets/fonts/InstrumentSerif-Regular.ttf'),
-    Geist: require('../assets/fonts/Geist-Regular.ttf'),
-    'Geist-Medium': require('../assets/fonts/Geist-Medium.ttf'),
-    'Geist-SemiBold': require('../assets/fonts/Geist-SemiBold.ttf'),
-  });
-  const key = lookFromAddress();
-  const look = LOOKS[key];
-  const fonts = useMemo<TurnrailFonts | undefined>(
-    () => (loaded ? { display: 'InstrumentSerif', text: 'Geist', textMedium: 'Geist-Medium', textSemibold: 'Geist-SemiBold' } : undefined),
-    [loaded],
-  );
-  return { key, look, colours: look.colours[scheme], skin: look.skin, fonts };
-}

@@ -59,7 +59,7 @@ export function Swatches({ g, colourway, onColourway, colours, accent, names }: 
       {g.colourways.map((cw, i) => {
         const on = i === colourway;
         return (
-          <Pressable key={cw.name} onPress={() => onColourway(i)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={cw.name} {...spaceKey(() => onColourway(i))}
+          <Pressable key={cw.name} onPress={() => onColourway(i)} accessibilityRole="radio" accessibilityState={{ selected: on }} aria-checked={on} accessibilityLabel={cw.name} {...spaceKey(() => onColourway(i))}
             {...ring(colours.ink)} style={({ pressed }) => [styles.swatchHit, pressed && { opacity: 0.8 }]}>
             <View style={[styles.swatchRing, { borderColor: on ? accent : 'transparent', borderRadius: round(32) }]}>
               <View style={[styles.swatch, { backgroundColor: cw.swatch, borderColor: colours.line, borderRadius: round(24) }]} />

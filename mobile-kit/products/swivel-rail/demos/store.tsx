@@ -5,7 +5,7 @@ import { SafeAreaInsetsContext, SafeAreaProvider } from 'react-native-safe-area-
 
 import Turnrail from '../components/turnrail';
 import { garments } from '../lib/demo-garments';
-import { useLook } from '../lib/looks';
+import { useLook } from '../lib/use-look';
 import { type Scheme, useScheme } from '../lib/use-scheme';
 
 /**

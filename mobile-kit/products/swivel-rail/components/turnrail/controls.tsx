@@ -92,6 +92,8 @@ export function SizeChips({ sizes, value, onChange, colours, accent, labels, tex
               }}
               accessibilityRole="radio"
               accessibilityState={{ selected: on, disabled: false }}
+              // The web needs it said: React Native Web sets nothing for a radio's selected state.
+              aria-checked={on}
               accessibilityLabel={a11y}
               {...ring(colours.ink)}
               // Sold out: struck, and its edge dashed, still focusable and announced.
@@ -390,7 +392,7 @@ export function CloseButton({ onPress, colours, label, focusRef }: { onPress: ()
 export function Heart({ on, onPress, colours, accent, labels }: { on: boolean; onPress: () => void; colours: TurnrailColours; accent: string; labels: TurnrailLabels }) {
   const skin = useSkin();
   return (
-    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={labels.save} hitSlop={6} {...spaceKey(onPress)} {...ring(colours.ink)}
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={labels.save} hitSlop={6} {...spaceKey(onPress)} {...ring(colours.ink)}
       style={({ pressed }) => [styles.heart, { borderColor: colours.line, borderRadius: cornerOf(skin, 52) }, pressed && { backgroundColor: colours.line }]}>
       <View>
         <Svg width={22} height={22} viewBox="0 0 24 24">

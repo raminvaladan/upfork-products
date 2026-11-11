@@ -32,7 +32,9 @@ for (const scheme of ['light', 'dark']) {
       const top = document.querySelector('[data-testid="sheet-guide"]') || document.querySelector('[data-testid="sheet-bag"]') || document.querySelector('[data-testid="sheet-detail"]');
       const within = top && top.getBoundingClientRect().y < innerHeight - 10 ? top : document.querySelector('[data-testid="rail-screen"]');
       const seen = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
-      return [...within.querySelectorAll('[dir="auto"]')].filter((el) => el.textContent.trim() && ![...el.children].some((c) => c.getAttribute('dir') === 'auto') && seen(el) > 0.95)
+      // The chosen size's own label lies under its mark, which draws a copy in the accent's text
+      // colour: never seen, and where the accent is the ink itself the pixel test took it for shown.
+      return [...within.querySelectorAll('[dir="auto"]')].filter((el) => el.textContent.trim() && !el.closest('[role="radio"][aria-selected="true"]') && !el.closest('[role="radio"][aria-checked="true"]') && ![...el.children].some((c) => c.getAttribute('dir') === 'auto') && seen(el) > 0.95)
         // Only what shows: clipped by scrolling or clipping boxes around it, and mostly in view.
         .filter((el) => {
           const r = el.getBoundingClientRect(); let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;

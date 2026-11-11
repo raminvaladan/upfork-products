@@ -10,7 +10,8 @@ export const COLOURS: Record<'light' | 'dark', TurnrailColours> = {
     surface: '#E9E5DE',
     pool: '#F7F4EF',
     ink: '#1C1B19',
-    muted: '#5C574F',
+    // Darker than the wall alone needs: the falloff to the floor darkens the wall behind the card.
+    muted: '#58534B',
     line: 'rgba(28,27,25,0.14)',
     card: '#F4F1EC',
     rail: '#26231F',

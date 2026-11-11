@@ -1,6 +1,6 @@
 # Turnrail
 
-A garment rail for clothing shop apps, in React Native (Expo). Garments hang on hangers along a short rail across the top of the screen. The piece in front faces you and can be bought right under the rail. Its neighbours hang side-on, and the rest bunch up at the brackets like hangers pushed aside. Drag the rail and the pieces turn as they pass the front, swing a little as it stops, and settle. Open a piece and it flies off its hook into a sheet: every view, zoom, colours, sizes with stock, a size guide, and the bag.
+A garment rail for clothing shop apps, in React Native (Expo). Garments hang on hangers along a short rail across a softly lit wall, each with its price on a paper swing tag. The piece in front faces you and can be bought right under the rail. Its neighbours hang side-on, and the rest bunch up at the brackets like hangers pushed aside. Drag the rail and the pieces turn as they pass the front, swing a little as it stops, and settle. Open a piece and it flies off its hook into a sheet: every view, zoom, colours, sizes with stock, a size guide, and the bag.
 
 It runs on iOS, Android and the web from one codebase, in light and dark, left to right and right to left, and with reduced motion.
 
@@ -36,8 +36,10 @@ Turnrail fills the box it is given and takes its sizes from its own layout, neve
 |---|---|
 | `garments` | The pieces, in rail order (see "Data"). |
 | `scheme` | `'light'` or `'dark'`; the phone's setting if left out. |
-| `theme`, `accent` | Colours to replace (`COLOURS` has the full set), and the accent for the pill, the chosen size and the bag's count. |
-| `fonts` | `{ display, text }`: font families already loaded. The display serif is for the store's name and the piece names. |
+| `theme` | Colours to replace (`COLOURS` has the full set, light and dark): the wall and its light, ink, the accent (the button, the chosen size, the bag's count), the tags' paper and print. |
+| `accent` | One accent for both schemes instead of the theme's, lifted for dark. |
+| `skin` | How the controls and the wall are drawn, as one family (`SKIN` has the defaults): `radius` (points, or `'pill'`), `swatch` (`'circle'` or `'square'`), `labelCase` (`'sentence'` or `'upper'`), `wall` (`'limewash'`, `'linen'` or `'plaster'`). |
+| `fonts` | Font families already loaded: `display` for the store's name and the piece names, and `text`, `textMedium`, `textSemibold` for the interface, one family per weight (a phone does not pick a weight from one custom family). Without them the system's faces are used. |
 | `chrome` | `'full'` (default) draws the top bar with the store's name and the bag button; `'none'` leaves the top bar to you. |
 | `storeName` | The name in the top bar. |
 | `index`, `defaultIndex`, `onIndexChange` | The piece in front, controlled or not. |
@@ -56,7 +58,7 @@ Turnrail fills the box it is given and takes its sizes from its own layout, neve
 
 ## Exports
 
-`Turnrail` (default); `BagButton`, which you place yourself with `chrome="none"` (an add flies into it wherever it is, and it bumps once and rolls its count); `AddToBagPill`, `SizeChips`, `SizeGuideSheet`, `BagSheet`; `fromShopifyProducts`; `COLOURS`, `LABELS`, `ACCENT`, `accentFor`, `defaultFormatPrice`; and the types.
+`Turnrail` (default); `BagButton`, which you place yourself with `chrome="none"` (an add flies into it wherever it is, and it bumps once and rolls its count); `AddToBagPill`, `SizeChips`, `SizeGuideSheet`, `BagSheet`; `fromShopifyProducts`; `COLOURS`, `LABELS`, `ACCENT`, `accentFor`, `SKIN`, `defaultFormatPrice`; and the types (`TurnrailSkin`, `TurnrailFonts`…).
 
 ## Data
 
@@ -94,6 +96,10 @@ Optional, and worth having: a blurred **shadow** mask (the blur in its alpha, ov
 
 `fromShopifyProducts(products, options)` turns products from Shopify's Storefront API, as its GraphQL answers them, into garments. It makes no network calls. Colourways come from the colour option and sizes from the size option, with `quantityAvailable` as the stock when your token can read it. Shopify has no side photos, so these garments use the front-only turn; give them cut-out pictures. Options: `hook`, `lengthOf(product)`, `kindOf(image, i)`, `colourOption`, `sizeOption`.
 
+## Tags
+
+Every garment carries its price on a small paper tag, hung by a thread from its hanger's neck. A tag moves and swings with its piece, narrows as the piece turns, and hands over at edge-on as the piece does. The piece in front shows the full tag (price, the old price struck through, "New" or "Last sizes") beside the neck; every other piece shows its price alone. In a bunch the tags step down in columns at the rail's end, never on one another, the card or the words. Tapping a tag brings its garment to the front.
+
 ## The bag
 
 The bag is a sheet sized to its lines: quantity up to the size's stock, Remove with five seconds to Undo, the subtotal, and Checkout, which calls `onCheckout`. Turnrail never takes payment. The bag opens only when asked: after an add, the pill says "In your bag" and offers "View bag" for a few seconds.
@@ -104,7 +110,8 @@ The bag is a sheet sized to its lines: quantity up to the size's stock, Remove w
 - The detail and the bag are modal sheets; focus moves in, and back to the rail or the bag button when they close. Android's back button and Esc close the top sheet first.
 - Sizes are read in words ("Medium, 2 left"); an add is announced ("In your bag").
 - With reduced motion, nothing swings or flies: the rail snaps and sheets appear with a short fade of the dimmed rail. Timers such as Undo keep their length.
-- Text grows with the phone's text size. Names wrap to two lines, then shrink, and are never cut off; the small price tags on the rail stop at 1.15×, since the card under the rail says the same in full.
+- Text grows with the phone's text size. Names wrap to two lines, then shrink, and are never cut off; the swing tags on the rail stop at 1.15×, since the card under the rail says the same in full.
+- On the web a keyboard focus shows a ring around the control; a tap or a click leaves none.
 
 ## Performance
 
@@ -118,4 +125,4 @@ Only the pieces near the front are mounted (the front, its neighbours, and about
 
 ## Licence
 
-MIT, © UpFork (upfork.dev). The demo's photographs and font have their own terms and are **not** covered by MIT: see `PHOTOS.md`. The photographs are AI-generated demo pictures. Replace them with your shop's own.
+MIT, © UpFork (upfork.dev). The demo's photographs and fonts have their own terms and are **not** covered by MIT: see `PHOTOS.md` and `assets/fonts/OFL.txt` (Instrument Serif and Geist, SIL Open Font Licence). The photographs are AI-generated demo pictures. Replace them with your shop's own.
