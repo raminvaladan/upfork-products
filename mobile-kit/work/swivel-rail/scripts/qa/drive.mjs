@@ -48,8 +48,16 @@ if (film) {
 // box and opacity on screen.
 await page.evaluate(() => {
   window.__samples = [];
+  // Once: the words above and under the rail (heading, hint) and the card's top, for tags_check.py.
+  window.__fixed = null;
   const tick = () => {
     const tr = window.__turnrail;
+    if (tr && !window.__fixed) {
+      const screen = document.querySelector('[data-testid="rail-screen"]');
+      const texts = screen ? [...screen.querySelectorAll('[dir="auto"]')].filter((e) => !e.closest('[data-testid^="tag-"]') && !e.closest('[data-testid^="card-"]') && e.textContent.trim()).map((e) => { const r = e.getBoundingClientRect(); return { text: e.textContent.trim().slice(0, 20), x: r.x, y: r.y, w: r.width, h: r.height }; }).filter((r) => r.w > 0) : [];
+      const card = [...document.querySelectorAll('[data-testid^="card-"]')].find((c) => +getComputedStyle(c).opacity > 0.99);
+      window.__fixed = { texts, cardTop: card ? card.getBoundingClientRect().top : null };
+    }
     if (tr) {
       const tags = [...document.querySelectorAll('[data-testid^="tag-"]')].map((el) => {
         const r = el.getBoundingClientRect();
@@ -107,12 +115,13 @@ for (const a of actionList.split(',')) {
 }
 await page.waitForTimeout(1500);
 const samples = await page.evaluate(() => window.__samples);
+const fixed = await page.evaluate(() => window.__fixed);
 if (cdp) {
   await cdp.send('Page.stopScreencast').catch(() => {});
   frames.forEach((f, i) => writeFileSync(`${filmDir}/${String(i).padStart(3, '0')}.jpg`, Buffer.from(f.data, 'base64')));
   writeFileSync(`${filmDir}/frames.json`, JSON.stringify(frames.map((f) => f.t)));
 }
-writeFileSync(`${prefix}-samples.json`, JSON.stringify({ meta, samples }));
+writeFileSync(`${prefix}-samples.json`, JSON.stringify({ meta, samples, fixed }));
 await page.screenshot({ path: `${prefix}-end.png` });
 console.log(JSON.stringify({ frames: frames.length, samples: samples.length, errors: errors.slice(0, 8) }));
 await browser.close();

@@ -27,6 +27,7 @@ import { shotRect } from './gallery';
 import { DEG, extents, railFrames, smooth, stepWidth } from './geometry';
 import { FLICK_CARRY, REDUCED, RESTING_MS, RUBBER, SNAP, swingState, swingStep, trackedSpeed } from './motion';
 import { Pool } from './rail';
+import { type TagBox, tagAt, tagLayout } from './tags';
 import { pieceGeometry, railLayout, RailView } from './rail-view';
 import { BagSheet, DetailSheet, detailLayout, SizeGuideSheet } from './sheets';
 import { face, Fonts, Skin, SKIN } from './skin';
@@ -186,6 +187,10 @@ export default function Turnrail(props: TurnrailProps) {
   const settleV = useSharedValue(1);
   const frames = useDerivedValue(() => railFrames(geos, shape, p.value, 0, settleV.value, dirN));
   const swing = useSharedValue<number[]>(new Array(n).fill(0));
+  // Every garment's swing tag (tags.tsx): sizes measured once, the layout filled each frame below
+  // (after the mount window exists), read by the drawing and by a tap alike.
+  const tagSizes = useSharedValue<number[]>(new Array(n * 4).fill(0));
+  const tagBoxes = useSharedValue<TagBox[]>([]);
   const swingS = useSharedValue(swingState(n, index));
   const settledRef = useRef(index);
   // Where the rail is heading: the chevrons step from here, so two presses in one move go two pieces.
@@ -337,12 +342,13 @@ export default function Turnrail(props: TurnrailProps) {
   const lastMove = useSharedValue(0);
   const samples = useSharedValue<number[]>([]);
 
-  const tapAt = (x: number) => {
+  const tapAt = (x: number, y = -1) => {
     'worklet';
     const f = frames.value;
-    let best = -1;
+    // A tag first: tapping a garment's tag brings that garment to the front (polish §1).
+    let best = y >= 0 ? tagAt(tagBoxes.value, x, y) : -1;
     let bestZ = -1;
-    for (let i = 0; i < f.length; i++) {
+    for (let i = 0; i < f.length && best < 0; i++) {
       const e = extents(geos[i], f[i].theta);
       // The pictures are never mirrored: a piece reaches e[0] left of its hook and e[1] right.
       const lo = f[i].x - e[0];
@@ -407,7 +413,8 @@ export default function Turnrail(props: TurnrailProps) {
     .onFinalize((event, success) => {
       if (success) return;
       const still = Math.abs(event.absoluteX - startX.value) < 10 && Date.now() - startTime.value < 450;
-      if (still) tapAt(event.x);
+      // The gesture's view starts topBar below the rail view, whose points the tags are in.
+      if (still) tapAt(event.x, event.y + topBar);
       else springTo(p.value);
     });
   const tap = Gesture.Tap().enabled(n <= 1).onEnd(() => scheduleOnRN(openDetail));
@@ -878,6 +885,11 @@ export default function Turnrail(props: TurnrailProps) {
   const lo = !warm ? Math.max(0, index - 2) : n > 2 * reach + 1 ? Math.max(0, center - reach) : 0;
   const hi = !warm ? Math.min(last, index + 2) : n > 2 * reach + 1 ? Math.min(last, center + reach) : last;
   const mount = useMemo(() => ({ lo, hi }), [lo, hi]);
+  useAnimatedReaction(
+    () => tagLayout(frames.value, tagSizes.value, swing.value, layout.drop, -railOffset.value, W, railBottom - 4, dirN, hideIdx.value, lo, hi, layout.shape.left, layout.shape.right),
+    (b) => { tagBoxes.value = b; },
+    [lo, hi, W, railBottom, layout.drop, dirN, layout.shape.left, layout.shape.right],
+  );
 
   // Short of room, the card drops its description first, then the swatch names (§11).
   const cardW = landscape ? W - railW : tablet ? Math.min(560, W) : W;
@@ -959,7 +971,8 @@ export default function Turnrail(props: TurnrailProps) {
               <View style={{ position: 'absolute', left: 0, top: -topBar, width: railW, height: railBottom }} pointerEvents="none">
                 <RailView garments={garments} colourways={colourways} width={railW} height={railBottom} layout={layout} railPos={p} settle={settleV}
                   model="middle" colours={colours} scheme={scheme} dir={dir} formatPrice={formatPrice} marks={labels} tagFont={fonts.text} pool={false}
-                  frames={frames} geos={geos} swing={swing} hide={hideIdx} reduceMotion={reduceMotion} mount={mount} screen={screenAt} onFrontLoad={warm ? undefined : warmUp} />
+                  frames={frames} geos={geos} swing={swing} hide={hideIdx} reduceMotion={reduceMotion} mount={mount} screen={screenAt} onFrontLoad={warm ? undefined : warmUp}
+                  tagBoxes={tagBoxes} tagSizes={tagSizes} />
               </View>
             </View>
           </GestureDetector>

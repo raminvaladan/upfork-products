@@ -5,6 +5,7 @@ import { type SharedValue, useDerivedValue } from 'react-native-reanimated';
 import { FRONT_ONLY_ANGLE, type RailFrame, type RailShape, railFrames, SIDE_ANGLE } from './geometry';
 import { Piece, type PieceGeometry } from './piece';
 import { Pool, Rail } from './rail';
+import { type TagBox, TagLayer, type TagSizes } from './tags';
 import type { Garment, TurnrailColours } from './types';
 
 /** A piece's length when the data gives none, so pieces without one all hang alike. */
@@ -90,12 +91,15 @@ type Props = {
   mount?: { lo: number; hi: number };
   screen?: { offset: SharedValue<number>; width: number };
   onFrontLoad?: (index: number) => void;
+  /** Every garment's swing tag, laid out by Turnrail (tags.tsx); without them no piece shows a tag. */
+  tagBoxes?: SharedValue<TagBox[]>;
+  tagSizes?: TagSizes;
 };
 
 /** The rail with every piece on it, placed by one function of the rail's position (geometry.ts). */
 export const RailView = memo(RailViewImpl);
 
-function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion, mount, screen, onFrontLoad }: Props) {
+function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion, mount, screen, onFrontLoad, tagBoxes, tagSizes }: Props) {
   const ownGeos = useMemo(
     () => givenGeos ?? garments.map((g, i) => pieceGeometry(g, colourways?.[i] ?? 0, layout, frontOnly)),
     [givenGeos, garments, colourways, layout, frontOnly],
@@ -133,7 +137,7 @@ function RailViewImpl({ garments, colourways, width, height, layout, railPos, se
             side={frontOnly ? undefined : cw.side}
             colours={colours}
             scheme={scheme}
-            tag={tags[i]}
+            tag={tagBoxes ? undefined : tags[i]}
             tagFont={tagFont}
             hideFrontTag={hideFrontTag}
             big={layout.ptPerCm > RAIL_PICTURE_PT_PER_CM + 0.01}
@@ -146,6 +150,9 @@ function RailViewImpl({ garments, colourways, width, height, layout, railPos, se
           />
         );
       })}
+      {tagBoxes && tagSizes ? (
+        <TagLayer words={tags} boxes={tagBoxes} sizes={tagSizes} lo={mount?.lo ?? 0} hi={mount?.hi ?? garments.length - 1} colours={colours} maxScale={1.15} />
+      ) : null}
     </View>
   );
 }
