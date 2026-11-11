@@ -4,6 +4,7 @@ import Animated, { type SharedValue, useAnimatedReaction, useAnimatedStyle, useD
 import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Path } from 'react-native-svg';
 
+import { readOutline } from './outline';
 import { DEG, EDGE, perspectiveTurn, type PieceSize, type RailFrame, smooth, turnFaces } from './geometry';
 import type { GarmentPhoto, TurnrailColours } from './types';
 
@@ -50,6 +51,8 @@ type Props = {
   screen?: { offset: SharedValue<number>; width: number };
   /** Its front picture has loaded. */
   onFrontLoad?: (index: number) => void;
+  /** Each piece's picture outlines (front, side), read as they load, for the mouse (outline.ts). */
+  outlines?: SharedValue<(number[] | null)[]>;
 };
 
 type Old = { src: Props['front']['source']; box: { left: number; top: number; width: number; height: number }; key: number };
@@ -59,7 +62,7 @@ const PERSPECTIVE = 900;
 // shows its right side beyond it: rotateY(-φ). The first strips turned it the other way, so the
 // leading edge came forward and poked out past the side photo at the wipe (LESSONS 20).
 
-function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, big = false, swing, hide, reduceMotion, name, onFrontLoad }: Props) {
+function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, big = false, swing, hide, reduceMotion, name, onFrontLoad, outlines }: Props) {
   const [failed, setFailed] = useState(false);
   const two = !!side;
   // Above the rail pictures' scale (tablets) the detail pictures are drawn, so nothing is enlarged.
@@ -251,9 +254,19 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, 
   const fso = { transformOrigin: `${inGrown(geo.hx)} ${inGrown(geo.hyFront)}` } as const;
   const sso = { transformOrigin: `${inGrown(0)} ${inGrown(two ? geo.hySide : geo.hyFront)}` } as const;
 
+  // A picture's outline, kept as it loads (the web reads it; elsewhere the box is used).
+  const keep = (slot: 0 | 1) => {
+    if (!outlines || Platform.OS !== 'web') return;
+    const root = rootRef.current as unknown as { querySelector?: (s: string) => unknown } | null;
+    readOutline(root?.querySelector?.(`[data-testid="${slot ? 'side' : 'front'}-${index}"]`)).then((grid) => {
+      const next = outlines.value.slice();
+      next[index * 2 + slot] = grid;
+      outlines.value = next;
+    });
+  };
   const frontLayers = (
     <>
-      <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, frontStyle]} onLoad={() => { setReady(true); onFrontLoad?.(index); }} testID={`front-${index}`}
+      <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, frontStyle]} onLoad={() => { setReady(true); onFrontLoad?.(index); keep(0); }} testID={`front-${index}`}
         onError={() => setFailed(true)} />
       <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, { tintColor: '#000000' }, frontShade]} />
       <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, { tintColor: colours.surface }, frontTone]} />
@@ -270,7 +283,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, 
   );
   const sideLayers = two ? (
     <>
-      <Animated.Image source={sideSrc} resizeMode="stretch" style={[styles.abs, sf, so, sideStyle]} />
+      <Animated.Image source={sideSrc} resizeMode="stretch" style={[styles.abs, sf, so, sideStyle]} onLoad={() => keep(1)} testID={`side-${index}`} />
       <Animated.Image source={sideSrc} resizeMode="stretch" style={[styles.abs, sf, so, { tintColor: '#000000' }, sideShade]} />
       <Animated.Image source={sideSrc} resizeMode="stretch" style={[styles.abs, sf, so, { tintColor: colours.surface }, sideTone]} />
     </>

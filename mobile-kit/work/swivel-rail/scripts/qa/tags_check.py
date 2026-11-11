@@ -2,7 +2,8 @@
 - no two tags overlap (each tag's paper as drawn, its turn included);
 - no tag lies on the words above or under the rail (heading, hint) or reaches the card;
 - no tag is half-transparent (each is either shown or not);
-- at the last frame, how many prices show (all of them at rest).
+- at the last frame, how many prices show (since Ramin's review only the front's at rest, plus
+  a piece the mouse rests on).
 
 python -I tags_check.py <prefix>-samples.json
 """

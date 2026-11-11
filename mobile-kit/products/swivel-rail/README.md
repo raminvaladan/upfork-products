@@ -1,6 +1,6 @@
 # Turnrail
 
-A garment rail for clothing shop apps, in React Native (Expo). Garments hang on hangers along a short rail across a softly lit wall, each with its price on a paper swing tag. The piece in front faces you and can be bought right under the rail. Its neighbours hang side-on, and the rest bunch up at the brackets like hangers pushed aside. Drag the rail and the pieces turn as they pass the front, swing a little as it stops, and settle. Open a piece and it flies off its hook into a sheet: every view, zoom, colours, sizes with stock, a size guide, and the bag.
+A garment rail for clothing shop apps, in React Native (Expo). Garments hang on hangers along a short rail across a softly lit wall; the piece in front wears its price on a paper swing tag, and any other shows its own when you point at it. The piece in front faces you and can be bought right under the rail. Its neighbours hang side-on, and the rest bunch up at the brackets like hangers pushed aside. Drag the rail and the pieces turn as they pass the front, swing a little as it stops, and settle. Open a piece and it flies off its hook into a sheet: every view, zoom, colours, sizes with stock, a size guide, and the bag.
 
 It runs on iOS, Android and the web from one codebase, in light and dark, left to right and right to left, and with reduced motion.
 
@@ -98,7 +98,14 @@ Optional, and worth having: a blurred **shadow** mask (the blur in its alpha, ov
 
 ## Tags
 
-Every garment carries its price on a small paper tag, hung by a thread from its hanger's neck. A tag moves and swings with its piece, narrows as the piece turns, and hands over at edge-on as the piece does. The piece in front shows the full tag (price, the old price struck through, "New" or "Last sizes") beside the neck; every other piece shows its price alone. In a bunch the tags step down in columns at the rail's end, never on one another, the card or the words. Tapping a tag brings its garment to the front.
+Prices hang on small paper tags, each on a thread from its hanger's neck, moving and swinging with the piece.
+
+- **At rest** only the piece in front shows one: the full tag (price, the old price struck through, "New" or "Last sizes") beside the neck. It narrows as the piece turns and hands over at edge-on, as the piece does.
+- **A mouse** on any other piece (the web, a tablet's pointer) unfurls that piece's price under its hook, opaque, above everything; moving to the next piece hands the tag over, and it goes a moment after the mouse leaves. On the web the pieces are told apart by their pictures' own outlines, so the price is the one of the garment under the mouse, even a sliver in a bunch.
+- **A finger** resting on a piece shows its price the same way; lifting it as a tap brings that piece to the front.
+- **A keyboard** moves the rail with the arrows, and the piece in front always shows its tag.
+
+Tags never lie on one another, the card or the words. Each piece's price is also in what a screen reader says for the rail.
 
 ## The bag
 

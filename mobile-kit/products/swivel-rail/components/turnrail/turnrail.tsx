@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, type AccessibilityActionEvent, BackHandler, Image, type ImageSourcePropType, type LayoutChangeEvent, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector, PointerType } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -14,6 +14,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withSpring,
+  withDelay,
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -24,7 +25,8 @@ import { BuyingCard } from './buying-card';
 import { BagButton, type BagTarget, findBagTarget, focusOn, type PillState, useInert } from './controls';
 import { Direction } from './direction';
 import { shotRect } from './gallery';
-import { DEG, extents, railFrames, smooth, stepWidth } from './geometry';
+import { DEG, extents, perspectiveTurn, railFrames, smooth, stepWidth } from './geometry';
+import { OUTLINE_COLS, OUTLINE_ROWS } from './outline';
 import { FLICK_CARRY, REDUCED, RESTING_MS, RUBBER, SNAP, swingState, swingStep, trackedSpeed } from './motion';
 import { Pool } from './rail';
 import { type TagBox, tagAt, tagLayout } from './tags';
@@ -79,6 +81,11 @@ function outCubic(x: number) {
   const u = Math.min(1, Math.max(0, x));
   return 1 - (1 - u) ** 3;
 }
+/** A pointed-at tag: unfurls in 170 ms, goes 220 ms after the pointer leaves, in 140 ms. Below
+ * outCubic: a worklet function is made a const, not hoisted (a constant above it threw). */
+const HOVER_IN = { duration: 170, easing: outCubic };
+const HOVER_OUT = { duration: 140 };
+const HOVER_GRACE = 220;
 
 /** The standard ease: a gentle start, a long landing. */
 const STANDARD = Easing.bezierFn(0.4, 0, 0.2, 1);
@@ -191,6 +198,16 @@ export default function Turnrail(props: TurnrailProps) {
   // (after the mount window exists), read by the drawing and by a tap alike.
   const tagSizes = useSharedValue<number[]>(new Array(n * 4).fill(0));
   const tagBoxes = useSharedValue<TagBox[]>([]);
+  // The one piece pointed at (Ramin's review of the tags): its price unfurls while a mouse rests on
+  // it, or a finger. `hoverT` is how far, `hoverP` the rail's place then, `hoverOff` 1 while it goes.
+  const hoverIdx = useSharedValue(-1);
+  const hoverT = useSharedValue(0);
+  const hoverP = useSharedValue(0);
+  const hoverOff = useSharedValue(0);
+  // The latest hit test, for the QA hook below (the gesture's own is rebuilt every render).
+  const pieceAtRef = useRef<(x: number, y: number) => number>(() => -1);
+  // Each piece's picture outlines, front and side, as they load (the web only: outline.ts).
+  const outlines = useSharedValue<(number[] | null)[]>([]);
   const swingS = useSharedValue(swingState(n, index));
   const settledRef = useRef(index);
   // Where the rail is heading: the chevrons step from here, so two presses in one move go two pieces.
@@ -295,6 +312,9 @@ export default function Turnrail(props: TurnrailProps) {
     g.__turnrail = {
       sample: () => frames.value.map((f, i) => ({ ...f, e: extents(geos[i], f.theta), wf: geos[i].wf, hf: geos[i].hf, ws: geos[i].ws })),
       p: () => p.value,
+      hover: () => ({ i: hoverIdx.value, t: hoverT.value }),
+      // The piece a pointer at (x, y) in the rail view's points would show the price of.
+      at: (x: number, y: number) => pieceAtRef.current(x, y),
       swing: () => swing.value,
       shape,
       drop: layout.drop,
@@ -342,12 +362,99 @@ export default function Turnrail(props: TurnrailProps) {
   const lastMove = useSharedValue(0);
   const samples = useSharedValue<number[]>([]);
 
+  // The piece under (x, y), in the rail view's points: the highest in the stack whose picture, as
+  // drawn now, is cloth there (its outline, where the web could read it), or else whose box holds
+  // the point, from just above its hook to its hem. A pointer is answered only at rest, so the
+  // picture drawn is the front (facing) or the side (turned); a tap may catch a turn, and the nearer
+  // of the two is asked then.
+  const pieceAt = (x: number, y: number) => {
+    'worklet';
+    const f = frames.value;
+    const masks = outlines.value;
+    let best = -1;
+    let bestZ = -1;
+    for (let i = 0; i < f.length; i++) {
+      if (f[i].z <= bestZ) continue;
+      const g = geos[i];
+      const e = extents(g, f[i].theta);
+      const left = f[i].x - e[0];
+      const right = f[i].x + e[1];
+      if (x < left || x > right) continue;
+      const side = g.rest === 90 && g.draw === 0 && perspectiveTurn(g, f[i].theta).wipe > 0.5;
+      const h = side ? g.hfSide : g.hf;
+      const top = f[i].y + g.drop - (side ? g.hySide : g.hyFront) * h;
+      if (y < f[i].y - 14 || y > top + h) continue;
+      const grid = g.draw === 0 ? masks[i * 2 + (side ? 1 : 0)] : null;
+      let hit = true;
+      if (grid && y < top) hit = Math.abs(x - f[i].x) < 5;
+      else if (grid) {
+        // The front drawn turned (a piece with no side photo) spans its picture, then its edge.
+        const span = side ? right - left : Math.max(1, g.wf * Math.cos(perspectiveTurn(g, f[i].theta).phi * DEG));
+        const u = (x - left) / Math.max(1, span);
+        const col = Math.min(OUTLINE_COLS - 1, Math.floor(u * OUTLINE_COLS));
+        const row = Math.min(OUTLINE_ROWS - 1, Math.max(0, Math.floor(((y - top) / h) * OUTLINE_ROWS)));
+        hit = u > 1 || grid[row * OUTLINE_COLS + col] === 1;
+      }
+      if (hit) {
+        best = i;
+        bestZ = f[i].z;
+      }
+    }
+    return best;
+  };
+  pieceAtRef.current = pieceAt;
+  // The pointer is on piece i now (-1: on none). One tag at a time: moving to the next piece hands
+  // the tag over in the same frame, nearly unfurled, so nothing blinks; leaving lets it go after a
+  // short grace, and coming back within it keeps it. Never while the rail moves.
+  const pointAt = (i: number) => {
+    'worklet';
+    if (i >= 0 && Math.abs(p.value - aim.value) > 0.03) return;
+    if (i === hoverIdx.value) {
+      if (i >= 0 && hoverOff.value === 1) {
+        hoverOff.value = 0;
+        hoverT.value = reduceMotion ? 1 : withTiming(1, HOVER_IN);
+      }
+      return;
+    }
+    if (i < 0) {
+      if (hoverOff.value === 1) return;
+      hoverOff.value = 1;
+      hoverT.value = withDelay(HOVER_GRACE, withTiming(0, reduceMotion ? { duration: 0 } : HOVER_OUT, (done) => {
+        if (done) hoverIdx.value = -1;
+      }));
+      return;
+    }
+    const was = hoverIdx.value;
+    const shown = was >= 0 && hoverT.value > 0.5 && (frames.value[was]?.theta ?? 0) >= 45;
+    hoverOff.value = 0;
+    hoverIdx.value = i;
+    hoverP.value = p.value;
+    cancelAnimation(hoverT);
+    hoverT.value = shown ? 0.75 : 0;
+    hoverT.value = reduceMotion ? 1 : withTiming(1, HOVER_IN);
+  };
+  // A rail that moves takes the pointed-at tag away (it would ride past the pointer).
+  useAnimatedReaction(
+    () => p.value,
+    (now) => {
+      if (hoverIdx.value < 0 || hoverOff.value === 1 || Math.abs(now - hoverP.value) < 0.04) return;
+      hoverOff.value = 1;
+      hoverT.value = withTiming(0, HOVER_OUT, (done) => {
+        if (done) hoverIdx.value = -1;
+      });
+    },
+  );
+
   const tapAt = (x: number, y = -1) => {
     'worklet';
     const f = frames.value;
-    // A tag first: tapping a garment's tag brings that garment to the front (polish §1).
+    // A tag first: tapping a garment's tag brings that garment to the front (polish §1). Then the
+    // garment under the finger, by the same test that showed its tag while it rested there (a
+    // finger that saw one piece's price brought another forward, by the column rule below).
     let best = y >= 0 ? tagAt(tagBoxes.value, x, y) : -1;
+    if (best < 0 && y >= 0) best = pieceAt(x, y);
     let bestZ = -1;
+    // On no garment (the wall under a short one): the highest piece in that column.
     for (let i = 0; i < f.length && best < 0; i++) {
       const e = extents(geos[i], f[i].theta);
       // The pictures are never mirrored: a piece reaches e[0] left of its hook and e[1] right.
@@ -382,6 +489,8 @@ export default function Turnrail(props: TurnrailProps) {
       startTime.value = Date.now();
       lastMove.value = Date.now();
       samples.value = [event.absoluteX, Date.now()];
+      // A finger resting on a piece shows its price (a mouse has shown it already, by hovering).
+      pointAt(pieceAt(event.x, event.y + topBar));
     })
     .onStart(() => {
       scheduleOnRN(startSwing);
@@ -411,6 +520,8 @@ export default function Turnrail(props: TurnrailProps) {
       springTo(target, velocity);
     })
     .onFinalize((event, success) => {
+      // A lifted finger lets its tag go, after the grace; a mouse keeps it while it stays.
+      if (event.pointerType !== PointerType.MOUSE) pointAt(-1);
       if (success) return;
       const still = Math.abs(event.absoluteX - startX.value) < 10 && Date.now() - startTime.value < 450;
       // The gesture's view starts topBar below the rail view, whose points the tags are in.
@@ -418,7 +529,13 @@ export default function Turnrail(props: TurnrailProps) {
       else springTo(p.value);
     });
   const tap = Gesture.Tap().enabled(n <= 1).onEnd(() => scheduleOnRN(openDetail));
-  const railGesture = Gesture.Race(pan, tap);
+  // A mouse over the rail (the web, a tablet's pointer): the piece under it shows its price.
+  const hover = Gesture.Hover()
+    .enabled(n > 1)
+    .onBegin((e) => pointAt(pieceAt(e.x, e.y + topBar)))
+    .onUpdate((e) => pointAt(pieceAt(e.x, e.y + topBar)))
+    .onFinalize(() => pointAt(-1));
+  const railGesture = Gesture.Simultaneous(Gesture.Race(pan, tap), hover);
 
   // ── The card under the rail changes when a move passes the middle: out, then in (§7.4) ────────
   const cur = useSharedValue(index);
@@ -886,9 +1003,9 @@ export default function Turnrail(props: TurnrailProps) {
   const hi = !warm ? Math.min(last, index + 2) : n > 2 * reach + 1 ? Math.min(last, center + reach) : last;
   const mount = useMemo(() => ({ lo, hi }), [lo, hi]);
   useAnimatedReaction(
-    () => tagLayout(frames.value, tagSizes.value, swing.value, layout.drop, -railOffset.value, W, railBottom - 4, dirN, hideIdx.value, lo, hi, layout.shape.left, layout.shape.right),
+    () => tagLayout(frames.value, tagSizes.value, swing.value, layout.drop, -railOffset.value, W, railBottom - 4, dirN, hideIdx.value, lo, hi, hoverIdx.value, hoverT.value),
     (b) => { tagBoxes.value = b; },
-    [lo, hi, W, railBottom, layout.drop, dirN, layout.shape.left, layout.shape.right],
+    [lo, hi, W, railBottom, layout.drop, dirN],
   );
 
   // Short of room, the card drops its description first, then the swatch names (§11).
@@ -972,7 +1089,7 @@ export default function Turnrail(props: TurnrailProps) {
                 <RailView garments={garments} colourways={colourways} width={railW} height={railBottom} layout={layout} railPos={p} settle={settleV}
                   model="middle" colours={colours} scheme={scheme} dir={dir} formatPrice={formatPrice} marks={labels} tagFont={fonts.text} pool={false}
                   frames={frames} geos={geos} swing={swing} hide={hideIdx} reduceMotion={reduceMotion} mount={mount} screen={screenAt} onFrontLoad={warm ? undefined : warmUp}
-                  tagBoxes={tagBoxes} tagSizes={tagSizes} />
+                  tagBoxes={tagBoxes} tagSizes={tagSizes} outlines={outlines} />
               </View>
             </View>
           </GestureDetector>

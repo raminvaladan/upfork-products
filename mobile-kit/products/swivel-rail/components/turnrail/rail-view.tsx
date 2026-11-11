@@ -91,6 +91,8 @@ type Props = {
   mount?: { lo: number; hi: number };
   screen?: { offset: SharedValue<number>; width: number };
   onFrontLoad?: (index: number) => void;
+  /** Filled with each piece's picture outlines as they load (outline.ts). */
+  outlines?: SharedValue<(number[] | null)[]>;
   /** Every garment's swing tag, laid out by Turnrail (tags.tsx); without them no piece shows a tag. */
   tagBoxes?: SharedValue<TagBox[]>;
   tagSizes?: TagSizes;
@@ -99,7 +101,7 @@ type Props = {
 /** The rail with every piece on it, placed by one function of the rail's position (geometry.ts). */
 export const RailView = memo(RailViewImpl);
 
-function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion, mount, screen, onFrontLoad, tagBoxes, tagSizes }: Props) {
+function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion, mount, screen, onFrontLoad, tagBoxes, tagSizes, outlines }: Props) {
   const ownGeos = useMemo(
     () => givenGeos ?? garments.map((g, i) => pieceGeometry(g, colourways?.[i] ?? 0, layout, frontOnly)),
     [givenGeos, garments, colourways, layout, frontOnly],
@@ -121,7 +123,7 @@ function RailViewImpl({ garments, colourways, width, height, layout, railPos, se
   );
 
   return (
-    <View pointerEvents="none" style={[styles.box, { width, height }]}>
+    <View testID="rail-view" pointerEvents="none" style={[styles.box, { width, height }]}>
       {pool ? <Pool width={width} height={height} colours={colours} /> : null}
       <Rail shape={shape} width={width} height={height} colours={colours} />
       {garments.map((g, i) => {
@@ -145,6 +147,7 @@ function RailViewImpl({ garments, colourways, width, height, layout, railPos, se
             name={g.name}
             screen={screen}
             onFrontLoad={onFrontLoad}
+            outlines={outlines}
           />
         );
       })}

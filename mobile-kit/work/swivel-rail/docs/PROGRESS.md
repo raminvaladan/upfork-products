@@ -696,3 +696,54 @@ Ramin, after looking at the store on :4817, relayed by the supervisor: «لیب�
 4. **Still open from P8:** filters, the remakes (g01b-back, g04-back), the enlarged fronts, and UpFork's install check (Gesture Handler with `Ref`).
 
 **Lessons: 78 entries in `LESSONS.md`** (31 design, 20 tools, 15 my-mistake, 12 not-in-docs).
+
+## Ramin's review of the tags: hover only (2026-11-11)
+
+Ramin, on the polish round, relayed by the supervisor: «همه لیبل ها رو نیاز نیست نمایش بدی هر زمان موس اومد روی اون لباس اونوقت لیبل قیمتش هم نمایش داده بشه». He has not picked a look yet, so this is in all three, light and dark.
+
+- **preflight:** the tag and web lessons of the polish round. `search_lessons` after the fact found L-RK0B (a worklet helper above its definition: a blank page), which I hit (LESSONS 83). Nothing on an image's load event losing its target (LESSONS 82).
+- **What changed:**
+  - **At rest** only the front piece shows a tag: the full one (price, old price, badge), as before.
+  - **A mouse** on any other piece unfurls its price on its thread under its hook. The tag is opaque all the way: its height grows from the hole in 170 ms with a 9° swing in. One tag at a time; moving to the next piece hands it over in the same frame; it rolls up 220 ms after the mouse leaves; nothing shows while the rail moves.
+  - **Which piece:** on the web, by the pictures' own outlines (alpha read once as each loads, 64 × 96, `outline.ts`). Elsewhere, and where a picture cannot be read, by the box (LESSONS 80).
+  - **A tap** brings forward the piece under it by the same test, so it is always the piece whose price showed. Before this a tap used the old column rule, and in the touch check two of five taps brought the wrong piece forward.
+  - **Tags keep apart as drawn:** the layout allows for each tag's tilt (its swing, and the swing in), after one film showed tilted corners touching (LESSONS 85).
+  - **Keyboard:** the arrows move the rail and the front piece always shows its tag. The pieces are not separate stops.
+  - **Screen readers:** each piece's price is still in the rail's value as it comes to the front (`labels.onRail`: place, name, price, badge).
+  - **The old ladder** of columns at the rail's end is gone.
+  - **README:** the "Tags" section is rewritten.
+- **Not done:** the optional lift or highlight of the pointed-at piece. The tag alone reads clearly, and a lift would move a picture under the mouse.
+
+### Proofs (production export, `review/wip` on my own :4819, then re-exported into `review/serve`)
+
+- **Hover** (`hover_check.mjs`): looks a, b and c, at 390 × 844 and 320 × 568, light and dark (12 runs), plus Persian RTL at both sizes, light and dark (4 runs). In every run:
+  - at rest, one tag (the front's);
+  - 14 of 14 pieces show their own tag under the mouse;
+  - 0 tags on tags, on words or in the card, 0 half-transparent;
+  - 0 hand-over faults (two pointed-at tags at once, or a frame with none, between neighbours);
+  - after the mouse leaves, only the front's tag again; no page errors.
+- **Pointing accuracy** (`hit_check.mjs`: hide one piece and diff the screen, shadows and self-changing pixels left out). Of the garment you see, the mouse names:
+  - at 390 × 844: the right piece 96%, another piece 3.0% (light and dark);
+  - at 320 × 568: the right piece 94%, another piece 3.3–3.9%.
+  
+  The misses lie on slivers 2–3 pt wide deep in the right bunch (pieces 10, 12, 14); the rest names none (soft edges, no tag). With boxes it was 89%, and five pieces could not be pointed at.
+  - Until a picture has loaded, its piece answers by its box. One RTL run started before the pictures were in and failed 4 checks; the check now waits for them, and that run passes.
+- **Touch** (`tagtap.mjs`, puppeteer touch phone, pieces 11, 14, 7, 1, 3): hidden at rest, shown under the finger, and the tap brings that piece to the front: 5 of 5.
+- **Walk** (`walk.mjs`): 62 of 62 stops in looks a, b and c.
+- **Films** (`drive.mjs`, 16 runs: chain, flick, far end and back, plus Persian RTL flicks, at both sizes, light and dark):
+  - `tags_check.py`: 0 tags on tags, on words or in the card, 0 half-transparent, 1 price at the end (the front's), in every run;
+  - `film_check.py`: hooks 0.001 pt, thinnest piece 0.338 of its front, 0 frames with two cards, swing at most 2.6°, still 458–916 ms after the last move.
+  
+  `film_check.py`'s "tag over a piece" count is the rule from before the polish round, when each tag hung over its own piece. Since then the front's tag sits beside the neck, over its neighbour, by design, so the count is not used.
+- **Pictures:** `review/hover/hover-sheet.png` (git-ignored): look a, light and dark, at rest and with the mouse on piece 2 and on piece 14 (a sliver under the hoodie's hem: hiding piece 14 alone changes that pixel).
+- **`npm run check`:** no problems, no type errors, 489 KB of JavaScript gzipped (budget 600); 303 fonts and pictures, 9.61 MB. Exported into `review/serve`; on :4817 the hover check passes (look a, 390 light).
+- **Commit:** this section's commit, not pushed. The ZIP waits for the pick of a look.
+
+### For Ramin
+
+1. **Touch (my choice):** a finger resting on a bunched piece shows its price, and lifting it as a tap brings that piece to the front. A drag hides it. Alternative: no price on touch at all, the tap alone.
+2. **On a phone there is no hover:** the other prices show only under a resting finger, as in 1. The request names the mouse, so that is how I read it for touch.
+3. **No lift or highlight** of the pointed-at piece (optional in the brief): say if you want one.
+4. **Still open:** pick a look (a, b or c), which also brings the assets under UpFork's 300; the 4× CPU budget; the opening tap.
+
+**Lessons: 85 entries in `LESSONS.md`** (34 design, 21 tools, 17 my-mistake, 13 not-in-docs); this round's are 79–85.

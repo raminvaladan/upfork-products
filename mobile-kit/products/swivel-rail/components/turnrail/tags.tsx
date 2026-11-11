@@ -7,13 +7,14 @@ import { cornerOf, useFace, useSkin } from './skin';
 import type { TurnrailColours } from './types';
 
 /**
- * Every garment's swing tag (polish §1): a small card on a thread from its hanger's neck. It moves
- * and swings with its piece, narrows as its piece turns and hands over at edge-on, as the piece
- * hands over to its side photo: the front piece's tag is the full one (price, old price, badge),
- * beside the neck; every other piece's is the price alone. In a bunch the tags step down by rank
- * and alternate between two columns by the piece's own index, so a tag never changes column in a
- * move and two pieces next to each other never share one; any two tags that would overlap are held
- * a tag's height apart, continuously, so none ever lies on another. All of it on the UI thread.
+ * The swing tags (polish §1, and Ramin's review of it): a small card on a thread from a hanger's
+ * neck, above every piece, moving and swinging with its piece. At rest only the front piece shows
+ * one, the full tag beside the neck (price, old price, badge). Any other piece shows its price
+ * only while it is pointed at (a mouse over it, a finger resting on it): that one tag unfurls from
+ * its hole with a small swing, opaque all the way (a fade was half-transparent over its neighbour
+ * for a few frames), and rolls up again a moment after the pointer leaves. A tag narrows as its piece turns
+ * and hands over at edge-on, as the piece does, so the front's tag changes hands unseen. All of it
+ * on the UI thread.
  */
 
 const DEG = Math.PI / 180;
@@ -27,9 +28,6 @@ const LAYER = (WEB ? { willChange: 'transform' } : {}) as object;
 const Moving = (WEB ? View : Animated.View) as typeof View;
 /** Below the hanger's neck to the tag's top. */
 const THREAD = 5;
-/** Points down per step from the front, in a bunch: two steps, one column, clear a tag. Less when a
- * bunch would run past the rail's foot (a small phone), down to the least that still clears. */
-const STEP = 12.5;
 /** Between two tags, and between a tag and the screen's edge. */
 const GAP = 2;
 /** The front tag's gap beside the neck. */
@@ -54,99 +52,71 @@ export type TagBox = {
   ny: number;
   /** 0 while its piece is off its hook (the flight to the detail), else 1. */
   on: number;
+  /** How far it has unfurled from its hole, 0..1 (its height, from the hole down): 1 for the front's. */
+  g: number;
 };
 
 /** Each tag's measured size: [compact w, compact h, full w, full h] per piece, 0 until measured. */
 export type TagSizes = SharedValue<number[]>;
 
-/** Where every tag hangs this frame. `screenLeft` is the visible screen's left edge in rail points. */
-export function tagLayout(frames: RailFrame[], sizes: number[], swing: number[] | undefined, drop: number, screenLeft: number, screenWidth: number, bottom: number, dirN: number, hide: number, lo: number, hi: number, railLeft: number, railRight: number): TagBox[] {
+/** A tag's tilt in degrees: a little of its piece's swing, and the swing in while it unfurls. */
+export function tilt(b: TagBox): number {
+  'worklet';
+  return b.psi * 0.6 + (1 - b.g) * 9;
+}
+
+/**
+ * Where the tags hang this frame: the front piece's (full, beside the neck), and the one piece
+ * pointed at (`hover`, unfurled by `grow`), under its own hook. `screenLeft` is the visible
+ * screen's left edge in rail points.
+ */
+export function tagLayout(frames: RailFrame[], sizes: number[], swing: number[] | undefined, drop: number, screenLeft: number, screenWidth: number, bottom: number, dirN: number, hide: number, lo: number, hi: number, hover: number, grow: number): TagBox[] {
   'worklet';
   const out: TagBox[] = [];
-  // How many steps each side's bunch goes out, and the room below the rail for them.
-  let deepL = 0, deepR = 0, ch0 = 0, cw0 = 0, fh0 = 0, railY = 0;
-  for (let i = Math.max(0, lo); i <= Math.min(hi, frames.length - 1); i++) {
-    const f = frames[i];
-    if (!f) continue;
-    if (f.d < 0) deepL = Math.max(deepL, -f.d);
-    else deepR = Math.max(deepR, f.d);
-    ch0 = Math.max(ch0, sizes[i * 4 + 1]);
-    cw0 = Math.max(cw0, sizes[i * 4]);
-    fh0 = Math.max(fh0, sizes[i * 4 + 3]);
-    railY = Math.max(railY, f.y);
-  }
-  const room = bottom - (railY + drop + THREAD) - ch0;
-  // Columns: the fewest (2 to 4) whose rows fit the deepest bunch this rail can have, all its pieces
-  // but one. Fixed for the layout, so no tag ever changes column during a move. (Two held the 13
-  // pieces of one bunch everywhere but on a 320 pt phone, where they ran past the rail's foot.)
-  const most = frames.length - 1;
-  let cols = 2;
-  // The ladder starts a step and a half down and its rows are a tag and a gap apart, plus a
-  // point for the steps: counted as is, two columns looked enough and the last tag reached the foot.
-  // And the front's full tag above them: with the front at the first piece, it pushed the bunch's
-  // tags down by its own height and three columns ran out on a 320 pt phone.
-  while (cols < 4 && fh0 + GAP + 1.5 * STEP + Math.ceil(Math.max(0, most - 1) / cols) * (ch0 + GAP + 1) > room) cols++;
-  const stepFor = (deep: number) => Math.max((ch0 + GAP) / cols, Math.min(STEP, room / Math.max(1, deep - 0.5)));
-  const stepL = stepFor(deepL);
-  const stepR = stepFor(deepR);
   for (let i = 0; i < frames.length; i++) {
     const f = frames[i];
     const cw = sizes[i * 4], ch = sizes[i * 4 + 1], fw = sizes[i * 4 + 2], fh = sizes[i * 4 + 3];
-    if (!f || i < lo || i > hi || cw === 0) {
-      out.push({ cx: 0, y: 0, w: 0, h: 0, full: 0, sx: 1, psi: 0, nx: 0, ny: 0, on: 0 });
+    // Edge-on at 45 degrees: the full tag before (the front piece), the price alone after.
+    const full = f && f.theta < 45 ? 1 : 0;
+    const shown = full || (i === hover && grow > 0.001);
+    if (!f || i < lo || i > hi || cw === 0 || !shown) {
+      out.push({ cx: 0, y: 0, w: 0, h: 0, full: 0, sx: 1, psi: 0, nx: 0, ny: 0, on: 0, g: 0 });
       continue;
     }
-    const u = Math.abs(f.d);
-    const s = f.d > 0 ? 1 : f.d < 0 ? -1 : 0;
-    // Edge-on at 45 degrees: the full tag before, the price alone after.
-    const full = f.theta < 45 ? 1 : 0;
-    const sx = Math.max(0.06, Math.abs(Math.cos(2 * f.theta * DEG)));
+    // The front's narrows with its turn (the hand-over at edge-on); a pointed-at one faces you.
+    const sx = full ? Math.max(0.06, Math.abs(Math.cos(2 * f.theta * DEG))) : 1;
     const w0 = full ? fw : cw;
     const h = full ? fh : ch;
     const psi = swing ? swing[i] ?? 0 : 0;
     const nx = f.x - Math.sin(psi * DEG) * drop;
     const ny = f.y + Math.cos(psi * DEG) * drop;
-    let cx: number;
-    let y = ny + THREAD;
-    if (full) {
-      // Beside the neck, on the reading side, so it never covers the garment's face.
-      cx = nx + dirN * (BESIDE + w0 / 2);
-    } else {
-      // A neighbour's hangs under its hook. Deeper, a tag eases into one of two columns at its end of
-      // the rail, by its piece's own index, beside the bracket and clear of the neighbour's. (Columns
-      // stepped in from each hook put the second piece's tag under the neighbour's, and the bunch's
-      // tags were pushed down one after another past the rail's foot on a small phone.)
-      // Both columns as wide as the widest price: each by its own width, a wide price outside a
-      // narrow one overlapped it by the difference.
-      // By the physical side: right to left, the pieces after the front hang on the left (Persian
-      // tags first hung at the other end, their threads across the whole rail).
-      const side = s * dirN;
-      const end = side > 0 ? Math.min(screenLeft + screenWidth - GAP, railRight + 8) - cw0 / 2 : Math.max(screenLeft + GAP, railLeft - 8) + cw0 / 2;
-      const col = end - side * (i % cols) * (cw0 + GAP);
-      const t = Math.min(1, Math.max(0, (u - 1) / 0.8));
-      cx = nx + (col - nx) * (t * t * (3 - 2 * t));
-      y += Math.max(0, u - 0.5) * (s < 0 ? stepL : stepR);
-    }
+    // The front's beside the neck, on the reading side, so it never covers the garment's face; a
+    // pointed-at piece's under its own hook.
+    let cx = full ? nx + dirN * (BESIDE + w0 / 2) : nx;
     const w = w0 * sx;
-    const left = screenLeft + GAP + w / 2;
-    const right = screenLeft + screenWidth - GAP - w / 2;
-    cx = Math.min(right, Math.max(left, cx));
-    out.push({ cx, y, w, h, full, sx, psi, nx, ny, on: hide === i ? 0 : 1 });
+    cx = Math.min(screenLeft + screenWidth - GAP - w / 2, Math.max(screenLeft + GAP + w / 2, cx));
+    out.push({ cx, y: ny + THREAD, w, h, full, sx, psi, nx, ny, on: hide === i ? 0 : 1, g: full ? 1 : grow });
   }
-  // Nearest the front first: each tag that would overlap one already placed is held below it, by
-  // the whole of the overlap while they share width, easing off over 6 pt as they part (no jump).
+  // Two tags at most: a pointed-at one that would lie on the front's is held below it, by the whole
+  // of the overlap while they share width, easing off over 6 pt as they part (no jump). Each is
+  // taken as the box of its paper as drawn, tilted (its swing, and an unfurling tag's swing in):
+  // upright boxes let tilted corners touch, 1-3 pt² in a film (LESSONS 85).
   const order: number[] = [];
   for (let i = 0; i < out.length; i++) if (out[i].on && out[i].h > 0) order.push(i);
   order.sort((a, b) => Math.abs(frames[a].d) - Math.abs(frames[b].d));
+  const tiltX = (t: TagBox) => t.h * Math.abs(Math.sin(tilt(t) * DEG));
+  const tiltY = (t: TagBox) => (t.w / 2) * Math.abs(Math.sin(tilt(t) * DEG));
   for (let k = 0; k < order.length; k++) {
     const a = out[order[k]];
     for (let j = 0; j < k; j++) {
       const b = out[order[j]];
-      const need = (a.w + b.w) / 2 + GAP;
+      const need = (a.w + b.w) / 2 + tiltX(a) + tiltX(b) + GAP;
       const dx = Math.abs(a.cx - b.cx);
       const wgt = dx < need ? 1 : dx < need + 6 ? 1 - (dx - need) / 6 : 0;
-      if (wgt > 0 && a.y < b.y + b.h + GAP && a.y + a.h > b.y - GAP) {
-        const below = b.y + b.h + GAP;
+      const ya = tiltY(a);
+      const yb = tiltY(b);
+      if (wgt > 0 && a.y - ya < b.y + b.h + yb + GAP && a.y + a.h + ya > b.y - yb - GAP) {
+        const below = b.y + b.h + yb + ya + GAP;
         a.y = a.y + (Math.max(a.y, below) - a.y) * wgt;
       }
     }
@@ -211,7 +181,7 @@ function Tag({ i, words, boxes, sizes, colours, maxScale }: { i: number; words: 
     if (WEB) return {};
     const b = boxes.value[i];
     if (!b || !b.on || b.h === 0) return { opacity: 0, transform: [{ translateX: -999 }] };
-    return { opacity: 1, transform: [{ translateX: b.cx - BOX / 2 }, { translateY: b.y }, { rotate: `${b.psi * 0.6}deg` }, { scaleX: b.sx }] };
+    return { opacity: 1, transform: [{ translateX: b.cx - BOX / 2 }, { translateY: b.y }, { rotate: `${tilt(b)}deg` }, { scaleX: b.sx }, { scaleY: b.g }] };
   });
   const fullOn = useAnimatedStyle(() => ({ opacity: boxes.value[i]?.full ? 1 : 0 }));
   const compactOn = useAnimatedStyle(() => ({ opacity: boxes.value[i]?.full ? 0 : 1 }));
@@ -238,7 +208,7 @@ function Tag({ i, words, boxes, sizes, colours, maxScale }: { i: number; words: 
         const dx = b.cx - b.nx;
         const dy = b.y + 4 - b.ny;
         const len = Math.sqrt(dx * dx + dy * dy);
-        return `translate(${b.cx - BOX / 2}px, ${b.y}px) rotate(${b.psi * 0.6}deg) scaleX(${b.sx})|translate(${b.nx}px, ${b.ny}px) rotate(${-Math.atan2(dx, dy)}rad) scaleY(${len / THREAD_LEN})`;
+        return `translate(${b.cx - BOX / 2}px, ${b.y}px) rotate(${tilt(b)}deg) scaleX(${b.sx}) scaleY(${b.g})|translate(${b.nx}px, ${b.ny}px) rotate(${-Math.atan2(dx, dy)}rad) scaleY(${len / THREAD_LEN})`;
       },
       (v, was) => {
         if (v === was) return;

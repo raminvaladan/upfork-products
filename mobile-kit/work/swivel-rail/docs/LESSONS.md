@@ -642,3 +642,48 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 - **The brief:** at most one small, damped swing on landing.
 - **Fix:** the pendulum's damping went from 0.5 to 0.68 of critical. The second swing is now about 5% of the first, where it was a fifth. The largest swing is 2.6° (was 3.2°).
 - **And a softer landing:** the snap spring is still critically damped, at stiffness 90 (about 700 ms a step), so it never passes a piece.
+
+## Ramin's review of the tags: only the front's, and the one pointed at (2026-11-11)
+
+### 79. A price on every piece is noise: show the one the eye is on (kind: design)
+
+- **Assumed (polish §1):** every garment should carry its price on the rail, the bunches' tags stepping down in columns.
+- **Ramin, on seeing it:** «همه لیبل ها رو نیاز نیست نمایش بدی هر زمان موس اومد روی اون لباس اونوقت لیبل قیمتش هم نمایش داده بشه» — no need to show every label; show a garment's price when the mouse comes over it.
+- **Do:** at rest, only the front piece's full tag. Any other piece's price only while it is pointed at: a mouse over it, or a finger resting on it. One at a time, handed over from piece to piece in the same frame, and gone a moment (220 ms) after the pointer leaves.
+- **What it took away:** the ladder of columns and its column count, the hardest part of the old layout.
+
+### 80. A box hit test cannot point at a bunch: read the pictures' outlines (kind: design)
+
+- **Assumed:** a piece's box (its turned width, from the hook to its hem), the highest in the stack winning, was close enough for a mouse.
+- **Measured (`hit_check.mjs`, below):** in the right bunch at 390 × 844 the front pieces' boxes covered the pieces showing behind them. Five of fourteen could not be pointed at at all. Piece 13 got 0% of its own visible pixels, piece 1 got 15%, and a mouse on the jeans would have shown the skirt's price. Overall 89%.
+- **Fix:** on the web, each picture's alpha is read once, as it loads, into a 64 × 96 grid (`outline.ts`). The hit test asks the picture drawn now (front facing, side turned) whether it is cloth there; the box stays only where a picture cannot be read.
+- **Result:** every piece can be pointed at. The mouse names the garment you see at 94–96% of its pixels and another piece at 3–4%, all of it on slivers 2–3 pt wide; the rest names none (soft edges: no tag shows).
+
+### 81. To check a hit test, hide one piece and diff the screen (kind: tools)
+
+- **Method:** for each piece, a screenshot with it hidden against one as it is gives exactly the pixels where it is what you see. Then the hit test is asked at those pixels.
+- **Trap:** hide the shadows in both shots. In dark mode a piece's shadow on its neighbour changed those pixels too, and the check counted 10% "wrong piece" that was only shadow (3% without it).
+- **Evidence:** `scripts/qa/hit_check.mjs`.
+
+### 82. On the web, an animated Image's load event arrives without its target (kind: not-in-docs)
+
+- **Assumed:** `onLoad`'s `nativeEvent` on the web is the browser's load event, whose `target` is the loaded picture (React Native Web's loader passes exactly that: `{ nativeEvent: e }`).
+- **Happened:** no outline was ever read. Calling the same handler by hand with `{ nativeEvent: { target: img } }` read it; with a real `Event` it did not. So between React Native Web's Image and the handler, the event is passed on as a copy that keeps a plain object's fields but loses a real Event's `target` (Reanimated's `Animated.Image` sits there).
+- **Do:** read the picture from the hidden `<img>` React Native Web keeps inside the image's element (found from the piece's own root by its test ID), already loaded, so nothing is fetched again.
+
+### 83. A worklet function is not hoisted, and the lesson was already there (kind: my-mistake)
+
+- **Happened:** a module constant `{ easing: outCubicW }` sat above the worklet function it named. The page came up blank: "ReferenceError: Cannot access 'U' before initialization". The worklets plugin turns a worklet function declaration into a constant, so it is not hoisted.
+- **Known:** UpFork's L-RK0B says exactly this. I searched only after debugging.
+- **Do:** constants that name a worklet go below it; search the lessons before writing worklet code at module level, not after.
+
+### 84. A tag that fades in is half-transparent over its neighbour: unfurl it (kind: design)
+
+- **Brief:** a short eased fade and a small swing in, and never half-transparent over a neighbour.
+- **Happened:** the first build faded the paper in over its first 40%. The films' check counts any shown tag under 98% opacity, and the hover tags would have failed it for a few frames each time.
+- **Fix:** the paper stays opaque and unrolls from its hole: its height grows from nothing in 170 ms with the out-cubic, swinging in from 9°. Rolling up again takes 140 ms. Nothing pops and nothing shows through.
+
+### 85. A tilted tag reaches past its upright box (kind: my-mistake)
+
+- **Happened:** in one film of sixteen (far end and back, 320 × 568), two frames had a tag on a tag, 1.3 and 2.9 pt². A flick started on a bunched piece, whose tag began to unfurl, swinging in from 9°, just under the front's tag. The layout kept them apart as upright boxes, and the tilted corners reached over.
+- **Fix:** the layout takes each tag as the box of its paper as drawn, tilted by its swing and its swing in (`tilt()`, the same function the drawing uses).
