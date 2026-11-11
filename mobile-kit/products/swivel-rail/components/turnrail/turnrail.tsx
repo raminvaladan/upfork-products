@@ -21,7 +21,7 @@ import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { useScheme } from '../../lib/use-scheme';
 import { BuyingCard } from './buying-card';
-import { BagButton, type BagTarget, findBagTarget, focusOn, type PillState } from './controls';
+import { BagButton, type BagTarget, findBagTarget, focusOn, type PillState, useInert } from './controls';
 import { Direction } from './direction';
 import { shotRect } from './gallery';
 import { DEG, extents, railFrames, smooth, stepWidth } from './geometry';
@@ -1067,10 +1067,13 @@ function CardSlot({ k, cur, prev, t, onHeight, children }: {
     }
     return { opacity: 0, transform: [{ translateY: 0 }] };
   });
+  // A hidden card is inert on the web as well: pointerEvents="none" alone let the last card's
+  // disabled arrow take taps over the card shown (useInert).
+  const inner = useInert(!live);
   return (
     <Animated.View testID={`card-${k}`} style={[styles.slot, style]} pointerEvents={live ? 'auto' : 'none'} onLayout={(e) => onHeight(Math.ceil(e.nativeEvent.layout.height))}
       accessibilityElementsHidden={!live} importantForAccessibility={live ? 'auto' : 'no-hide-descendants'}>
-      {children}
+      <View ref={inner}>{children}</View>
     </Animated.View>
   );
 }

@@ -5,7 +5,7 @@ import Animated, { type SharedValue, useAnimatedReaction, useAnimatedRef, useAni
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Counter, Price, Swatches } from './buying-card';
-import { AddToBagPill, BagButton, CloseButton, focusOn, Heart, type PillState, SizeChips } from './controls';
+import { AddToBagPill, BagButton, CloseButton, focusOn, Heart, type PillState, SizeChips, useInert } from './controls';
 import { nameSize, spaceKey } from './direction';
 import { Gallery, type HeroBox, PageArt } from './gallery';
 import type { BagLine, GalleryShot, Garment, TurnrailColours, TurnrailLabels } from './types';
@@ -71,10 +71,12 @@ export function Sheet({ children, head, onClose, colours, height, max = 0.9, ful
     return { transform: [{ translateY: (1 - t) * (height + 40) + pull }] };
   });
   const handle = side ? null : <View style={[styles.handle, { backgroundColor: colours.line }]} />;
+  // A closing sheet is inert on the web too: its disabled steppers would take taps through 'none' (useInert).
+  const inertRef = useInert(!live);
   return (
     // Beside a side panel (tablet, landscape) the rail stays live (§11): the dim is lighter, takes no
     // touches, and the panel is not modal. Over a phone's rail the sheet is modal (§12).
-    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal={live && !side} pointerEvents={!live ? 'none' : side ? 'box-none' : 'auto'}
+    <View ref={inertRef} style={StyleSheet.absoluteFill} accessibilityViewIsModal={live && !side} pointerEvents={!live ? 'none' : side ? 'box-none' : 'auto'}
       // The web knows a modal sheet only by these: accessibilityViewIsModal sets nothing there.
       role={live && !side ? 'dialog' : undefined} aria-modal={live && !side ? true : undefined}>
       {/* Inherits from the sheet otherwise: an explicit 'auto' here overrode the closed sheet's

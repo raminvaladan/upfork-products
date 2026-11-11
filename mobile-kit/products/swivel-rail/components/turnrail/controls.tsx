@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, findNodeHandle, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -311,6 +311,24 @@ export function BagButton({ count, onPress, colours, labels, textFont, accent, o
       </Animated.View>
     </Pressable>
   );
+}
+
+/**
+ * A subtree that must take no touches and no focus, on the web too. pointerEvents="none" is not
+ * enough there: React Native Web gives a disabled Pressable `pointer-events: box-none`, which sets
+ * `pointer-events: auto` on its children, and they take touches through any parent's "none". A
+ * hidden card's disabled arrow took every tap meant for the card shown under it (2026-11-11). The
+ * browser's own `inert` takes the whole subtree out of hit-testing, focus and the accessibility
+ * tree. On a phone, pointerEvents="none" already covers the subtree.
+ */
+export function useInert(inert: boolean) {
+  const ref = useRef<View>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const node = ref.current as unknown as { inert?: boolean } | null;
+    if (node) node.inert = inert;
+  }, [inert]);
+  return ref;
 }
 
 /** Moves focus to a view: the element on the web, the screen reader's focus on a phone. */
