@@ -566,3 +566,79 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 - **Fix at the root:** `useInert` sets the browser's `inert` on a hidden card's content and on a closing sheet. That takes the subtree out of hit-testing whatever its descendants' CSS says, and out of focus too: hidden cards' buttons were still reachable by Tab. On a phone, `pointerEvents="none"` covers the subtree, and nothing changes there.
 - **Proof:** `scripts/qa/walk.mjs`, with phone touch emulation, taps the real arrows 4→1→14→1 in light and dark. At every stop each control of the card shown (arrows, See the piece, sizes, colours, the pill) and the bag button must take its own tap, and the counter must read the stop, including a stop after an add with the bag opened and closed. On the old build: 32 stops failed, Next taken by card 13 from 11/14. On the fix: 62 of 62.
 - **Rule:** hiding from touches on the web is not proven by the hidden element's own `pointer-events`. Hit-test the controls that must stay reachable, where a finger would press them.
+
+## Polish round: tags, motion, wall, controls, palette (2026-11-11)
+
+### 67. A look is data: a palette, a skin and fonts by weight, through context (kind: design)
+
+- **Built:** three looks (Gallery, Linen, Concrete) as plain data in `lib/looks.ts`: each a palette for light and dark, plus a skin (corner, label case, swatch shape, wall) that every control reads from a context, as the direction does. The component's own defaults are the recommended look, so removing the other two after Ramin's pick touches no component code.
+- **Found on the way:** the card handed `textFont={fonts.text}` to the chips and the button, and that regular family overrode the weight families. Inside the component the face now comes only from the context. A phone does not pick a weight from one custom family, so `fonts` takes a family per weight (`textMedium`, `textSemibold`).
+
+### 68. A dim gallery keeps its spotlight darker than its darkest clothes (kind: design)
+
+- **Happened:** the washed-black hoodie stood only ΔE 6.5 from Gallery's dark pool of light. Lifting the pool to light the wall more brought the chestnut leather down to ΔE 4.8 (`garment-wall.py`): a brighter wall met the dark clothes' own lightness, about L* 26–28.
+- **Fix:** darker pools (about L* 16), so dark garments read lighter than the wall. Every garment now stands at least ΔE 10 from its wall in all six palettes, light walls at least 12.
+
+### 69. A wall texture as shade only, in two inks (kind: tools)
+
+- **Happened:** light and shade in one tile, drawn as black or white pixels at a low alpha, cost 90–205 KB at 2×: the colour flipped wherever the noise crossed zero.
+- **Fix:** shade only, in one colour, everything in the alpha: 49–96 KB at 2×, 19–23 KB at 1×. A light wall gets a black tile, a dark wall a white one. On the web, `tintColor` would do the same with an SVG filter, which is not wanted on a layer under the moving rail.
+- **And:** a strength of a few per cent reads as material; the first, at about 5%, read as stains.
+
+### 70. Tags as their own layer: hand over at edge-on, columns fixed per piece and per layout (kind: design)
+
+- **The front's full tag and a bunch's price tag swap at edge-on.** A tag narrows as its garment turns (`|cos 2θ|`), so it is a sliver at 45°, and the swap of words and place is not seen.
+- **Columns.** In a bunch the tags hang in columns at the rail's end, by the piece's own index. They never change column in a move, and next-door pieces never share one. The number of columns is fixed per layout: it counts the ladder's start and the front's full tag.
+- **Continuous de-overlap.** Any two tags that share width are held a tag's height apart; the hold eases off over 6 pt once they part, so nothing jumps.
+- **Earlier tries, each wrong:**
+  - columns stepped in from each hook put the second piece's tag under the neighbour's;
+  - each column at its own tag's width let a wide price overlap a narrow one;
+  - counting rows without the ladder's start, or without the front tag, sent the last tag past the rail's foot on a 320 pt phone, where the clamp put it on another.
+- **Right to left,** the columns go by the physical side, not by the sign of the piece's distance: the Persian tags first hung at the far end.
+
+### 71. A tap's coordinates belong to the view that took it (kind: my-mistake)
+
+- **Happened:** a tap on a bunched tag brought a different piece forward (2 of 5 taps right). The gesture's view starts `topBar` below the rail view, whose points the tags are in.
+- **Fix:** the tap adds `topBar` before testing the tags. `tagtap.mjs`: 5 of 5.
+
+### 72. On the web a new element is seen before its first transform (kind: not-in-docs)
+
+- **Happened:** tags mounted after the warm-up showed at the top left for their first three frames (309 ms). Their transform is written by a reaction on the next animation frame.
+- **Fix:** hidden (opacity 0) until placed.
+
+### 73. Where a frame goes at 4x CPU, and what the layers are worth (kind: tools)
+
+- **Traced** (`trace.mjs --cpu 4 --dpr 3`, a drag): per frame, Layerize 18.3 ms, animation-frame script 13.3, commit 6.3, style recalculation 5.0.
+- **Tried, and reverted:** one layer per piece instead of five. Drag p95 went from 94 to 185 ms and a step to 432: the turning photos repainted at 3× inside the piece's layer, as P6 found (LESSONS 27).
+- **Kept:**
+  - each moving tag and thread on its own layer: without one, the 28 of them repainted the rail's layer at 3× and the drag's p95 at 1× rose from 21 to 37 ms;
+  - direct transform writes on the web (next lesson);
+  - the old per-piece tag code removed.
+
+### 74. On the web, write a hot transform yourself (kind: not-in-docs)
+
+- **What it cost:** Reanimated's web style mapper hands every animated style to React Native Web, which resolves and converts the whole style each time.
+- **Fix:** on the web the worklets run on the page's own thread, so the piece roots, tags and threads write their transform to their element directly, and only when the string changed. A phone keeps the mappers. `WEB` is a module constant, so the order of hooks never changes.
+- **Result:** at 1×, 3×, on a busy machine, drag p95 21 → 19.5 ms, flick 21 → 18–19.5, step 22 → 17.5–18, fling to the end 23.5 → 18.2–18.5.
+- **Not met:** the brief's 4× budget (16.7 ms).
+
+### 75. Measure two builds in turns on a busy machine (kind: tools)
+
+- **Happened:** single runs at 4× swung from 82 to 484 ms for the same arrow step while Karvan's tests ran (42–63% load).
+- **Fix:** `perf-pair.mjs` runs before and after alternately at each CPU rate and reports medians. At 4× even medians stayed too noisy to judge; at 1× they agreed run to run.
+
+### 76. React Native Web says nothing about a chosen radio (kind: not-in-docs)
+
+- **Found by the contrast check:** the chosen size's ink label, under its mark, read as visible where the accent is the ink itself. The fix was to skip the chosen chip by its selected state, but it had none. React Native Web 0.21 sets no `aria-checked` or `aria-selected` for `accessibilityState.selected` on a radio, so a web screen reader could not tell which size was chosen.
+- **Fix:** sizes, colours, the unit toggle and the heart pass `aria-checked` themselves, as P5's `aria-valuetext`.
+
+### 77. A lit wall moves the contrast that a palette table promised (kind: design)
+
+- **Happened:** every pair of the palettes passed on flat colours (`palette.mts`). Measured from the pixels, muted text behind the card fell to 4.11–4.51:1, because the falloff towards the floor darkens the wall there.
+- **Fix:** muted tones deep enough for the darkest wall behind the card. Lowest now 4.79:1. Check contrast on the pixels, never on the palette alone.
+
+### 78. One small swing: a damping ratio, not a cap (kind: design)
+
+- **The brief:** at most one small, damped swing on landing.
+- **Fix:** the pendulum's damping went from 0.5 to 0.68 of critical. The second swing is now about 5% of the first, where it was a fifth. The largest swing is 2.6° (was 3.2°).
+- **And a softer landing:** the snap spring is still critically damped, at stiffness 90 (about 700 ms a step), so it never passes a piece.

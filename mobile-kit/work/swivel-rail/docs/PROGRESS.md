@@ -616,3 +616,83 @@ Ramin, relayed by the supervisor: «سلام عزیزم همه عکسها ساخ
 - **Commits:** da8ecad (the fix and the walk), then this note. Not pushed.
 
 **Lessons: 66 entries in `LESSONS.md`** (26 design, 17 tools, 14 my-mistake, 9 not-in-docs).
+
+## Polish round (2026-11-11)
+
+Ramin, after looking at the store on :4817, relayed by the supervisor: «لیبل قیمت روی همه لباس ها نیست و اسکرولشون روی رگال روان و نرم نیست رنگ پس زمینه خیلی یکنواخت و بده دکمه ها اصلا زیبا نیست پالت رنگی که اصلا زیبا نیست». The brief: `prompt/component/turnrail-polish-brief.md`.
+
+- **preflight:** the motion and web lessons already applied, plus L-H8MN (mount what is unseen a frame later), a lead for the opening tap. `search_lessons` for cut-out holes between hanger clips (P8), Chrome's local network and the install check's types (P7): none fit.
+- **Commits, one per part:**
+  - 9d819f6 palette (5);
+  - c6fc084 wall (3);
+  - 04b904b controls (4);
+  - fdda8e5 tags (1);
+  - a22aa93 motion (2);
+  - c1b7ef9 tag fixes;
+  - a4fcfc6 contrast, web states, docs.
+  
+  None pushed.
+
+### The three looks (lib/looks.ts, `?look=` on the web; "a" the default and the component's own)
+
+| | Idea | Light wall | Accent | Controls |
+|---|---|---|---|---|
+| **a Gallery** (recommended) | A quiet limewashed wall and small, sharp graphite controls, so the clothes carry all the colour | limewash `#E9E5DE` | graphite, ivory in dark | 4 pt corners, labels as written, round swatches |
+| b Linen | Warm natural linen and soft rounded controls in deep espresso, like a small boutique's fitting room | linen `#E3D9CB` | espresso, latte in dark | fully rounded |
+| c Concrete | Cool pale plaster, square black controls and small capitals: the strict look of a concept store | plaster `#E0E0DD` | black, near-white in dark | square, tracked capitals, square swatches |
+
+- **Links (the supervisor's server, :4817):**
+  - `http://localhost:4817/?demo=swivel-rail%2Fstore&chrome=0&look=a&theme=light` and `&theme=dark`;
+  - the same with `look=b` and `look=c`.
+  
+  A desktop browser shows the store in the kit's phone frame. `chrome=0` keeps the kit's own chips off the store's bag button.
+- **Sheets** (git-ignored, `work/swivel-rail/review/polish/`):
+  - `looks-sheet.png`: the three looks, light and dark, the rail at rest and the detail open, 390 × 844;
+  - `states-a.png`, `states-b.png`, `states-c.png`: rest, a size chosen, pressed, added, keyboard focus, and a disabled arrow with a sold-out size;
+  - `position-over-time.png`, `rtl-390.png`.
+
+### Before and after
+
+| At 390 × 844 @3x, production web export, installed Chrome | Before (P8, :4817) | After |
+|---|---|---|
+| 1× CPU, drag p95 (median of paired runs) | 21.05 ms | 19.5 ms |
+| 1× flick p95 | 21.15 ms | 18–19.5 ms |
+| 1× arrow step p95 | 21.65 ms | 17.5–18.1 ms |
+| 1× fling to the end / back p95 | 23.5 / 20.4 ms | 18.2–18.5 / 18.6–20.3 ms |
+| 1× closing flight / flight to the bag p95 | 19 / 27 ms | 17 / 17 ms |
+| 1× opening flight p95 (the tap that mounts the sheet) | 167 ms | 198–266 ms (worse) |
+| 4× CPU (the brief's budget: p95 ≤ 16.7 ms, none over 33 ms) | drag 94–191, flick 88–298, step 82–178 ms | drag 84–114, flick 179, step 252 ms: **not met** |
+| First view's pictures / fonts / scripts | 352.5 / 68.7 / 479.5 KB | 371.3 / 163.6 / 486.4 KB (picture budget 1,200) |
+| At rest | 0 animation frames, 0 DOM changes | the same |
+
+- **Load:** Karvan's Playwright suite ran throughout, with the machine 42–63% busy. Single 4× runs swung from 82 to 484 ms for the same move (LESSONS 75), so the 4× rows are ranges, not a verdict on small changes.
+- **Where a 4× frame goes** (trace): Layerize 18.3 ms, script 13.3, commit 6.3, style 5.0 (LESSONS 73). The script share was cut (direct writes, the old tag code gone). Layerize grows with the layer count, and the turning photos need their layers (taking them away doubled it).
+- **The front's position over time** (`position-over-time.png`, chain, flick, far end and back): eased landings, no snap and no overshoot. The largest sample-to-sample change is 0.27–0.57 steps, in ordinary frame intervals. The P6 and P8 films show the same (0.36 and 0.49), so it is most likely the sampler and Reanimated sharing frames on a loaded machine; not seen as a step in the films.
+
+### Proofs
+
+- **Tags:**
+  - 16 films after the last fix: chain, flick and far end and back, plus flicks past both ends in both directions, at 390 × 844 and 320 × 568, light and dark, LTR and Persian RTL;
+  - **0** tags on tags, on words or in the card, **0** half-transparent, **14 of 14** prices at rest in every one;
+  - tapping a tag brings its garment to the front: 5 of 5 (`tagtap.mjs`).
+- **The films' own checks** (12 runs): hooks 0.001 pt, thinnest piece 0.338 of its front, 0 frames with two cards, swing at most 2.6°, still 675–966 ms after the last move.
+- **The walk** (`walk.mjs`, 4→1→14→1 plus the bag, light and dark):
+  - look a 62 of 62;
+  - looks b and c 61 of 62 before the walk's last fix, each failure the "View bag" segment fading out of the button, which takes no taps on purpose, now skipped by the walk.
+- **Contrast, from the pixels** (rail, detail, size guide, bag), lowest: a 4.81 / 5.49, b 4.81 / 5.68, c 4.79 / 5.52 (light / dark).
+  - Palette pairs all pass (`palette.mts`).
+  - Every garment is at least ΔE 10 from its wall (`garment-wall.py`).
+- **`npm run check`:** no problems, no type errors, 487 KB of JavaScript gzipped; 303 fonts and pictures, 9.61 MB.
+- **The ZIP** (from a4fcfc6): 332 files, 10,152,771 bytes, sha256 `1aaf9a05e9503d13b32782ef6119f0dfcb89d536d4ceabbfe2f80f3445a42b4b`, 0 CRs.
+- **The planner on it:** 0 problems, and **1 warning: 303 assets, at most 300**. Each look's wall adds four files; with one look left after the pick, it is 295.
+
+### For Ramin
+
+1. **Pick a look** (a, b or c, light and dark each). The other two go before listing. That also brings the assets under UpFork's 300.
+2. **The 4× CPU budget (16.7 ms) is not met** on the web, and was not met before. At 1× every rail move is now under 20.5 ms, and better than before.
+   - Recommended next: move the rail's own motion to the compositor on the web, with keyframes for the settle once the finger lifts, so a throttled main thread cannot drop frames. That is a larger piece of work.
+   - Alternative: judge motion on a phone, where Reanimated runs it on the UI thread.
+3. **The opening tap** mounts the detail in about 200 ms at 1× before the flight starts. L-H8MN suggests mounting the parts still off screen a frame later. Not done in this round.
+4. **Still open from P8:** filters, the remakes (g01b-back, g04-back), the enlarged fronts, and UpFork's install check (Gesture Handler with `Ref`).
+
+**Lessons: 78 entries in `LESSONS.md`** (31 design, 20 tools, 15 my-mistake, 12 not-in-docs).
