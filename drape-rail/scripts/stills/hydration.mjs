@@ -41,7 +41,9 @@ try {
     page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") said.push(`${m.type()}: ${m.text().slice(0, 160)}`); });
     page.on("pageerror", (e) => said.push(`pageerror: ${e.message.slice(0, 160)}`));
     page.on("response", (r) => { if (r.status() >= 400) said.push(`error: ${r.status()} ${r.url().replace(base, "")}`); });
-    await page.goto(base + url, { waitUntil: "load", timeout: 120000 });
+    // HL_LOOK: the same pages in one of the review's looks (polish)
+    const look = process.env.HL_LOOK ? `${url.includes("?") ? "&" : "?"}look=${process.env.HL_LOOK}` : "";
+    await page.goto(base + url + look, { waitUntil: "load", timeout: 120000 });
     await new Promise((r) => setTimeout(r, 3000));
     // a step and an open in StrictMode, where effects ran twice
     const next = page.locator('.hl-arrow[aria-label="Next piece"]');

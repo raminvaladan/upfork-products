@@ -73,6 +73,26 @@
   font-size: 40px;
 }
 
+/* on a phone the card takes its words' own height: a name in a wider face must stay on one line, or the card
+   changes height from piece to piece (reflow.mjs) */
+[data-look="b"] .hl[data-mode="phone"] .hl-name {
+  font-size: 25px;
+}
+
+/* B's spaced capitals are wide: in a phone's top bar they pushed the bag past the screen's edge at 390 px */
+[data-look="b"] .hl[data-mode="phone"] .hl-switch-item {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+[data-look="b"] .hl[data-mode="phone"] .hl-bar-store {
+  font-size: 22px;
+}
+
+[data-look="c"] .hl[data-mode="phone"] .hl-name {
+  font-size: 26px;
+}
+
 [data-look="b"] .hl-eyebrow,
 [data-look="b"] .hl-counter {
   text-transform: uppercase;
@@ -142,6 +162,11 @@
   font-weight: 380;
   font-variation-settings: "SOFT" 100, "WONK" 0;
   letter-spacing: -0.02em;
+}
+
+/* the words keep one height for every piece (LESSONS 64): C's taller face needs 7 px more for a two-line name */
+[data-look="c"] .hl-swap {
+  min-height: 24.2em;
 }
 
 [data-look="c"] .hl-bar-store {

@@ -62,6 +62,14 @@ try {
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${port}/?theme=${theme}&state=rest&index=${sc.start}`);
     await page.waitForFunction("window.__done");
+    // an endless rail loads the rest of its pieces once the page has loaded: start when every piece is ready, as a
+    // shopper's first fast run of steps would (virtual time outruns the network otherwise)
+    await page.waitForFunction(() => {
+      const pieces = document.querySelectorAll(".hl-piece").length;
+      const imgs = [...document.querySelectorAll(".hl-piece .hl-photo img")];
+      return new Set(imgs.map((i) => i.closest(".hl-piece"))).size === pieces && imgs.every((i) => i.complete && i.naturalWidth > 0);
+    }, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(300);
     await page.evaluate(() => {
       const m = window.__hl;
       m.stop();

@@ -69,9 +69,9 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   const wall = wallBox(g);
   // Which pieces load their pictures, and which ask for the full size. Each only ever turns on: a file once
   // asked for is in the cache.
-  // On an endless rail a piece's place is wrapped (motion.ts), so the piece one step behind the front is the last
-  // one, at the far end: it is in reach as the piece a step back would bring in from the left. It is not in the
-  // first view's pictures: it loads once the page has loaded (seam, below).
+  // On an endless rail a piece's place is wrapped (motion.ts), and every piece comes round sooner or later. Once
+  // the page has loaded, the rest of the rail loads too (seam, below): a fast chain of steps found a piece entering
+  // before its picture was decoded, and it appeared mid-rail. None of it is in the first view's pictures.
   const n = garments.length;
   const inReach = (u: number) => u >= -1 && u <= g.visible + REACH;
   const [load, setLoad] = useState<boolean[]>(() => garments.map((_, i) => inReach(loop ? wrapU(i - start, n) : i - start)));
@@ -145,7 +145,7 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
           }
         }
         painted[i] = { i, u, at: p.at, turn, swing, visible: vis, onArm: p.onArm };
-        if (!loadNow.current[i] && (inReach(u) || (loop && seamRef.current && u - n >= -1))) {
+        if (!loadNow.current[i] && (inReach(u) || (loop && seamRef.current))) {
           loadNow.current = loadNow.current.slice();
           loadNow.current[i] = true;
           upgrade = true;
@@ -190,7 +190,7 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
     },
     [g, garments, colourOf, fmt, wall, rtl, loop, n],
   );
-  // once the page has loaded, the piece a step back would bring in from the left loads too
+  // once the page has loaded, the rest of an endless rail loads too
   useEffect(() => {
     if (seam && lastMotion.current) paintRef.current(lastMotion.current);
   }, [seam]);
