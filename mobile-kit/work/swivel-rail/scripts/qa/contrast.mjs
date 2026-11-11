@@ -54,8 +54,10 @@ for (const scheme of ['light', 'dark']) {
         const [x, y, w, h] = t.r.map(Math.round);
         const d = g.getImageData(x, y, Math.max(1, w), Math.max(1, h)).data;
         const counts = new Map();
+        let own = 0;
         for (let i = 0; i < d.length; i += 4) {
           const far = Math.abs(d[i] - m[0]) + Math.abs(d[i + 1] - m[1]) + Math.abs(d[i + 2] - m[2]);
+          if (far < 30) own++;
           if (far < 90) continue;
           const key = `${d[i] >> 3},${d[i + 1] >> 3},${d[i + 2] >> 3}`;
           counts.set(key, (counts.get(key) || 0) + 1);
@@ -63,6 +65,9 @@ for (const scheme of ['light', 'dark']) {
         let best = null, n = 0;
         for (const [k, v] of counts) if (v > n) { n = v; best = k; }
         if (!best) return { ...t, ratio: null };
+        // A text whose own colour shows nowhere in its box is covered: the chosen size chip's ink
+        // label lies under the sliding mark, which carries its own white copy (2026-11-11).
+        if (own < 3) return { ...t, ratio: null, covered: true };
         const [r, gg, b] = best.split(',').map((v) => (+v << 3) + 4);
         return { text: t.text, size: t.size, ratio: Math.round(ratio(lum(m[0], m[1], m[2]), lum(r, gg, b)) * 100) / 100, fg: t.color, bg: `rgb(${r},${gg},${b})` };
       });

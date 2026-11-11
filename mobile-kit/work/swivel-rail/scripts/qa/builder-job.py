@@ -21,10 +21,12 @@ if src.exists():
     shutil.rmtree(src)
 for rel in ["components", "lib", "demos"]:
     shutil.copytree(product / rel, src / rel)
-# The assets the import plan keeps: every file a require names (the 1x base files), as UpFork hosts them.
+# The assets the import plan keeps: every file a require names, with its @2x and @3x copies since
+# irinlayer 346068d (2026-11-07), as UpFork hosts them; the builder gives each picture the copy for
+# the screen's density.
 assets = {}
 for f in sorted((product / "assets").rglob("*")):
-    if not f.is_file() or "@" in f.name or f.suffix in (".txt",):
+    if not f.is_file() or f.suffix in (".txt",):
         continue
     rel = f.relative_to(product).as_posix()
     url = f"{origin}/{rel}"

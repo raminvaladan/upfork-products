@@ -40,7 +40,7 @@
     },
     "g05": {
       "name": "Idrel hoodie", "kind": "Heavy hoodie", "category": "Knitwear", "price": 79, "hanger": "top",
-      "colourways": { "g05": { "name": "Washed sage", "swatch": "#8F9A84" }, "g05b": { "name": "Washed black", "swatch": "#2A2826" } },
+      "colourways": { "g05": { "name": "Washed sage", "swatch": "#7B8678" }, "g05b": { "name": "Washed black", "swatch": "#363535" } },
       "sizes": [["XS", 6], ["S", 9], ["M", 7], ["L", 5], ["XL", 4]],
       "description": "Heavy brushed-back cotton, garment washed for a soft hand, with a lined hood, flat drawcords and a deep kangaroo pocket.",
       "material": "100% organic cotton.", "care": "Machine wash cold. Do not tumble dry.",
@@ -49,7 +49,7 @@
     },
     "g06": {
       "name": "Bexal half-zip fleece", "kind": "Half-zip fleece", "category": "Knitwear", "price": 89, "hanger": "top",
-      "colourways": { "g06": { "name": "Cream and brown", "swatch": "#E3D9C6" } },
+      "colourways": { "g06": { "name": "Cream and brown", "swatch": "#E4DDCF" } },
       "sizes": [["XS", 4], ["S", 6], ["M", 6], ["L", 3], ["XL", 2]],
       "description": "Deep-pile fleece with a half zip, and brown nylon at the collar, the chest pocket and the cuffs.",
       "material": "Body 100% recycled polyester fleece. Panels 100% nylon.", "care": "Machine wash cold. Line dry.",
@@ -58,7 +58,7 @@
     },
     "g07": {
       "name": "Sarvo shell jacket", "kind": "Technical shell", "category": "Outerwear", "price": 159, "hanger": "top",
-      "colourways": { "g07": { "name": "Cobalt", "swatch": "#2E4FA8" } },
+      "colourways": { "g07": { "name": "Cobalt", "swatch": "#1856BC" } },
       "sizes": [["XS", 3], ["S", 5], ["M", 4], ["L", 4], ["XL", 1]],
       "description": "A light ripstop shell with black shoulder panels, a hood with a toggle, two zipped hip pockets and cuffs you can close.",
       "material": "100% recycled polyamide ripstop.", "care": "Machine wash cold. Tumble dry low to renew the finish.",
@@ -67,7 +67,7 @@
     },
     "g08": {
       "name": "Jorva knit polo", "kind": "Knit polo", "category": "Knitwear", "price": 69, "hanger": "top",
-      "colourways": { "g08": { "name": "Ecru stripe", "swatch": "#E6DDC8" } },
+      "colourways": { "g08": { "name": "Ecru stripe", "swatch": "#D6CDC5" } },
       "sizes": [["XS", 5], ["S", 7], ["M", 6], ["L", 3], ["XL", 2]],
       "description": "A fine cotton knit with thin brown stripes, an open collar with no buttons, and ribbed cuffs and hem.",
       "material": "100% cotton.", "care": "Hand wash cold. Dry flat.",
@@ -76,7 +76,7 @@
     },
     "g09": {
       "name": "Ommer striped shirt", "kind": "Boxy shirt", "category": "Shirts", "price": 64, "hanger": "top",
-      "colourways": { "g09": { "name": "Blue stripe", "swatch": "#7C9BD0" } },
+      "colourways": { "g09": { "name": "Blue stripe", "swatch": "#96ABDD" } },
       "sizes": [["XS", 4], ["S", 6], ["M", 5], ["L", 4], ["XL", 3]],
       "description": "Crisp cotton poplin in a blue and white candy stripe, with a point collar and a straight hem to wear untucked.",
       "material": "100% cotton poplin.", "care": "Machine wash at 30°. Iron warm.",
@@ -85,7 +85,7 @@
     },
     "g10": {
       "name": "Kelmo mohair cardigan", "kind": "Cropped cardigan", "category": "Knitwear", "price": 95, "hanger": "top", "badge": "new",
-      "colourways": { "g10": { "name": "Lilac", "swatch": "#B7A7C7" } },
+      "colourways": { "g10": { "name": "Lilac", "swatch": "#B5A6C0" } },
       "sizes": [["XS", 3], ["S", 4], ["M", 3], ["L", 2], ["XL", 1]],
       "description": "A fluffy mohair blend knitted loose and short, with a round neck and small pearl buttons.",
       "material": "48% mohair, 30% polyamide, 22% wool.", "care": "Hand wash cold. Dry flat.",
@@ -94,7 +94,7 @@
     },
     "g11": {
       "name": "Aveli satin slip dress", "kind": "Slip dress", "category": "Dresses", "price": 110, "hanger": "top",
-      "colourways": { "g11": { "name": "Champagne", "swatch": "#D9C3A0" } },
+      "colourways": { "g11": { "name": "Champagne", "swatch": "#DDCFBF" } },
       "sizes": [["XS", 2], ["S", 5], ["M", 4], ["L", 3], ["XL", 0]],
       "description": "Bias-cut satin that falls to mid calf, on fine adjustable straps, with a cowl at the neck.",
       "material": "100% recycled polyester satin.", "care": "Hand wash cold. Hang to dry.",
@@ -103,7 +103,7 @@
     },
     "g12": {
       "name": "Talve bomber jacket", "kind": "Cropped bomber", "category": "Outerwear", "price": 129, "hanger": "top",
-      "colourways": { "g12": { "name": "Burgundy", "swatch": "#6B2633" } },
+      "colourways": { "g12": { "name": "Burgundy", "swatch": "#471D23" } },
       "sizes": [["XS", 3], ["S", 6], ["M", 4], ["L", 4], ["XL", 2]],
       "description": "A short wool-blend bomber with a ribbed collar, cuffs and hem in the same colour, and two welt pockets.",
       "material": "Shell 60% wool, 40% polyamide. Lining 100% recycled polyester.", "care": "Dry clean, or hand wash cold.",
@@ -121,7 +121,7 @@
     },
     "g14": {
       "name": "Ilvan parachute cargos", "kind": "Parachute trousers", "category": "Trousers", "price": 85, "hanger": "trousers",
-      "colourways": { "g14": { "name": "Khaki", "swatch": "#A59D78" } },
+      "colourways": { "g14": { "name": "Khaki", "swatch": "#857C61" } },
       "sizes": [["XS", 4], ["S", 6], ["M", 5], ["L", 3], ["XL", 2]],
       "description": "Light crinkled nylon with flap pockets on the thighs, an elastic waist and toggle cords at the hems to gather the leg.",
       "material": "100% nylon.", "care": "Machine wash cold. Line dry.",

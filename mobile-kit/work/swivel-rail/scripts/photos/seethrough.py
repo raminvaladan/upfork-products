@@ -16,6 +16,7 @@ Gaps (enclosed holes at least 4% long) are listed too: look at each, they should
 Run: python -I seethrough.py <master.png> [...]
 """
 import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -37,10 +38,25 @@ def see_through(alpha: np.ndarray, reach: float = 3, deep: float = 6) -> tuple[i
     return int((partial & inside).sum()), int((partial & ~near_clear & ~inside).sum())
 
 
-def enclosed(alpha: np.ndarray, gap_len: float = 0.04, mouth_len: float = 0.015, mouth_px: float = 6.0) -> tuple[int, int, int]:
+def clip_band(solid: np.ndarray, tall: int) -> int:
+    """The last row of a clip hanger's band: down to the top edge of the waistband (the first row at
+    least 60% as wide as the widest, for 3% of the height) and 1.5% of the height into it. On g13 and g14 (2026-11-11) the
+    hanger's thin wire meets the waistband there, and the backdrop between wire and cloth showed as
+    1-12 px holes; the cloth itself starts below."""
+    # The hanger's wooden bar is as wide but only a few rows deep: the waistband is the first row that
+    # starts 3% of the height of rows all that wide.
+    wide = solid.sum(1) >= 0.6 * solid.sum(1).max()
+    run = max(1, round(0.03 * tall))
+    top = next(r for r in range(len(wide) - run) if wide[r : r + run].all())
+    return top + round(0.015 * tall)
+
+
+def enclosed(alpha: np.ndarray, gap_len: float = 0.04, mouth_len: float = 0.015, mouth_px: float = 6.0,
+             clip: bool = False) -> tuple[int, int, int]:
     """(specks, gaps, gap px): clear holes the garment surrounds. A gap is what the pipeline keeps
     open: an opening (gap_len long) or a bridged mouth (mouth_len long, within mouth_px of the
-    outside); see pipeline.key."""
+    outside); see pipeline.key. With clip, a hole that starts in a clip hanger's band (clip_band)
+    is the hanger's, not the garment's, and is not counted."""
     solid = alpha >= 128
     # Eight-connected outside: a pixel that touches the backdrop only at a corner is a notch in
     # the antialiased outline, not a hole.
@@ -52,9 +68,12 @@ def enclosed(alpha: np.ndarray, gap_len: float = 0.04, mouth_len: float = 0.015,
     rows = np.flatnonzero(solid.any(1))
     tall = (rows[-1] - rows[0] + 1) if rows.size else 0
     lab, n = ndi.label(holes)
+    band = clip_band(solid, tall) if clip else -1
     specks = gaps = gap_px = 0
     for k, box in enumerate(ndi.find_objects(lab), 1):
         hole = lab[box] == k
+        if box[0].start <= band:
+            continue
         span = max(box[0].stop - box[0].start, box[1].stop - box[1].start)
         near = float(outside[box][hole].min())
         # Padded: on its tight box a hole has no edge to measure from, and a 1 px seam read as wide.
@@ -68,11 +87,17 @@ def enclosed(alpha: np.ndarray, gap_len: float = 0.04, mouth_len: float = 0.015,
 
 
 if __name__ == "__main__":
+    # --clip g13,g14: those garments hang on a clip hanger (catalogue.json "hanger": "trousers").
+    args = sys.argv[1:]
+    clipped: set[str] = set()
+    if args[:1] == ["--clip"]:
+        clipped, args = set(filter(None, args[1].split(","))), args[2:]
     bad = 0
-    for p in sys.argv[1:]:
+    for p in args:
         a = np.asarray(Image.open(p).convert("RGBA"))[..., 3]
         deep, rim = see_through(a)
-        specks, gaps, gap_px = enclosed(a)
+        stem = Path(p).stem
+        specks, gaps, gap_px = enclosed(a, clip=stem.split("-")[0] in clipped)
         bad += deep > 0 or specks > 0
         print(f"{p}: deep {deep}, specks {specks}, gaps {gaps} ({gap_px} px), rim {rim}")
     sys.exit(1 if bad else 0)

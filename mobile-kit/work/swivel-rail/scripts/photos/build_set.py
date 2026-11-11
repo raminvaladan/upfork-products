@@ -116,7 +116,10 @@ def main() -> None:
     if run("match.py", str(masters)):
         sys.exit("match.py failed (see above)")
     gate = sorted(str(p) for p in masters.glob("g*.png") if not p.stem.endswith("-shadow"))
-    if run("seethrough.py", *gate):
+    # Garments on a clip hanger: the gate leaves the hanger's band alone (seethrough.clip_band).
+    cat = json.loads((HERE / "catalogue.json").read_text(encoding="utf8"))["garments"]
+    clip = ",".join(sorted(c for g, v in cat.items() if v.get("hanger") == "trousers" for c in v["colourways"]))
+    if run("seethrough.py", "--clip", clip, *gate):
         sys.exit("V10 gate failed: a master has see-through pixels or specks (see above)")
     if run("pairs.py", str(masters)) not in (0, 2):  # 2: a pair to look at, reported above
         sys.exit("pairs.py failed (see above)")
