@@ -3,11 +3,14 @@
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('C:/Ramin/irinlayer/upfork-products/floodlit-showroom/node_modules/playwright-core');
-const [url, move = 'drag'] = process.argv.slice(2);
+const [url, move = 'drag', ...rest] = process.argv.slice(2);
+const cpu = rest.includes('--cpu') ? +rest[rest.indexOf('--cpu') + 1] : 1;
+const dpr = rest.includes('--dpr') ? +rest[rest.indexOf('--dpr') + 1] : 2;
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11'] });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr });
 await page.goto(url, { waitUntil: 'networkidle', timeout: 180000 });
 await page.waitForTimeout(3000);
+if (cpu > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: cpu });
 await browser.startTracing(page, { categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink', 'cc'] });
 if (move === 'open') {
   const at = await page.evaluate(() => { for (const el of document.querySelectorAll('[aria-label="See the piece"]')) { const r = el.getBoundingClientRect(); const x = r.x + r.width / 2, y = r.y + r.height / 2; const t = document.elementFromPoint(x, y); if (t && (t === el || el.contains(t))) return { x, y }; } return null; });

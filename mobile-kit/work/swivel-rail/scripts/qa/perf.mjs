@@ -1,6 +1,6 @@
 // The performance budgets (§14) on the production build in installed Chrome.
 //
-// node perf.mjs <url> <out.json> [--cpu 4]
+// node perf.mjs <url> <out.json> [--cpu 4] [--dpr 3]
 //   Moves, each driven with the browser's own mouse: a slow drag, a flick, a chevron step, opening
 //   the piece, closing it, and an add that flies to the bag. One sampler records every animation
 //   frame with the rail's position, the sheet's rise, the bag copy's time and the render counts;
@@ -17,8 +17,9 @@ const { chromium } = require('C:/Ramin/irinlayer/upfork-products/floodlit-showro
 const [url, out, ...rest] = process.argv.slice(2);
 const opt = (k, d) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : d; };
 const cpu = +opt('--cpu', '1');
+const dpr = +opt('--dpr', '2');
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=d3d11'] });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr });
 await page.addInitScript(() => {
   window.__turnrailDebug = true;
   const raf = window.requestAnimationFrame.bind(window);
@@ -74,7 +75,7 @@ const measure = async (name, act, settle = 1600) => {
   const long = r.laf.filter((e) => e.d >= 50 && spans.some(([a, b]) => e.t < b && e.t + e.d > a)).map((e) => Math.round(e.d));
   let rt = 0, rs = 0;
   for (const k of moving) { rt += s[k].rt - s[k - 1].rt; rs += s[k].rs - s[k - 1].rs; }
-  const row = { name, moving: moving.length, p50: q(0.5), p95: q(0.95), worst: dts.length ? Math.round(dts[dts.length - 1] * 10) / 10 : null, over50: long.length, longFrames: long, rendersWhileMoving: { turnrail: rt, slots: rs } };
+  const row = { name, moving: moving.length, p50: q(0.5), p95: q(0.95), worst: dts.length ? Math.round(dts[dts.length - 1] * 10) / 10 : null, over33: dts.filter((d) => d > 33).length, over50: long.length, longFrames: long, rendersWhileMoving: { turnrail: rt, slots: rs } };
   console.log(JSON.stringify(row));
   return row;
 };
@@ -88,6 +89,9 @@ const rows = [];
 rows.push(await measure('slow drag (a turn by hand)', () => drag(-150, 1200, 60)));
 rows.push(await measure('flick', () => drag(-180, 70, 5)));
 rows.push(await measure('chevron step (a turn)', () => click('Next piece')));
+// The polish brief's fourth move: a hard fling towards one end of the rail, then back.
+rows.push(await measure('fling to the end', () => drag(-330, 80, 5)));
+rows.push(await measure('fling back', () => drag(330, 80, 5)));
 rows.push(await measure('open the piece (flight)', () => click('See the piece'), 1400));
 rows.push(await measure('close it (flight back)', () => click('Back to the rail'), 1400));
 await click('Medium');
@@ -103,5 +107,5 @@ const idle = await page.evaluate(() => new Promise((done) => {
   setTimeout(() => { mo.disconnect(); done({ rafs: window.__rafs - r0, mutations: n }); }, 4000);
 }));
 console.log('idle', JSON.stringify(idle));
-writeFileSync(out, JSON.stringify({ cpu, url, rows, idle }, null, 1));
+writeFileSync(out, JSON.stringify({ cpu, dpr, url, rows, idle }, null, 1));
 await browser.close();

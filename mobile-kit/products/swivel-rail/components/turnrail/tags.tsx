@@ -1,6 +1,6 @@
-import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import { memo, useRef } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import Animated, { type SharedValue, useAnimatedReaction, useAnimatedStyle } from 'react-native-reanimated';
 
 import type { RailFrame } from './geometry';
 import { cornerOf, useFace, useSkin } from './skin';
@@ -17,6 +17,14 @@ import type { TurnrailColours } from './types';
  */
 
 const DEG = Math.PI / 180;
+const WEB = Platform.OS === 'web';
+/**
+ * Each tag and thread on its own compositor layer (web), as a piece's root is: without one, the 28 of
+ * them moving each frame repainted the rail's layer at 3x, and the drag's p95 rose from 21 to 37 ms.
+ */
+const LAYER = (WEB ? { willChange: 'transform' } : {}) as object;
+/** A plain View on the web (its ref is the element), animated on a phone. */
+const Moving = (WEB ? View : Animated.View) as typeof View;
 /** Below the hanger's neck to the tag's top. */
 const THREAD = 5;
 /** Points down per step from the front, in a bunch: two steps, one column, clear a tag. Less when a
@@ -194,6 +202,7 @@ function Tag({ i, words, boxes, sizes, colours, maxScale }: { i: number; words: 
   // The tag: placed with its top at the layout's point, swung a little with its piece, narrowed by
   // its turn about its own centre.
   const tag = useAnimatedStyle(() => {
+    if (WEB) return {};
     const b = boxes.value[i];
     if (!b || !b.on || b.h === 0) return { opacity: 0, transform: [{ translateX: -999 }] };
     return { opacity: 1, transform: [{ translateX: b.cx - BOX / 2 }, { translateY: b.y }, { rotate: `${b.psi * 0.6}deg` }, { scaleX: b.sx }] };
@@ -202,6 +211,7 @@ function Tag({ i, words, boxes, sizes, colours, maxScale }: { i: number; words: 
   const compactOn = useAnimatedStyle(() => ({ opacity: boxes.value[i]?.full ? 0 : 1 }));
   // The thread: from the hanger's neck to the tag's hole.
   const thread = useAnimatedStyle(() => {
+    if (WEB) return {};
     const b = boxes.value[i];
     if (!b || !b.on || b.h === 0) return { opacity: 0, transform: [{ translateX: -999 }] };
     const dx = b.cx - b.nx;
@@ -209,12 +219,45 @@ function Tag({ i, words, boxes, sizes, colours, maxScale }: { i: number; words: 
     const len = Math.max(0, Math.sqrt(dx * dx + dy * dy));
     return { opacity: 0.45, transform: [{ translateX: b.nx }, { translateY: b.ny }, { rotate: `${-Math.atan2(dx, dy)}rad` }, { scaleY: len / THREAD_LEN }] };
   });
+  // On the web, the tag and its thread write their transforms to their elements directly, and only
+  // when they changed (as a piece's root does: piece.tsx). A phone keeps the mappers above.
+  const tagRef = useRef<View>(null);
+  const threadRef = useRef<View>(null);
+  if (WEB) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- WEB is fixed for the app's life.
+    useAnimatedReaction(
+      () => {
+        const b = boxes.value[i];
+        if (!b || !b.on || b.h === 0) return '';
+        const dx = b.cx - b.nx;
+        const dy = b.y + 4 - b.ny;
+        const len = Math.sqrt(dx * dx + dy * dy);
+        return `translate(${b.cx - BOX / 2}px, ${b.y}px) rotate(${b.psi * 0.6}deg) scaleX(${b.sx})|translate(${b.nx}px, ${b.ny}px) rotate(${-Math.atan2(dx, dy)}rad) scaleY(${len / THREAD_LEN})`;
+      },
+      (v, was) => {
+        if (v === was) return;
+        const t = tagRef.current as unknown as { style: Record<string, string> } | null;
+        const h = threadRef.current as unknown as { style: Record<string, string> } | null;
+        if (!t || !h) return;
+        if (!v) {
+          t.style.opacity = '0';
+          h.style.opacity = '0';
+          return;
+        }
+        const bar = v.indexOf('|');
+        t.style.transform = v.slice(0, bar);
+        h.style.transform = v.slice(bar + 1);
+        t.style.opacity = '1';
+        h.style.opacity = '0.45';
+      },
+    );
+  }
   const paper = { backgroundColor: colours.tag, borderColor: colours.line, borderRadius: corner };
   const ink = { color: colours.tagInk };
   return (
     <>
-      <Animated.View style={[styles.thread, { backgroundColor: colours.tagInk }, thread]} />
-      <Animated.View style={[styles.tag, tag]}>
+      <Moving ref={threadRef} style={(WEB ? [styles.thread, { backgroundColor: colours.tagInk }] : [styles.thread, { backgroundColor: colours.tagInk }, thread]) as never} />
+      <Moving ref={tagRef} style={(WEB ? styles.tag : [styles.tag, tag]) as never}>
         <Animated.View style={[styles.side, compactOn]}>
           <View testID={`tag-${i}`} style={[styles.paper, paper]} onLayout={measure(0)}>
             <View style={[styles.hole, { backgroundColor: colours.surface, borderColor: colours.line }]} />
@@ -229,7 +272,7 @@ function Tag({ i, words, boxes, sizes, colours, maxScale }: { i: number; words: 
             {words.mark ? <Text maxFontSizeMultiplier={maxScale} style={[styles.mark, face('500'), ink]}>{words.mark}</Text> : null}
           </View>
         </Animated.View>
-      </Animated.View>
+      </Moving>
     </>
   );
 }
@@ -237,8 +280,8 @@ function Tag({ i, words, boxes, sizes, colours, maxScale }: { i: number; words: 
 const styles = StyleSheet.create({
   layer: { zIndex: 1000 },
   // A fine cotton thread: drawn faint, so a long one reads as a string, not a line across the clothes.
-  thread: { position: 'absolute', left: 0, top: 0, width: 0.75, height: THREAD_LEN, opacity: 0, transformOrigin: 'top' },
-  tag: { position: 'absolute', left: 0, top: 0, width: BOX, transformOrigin: 'top' },
+  thread: { position: 'absolute', left: 0, top: 0, width: 0.75, height: THREAD_LEN, opacity: 0, transformOrigin: 'top', ...LAYER },
+  tag: { position: 'absolute', left: 0, top: 0, width: BOX, transformOrigin: 'top', ...LAYER },
   side: { position: 'absolute', left: 0, right: 0, top: 0, alignItems: 'center' },
   paper: { borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 6, paddingTop: 4, paddingBottom: 2, alignItems: 'center' },
   paperFull: { paddingHorizontal: 8, paddingTop: 7, paddingBottom: 4, alignItems: 'flex-start' },

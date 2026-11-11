@@ -11,9 +11,10 @@
 
 /**
  * Critically damped (damping = 2 sqrt(stiffness) for mass 1), so it never overshoots a piece. One
- * step settles in about 650 ms: inside the 550-750 ms of §7.3.
+ * step settles in about 700 ms: inside the 550-750 ms of §7.3, and a touch softer on landing than
+ * the first 650 (polish §2: an eased landing, never a stop). Arrow steps use the same spring.
  */
-export const SNAP = { stiffness: 104, damping: 20.4, mass: 1, restDisplacementThreshold: 0.002, restSpeedThreshold: 0.004 };
+export const SNAP = { stiffness: 90, damping: 18.97, mass: 1, restDisplacementThreshold: 0.002, restSpeedThreshold: 0.004 };
 /** Reduced motion: no spring, a short settle (§12). */
 export const REDUCED = { duration: 160 };
 /** How far a flick carries, in seconds of its speed: a flick at 6 steps a second goes about 2. */
@@ -39,14 +40,18 @@ export function trackedSpeed(samples: number[]): number {
   return dt > 0 ? ((x1 - samples[k]) / dt) * 1000 : 0;
 }
 
-/** Pendulum constants: about 1.3 swings a second, damped to rest in about 900 ms (§7.3). */
+/**
+ * Pendulum constants: about 1.3 swings a second. Damped at 0.68 of critical, a garment's second
+ * swing is about 5% of its first: one small swing on landing (polish §2), where 0.5 rocked it back
+ * by a fifth.
+ */
 export const SWING = {
   omega: 2 * Math.PI * 1.3,
-  zeta: 0.5,
+  zeta: 0.68,
   /** Degrees a garment hangs back per point per second squared of its hook's acceleration. */
   gain: 0.0061,
   /** Never more than this many degrees. */
-  max: 3.2,
+  max: 2.6,
   /** Frames of delay per step from the front: the push travels outwards. */
   delayPerStep: 2,
 };

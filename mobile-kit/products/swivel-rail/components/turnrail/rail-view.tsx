@@ -99,7 +99,7 @@ type Props = {
 /** The rail with every piece on it, placed by one function of the rail's position (geometry.ts). */
 export const RailView = memo(RailViewImpl);
 
-function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, hideFrontTag, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion, mount, screen, onFrontLoad, tagBoxes, tagSizes }: Props) {
+function RailViewImpl({ garments, colourways, width, height, layout, railPos, settle, model, colours, scheme, dir = 'ltr', frontOnly, formatPrice, marks, tagFont, pool = true, swing, frames: given, geos: givenGeos, hide, reduceMotion, mount, screen, onFrontLoad, tagBoxes, tagSizes }: Props) {
   const ownGeos = useMemo(
     () => givenGeos ?? garments.map((g, i) => pieceGeometry(g, colourways?.[i] ?? 0, layout, frontOnly)),
     [givenGeos, garments, colourways, layout, frontOnly],
@@ -137,9 +137,7 @@ function RailViewImpl({ garments, colourways, width, height, layout, railPos, se
             side={frontOnly ? undefined : cw.side}
             colours={colours}
             scheme={scheme}
-            tag={tagBoxes ? undefined : tags[i]}
             tagFont={tagFont}
-            hideFrontTag={hideFrontTag}
             big={layout.ptPerCm > RAIL_PICTURE_PT_PER_CM + 0.01}
             swing={swing}
             hide={hide}
