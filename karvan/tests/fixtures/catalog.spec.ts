@@ -305,6 +305,20 @@ test.describe("the builder", () => {
     await expect(page.locator("#tb-summary-en")).toBeVisible()
   })
 
+  test("a Persian edit saves and lands on the Persian overview, not the English one", async ({ page }) => {
+    test.setTimeout(240_000)
+    await prepare(page)
+    await page.goto(`/fa/admin/tours/${KYOTO}/edit`)
+    await builderReady(page)
+    await page.locator("#tb-title-fa").fill("رنگ‌های پاییز کیوتو")
+    await step(page, "review")
+    await page.locator("[data-wizard-submit]").click()
+    await page.locator("[data-diff-confirm]").click()
+    await page.waitForURL(new RegExp(`/fa/admin/tours/${KYOTO}$`), { timeout: 60_000 })
+    await expect(page.locator("html")).toHaveAttribute("lang", /^fa/)
+    await expect(page.locator("h1").first()).toContainText("رنگ‌های پاییز کیوتو")
+  })
+
   test("an edit's diff shows exactly what changed, and the save writes it", async ({ page }) => {
     test.setTimeout(240_000)
     await prepare(page)
@@ -377,10 +391,11 @@ test.describe("the builder", () => {
     // KarvanImage crops the cover by the tour's own focal point.
     const cover = page.locator(`.cat-photos [data-photo="${order[0]}"] img`).first()
     await expect(cover).toHaveCSS("object-position", "26% 75%")
-    // The preview draws the alt text the page will print.
+    // The preview draws the alt text the page will print, and the tour page's own gallery crops the cover at the chosen point.
     await page.goto(`/admin/preview/tours/${KYOTO}`)
     await page.locator('[data-tour-preview="ready"]').waitFor({ timeout: 90_000 })
     await expect(page.locator('img[alt="Maple leaves over a temple roof in Kyoto"]').first()).toBeAttached()
+    await expect(page.locator('[data-gallery-photo="0"] img').first()).toHaveCSS("object-position", "26% 75%")
     await page.goto(`/fa/admin/preview/tours/${KYOTO}`)
     await page.locator('[data-tour-preview="ready"]').waitFor({ timeout: 90_000 })
     await expect(page.locator('img[alt="برگ‌های افرا روی بام معبدی در کیوتو"]').first()).toBeAttached()

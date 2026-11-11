@@ -1,7 +1,7 @@
 "use client"
 
 import { useLocale, useTranslations } from "next-intl"
-import { useRouter } from "next/navigation"
+import { useRouter } from "@/lib/i18n/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useForm, useWatch, type FieldErrors, type Resolver } from "react-hook-form"
 import { toast } from "sonner"

@@ -26,12 +26,14 @@ function PhotoButton({
   priority,
   onOpen,
   label,
+  focal,
 }: {
   id: string
   alt: string
   index: number
   sizes: string
   priority?: boolean
+  focal?: readonly [number, number]
   onOpen: (index: number) => void
   label: string
 }) {
@@ -44,7 +46,7 @@ function PhotoButton({
       className="gallery-photo"
       data-gallery-photo={index}
     >
-      <KarvanImage id={id} alt={alt} sizes={sizes} ratio="fill" priority={priority} className="absolute inset-0" />
+      <KarvanImage id={id} alt={alt} sizes={sizes} ratio="fill" priority={priority} focal={focal} className="absolute inset-0" />
     </button>
   )
 }
@@ -61,6 +63,7 @@ export function TourGallery({
   alts,
   route,
   routeLabel,
+  focal,
 }: {
   tourId: string
   slug: string
@@ -69,6 +72,8 @@ export function TourGallery({
   alts: string[]
   route: DayStop[]
   routeLabel: string
+  /** The tour's own crops by photo id (P7c's media step); a photograph without one keeps its own focal point. */
+  focal?: Readonly<Record<string, readonly [number, number]>>
 }) {
   const t = useTranslations("tour.gallery")
   const locale = useLocale() as Locale
@@ -97,6 +102,7 @@ export function TourGallery({
           <li key={id} className={index === 0 ? "tour-gallery-main" : undefined}>
             <PhotoButton
               id={id}
+              focal={focal?.[id]}
               alt={alts[index] ?? ""}
               index={index}
               priority={index === 0}

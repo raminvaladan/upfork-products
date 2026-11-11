@@ -3970,3 +3970,15 @@ await page.addInitScript({ path: ".cache/p6b/cover-init.js" })
 - fix: `Sortable` (`components/admin/catalog/builder/sortable.tsx`): `onPointerEnter` and focus only call `load()`; the swap waits for a `pointerover`, `focus` or `touchstart` whose target is inside `[data-drag-handle]`. The QA script's pointer drag waits for `data-sortable="live"` after pointing at the handle, as the spec already did.
 - check: the same probe on the next build: the first click opens the picker; the pin state's sheets without the setup's timeout; the media and itinerary spec tests (keyboard and pointer) and their ten-fold runs.
 - evidence: the probe's readings (first click lost, second opens; with a pause, opens) on build #10, and the matrix logs of builds #8 to #10.
+
+## P7c.12 — Publishing a tour from the Persian builder landed on the English overview: the router came from `next/navigation`, which pushes a path as it is
+- kind: my-mistake
+- rule: In a next-intl app, every client navigation uses the router from `@/lib/i18n/navigation` (next-intl's `createNavigation`), never `useRouter` from `next/navigation`, whenever the path is built without its locale (`hrefFor(route, { params })`). Grep for `from "next/navigation"` with `useRouter` before a phase ends: only `notFound`, `redirect` on the server and the hooks that read belong there.
+- applies_to: next-intl@4, other: any `router.push(hrefFor(...))` after a save
+- packages: next 16.4.3, next-intl 4.14.9
+- assumed: `router.push` on a page under `/fa/...` stays in Persian, as the console's links do (they are `IntentLink`, which is next-intl's `Link`).
+- happened: The orchestrator's re-run of 1033f02 built a whole tour at `/fa/admin/tours/new` and pressed Publish: it saved and published, and the browser went to `/admin/tours/tr-orchestrator-coast-walk`, in English. The builder's two pushes (`builder-page.tsx`, after an edit and after a new tour) and P7b's wizard (`wizard-page.tsx`, after a new booking and an edit) all had it; P7b copied it first and I copied P7b's wizard shape.
+- why: `next/navigation`'s router knows nothing of the locale prefix; next-intl's adds the current one to a path without it. English is the unprefixed default, so every English spec passed.
+- fix: both files import `useRouter` from `@/lib/i18n/navigation` (the shell, the top bar, the palette and the dashboard's widget already did). No other `next/navigation` router is left in `src`; the console's `window.open` and `location.assign` calls already pass `locale` to `hrefFor`.
+- check: two specs that save in Persian and wait for the Persian address: the builder's edit lands on `/fa/admin/tours/<id>` (`catalog.spec.ts`), P7b's wizard edit on `/fa/admin/bookings/<ref>` (`ops.spec.ts`).
+- evidence: the orchestrator's screenshot `p7c-try/fa-built-overview.png` (English overview after a Persian publish) and the two specs on the fix commit's fixture build.

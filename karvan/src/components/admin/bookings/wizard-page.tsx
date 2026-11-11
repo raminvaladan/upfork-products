@@ -2,7 +2,7 @@
 
 import { Check, Search, UserPlus } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { useRouter } from "next/navigation"
+import { useRouter } from "@/lib/i18n/navigation"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Controller, useForm, useWatch, type FieldErrors, type Resolver, type UseFormReturn } from "react-hook-form"
 import { toast } from "sonner"

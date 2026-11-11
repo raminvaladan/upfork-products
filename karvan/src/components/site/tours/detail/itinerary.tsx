@@ -44,12 +44,14 @@ function DayCard({
   active,
   total,
   onActivate,
+  focal,
 }: {
   day: TourDay
   extras: readonly TourExtra[]
   active: boolean
   total: number
   onActivate: () => void
+  focal?: readonly [number, number]
 }) {
   const t = useTranslations("tour.itinerary")
   const locale = useLocale() as Locale
@@ -73,6 +75,7 @@ function DayCard({
         <div className="tour-day-photo">
           <KarvanImage
             id={day.photoId}
+            focal={focal}
             alt=""
             sizes="(min-width: 640px) 8rem, 92vw"
             ratio="fill"
@@ -227,11 +230,14 @@ export function Itinerary({
   extras,
   routeLabel,
   pdf,
+  focal,
 }: {
   days: readonly TourDay[]
   extras: readonly TourExtra[]
   routeLabel: string
   pdf: ItineraryPdfFacts
+  /** The tour's own crops by photo id, for the days' pictures (P7c). */
+  focal?: Readonly<Record<string, readonly [number, number]>>
 }) {
   const t = useTranslations("tour.itinerary")
   const locale = useLocale() as Locale
@@ -333,6 +339,7 @@ export function Itinerary({
                   total={days.length}
                   active={active === day.day}
                   onActivate={() => select(day.day)}
+                  focal={focal?.[day.photoId]}
                 />
               ))}
             </ol>

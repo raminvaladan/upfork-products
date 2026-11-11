@@ -197,6 +197,7 @@ export function TourPageContent({ data, locale, t: tt, f: ff, preview = false }:
               alts={data.photoAlts}
               route={route}
               routeLabel={routeLabel}
+              focal={data.focal}
             />
           </div>
 
@@ -314,6 +315,7 @@ export function TourPageContent({ data, locale, t: tt, f: ff, preview = false }:
                       <KarvanImage
                         id={item.photoId}
                         alt={item.alt}
+                        focal={data.focal?.[item.photoId]}
                         sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 92vw"
                         ratio="fill"
                         className="absolute inset-0"
@@ -336,6 +338,7 @@ export function TourPageContent({ data, locale, t: tt, f: ff, preview = false }:
                   days={data.itinerary}
                   extras={data.extras}
                   routeLabel={routeLabel}
+                  focal={data.focal}
                   pdf={{
                     slug: data.slug,
                     title: data.title,

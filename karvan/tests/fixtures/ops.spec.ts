@@ -511,6 +511,25 @@ test.describe("the wizard", () => {
     const overlay = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}"), OVERLAY)
     expect(overlay.collections.bookings.patched[booking.id]).toMatchObject({ singleRooms: booking.singleRooms + 1, pricing: { adjustmentCents: -2500, reason: "Late room change" } })
   })
+
+  test("a Persian edit saves and lands on the Persian booking page, not the English one", async ({ page }) => {
+    test.setTimeout(240_000)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await prepare(page)
+    resetOverlay()
+    const booking = live().bookings.find((item) => ["deposit_paid", "fully_paid", "confirmed"].includes(item.status) && item.startDate > addDays(TODAY, 20) && item.adults >= 2 && item.singleRooms === 0 && !item.pricing) as Booking
+    await page.goto(`/fa/admin/bookings/${booking.id}/edit`)
+    await page.locator("[data-wizard]").waitFor({ timeout: 60_000 })
+    await page.locator("[data-wizard-next]").click()
+    await page.locator("[data-wizard-next]").click()
+    await page.locator('[data-stepper="singleRooms"] button').last().click()
+    for (let at = 0; at < 4; at++) await page.locator("[data-wizard-next]").click()
+    await page.locator("[data-wizard-submit]").click()
+    await page.locator("[data-diff-review]").waitFor()
+    await page.locator("[data-diff-confirm]").click()
+    await page.waitForURL(new RegExp(`/fa/admin/bookings/${booking.id}$`), { timeout: 60_000 })
+    await expect(page.locator("html")).toHaveAttribute("lang", /^fa/)
+  })
 })
 
 // ---- A booking's page (row 52) -----------------------------------------------------------------------------------------------
