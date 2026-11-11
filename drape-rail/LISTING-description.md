@@ -4,9 +4,9 @@ It is made for a small edit of 8 to 20 pieces, not for a catalogue grid.
 
 ## What a shopper can do
 
-- Move along the rail with the arrows, the arrow keys, a drag or a flick, or click a waiting piece to bring it to the front. Several steps chain into one smooth move.
+- Move along the rail with the arrows, the arrow keys, a drag or a flick, or click a waiting piece to bring it to the front. Several steps chain into one smooth move. The rail is endless: after the last piece comes the first, and the queue behind the front is always full. You can turn that off.
 - Point at a waiting piece to see its name and price beside it, while the panel stays on the piece in front.
-- Choose a colour (a clean crossfade between aligned pictures) and a size, with stock and a size guide in centimetres and inches, and add to the bag.
+- Choose a colour (a clean crossfade between aligned pictures) and a size, with stock and a size guide in centimetres and inches, and add to the bag. The button says what it will do, with the price, and confirms on itself.
 - Open a piece: the rest of the rail steps aside, and its own view opens with the worn, back and close-up pictures, a zoom, its material and care.
 - Go to the accessory tray: pieces lift with their shadow under the pointer, and a chosen piece stays lifted while its panel is open.
 - Use the bag: quantities, remove, subtotal and a checkout callback.
@@ -23,12 +23,12 @@ It is made for a small edit of 8 to 20 pieces, not for a catalogue grid.
 
 ## For developers
 
-- React 19, no CSS framework and no 3D library: the room is DOM and CSS transforms, and the pictures are plain img elements. 20.4 KB of JavaScript gzipped, plus a 7.4 KB stylesheet.
+- React 19, no CSS framework and no 3D library: the room is DOM and CSS transforms, and the pictures are plain img elements. 21.5 KB of JavaScript gzipped, plus an 8.1 KB stylesheet.
 - Works in Next.js (server-rendered, StrictMode, no hydration warnings) and in a plain Vite app.
 - Controlled or uncontrolled: the open piece, the category and the bag. The open piece can live in the address, with back and deep links.
 - Hooks for your shop: add to bag (a rejected promise shows that it failed), checkout, saved pieces, labels, price formatting and an accent colour.
 - A plain mapper from Shopify products, with no network calls.
-- Measured on a production build in Chrome: about 870 KB of pictures for the first view at 1440 px, LCP about 1.0 s on fast 4G, no layout shift, steps, colours and sizes answered in 24 to 88 ms, frames at 60 per second during moves on a laptop's integrated graphics, and no animation frames while idle.
+- Measured on a production build in Chrome: about 850 KB of pictures for the first view at 1440 px, LCP about 1.0 s on fast 4G, no layout shift, steps, colours and sizes answered in 24 to 88 ms, frames at 60 per second during moves on a laptop's integrated graphics, and no animation frames while idle.
 
 ## Your pictures
 

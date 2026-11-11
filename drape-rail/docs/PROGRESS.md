@@ -747,6 +747,112 @@ While a place is a stand-in it still shows its source's data, so the shipped dat
 
 **Lessons:** 75 in all (eight in P8: 68 to 75).
 
+## Polish round: Ramin's review of P8 (2026-11-11)
+
+From the brief `prompt/component/hangline-polish-brief.md`. Ramin's words, verbatim:
+
+> عکس کلاه بخشی از بک گراند دور کلاه دیده میشه خودت زوم کنی موتوجه میشی خوب جدا نشه از عکس اصلی میله رگال دندونه دندونه هست باید درست دکمه ها اصلا حرفه ای نیست پالت رنگ خیلی بده و لباسها با اسکرول نباید تمام بشه باید یه لوپ نامحدود باشه گزینه اول بره پشت گزینه آخر که رگال خالی نشه بلکه تکرار بشه
+
+**Commits** (not pushed): `b4f0d84` part 2, the rod; `6ff0e9a` part 1, the cut-outs; `4ce2ce1` part 3, the endless rail; `8cd0a10` part 5, the controls; `1b5cd43` part 4, the palette as three looks; `9ec9636`, fixes from the full check run; then this round's results, the ZIP and LISTING.
+
+### 2. A smooth rod
+
+- **Cause:** Chrome draws the edges of a 3D-turned box without smoothing. A clear margin inside the box, the bars in a world of their own, and a conic gradient (Chrome resolves a span of a quarter of a degree to one colour) all failed (LESSONS 76).
+- **Fix:** each bar is a round tube projected by the room's camera and drawn flat: two straight edges that meet at its vanishing point, the shading in wedges through that point, one smooth clip for the outline. The steel is one layer between the wall and the pieces; each hook's curl stops at the bar's top edge, where it would pass behind it. The arm's cap stays with the pieces, in front of the front hook.
+- **Found on the way:** Firefox drew no hooks at all, since P1: an untransformed SVG inside a preserve-3d piece is skipped. Now a transform of its own, for Firefox only (LESSONS 77). Playwright's WebKit on Windows flattens the whole 3D room, before and after, so Safari on a Mac stays untested.
+- **Proof:** `docs/polish-rod-before-after.png`: Chrome, day and night, DPR 1, 1.25, 1.5, 2 and 3, the same places at 400%, before and after. Also smooth in Edge and Firefox 141, the small rail, the section, right to left and the phone (`.review/rod/`).
+
+### 1. Clean cut-outs
+
+- **Cause:** the hat's own cast shadow was keyed as material. It is darker than the backdrop but has the backdrop's colour. Each edge was also solved against the backdrop fitted to the whole frame, not against what lies beside it (LESSONS 78).
+- **Fix, in the pipeline:**
+  - a per-file `shadow` limit: neutral shade is backdrop, kept out of the piece and out of the backdrop's refit;
+  - each edge is solved against the local backdrop;
+  - a wider solved band for the mohair.
+- **Audit:** all 54 cut-outs, every view, at 300% on the day wall, the night wall, the tray and both plates (`scripts/photos/audit_edges.py`, `.review/edges/before/` and `after/`).
+  - Fixed: the hat's band; the shadows of a02, a04 and a06; the shaded gaps between the legs in the worn views and beside g12's and g14's sleeves; the grey in g10's fuzz (fringe score 17.8% → 0.6%).
+  - The hat before and after: `docs/polish-hat-before-after.png`.
+- **For a remake** (the pipeline cannot separate these; kept as the best it gives):
+
+| File | What is wrong | What a remake needs |
+|---|---|---|
+| `a06-top` | the rings' outer edge keeps grey specks: silver on grey | a backdrop that differs from silver (darker, or coloured) |
+| `g13-front`, `g13-back`, `g14-front`, `g14-back` | the clip hangers' clips and thin rods keep patches of grey: grey steel on grey | the same, on a backdrop unlike steel |
+| `g04-front`, `g04-back`, `g04-worn` | light denim from the old 784 px source: a speckled, ragged edge | the larger front asked for at P8, and the same for back and worn |
+| `g01b-front`, `g12-front` | a few grey bits under the zip's pull, below the hem | a cleaner hem, or the pull inside the hem |
+| `a02-top` | small grey scraps between the chain's links | optional: a chain laid on a darker backdrop |
+| `a05-top` | a white line along one temple, perhaps the frame's own highlight | optional |
+
+### 3. An endless rail
+
+- **Design:** one position runs on past the ends. Each piece has one place, wrapped round a seam that lies where nothing is seen: just past the left exit, and past the last place drawn, in the wall's tone. A piece that leaves at the front rejoins behind the last one and comes forward out of the depth; no piece is drawn twice. The `loop` prop, default true, is in the README (LESSONS 79).
+- **Inputs:** drag, fling, wheel, arrows, keys (Home and End added), and a tap on a queued piece all cross the seam. No arrow is ever disabled. The counter cycles 14 / 14 → 1 / 14 and rolls the way the rail went.
+- **After load:** on an endless rail every piece comes round, so once the page has loaded, the rest of the rail loads too (two pieces, 79 KB with the piece a step back), outside the first view (LESSONS 82).
+- **Proof:** `motion.mjs` has four new scenarios (30 Next, 30 Previous, a fling across the seam each way) and three new rules on every frame (no pop, no jump, a full queue at rest).
+  - 0 problems at 1440 × 900 and 390 × 844, day and night.
+  - The queue is 11 at every rest on a laptop and 6 on a phone, and never under 10 in a laptop move.
+  - `flows.mjs` has 6 new checks.
+  - Films (animated WebP, 20 fps): `docs/polish-films/` (16 files: four scenarios × two sizes × day and night).
+
+### 5. The controls, one family
+
+- **Ramin:** "the buttons are not professional at all".
+- **The scale:** one set of tokens for corner, heights (52 and 44 px), type and the primary's colours.
+- **The primary:** solid at rest. "Choose a size" is an invitation, and a click nudges the sizes forward. Ready, it reads "Add to bag · €149"; added, it turns to an outline with a drawn check.
+- **The rest:**
+  - sizes are chips, with a struck diagonal when sold out;
+  - the arrows are one pair, with the rail's place drawn on the counter's hairline;
+  - the switch, the bag, back, the views, save and "Wear it with" use the same type;
+  - every control has a hover, a press and a focus ring in the accent.
+- **The pull cord** now switches day and evening (it did nothing).
+- **Sheets:** `docs/polish-states-a.png`, `-b.png`, `-c.png`, made from real hovers, presses and keyboard focus (`scripts/stills/states.mjs`) (LESSONS 80).
+
+### 4. The palette, as three looks
+
+| Look | Idea | Day | Night |
+|---|---|---|---|
+| **A, Gallery** (my pick, the defaults) | a warm ivory plaster in gallery light, ink type, one brass note | ivory wall, ink, brass | a warm lamp on deep warm graphite |
+| **B, Chalk** | a bright chalk wall in cool daylight, black on white, square edges and spaced capitals | chalk wall, black | a cool spot on blue-black |
+| **C, Clay** | a warm clay wall that makes the pale pieces glow, a soft serif, rounded controls in espresso | clay wall, espresso | an amber lamp on umber |
+
+- **How they are built:** B and C are token blocks in `registry/ellund/looks.css`. Once you pick, that block moves into `hangline.css` and the file is deleted. The tray is tinted under its pieces, never filtered (LESSONS 81).
+- **Contrast** (real pixels, 22 states per look, 0 failures). Lowest:
+
+| Look | Day | Night |
+|---|---|---|
+| A, Gallery | 5.82:1 | 6.23:1 |
+| B, Chalk | 6.33:1 | 6.39:1 |
+| C, Clay | 5.58:1 | 6.34:1 |
+
+- **Each look's faces are also layout:** on a phone, B's and C's wider faces wrapped the longest name, so their phone names are 25 and 26 px. B's spaced capitals pushed the bag past the edge at 390 px, so its phone bar is tighter. C's taller face needed 7 px more room for a two-line name (LESSONS 82).
+- **Sheet:** `docs/polish-looks.png`: the three looks, day and night, the rail at rest, the piece open and the tray, at 1440 × 900 and 390 × 844.
+- **Links on :6900:** `/?look=a`, `/?look=b`, `/?look=c`, each with `&theme=dark`, and with `&demo=section`, `&demo=small` or `&dir=rtl`.
+
+### Checks, on the final code, one clean run per look
+
+| Check | A, Gallery | B, Chalk | C, Clay |
+|---|---|---|---|
+| everywhere (14 sizes, touch, RTL, reduced motion, keyboard, axe) | 199/199 | 199/199 | 199/199 |
+| flows, day / night | 47/47, 47/47 | 47/47, 47/47 | 47/47, 47/47 |
+| motion, day / night (11 scenarios, 4 of them the loop) | 0 problems, 0 problems | 0, 0 | 0, 0 |
+| reflow | 24/24 | 24/24 | 24/24 |
+| contrast, 22 states, lowest day / night | 5.82, 6.23 | 6.33, 6.39 | 5.58, 6.34 |
+| hydration (dev :6901, StrictMode) | 12/12 | 12/12 | 12/12 |
+| no JavaScript (production :6900) | 8/8 | 8/8 | 8/8 |
+
+Vite: 12/12 (the plain component, which is look A). check-words: none found.
+
+- **How the run went:** three of these runs crashed on a timeout while other work ran beside them: my own earlier batches, which had survived being stopped, and Karvan's and Turnrail's tests. Each was run again on the final code, alone.
+- **Two layout faults found in looks B and C** were fixed (LESSONS 82).
+
+- **First view** (production build, unique files, as at P8): 853 KB at 1440 × 900 (P8: 867; budget 900) and 919 KB at 390 × 844 at 3x (P8: 927), the same in every look. Once the page has loaded, the rest of the endless rail follows: 200 KB on a laptop, 786 KB on a phone at 3x.
+- **Speed:** production build, the machine at 64% with other sessions' tests:
+  - LCP 0.96 to 1.34 s at 1440, 1.10 to 1.36 s on a phone, and 2.96 to 3.64 s on a phone with a 4x slower CPU (still not met; P8 2.6 to 3.3);
+  - in three passes: steps 40 to 104 ms, a drag 48, colour 40, size 24, open 96, close 56, the pan 112;
+  - one first step took 824 ms, once, while those tests ran; it measured 104 and 40 ms in the two passes after;
+  - frames p95 16.8 to 33 ms, and no frames while idle.
+- **ZIP:** repacked from the round's last code and docs commit; its sha256, and what UpFork's importer and scan made of it, are in `LISTING.md`.
+
 ## For Ramin: choices made without asking, each easy to undo
 
 - **The listing:**
@@ -785,12 +891,31 @@ While a place is a stand-in it still shows its source's data, so the shipped dat
 - **The pictures in git** (P8):
   - **Chosen:** every size of every picture is committed (`public/hangline/`, 29 MB), as in P7, so a clone runs as it is. The importer takes only the WebP files the data names. Nothing reads the AVIF copies today: they are 10 MB of the 29 (184 files), kept for a shop that wants to serve them.
   - **Alternative:** commit only the WebP files and the masks, about 19 MB, and leave the AVIF to the pipeline.
-- **Left as it is:** `@fontsource-variable/fraunces` is still in `devDependencies`, unused since P1. Removing it needs a fresh install, so it waits for your word.
+- **The look** (polish):
+  - **Chosen:** A, Gallery, as the defaults.
+  - **Alternative:** B or C. Move its block from `registry/ellund/looks.css` into `hangline.css` and delete the file; with B the serif's font import can go, and with C Fraunces stays.
+- **The endless rail** (polish):
+  - **Chosen:** on by default (`loop`). Once the page has loaded, the rest of the rail loads too.
+  - **Alternative:** `loop={false}`, or load pieces only as they come near. That saves 200 KB on a laptop and 786 KB on a phone at 3x after the page has loaded, but a fast run of steps can then show a piece late.
+- **The steel** (polish):
+  - **Chosen:** a round tube drawn flat. The arm is now as thick as the rail; before, its underside made it look about twice as wide.
+  - **Alternative:** a thicker arm, which is one number.
+- **The primary's words** (polish):
+  - **Chosen:** "Add to bag · €149".
+  - **Alternative:** without the price.
+- **The pull cord** (polish):
+  - **Chosen:** it switches the store between day and evening.
+  - **Alternative:** the theme by query only, as before.
+- **The `accent` prop** (polish):
+  - **Chosen:** its default is the stylesheet's token (brass in look A), not `#7A2632`. A host that passes `accent` sees no change.
+- **Remakes** (polish): `a06-top`, the clip hangers `g13` and `g14` (front and back), and `g04` (front, back and worn). Optional: `g01b-front`, `g12-front`, `a02-top`, `a05-top`. Each one's fault and what its remake needs are in the polish round's table.
+- **Fraunces** (`@fontsource-variable/fraunces`) is now used by look C. If A or B is picked, it can go.
 
 **Not met, or not checked:**
+- Safari: Playwright's WebKit on Windows flattens the whole 3D room, before this round and after it, so Safari on a Mac is untested (polish);
 - LCP on a phone with a 4x slower CPU (about 2.3 s at P6);
 - one long frame on choosing an accessory in 1 of 3 passes;
 - no real phone;
 - the P6 figures were not measured again after P7 on a quiet machine. The CPU stood at 94–100% from other work, and runs on it gave phone figures of 2 to 10 s that say nothing;
 
-**Lessons:** 75 in all (seven in P7: 61–67, eight in P8: 68–75).
+**Lessons:** 82 in all (seven in P7: 61–67, eight in P8: 68–75, seven in the polish round: 76–82).
