@@ -505,3 +505,51 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
   - `build_set.py` stops when a report step crashes; `pairs.py` exits 2 for a pair to look at, so that is not taken for a crash.
   - The gate's distances grow with the master's height above 1000 px. Proven both ways: today's masters give the same counts as before, the enlarged front passes, and a planted 3×3 hole, 40×1 seam and haze are still caught, at its own size and at 1.5×.
 - **Rule:** a pipeline is proven by running the next batch's shape through it, not by what it built before.
+
+## P8: Ramin's pictures for every piece (2026-11-11)
+
+### 58. A see-through gate has to know where the hanger is (kind: tools)
+
+- **Happened:** the gate stopped the build on the two trousers: g13-front had 1 speck and g14-front 5, each 1–12 px, all 5–6% down the picture. A map of every enclosed hole (`holes.py`, a scratch script) and crops at 4× showed where they were. A clip hanger has a thin wire from its wooden bar down to the clips. Where that wire meets the top of the waistband, slivers of backdrop are enclosed by wire and cloth. They are not cloth turning see-through.
+- **First fix, wrong:** to skip down to "the first row 60% as wide as the widest". The wooden bar is that wide too, only 15 rows deep, so nothing changed.
+- **Fix:** for garments on a clip hanger (`"hanger": "trousers"`), the band runs down to the first row that *starts 3% of the height* of rows that wide (the waistband), plus 1.5% of the height into it. It ends at row 93–96 of 1,257–1,295.
+- **Proof:** a 3×3 hole, a 40×1 seam and a haze planted in g14's waistband just below the band, and in the leg, are all caught. No other garment is affected.
+
+### 59. Real lengths make the rail as tall as its longest piece (kind: design)
+
+- **Happened:** with stand-ins, every slot hung at its source jacket's length, 52–70 cm. With the 118 cm slip dress on the rail, the rail is sized for it, and a jacket in front hangs about 14% shorter (the denim jacket on the 2× builder poster: 385 px at P7, 331 px now). On 390 × 844 the counter under the rail moved down about 95 pt, from y 395 (P7) to y 490, with empty space under a short piece.
+- **Kept**, since a cropped jacket hanging shorter than a long dress is the point of real lengths (§6). Every size still shows 0 overlaps and nothing cut off. On a 320 pt phone the pieces are small but clear.
+- **The other way** would be to scale the rail for the front piece and let a long piece's hem pass behind the card. That is a choice for Ramin.
+
+### 60. A strip of 240 pieces asks for 2,400 pictures at once (kind: tools)
+
+- **Happened:** the turn strip for all ten new pieces showed the failed-picture silhouette in many cells, and whole rows in places. Two pieces per shot, every cell drew.
+- **So:** the test page, not the pictures: the requests at once outran the local server. The strips are now taken two or three pieces at a time (`?ids=`).
+
+### 61. A covered label fools a contrast check that reads pixels (kind: tools)
+
+- **Happened:** `contrast.mjs` reported "M" at 2.88:1 in the detail: the chosen size chip's ink label against the accent. That label lies under the sliding mark, which draws its own white copy. On screen it is white on the accent, 6.03:1, as a 4× crop of the chip shows.
+- **Fix:** a text whose own colour appears in fewer than 3 pixels of its box is covered, and is left out. The lowest ratios are again 5.58:1 in light and 5.78:1 in dark.
+
+### 62. Take a swatch from the picture, not from the prompt (kind: design)
+
+- **Happened:** the swatches I wrote from the prompts were ΔE 3–16 from the pictures as made. g12's burgundy is darker in the photo, g14's khaki more olive, g09's stripe lighter, and g05's sage greyer.
+- **Fix:** each new swatch is the main colour cluster of its front (k-means, 3 clusters, opaque pixels). Where the cloth is shaded, it is a mid tone between the two largest clusters. g01–g04, chosen by hand at P1, and g13 (ΔE 3.2) were kept.
+
+### 63. A shoulder measure misreads hoods and straps (kind: tools)
+
+- **Happened:** `pairs.py`'s front/side shoulder difference read 250 px for g07, a hooded shell, and 90 px for g11, a dress on straps. 19–21 px for g08 and g10.
+- **Judged instead** on 4× crops of the turn strip at 90°, 86°, 82° and 78°: the outline, the hem line and the hanger carry over at the hand-over for all four. The number is a prompt to look, not a fault.
+
+### 64. Filters on a rail: hangers cannot pass each other (kind: design)
+
+- **The prompt (§7.5):** a filter change slides the leaving pieces into the bunches and the new ones out, never a fade or a cut.
+- **What that means on this rail:** the rail is one float of position over a fixed order, and a leaving piece in the middle would have to travel past the kept pieces beside it, which hangers on a real rail cannot do.
+- **Not built:** a design that holds the bar is a new motion with its own proofs, listed for Ramin. Recommended: "push aside". The matching pieces close up in their order, the others slide outward behind them into the end bunches, the counter counts the match, and the drag stops at the matching ones.
+
+### 65. A font from another origin needs a CORS header, and a missing one fails without a word (kind: tools)
+
+- **Happened:** UpFork's builder posters (P7 and P8) drew "Ostrel" and the piece names in a wide fallback serif. The kit's own export used the condensed Instrument Serif. Nothing failed: the store renders with the fallback until `useFonts` reports the font loaded, and in the poster it never did.
+- **Why:** the posters' page is sandboxed, an opaque origin, and a web font from another origin is a CORS request. My local asset server sent no `Access-Control-Allow-Origin`, so the browser refused the font. UpFork's own asset route sends `Access-Control-Allow-Origin: *` (`frontend/src/app/assets/[set]/[...path]/route.ts`), so on the site it loads.
+- **Fix:** `gzserve.mjs` sends the same two headers as UpFork's route. The rebuilt posters draw Instrument Serif in light and dark (`review/p8/posters-builder.png`).
+- **Rule:** a local stand-in for a host must send the host's headers, or its result says nothing about the host.

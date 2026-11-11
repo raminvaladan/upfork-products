@@ -17,7 +17,9 @@ createServer((req, res) => {
   let key;
   try { const st = statSync(file); if (!st.isFile()) throw 0; key = `${file}:${st.mtimeMs}`; body = readFileSync(file); } catch { res.writeHead(404); return res.end(); }
   const ext = extname(file);
-  const head = { 'content-type': types[ext] || 'application/octet-stream' };
+  // As UpFork's asset route sends them (frontend/src/app/assets/[set]/[...path]/route.ts): a sandboxed
+  // preview loads its font across origins, and a font without this header never loads (2026-11-11).
+  const head = { 'content-type': types[ext] || 'application/octet-stream', 'access-control-allow-origin': '*', 'timing-allow-origin': '*' };
   if (['.js', '.css', '.html', '.json', '.svg'].includes(ext) && /gzip/.test(req.headers['accept-encoding'] || '')) {
     // Keyed by the file's time too: a rebuilt export is served fresh (a stale index.html pointed at
     // scripts that were gone).

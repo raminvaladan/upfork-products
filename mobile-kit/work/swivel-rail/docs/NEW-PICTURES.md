@@ -1,6 +1,6 @@
 # When new pictures land
 
-Ramin's pictures land in `C:\Ramin\irinlayer\Temp\garments\`, named as in `prompt/component/clothing-image-prompts.txt` (`g05-front.png`, `g05b-side.png`…). That folder is only read, never written. Steps 1–4 were run on 2026-11-07 against a scratch copy of the folder, with g02's pictures renamed g06, g01 and g01b renamed g05 and g05b, g03's front alone as g09, and g02's front enlarged 1.5× (PROGRESS, P7, "Dry run"). Steps 5–7 were run on today's set the same day, and step 8 is how P7's ZIP was made.
+Ramin's pictures land in `C:\Ramin\irinlayer\Temp\garments\`, named as in `prompt/component/clothing-image-prompts.txt` (`g05-front.png`, `g05b-side.png`…). That folder is only read, never written. Steps 1–4 were run on 2026-11-07 against a scratch copy of the folder, with g02's pictures renamed g06, g01 and g01b renamed g05 and g05b, g03's front alone as g09, and g02's front enlarged 1.5× (PROGRESS, P7, "Dry run"). Steps 5–7 were run on that day's set, and step 9 is how P7's ZIP was made. On 2026-11-11 every step ran on Ramin's real pictures for all fourteen pieces (PROGRESS, P8).
 
 ## What switches by itself
 
@@ -37,11 +37,12 @@ From `mobile-kit/work/swivel-rail/scripts/photos/`, unless a step says otherwise
    node scripts/index.mjs
    ```
    Serve it: `node work/swivel-rail/scripts/qa/gzserve.mjs work/swivel-rail/review/serve 4817` (in the background).
+   Then the screens: `node screens.mjs "http://127.0.0.1:4817/?demo=swivel-rail/store&chrome=0&theme=light" ../../review/new/screens 320x568,360x800,375x812,390x844,430x932`, and the same with `&embed=1` for `844x390,820x1180,1024x1366`: at 640 px and wider the kit draws its phone frame, and the check sees no text inside it. Then `node contrast.mjs <the store's address> ../../review/new/contrast-light` (and dark).
 6. **Turn strips**, from `work/swivel-rail/scripts/qa/`, naming the new pieces in `ids`:
    ```
    node shot.mjs "http://127.0.0.1:4817/?demo=swivel-rail/turn-strips&chrome=0&embed=1&theme=light&strip=T&ids=g05,g06,g07" ../../review/new/strip-T.png 3000 820 2
    ```
-   Then run it again with `strip=T-front`. The page is 3000 px wide, enough for 24 angles in a row, and about 60 + 252 px tall per piece. `embed=1` keeps the kit's phone frame out; without it a wide window shows the strip inside a 375 px phone. Look at every new piece at 24 angles: never see-through, never under about a third of its front, no flat or doubled frame.
+   Then run it again with `strip=T-front`. Name **two or three pieces a shot**: ten at once asks for 2,400 pictures, and many cells came back as the failed-picture silhouette (LESSONS 60). The page is 3000 px wide, enough for 24 angles in a row, and about 60 + 252 px tall per piece. `embed=1` keeps the kit's phone frame out; without it a wide window shows the strip inside a 375 px phone. Look at every new piece at 24 angles: never see-through, never under about a third of its front, no flat or doubled frame.
 7. **Filmstrips**, from `work/swivel-rail/scripts/qa/`, for each move: `chevron:next,chevron:next,chevron:next,wait:2500` (chain), `flick:-160,wait:2500` (flick), `slow:-240,wait:2500` (slow turn).
    ```
    node drive.mjs "http://127.0.0.1:4817/?demo=swivel-rail/store&chrome=0&theme=light" ../../review/new/chain chevron:next,chevron:next,chevron:next,wait:2500 --film
@@ -49,7 +50,8 @@ From `mobile-kit/work/swivel-rail/scripts/photos/`, unless a step says otherwise
    node film_render.mjs "http://127.0.0.1:4817/?demo=swivel-rail/store&chrome=0&theme=light" ../../review/new/chain-samples.json ../../review/new/film-chain.png
    ```
    `film_check.py` must show the hook off the rail at 0.001 pt or less, the thinnest piece at 0.33 of its front or more, 0 tags over a piece and 0 frames with two cards. Run on today's set on 2026-11-07, the chain gave 0.001 pt, 0.355, 0 and 0, with a 3.2° swing that stopped 709 ms after the last move.
-8. **Commit, then pack** (the ZIP is made from what is committed), from `mobile-kit/`:
+8. **UpFork's builder with posters:** serve the product folder with `gzserve.mjs` on 4818 (it sends UpFork's `Access-Control-Allow-Origin`, without which the font never loads, LESSONS 65), then `python -I builder-job.py <dir> http://127.0.0.1:4818` and, from `irinlayer/builder/`, `node <work>/scripts/qa/builder-run.mjs <dir>/job.json`. Both posters must show every piece in view, and Instrument Serif.
+9. **Commit, then pack** (the ZIP is made from what is committed), from `mobile-kit/`:
    ```
    GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false npm run pack -- swivel-rail
    ```

@@ -548,3 +548,54 @@ Each choice I took so as not to stop, with the alternative. All can be undone.
 **Commits in P7:** aa2a601 (demos, README, listing, Shopify mapper), 1ba58ca (the checks pass; slots ready for new pictures), and this note.
 
 **Lessons: 57 entries in `LESSONS.md`** (23 design, 14 my-mistake, 12 tools, 8 not-in-docs).
+
+## P8: Ramin's pictures for every piece (2026-11-11)
+
+Ramin, relayed by the supervisor: «سلام عزیزم همه عکسها ساخته شد و در مسیر Temp\garments قرار گرفت بجز اکسسوری آخری که خوردم به لیمیت و دیگه نیازی بهش نیست با همینا هر دو کامپوننت رو آماده کن و روی لوکال بهم لینک بده ببینمشون که اگر تایید بود آماده کنیم برای لیست شدن».
+
+- **preflight** (switching the rail to the new pictures, narrow trouser and dress sides, filter chips): the motion lessons already applied. Nothing about cut-outs or hangers. `search_lessons` for holes between a hanger's clips: none fits (LESSONS 58).
+- **What came** (`check_incoming.py`): 92 of 97. The 59 new pictures are g05–g14 and g05b, five views each at 1088 × 1456, plus Drape's a05 and a06. Missing: g05/g09/g13-side90 (not needed: P1 settled on the near-profile side) and a07 (Ramin: no longer needed). Not made: the five enlarged fronts and the remakes of g01-back, g01b-back, g04-back and g04-side.
+- **Built** (NEW-PICTURES steps 1–9, all on the real set):
+  - The see-through gate stopped on the trousers' clip hangers; fixed in the gate, with planted faults still caught (LESSONS 58).
+  - **14 of 14 slots real, 0 stand-ins**: 198 new picture files. The existing g01–g04 files came out byte for byte the same.
+  - The data from the catalogue, the swatches from the pictures (LESSONS 62); `check_data.py`: all 14 in order, each chart matching. PHOTOS.md: 79 views, with the pieces and dates.
+  - REFERENCE-FAULTS V3 closed: fourteen pieces in sixteen colourways.
+- **Checks:**
+
+| Check | Result |
+|---|---|
+| The turn, every new piece at 24 angles (`review/p8/strip-T-*.png`) | every cell drawn, two pieces a shot (LESSONS 60); the hand-over from side photo to front at 86°→82° keeps the outline, hem and hanger for all ten, the four with large shoulder reports looked at in 4× crops (LESSONS 63) |
+| Filmstrips, production build (`film_check.py`) | chain 245 frames, flick 253, slow 414, and a run through all fourteen to the far end and back 591: hooks 0.001 pt, thinnest piece 0.338 of its front, 0 tags over a piece, 0 frames with two cards, swing at most 3.2°, still 624–782 ms after the last move (`review/p8/film-far.png`) |
+| Screens (`screens.mjs`) | 320 × 568, 360 × 800, 375 × 812, 390 × 844, 430 × 932, 844 × 390, 820 × 1180, 1024 × 1366: 0 overlaps and nothing cut off, rail and open detail |
+| Contrast (`contrast.mjs`) | lowest 5.58:1 light, 5.78:1 dark, in rail, detail, size guide and bag (after LESSONS 61) |
+| `npm run check -- swivel-rail` | no problems, no type errors, 480 KB of JavaScript gzipped (budget 600); 288 fonts and pictures, 9.00 MB |
+| The ZIP (`npm run pack`, from 91977d9) | 313 files, 9,546,036 bytes, sha256 `8a02357ac6548ebc4231b9f6b66482580ac8fbe3dd252b0a2a282797741ecf6c`; 0 of 25 text files with a CR; 143 density copies |
+| UpFork's planner on the unpacked ZIP (irinlayer 346068d) | 0 problems, 0 warnings, title, URL name, categories and demos as before; 17 files and **288 assets: 145 base, 111 @2x, 32 @3x**. No density copy skipped; skipped only OFL.txt, LISTING.md, package.json, PHOTOS.md, README.md |
+| UpFork's builder with posters (`builder-run.mjs`) | ok, a 1.92 MB page in 54.9 s; both posters show every piece in view, in Instrument Serif once the local asset server sent UpFork's CORS header (LESSONS 65; `review/p8/posters-builder.png`) |
+
+- **Misses, by file:**
+  - `g08-side`: 0.329 of its front's width, just under a third. Kept: it is the real knit polo side-on, and the drawn edge brings the thinnest frame to 0.338.
+  - `g01-back` (ΔE 17.5), `g01b-back` (ΔE 8.4), `g04-side` (ΔE 7.1): the colour is brought back to the front by `match.py`, as at P1. A remake would do it at the source.
+  - `g01b-back`: 776 px of garment, under the 800 the detail needs at 2×; shown slightly enlarged. Needs a remake.
+  - `g04-back`: still another jacket's cut, still held out of the gallery. Needs a remake.
+  - `g01-front`, `g01b-front`, `g02-front`, `g03-front`, `g04-front`: not enlarged; on a 3× phone the detail draws them 1.35–1.46× (the new pieces 1.00–1.06×). Needs the enlarged fronts.
+  - The new pictures are 3:4, not 2:3; `g14-*` fills 94% of the height (asked 85%); `g05b-side`, `g06-back` and `g06-side` have a darker backdrop. All usable as they are; the pipeline handles each.
+- **For Ramin, updated:**
+  1. ~~Sharp pictures in a listing~~: done in irinlayer 346068d, live since 2026-11-07. The plan keeps all 143 copies.
+  2. UpFork's install check and two copies of React's types: unchanged (P7, item 2).
+  3. **Filters (§7.5):** not built (LESSONS 64).
+     - Recommended: "push aside". The matching pieces close up in order, the others slide outward behind them into the end bunches, and the counter counts the match.
+     - Alternative: chips that only scroll the rail to a category's first piece (no pieces leave).
+  4. **The rail is as tall as its longest piece** (LESSONS 59).
+     - Taken: real lengths, so the 118 cm dress makes a jacket in front about 14% shorter than with stand-ins (385 → 331 px on the 2× poster).
+     - Alternative: scale for the front piece and let long hems pass behind the card.
+  5. The opening tap (88–125 ms): unchanged.
+  6. The folder and ZIP keep `swivel-rail`: unchanged.
+- **For Ramin to look at:** the review build is `work/swivel-rail/review/serve` (no test screens). Served on :4817:
+  - `http://127.0.0.1:4817/?demo=swivel-rail/store` opens the store. A desktop browser shows it inside the kit's 375 × 812 phone frame, so no narrowing is needed; a window narrower than 640 px shows it full size.
+  - The kit's "‹ Demos" and theme chips sit over the store's top bar; `&chrome=0` hides them, and `&theme=dark` or `&theme=light` picks the scheme.
+  - The other demos are `swivel-rail/in-a-page` and `swivel-rail/front-only`.
+- **Files changed outside the product and `work/`:** none.
+- **Commits:** 91977d9 (the pictures, data and scripts), then this note. Not pushed: the push goes with the listing after Ramin's yes.
+
+**Lessons: 65 entries in `LESSONS.md`** (26 design, 16 tools, 14 my-mistake, 8 not-in-docs).
