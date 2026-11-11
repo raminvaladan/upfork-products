@@ -1,8 +1,12 @@
 # When new pictures land
 
-The demo has 14 garment places and 7 accessory places. Today 4 garments and 4 accessories have pictures of their own; every other place is a stand-in that shows another place's pictures and words. Each place already has its own planned data in `scripts/photos/catalogue.json`: name, price, colours and swatches, words, material, care and size chart, matched to its image prompt (`prompt/component/clothing-image-prompts.txt`). When a place's front picture exists, the export switches it to its own pictures and its own data, with no code change. This was proved on a copy, twice (`docs/PROGRESS.md`, P7).
+The demo has 14 garment places and 6 accessory places, and since 2026-11-10 (P8) every one has pictures of its own: no place is a stand-in. Each place's data is in `scripts/photos/catalogue.json`: name, price, colours and swatches, words, material, care and size chart, matched to what its pictures show. The seventh accessory (a07, the beanie) was removed on Ramin's word, data and tray place and all, because its pictures were never made (`docs/PROGRESS.md`, P8).
 
-Pictures go in `C:\Ramin\irinlayer\Temp\garments\`, under the names in the prompts file (`g06-front`, `g06-back`, `g06-worn`, `g06-close`; `g05b-front` for a second colour; `a07-top`, `a07-close`), as jpg or png. The pipeline only reads that folder.
+The stand-in mechanism is still in `export.py`: if a place's front picture is missing, it shows another place's pictures and words until its own exist, with no code change (proved on a copy, twice, in P7). This page is now for the next pictures: a remake of a weak file, the enlarged fronts, or a new place.
+
+Pictures go in `C:\Ramin\irinlayer\Temp\garments\`, under the names in the prompts file (`g06-front`, `g06-back`, `g06-worn`, `g06-close`; `g05b-front` for a second colour; `a05-top`, `a05-close`), as jpg or png. The pipeline only reads that folder, and never writes into it.
+
+A picture the default key cannot cut cleanly gets its own settings in `scripts/photos/set.json` (`light`, `dark`, `chroma`, `drop`, `crop`, `not_backdrop`, `keep`, `clear_holes`): `docs/LESSONS.md` 68 to 73 say which fault each one answers.
 
 ## The commands, in order
 
@@ -43,14 +47,15 @@ From `upfork-products/drape-rail`, in Git Bash.
 ## What to check
 
 **At the pipeline:**
-- **The export's last line:** "garments 14 of which stand-ins N". N drops by the places whose front arrived; for accessories, the same.
+- **The export's last line:** "garments 14 of which stand-ins 0 | accessories 6 of which stand-ins 0". A number above 0 means a front is missing.
 - **Every new picture, in full:** each new front has its hook found. The pipeline prints `hook [x, y]`, and `photos-work/check/` has the cut-outs to look at full size: no halo, no fringe, and the whole hanger in the frame.
 - **The five enlarged fronts (g01, g01b, g02, g03, g04):** they keep their size on the rail (`size` is measured against the source's own resolution). Note their new pixel ratio in `docs/PROGRESS.md`.
 - **A second colour** (`g05b`): the export prints how it was aligned onto the first. The hook should move under about 2 px at 1600 px. The swatch appears only once that colour's front exists.
 
 **In the stills and flows:**
 - **Each new place shows its own name, price, colours and words**, not its source's: for example g06 becomes "Pilka half-zip fleece", cream and chocolate, €89.
-- **g01's "wear it with" leads to a07.** Today a07 is a stand-in that shows the Linko chain, so the tray says "7 / 7" over the chain. Once `a07-top` lands, the same link must open the Kipi ribbed beanie, cherry red, €25.
-- **The remaining stand-ins renumber their slugs** (`lofta-cropped-puffer-3` becomes `-2`, and so on). A deep link to a stand-in changes when its place gets pictures.
-- **`registry/ellund/garments.ts` stays under 100,000 characters.** That is the importer's limit per file; it is 62,465 today.
-- **`PHOTOS.md` gets a row for every new file, labelled AI-generated.** Move the place out of the stand-in list there.
+- **g01's "wear it with" leads to the Brimo cap and the Tolva sunglasses** (it led to a07 until P8). `flows.mjs` clicks the sunglasses and checks the tray opens on them.
+- **Slugs:** each place's slug is its own name (`pilka-half-zip-fleece`). If a place ever falls back to a stand-in, it takes a numbered copy of its source's slug (`lofta-cropped-puffer-2`), and a deep link to it changes when its own pictures return.
+- **`registry/ellund/garments.ts` stays under 100,000 characters.** That is the importer's limit per file; it is 55,661 since P8.
+- **`PHOTOS.md` gets a row for every new file, labelled AI-generated, with the marks found in it.**
+- **The photo sheets:** `scripts/photos/make_sheets.py` writes `docs/photos-sheet-day.png` and `-night.png` from the catalogue, every view of every place on the wall's light and dark tones.

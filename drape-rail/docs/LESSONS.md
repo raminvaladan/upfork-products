@@ -483,3 +483,61 @@ What I did not know before building this, written down as it happened, first att
   - Pictures rendered only in the browser (gallery, "wear it with", bag, thumbnails) get `onError` → `data-failed` → hidden, so the plate tone shows.
 - **Also from the posters:** the preview and the card open on the first demo, and the importer puts one named `default`, `index` or `basic` first. The store demo is now `default.tsx`; as `store.tsx`, the card showed the section demo.
 - **Evidence:** `scripts/stills/everywhere.mjs`, the "broken" group: with a garment's front, the picture of a back and a tray piece blocked, no visible picture is a broken one, 4 of 4.
+
+## P8: the second batch of pictures (2026-11-10 to 11)
+
+### 68. A clip hanger's clips stand above its bar: find the hook point under the hook, not at the highest wood (kind: my-mistake)
+
+- **Happened:** the trousers hang on clip hangers: a flat wooden bar with a metal clip at each end, the hook in the middle. The hook point was "the top of the thick part under the thin steel", which is right for a coat hanger's apex. On a flat bar the highest thick part was a clip, so g13-back's and g14-front's hooks landed at x 0.35 and 0.36 instead of 0.5.
+- **Do:** the hook is always the highest part of the key. When the apex found is further than about 60 px from it, look for the neck only in a band under the hook, and take the hook's x from the stem just above the wood. The four coat hangers checked against it, and g01 to g12 in the full run, kept exactly the hook points they had.
+- **Evidence:** `photos-work/pipeline-p8.log`, before and after; `scripts/photos/cutout.py`, `hook_point`.
+
+### 69. Grey steel on a grey backdrop keys away, and takes the bar it holds with it (kind: my-mistake)
+
+- **Happened:** the clip hanger's rods, thin steel grey on grey, keyed away as backdrop. That left the wooden bar as a part of its own, apart from the garment, and the cleanup that drops stray parts dropped it. g13-back and both g14 views lost their bar entirely; g13-front kept it, floating above the clips with a gap.
+- **Do:** a per-file `keep` box in `set.json`, over the bar, the rods and the clips' tops. Inside it a looser key (2.5 / 3.5 / 3.5) is added after the cleanup, so the open no longer erases the thin rods, and only where it joins a sizeable part (the bar, the clips, the garment), so backdrop noise stays out (L-S3AR: when a part crosses the backdrop's value, seed it).
+- **Evidence:** `.review/p8/trouser-tops.png` before, `trouser-tops-fixed.png` after. The rods come back faint and broken in places, which is on Ramin's list.
+
+### 70. A low-colour garment close to the backdrop's grey: keep it out of the backdrop fit, and key it by colour alone (kind: my-mistake)
+
+- **Happened:** the washed sage hoodie (g05) came out full of holes, in the front, the back and the worn view. It sits at L 52–60 on a backdrop of 57.7, with a colour (a* −6, b* +5) of about 8. The fit's strict first pass, chroma 10 or more, missed it. The refit then took the hoodie for backdrop, so the fitted grey turned green, and the final key marked half the real backdrop as material and cut holes in the hoodie. Lowering the chroma limit alone made it worse: the hook point landed in the frame's top row and `steel_top` crashed on an empty strip.
+- **Also:** these pictures have a soft glow behind the garment, lighter than the smooth backdrop the fit can follow. With the usual light limit it keyed as a grey halo round the figure (g05b-worn, g14-worn).
+- **Do:**
+  - Give such a picture a `not_backdrop` box over the garment with a margin, so the fit never sees it.
+  - Key it by colour alone: light and dark limits of 25, chroma 3.5. The neutral glow then stays backdrop.
+  - Check `photos-work/check/` for every new picture: the numbers in the log looked plausible while the cut-out was half missing.
+- **Evidence:** `.review/p8/cuts-night.png` before, `g05-fixed2.png` after.
+
+### 71. Trousers the backdrop's exact grey cannot be keyed: drop them, and do not crop instead (kind: tools)
+
+- **Happened:** in g05-worn the model's light grey sweatpants measure L 55.2, a* 0.4, b* 0.1, against a backdrop of 54.8, 0.2, 0.3: the same colour. No limit separates them (L-S3AR). A crop at the hoodie's hem was tried first, and broke the backdrop fit: the frame's bottom edge became the figure, so the fitted backdrop was dark (L 21 to 30) and the hoodie lost its middle.
+- **Do:** the product in that view is the hoodie, so drop everything below its hem with a `drop` box. The cut-out is the same as a crop, but the backdrop fit still sees the whole frame.
+- **Evidence:** `photos-work/pipeline-p8.log`; `.review/p8/g05b-worn.png`.
+
+### 72. Chins at the top edge of the worn views: drop a band under them, as at P0 (kind: design)
+
+- **Happened:** eight of the new worn views show the model's chin at the top edge, and g05-worn a sliver of lip. The brief allows no faces, and at P0 g01b-worn's chin was cut off with a 30 px crop.
+- **Do:** a `drop` band from the top to just under each chin: 30 to 54 px, measured per picture. g11, g13 and g14's worn views show no face.
+- **Evidence:** `.review/p8/worn-tops.png`; `set.json`.
+
+### 73. Light thrown through a ring keys as material inside the hole: fit a circle to the hole and clear it (kind: tools)
+
+- **Happened:** the three silver rings (a06-top) light the backdrop inside each ring, so patches of it, lighter than the fit, keyed as material and hung inside the holes as grey blobs. A higher dark limit took off the soft shadows but not these.
+- **Do:** a per-file `clear_holes`. Every part of the backdrop that the piece encloses is a hole; fit the smallest circle round it and clear everything inside, 3 px short of the ring's inner edge. The ring keeps its own pixels.
+- **Evidence:** `.review/p8/cuts-fixed4.png` before, `a06-fixed.png` after. The rings' outer edge still shows some grey, on Ramin's list.
+
+### 74. Wider pieces moved the line's far end into the panel's words: a parting must close again before the end (kind: design)
+
+- **Assumed:** the hover parting (each piece behind a hovered one moves back along the rail by 6% of the scene's height) was safe, because P5 and P7 checked it against the panel with the first batch of pictures.
+- **Happened:** with the new pictures, the contrast check failed on one state of 22: 1440 × 900, light, the pointer on the third queued piece, with the store on its first piece. The twelfth piece, the Kestro bomber, is one of the widest fronts (1016 px of 1088). Moved back, its wall shadow fell over the first letters of the description, 3.27:1 against the 4.5 needed. At rest the same words measured 6.01:1, and a sweep of all 14 rail positions at rest passed.
+- **Why:** the far end of the line is what comes near the panel, and its reach depends on the widest piece that happens to be there. Moving the whole tail back by a fixed amount spends the margin the layout left at rest.
+- **Do:** let the parting close again towards the far end: the piece just behind the hovered one moves back fully, and the shift shrinks to nothing at the last drawn place (`room.tsx`). The line still opens where the pointer is, and its end never moves. Check contrast at every rail position, not only the first: a different piece is last each time.
+- **Evidence:** `.review/contrast/1440x900-light-hover-bg.png` (before, shadow at the words), `.review/sweep2/1440x900-light-hover-i0-bg.png` (after). The sweep, a scratch copy of `contrast.mjs` over every index (`.review/sweep-contrast.mjs`): 1440, 1280, 1920 and 1366 wide, all 14 positions, rest and hover, light, 0 failures, lowest 5.95:1.
+
+### 75. Fourteen different pieces cost three times the first view of four repeated ones: size the queue by what it shows (kind: design)
+
+- **Assumed:** the first view's pictures would stay near P6's 583 KB when the stand-ins were replaced, since each place still shows one picture.
+- **Happened:** 1,660 KB at 1440 × 900, against the 900 KB budget. While 10 of 14 places were stand-ins, the browser fetched each of the 4 real pictures once. Now 12 different garments are in view, and every one asked for its picture at the width it has when it faces you (`sizes` = its full width, 469 to 548 px), which at 1x picks the 946 to 1050 px file. The two pieces past the far end of the line, not drawn at all, were loaded too.
+- **Why:** a queued piece is turned 70 degrees and stands back, about 0.7 of its size at the first place. The 480 px file already gives it more than one pixel of picture per pixel of screen, top to bottom.
+- **Do:** a queued piece asks for 0.75 of its width (the 480 px file at 1x), and for its full size once it starts towards the front. A piece more than three quarters of a step past the last place drawn loads nothing, its shadows included, until the rail brings it that close. At that point it is still nearly the wall's tone. Each switch only turns on, so nothing loads twice (`room.tsx`). Measure the first view by kind of file, not only in total: the fronts were the 1,216 KB.
+- **Evidence:** 1,660 KB before, 1,100 KB with the smaller queue, 854 KB with the far pieces waiting (`.review/firstview2.mjs`: wall 193, fronts 464, near shadows 75, far shadows 123). Stepping the whole rail (`.review/browse.mjs`): each piece reaches the front with the file its width needs (760 to 960 px, or 480 where that is enough), every far piece is loaded before it shows, no picture broken, console clean.

@@ -14,6 +14,13 @@ import type { Colourway, Garment } from "./types";
 export const RAIL_T = 0.0105; // the rail's thickness, share of the scene height
 const HOVER_ROOM = 0.06; // how far the line parts behind a hovered piece, share of the scene height
 const HOVER_TURN = 16; // degrees a hovered piece turns towards you
+// What a piece's picture costs the first view (P8, LESSONS 75). A queued piece is turned edge on and stands back
+// (about 0.7 of its size at the first place), so its picture is asked for at 0.75 of its width: at 1x that is the
+// 480 px file, still sharper than the screen there. It asks for its full size once it starts towards the front,
+// and keeps it. A piece beyond the far end of the line loads nothing until it is half a step from coming into
+// view, where it is still nearly the wall's tone (LESSONS 75).
+const QUEUE_SIZES = 0.75;
+const REACH = 0.75; // past the last place drawn (visible + 0.25), in steps
 
 type Fmt = (amount: number, currency: string) => string;
 
@@ -32,6 +39,8 @@ type Props = {
   onPieceClick: (i: number, e: React.MouseEvent) => void;
   /** right to left: the whole room is mirrored, so the rail runs to the back left */
   rtl?: boolean;
+  /** the piece in front when the room first draws: the pictures it and the line need are asked for at once */
+  start?: number;
 };
 
 export function pieceSize(g: RoomGeometry, cw: Colourway) {
@@ -40,7 +49,7 @@ export function pieceSize(g: RoomGeometry, cw: Colourway) {
   return { w: (h * ph.width) / ph.height, h };
 }
 
-export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onPiecePointer, onPieceClick, rtl }: Props) {
+export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onPiecePointer, onPieceClick, rtl, start = 0 }: Props) {
   const pieceEls = useRef<(HTMLAnchorElement | null)[]>([]);
   const tintEls = useRef<(HTMLSpanElement | null)[]>([]);
   const contactEls = useRef<(HTMLImageElement | null)[]>([]);
@@ -56,20 +65,35 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   const ready = useRef<boolean[]>([]);
   const lastMotion = useRef<RailMotion | null>(null);
   const wall = wallBox(g);
+  // Which pieces load their pictures, and which ask for the full size. Each only ever turns on: a file once
+  // asked for is in the cache.
+  const inReach = (u: number) => u >= -1 && u <= g.visible + REACH;
+  const [load, setLoad] = useState<boolean[]>(() => garments.map((_, i) => inReach(i - start)));
+  const [full, setFull] = useState<boolean[]>(() => garments.map((_, i) => i - start >= -1 && i - start <= 0));
+  const loadNow = useRef(load);
+  const fullNow = useRef(full);
 
   const paint = useCallback(
     (m: RailMotion) => {
       lastMotion.current = m;
       const painted: PaintedPiece[] = [];
-      // the line parts behind a hovered piece: each piece moves back by the hover of every piece ahead of it
+      // the line parts behind a hovered piece: each piece moves back by the hover of every piece ahead of it.
+      // The parting closes again towards the far end, so the last piece never moves: moved back, a wide
+      // piece's shadow reached the panel's words (P8, LESSONS 74).
       let ahead = 0;
+      let aheadU = 0;
+      const end = g.visible + 0.25;
       let tag = -1;
       let tagHover = 0;
+      let upgrade = false;
       for (let i = 0; i < garments.length; i++) {
         const u = i - m.pos;
         const hv = u > 0.6 ? m.hover[i] : 0;
-        const p = pose(g, u, ahead * HOVER_ROOM * g.H, m.aside);
+        const from = ahead > 0 ? aheadU / ahead + 1 : u;
+        const close = ahead > 0 ? Math.min(1, Math.max(0, (end - u) / Math.max(0.5, end - from))) : 0;
+        const p = pose(g, u, ahead * HOVER_ROOM * g.H * close, m.aside);
         ahead += hv;
+        aheadU += hv * u;
         if (hv > tagHover) {
           tagHover = hv;
           tag = i;
@@ -96,7 +120,21 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
           }
         }
         painted.push({ i, u, at: p.at, turn, swing, visible: vis, onArm: p.onArm });
+        if (!loadNow.current[i] && inReach(u)) {
+          loadNow.current = loadNow.current.slice();
+          loadNow.current[i] = true;
+          upgrade = true;
+        }
+        if (!fullNow.current[i] && u < 1) {
+          fullNow.current = fullNow.current.slice();
+          fullNow.current[i] = true;
+          upgrade = true;
+        }
         paintShadow(g, wall, garments[i], colourOf(garments[i]), p.at, turn, u, vis, nearEls.current[i], farEls.current[i]);
+      }
+      if (upgrade) {
+        setLoad(loadNow.current);
+        setFull(fullNow.current);
       }
       // the hover tag: beside the hovered piece, under its hem, clear of the front piece
       const tg = tagEl.current;
@@ -150,8 +188,12 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
               const cw = colourOf(gm);
               return (
                 <span key={gm.id} className="hl-shadow-pair" aria-hidden="true">
-                  <img ref={(el) => { nearEls.current[i] = el; }} className="hl-wall-shadow" src={cw.photo.shadow.near} alt="" />
-                  <img ref={(el) => { farEls.current[i] = el; }} className="hl-wall-shadow" data-far="" src={cw.photo.shadow.far} alt="" />
+                  {(load[i] ?? true) ? (
+                    <>
+                      <img ref={(el) => { nearEls.current[i] = el; }} className="hl-wall-shadow" src={cw.photo.shadow.near} alt="" />
+                      <img ref={(el) => { farEls.current[i] = el; }} className="hl-wall-shadow" data-far="" src={cw.photo.shadow.far} alt="" />
+                    </>
+                  ) : null}
                 </span>
               );
             })}
@@ -168,6 +210,8 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
               tintRef={(el) => { tintEls.current[i] = el; }}
               contactRef={(el) => { contactEls.current[i] = el; }}
               onReady={onReady}
+              load={load[i] ?? true}
+              full={full[i] ?? true}
               priority={i < 5 ? "high" : "low"}
               onPointer={onPiecePointer}
               onClick={onPieceClick}
@@ -233,10 +277,10 @@ function paintShadow(g: RoomGeometry, wall: WallBox, gm: Garment, cw: Colourway,
   void gm;
 }
 
-function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onReady, priority, onPointer, onClick }: {
+function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onReady, load, full, priority, onPointer, onClick }: {
   g: RoomGeometry; garment: Garment; cw: Colourway; i: number;
   elRef: (el: HTMLAnchorElement | null) => void; tintRef: (el: HTMLSpanElement | null) => void; contactRef: (el: HTMLImageElement | null) => void;
-  onReady: (i: number) => void; priority: "high" | "low";
+  onReady: (i: number) => void; load: boolean; full: boolean; priority: "high" | "low";
   onPointer: (i: number | null) => void; onClick: (i: number, e: React.MouseEvent) => void;
 }) {
   const { w, h } = pieceSize(g, cw);
@@ -244,7 +288,8 @@ function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onReady, priorit
   const left = HOOK_STEM_OFFSET * g.hookH - ph.hook[0] * w;
   const top = g.hookH - ph.hook[1] * h;
   const pad = ph.shadow.pad ?? 0.18;
-  // the tint is masked by the very file the picture chose from its srcset, so no second, larger copy loads
+  // the tint is masked by the very file the picture chose from its srcset, so no second, larger copy loads.
+  // When the piece later takes its full size, the mask keeps the smaller file: the same shape, already loaded.
   const tintEl = useRef<HTMLSpanElement | null>(null);
   const setMask = useCallback((url: string) => {
     const t = tintEl.current;
@@ -265,17 +310,19 @@ function Piece({ g, garment, cw, i, elRef, tintRef, contactRef, onReady, priorit
       onClick={(e) => onClick(i, e)}
       style={{ visibility: "hidden" }}
     >
-      <img
-        ref={contactRef}
-        className="hl-contact"
-        src={ph.shadow.near}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        style={{ left: left - pad * w, top: top - pad * w, width: w * (1 + 2 * pad), height: h + 2 * pad * w, transform: `translate3d(${0.05 * w}px, ${0.015 * h}px, ${-0.07 * w}px)` }}
-      />
+      {load ? (
+        <img
+          ref={contactRef}
+          className="hl-contact"
+          src={ph.shadow.near}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          style={{ left: left - pad * w, top: top - pad * w, width: w * (1 + 2 * pad), height: h + 2 * pad * w, transform: `translate3d(${0.05 * w}px, ${0.015 * h}px, ${-0.07 * w}px)` }}
+        />
+      ) : null}
       <span className="hl-photo" data-hit={ph.outline ? "" : undefined} style={{ left, top, width: w, height: h }} onPointerEnter={() => onPointer(i)} onPointerLeave={() => onPointer(null)}>
-        <PhotoLayers ph={ph} w={w} onReady={() => onReady(i)} onSrc={setMask} priority={priority} />
+        {load ? <PhotoLayers ph={ph} w={full ? w : w * QUEUE_SIZES} onReady={() => onReady(i)} onSrc={setMask} priority={priority} /> : null}
         <span
           ref={(el) => {
             tintEl.current = el;

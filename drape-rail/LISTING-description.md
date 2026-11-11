@@ -23,12 +23,12 @@ It is made for a small edit of 8 to 20 pieces, not for a catalogue grid.
 
 ## For developers
 
-- React 19, no CSS framework and no 3D library: the room is DOM and CSS transforms, and the pictures are plain img elements. 19.9 KB of JavaScript gzipped, plus a 7.4 KB stylesheet.
+- React 19, no CSS framework and no 3D library: the room is DOM and CSS transforms, and the pictures are plain img elements. 20.4 KB of JavaScript gzipped, plus a 7.4 KB stylesheet.
 - Works in Next.js (server-rendered, StrictMode, no hydration warnings) and in a plain Vite app.
 - Controlled or uncontrolled: the open piece, the category and the bag. The open piece can live in the address, with back and deep links.
 - Hooks for your shop: add to bag (a rejected promise shows that it failed), checkout, saved pieces, labels, price formatting and an accent colour.
 - A plain mapper from Shopify products, with no network calls.
-- Measured on a production build in Chrome: about 583 KB of pictures for the first view at 1440 px, LCP about 1.0 s on fast 4G, no layout shift, steps answered in 24 to 56 ms, frames at 60 per second during moves on a laptop's integrated graphics, and no animation frames while idle.
+- Measured on a production build in Chrome: about 870 KB of pictures for the first view at 1440 px, LCP about 1.0 s on fast 4G, no layout shift, steps, colours and sizes answered in 24 to 88 ms, frames at 60 per second during moves on a laptop's integrated graphics, and no animation frames while idle.
 
 ## Your pictures
 
@@ -36,10 +36,10 @@ The rail needs a straight-on photograph of each garment on a hanger, cut out, wi
 
 ## Said plainly
 
-- The demo's garment and accessory pictures are AI-generated, made with Grok. They are not covered by the MIT licence, and the tool's terms for this use were not verified: replace them with your own.
-- The demo rail has 14 places, but only 4 garments and 4 accessories have pictures of their own. The other places repeat them, so the same jacket appears more than once.
+- The demo's garment and accessory pictures are AI-generated, most of them with Grok. They are not covered by the MIT licence, and the tools' terms for this use were not verified: replace them with your own.
+- The demo rail has 14 different garments, one of them in two colours, and the tray six accessories, each with its own front, back, worn and close-up pictures.
 - The wall and the tray are real scans from Poly Haven, under CC0.
-- On a phone with a CPU slowed four times, the first view takes about 2.3 s to be complete, because the room is laid out in the browser.
+- On a phone with a CPU slowed four times, the first view takes about 3 s to be complete, because the room is laid out in the browser.
 - Ellund, its pieces and its prices are invented. Nothing in the demo is for sale.
 
 Three demos are included: the full Ellund store, Hangline as one section of an ordinary page, and a small rail of eight pieces with no tray.

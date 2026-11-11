@@ -1,4 +1,4 @@
-"""The P0 gate sheets: docs/photos-sheet-day.png and docs/photos-sheet-night.png. Not shipped.
+"""The photo sheets: docs/photos-sheet-day.png and docs/photos-sheet-night.png. Not shipped.
 
     python scripts/photos/make_sheets.py
 
@@ -28,8 +28,12 @@ THEMES = {
     "night": {"wall": (0x1C, 0x1B, 0x19), "ink": (0xF2, 0xEF, 0xE9), "muted": (0xA8, 0xA3, 0x9B), "plate": (0x26, 0x24, 0x21),
               "tray": (0x3A, 0x31, 0x27), "shadow": 0.5},
 }
-GARMENTS = [("g01", ["g01", "g01b"]), ("g02", ["g02"]), ("g03", ["g03"]), ("g04", ["g04"])]
-ACCESSORIES = ["a01", "a02", "a03", "a04"]
+# every garment and colour, and every accessory, in the catalogue's order (the hand-written lists of P0 showed
+# only the first batch, P8)
+_CAT = json.loads((ROOT / "scripts" / "photos" / "catalogue.json").read_text(encoding="utf8"))
+GARMENTS = [(g["id"], [c["photo"] for c in g["colourways"] if (ALIGNED / f"{c['photo']}-front.png").exists()]) for g in _CAT["garments"]]
+GARMENTS = [(gid, cols) for gid, cols in GARMENTS if cols]
+ACCESSORIES = [a["id"] for a in _CAT["accessories"] if (CUT / f"{a['id']}-top.png").exists()]
 
 
 def font(size: int, serif: bool = False):
@@ -58,12 +62,12 @@ def fit_h(img: Image.Image, h: int) -> Image.Image:
 def sheet(theme: str) -> Image.Image:
     t = THEMES[theme]
     W = 2600
-    img = Image.new("RGB", (W, 3400), t["wall"])
+    img = Image.new("RGB", (W, 12000), t["wall"])
     d = ImageDraw.Draw(img)
     y = 40
-    d.text((60, y), f"Hangline, P0 photographs on the {'day' if theme == 'day' else 'evening'} wall", fill=t["ink"], font=font(44, True))
+    d.text((60, y), f"Hangline, every photograph on the {'day' if theme == 'day' else 'evening'} wall", fill=t["ink"], font=font(44, True))
     y += 64
-    d.text((60, y), "Ramin's AI pictures (Grok, C2PA-marked), cut out, the photo's own hook removed above the hook point (orange tick), "
+    d.text((60, y), "Ramin's AI pictures (each file's marks in PHOTOS.md), cut out, the photo's own hook removed above the hook point (orange tick), "
            "backs colour-matched to their fronts. Drawn at 1x of the planned 1440 x 900 layout.", fill=t["muted"], font=font(22))
     y += 60
     # 1. fronts at front size, with colourways
@@ -74,6 +78,9 @@ def sheet(theme: str) -> Image.Image:
         for pid in colours:
             f = Image.open(ALIGNED / f"{pid}-front.png")
             big = fit_h(f, 560)
+            if x + big.width > W - 40:
+                x = 60
+                y += 650
             over(img, big, (x, y + 20), t["shadow"], 14, (16, 22))
             hx = x + big.width // 2
             d.line([(hx - 9, y + 20), (hx + 9, y + 20)], fill=(232, 120, 40), width=2)
@@ -85,6 +92,9 @@ def sheet(theme: str) -> Image.Image:
         for pid in colours:
             f = Image.open(ALIGNED / f"{pid}-front.png")
             small = fit_h(f, 300)
+            if x + small.width > W - 40:
+                x = 60
+                y += 340
             over(img, small, (x, y), t["shadow"], 6, (8, 10))
             x += small.width + 18
     y += 340

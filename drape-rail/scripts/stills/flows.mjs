@@ -211,8 +211,8 @@ try {
   // wear it with: from the detail to the tray, the piece chosen
   await page.click(".hl-see");
   await wait(800);
-  await filmstrip(page, "wear-with-pan", () => page.click('.hl-wear-item:has-text("Linko")'), 1500);
-  ok("wear it with: the tray, with the chain chosen", ((await page.textContent(".hl-acc-panel .hl-name")) ?? "").includes("Linko"));
+  await filmstrip(page, "wear-with-pan", () => page.click('.hl-wear-item:has-text("Tolva")'), 1500);
+  ok("wear it with: the tray, with the sunglasses chosen", ((await page.textContent(".hl-acc-panel .hl-name")) ?? "").includes("Tolva"));
   ok("wear it with: the category switched", (await page.getAttribute(".hl", "data-category")) === "accessories");
   const before = await page.evaluate(() => [...document.querySelectorAll(".hl-tray-piece")].findIndex((e) => e.hasAttribute("data-chosen")));
   await page.keyboard.press("ArrowRight");

@@ -638,7 +638,7 @@ The ZIP, importer, scan and build were run again after those fixes (`LISTING.md`
 - [x] **Quality gates:** axe 0 violations on 24 states; console clean; no hydration warnings in StrictMode (12 of 12).
 - [x] **Hosts:** works inside a host page (the section demo), a Next.js app and a Vite app.
 - [x] **Import and listing kit:** importer clean, preview builds, code scan clean. The ZIP and listing files are in the component's own folder.
-- [ ] **V1–V22:** 21 closed in `docs/REFERENCE-FAULTS.md`. **V9 is open in the demo's data:** 10 places are stand-ins until their pictures exist.
+- [x] **V1–V22:** all 22 closed in `docs/REFERENCE-FAULTS.md`. V9 closed in P8 (2026-11-10), when every place got its own pictures.
 - [x] **Lessons:** `docs/LESSONS.md` has real entries from every phase (P0–P7).
 
 ## When new pictures land: the switch, proved on a copy (2026-11-07)
@@ -671,6 +671,82 @@ While a place is a stand-in it still shows its source's data, so the shipped dat
 
 **The order of work, the commands and the checks** are in `docs/NEW-PICTURES.md`. The five enlarged fronts had not arrived by 2026-11-07 01:40: the files in the source folder are the ones of 2026-11-06, 14:57 to 16:09.
 
+## P8: the second batch of pictures (2026-11-10 to 11)
+
+**Ramin's word on the seventh accessory (2026-11-10):** «همه عکسها ساخته شد و در مسیر Temp\garments قرار گرفت بجز اکسسوری آخری که خوردم به لیمیت و دیگه نیازی بهش نیست» (every picture was made and is in Temp\garments, except the last accessory: he hit his tool's limit, and it is no longer needed). So a07, the Kipi ribbed beanie, was removed entirely, with no stand-in:
+- its data in `scripts/photos/catalogue.json`;
+- its place on the tray, which is now 3 × 2 with six pieces;
+- every pointer to it. The "wear it with" lists that named it now name real accessories: g01 the Brimo cap and the Tolva sunglasses, g05 the Brimo cap and the Torvik rings, g13 the Linko chain and the Pellow bucket hat.
+
+**What arrived** in `C:\Ramin\irinlayer\Temp\garments\` (read only; nothing was written there):
+- **59 pictures:** g05 to g14 and g05b, five views each (front, back, worn, close, and the side view Turnrail uses), at 1088 × 1456; a05 and a06, top and close, at 1264 × 1264.
+- **Not made:** a07; the five enlarged fronts (g01, g01b, g02, g03 and g04 are still the 784 × 1168 files of 2026-11-06); the five remakes asked for at P1 (g01-back, g01b-back, g04-back, g04-side, a02-close). The files were used as they are.
+
+**Six faults in the pipeline, found on the new pictures and fixed** (lessons 68 to 73; per-file settings in `scripts/photos/set.json`):
+- **Clip hangers:** on g13-back and g14-front the hook point landed on a clip, at 0.35 and 0.36 of the width. `hook_point` now looks for the stem under the hook's curl. g01 to g12's hook points are unchanged by it.
+- **The trousers' bar and rods** (g13, g14): the thin grey rods keyed away with the backdrop, and the wooden bar was then dropped as a loose piece. A `keep` box now joins them back with a looser key.
+- **The sage hoodie** (g05 front, back, worn): its colour is close to the backdrop's grey. The cut-out was holed, and a lower key crashed in `steel_top`. `not_backdrop` boxes keep it out of the backdrop fit, with a colour-only key.
+- **Grey sweatpants** (g05-worn, g05b-worn) the backdrop's own grey: a crop broke the backdrop fit, so the legs below the hem are dropped instead.
+- **Chins at the top of the worn views** (g05, g05b, g06, g07, g08, g09, g10, g12): a band is dropped at the top.
+- **The rings' holes** (a06-top): grey patches inside the rings. The new `clear_holes` clears every enclosed hole.
+- Also tuned per file: the glow halo behind g05b-worn and g14-worn (light 25), the floor shadow under g11, g13 and g14-worn (dark 16), the shadow beside a05-top (dark 22).
+
+**The export:** "garments 14 of which stand-ins 0 | accessories 6 of which stand-ins 0".
+- g05b was aligned onto g05 with IoU 0.9934, the hook moving 0.01 px at 1600.
+- `garments.ts` 55,661 characters, `accessories.ts` 9,172: both well under the importer's 100,000.
+- `public/hangline/` is 29 MB: 268 new files. No file of P7 changed.
+
+**Misses, by file name** (each new picture looked at in full, as in P0):
+
+| File | What is wrong | Done here | Needs a remake? |
+|---|---|---|---|
+| `g13-front`, `g13-back`, `g14-front`, `g14-back` | The clip hanger's rods are faint and broken against the backdrop | Kept by a `keep` box | Only for a cleaner hanger. g13-back's top edge stays a little ragged |
+| `g05-front`, `g05-back`, `g05-worn` | Sage close to the backdrop's grey | Its own key settings | No |
+| `g05-worn`, `g05b-worn` | Grey sweatpants the backdrop's colour | Dropped below the hem | Only for the legs. g05b-worn's lower edge is a little ragged |
+| `g05-worn`, `g05b-worn`, `g06-worn`, `g07-worn`, `g08-worn`, `g09-worn`, `g10-worn`, `g12-worn` | A chin at the top (g05-worn also a sliver of lip) | A band dropped at the top | No |
+| `g05b-worn`, `g14-worn` | A glow halo behind the figure | Tighter key | No |
+| `g11-worn`, `g13-worn`, `g14-worn`, `a05-top` | A floor or table shadow | Tighter key | No |
+| `a06-top` | Grey inside the rings, a grey fringe and shadow arcs outside | Holes cleared | **Yes**, on a backdrop that contrasts with silver: the outer fringe is still there |
+| `g08-side` | 31 px of margin at the top | Nothing: Turnrail's view | For Turnrail only |
+| 16 files | No provenance mark at all | Said so in `PHOTOS.md` | No |
+
+**Each place's data was matched to its pictures** (name, colour, words, materials, price, sizes):
+- **Changed:** g09's words to the blue and white stripe it shows, with a point collar; g13's to a wide, straight leg from a high waist, in a mid-blue wash; a06's to three plain, heavy rings, polished silver-bright.
+- **Already right**, from P7's check against the prompts: the other eleven garments and four accessories. Prices and sizes were kept.
+
+**One fault in the component, found by the contrast check and fixed** (lesson 74): with the new, wider pictures, the hover parting moved the line's far end far enough that the twelfth piece's shadow (the Kestro bomber) fell on the first letters of the description: 3.27:1 at 1440 × 900, light, the pointer on the third queued piece. The parting now closes again towards the far end, so the last piece never moves. A sweep of every rail position (14), rest and hover, at 1440, 1280, 1920 and 1366 wide: 0 failures, lowest 5.95:1.
+
+**The first view's pictures, back under the budget** (lesson 75): with 12 different garments in view instead of 4 repeated, the first view at 1440 × 900 rose from 583 KB to 1,660 KB, against the 900 KB budget. Every queued piece asked for the size it needs when it faces you, and the two pieces past the far end loaded too.
+- **A queued piece** now asks for 0.75 of its width, which at 1x is the 480 px file: it is turned edge on and stands back, so that file is still sharper than the screen. It asks for its full size once it starts towards the front.
+- **A piece past the far end** loads nothing until it is three quarters of a step from the last place drawn, where it is still nearly the wall's tone.
+- **Result:** 854 KB (wall 193, garment fronts 464, shadows 198). Stepping the whole rail, each piece reaches the front with the file its width needs, and every far piece is loaded before it shows.
+
+**One check brought up to date:** `flows.mjs` followed g01's "wear it with" to the Linko chain, the stand-in a07 showed. It now follows it to the Tolva sunglasses.
+
+**The demo app** (`app/page.tsx`) now opens every demo by query, for review on :6900: `/` (the store, light), `/?theme=dark`, `/?demo=section`, `/?demo=small` and `/?dir=rtl`. It also has a hanger icon (`app/icon.svg`).
+
+**The photo sheets:** `docs/photos-sheet-day.png` and `docs/photos-sheet-night.png`, 2600 × 7042 each. They show every view of every place, on the wall's day and night tones, from the catalogue. Git ignores them.
+
+**Checks, on the final code** (the photo pipeline's output, the hover fix and the first-view fix; 2026-11-11):
+- **Everywhere** (`everywhere.mjs`): 199 of 199. 14 window sizes, every control reached, touch, right to left, reduced motion, keyboard, axe with 0 violations, the section demo, UpFork's preview frame, no broken picture.
+- **Flows** (`flows.mjs`): 41 of 41 in light and 41 of 41 in dark.
+- **Motion** (`motion.mjs`): 0 problems in 7 scenarios (step, back, chain, reverse, pick, flick, hover). A step settles in 0.767 s, and the largest move in one frame equals the largest speed.
+- **Reflow** (`reflow.mjs`): 24 of 24 at 1440 and 390.
+- **Contrast** (`contrast.mjs` + `contrast.py`): 22 states, both themes, 0 failures, lowest 5.74:1. A sweep of every rail position, rest and hover, at 1440, 1280, 1920 and 1366 wide: 0 failures, lowest 5.95:1.
+- **Hydration** (`hydration.mjs`, dev server :6901, StrictMode): 12 of 12, deep links included.
+- **No JavaScript** (`nojs.mjs`, production :6900): 8 of 8, 14 pieces each with link, picture and price.
+- **Vite** (`vite-host.mjs`): 12 of 12.
+- **The review routes** on :6900 and :6901 (`/`, `?theme=dark`, `?demo=section`, `?demo=small`, `?dir=rtl`, `?demo=section&theme=dark`, at 1440 and 390): 12 of 12 each, status 200, console clean, no broken picture.
+- **Words** (`check-words.mjs`): 67 files, none found.
+- **Speed** (`perf.mjs`, production build, fast 4G, 5 runs; the machine at 20 to 40% load from other sessions):
+  - 1440 × 900: 867 KB of pictures, LCP 980 to 1,200 ms, the front garment drawn at 1,044 to 1,377 ms, CLS 0.0002.
+  - 390 × 844 at DPR 3: 927 KB, LCP 968 to 1,072 ms, the garment at 964 to 1,170 ms, CLS 0.
+  - The same phone with a 4x slower CPU: LCP 2,624 to 3,284 ms, the garment at 3,120 to 3,831 ms. **Not met**, as at P6 (2.3 s then, with 4 different pictures to decode instead of 7).
+  - Steps 48 to 72 ms, swatch 56 to 88, size 24 (budget 100: met). Open 112, close 72, pan to the tray 216, choose 40, pan back 80. 0 frames requested while idle.
+  - Component JavaScript 20.4 KB gzipped (58.4 KB minified), up 0.5 KB from P6.
+
+**Lessons:** 75 in all (eight in P8: 68 to 75).
+
 ## For Ramin: choices made without asking, each easy to undo
 
 - **The listing:**
@@ -694,6 +770,21 @@ While a place is a stand-in it still shows its source's data, so the shipped dat
 - **The empty places' planned data:**
   - **Chosen:** six brought in line with their image prompts (colours, words, materials), names and prices kept.
   - **Alternative:** keep the earlier words, which would not match the pictures.
+- **What a07 led to** (P8):
+  - **Chosen:** g01 → the Brimo cap and the Tolva sunglasses; g05 → the Brimo cap and the Torvik rings; g13 → the Linko chain and the Pellow bucket hat.
+  - **Alternative:** any other accessory, or one item instead of two (one line in `catalogue.json` each).
+- **The garments' lengths** (P8):
+  - **Chosen:** each piece hangs at the size measured from its own picture. The AI pictures carry no real length, so the slip dress and the jeans hang only about 10% longer than the tops.
+  - **Alternative:** a length per piece in `catalogue.json` (a dress about 1.3 times a jacket). The rail leaves only about 78% of the scene's height below it, so the longer pieces would have to be scaled down or the scene made taller: a change to the approved look.
+- **The demo app's queries** (P8):
+  - **Chosen:** `/` opens the full store, and `?theme=dark`, `?demo=section`, `?demo=small` and `?dir=rtl` open the others, so you can review every demo on :6900. This makes the demo page render on each request, not ahead of time. It is only the demo app: the ZIP's `registry/` and the listing do not use it.
+  - **Alternative:** the store alone at `/`, as before.
+- **What the first view loads** (P8):
+  - **Chosen:** the queue loads the 480 px pictures, and the two pieces past the far end wait until the rail brings them near: 854 KB. A piece that reaches the front loads its larger file then, during the step (about 30 to 125 KB).
+  - **Alternative:** every piece at full size from the start, 1,660 KB, nothing loaded later.
+- **The pictures in git** (P8):
+  - **Chosen:** every size of every picture is committed (`public/hangline/`, 29 MB), as in P7, so a clone runs as it is. The importer takes only the WebP files the data names. Nothing reads the AVIF copies today: they are 10 MB of the 29 (184 files), kept for a shop that wants to serve them.
+  - **Alternative:** commit only the WebP files and the masks, about 19 MB, and leave the AVIF to the pipeline.
 - **Left as it is:** `@fontsource-variable/fraunces` is still in `devDependencies`, unused since P1. Removing it needs a fresh install, so it waits for your word.
 
 **Not met, or not checked:**
@@ -701,6 +792,5 @@ While a place is a stand-in it still shows its source's data, so the shipped dat
 - one long frame on choosing an accessory in 1 of 3 passes;
 - no real phone;
 - the P6 figures were not measured again after P7 on a quiet machine. The CPU stood at 94–100% from other work, and runs on it gave phone figures of 2 to 10 s that say nothing;
-- V9: 10 of 14 places are stand-ins.
 
-**Lessons:** 67 in all (seven in P7: 61–67).
+**Lessons:** 75 in all (seven in P7: 61–67, eight in P8: 68–75).

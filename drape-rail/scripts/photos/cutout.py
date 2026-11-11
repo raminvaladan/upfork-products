@@ -147,6 +147,21 @@ def hook_point(shape: np.ndarray, scale: float) -> tuple[int, int, int]:
     y = int(rows.min())
     xs = np.nonzero(opened[y:y + max(2, r // 2)].any(0))[0]
     x = int(round(xs.mean()))
+    # A clip hanger has a flat bar, and its metal clips reach above the wood at the ends: the highest wood
+    # was a clip (g13-back, g14-front, P8). The hook is always the highest part of the key, so when the
+    # apex found is far from it, look for the neck only under the hook.
+    top0 = int(np.nonzero(shape.any(1))[0].min())
+    curl = np.nonzero(shape[top0:top0 + max(2, r)].any(0))[0]
+    xc = int(round(curl.mean()))
+    band = max(30, int(round(60 * scale)))
+    if abs(x - xc) > band:
+        near = np.zeros_like(opened)
+        near[:, max(0, xc - band):xc + band] = True
+        rows = np.nonzero((opened & near).any(1))[0]
+        y = int(rows.min())
+        # the stem just above the wood is the only thing in the band there: its centre is the hook's x
+        stem = np.nonzero(shape[max(0, y - 2 * r), max(0, xc - band):xc + band])[0]
+        x = int(round(stem.mean())) + max(0, xc - band) if stem.size else xc
     # an opening rounds the apex off by about r: walk up the original key while it stays wide
     yy = y
     while yy > 0:

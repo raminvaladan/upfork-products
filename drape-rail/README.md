@@ -48,8 +48,8 @@ This is the part that matters. **The rail needs a straight-on photograph of each
 
 The code is MIT. **The pictures are not.** They keep their own licences or terms, and each one has a row in `PHOTOS.md`.
 
-- **Every garment and accessory picture is AI-generated** (made with Grok, by xAI). We have not verified that tool's terms for this use: check them yourself, or replace the pictures. Nothing in this product says they are real photographs.
-- **The demo rail has 14 places and the tray 7, but only 4 garments and 4 accessories have pictures of their own.** The other places repeat one of those, with its name, price and words, until their own pictures exist: the rail shows the same jacket more than once.
+- **Every garment and accessory picture is AI-generated**, made by Ramin with AI image tools: 66 of the 92 files name xAI (Grok), and the rest carry an unnamed C2PA mark or nothing (`PHOTOS.md` lists each file's marks). We have not verified those tools' terms for this use: check them yourself, or replace the pictures. Nothing in this product says they are real photographs.
+- **The demo rail has 14 garments (one of them in two colours) and the tray 6 accessories, each with its own pictures:** a front on its hanger, the back, a worn view and a close-up, or for an accessory a view from above and a close-up.
 - The wall (plaster) and the tray (oak) are real scans from Poly Haven, CC0.
 
 Replace the pictures with your own before you sell anything. Ellund, its piece names and its prices are invented, and nothing in the demo is for sale.
@@ -89,14 +89,14 @@ Also exported: `SizeTiles`, `SizeGuide`, `AddToBagPill`, `BagDrawer`, `fromShopi
 
 ## Checked, with numbers
 
-On a production build in Chrome, on a laptop with Intel Iris Plus graphics (details in `docs/PROGRESS.md`, P6):
+On a production build in Chrome, on a laptop with Intel Iris Plus graphics (details in `docs/PROGRESS.md`, P6, measured again in P8 with all 14 pieces' own pictures):
 
-- Component JavaScript: 19.9 KB gzipped without React; the stylesheet 7.4 KB.
-- First view at 1440 × 900: 583 KB of pictures.
+- Component JavaScript: 20.4 KB gzipped without React; the stylesheet 7.4 KB.
+- First view at 1440 × 900: 867 KB of pictures (the budget is 900). The queue loads small pictures, and a piece takes its full size on its way to the front.
 - LCP about 1.0 s on fast 4G, at 1440 and on a phone at full speed.
-- No layout shift. Steps, colours and sizes answer in 24 to 56 ms. No animation frames while idle.
+- No layout shift. Steps, colours and sizes answer in 24 to 88 ms (the budget is 100). No animation frames while idle.
 
-**Not met:** with the phone's CPU slowed four times, LCP is about 2.3 s. One choice of an accessory in three passes had one long frame. The room is laid out in the browser, after hydration.
+**Not met:** with the phone's CPU slowed four times, LCP is 2.6 to 3.3 s (P8, on a busy machine; 2.3 s at P6 with 4 different pictures). One choice of an accessory in three passes had one long frame. The room is laid out in the browser, after hydration.
 
 ## Scripts
 

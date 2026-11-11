@@ -33,7 +33,7 @@
       "chart": "jacket-boxy",
       "wearWith": [
         "a04",
-        "a07"
+        "a05"
       ]
     },
     {
@@ -153,8 +153,8 @@
       },
       "chart": "jacket-oversized",
       "wearWith": [
-        "a07",
-        "a04"
+        "a04",
+        "a06"
       ],
       "standInColourDefault": 1
     },
@@ -250,7 +250,7 @@
       "name": "Stripa boxy shirt",
       "price": 59,
       "standIn": "g04",
-      "description": "A short, square shirt in a crisp bold stripe.",
+      "description": "An oversized boxy shirt in a crisp blue and white stripe, with a point collar and long sleeves.",
       "material": "Cotton poplin.",
       "care": "Machine wash 30°.",
       "colourways": [
@@ -365,7 +365,7 @@
       "name": "Dravo baggy jeans",
       "price": 89,
       "standIn": "g04",
-      "description": "Low and loose through the leg, in a mid-blue wash.",
+      "description": "Wide and straight through the leg from a high waist, in a mid-blue wash.",
       "material": "100% cotton denim.",
       "care": "Machine wash cold, inside out.",
       "colourways": [
@@ -385,7 +385,7 @@
       "chart": "trousers",
       "wearWith": [
         "a02",
-        "a07"
+        "a01"
       ]
     },
     {
@@ -506,7 +506,7 @@
       "name": "Torvik chunky rings",
       "price": 29,
       "standIn": "a01",
-      "description": "Three plain, heavy bands in polished steel.",
+      "description": "Three plain, heavy rings, polished silver-bright.",
       "variants": {
         "label": "Size",
         "options": {
@@ -519,20 +519,6 @@
         "x": 0.78,
         "y": 0.76,
         "rotation": 12
-      }
-    },
-    {
-      "id": "a07",
-      "slug": "kipi-ribbed-beanie",
-      "name": "Kipi ribbed beanie",
-      "price": 25,
-      "standIn": "a02",
-      "description": "A deep rib knit in cherry red, with a turn-up cuff.",
-      "variants": null,
-      "place": {
-        "x": 0.36,
-        "y": 0.52,
-        "rotation": 0
       }
     }
   ],

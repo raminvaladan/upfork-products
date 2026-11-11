@@ -21,9 +21,9 @@ What goes into Admin → New product for Hangline. Ramin lists it himself; nothi
 
 ## Said plainly to buyers
 
-- Every garment and accessory picture is AI-generated (Grok, by xAI). The tool's terms for this use are not verified: the README, `PHOTOS.md` and the LICENSE say so and ask buyers to replace the pictures.
-- Only 4 garments and 4 accessories have pictures of their own. The other places repeat them, so the same jacket shows more than once on the rail.
-- The performance figures in the description were measured on one laptop on a loaded machine (`docs/PROGRESS.md`, P6). One budget is not met: on a phone with a CPU slowed four times, the first view takes about 2.3 s.
+- Every garment and accessory picture is AI-generated: 66 of the 92 files name xAI (Grok), and the rest carry an unnamed C2PA mark or nothing. The tools' terms for this use are not verified: the README, `PHOTOS.md` and the LICENSE say so and ask buyers to replace the pictures.
+- Every place has its own pictures: 14 garments (g05 in two colours) and 6 accessories. The seventh accessory was dropped on Ramin's word (2026-11-10).
+- The performance figures in the description were measured on one laptop on a loaded machine (`docs/PROGRESS.md`, P6). Measured again in P8 with every place's own pictures: 867 KB for the first view at 1440 (budget 900), LCP about 1.0 s. One budget is not met: on a phone with a CPU slowed four times, the first view takes 2.6 to 3.3 s.
 
 ## Checked locally, on the ZIP itself
 
