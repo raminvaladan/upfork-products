@@ -29,7 +29,7 @@ import { FLICK_CARRY, REDUCED, RESTING_MS, RUBBER, SNAP, swingState, swingStep, 
 import { Pool } from './rail';
 import { pieceGeometry, railLayout, RailView } from './rail-view';
 import { BagSheet, DetailSheet, detailLayout, SizeGuideSheet } from './sheets';
-import { Fonts, Skin, SKIN } from './skin';
+import { face, Fonts, Skin, SKIN } from './skin';
 import { accentFor, COLOURS, defaultFormatPrice, LABELS } from './theme';
 import type { BagLine, Garment, TurnrailProps } from './types';
 
@@ -898,7 +898,9 @@ export default function Turnrail(props: TurnrailProps) {
   // The cards' handlers read the latest state through a ref, so the cards are built only when what
   // they show changes: opening or closing the detail re-rendered all seven, 150-240 ms in the
   // frame a close began (strip p3, frame 310).
-  const act = useRef({ add, setWay: (id: string, i: number) => setWays((m) => ({ ...m, [id]: i })), setSize: (id: string, v: string) => { setSizes((m) => ({ ...m, [id]: v })); setPill(null); } });
+  // A choice of size or colour ticks on a phone, as the rail does when a piece settles (§4 polish).
+  const tick = () => { if (haptics && CAN_BUZZ) Haptics.selectionAsync().catch(() => undefined); };
+  const act = useRef({ add, setWay: (id: string, i: number) => { tick(); setWays((m) => ({ ...m, [id]: i })); }, setSize: (id: string, v: string) => { tick(); setSizes((m) => ({ ...m, [id]: v })); setPill(null); } });
   act.current.add = add;
   const openBagRef = useRef<() => void>(() => undefined);
   openBagRef.current = () => showSheet('bag');
@@ -970,10 +972,10 @@ export default function Turnrail(props: TurnrailProps) {
           ) : null}
           <View style={[styles.heading, { top: topBar + 2 }]} pointerEvents="none">
             <Text style={[styles.headingText, { color: colours.ink, fontFamily: fonts.display }]}>{labels.heading}</Text>
-            {!small ? <Text style={[styles.sub, { color: colours.muted, fontFamily: fonts.text }]}>{labels.subheading}</Text> : null}
+            {!small ? <Text style={[styles.sub, face(fonts, '400'), { color: colours.muted }]}>{labels.subheading}</Text> : null}
           </View>
           {!moved && n > 1 && layout.used <= railBottom ? (
-            <Text pointerEvents="none" style={[styles.hint, { top: railBottom - 22, width: railW, color: colours.muted, fontFamily: fonts.text }]}>{labels.hint}</Text>
+            <Text pointerEvents="none" style={[styles.hint, face(fonts, '400'), { top: railBottom - 22, width: railW, color: colours.muted }]}>{labels.hint}</Text>
           ) : null}
           {landscape ? (
             <ScrollView style={{ position: 'absolute', left: railW, top: topBar, width: W - railW, bottom: 0 }} contentContainerStyle={{ paddingTop: 8, paddingBottom: 16 + insets.bottom }}>
@@ -991,7 +993,7 @@ export default function Turnrail(props: TurnrailProps) {
         <DetailSheet garment={dg} index={detailIndex} count={n} colourway={ways[dg.id] ?? 0} size={sizes[dg.id] ?? null} pill={pillFor(dg)} saved={saved.includes(dg.id)} bagCount={bagCount} owner={owner.current} onViewBag={viewBagId === dg.id ? openBag : undefined}
           width={W} height={H} topInset={insets.top} bottomInset={insets.bottom} side={side}
           onClose={closeDetailCb} onStep={stepDetailCb}
-          onColourway={(i) => setWays({ ...ways, [dg.id]: i })} onSize={(s) => { setSizes({ ...sizes, [dg.id]: s }); setPill(null); }} onAdd={() => add(dg)}
+          onColourway={(i) => { tick(); setWays({ ...ways, [dg.id]: i }); }} onSize={(s) => { tick(); setSizes({ ...sizes, [dg.id]: s }); setPill(null); }} onAdd={() => add(dg)}
           onSave={() => { const next = saved.includes(dg.id) ? saved.filter((x) => x !== dg.id) : [...saved, dg.id]; if (!props.saved) setOwnSaved(next); props.onSavedChange?.(next); }}
           onGuide={() => showSheet('guide')} onBag={openBag}
           progress={rise} dismiss={dismiss} heroShown={heroShown} scrollY={scrollY} view={view} onHeroReady={launch} reduceMotion={reduceMotion} nudge={nudge} dir={dirN} live={detailLive} up={detailUp}

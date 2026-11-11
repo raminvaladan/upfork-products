@@ -15,6 +15,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Path } from 'react-native-svg';
 
 import { RESTING_MS, trackedSpeed } from './motion';
+import { useFace } from './skin';
 import type { GalleryShot, TurnrailColours, TurnrailLabels } from './types';
 
 /**
@@ -278,14 +279,15 @@ function GalleryImpl({ shots, hooks, box, colours, accent, labels, textFont, dis
 
 export const Gallery = memo(GalleryImpl);
 
-function ViewLabel({ i, current, label, colours, accent, textFont, onPress }: {
+function ViewLabel({ i, current, label, colours, accent, onPress }: {
   i: number; current: SharedValue<number>; label: string; colours: TurnrailColours; accent: string; textFont?: string; onPress: () => void;
 }) {
+  const face = useFace();
   const mark = useAnimatedStyle(() => ({ opacity: withTiming(current.value === i ? 1 : 0, { duration: 160 }) }));
   const dim = useAnimatedStyle(() => ({ opacity: withTiming(current.value === i ? 1 : 0.72, { duration: 160 }) }));
   return (
     <Pressable onPress={onPress} accessibilityRole="tab" accessibilityLabel={label} hitSlop={6} style={styles.viewItem}>
-      <Animated.Text style={[styles.viewLabel, { color: colours.ink, fontFamily: textFont }, dim]}>{label}</Animated.Text>
+      <Animated.Text style={[styles.viewLabel, face('500'), { color: colours.ink }, dim]}>{label}</Animated.Text>
       <Animated.View style={[styles.viewMark, { backgroundColor: accent }, mark]} />
     </Pressable>
   );

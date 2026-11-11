@@ -5,6 +5,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Path } from 'react-native-svg';
 
 import { spaceKey, useDirection } from './direction';
+import { cornerOf, labelOf, ring, useFace, usePress, useSkin } from './skin';
 import type { Size, TurnrailColours, TurnrailLabels } from './types';
 
 type Common = { colours: TurnrailColours; accent: string; labels: TurnrailLabels; textFont?: string };
@@ -23,6 +24,8 @@ export function SizeChips({ sizes, value, onChange, colours, accent, labels, tex
   compact?: boolean;
   nudge?: number;
 }) {
+  const skin = useSkin();
+  const face = useFace();
   const only = sizes.length === 1 ? sizes[0].label : null;
   const chosen = value ?? only;
   // Each chip's box in the row: its column's place plus the chip's place in the column. (Measured
@@ -62,9 +65,11 @@ export function SizeChips({ sizes, value, onChange, colours, accent, labels, tex
   const inside = useAnimatedStyle(() => ({ transform: [{ translateX: -markX.value }, { translateY: -markY.value }] }));
   const row = useAnimatedStyle(() => ({ backgroundColor: accent, opacity: glow.value * 0.14 }));
   const h = compact ? 40 : 44;
+  const corner = cornerOf(skin, h);
+  const label = [labelOf(skin, 15), face('500')];
   return (
     <View style={styles.chips} accessibilityRole="radiogroup">
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.glow, row]} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.glow, { borderRadius: cornerOf(skin, 28) }, row]} />
       {sizes.map((s) => {
         const on = s.label === chosen;
         const out = s.stock <= 0;
@@ -88,15 +93,17 @@ export function SizeChips({ sizes, value, onChange, colours, accent, labels, tex
               accessibilityRole="radio"
               accessibilityState={{ selected: on, disabled: false }}
               accessibilityLabel={a11y}
-              style={({ pressed }) => [styles.chip, compact && styles.chipCompact, { borderColor: colours.line }, pressed && !on && { backgroundColor: colours.line }]}
+              {...ring(colours.ink)}
+              // Sold out: struck, and its edge dashed, still focusable and announced.
+              style={({ pressed }) => [styles.chip, compact && styles.chipCompact, { borderColor: colours.line, borderRadius: corner }, out && styles.chipOut, pressed && !on && { backgroundColor: colours.line }]}
             >
-              <Text style={[styles.chipText, { color: out ? colours.muted : colours.ink, fontFamily: textFont }, out && styles.struck]}>{s.label}</Text>
+              <Text style={[styles.chipText, ...label, { color: out ? colours.muted : colours.ink }, textFont ? { fontFamily: textFont } : null, out && styles.struck]}>{s.label}</Text>
             </Pressable>
-            <Text style={[styles.under, { color: colours.muted, fontFamily: textFont }]}>{low ? labels.left(s.stock) : ' '}</Text>
+            <Text style={[styles.under, face('400'), { color: colours.muted }]}>{low ? labels.left(s.stock) : ' '}</Text>
           </View>
         );
       })}
-      <Animated.View pointerEvents="none" style={[styles.mark, { height: h, borderRadius: h / 2, backgroundColor: accent }, mark]}
+      <Animated.View pointerEvents="none" style={[styles.mark, { height: h, borderRadius: corner, backgroundColor: accent }, mark]}
         accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Animated.View style={[styles.markInside, inside]}>
           {sizes.map((s) => {
@@ -104,7 +111,7 @@ export function SizeChips({ sizes, value, onChange, colours, accent, labels, tex
             if (!b) return null;
             return (
               <View key={s.label} style={[styles.markLabel, { left: b.x, top: b.y, width: b.w, height: b.h }]}>
-                <Text style={[styles.chipText, { color: colours.onAccent, fontFamily: textFont }, s.stock <= 0 && styles.struck]}>{s.label}</Text>
+                <Text style={[styles.chipText, ...label, { color: colours.onAccent }, textFont ? { fontFamily: textFont } : null, s.stock <= 0 && styles.struck]}>{s.label}</Text>
               </View>
             );
           })}
@@ -145,6 +152,9 @@ export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours
     : labels.addToBag(price);
   const view = !!onViewBag;
   const flow = useDirection();
+  const skin = useSkin();
+  const face = useFace();
+  const press = usePress(0.98);
   const [segW, setSegW] = useState(104);
   const [segOn, setSegOn] = useState(view);
   if (view && !segOn) setSegOn(true);
@@ -161,10 +171,10 @@ export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours
   const label = useAnimatedStyle(() => ({ transform: [{ translateX: shift.value }] }));
   const seg = useAnimatedStyle(() => ({ opacity: segO.value }));
   return (
-    <View style={[styles.pill, { backgroundColor: accent }]}>
+    <Animated.View style={[styles.pill, { backgroundColor: accent, borderRadius: cornerOf(skin, 52) }, press.style]}>
       {/* Its words are announced as they change: "In your bag", or a failure's reason (§12). */}
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text} accessibilityLiveRegion="polite"
-        style={({ pressed }) => [styles.pillHit, pressed && styles.pillPressed]}>
+      <Pressable onPress={onPress} onPressIn={press.onPressIn} onPressOut={press.onPressOut} accessibilityRole="button" accessibilityLabel={text} accessibilityLiveRegion="polite"
+        {...ring(accent)} style={({ pressed }) => [styles.pillHit, { borderRadius: cornerOf(skin, 52) }, pressed && styles.pillPressed]}>
         <Animated.View style={[styles.pillRow, label]}>
           {state === 'adding' ? <Working colour={colours.onAccent} /> : null}
           {state === 'added' ? (
@@ -174,7 +184,7 @@ export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours
               </Svg>
             </View>
           ) : null}
-          <Text style={[styles.pillText, { color: colours.onAccent, fontFamily: textFont }]} numberOfLines={1}>{text}</Text>
+          <Text style={[styles.pillText, labelOf(skin, 16), face('600'), { color: colours.onAccent }, textFont ? { fontFamily: textFont } : null]} numberOfLines={1}>{text}</Text>
         </Animated.View>
       </Pressable>
       {segOn ? (
@@ -182,12 +192,12 @@ export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours
           onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w !== segW) setSegW(w); }}>
           <View style={[styles.segLine, { backgroundColor: colours.onAccent }]} />
           <Pressable onPress={() => keep.current?.()} accessibilityRole="button" accessibilityLabel={labels.viewBag}
-            style={({ pressed }) => [styles.segHit, pressed && styles.pillPressed]}>
-            <Text style={[styles.segText, { color: colours.onAccent, fontFamily: textFont }]} numberOfLines={1}>{labels.viewBag}</Text>
+            {...ring(colours.onAccent)} style={({ pressed }) => [styles.segHit, pressed && styles.pillPressed]}>
+            <Text style={[styles.segText, labelOf(skin, 15), face('600'), { color: colours.onAccent }, textFont ? { fontFamily: textFont } : null]} numberOfLines={1}>{labels.viewBag}</Text>
           </Pressable>
         </Animated.View>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -248,6 +258,8 @@ export function BagButton({ count, onPress, colours, labels, textFont, accent, o
 }) {
   const ref = useRef<View>(null);
   const size = useSharedValue(1);
+  const skin = useSkin();
+  const face = useFace();
   // Held by the button itself while a copy flies, so a landing renders this button and nothing
   // else: released from Turnrail's state, the landing frame took 56 ms.
   const [heldAt, setHeldAt] = useState<number | null>(null);
@@ -287,8 +299,8 @@ export function BagButton({ count, onPress, colours, labels, textFont, accent, o
   }
   shownRef.current = shown;
   return (
-    <Pressable ref={ref} onPress={onPress} accessibilityRole="button" accessibilityLabel={labels.bag(shown)} hitSlop={6}
-      style={({ pressed }) => [styles.bag, pressed && { backgroundColor: colours.line }]}>
+    <Pressable ref={ref} onPress={onPress} accessibilityRole="button" accessibilityLabel={labels.bag(shown)} hitSlop={6} {...ring(colours.ink)}
+      style={({ pressed }) => [styles.bag, { borderRadius: cornerOf(skin, 44) }, pressed && { backgroundColor: colours.line }]}>
       <Animated.View style={[styles.bagInner, bumped]}>
         <View>
           <Svg width={24} height={24} viewBox="0 0 24 24">
@@ -297,13 +309,13 @@ export function BagButton({ count, onPress, colours, labels, textFont, accent, o
           </Svg>
         </View>
         {shown > 0 ? (
-          <View style={[styles.count, { backgroundColor: accent }]}>
+          <View style={[styles.count, { backgroundColor: accent, borderRadius: cornerOf(skin, 18) }]}>
             <View style={styles.countClip}>
-              <Text style={[styles.countText, styles.countSpace, { fontFamily: textFont }]}>{labels.count(Math.max(was, shown))}</Text>
+              <Text style={[styles.countText, face('600'), styles.countSpace, textFont ? { fontFamily: textFont } : null]}>{labels.count(Math.max(was, shown))}</Text>
               {was > 0 && was !== shown ? (
-                <Roll key={shown} from={was} to={shown} show={labels.count} colour={colours.onAccent} textFont={textFont} />
+                <Roll key={shown} from={was} to={shown} show={labels.count} colour={colours.onAccent} textFont={textFont} face={face('600')} />
               ) : (
-                <Text style={[styles.countText, styles.countAt, { color: colours.onAccent, fontFamily: textFont }]}>{labels.count(shown)}</Text>
+                <Text style={[styles.countText, face('600'), styles.countAt, { color: colours.onAccent }, textFont ? { fontFamily: textFont } : null]}>{labels.count(shown)}</Text>
               )}
             </View>
           </View>
@@ -343,7 +355,7 @@ export function focusOn(node: unknown) {
   if (tag != null) AccessibilityInfo.setAccessibilityFocus(tag);
 }
 
-function Roll({ from, to, show, colour, textFont }: { from: number; to: number; show: (n: number) => string; colour: string; textFont?: string }) {
+function Roll({ from, to, show, colour, textFont, face }: { from: number; to: number; show: (n: number) => string; colour: string; textFont?: string; face: object }) {
   const t = useSharedValue(0);
   useEffect(() => {
     t.value = withTiming(1, { duration: 260, easing: outCubic });
@@ -353,8 +365,8 @@ function Roll({ from, to, show, colour, textFont }: { from: number; to: number; 
   const neu = useAnimatedStyle(() => ({ transform: [{ translateY: up * ROLL * (1 - t.value) }] }));
   return (
     <>
-      <Animated.Text style={[styles.countText, styles.countAt, { color: colour, fontFamily: textFont }, old]}>{show(from)}</Animated.Text>
-      <Animated.Text style={[styles.countText, styles.countAt, { color: colour, fontFamily: textFont }, neu]}>{show(to)}</Animated.Text>
+      <Animated.Text style={[styles.countText, face, styles.countAt, { color: colour }, textFont ? { fontFamily: textFont } : null, old]}>{show(from)}</Animated.Text>
+      <Animated.Text style={[styles.countText, face, styles.countAt, { color: colour }, textFont ? { fontFamily: textFont } : null, neu]}>{show(to)}</Animated.Text>
     </>
   );
 }
@@ -362,9 +374,10 @@ const ROLL = 15;
 
 /** One close control for every sheet in the component. */
 export function CloseButton({ onPress, colours, label, focusRef }: { onPress: () => void; colours: TurnrailColours; label: string; focusRef?: RefObject<View | null> }) {
+  const skin = useSkin();
   return (
-    <Pressable ref={focusRef} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6}
-      style={({ pressed }) => [styles.close, { backgroundColor: pressed ? colours.line : 'transparent' }]}>
+    <Pressable ref={focusRef} onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} {...ring(colours.ink)}
+      style={({ pressed }) => [styles.close, { borderRadius: cornerOf(skin, 44), borderColor: colours.line, backgroundColor: pressed ? colours.line : 'transparent' }]}>
       <View>
         <Svg width={20} height={20} viewBox="0 0 20 20">
           <Path d="M5 7.5 L10 12.5 L15 7.5" stroke={colours.ink} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -375,9 +388,10 @@ export function CloseButton({ onPress, colours, label, focusRef }: { onPress: ()
 }
 
 export function Heart({ on, onPress, colours, accent, labels }: { on: boolean; onPress: () => void; colours: TurnrailColours; accent: string; labels: TurnrailLabels }) {
+  const skin = useSkin();
   return (
-    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={labels.save} hitSlop={6} {...spaceKey(onPress)}
-      style={({ pressed }) => [styles.heart, { borderColor: colours.line }, pressed && { backgroundColor: colours.line }]}>
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={labels.save} hitSlop={6} {...spaceKey(onPress)} {...ring(colours.ink)}
+      style={({ pressed }) => [styles.heart, { borderColor: colours.line, borderRadius: cornerOf(skin, 52) }, pressed && { backgroundColor: colours.line }]}>
       <View>
         <Svg width={22} height={22} viewBox="0 0 24 24">
           <Path d="M12 20 C5 15 3 11.5 3 8.6 A4.4 4.4 0 0 1 12 6.4 A4.4 4.4 0 0 1 21 8.6 C21 11.5 19 15 12 20 Z" stroke={on ? accent : colours.ink} fill={on ? accent : 'none'} strokeWidth={1.6} strokeLinejoin="round" />
@@ -394,14 +408,15 @@ const styles = StyleSheet.create({
   markInside: { position: 'absolute', left: 0, top: 0, width: 0, height: 0 },
   markLabel: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   chipCol: { alignItems: 'center' },
-  chip: { minWidth: 48, height: 44, paddingHorizontal: 12, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  chip: { minWidth: 52, height: 44, paddingHorizontal: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   chipCompact: { minWidth: 44, height: 40 },
-  chipText: { fontSize: 15, fontWeight: '500' },
+  chipOut: { borderStyle: 'dashed' },
+  chipText: { fontSize: 15, fontWeight: '500', fontVariant: ['tabular-nums'] },
   struck: { textDecorationLine: 'line-through' },
   under: { fontSize: 12, lineHeight: 16, marginTop: 2 },
-  pill: { height: 52, borderRadius: 26, alignSelf: 'stretch', overflow: 'hidden' },
+  pill: { height: 52, alignSelf: 'stretch', overflow: 'hidden' },
   pillHit: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
-  pillPressed: { backgroundColor: 'rgba(0,0,0,0.12)' },
+  pillPressed: { backgroundColor: 'rgba(127,127,127,0.16)' },
   pillRow: { flexDirection: 'row', alignItems: 'center' },
   seg: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center' },
   segEnd: { right: 0 },
@@ -411,13 +426,13 @@ const styles = StyleSheet.create({
   segText: { fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
   pillText: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
   check: { marginRight: 8 },
-  bag: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  bag: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   bagInner: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  count: { position: 'absolute', top: 5, right: 4, minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  count: { position: 'absolute', top: 5, right: 4, minWidth: 18, height: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   countClip: { height: ROLL, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   countText: { fontSize: 12, fontWeight: '700', lineHeight: 15, fontVariant: ['tabular-nums'] },
   countSpace: { opacity: 0 },
   countAt: { position: 'absolute', left: 0, right: 0, top: 0, textAlign: 'center' },
-  close: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  heart: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  close: { width: 44, height: 44, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  heart: { width: 52, height: 52, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });

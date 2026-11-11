@@ -29,7 +29,13 @@ try {
         shots.push(f);
       }
       if (state !== 'rail') {
-        await page.getByRole('button', { name: 'See the piece' }).first().click();
+        // The card shown, not the first in the page: the hidden cards come first, and are inert.
+        const at = await page.evaluate(() => {
+          const card = [...document.querySelectorAll('[data-testid^="card-"]')].find((c) => +getComputedStyle(c).opacity > 0.99);
+          const r = card.querySelector('[aria-label="See the piece"]').getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        });
+        await page.mouse.click(at.x, at.y);
         await page.waitForTimeout(1400);
         const f = join(dir, `${look}-${theme}-detail.png`);
         await page.screenshot({ path: f });

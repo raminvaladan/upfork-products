@@ -3,6 +3,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { AddToBagPill, type PillState, SizeChips } from './controls';
 import { nameSize, spaceKey, useDirection } from './direction';
+import { cornerOf, labelOf, ring, useFace, useSkin } from './skin';
 import type { Garment, TurnrailColours, TurnrailLabels } from './types';
 
 export type CardProps = {
@@ -36,29 +37,34 @@ export type CardProps = {
   tight?: boolean;
 };
 
-export function Price({ g, colours, formatPrice, fonts, big }: { g: Garment; colours: TurnrailColours; formatPrice: CardProps['formatPrice']; fonts: CardProps['fonts']; big?: boolean }) {
+export function Price({ g, colours, formatPrice, big }: { g: Garment; colours: TurnrailColours; formatPrice: CardProps['formatPrice']; fonts?: CardProps['fonts']; big?: boolean }) {
+  const face = useFace();
   return (
     <View style={styles.priceRow}>
-      <Text style={[big ? styles.priceBig : styles.price, { color: colours.ink, fontFamily: fonts.text }]}>{formatPrice(g.price, g.currency)}</Text>
+      <Text style={[big ? styles.priceBig : styles.price, face('600'), { color: colours.ink }]}>{formatPrice(g.price, g.currency)}</Text>
       {g.compareAtPrice ? (
-        <Text style={[styles.was, { color: colours.muted, fontFamily: fonts.text }]}>{formatPrice(g.compareAtPrice, g.currency)}</Text>
+        <Text style={[styles.was, face('400'), { color: colours.muted }]}>{formatPrice(g.compareAtPrice, g.currency)}</Text>
       ) : null}
     </View>
   );
 }
 
-export function Swatches({ g, colourway, onColourway, colours, accent, fonts, names }: { g: Garment; colourway: number; onColourway: (i: number) => void; colours: TurnrailColours; accent: string; fonts: CardProps['fonts']; names: boolean }) {
+export function Swatches({ g, colourway, onColourway, colours, accent, names }: { g: Garment; colourway: number; onColourway: (i: number) => void; colours: TurnrailColours; accent: string; fonts?: CardProps['fonts']; names: boolean }) {
+  const skin = useSkin();
+  const face = useFace();
+  // A circle, or a square with the skin's corner: the ring sits 3 pt outside the swatch.
+  const round = (d: number) => (skin.swatch === 'circle' ? d / 2 : Math.min(cornerOf(skin, d), 3));
   return (
     <View style={styles.swatches} accessibilityRole="radiogroup">
       {g.colourways.map((cw, i) => {
         const on = i === colourway;
         return (
           <Pressable key={cw.name} onPress={() => onColourway(i)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={cw.name} {...spaceKey(() => onColourway(i))}
-            style={({ pressed }) => [styles.swatchHit, pressed && { opacity: 0.8 }]}>
-            <View style={[styles.swatchRing, { borderColor: on ? accent : 'transparent' }]}>
-              <View style={[styles.swatch, { backgroundColor: cw.swatch, borderColor: colours.line }]} />
+            {...ring(colours.ink)} style={({ pressed }) => [styles.swatchHit, pressed && { opacity: 0.8 }]}>
+            <View style={[styles.swatchRing, { borderColor: on ? accent : 'transparent', borderRadius: round(32) }]}>
+              <View style={[styles.swatch, { backgroundColor: cw.swatch, borderColor: colours.line, borderRadius: round(24) }]} />
             </View>
-            {names ? <Text style={[styles.swatchName, { color: on ? colours.ink : colours.muted, fontFamily: fonts.text }]}>{cw.name}</Text> : null}
+            {names ? <Text style={[styles.swatchName, face(on ? '500' : '400'), { color: on ? colours.ink : colours.muted }]}>{cw.name}</Text> : null}
           </Pressable>
         );
       })}
@@ -79,17 +85,20 @@ function Chevron({ dir, colour }: { dir: -1 | 1; colour: string }) {
 }
 
 /** The counter with its chevrons: "4 / 14". */
-export function Counter({ index, count, onStep, colours, labels, fonts }: { index: number; count: number; onStep?: (d: number) => void; colours: TurnrailColours; labels: TurnrailLabels; fonts: CardProps['fonts'] }) {
+export function Counter({ index, count, onStep, colours, labels }: { index: number; count: number; onStep?: (d: number) => void; colours: TurnrailColours; labels: TurnrailLabels; fonts?: CardProps['fonts'] }) {
+  const skin = useSkin();
+  const face = useFace();
   if (count <= 1) return null;
+  const corner = cornerOf(skin, 44);
   return (
     <View style={styles.counter}>
       <Pressable onPress={() => onStep?.(-1)} disabled={index === 0} accessibilityRole="button" accessibilityLabel={labels.previous} hitSlop={4}
-        style={({ pressed }) => [styles.chev, pressed && { backgroundColor: colours.line }, index === 0 && { opacity: 0.35 }]}>
+        {...ring(colours.ink)} style={({ pressed }) => [styles.chev, { borderRadius: corner }, pressed && { backgroundColor: colours.line }, index === 0 && { opacity: 0.35 }]}>
         <Chevron dir={-1} colour={colours.ink} />
       </Pressable>
-      <Text style={[styles.count, { color: colours.muted, fontFamily: fonts.text }]}>{labels.counter(index + 1, count)}</Text>
+      <Text style={[styles.count, face('500'), { color: colours.muted }]}>{labels.counter(index + 1, count)}</Text>
       <Pressable onPress={() => onStep?.(1)} disabled={index === count - 1} accessibilityRole="button" accessibilityLabel={labels.next} hitSlop={4}
-        style={({ pressed }) => [styles.chev, pressed && { backgroundColor: colours.line }, index === count - 1 && { opacity: 0.35 }]}>
+        {...ring(colours.ink)} style={({ pressed }) => [styles.chev, { borderRadius: corner }, pressed && { backgroundColor: colours.line }, index === count - 1 && { opacity: 0.35 }]}>
         <Chevron dir={1} colour={colours.ink} />
       </Pressable>
     </View>
@@ -98,6 +107,8 @@ export function Counter({ index, count, onStep, colours, labels, fonts }: { inde
 
 /** Under the rail: the piece in front, and buying it right here (§7.1). */
 export function BuyingCard(p: CardProps) {
+  const skin = useSkin();
+  const face = useFace();
   const { garment: g, colours, labels, fonts, accent } = p;
   const cw = g.colourways[Math.min(p.colourway, g.colourways.length - 1)];
   const mark = g.badge === 'new' ? labels.newMark : g.badge === 'last-sizes' ? labels.lastSizes : null;
@@ -110,10 +121,13 @@ export function BuyingCard(p: CardProps) {
       <View style={styles.headRow}>
         <Counter index={p.index} count={p.count} onStep={p.onStep} colours={colours} labels={labels} fonts={fonts} />
         <View style={styles.headRight}>
-          {mark ? <Text style={[styles.mark, { color: accent, borderColor: accent, fontFamily: fonts.text }]}>{mark}</Text> : null}
+          {mark ? <Text style={[styles.mark, labelOf(skin, 13), face('600'), { color: accent, borderColor: accent, borderRadius: cornerOf(skin, 22) }]}>{mark}</Text> : null}
           <Pressable onPress={p.onOpen} accessibilityRole="button" accessibilityLabel={labels.seePiece} hitSlop={6}
-            style={({ pressed }) => [styles.see, pressed && { backgroundColor: colours.line }]}>
-            <Text style={[styles.seeText, { color: colours.ink, fontFamily: fonts.text }]}>{labels.seePiece}</Text>
+            {...ring(colours.ink)} style={({ pressed }) => [styles.see, { borderRadius: cornerOf(skin, 44) }, pressed && { backgroundColor: colours.line }]}>
+            <View>
+              <Text style={[styles.seeText, labelOf(skin, 15), face('500'), { color: colours.ink }]}>{labels.seePiece}</Text>
+              <View style={[styles.seeRule, { backgroundColor: colours.ink }]} />
+            </View>
           </Pressable>
         </View>
       </View>
@@ -121,18 +135,18 @@ export function BuyingCard(p: CardProps) {
         {g.name}
       </Text>
       <View style={styles.metaRow}>
-        <Text style={[styles.kind, { color: colours.muted, fontFamily: fonts.text }]}>{`${g.kind} · ${cw.name}`}</Text>
+        <Text style={[styles.kind, face('400'), { color: colours.muted }]}>{`${g.kind} · ${cw.name}`}</Text>
         <Price g={g} colours={colours} formatPrice={p.formatPrice} fonts={fonts} />
       </View>
       {g.description && room < 1 ? (
-        <Text style={[styles.desc, { color: colours.muted, fontFamily: fonts.text }]} numberOfLines={3}>{g.description}</Text>
+        <Text style={[styles.desc, face('400'), { color: colours.muted }]} numberOfLines={3}>{g.description}</Text>
       ) : null}
       {g.colourways.length > 1 ? (
         <Swatches g={g} colourway={p.colourway} onColourway={p.onColourway} colours={colours} accent={accent} fonts={fonts} names={room < 2} />
       ) : null}
-      <SizeChips sizes={cw.sizes} value={p.size} onChange={p.onSize} colours={colours} accent={accent} labels={labels} textFont={fonts.text} compact={p.tight} nudge={p.nudge} />
+      <SizeChips sizes={cw.sizes} value={p.size} onChange={p.onSize} colours={colours} accent={accent} labels={labels} compact={p.tight} nudge={p.nudge} />
       <View style={styles.actions}>
-        <AddToBagPill state={p.pill} reason={p.pillReason} price={p.formatPrice(g.price, g.currency)} onPress={p.onAdd} onViewBag={p.onViewBag} colours={colours} accent={accent} labels={labels} textFont={fonts.text} />
+        <AddToBagPill state={p.pill} reason={p.pillReason} price={p.formatPrice(g.price, g.currency)} onPress={p.onAdd} onViewBag={p.onViewBag} colours={colours} accent={accent} labels={labels} />
       </View>
     </View>
   );
@@ -143,9 +157,9 @@ const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
   headRight: { flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: -10 },
   counter: { flexDirection: 'row', alignItems: 'center', gap: 2, marginLeft: -12 },
-  chev: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  chev: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   count: { fontSize: 15, fontVariant: ['tabular-nums'], minWidth: 52, textAlign: 'center' },
-  mark: { fontSize: 13, fontWeight: '600', borderWidth: 1, borderRadius: 11, paddingHorizontal: 9, paddingVertical: 2, overflow: 'hidden' },
+  mark: { fontSize: 13, fontWeight: '600', borderWidth: 1, paddingHorizontal: 9, paddingVertical: 2, overflow: 'hidden' },
   name: { fontSize: 34, lineHeight: 38, marginTop: -4 },
   mirror: { transform: [{ scaleX: -1 }] },
   metaRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: -4 },
@@ -161,6 +175,8 @@ const styles = StyleSheet.create({
   swatch: { width: 24, height: 24, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
   swatchName: { fontSize: 15 },
   actions: { gap: 6, marginTop: 2 },
-  see: { minHeight: 44, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 22 },
-  seeText: { fontSize: 15, fontWeight: '500', textDecorationLine: 'underline' },
+  see: { minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' },
+  // The link's own rule, 1 pt under its words with room to breathe: not the browser's underline.
+  seeRule: { height: 1, marginTop: 3 },
+  seeText: { fontSize: 15, fontWeight: '500' },
 });

@@ -6,6 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Counter, Price, Swatches } from './buying-card';
 import { AddToBagPill, BagButton, CloseButton, focusOn, Heart, type PillState, SizeChips, useInert } from './controls';
+import { cornerOf, labelOf, ring, useFace, useSkin } from './skin';
 import { nameSize, spaceKey } from './direction';
 import { Gallery, type HeroBox, PageArt } from './gallery';
 import type { BagLine, GalleryShot, Garment, TurnrailColours, TurnrailLabels } from './types';
@@ -70,6 +71,10 @@ export function Sheet({ children, head, onClose, colours, height, max = 0.9, ful
     if (side) return { transform: [{ translateX: (side.start ? -1 : 1) * (1 - t) * (side.width + 40) }] };
     return { transform: [{ translateY: (1 - t) * (height + 40) + pull }] };
   });
+  // A panel's corner follows the controls' family, larger: square for square controls, 22 pt for
+  // rounded ones, 12 pt otherwise (a 4 pt corner reads as a mistake on a sheet).
+  const skin = useSkin();
+  const panel = skin.radius === 'pill' ? 22 : skin.radius === 0 ? 0 : 12;
   const handle = side ? null : <View style={[styles.handle, { backgroundColor: colours.line }]} />;
   // A closing sheet is inert on the web too: its disabled steppers would take taps through 'none' (useInert).
   const inertRef = useInert(!live);
@@ -87,7 +92,9 @@ export function Sheet({ children, head, onClose, colours, height, max = 0.9, ful
       <Animated.View
         testID={testID}
         style={[
-          side ? [side.start ? styles.sideStart : styles.side, { width: side.width, backgroundColor: colours.surface }] : [styles.sheet, { backgroundColor: colours.surface, maxHeight: height * max }],
+          side
+            ? [side.start ? styles.sideStart : styles.side, { width: side.width, backgroundColor: colours.surface }, side.start ? { borderTopRightRadius: panel, borderBottomRightRadius: panel } : { borderTopLeftRadius: panel, borderBottomLeftRadius: panel }]
+            : [styles.sheet, { backgroundColor: colours.surface, maxHeight: height * max, borderTopLeftRadius: panel, borderTopRightRadius: panel }],
           // A fixed top, not a height: the flight lands on the hero by the same sum (detailLayout).
           full && !side && { top: Math.round(height * (1 - max)), maxHeight: undefined },
           { paddingBottom: bottomInset },
@@ -189,6 +196,8 @@ type Swap = { shot: GalleryShot; hook?: [number, number]; key: number; dir: numb
 
 /** A piece up close: the hero hanging from its rod, the gallery, buying and the details (§8.2). */
 export function DetailSheet(p: DetailProps) {
+  const skin = useSkin();
+  const face = useFace();
   const { garment: g, colours, labels, fonts, accent } = p;
   const cw = g.colourways[Math.min(p.colourway, g.colourways.length - 1)];
   // The same objects from render to render, so the memoised gallery does not render with the sheet.
@@ -250,11 +259,11 @@ export function DetailSheet(p: DetailProps) {
       progress={p.progress} dismiss={p.dismiss} reduceMotion={p.reduceMotion} testID="sheet-detail" live={p.live}>
       <View style={{ paddingTop: p.side ? p.topInset : 0, flex: 1 }}>
         <SheetHead onClose={p.onClose} colours={colours} fonts={fonts} labels={{ ...labels, close: labels.backToRail }} focusRef={focusIn}
-          right={<BagButton count={p.bagCount} onPress={p.onBag} colours={colours} labels={labels} accent={accent} textFont={fonts.text} owner={p.owner} role="detail" />} />
+          right={<BagButton count={p.bagCount} onPress={p.onBag} colours={colours} labels={labels} accent={accent} owner={p.owner} role="detail" />} />
         <Animated.ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 12 }} onScroll={onScroll} scrollEventThrottle={16}
           onLayout={(e) => { viewH.current = e.nativeEvent.layout.height; }}>
           <Animated.View style={shrink}>
-            <Gallery key={g.id} shots={cw.gallery} hooks={hooks} box={L.box} colours={colours} accent={accent} labels={labels} textFont={fonts.text}
+            <Gallery key={g.id} shots={cw.gallery} hooks={hooks} box={L.box} colours={colours} accent={accent} labels={labels}
               dismiss={p.dismiss} onDismiss={p.onClose} heroShown={p.heroShown} dir={p.dir} view={p.view} onLoaded={onLoaded} settled={p.up} />
             {swap ? (
               <Reveal key={swap.key} swap={swap} box={L.box} colours={colours} ready={loaded === swap.page} reduceMotion={p.reduceMotion} onDone={() => setSwap(null)} />
@@ -266,23 +275,23 @@ export function DetailSheet(p: DetailProps) {
               <Price g={g} colours={colours} formatPrice={p.formatPrice} fonts={fonts} big />
             </View>
             <Text style={[styles.dName, { fontSize: nameAt, lineHeight: Math.round(nameAt * 1.12), color: colours.ink, fontFamily: fonts.display }]} accessibilityRole="header">{g.name}</Text>
-            <Text style={[styles.dKind, { color: colours.muted, fontFamily: fonts.text }]}>{`${g.kind} · ${cw.name}`}</Text>
+            <Text style={[styles.dKind, face('400'), { color: colours.muted}]}>{`${g.kind} · ${cw.name}`}</Text>
             {g.colourways.length > 1 ? <Swatches g={g} colourway={p.colourway} onColourway={p.onColourway} colours={colours} accent={accent} fonts={fonts} names /> : null}
             <View style={styles.rowBetween}>
-              <Text style={[styles.label, { color: colours.muted, fontFamily: fonts.text }]}>{labels.chart.size}</Text>
+              <Text style={[styles.label, face('500'), { color: colours.muted}]}>{labels.chart.size}</Text>
               {g.sizeChart ? (
-                <Pressable onPress={p.onGuide} accessibilityRole="button" hitSlop={6} style={({ pressed }) => [styles.link, pressed && { backgroundColor: colours.line }]}>
-                  <Text style={[styles.linkText, { color: colours.ink, fontFamily: fonts.text }]}>{labels.sizeGuide}</Text>
+                <Pressable onPress={p.onGuide} accessibilityRole="button" hitSlop={6} {...ring(colours.ink)} style={({ pressed }) => [styles.link, { borderRadius: cornerOf(skin, 44) }, pressed && { backgroundColor: colours.line }]}>
+                  <Text style={[styles.linkText, labelOf(skin, 15), face('500'), { color: colours.ink}]}>{labels.sizeGuide}</Text>
                 </Pressable>
               ) : null}
             </View>
             <View onLayout={(e) => { chipsY.current = L.box.height + 60 + e.nativeEvent.layout.y; }}>
-              <SizeChips sizes={cw.sizes} value={p.size} onChange={p.onSize} colours={colours} accent={accent} labels={labels} textFont={fonts.text} nudge={p.nudge} />
+              <SizeChips sizes={cw.sizes} value={p.size} onChange={p.onSize} colours={colours} accent={accent} labels={labels} nudge={p.nudge} />
             </View>
             {g.description || g.material || g.care ? (
               <View style={[styles.details, { borderTopColor: colours.line }]}>
-                <Text style={[styles.detailsTitle, { color: colours.ink, fontFamily: fonts.text }]}>{labels.details}</Text>
-                {g.description ? <Text style={[styles.para, { color: colours.ink, fontFamily: fonts.text }]}>{g.description}</Text> : null}
+                <Text style={[styles.detailsTitle, face('600'), { color: colours.ink}]}>{labels.details}</Text>
+                {g.description ? <Text style={[styles.para, face('400'), { color: colours.ink}]}>{g.description}</Text> : null}
                 {g.material ? <Fact k={labels.material} v={g.material} colours={colours} fonts={fonts} /> : null}
                 {g.care ? <Fact k={labels.care} v={g.care} colours={colours} fonts={fonts} /> : null}
                 {g.sizeChart?.fitNote ? <Fact k={labels.fit} v={g.sizeChart.fitNote} colours={colours} fonts={fonts} /> : null}
@@ -292,7 +301,7 @@ export function DetailSheet(p: DetailProps) {
         </Animated.ScrollView>
         <View style={[styles.buyBar, { borderTopColor: colours.line, paddingBottom: 12 + p.bottomInset }]}>
           <View style={{ flex: 1 }}>
-            <AddToBagPill state={p.pill} price={p.formatPrice(g.price, g.currency)} onPress={p.onAdd} onViewBag={p.onViewBag} colours={colours} accent={accent} labels={labels} textFont={fonts.text} />
+            <AddToBagPill state={p.pill} price={p.formatPrice(g.price, g.currency)} onPress={p.onAdd} onViewBag={p.onViewBag} colours={colours} accent={accent} labels={labels} />
           </View>
           <Heart on={p.saved} onPress={p.onSave} colours={colours} accent={accent} labels={labels} />
         </View>
@@ -342,11 +351,12 @@ function outCubic(x: number) {
   return 1 - (1 - u) ** 3;
 }
 
-function Fact({ k, v, colours, fonts }: { k: string; v: string; colours: TurnrailColours; fonts: Fonts }) {
+function Fact({ k, v, colours }: { k: string; v: string; colours: TurnrailColours; fonts?: Fonts }) {
+  const face = useFace();
   return (
     <View style={styles.fact}>
-      <Text style={[styles.factK, { color: colours.muted, fontFamily: fonts.text }]}>{k}</Text>
-      <Text style={[styles.factV, { color: colours.ink, fontFamily: fonts.text }]}>{v}</Text>
+      <Text style={[styles.factK, face('500'), { color: colours.muted}]}>{k}</Text>
+      <Text style={[styles.factV, face('400'), { color: colours.ink}]}>{v}</Text>
     </View>
   );
 }
@@ -355,6 +365,8 @@ function Fact({ k, v, colours, fonts }: { k: string; v: string; colours: Turnrai
 export function SizeGuideSheet({ garment: g, size, onClose, colours, accent, labels, fonts, height, bottomInset, progress, reduceMotion }: Common & {
   garment: Garment; size: string | null; onClose: () => void; height: number; bottomInset: number; progress: SharedValue<number>; reduceMotion?: boolean;
 }) {
+  const skin = useSkin();
+  const face = useFace();
   const chart = g.sizeChart;
   const [unit, setUnit] = useState<'cm' | 'in'>(chart?.unit ?? 'cm');
   const focusIn = useFocusIn(true);
@@ -370,33 +382,33 @@ export function SizeGuideSheet({ garment: g, size, onClose, colours, accent, lab
     <Sheet onClose={onClose} colours={colours} height={height} bottomInset={bottomInset + 16} labels={labels} progress={progress} reduceMotion={reduceMotion} testID="sheet-guide"
       head={<SheetHead title={labels.sizeGuide} onClose={onClose} colours={colours} fonts={fonts} labels={labels} focusRef={focusIn}
         right={
-          <View style={[styles.units, { borderColor: colours.line }]} accessibilityRole="radiogroup">
+          <View style={[styles.units, { borderColor: colours.line, borderRadius: cornerOf(skin, 36) }]} accessibilityRole="radiogroup">
             {(['cm', 'in'] as const).map((u) => (
               <Pressable key={u} onPress={() => setUnit(u)} accessibilityRole="radio" accessibilityState={{ selected: unit === u }} accessibilityLabel={u === 'cm' ? 'Centimetres' : 'Inches'} {...spaceKey(() => setUnit(u))}
-                style={[styles.unit, unit === u && { backgroundColor: colours.ink }]}>
-                <Text style={[styles.unitText, { color: unit === u ? colours.surface : colours.ink, fontFamily: fonts.text }]}>{u}</Text>
+                {...ring(colours.ink)} style={[styles.unit, { borderRadius: cornerOf(skin, 32) }, unit === u && { backgroundColor: colours.ink }]}>
+                <Text style={[styles.unitText, labelOf(skin, 13), face('500'), { color: unit === u ? colours.surface : colours.ink}]}>{u}</Text>
               </Pressable>
             ))}
           </View>
         } />}>
       <View style={styles.guide}>
-        <Text style={[styles.guideName, { color: colours.muted, fontFamily: fonts.text }]}>{`${g.name} · ${unit === 'cm' ? 'centimetres' : 'inches'}`}</Text>
+        <Text style={[styles.guideName, face('500'), { color: colours.muted}]}>{`${g.name} · ${unit === 'cm' ? 'centimetres' : 'inches'}`}</Text>
         <View style={[styles.tr, { borderBottomColor: colours.line }]}>
-          <Text style={[styles.th, { color: colours.muted, fontFamily: fonts.text }]}>{labels.chart.size}</Text>
-          {cols.map((c) => <Text key={c} style={[styles.th, styles.num, { color: colours.muted, fontFamily: fonts.text }]}>{labels.chart[c]}</Text>)}
+          <Text style={[styles.th, face('600'), { color: colours.muted}]}>{labels.chart.size}</Text>
+          {cols.map((c) => <Text key={c} style={[styles.th, styles.num, face('600'), { color: colours.muted }]}>{labels.chart[c]}</Text>)}
         </View>
         {chart.rows.map((r) => {
           const on = r.size === size;
           return (
             <View key={r.size} style={[styles.tr, { borderBottomColor: colours.line }, on && { backgroundColor: accent }]} accessibilityState={{ selected: on }}>
-              <Text style={[styles.td, { color: on ? colours.onAccent : colours.ink, fontFamily: fonts.text, fontWeight: '600' }]}>{r.size}</Text>
+              <Text style={[styles.td, face('400'), { color: on ? colours.onAccent : colours.ink}]}>{r.size}</Text>
               {cols.map((c) => (
-                <Text key={c} style={[styles.td, styles.num, { color: on ? colours.onAccent : colours.ink, fontFamily: fonts.text }]}>{show(r[c])}</Text>
+                <Text key={c} style={[styles.td, styles.num, face('400'), { color: on ? colours.onAccent : colours.ink }]}>{show(r[c])}</Text>
               ))}
             </View>
           );
         })}
-        {chart.fitNote ? <Text style={[styles.para, { color: colours.ink, fontFamily: fonts.text, marginTop: 14 }]}>{chart.fitNote}</Text> : null}
+        {chart.fitNote ? <Text style={[styles.para, face('400'), { color: colours.ink, marginTop: 14 }]}>{chart.fitNote}</Text> : null}
       </View>
     </Sheet>
   );
@@ -421,6 +433,8 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onRes
   progress: SharedValue<number>;
   reduceMotion?: boolean;
 }) {
+  const skin = useSkin();
+  const face = useFace();
   const total = lines.reduce((s, l) => s + l.price * l.quantity, 0);
   const currency = lines[0]?.currency ?? 'EUR';
   const heights = useRef<Record<string, number>>({});
@@ -453,9 +467,9 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onRes
             </View>
           ) : null}
           <View style={styles.empty}>
-            <Text style={[styles.para, { color: colours.ink, fontFamily: fonts.text, textAlign: 'center' }]}>{labels.emptyBag}</Text>
-            <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.secondary, { borderColor: colours.ink }, pressed && { backgroundColor: colours.line }]}>
-              <Text style={[styles.secondaryText, { color: colours.ink, fontFamily: fonts.text }]}>{labels.backToRail}</Text>
+            <Text style={[styles.para, face('400'), { color: colours.ink, textAlign: 'center' }]}>{labels.emptyBag}</Text>
+            <Pressable onPress={onClose} accessibilityRole="button" {...ring(colours.ink)} style={({ pressed }) => [styles.secondary, { borderRadius: cornerOf(skin, 48) }, { borderColor: colours.ink }, pressed && { backgroundColor: colours.line }]}>
+              <Text style={[styles.secondaryText, labelOf(skin, 15), face('600'), { color: colours.ink}]}>{labels.backToRail}</Text>
             </Pressable>
           </View>
         </View>
@@ -476,44 +490,44 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onRes
                   {thumb ? <Image source={thumb.rail ?? thumb.source} style={{ width: 52, height: 64 }} resizeMode="contain" /> : null}
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={[styles.lineName, { color: colours.ink, fontFamily: fonts.text }]}>{g?.name ?? l.garmentId}</Text>
-                  <Text style={[styles.lineMeta, { color: colours.muted, fontFamily: fonts.text }]}>{`${l.colour} · ${l.size}`}</Text>
+                  <Text style={[styles.lineName, face('500'), { color: colours.ink}]}>{g?.name ?? l.garmentId}</Text>
+                  <Text style={[styles.lineMeta, face('400'), { color: colours.muted}]}>{`${l.colour} · ${l.size}`}</Text>
                   <View style={styles.lineRow}>
-                    <View style={[styles.stepper, { borderColor: colours.line }]} accessibilityLabel={`${labels.quantity} ${l.quantity}`}>
+                    <View style={[styles.stepper, { borderColor: colours.line, borderRadius: cornerOf(skin, 40) }]} accessibilityLabel={`${labels.quantity} ${l.quantity}`}>
                       <Pressable onPress={() => onQuantity(l.id, Math.max(1, l.quantity - 1))} disabled={l.quantity <= 1} accessibilityRole="button" accessibilityLabel={labels.decrease}
                         accessibilityState={{ disabled: l.quantity <= 1 }} style={styles.step}>
                         <Text style={[styles.stepText, { color: l.quantity > 1 ? colours.ink : colours.muted }]}>−</Text>
                       </Pressable>
-                      <Text style={[styles.qty, { color: colours.ink, fontFamily: fonts.text }]}>{labels.count(l.quantity)}</Text>
+                      <Text style={[styles.qty, face('600'), { color: colours.ink}]}>{labels.count(l.quantity)}</Text>
                       <Pressable onPress={() => onQuantity(l.id, l.quantity + 1)} disabled={!more} accessibilityRole="button" accessibilityLabel={labels.increase}
                         accessibilityState={{ disabled: !more }} style={styles.step}>
                         <Text style={[styles.stepText, { color: more ? colours.ink : colours.muted }]}>+</Text>
                       </Pressable>
                     </View>
-                    <Pressable onPress={() => remove(l, r.i)} accessibilityRole="button" hitSlop={6} style={({ pressed }) => [styles.link, pressed && { backgroundColor: colours.line }]}>
-                      <Text style={[styles.linkText, { color: colours.muted, fontFamily: fonts.text }]}>{labels.remove}</Text>
+                    <Pressable onPress={() => remove(l, r.i)} accessibilityRole="button" hitSlop={6} {...ring(colours.ink)} style={({ pressed }) => [styles.link, { borderRadius: cornerOf(skin, 44) }, pressed && { backgroundColor: colours.line }]}>
+                      <Text style={[styles.linkText, labelOf(skin, 15), face('500'), { color: colours.muted}]}>{labels.remove}</Text>
                     </Pressable>
                   </View>
                 </View>
                 <View style={styles.linePrices}>
-                  <Text style={[styles.linePrice, { color: colours.ink, fontFamily: fonts.text }]}>{formatPrice(l.price * l.quantity, l.currency)}</Text>
+                  <Text style={[styles.linePrice, face('600'), { color: colours.ink}]}>{formatPrice(l.price * l.quantity, l.currency)}</Text>
                   {/* A sale piece keeps its calm old price under the new one, as on the rail (§9.3). */}
                   {g?.compareAtPrice && g.compareAtPrice > l.price ? (
-                    <Text style={[styles.lineWas, { color: colours.muted, fontFamily: fonts.text }]}>{formatPrice(g.compareAtPrice * l.quantity, l.currency)}</Text>
+                    <Text style={[styles.lineWas, face('400'), { color: colours.muted}]}>{formatPrice(g.compareAtPrice * l.quantity, l.currency)}</Text>
                   ) : null}
                 </View>
               </View>
             );
           })}
           <View style={styles.totalRow}>
-            <Text style={[styles.totalK, { color: colours.ink, fontFamily: fonts.text }]}>{labels.subtotal}</Text>
-            <Text style={[styles.totalV, { color: colours.ink, fontFamily: fonts.text }]}>{formatPrice(total, currency)}</Text>
+            <Text style={[styles.totalK, face('500'), { color: colours.ink}]}>{labels.subtotal}</Text>
+            <Text style={[styles.totalV, face('600'), { color: colours.ink}]}>{formatPrice(total, currency)}</Text>
           </View>
-          <Text style={[styles.note, { color: colours.muted, fontFamily: fonts.text }]}>{labels.taxes}</Text>
-          <Pressable onPress={onCheckout} accessibilityRole="button" style={({ pressed }) => [styles.checkout, { backgroundColor: accent, opacity: pressed ? 0.88 : 1 }]}>
-            <Text style={[styles.checkoutText, { color: colours.onAccent, fontFamily: fonts.text }]}>{labels.checkout}</Text>
+          <Text style={[styles.note, face('400'), { color: colours.muted}]}>{labels.taxes}</Text>
+          <Pressable onPress={onCheckout} accessibilityRole="button" {...ring(accent)} style={({ pressed }) => [styles.checkout, { borderRadius: cornerOf(skin, 52) }, { backgroundColor: accent, opacity: pressed ? 0.88 : 1 }]}>
+            <Text style={[styles.checkoutText, labelOf(skin, 16), face('600'), { color: colours.onAccent}]}>{labels.checkout}</Text>
           </Pressable>
-          <Text style={[styles.note, { color: colours.muted, fontFamily: fonts.text, textAlign: 'center' }]}>{labels.demoLine}</Text>
+          <Text style={[styles.note, face('400'), { color: colours.muted, textAlign: 'center' }]}>{labels.demoLine}</Text>
         </ScrollView>
       )}
     </Sheet>
@@ -523,9 +537,11 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onRes
 type Gone = { line: BagLine; at: number; key: number; h: number; name: string };
 
 /** A removed line's place: "Removed · name" and "Undo" for five seconds, then it folds away. */
-function UndoRow({ g, onUndo, onDone, colours, labels, fonts, reduceMotion }: {
-  g: Gone; onUndo: () => void; onDone: (key: number) => void; colours: TurnrailColours; labels: TurnrailLabels; fonts: Fonts; reduceMotion?: boolean;
+function UndoRow({ g, onUndo, onDone, colours, labels, reduceMotion }: {
+  g: Gone; onUndo: () => void; onDone: (key: number) => void; colours: TurnrailColours; labels: TurnrailLabels; fonts?: Fonts; reduceMotion?: boolean;
 }) {
+  const skin = useSkin();
+  const face = useFace();
   const h = useSharedValue(g.h);
   useEffect(() => {
     const t = setTimeout(() => {
@@ -539,10 +555,10 @@ function UndoRow({ g, onUndo, onDone, colours, labels, fonts, reduceMotion }: {
   const fold = useAnimatedStyle(() => ({ height: h.value, opacity: Math.min(1, h.value / Math.max(1, g.h) * 1.6) }));
   return (
     <Animated.View testID={`undo-${g.line.id}`} style={[styles.undo, { borderBottomColor: colours.line }, fold]}>
-      <Text style={[styles.lineMeta, { color: colours.muted, fontFamily: fonts.text, flex: 1 }]} numberOfLines={2}>{`${labels.removed} · ${g.name}`}</Text>
+      <Text style={[styles.lineMeta, face('400'), { color: colours.muted, flex: 1 }]} numberOfLines={2}>{`${labels.removed} · ${g.name}`}</Text>
       <Pressable onPress={onUndo} accessibilityRole="button" accessibilityLabel={`${labels.undo}, ${g.name}`} hitSlop={6}
-        style={({ pressed }) => [styles.link, pressed && { backgroundColor: colours.line }]}>
-        <Text style={[styles.linkText, { color: colours.ink, fontFamily: fonts.text, fontWeight: '600' }]}>{labels.undo}</Text>
+        {...ring(colours.ink)} style={({ pressed }) => [styles.link, { borderRadius: cornerOf(skin, 44) }, pressed && { backgroundColor: colours.line }]}>
+        <Text style={[styles.linkText, labelOf(skin, 15), face('500'), { color: colours.ink}]}>{labels.undo}</Text>
       </Pressable>
     </Animated.View>
   );
@@ -567,7 +583,7 @@ const styles = StyleSheet.create({
   dName: { fontSize: 34, lineHeight: 38 },
   dKind: { fontSize: 15, marginTop: -6 },
   label: { fontSize: 15 },
-  link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8, borderRadius: 22 },
+  link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   linkText: { fontSize: 15, textDecorationLine: 'underline' },
   details: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 14, marginTop: 4, gap: 8 },
   detailsTitle: { fontSize: 16, fontWeight: '600' },
@@ -582,11 +598,11 @@ const styles = StyleSheet.create({
   th: { flex: 1, fontSize: 13 },
   td: { flex: 1, fontSize: 15, fontVariant: ['tabular-nums'] },
   num: { textAlign: 'right' },
-  units: { flexDirection: 'row', borderWidth: 1, borderRadius: 18, padding: 2, marginRight: 8 },
-  unit: { minWidth: 44, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
+  units: { flexDirection: 'row', borderWidth: 1, padding: 2, marginRight: 8 },
+  unit: { minWidth: 44, height: 32, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
   unitText: { fontSize: 14, fontWeight: '500' },
   empty: { alignItems: 'center', gap: 16, paddingVertical: 28, paddingHorizontal: 24 },
-  secondary: { minHeight: 48, borderWidth: 1, borderRadius: 24, paddingHorizontal: 22, justifyContent: 'center' },
+  secondary: { minHeight: 48, borderWidth: 1, paddingHorizontal: 22, justifyContent: 'center' },
   secondaryText: { fontSize: 16, fontWeight: '500' },
   lines: { paddingHorizontal: 20, paddingBottom: 8 },
   line: { flexDirection: 'row', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'flex-start' },
@@ -595,7 +611,7 @@ const styles = StyleSheet.create({
   lineName: { fontSize: 15, fontWeight: '600' },
   lineMeta: { fontSize: 14 },
   lineRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 },
-  stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 22, height: 40 },
+  stepper: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, height: 40 },
   step: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   stepText: { fontSize: 18 },
   qty: { minWidth: 18, textAlign: 'center', fontSize: 15, fontVariant: ['tabular-nums'] },
@@ -606,6 +622,6 @@ const styles = StyleSheet.create({
   totalK: { fontSize: 16, fontWeight: '600' },
   totalV: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
   note: { fontSize: 13, lineHeight: 18, marginTop: 6 },
-  checkout: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
+  checkout: { height: 52, alignItems: 'center', justifyContent: 'center', marginTop: 14 },
   checkoutText: { fontSize: 16, fontWeight: '600' },
 });

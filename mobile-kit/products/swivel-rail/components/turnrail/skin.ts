@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
-import type { TextStyle } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
+import { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 /**
  * How the controls and the wall are drawn, as one family: every button, chip, swatch, arrow and
@@ -55,4 +56,33 @@ export function face(fonts: TurnrailFonts, weight: Weight = '400'): TextStyle {
 export function useFace() {
   const fonts = useContext(Fonts);
   return (weight: Weight = '400') => face(fonts, weight);
+}
+
+const rings = new Set<string>();
+
+/**
+ * A keyboard focus ring on the web, in `colour`, 2 pt outside the control's own corner: spread onto
+ * a Pressable. It shows on :focus-visible only, so a click or a tap never leaves a ring behind.
+ */
+export function ring(colour: string): object {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return {};
+  const key = colour.replace(/[^a-zA-Z0-9]/g, '');
+  if (!rings.has(key)) {
+    const el = document.createElement('style');
+    el.textContent = `[data-tr-ring="${key}"]:focus-visible{outline:2px solid ${colour};outline-offset:2px}`;
+    document.head.appendChild(el);
+    rings.add(key);
+  }
+  return { dataSet: { trRing: key } };
+}
+
+/** A press that gives: the control eases to `to` (0.97) under the finger and springs back. */
+export function usePress(to = 0.97) {
+  const s = useSharedValue(1);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  return {
+    style,
+    onPressIn: () => { s.value = withSpring(to, { stiffness: 520, damping: 34, mass: 1 }); },
+    onPressOut: () => { s.value = withSpring(1, { stiffness: 380, damping: 22, mass: 1 }); },
+  };
 }
