@@ -5,7 +5,7 @@ What goes into Admin → New product for Hangline. Ramin lists it himself; nothi
 | Field | Value |
 | --- | --- |
 | Kind | Component |
-| ZIP | `drape-rail.zip`, in this folder, made from commit `7892616` (see below). It is not committed: git ignores it |
+| ZIP | `drape-rail.zip`, in this folder, made from commit `6554786` (see below). It is not committed: git ignores it |
 | Title | Hangline — 3D Clothing Store Product Carousel for React, with Sizes, Bag & Accessory Tray (89 characters) |
 | URL name | `clothing-store-product-carousel-react` (`https://upfork.dev/products/clothing-store-product-carousel-react` answered 404 on 2026-11-12, while listed products answer 200). "Product carousel" is the phrase people search for |
 | Summary | An endless 3D clothing rail for fashion stores in React: garments hang in true perspective, the piece in front faces you, and sizes, add to bag, a detail view and an accessory tray sit beside it. CSS 3D, no 3D library, light and dark. |
@@ -27,14 +27,14 @@ What goes into Admin → New product for Hangline. Ramin lists it himself; nothi
 
 ## Checked locally, on the ZIP itself
 
-`drape-rail.zip`, made on 2026-11-12 from commit `7892616` (ready to list: the polish round with one look, Gallery, day and night) with `git -c core.autocrlf=false -c core.eol=lf archive --format=zip --prefix=drape-rail/ HEAD:drape-rail`:
+`drape-rail.zip`, made on 2026-11-12 from commit `6554786` (ready to list: one look, Gallery, day and night; Ramin's listing values; only what a buyer needs) with `git -c core.autocrlf=false -c core.eol=lf archive --format=zip --prefix=drape-rail/ HEAD:drape-rail`:
 
-- **The file:** 485 files, 29,811,091 bytes inside, 29,344,882 bytes as a ZIP, sha256 `d2cfd6b73645bcb72fde5e615db88b6194a3415e56892906c34d67ec311d398b`.
-- **What is inside:** the pictures, 408 files and 29.0 MB (10.1 MB of them AVIF, which no code reads yet; kept as at P7); `registry/`, 21 files and 281 KB; the photo pipeline and the checks in `scripts/`, 36 files and 244 KB; five text files in `docs/` (177 KB); the app's three files. No review film or sheet: git ignores them. The site takes a ZIP of up to 100 MB and 5,000 files (`frontend/src/lib/project-read.ts`).
-- **Against the commit:** every file is byte-identical to its committed blob, no file is missing or extra, and no text file has a CR.
+- **The file:** 453 files, 29,472,897 bytes inside, 29,206,218 bytes as a ZIP, sha256 `903a21a04e612730e2d4976d4cae8292427f2a37d46b2daa077c258839bbcf66`.
+- **What is inside:** the pictures, 408 files and 29.0 MB (10.1 MB of them AVIF, which no code reads yet; kept as at P7); `registry/`, 21 files and 280 KB; the photo pipeline in `scripts/photos/`, 10 files and 96 KB; the app's three files; README, PHOTOS.md, LICENSE and the project's configuration. Left out by `.gitattributes`, as in Floodlit and Pacewall: `docs/`, the listing files and the review checks (34 files). No file names a path on this machine, a person or the build's history (checked with a grep).
+- **Against the commit:** every shipped file is byte-identical to its committed blob, every file left out is under an ignored path, and no text file has a CR.
 - **Checked from a scratch folder where it was extracted:**
-  - The site's importer, `planImport`, run by `scripts/import-check.mjs --project=<unpacked>`: codeRoot `registry/`, 18 files (274,245 characters, the largest `hangline.css` at 58,244), demos `default`, `in-a-page` and `small-rail`, in that order, laid out as their `@upfork` comments say, 224 assets (18.9 MB), **no warnings**.
+  - The site's importer, `planImport`, run by `scripts/import-check.mjs --project=<unpacked>`: codeRoot `registry/`, 18 files (273,725 characters, the largest `hangline.css` at 58008), demos `default`, `in-a-page` and `small-rail`, in that order, laid out as their `@upfork` comments say, 224 assets (18.9 MB), **no warnings**.
   - The code scan, `builder/scan.mjs`, on all 18 files and 3 demos: **ok, no findings**.
-  - The preview build, `builder/build.mjs` (with `PREVIEW_CACHE_DIR` outside the builder): **ok**, 607,584 bytes, four posters (`light`, `dark`, `page-light`, `page-dark`), in 45 s. The posters open on the `default` demo, the full store.
+  - The preview build, `builder/build.mjs` (with `PREVIEW_CACHE_DIR` outside the builder): **ok**, 607,584 bytes, four posters (`light`, `dark`, `page-light`, `page-dark`), in 38 s. The posters open on the `default` demo, the full store.
 - **Not proved locally: the builder's posters with the pictures in.** Their page is https and these local pictures are http, so Chrome blocks them as mixed content (Floodlit's lesson 71). The posters show the store with an empty rail: since commit `6baab68` a picture that fails is never drawn as a broken icon. On the site the pictures are https.
 - **Not run against this ZIP:** the catalog card, modal, full-page view and frames on the site itself. That needs the listing, which is Ramin's to make. Locally the same component passed UpFork's preview frame at 390 and 768 px with real scrollbars (`scripts/stills/everywhere.mjs`).
