@@ -39,11 +39,11 @@ Three demos: the whole store, the rail as one section of a scrolling page, and t
 | --- | --- |
 | File | `mobile-kit/dist/swivel-rail.zip` (git-ignored, kept locally), made with `npm run pack` and `core.autocrlf` off for that one command |
 | Date | 2026-11-12 |
-| From | commit `db5551c`: look a (Gallery) only, light and dark, with the listing values above |
-| Size | 324 files, 9,748,824 bytes; 0 of its 29 text files has a CR |
-| sha256 | `f23fdb70932c4493504f8469906585b83d443026afa057825c0cba85bd1eab11` |
+| From | commit `5c06d51`: look a (Gallery) only, light and dark, with the listing values above; no names or internal notes in the shipped files |
+| Size | 324 files, 9,748,209 bytes; 0 of its 29 text files has a CR |
+| sha256 | `563218a160c7b065f424f4c7fcc396917c14b09c7527f534df95ef58319c5ae2` |
 | UpFork's planner on it (irinlayer 346068d) | 0 problems, 0 warnings; the title, URL name and categories above; 21 files, 3 demos (store, in-a-page, front-only), **295 assets, under the 300 cap**: 150 base files (4 of them fonts), 113 @2x, 32 @3x; 9 packages. Skipped only `OFL.txt`, `LISTING.md`, `package.json`, `PHOTOS.md`, `README.md` |
 | Code | 24 files, 284,035 characters (UpFork's cap is 400,000) |
 | Free on upfork.dev | `fashion-shop-product-carousel-react-native` is free on upfork.dev (its page answers 404; checked 2026-11-12) |
 
-The paste-ready description, without code fences, is `work/swivel-rail/LISTING-description.md`. The ZIP's own copy of this file comes from `db5551c`, the commit before this record, so its record is of the ZIP before (sha256 `b34fd19f…`, made before the listing values); every listing field above is the same.
+The paste-ready description, without code fences, is `work/swivel-rail/LISTING-description.md`. The ZIP's own copy of this file comes from `5c06d51`, before this record, so its record is of an earlier ZIP (sha256 `f23fdb70…`); every listing field above is the same. The same code, demos and pictures are public in the free-components repo, folder `turnrail/`.

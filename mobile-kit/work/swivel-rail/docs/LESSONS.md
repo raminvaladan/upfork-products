@@ -707,3 +707,16 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 - **Fix:** the row is "Free on upfork.dev"; the planner on the folder gives `turnrail-clothing-rail-react-native` again, 0 problems.
 - **Do:** after any edit to LISTING.md, run the planner on the folder and compare the title, URL name, categories and demos; never name a row in a later table after a listing field (Kind, Title, URL name, Summary, Categories, Tags, Plan, Files, Demos, Packages).
 - **The same, inside a row:** a cell's whole text is the value. "Commerce (pick Commerce last: …)" became a category of that name; the note belongs outside the table.
+
+### 89. Metro's shared cache can forget a picture's @2x and @3x: export with `--clear` (kind: tools)
+
+- **Happened:** the public copy's first web export, on this machine, asked for `g02-front-rail.5a0cfb42….webp`, but wrote `g02-front-rail.a4253fb8….webp` with its `@2x` and `@3x`. 58 pictures, every one with density copies, answered 404 at 1×, 2× and 3×.
+- **Why:** Expo names a web asset by `getMD5ForData(fileHashes)`, which returns the file's own md5 when there is one file. So at bundle time the transform saw only the 1× file. The export step, which lists the files again, saw all three. The kit's export of the same pictures was right, and so were the versions (expo 57.0.32, @expo/metro-config 57.0.14, expo-asset 57.0.21; the asset code is the same as the kit's).
+- **Fix:** `npx expo export --platform web --clear`: all 142 pictures load, at every density. An earlier build on this machine had most likely cached the same picture's transform without its density files (the install check copies no `@` files). A buyer's fresh machine has no such entry.
+- **Do:** export with `--clear` whenever pictures gained or lost density copies, and count the 404s in the browser, not only the page errors.
+
+### 90. Comments in shipped code are read by buyers and the public: no names, no pointers to private notes (kind: my-mistake)
+
+- **Happened:** 4 comments named Ramin, 1 cited the supervisor, 3 pointed at `work/` scripts, and 92 cited the build's notes (LESSONS N, §N, VN). They were all in the listed code and about to be in the public repo, which no other public component does.
+- **Fix:** cleaned in the product (`d93b88d`, `5c06d51`), so the listing and the public copy stay byte for byte the same. A grep over the shipped files now finds none.
+- **Do:** write a comment for whoever reads the shipped file: say what and why in its own words, and keep the history (who chose, which note) in the notes.

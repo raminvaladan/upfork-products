@@ -813,3 +813,26 @@ Ramin, relayed: «اوکی آمادش کن مقادیر رو بده نامی ک�
 - **The description has no fence now**, so it copies as it is; the planner reads it either way. It is the same as `work/swivel-rail/LISTING-description.md`.
 - **A note in a row is part of the value:** "Commerce (pick Commerce last…)" became a category's name; the note moved above the table (LESSONS 88).
 - **The ZIP again, from `db5551c`:** 324 files, 9,748,824 bytes, sha256 `f23fdb70932c4493504f8469906585b83d443026afa057825c0cba85bd1eab11`, 0 CRs. The planner on it gives 0 problems, the new title, URL name and categories, 21 files and 295 assets (150 base, 113 @2x, 32 @3x). It replaces the ZIP from `24bce7c` (`b34fd19f…`).
+
+### The public copy in free-components, and the final ZIP (2026-11-12, later)
+
+Ramin, relayed: «در ریپو عمومی هم منتشرشون کن هر چی کامیت و پوش هم لازم هست بزن چیزی باقی نمونه». The supervisor commits and pushes free-components itself, under UpFork's name; I commit nothing there.
+
+- **First, the shipped files were cleaned in the product** (they are public through the listing too):
+  - `d93b88d`: four comments named Ramin's choices and reviews; one cited the supervisor; three pointed at `work/` scripts. PHOTOS.md named the person who made the pictures; it now says UpFork, as the public repo does.
+  - `5c06d51`: 92 comment lines pointed at the build's own notes ("LESSONS 20", "§8.1", "V15", "polish §2"), which no reader can open. The pointers went and the words stayed; links to UpFork's public lessons (L-YPAV, L-KEX9) stayed. Comments only; the kit check passes.
+- **The final ZIP, from `5c06d51`:** 324 files, 9,748,209 bytes, sha256 `563218a160c7b065f424f4c7fcc396917c14b09c7527f534df95ef58319c5ae2`, 0 CRs, no private word or note pointer in any shipped file. The planner gives 0 problems, the listing values, 21 files and 295 assets.
+- **`free-components/turnrail/`** (not committed; the supervisor checks and commits it):
+  - **Contents:** 329 files, 10,266,193 bytes. A small Expo app: App.tsx (the three demos and the theme a tap apart, in a phone-sized card on a wide screen), app.json, index.ts, tsconfig (strict), package.json and package-lock.json (571 packages, all from registry.npmjs.org).
+  - **The product's own files:** components/, lib/, demos/, assets/ and PHOTOS.md, byte for byte the same as the product's.
+  - **Docs:** README.md (the product's, with the live preview and how to run it), and LICENSE (MIT, UpFork, with the pictures and the fonts set apart).
+  - **Private words:** a grep for C:\, the name, Temp, NARSIS, laptop, VPN, Gmail, Karvan, Hangline, supervisor, `work/` and note pointers finds nothing. The one hit is "network/" in a lockfile address.
+- **Proof, from a clean copy** (no node_modules):
+  - `npm ci` from registry.npmjs.org: 1 min 28 s;
+  - `tsc --noEmit` (strict): no errors;
+  - `expo export --platform web`: ok;
+  - in Chrome at 1×, 2× and 3×: 142 of 142 pictures load, every demo tab shows 14 pieces, 0 page errors, 0 failed requests. The one console line is Chrome's own `/favicon.ico` (the export has none, like the other React Native folders).
+  - **The first export lost 58 pictures to 404s;** an export with `--clear` fixed it (LESSONS 89).
+- **free-components README:** Turnrail's row after Confirm Button's, and its section after Confirm Button's section: the picture, what it is (and that the pictures are AI-generated, not under MIT), the install line, the live preview and the source. The intro's counts are left to the supervisor. Previews: `.github/previews/turnrail-light.webp` and `turnrail-dark.webp`, 750 × 1624 like the other mobile ones (UpFork's builder's posters).
+
+**Lessons: 90 entries in `LESSONS.md`** (35 design, 23 tools, 19 my-mistake, 13 not-in-docs); this step's are 86–90.
