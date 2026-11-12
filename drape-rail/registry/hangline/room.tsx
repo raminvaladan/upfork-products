@@ -43,7 +43,7 @@ type Props = {
   start?: number;
   /** an endless rail: places wrap round the seam (motion.ts) */
   loop?: boolean;
-  /** when the rest of an endless rail loads: "load", once the page has loaded (a laptop: about 200 KB), or "move",
+  /** when the rest of an endless rail loads: "load", once the page has loaded (a wide screen: about 200 KB), or "move",
    * when the rail first moves (a phone: about 790 KB at 3x, which a visitor who only looks never pays) */
   rest?: "load" | "move";
 };
@@ -74,7 +74,7 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   // asked for is in the cache.
   // On an endless rail a piece's place is wrapped (motion.ts), and every piece comes round sooner or later. The rest
   // of the rail loads too (seam, below): a fast chain of steps found a piece entering before its picture was
-  // decoded, and it appeared mid-rail. On a laptop once the page has loaded; on a phone when the rail first moves,
+  // decoded, and it appeared mid-rail. On a wide screen once the page has loaded; on a phone when the rail first moves,
   // since it costs about 790 KB at 3x. None of it is in the first view's pictures.
   const n = garments.length;
   const inReach = (u: number) => u >= -1 && u <= g.visible + REACH;
