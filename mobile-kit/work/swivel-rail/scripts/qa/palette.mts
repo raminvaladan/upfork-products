@@ -1,8 +1,8 @@
-// Every text and control pair of the three looks, light and dark, with its WCAG contrast:
+// Every text and control pair of Turnrail's palette, light and dark, with its WCAG contrast:
 // 4.5:1 for text, 3:1 for large text and the parts of a control. A row under its line fails.
 //
 // node --experimental-strip-types palette.mts
-import { LOOKS } from '../../../../products/swivel-rail/lib/looks.ts';
+import { COLOURS } from '../../../../products/swivel-rail/components/turnrail/theme.ts';
 
 const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const rgb = (c: string, under?: string): number[] => {
@@ -32,15 +32,15 @@ const pairs: [string, string, string, number][] = [
   ['tag against the wall', 'tag', 'surface', 1],
 ];
 let fails = 0;
-for (const [key, look] of Object.entries(LOOKS)) {
+{
   for (const scheme of ['light', 'dark'] as const) {
-    const c = look.colours[scheme] as Record<string, string>;
+    const c = COLOURS[scheme] as unknown as Record<string, string>;
     const rows = pairs.map(([what, fg, bg, need]) => {
       const r = ratio(rgb(c[fg], c[bg]), rgb(c[bg]));
       if (r < need) fails++;
       return `  ${what.padEnd(32)} ${r.toFixed(2).padStart(6)}:1  (needs ${need})${r < need ? '  FAIL' : ''}`;
     });
-    console.log(`${key} ${look.name}, ${scheme}\n${rows.join('\n')}`);
+    console.log(`${scheme}\n${rows.join('\n')}`);
   }
 }
 console.log(fails ? `${fails} pairs under their line` : 'Every pair passes.');

@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaProvider } from 'react-native-safe-area-context';
 
-import Turnrail, { BagButton, LABELS, type BagLine } from '../components/turnrail';
+import Turnrail, { BagButton, COLOURS, LABELS, type BagLine } from '../components/turnrail';
 import { garments } from '../lib/demo-garments';
-import { useLook } from '../lib/use-look';
+import { useDemoFonts } from '../lib/use-demo-fonts';
 import { type Scheme, useScheme } from '../lib/use-scheme';
 
 /**
@@ -14,7 +14,8 @@ import { type Scheme, useScheme } from '../lib/use-scheme';
  */
 export default function InAPage({ scheme: asked }: { scheme?: Scheme }) {
   const scheme = useScheme(asked);
-  const { colours: c, skin, fonts } = useLook(scheme);
+  const fonts = useDemoFonts();
+  const c = COLOURS[scheme];
   const display = fonts?.display;
   const [bag, setBag] = useState<BagLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
@@ -35,7 +36,7 @@ export default function InAPage({ scheme: asked }: { scheme?: Scheme }) {
                 <Text style={[styles.body, { color: c.muted, fontFamily: fonts?.text }]}>Fourteen pieces, cut and stitched in small runs. Swipe the rail to turn them, and open any piece to see it close up.</Text>
               </View>
               <View style={[styles.section, { borderColor: c.line }]}>
-                <Turnrail garments={garments} scheme={scheme} theme={c} skin={skin} chrome="none" fonts={fonts} defaultIndex={2}
+                <Turnrail garments={garments} scheme={scheme} chrome="none" fonts={fonts} defaultIndex={2}
                   bag={bag} onBagChange={setBag} bagOpen={bagOpen} onBagOpenChange={setBagOpen}
                   insets={{ top: 0, bottom: 0, left: 0, right: 0 }} />
               </View>

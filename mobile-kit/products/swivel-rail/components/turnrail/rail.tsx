@@ -3,7 +3,6 @@ import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import type { RailShape } from './geometry';
-import { useSkin } from './skin';
 import type { TurnrailColours } from './types';
 
 const NOISE = require('../../assets/noise.png');
@@ -22,21 +21,17 @@ function railPath(shape: RailShape, dy = 0): string {
   return d;
 }
 
-const WALLS = {
-  limewash: { shade: require('../../assets/walls/limewash-shade.webp'), light: require('../../assets/walls/limewash-light.webp') },
-  linen: { shade: require('../../assets/walls/linen-shade.webp'), light: require('../../assets/walls/linen-light.webp') },
-  plaster: { shade: require('../../assets/walls/plaster-shade.webp'), light: require('../../assets/walls/plaster-light.webp') },
-};
+/** The wall's limewash: a dark tile for a light wall, a light one for a dark wall. */
+const WALL = { shade: require('../../assets/walls/limewash-shade.webp'), light: require('../../assets/walls/limewash-light.webp') };
 
 /**
- * The wall behind the rail, from the bottom up: its material (limewash, linen or plaster, at a few
- * per cent: shade on a light wall, light on a dark one), a warm pool under one ceiling light that
+ * The wall behind the rail, from the bottom up: its limewash (at a few per cent: shade on a light
+ * wall, light on a dark one), a warm pool under one ceiling light that
  * falls off downwards, a faint tiled grain so no gradient bands, and the falloff to the wall's
  * edges and down to the floor. Every layer covers the whole box, so nothing can end in a seam.
  */
 export function Pool({ width, height, colours, reach, dark }: { width: number; height: number; colours: TurnrailColours; reach?: number; dark?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const skin = useSkin();
   // The light's reach is in points, not a share of the box, and the box is the whole component:
   // drawn inside the rail's own box, the pool and its grain ended in a visible seam at its foot.
   const ry = reach ?? height * 0.78;
@@ -47,7 +42,7 @@ export function Pool({ width, height, colours, reach, dark }: { width: number; h
   const edge = dark ? 0.5 : 0.17;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { width, height }]}>
-      <Image source={WALLS[skin.wall][dark ? 'light' : 'shade']} resizeMode="repeat" style={[StyleSheet.absoluteFill, { width, height }]} />
+      <Image source={WALL[dark ? 'light' : 'shade']} resizeMode="repeat" style={[StyleSheet.absoluteFill, { width, height }]} />
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id={`pool${id}`} cx={width / 2} cy={0} rx={rx} ry={ry} fx={width / 2} fy={0} gradientUnits="userSpaceOnUse">

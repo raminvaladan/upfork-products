@@ -2,6 +2,7 @@ Turnrail is a clothing store's rail for your app: garments hang on hangers along
 
 - **A rail that moves like one.** Drag it 1:1 from the first pixel, flick it, tap a piece or step with the arrows: pieces turn as they pass the front, the bunches give and take, and each piece swings a little as the rail stops. Steps chain into one move, and a hand on a moving rail catches it where it is.
 - **Pieces at their real lengths.** Give each garment its length in cm and a cropped jacket hangs shorter than a long coat, with soft shadows from one light.
+- **Prices on swing tags.** The piece in front wears its price on a small paper tag beside its hanger, with the old price struck through and "New" or "Last sizes". Point at any other piece, with a mouse or a resting finger, and its own price unfurls under its hook; on the web the rail knows each garment by its picture's outline, so even a sliver in a bunch shows its own price.
 - **Up close, the same piece.** Open one and it lifts off its hook into a sheet: front, side, back, worn and close-up views, double-tap or pinch to zoom, swipe down to close and it flies back onto its hook.
 - **Buying, right there.** Colours that swap the piece on the rail, sizes in your order with stock ("Medium, 2 left"), a size guide in cm or inches, and a pill that shows your request's progress and its error if it fails.
 - **A bag that never opens by itself.** An add flies into the bag button, which bumps and rolls its count. The bag has quantities up to the stock, five seconds to undo a removal, and a Checkout callback.

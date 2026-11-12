@@ -38,7 +38,7 @@ Turnrail fills the box it is given and takes its sizes from its own layout, neve
 | `scheme` | `'light'` or `'dark'`; the phone's setting if left out. |
 | `theme` | Colours to replace (`COLOURS` has the full set, light and dark): the wall and its light, ink, the accent (the button, the chosen size, the bag's count), the tags' paper and print. |
 | `accent` | One accent for both schemes instead of the theme's, lifted for dark. |
-| `skin` | How the controls and the wall are drawn, as one family (`SKIN` has the defaults): `radius` (points, or `'pill'`), `swatch` (`'circle'` or `'square'`), `labelCase` (`'sentence'` or `'upper'`), `wall` (`'limewash'`, `'linen'` or `'plaster'`). |
+| `skin` | How the controls are drawn, as one family (`SKIN` has the defaults): `radius` (points, or `'pill'`), `swatch` (`'circle'` or `'square'`), `labelCase` (`'sentence'` or `'upper'`). |
 | `fonts` | Font families already loaded: `display` for the store's name and the piece names, and `text`, `textMedium`, `textSemibold` for the interface, one family per weight (a phone does not pick a weight from one custom family). Without them the system's faces are used. |
 | `chrome` | `'full'` (default) draws the top bar with the store's name and the bag button; `'none'` leaves the top bar to you. |
 | `storeName` | The name in the top bar. |

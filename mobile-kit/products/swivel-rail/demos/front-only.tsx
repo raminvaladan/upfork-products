@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import Turnrail, { type Garment } from '../components/turnrail';
 import { garments } from '../lib/demo-garments';
-import { useLook } from '../lib/use-look';
+import { useDemoFonts } from '../lib/use-demo-fonts';
 import { type Scheme, useScheme } from '../lib/use-scheme';
 
 /**
@@ -14,7 +14,7 @@ import { type Scheme, useScheme } from '../lib/use-scheme';
  */
 export default function FrontOnly({ scheme: asked }: { scheme?: Scheme }) {
   const scheme = useScheme(asked);
-  const { colours, skin, fonts } = useLook(scheme);
+  const fonts = useDemoFonts();
   const pieces = useMemo<Garment[]>(
     () => garments.map((g) => ({
       ...g,
@@ -25,7 +25,7 @@ export default function FrontOnly({ scheme: asked }: { scheme?: Scheme }) {
   return (
     <SafeAreaProvider>
       <View style={styles.page}>
-        <Turnrail garments={pieces} scheme={scheme} theme={colours} skin={skin} fonts={fonts} storeName="Ostrel" defaultIndex={5} />
+        <Turnrail garments={pieces} scheme={scheme} fonts={fonts} storeName="Ostrel" defaultIndex={5} />
       </View>
     </SafeAreaProvider>
   );

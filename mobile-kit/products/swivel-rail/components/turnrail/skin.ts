@@ -3,8 +3,8 @@ import { Platform, type TextStyle } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 /**
- * How the controls and the wall are drawn, as one family: every button, chip, swatch, arrow and
- * panel takes its corner, its label style and its shape from here, so they always match.
+ * How the controls are drawn, as one family: every button, chip, swatch, arrow and panel takes its
+ * corner, its label style and its shape from here, so they always match.
  */
 export type TurnrailSkin = {
   /** Corner radius of buttons, chips, the badge and panels, in points; 'pill' rounds them fully. */
@@ -13,12 +13,10 @@ export type TurnrailSkin = {
   swatch: 'circle' | 'square';
   /** Button and chip labels as written, or in small tracked capitals. */
   labelCase: 'sentence' | 'upper';
-  /** The wall behind the rail: its material, at low contrast. */
-  wall: 'limewash' | 'linen' | 'plaster';
 };
 
-/** The default: limewash, a 4 pt corner, labels as written. */
-export const SKIN: TurnrailSkin = { radius: 4, swatch: 'circle', labelCase: 'sentence', wall: 'limewash' };
+/** The default: a 4 pt corner, round swatches, labels as written. */
+export const SKIN: TurnrailSkin = { radius: 4, swatch: 'circle', labelCase: 'sentence' };
 
 export const Skin = createContext<TurnrailSkin>(SKIN);
 export const useSkin = () => useContext(Skin);

@@ -96,7 +96,7 @@ Every picture below is **AI-generated** by Ramin Valadan for UpFork between 2026
 | `g14-side` | Ilvan parachute cargos in Khaki, from the side | side view, on its hanger | `g14-side-rail.webp`, `g14-side-rail@2x.webp`, `g14-side-rail@3x.webp`, `g14-side-shadow.png`, `g14-side.webp`, `g14-side@2x.webp` |
 | `g14-worn` | Ilvan parachute cargos in Khaki, worn | worn by an invented figure, face not shown | `g14-worn.webp`, `g14-worn@2x.webp` |
 
-`assets/walls/`: the wall's material behind the rail (limewash, linen and plaster, each as a black shade tile for a light wall and a white one for a dark wall, at 1x and 2x), made by our own seeded script from periodic noise and a woven pattern (`work/swivel-rail/scripts/photos/walls.py`, not shipped). No third-party source.
+`assets/walls/`: the wall's limewash behind the rail (a black shade tile for a light wall and a white one for a dark wall, at 1x and 2x), made by our own seeded script from periodic noise and a woven pattern (`work/swivel-rail/scripts/photos/walls.py`, not shipped). No third-party source.
 
 `assets/noise.png`: the light pool's grain, random black and white pixels at alpha 5, made by our own seeded script (`work/swivel-rail/scripts/photos/noise.py`, not shipped). No third-party source.
 

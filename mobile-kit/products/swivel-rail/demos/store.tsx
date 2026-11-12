@@ -3,23 +3,23 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaInsetsContext, SafeAreaProvider } from 'react-native-safe-area-context';
 
-import Turnrail from '../components/turnrail';
+import Turnrail, { COLOURS } from '../components/turnrail';
 import { garments } from '../lib/demo-garments';
-import { useLook } from '../lib/use-look';
+import { useDemoFonts } from '../lib/use-demo-fonts';
 import { type Scheme, useScheme } from '../lib/use-scheme';
 
 /**
  * A clothing store's rail: fourteen pieces, both colourways of the puffer, sizes with stock.
- * Its look (palette, wall and controls) and its fonts come from lib/looks.ts: `?look=a|b|c` picks
- * one on the web while Ramin chooses. The demo brings its own safe-area provider, because UpFork's
- * preview gives demos none (kit README).
+ * Turnrail's own colours and controls, with the demo's fonts (lib/use-demo-fonts.ts). The demo
+ * brings its own safe-area provider, because UpFork's preview gives demos none (kit README).
  *
  * The store's own work stands in two places: adding to the bag takes 600 ms, as a request would,
  * and "Checkout" says where the store's checkout would open, since this demo sells nothing.
  */
 export default function Store({ scheme: asked }: { scheme?: Scheme }) {
   const scheme = useScheme(asked);
-  const { colours: c, skin, fonts } = useLook(scheme);
+  const fonts = useDemoFonts();
+  const c = COLOURS[scheme];
   const [note, setNote] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -31,7 +31,7 @@ export default function Store({ scheme: asked }: { scheme?: Scheme }) {
   return (
     <SafeAreaProvider>
       <View style={styles.page}>
-        <Turnrail garments={garments} scheme={scheme} theme={c} skin={skin} fonts={fonts} storeName="Ostrel" defaultIndex={3}
+        <Turnrail garments={garments} scheme={scheme} fonts={fonts} storeName="Ostrel" defaultIndex={3}
           onAddToBag={pretendRequest} onCheckout={checkout} />
         {note ? (
           <SafeAreaInsetsContext.Consumer>

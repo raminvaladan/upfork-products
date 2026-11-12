@@ -1,7 +1,7 @@
 import type { TurnrailColours, TurnrailLabels } from './types';
 
 /**
- * Look "Gallery": a quiet limewashed wall, a dark matte rail, wooden hangers, and graphite controls
+ * The palette: a quiet limewashed wall, a dark matte rail, wooden hangers, and graphite controls
  * (ivory in dark), so the clothes carry the colour. Dark is a dim gallery under one warm light.
  * Every text pair is at least 4.5:1 and every control 3:1 (work/swivel-rail/scripts/qa/palette.mts).
  */

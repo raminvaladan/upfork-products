@@ -156,7 +156,7 @@ export type TurnrailProps = {
   accent?: string;
   /** Families already loaded: the display serif, and the interface face with a family per weight. */
   fonts?: TurnrailFonts;
-  /** How the controls and the wall are drawn (`SKIN` has the defaults). */
+  /** How the controls are drawn (`SKIN` has the defaults). */
   skin?: Partial<TurnrailSkin>;
   chrome?: 'full' | 'none';
   storeName?: string;

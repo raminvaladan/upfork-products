@@ -1,4 +1,4 @@
-"""Each garment's front against each look's wall: CIE ΔE (how far apart the colours are) and the
+"""Each garment's front against the wall (light and dark): CIE ΔE (how far apart the colours are) and the
 luminance contrast, at the pool's centre (the lit wall behind the front piece) and at the wall's
 own tone. A light garment on a light wall is carried by its shadow; this says where that matters.
 
@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-LOOKS = (HERE.parents[3] / "products" / "swivel-rail" / "lib" / "looks.ts").read_text(encoding="utf8")
+THEME = (HERE.parents[3] / "products" / "swivel-rail" / "components" / "turnrail" / "theme.ts").read_text(encoding="utf8")
 MAN = json.loads((HERE.parents[1] / "review" / "real" / "manifest.json").read_text(encoding="utf8"))
 FRONTS = [s for s in sorted(MAN) if s.endswith("-front")]
 
@@ -27,12 +27,9 @@ def lab(h):
 
 
 def walls():
-    for key in "abc":
-        block = LOOKS.split(f"  {key}: {{", 1)[1]
-        name = re.search(r"name: '([^']+)'", block).group(1)
-        for scheme in ("light", "dark"):
-            part = block.split(f"{scheme}: {{", 1)[1]
-            yield key, name, scheme, re.search(r"surface: '(#[0-9A-F]{6})'", part).group(1), re.search(r"pool: '(#[0-9A-F]{6})'", part).group(1)
+    for scheme in ("light", "dark"):
+        part = THEME.split(f"  {scheme}: {{", 1)[1]
+        yield "a", "Gallery", scheme, re.search(r"surface: '(#[0-9A-F]{6})'", part).group(1), re.search(r"pool: '(#[0-9A-F]{6})'", part).group(1)
 
 
 for key, name, scheme, surface, pool in walls():

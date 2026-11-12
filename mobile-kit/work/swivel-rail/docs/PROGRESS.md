@@ -747,3 +747,43 @@ Ramin, on the polish round, relayed by the supervisor: «همه لیبل ها ر
 4. **Still open:** pick a look (a, b or c), which also brings the assets under UpFork's 300; the 4× CPU budget; the opening tap.
 
 **Lessons: 85 entries in `LESSONS.md`** (34 design, 21 tools, 17 my-mistake, 13 not-in-docs); this round's are 79–85.
+
+## Ready for listing: look a only (2026-11-12)
+
+Ramin, relayed by the supervisor: «هر دو کامپوننت اوکی هستند آماده کن برای لیست شدن». He named no look; he reviewed look a as the default link, and the supervisor's decision is **look a (Gallery), light and dark**. His approval also settles, as they are: touch (a resting finger shows the price, a tap brings the piece forward), no lift on hover, the finite rail, the motion, and the pictures (no remakes).
+
+- **preflight:** the motion and web lessons already applied; for the importer, L-TJJJ (it keeps only the assets the code names: every picture here is a `require`) and L-1ATB (400,000 characters at most: see the plan below). `search_lessons` for the ZIP, the importer's asset cap and the install check: nothing else fits.
+- **Removed (looks b, Linen, and c, Concrete):**
+  - `lib/looks.ts` and the `?look=` switch; `lib/use-look.ts` became `lib/use-demo-fonts.ts` (the demos' fonts only). The demos now use Turnrail's own `COLOURS` and `SKIN`, which were look a's, so look a is drawn exactly as before.
+  - The `wall` option of `skin` and the 8 linen and plaster wall pictures (`assets/walls/linen-*`, `plaster-*`, 1x and 2x). Only limewash is left.
+  - In the docs: the README's `skin` row and PHOTOS.md's walls line. Nothing a buyer reads mentions three looks. LISTING.md never did.
+  - QA: `looks-sheet.mjs` and `looks_sheet.py` deleted; `palette.mts` and `garment-wall.py` now read the theme.
+- **Fonts and pictures: 295**, under UpFork's 300 (303 before), 9.22 MB.
+
+### My picks on what was left open (each can be undone)
+
+1. **The `skin` prop keeps** `radius` (points or `'pill'`), `swatch` (`'circle'` or `'square'`) and `labelCase`. They are a buyer's styling options, not looks, and cost no assets. Alternative: remove them too.
+2. **The 4× CPU budget** (not met on the web): left as it is. The motion is approved as committed; the compositor rewrite stays a possible later round.
+3. **The opening tap** (about 200 ms at 1× before the flight): left as it is.
+4. **Filters:** not built. The listing describes no filters. Alternative later: "push aside" chips (P8, item 3).
+5. **The rail's height** follows the longest piece (real lengths, P8, item 4): kept.
+6. **UpFork's install check and two copies of React's types:** Turnrail uses no `Ref`, and the check passes. Changing the check in irinlayer stays a separate decision (P7, item 2).
+7. **The folder and ZIP keep `swivel-rail`:** kept.
+8. **A small text addition:** the listing's description now has a line on the price tags (the front's, and any piece pointed at). It was written before the tags existed. LISTING.md and `work/swivel-rail/LISTING-description.md` (paste-ready, no fences) say the same, checked by script.
+
+### Checks (look a, light and dark)
+
+| Check | Result |
+|---|---|
+| `npm run check -- swivel-rail` (no test screens) | no problems, no type errors, 488 KB of JavaScript gzipped (budget 600); **295 fonts and pictures**, 9.22 MB; exported into `review/serve` |
+| The tap walk (`walk.mjs`, 4→1→14→1 and the bag, light and dark) | 62 of 62 stops |
+| Hover (`hover_check.mjs`), 390 × 844 and 320 × 568, light and dark | the store and the Persian RTL case, 8 runs: one tag at rest, 14 of 14 pieces show their own tag under the mouse, 0 overlaps, 0 half-transparent, 0 hand-over faults |
+| Touch (`tagtap.mjs`) | 5 of 5: hidden at rest, shown under the finger, the tap brings that piece forward |
+| Films (`drive.mjs` + `tags_check.py` + `film_check.py`), 16 runs | 0 tags on tags, on words or in the card, 0 half-transparent, 1 price at the end; hooks 0.001 pt, thinnest 0.338, 0 frames with two cards, swing at most 2.6°, still 588–879 ms after the last move |
+| Contrast from the pixels (`contrast.mjs`: rail, detail, size guide, bag) | lowest 4.81:1 light ("2 left" on the rail), 5.49:1 dark; palette pairs all pass (`palette.mts`); every garment at least ΔE 10 from the wall (`garment-wall.py`) |
+| UpFork's install check (`builder/check.mjs`, a fresh Expo app, strict `tsc`, web export) | ok in 251.8 s; the seven packages at the SDK's versions (expo-font 57.0.4, expo-haptics 57.0.3, Gesture Handler 2.32.0, Reanimated 4.5.1, safe area 5.7.0, SVG 15.15.4, Worklets 0.10.1); no type packages; no malware; one note: npm could not be asked about Reanimated's facts this time |
+| UpFork's preview build (`builder/build.mjs` through `builder-run.mjs`, posters) | ok, a 1.94 MB page in 64 s, 295 assets; both posters show every piece in view, in Instrument Serif, light and dark, the front's tag only |
+
+### The ZIP and the listing
+
+In the next commit, made from this one (the ZIP is packed from what is committed).
