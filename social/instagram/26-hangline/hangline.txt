@@ -1,0 +1,18 @@
+TITLE
+Hangline — a clothing rail for fashion stores, in React and CSS 3D
+
+CAPTION
+A clothing rail that never runs out: after the last piece comes the first. 🧥
+
+Hangline is a clothing rail for fashion stores, written in React with plain CSS 3D, no 3D library and no CSS framework. Garments hang on one steel rail in true perspective: the piece in front faces you and the rest wait edge on, with their shadows on the wall. Step, drag or flick, and the rail travels, endlessly. Point at a waiting piece for its name and price, pick a colour and a size, add to the bag, then pan across to an oak tray of accessories and pick one up. Day and evening themes, phones, keyboard, screen readers and right to left. Free and MIT. The demo's garments are AI-generated pictures, so bring your own photos.
+
+💬 Comment HANGLINE and we'll DM you the link.
+
+#react #nextjs #css #ecommerce #fashionstore #creativecoding #frontend #uidesign #webdev #upfork
+
+COMMENT KEYWORD
+HANGLINE
+
+DM REPLY
+Here's Hangline 🧥 the free, MIT clothing rail for React, in plain CSS 3D. Try it live on the page:
+https://upfork.dev/products/clothing-store-product-carousel-react

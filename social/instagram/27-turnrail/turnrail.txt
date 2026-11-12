@@ -1,0 +1,18 @@
+TITLE
+Turnrail — a garment rail for shop apps, in React Native and Expo
+
+CAPTION
+Drag the rail, and every piece turns to face you as it passes the front. 📱
+
+Turnrail is a garment rail for clothing shop apps, in React Native with Expo: one codebase for iOS, Android and the web. Pieces hang along a short rail across a softly lit wall. The one in front faces you and wears its price on a paper swing tag, and its neighbours hang side-on. Drag the rail and the pieces turn as they pass the front, swing a little and settle. Rest a finger on any piece to see its price, tap it and it flies off its hook into a sheet with every view, colours, sizes with stock, a size guide and the bag. Light and dark, right to left, screen readers and reduced motion. Free and MIT. The demo's garments are AI-generated pictures, so bring your own photos.
+
+💬 Comment TURNRAIL and we'll DM you the link.
+
+#reactnative #expo #mobileapp #ecommerce #fashionapp #appdesign #uidesign #mobiledev #frontend #upfork
+
+COMMENT KEYWORD
+TURNRAIL
+
+DM REPLY
+Here's Turnrail 📱 the free, MIT garment rail for React Native and Expo. Try it on the page:
+https://upfork.dev/products/fashion-shop-product-carousel-react-native

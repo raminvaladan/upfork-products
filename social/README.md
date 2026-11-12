@@ -12,11 +12,12 @@ scene photo, with a camera that moves in to the screen and back, UpFork's titles
 - `capture.mjs`: records a product's page frame by frame on a virtual clock (its requestAnimationFrame, clocks and
   animations are ours), so WebGL heroes come out at full quality with no dropped frames. What happens on screen is a
   small script (`act.mjs`): `act(t)` for scrolling, and `pointer` for a drawn pointer that glides to buttons found by
-  their words and clicks them with real mouse events (`03-sofreh` is the example). `prepare({ context, url })` runs
+  their words and clicks them with real mouse events (`03-sofreh` is the example). For a phone page, `--scale=2`
+  takes it at 2x and `pointer.look: "touch"` draws a fingertip instead of the arrow (`27-turnrail`). `prepare({ context, url })` runs
   before the page loads, for signing in through the API (`17-sponsor-bot`); a click that reloads the page is waited out.
 - `compose.html` + `compose.mjs`: lays the frames onto the scene's screen, moves the camera between shots (`wide`,
   `screen`, `fit`, and `{ follow: zoom }`, which slides after the pointer), adds the top mark, the product's title,
-  captions on the screen's edge and the end card, and encodes the MP4 and a cover.
+  captions on the screen's edge (or at a fixed `captionY`) and the end card, and encodes the MP4 and a cover.
 - `brand/wordmark.txt`: the header's UpFork wordmark (Admin → Logo), for the end cards. `brand/fonts/`: the titles' fonts,
   kept here so `compose.html` needs nothing from the main repo.
 - `tools.mjs`: what the scripts take from the machine: `FFMPEG` (the environment variable, then this laptop's copy, then
@@ -79,7 +80,9 @@ Reels are rendered on the second laptop since 2026-11-05 and delivered there. Re
 
 Times for Pacewall (18 s, on the i7-9850H with only its Intel graphics): capture 465 frames in 106 s, compose 540
 frames and encode in 1068 s (about 2 s a frame), so 20 minutes from a ready build. Floodlit, a WebGL2 room drawn on the
-page's own thread, took about the same: capture 465 frames in 131 s, compose and encode 540 in 1153 s. Stills from
+page's own thread, took about the same: capture 465 frames in 131 s, compose and encode 540 in 1153 s. Hangline (CSS 3D,
+1600 × 925): capture 504 frames in 156 s, compose and encode 570 in 530 s. Turnrail (a phone page at 2x): capture 468
+frames in 123 s, compose and encode 537 in 450 s. Stills from
 `compose.mjs --at` take a few seconds each, so check with those before a full render.
 
 The name `narsis` sometimes fails to resolve for a moment while the machine is on, several times an hour. Retry a few
@@ -111,3 +114,31 @@ drop with "Connection reset" while what it started keeps running, so look before
   Read the product's CSS before changing `capture.mjs`; a change there touches every reel.
 - **Targets with no box.** A pointer target must have a size: Floodlit's shoe links are 0×0 inline wrappers, so
   `25-floodlit/act.mjs` aims at the `.fl-card` inside them, and the hover and click still reach the link.
+- **A phone reel (`27-turnrail`, the first).** A product made in React Native plays its part through its own web export
+  (React Native Web), served with the export's `gzserve.mjs`. The export is a build and is gitignored, so it goes to
+  NARSIS as a tar of `review/serve` (31 MB) rather than through `git archive`.
+  - *Size.* `phone-flatlay`'s screen is 0.448 wide for its height, so the page is taken at 390 × 870, not 390 × 844,
+    and at `--scale=2`: the closest shot shows the screen 583 px wide, and 780 px of picture covers it. The phone's
+    notch hides about 30 px at the top centre of the page; a store's top bar keeps its name left and its bag right,
+    clear of it.
+  - *The whole phone.* At the width rule (0.98) a phone's screen would be 2360 px tall, past the frame's top and
+    bottom. The reel keeps the whole phone in the frame at two sizes instead: `screenZoom: 0.373` under the title, and
+    `fitZoom: 0.54` once the title has gone (its body then runs from about y 337 to 1713). The lower edge is in
+    Instagram's bottom band there, so the captions sit at a fixed `captionY: 256`, between the top mark and the phone.
+  - *A finger, not an arrow.* `pointer.look: "touch"` draws a fingertip that is on the glass only while it rests,
+    presses or drags, and is lifted while it travels. The events are still the mouse's: a held button drags the rail
+    (Gesture Handler's Pan on the web, with Reanimated's springs on the capture's clock), and a hover shows a waiting
+    piece's swing tag, as a finger resting on it does on a phone.
+  - *The page's mouse starts at 0, 0.* The drawn pointer starts at `pointer.start`, but the page's own mouse is only
+    moved there by the first step that moves. A `down` before any move pressed the top bar, and the first drag did
+    nothing. Give the first press a move to its place first (a move of under 4 px does not lift the finger).
+  - *A `%` in a cmd command line.* The store's URL had `demo=swivel-rail%2Fstore`; written as `%%2F` for cmd (whose
+    sign for variables is `%`), it did not arrive as `%2F`, and the take opened the kit's list of demos. A plain `/` in the query is the same
+    value: `?demo=swivel-rail/store&chrome=0&theme=light&embed=1`. Look at the first still of every take.
+- **Logos in a scene.** `desk-panels`' mini PC had its maker's logo on the lid, in every reel made on it. It is painted
+  out (OpenCV inpaint over the logo's own pixels, found against a blurred copy, with the lid's grain laid back). Look
+  for marks in a new scene photo before it is used.
+- **An endless rail across its seam.** `26-hangline/act.mjs`'s `setup()` clicks Previous three times before the take,
+  so the take starts at 12 / 14 and three Next steps cross from 14 to 1. Night through the pull cord was tried after
+  the tray: the cord is a few pixels at the whole-monitor framing and the change landed on the tray alone just as the
+  camera pulled back, so it was left out.

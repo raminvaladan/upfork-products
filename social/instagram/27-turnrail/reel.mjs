@@ -7,14 +7,14 @@
 // the closest, its body from about y 337 to 1713). Its lower edge is then in Instagram's bottom band, so the
 // captions sit at a fixed height above the phone (`captionY`) rather than on its lower edge.
 // Product frames come from Turnrail's web export served on NARSIS (see the README):
-//   node capture.mjs --url="http://localhost:4830/?demo=swivel-rail%2Fstore&chrome=0&theme=light&embed=1"
+//   node capture.mjs "--url=http://localhost:4830/?demo=swivel-rail/store&chrome=0&theme=light&embed=1"
 //        --size=390x870 --scale=2 --seconds=15.6 --warmup=4
 //        --script=instagram/27-turnrail/act.mjs --out=instagram/27-turnrail/product
 export default {
   scene: "phone-flatlay",
   product: { dir: "product", fps: 30 },
   duration: 17.9,
-  cover: 13.2,
+  cover: 3.3,
   fitZoom: 0.54,
   screenZoom: 0.373,
   screenY: 1025,
