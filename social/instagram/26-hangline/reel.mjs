@@ -17,8 +17,8 @@ export default {
     { text: "An endless rail: after 14 comes 1", from: 3.0, to: 5.7 },
     { text: "Point at a piece: its name and price", from: 6.2, to: 8.5 },
     { text: "Pick a size, add to bag", from: 8.9, to: 11.4 },
-    { text: "The room pans to the accessory tray", from: 11.9, to: 13.6 },
-    { text: "Pick one up to see it close", from: 13.9, to: 15.3 },
+    { text: "The room pans to the accessory tray", from: 12.3, to: 13.7 },
+    { text: "Pick one up to see it close", from: 14.0, to: 15.3 },
   ],
   end: { from: 16.2, name: "Hangline", line: "A free clothing rail for React" },
 };
