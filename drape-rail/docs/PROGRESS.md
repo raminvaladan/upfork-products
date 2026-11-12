@@ -853,6 +853,40 @@ Vite: 12/12 (the plain component, which is look A). check-words: none found.
   - frames p95 16.8 to 33 ms, and no frames while idle.
 - **ZIP:** repacked from the round's last code and docs commit; its sha256, and what UpFork's importer and scan made of it, are in `LISTING.md`.
 
+## Listing prep: one look, Ramin's approval (2026-11-12)
+
+Ramin, 2026-11-12: «هر دو کامپوننت اوکی هستند آماده کن برای لیست شدن» ("both components are OK; get them ready to be listed"). He named no look. He reviewed look A as the default, and it was my pick, so the supervisor shipped **A, Gallery**, day and night. B or C can be brought back from git history (`1b5cd43`).
+
+- **Removed:**
+  - looks B and C (`registry/ellund/looks.css`, with their phone and layout fixes);
+  - the `?look=` switch on the review page, and the demos' `look` prop and `data-look`;
+  - `HL_LOOK` in the checks (harness, `site.mjs`, `contrast`, `hydration`, `nojs`, `states`);
+  - `@fontsource-variable/fraunces`, from `package.json` and the lockfile (`pnpm install --frozen-lockfile` agrees).
+- **Kept as Ramin saw it:** look A, day and night: the tokens in `hangline.css`, untouched but for its comment.
+- **The endless rail's cost after load:**
+  - **Chosen:** a laptop loads the rest of the rail once the page has loaded (200 KB). A phone loads it only when the rail first moves, so a visitor who only looks never pays the 786 KB at 3x. Measured on the production build: nothing more loads on a phone until the first step, and the step brings the 786 KB (`room.tsx`, `rest`; LESSONS 83).
+  - **Alternative:** load it after the page's load on a phone too (one prop), or only as pieces come near.
+- **Pictures:** as they are; no remakes for this listing. The remake table above stays as a record.
+
+**Checks, look A, on the final code:**
+
+| Check | Result |
+|---|---|
+| everywhere (14 sizes, touch, RTL, reduced motion, keyboard, axe) | 199/199 |
+| flows, day / night | 47/47, 47/47 |
+| motion, day / night (11 scenarios, 4 of them the loop) | 0 problems, 0 problems |
+| motion, the loop on a phone (390 × 844) | 0 problems in 4 scenarios |
+| reflow | 24/24 |
+| contrast, 22 states | 0 failures, lowest 5.82:1 day, 6.23:1 night |
+| hydration (dev :6901, StrictMode) | 12/12 |
+| no JavaScript (production :6900) | 8/8 |
+| Vite | 12/12 |
+| check-words | none found |
+
+- **First view** (production build, unique files, as at P8): 853 KB at 1440 × 900 (budget 900). At 390 × 844 at 3x: 919 KB (P8: 927).
+- **Component:** 21.6 KB of JavaScript gzipped, and an 8.1 KB stylesheet.
+- **The URL name** `clothing-rail-fashion-store-react` still answers 404 on upfork.dev (2026-11-12), while listed products answer 200.
+
 ## For Ramin: choices made without asking, each easy to undo
 
 - **The listing:**
@@ -891,12 +925,12 @@ Vite: 12/12 (the plain component, which is look A). check-words: none found.
 - **The pictures in git** (P8):
   - **Chosen:** every size of every picture is committed (`public/hangline/`, 29 MB), as in P7, so a clone runs as it is. The importer takes only the WebP files the data names. Nothing reads the AVIF copies today: they are 10 MB of the 29 (184 files), kept for a shop that wants to serve them.
   - **Alternative:** commit only the WebP files and the masks, about 19 MB, and leave the AVIF to the pipeline.
-- **The look** (polish):
-  - **Chosen:** A, Gallery, as the defaults.
-  - **Alternative:** B or C. Move its block from `registry/ellund/looks.css` into `hangline.css` and delete the file; with B the serif's font import can go, and with C Fraunces stays.
+- **The look** (polish, decided 2026-11-12):
+  - **Chosen:** A, Gallery, the only look that ships. B and C are removed.
+  - **Alternative:** B or C, from `1b5cd43` (their token blocks in `registry/ellund/looks.css`).
 - **The endless rail** (polish):
-  - **Chosen:** on by default (`loop`). Once the page has loaded, the rest of the rail loads too.
-  - **Alternative:** `loop={false}`, or load pieces only as they come near. That saves 200 KB on a laptop and 786 KB on a phone at 3x after the page has loaded, but a fast run of steps can then show a piece late.
+  - **Chosen:** on by default (`loop`). The rest of the rail loads once the page has loaded on a laptop (200 KB), and on a phone only when the rail first moves (786 KB at 3x).
+  - **Alternative:** `loop={false}`, or load pieces only as they come near (cheaper, but a fast run of steps can then show a piece late).
 - **The steel** (polish):
   - **Chosen:** a round tube drawn flat. The arm is now as thick as the rail; before, its underside made it look about twice as wide.
   - **Alternative:** a thicker arm, which is one number.
@@ -909,7 +943,7 @@ Vite: 12/12 (the plain component, which is look A). check-words: none found.
 - **The `accent` prop** (polish):
   - **Chosen:** its default is the stylesheet's token (brass in look A), not `#7A2632`. A host that passes `accent` sees no change.
 - **Remakes** (polish): `a06-top`, the clip hangers `g13` and `g14` (front and back), and `g04` (front, back and worn). Optional: `g01b-front`, `g12-front`, `a02-top`, `a05-top`. Each one's fault and what its remake needs are in the polish round's table.
-- **Fraunces** (`@fontsource-variable/fraunces`) is now used by look C. If A or B is picked, it can go.
+- **Fraunces** (`@fontsource-variable/fraunces`) is removed with look C (2026-11-12).
 
 **Not met, or not checked:**
 - Safari: Playwright's WebKit on Windows flattens the whole 3D room, before this round and after it, so Safari on a Mac is untested (polish);
@@ -918,4 +952,4 @@ Vite: 12/12 (the plain component, which is look A). check-words: none found.
 - no real phone;
 - the P6 figures were not measured again after P7 on a quiet machine. The CPU stood at 94–100% from other work, and runs on it gave phone figures of 2 to 10 s that say nothing;
 
-**Lessons:** 82 in all (seven in P7: 61–67, eight in P8: 68–75, seven in the polish round: 76–82).
+**Lessons:** 83 in all (seven in P7: 61–67, eight in P8: 68–75, seven in the polish round: 76–82, one at the listing prep: 83).

@@ -24,8 +24,7 @@ try {
   for (const [w, h] of [[1440, 900], [390, 844]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, javaScriptEnabled: false });
     const page = await ctx.newPage();
-    // HL_LOOK: the same page in one of the review's looks (polish)
-    await page.goto(process.env.HL_LOOK ? `${url}${url.includes("?") ? "&" : "?"}look=${process.env.HL_LOOK}` : url, { waitUntil: "load" });
+    await page.goto(url, { waitUntil: "load" });
     await new Promise((r) => setTimeout(r, 800));
     const r = await page.evaluate(() => {
       const fb = document.querySelector(".hl-fallback");

@@ -9,9 +9,6 @@ const q = new URLSearchParams(location.search);
 const theme = q.get("theme") === "dark" ? "dark" : "light";
 const state = q.get("state") ?? "rest";
 const index = Number(q.get("index") ?? 0);
-// a look by query, or for a whole run of checks by HL_LOOK (site.mjs)
-const lookQ = q.get("look") ?? (window as unknown as { __HL_LOOK__?: string }).__HL_LOOK__;
-const look = lookQ === "b" ? "b" : lookQ === "c" ? "c" : "a";
 
 const STATES: Record<string, HanglineStill> = {
   rest: { index },
@@ -32,7 +29,7 @@ const root = createRoot(document.getElementById("root")!);
 const demo = q.get("demo");
 const still = state === "live" ? undefined : (STATES[state] ?? STATES.rest);
 root.render(
-  demo === "section" ? <InAPage theme={theme} look={look} /> : demo === "small" ? <SmallRail theme={theme} look={look} /> : <Store theme={theme} still={still} failAdds={q.get("fail") === "1"} rtl={q.get("dir") === "rtl"} look={look} />,
+  demo === "section" ? <InAPage theme={theme} /> : demo === "small" ? <SmallRail theme={theme} /> : <Store theme={theme} still={still} failAdds={q.get("fail") === "1"} rtl={q.get("dir") === "rtl"} />,
 );
 
 // the no-JS row's pictures are lazy and hidden while scripts run: they never load, and must not be waited for

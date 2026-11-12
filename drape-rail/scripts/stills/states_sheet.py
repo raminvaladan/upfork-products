@@ -1,16 +1,16 @@
 """Lay out the states sheet from states.mjs: one row per control, its states left to right, day and night side by side.
 
-    python scripts/stills/states_sheet.py <states_dir> <look> <out.png>
+    python scripts/stills/states_sheet.py <states_dir> <out.png>
 """
 import json
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-d, look, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
+d, out = Path(sys.argv[1]), Path(sys.argv[2])
 cols = []
 for theme in ("light", "dark"):
-    f = d / f"{look}-{theme}.json"
+    f = d / f"{theme}.json"
     if f.exists():
         cols.append((theme, json.loads(f.read_text())))
 SCALE = 0.5  # the crops are at 2x
@@ -45,7 +45,7 @@ for control, by in rows.items():
 W = max(b.width for b in blocks)
 H = sum(b.height + 10 for b in blocks) + 30
 sheet = Image.new("RGB", (W, H), (255, 255, 255))
-ImageDraw.Draw(sheet).text((6, 6), f"Hangline controls, look {look.upper()}: day on the left, night on the right of each row (real hovers, presses and keyboard focus)", fill=(0, 0, 0))
+ImageDraw.Draw(sheet).text((6, 6), f"Hangline controls: day on the left, night on the right of each row (real hovers, presses and keyboard focus)", fill=(0, 0, 0))
 y = 30
 for b in blocks:
     sheet.paste(b, (0, y))

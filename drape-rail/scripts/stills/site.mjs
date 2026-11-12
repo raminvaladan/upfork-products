@@ -27,7 +27,7 @@ export async function startSite(root) {
     path.join(site, "index.html"),
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ellund</title><link rel="icon" href="data:,">
 <style>html[data-theme=dark] body{background:#1c1b19}html,body{height:100%}#root{height:100%}@media (max-width:699px){html,body,#root{height:auto;min-height:100%}}</style>
-<link rel="stylesheet" href="/harness.css"></head><body><div id="root"></div><script>window.__HL_LOOK__=${JSON.stringify(process.env.HL_LOOK || "")}</script><script type="module" src="/harness.js"></script></body></html>`,
+<link rel="stylesheet" href="/harness.css"></head><body><div id="root"></div><script type="module" src="/harness.js"></script></body></html>`,
   );
   const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".woff2": "font/woff2" };
   const server = http.createServer((req, res) => {

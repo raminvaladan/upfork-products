@@ -23,7 +23,7 @@ It is made for a small edit of 8 to 20 pieces, not for a catalogue grid.
 
 ## For developers
 
-- React 19, no CSS framework and no 3D library: the room is DOM and CSS transforms, and the pictures are plain img elements. 21.5 KB of JavaScript gzipped, plus an 8.1 KB stylesheet.
+- React 19, no CSS framework and no 3D library: the room is DOM and CSS transforms, and the pictures are plain img elements. 21.6 KB of JavaScript gzipped, plus an 8.1 KB stylesheet.
 - Works in Next.js (server-rendered, StrictMode, no hydration warnings) and in a plain Vite app.
 - Controlled or uncontrolled: the open piece, the category and the bag. The open piece can live in the address, with back and deep links.
 - Hooks for your shop: add to bag (a rejected promise shows that it failed), checkout, saved pieces, labels, price formatting and an accent colour.

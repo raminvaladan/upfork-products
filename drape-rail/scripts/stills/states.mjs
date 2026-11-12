@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // The controls' states sheet (polish): every control in each of its states, captured from the real component in
-// installed Chrome by real hovers, presses and keyboard focus. Writes one PNG per theme and look and a JSON of the
+// installed Chrome by real hovers, presses and keyboard focus. Writes one PNG per crop and a JSON per theme of the
 // crops, which states_sheet.py lays out.
 //
-//   node scripts/stills/states.mjs --out .review/states [--look a] [--theme light]
+//   node scripts/stills/states.mjs --out .review/states [--theme light]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,7 +14,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const args = process.argv.slice(2);
 const opt = (n, f) => { const i = args.indexOf(n); return i < 0 ? f : args[i + 1]; };
 const out = path.resolve(root, opt("--out", ".review/states"));
-const looks = opt("--look", "a").split(",");
 const themes = opt("--theme", "light,dark").split(",");
 fs.mkdirSync(out, { recursive: true });
 
@@ -22,13 +21,13 @@ const { port, server } = await startSite(root);
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
-  for (const look of looks) for (const theme of themes) {
+  for (const theme of themes) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
     const shots = [];
     let n = 0;
     const open = async (q = "") => {
-      await page.goto(`http://127.0.0.1:${port}/?theme=${theme}&state=live&look=${look}${q}`);
+      await page.goto(`http://127.0.0.1:${port}/?theme=${theme}&state=live${q}`);
       await page.waitForFunction("window.__done");
       await page.mouse.move(2, 890);
       await wait(200);
@@ -42,7 +41,7 @@ try {
       const b = await loc.boundingBox();
       if (!b) return;
       const pad = 12;
-      const file = path.join(out, `${look}-${theme}-${String(n++).padStart(3, "0")}.png`);
+      const file = path.join(out, `${theme}-${String(n++).padStart(3, "0")}.png`);
       await page.screenshot({ path: file, clip: { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: b.width + 2 * pad, height: b.height + 2 * pad } });
       shots.push({ control, state, file });
       // a press is released away from the control, so it never clicks
@@ -124,8 +123,8 @@ try {
     await page.click(pill);
     await wait(1200);
     await shot("Primary button", "failed, the size kept", pill);
-    fs.writeFileSync(path.join(out, `${look}-${theme}.json`), JSON.stringify(shots, null, 1));
-    console.log(look, theme, shots.length, "crops");
+    fs.writeFileSync(path.join(out, `${theme}.json`), JSON.stringify(shots, null, 1));
+    console.log(theme, shots.length, "crops");
     await ctx.close();
   }
 } finally {

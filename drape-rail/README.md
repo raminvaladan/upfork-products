@@ -92,8 +92,8 @@ Also exported: `SizeTiles`, `SizeGuide`, `AddToBagPill`, `BagDrawer`, `fromShopi
 
 On a production build in Chrome, on a laptop with Intel Iris Plus graphics (details in `docs/PROGRESS.md`, P6, measured again in P8 with all 14 pieces' own pictures):
 
-- Component JavaScript: 21.5 KB gzipped without React; the stylesheet 8.1 KB.
-- First view at 1440 × 900: 853 KB of pictures (the budget is 900). The queue loads small pictures, and a piece takes its full size on its way to the front. Once the page has loaded, the rest of the endless rail follows (200 KB on a laptop).
+- Component JavaScript: 21.6 KB gzipped without React; the stylesheet 8.1 KB.
+- First view at 1440 × 900: 853 KB of pictures (the budget is 900). The queue loads small pictures, and a piece takes its full size on its way to the front. The rest of the endless rail follows once the page has loaded on a laptop (200 KB), and on a phone only when the rail first moves (about 790 KB at 3x, which a visitor who only looks never loads).
 - LCP about 1.0 s on fast 4G, at 1440 and on a phone at full speed.
 - No layout shift. Steps, colours and sizes answer in 24 to 88 ms (the budget is 100). No animation frames while idle.
 

@@ -14,10 +14,10 @@ What goes into Admin → New product for Hangline. Ramin lists it himself; nothi
 | Tags | ecommerce, fashion, clothing-store, product-gallery, css-3d, carousel, react, nextjs |
 | License | MIT for the code. The pictures are not MIT (see below) |
 | Plan | Free (Ramin's decision of 2026-10-26: every UpFork product free and MIT) |
-| Files | Drop the whole folder or the ZIP: with `registry/` there, only it is listed. 19 files: the component's 15, and the demo store's data, page styles and the review's looks (`registry/ellund/`). After Ramin picks a look, `looks.css` goes, and 18 are left |
+| Files | Drop the whole folder or the ZIP: with `registry/` there, only it is listed. 18 files: the component's 15, and the demo store's data and page styles (`registry/ellund/`) |
 | Demos | `registry/demos/`: `default` (the full Ellund store: top bar, rail, tray, buying, bag, the pull-cord for the light; first, so the preview and the card open on it), `in-a-page` (Hangline as one section of an ordinary page), `small-rail` (eight pieces, no tray). All three say `layout=full-page background=plain` |
 | Assets | 224 files, 18.9 MB, from `public/hangline/` (the importer takes only the pictures the data names) |
-| Packages | `@fontsource/instrument-serif`, `@fontsource-variable/hanken-grotesk` and, for look C, `@fontsource-variable/fraunces`, in the demos only. The component itself has none beyond React 19 |
+| Packages | `@fontsource/instrument-serif` and `@fontsource-variable/hanken-grotesk`, in the demos only. The component itself has none beyond React 19 |
 
 ## Said plainly to buyers
 

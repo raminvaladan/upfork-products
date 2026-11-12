@@ -631,7 +631,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
           <section ref={sceneRef} className="hl-scene" aria-roledescription="carousel" aria-label={labels.rail} tabIndex={-1} onClick={onSceneClick} onPointerDown={(e) => !(e.target as HTMLElement).closest("a, button") && sceneRef.current?.focus({ preventScroll: true })}>
             {/* start: where the rail first stands, deep link included (the room mounts only once measured, after the
                 address is read); a value that never changes after that, so a step does not re-render the room */}
-            {g ? <Room g={g} garments={garments} colourOf={colourOf} colourKey={JSON.stringify(colours)} fmt={fmt} handle={roomRef} onPiecePointer={onPiecePointer} onPieceClick={onPieceClick} rtl={props.dir === "rtl"} start={urlStart.current ?? startIndex} loop={loop} /> : null}
+            {g ? <Room g={g} garments={garments} colourOf={colourOf} colourKey={JSON.stringify(colours)} fmt={fmt} handle={roomRef} onPiecePointer={onPiecePointer} onPieceClick={onPieceClick} rtl={props.dir === "rtl"} start={urlStart.current ?? startIndex} loop={loop} rest={mode === "phone" ? "move" : "load"} /> : null}
             <Fallback garments={garments} colourOf={colourOf} fmt={fmt} label={labels.rail} />
           </section>
           {railPanel ? (

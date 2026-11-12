@@ -43,6 +43,9 @@ type Props = {
   start?: number;
   /** an endless rail: places wrap round the seam (motion.ts) */
   loop?: boolean;
+  /** when the rest of an endless rail loads: "load", once the page has loaded (a laptop: about 200 KB), or "move",
+   * when the rail first moves (a phone: about 790 KB at 3x, which a visitor who only looks never pays) */
+  rest?: "load" | "move";
 };
 
 export function pieceSize(g: RoomGeometry, cw: Colourway) {
@@ -51,7 +54,7 @@ export function pieceSize(g: RoomGeometry, cw: Colourway) {
   return { w: (h * ph.width) / ph.height, h };
 }
 
-export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onPiecePointer, onPieceClick, rtl, start = 0, loop = false }: Props) {
+export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onPiecePointer, onPieceClick, rtl, start = 0, loop = false, rest = "load" }: Props) {
   const pieceEls = useRef<(HTMLAnchorElement | null)[]>([]);
   const tintEls = useRef<(HTMLSpanElement | null)[]>([]);
   const contactEls = useRef<(HTMLImageElement | null)[]>([]);
@@ -69,9 +72,10 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   const wall = wallBox(g);
   // Which pieces load their pictures, and which ask for the full size. Each only ever turns on: a file once
   // asked for is in the cache.
-  // On an endless rail a piece's place is wrapped (motion.ts), and every piece comes round sooner or later. Once
-  // the page has loaded, the rest of the rail loads too (seam, below): a fast chain of steps found a piece entering
-  // before its picture was decoded, and it appeared mid-rail. None of it is in the first view's pictures.
+  // On an endless rail a piece's place is wrapped (motion.ts), and every piece comes round sooner or later. The rest
+  // of the rail loads too (seam, below): a fast chain of steps found a piece entering before its picture was
+  // decoded, and it appeared mid-rail. On a laptop once the page has loaded; on a phone when the rail first moves,
+  // since it costs about 790 KB at 3x (polish, LESSONS 83). None of it is in the first view's pictures.
   const n = garments.length;
   const inReach = (u: number) => u >= -1 && u <= g.visible + REACH;
   const [load, setLoad] = useState<boolean[]>(() => garments.map((_, i) => inReach(loop ? wrapU(i - start, n) : i - start)));
@@ -81,9 +85,12 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   const [seam, setSeam] = useState(false);
   useEffect(() => {
     if (!loop) return;
+    // review pages (motion.mjs and the other checks) load it at once, as if the shopper had already moved
+    const review = (window as unknown as { __HL_REVIEW__?: boolean }).__HL_REVIEW__;
+    if (rest === "move" && !review) return;
     let t = 0;
     const later = () => {
-      t = window.setTimeout(() => setSeam(true), 1200);
+      t = window.setTimeout(() => setSeam(true), review ? 0 : 1200);
     };
     if (document.readyState === "complete") later();
     else window.addEventListener("load", later, { once: true });
@@ -91,7 +98,7 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
       window.removeEventListener("load", later);
       window.clearTimeout(t);
     };
-  }, [loop]);
+  }, [loop, rest]);
   const seamRef = useRef(seam);
   seamRef.current = seam;
 
@@ -145,6 +152,11 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
           }
         }
         painted[i] = { i, u, at: p.at, turn, swing, visible: vis, onArm: p.onArm };
+        // the rail's first move (a phone) brings the rest of an endless rail in
+        if (loop && !seamRef.current && (m.dragging || m.target !== start || Math.abs(m.pos - start) > 0.001)) {
+          seamRef.current = true;
+          setSeam(true);
+        }
         if (!loadNow.current[i] && (inReach(u) || (loop && seamRef.current))) {
           loadNow.current = loadNow.current.slice();
           loadNow.current[i] = true;

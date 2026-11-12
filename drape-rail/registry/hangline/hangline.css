@@ -1,7 +1,7 @@
 /* Hangline. Every name carries --hl-. Installed files load no fonts: they read --hl-font-display and --hl-font-text. */
 
 .hl {
-  /* Look A, Gallery (polish): a warm ivory plaster in gallery light, ink type, one brass note */
+  /* Gallery: a warm ivory plaster in gallery light, ink type, one brass note (polish round, Ramin's pick) */
   --hl-wall: #eee8de;
   --hl-ink: #1b1916;
   --hl-muted: #57514a;

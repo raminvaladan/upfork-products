@@ -5,9 +5,7 @@
 // for the lights; the rail and its panel below it, one screen tall.
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource-variable/hanken-grotesk";
-import "@fontsource-variable/fraunces";
 import "../ellund/ellund.css";
-import "../ellund/looks.css";
 import Hangline from "../hangline/hangline";
 import { useState } from "react";
 import type { HanglineStill } from "../hangline/types";
@@ -40,13 +38,10 @@ const FA = {
 };
 const faPrice = (amount: number) => `${(amount * 1).toLocaleString("fa-IR")} یورو`;
 
-/** The review's three looks (polish): "a" is the component's own; "b" and "c" are set by looks.css. */
-export type Look = "a" | "b" | "c";
-
-export default function Store({ theme: initial = "light", still, failAdds, rtl, look = "a" }: { theme?: "light" | "dark" | "auto"; still?: HanglineStill; failAdds?: boolean; rtl?: boolean; look?: Look }) {
+export default function Store({ theme: initial = "light", still, failAdds, rtl }: { theme?: "light" | "dark" | "auto"; still?: HanglineStill; failAdds?: boolean; rtl?: boolean }) {
   const [theme, setTheme] = useState(initial);
   return (
-    <div className="ell-page" data-theme={theme} data-look={look}>
+    <div className="ell-page" data-theme={theme}>
       <Hangline
         garments={garments}
         accessories={accessories}
