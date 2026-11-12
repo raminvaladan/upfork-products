@@ -258,11 +258,12 @@ window.render = async (t) => {
     set(el, a * (1 - o), 34 * (1 - a) - 24 * o, 1, 12 * (1 - a) + 8 * o);
   });
 
-  // the captions, astride the screen's lower edge (a scroll wheel rolling in those that ask for it)
+  // the captions, astride the screen's lower edge (a scroll wheel rolling in those that ask for it); a tall phone's
+  // lower edge is in Instagram's own bottom band, so a reel can set `captionY`, a fixed height for them instead
   const bottom = (C.box.y + C.box.h - cam.fy) * cam.s + cam.ay;
   for (const c of C.captions) {
     const h = eo(seg(t, c.from, c.from + 0.4)) * (1 - eio(seg(t, c.to, c.to + 0.35)));
-    c.el.style.top = `${(bottom - 38).toFixed(1)}px`;
+    c.el.style.top = `${(C.captionY ?? bottom - 38).toFixed(1)}px`;
     set(c.el, h, 18 * (1 - h));
     const wheel = c.el.querySelector(".wheel");
     if (wheel) {

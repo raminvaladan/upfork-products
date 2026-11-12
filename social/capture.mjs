@@ -22,6 +22,9 @@
  *             type: { at, type: "words", cps } types them a key at a time; { at, press: "Escape" } presses one key;
  *             { at, down: true } and { at, up: true } hold and release the button, for a drag between them;
  *             { at, wheel: dy, dur } rolls the wheel where the pointer is.
+ *             `look: "touch"` draws a fingertip instead of the arrow, for a phone: it shows where the finger rests,
+ *             presses or drags, and is lifted (hidden) while it travels to its next place. The mouse events are the
+ *             same, so a hover still shows what a resting finger would.
  *
  * Videos and audio play on the virtual clock as well (play() marks them playing; every step seeks them on).
  */
@@ -42,6 +45,7 @@ const warmup = Number(arg("warmup", "3"));
 const out = resolve(here, arg("out"));
 const at = arg("at");
 const dark = process.argv.includes("--dark");
+const scale = Number(arg("scale", "1"));
 const script = await import(pathToFileURL(resolve(here, arg("script"))).href);
 
 const VIRTUAL_TIME = `(() => {
@@ -131,9 +135,30 @@ const VIRTUAL_TIME = `(() => {
   window.__vt = { tick, flush, now: () => now };
 })();`;
 
-// The drawn pointer: a classic arrow, a press that dips it, and a ring that spreads from each click.
-function drawPointer([x, y, press, ring, rx, ry]) {
+// The drawn pointer: a classic arrow, a press that dips it, and a ring that spreads from each click. With the touch
+// look, a fingertip: a soft disc that is there only while the finger is on the glass (`shown`), and presses in.
+function drawPointer([x, y, press, ring, rx, ry, look, shown]) {
   let c = document.getElementById("__reel-pointer");
+  if (look === "touch") {
+    if (!c) {
+      c = document.createElement("div");
+      c.id = "__reel-pointer";
+      c.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none";
+      c.innerHTML =
+        '<i style="position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:2.5px solid rgba(20,20,22,.4);opacity:0"></i>' +
+        '<b style="position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.62),rgba(236,236,238,.42) 62%,rgba(210,210,214,.34));box-shadow:0 0 0 1.5px rgba(20,20,22,.28),0 3px 10px rgba(0,0,0,.22);opacity:0"></b>';
+      document.documentElement.append(c);
+    }
+    c.style.transform = `translate(${x}px, ${y}px)`;
+    const d = c.querySelector("b");
+    d.style.opacity = String(shown);
+    d.style.transform = `scale(${(0.88 + 0.12 * shown) * (1 - 0.16 * press)})`;
+    d.style.filter = press > 0 ? `brightness(${1 - 0.12 * press})` : "none";
+    const r = c.querySelector("i");
+    r.style.opacity = ring > 0 && ring < 1 ? String(0.8 * (1 - ring)) : "0";
+    r.style.transform = `translate(${rx - x}px, ${ry - y}px) scale(${0.5 + 0.8 * ring})`;
+    return;
+  }
   if (!c) {
     c = document.createElement("div");
     c.id = "__reel-pointer";
@@ -157,7 +182,7 @@ const browser = await chromium.launch({
 });
 const context = await browser.newContext({
   viewport: { width: W, height: H },
-  deviceScaleFactor: 1,
+  deviceScaleFactor: scale,
   colorScheme: dark ? "dark" : "light",
   reducedMotion: "no-preference",
 });
@@ -174,6 +199,14 @@ if (script.setup) await page.evaluate(script.setup);
 const P = script.pointer;
 const pos = { x: P?.start?.[0] ?? W * 0.7, y: P?.start?.[1] ?? H * 0.6 };
 let move = null, next = 0, down = null, lastClick = null, held = false;
+// the touch look's finger: on the glass or lifted, since when ([t, on]); it fades in 0.1 s and out 0.15 s
+const TOUCH = P?.look === "touch";
+let finger = [-1, false];
+const lift = (t, on) => { if (finger[1] !== on) finger = [t, on]; };
+const shown = (t) => {
+  const k = t - finger[0];
+  return finger[1] ? Math.min(1, k / 0.1) : Math.max(0, 1 - k / 0.15);
+};
 const wheels = [];
 const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 const find = (to) => {
@@ -194,10 +227,10 @@ async function pointerAt(t) {
   while (next < P.steps.length && t >= P.steps[next].at - 1e-9) {
     const s = P.steps[next++];
     // { at, down: true } holds the button where the pointer is, { at, up: true } lets go: a drag between them
-    if (s.down) { await page.mouse.down(); held = true; continue; }
+    if (s.down) { await page.mouse.down(); held = true; lift(s.at, true); continue; }
     // { at, wheel: dy, dur } rolls the wheel where the pointer is, eased over `dur`
     if (s.wheel) { wheels.push({ t0: s.at, t1: s.at + (s.dur ?? 0.7), dy: s.wheel, done: 0 }); continue; }
-    if (s.up) { await page.mouse.up(); held = false; continue; }
+    if (s.up) { await page.mouse.up(); held = false; lift(s.at + 0.05, false); continue; }
     if (s.type !== undefined || s.press) {
       if (s.press) keys.push({ t: s.at, press: s.press });
       else [...s.type].forEach((ch, i) => keys.push({ t: s.at + i / (s.cps ?? 9), ch }));
@@ -210,7 +243,11 @@ async function pointerAt(t) {
       if (box && box.width > 0) target = { x: box.x + box.width / 2 + (s.dx ?? 0), y: box.y + box.height / 2 + (s.dy ?? 0) };
       else if (!s.optional) console.log(`pointer: no target for step at ${s.at}s`, JSON.stringify(s.to));
     }
-    if (target) move = { from: { ...pos }, to: target, t0: s.at, t1: s.at + (s.dur ?? 0.55), click: s.click === 2 ? 2 : !!s.click };
+    if (target) {
+      move = { from: { ...pos }, to: target, t0: s.at, t1: s.at + (s.dur ?? 0.55), click: s.click === 2 ? 2 : !!s.click };
+      // a finger travels lifted, unless it is dragging or stays where it is
+      if (!held && Math.hypot(target.x - pos.x, target.y - pos.y) > 4) lift(s.at, false);
+    }
   }
   if (move) {
     const k = ease(Math.min(1, Math.max(0, (t - move.t0) / (move.t1 - move.t0))));
@@ -220,12 +257,15 @@ async function pointerAt(t) {
     pos.y = move.from.y + dy * k + (len ? (dx / len) * arc : 0);
     await page.mouse.move(pos.x, pos.y);
     if (t >= move.t1 - 1e-9) {
+      // it lands where it was going; a tap lifts it again a moment after
+      if (!held) { lift(t, true); if (move.click) finger.lift = t + 0.3; }
       if (move.click === 2) { await page.mouse.dblclick(pos.x, pos.y); lastClick = { t, x: pos.x, y: pos.y }; }
       else if (move.click) { await page.mouse.down(); down = t; lastClick = { t, x: pos.x, y: pos.y }; }
       move = null;
     }
   }
   if (down !== null && t - down >= 0.09) { await page.mouse.up(); down = null; }
+  if (finger.lift !== undefined && t >= finger.lift && !held) { const at = finger.lift; finger = [at, false]; }
   for (const w of wheels) {
     if (t < w.t0 || w.done === w.dy) continue;
     const want = Math.round(w.dy * ease(Math.min(1, (t - w.t0) / (w.t1 - w.t0))));
@@ -233,7 +273,7 @@ async function pointerAt(t) {
   }
   const since = lastClick ? t - lastClick.t : 99;
   const press = held ? 1 : since < 0.09 ? since / 0.09 : since < 0.26 ? 1 - (since - 0.09) / 0.17 : 0;
-  return [pos.x, pos.y, press, lastClick ? Math.min(1, since / 0.5) : 0, lastClick?.x ?? 0, lastClick?.y ?? 0];
+  return [pos.x, pos.y, press, lastClick ? Math.min(1, since / 0.5) : 0, lastClick?.x ?? 0, lastClick?.y ?? 0, P.look, TOUCH ? shown(t) : 1];
 }
 
 const track = [];
@@ -253,7 +293,7 @@ const step = async (t, record) => {
   const p = await pointerAt(t);
   if (script.act) await inPage(script.act, t);
   if (p) await inPage(drawPointer, p);
-  if (record && p) track.push([Math.round(p[0]), Math.round(p[1])]);
+  if (record && p) track.push([Math.round(p[0] * scale), Math.round(p[1] * scale)]);
   await inPage(() => window.__vt?.flush());
   await inPage((ms) => window.__vt?.tick(ms), DT * 1000);
   await inPage(() => window.__vt?.flush());
@@ -262,7 +302,7 @@ const step = async (t, record) => {
 // let the page load, compile and run its entrance on the virtual clock, holding the script's first pose
 for (let i = 0; i < warmup * FPS * STEPS; i++) {
   if (script.act) await page.evaluate(script.act, 0);
-  if (P) await page.evaluate(drawPointer, [pos.x, pos.y, 0, 0, 0, 0]);
+  if (P) await page.evaluate(drawPointer, [pos.x, pos.y, 0, 0, 0, 0, P.look, TOUCH ? 0 : 1]);
   await page.evaluate(() => window.__vt.flush());
   await page.evaluate((ms) => window.__vt.tick(ms), DT * 1000);
   await page.evaluate(() => window.__vt.flush());
@@ -285,7 +325,7 @@ if (at) {
     await page.screenshot({ path: join(out, `${String(f + 1).padStart(4, "0")}.jpg`), type: "jpeg", quality: 92 });
     if (f % 60 === 0) console.log(`frame ${f}/${n} (${((Date.now() - started) / 1000).toFixed(0)} s)`);
   }
-  writeFileSync(join(out, "frames.json"), JSON.stringify({ count: n, fps: FPS, width: W, height: H, pointer: P ? track : null }));
+  writeFileSync(join(out, "frames.json"), JSON.stringify({ count: n, fps: FPS, width: W * scale, height: H * scale, scale, pointer: P ? track : null }));
   console.log(`${n} frames in ${((Date.now() - started) / 1000).toFixed(0)} s → ${out}`);
 }
 await browser.close();
