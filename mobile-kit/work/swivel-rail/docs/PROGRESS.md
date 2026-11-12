@@ -786,4 +786,15 @@ Ramin, relayed by the supervisor: «هر دو کامپوننت اوکی هستن
 
 ### The ZIP and the listing
 
-In the next commit, made from this one (the ZIP is packed from what is committed).
+| | |
+|---|---|
+| The ZIP | `mobile-kit/dist/swivel-rail.zip` from `24bce7c`: 324 files, 9,748,155 bytes, sha256 `b34fd19ffc23722bdeaedf26f1afb683812d46035304232b08f3d61bd5d6d694`; 0 of 29 text files with a CR; no `looks.ts`, no linen or plaster file |
+| UpFork's planner on the unpacked ZIP | 0 problems, 0 warnings; title, URL name, categories and demos as LISTING.md; 21 files; **295 assets (150 base with 4 fonts, 113 @2x, 32 @3x), under 300**; 9 packages |
+| Code size | 24 files, 284,035 characters, under UpFork's 400,000 (L-1ATB) |
+| URL name | `turnrail-clothing-rail-react-native`: free (upfork.dev answers 404 for it; a listed product answers 200) |
+| Paste-ready text | `work/swivel-rail/LISTING-description.md`, no fences, the same words as LISTING.md's description (checked by script) |
+| LISTING.md | the ZIP's record (date, commit, counts, sha256) added in the commit after `24bce7c`, which pushes both. The planner on the folder with it: the same title, URL name, categories, demos, 21 files and 295 assets, 0 problems (after LESSONS 88) |
+
+**Left for Ramin:** to list it on UpFork (Admin → New product, the ZIP or the folder), and nothing else from this step. Nothing was listed, posted or published.
+
+**Lessons: 88 entries in `LESSONS.md`** (35 design, 22 tools, 18 my-mistake, 13 not-in-docs); this step's are 86–88.

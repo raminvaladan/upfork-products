@@ -32,3 +32,18 @@ Turnrail is a clothing store's rail for your app: garments hang on hangers along
 
 Three demos: the whole store, the rail as one section of a scrolling page, and the rail for a shop with only front photos. The demo garments are AI-generated pictures; replace them with your own.
 ```
+
+## The ZIP
+
+| | |
+| --- | --- |
+| File | `mobile-kit/dist/swivel-rail.zip` (git-ignored, kept locally), made with `npm run pack` and `core.autocrlf` off for that one command |
+| Date | 2026-11-12 |
+| From | commit `24bce7c`: look a (Gallery) only, light and dark |
+| Size | 324 files, 9,748,155 bytes; 0 of its 29 text files has a CR |
+| sha256 | `b34fd19ffc23722bdeaedf26f1afb683812d46035304232b08f3d61bd5d6d694` |
+| UpFork's planner on it (irinlayer 346068d) | 0 problems, 0 warnings; 21 files, 3 demos (store, in-a-page, front-only), **295 assets, under the 300 cap**: 150 base files (4 of them fonts), 113 @2x, 32 @3x; 9 packages. Skipped only `OFL.txt`, `LISTING.md`, `package.json`, `PHOTOS.md`, `README.md` |
+| Code | 24 files, 284,035 characters (UpFork's cap is 400,000) |
+| Free on upfork.dev | `turnrail-clothing-rail-react-native` is free on upfork.dev (its page answers 404; checked 2026-11-12) |
+
+The paste-ready description, without code fences, is `work/swivel-rail/LISTING-description.md`. The ZIP's own copy of this file is the one from `24bce7c`, without this section; every field above it is the same.

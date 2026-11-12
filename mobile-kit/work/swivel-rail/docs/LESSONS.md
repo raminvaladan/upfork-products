@@ -687,3 +687,22 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 
 - **Happened:** in one film of sixteen (far end and back, 320 × 568), two frames had a tag on a tag, 1.3 and 2.9 pt². A flick started on a bunched piece, whose tag began to unfurl, swinging in from 9°, just under the front's tag. The layout kept them apart as upright boxes, and the tilted corners reached over.
 - **Fix:** the layout takes each tag as the box of its paper as drawn, tilted by its swing and its swing in (`tilt()`, the same function the drawing uses).
+
+## Ready for listing: one look (2026-11-12)
+
+### 86. Make the look you recommend the component's own defaults from the start (kind: design)
+
+- **Done in the polish round:** look a's palette and skin were `COLOURS` and `SKIN` themselves; looks b and c were only data in the demos.
+- **It paid off now:** dropping two looks was deleting files and a switch. The demos pass no theme or skin, and look a draws exactly as Ramin saw it; the walk, hover, films and contrast gave the same numbers as before. Only b's and c's own assets (the linen and plaster walls) had to go from the component.
+
+### 87. `contrast.mjs` adds its own `&theme=`, and a theme already in the address wins (kind: tools)
+
+- **Happened:** I passed the store's address with `&theme=light` (then `&theme=dark`). The script loops over both schemes by appending `&theme=…`, but the page reads the first `theme` in the address, so each run measured one scheme twice under both labels.
+- **Here it did no harm:** the two runs together covered light and dark (lowest 4.81:1 and 5.49:1).
+- **Do:** give `contrast.mjs` an address without `theme`; it does both.
+
+### 88. Every table in LISTING.md is read: a row named like a field overrides it (kind: my-mistake)
+
+- **Happened:** I added a table recording the ZIP to the end of LISTING.md, with a row "URL name" saying the name was free. UpFork's planner on the folder then gave the URL name as none: it reads field rows from the whole file, and my row's value (a sentence, not a name) replaced the real one. The ZIP, packed before the change, read it correctly.
+- **Fix:** the row is "Free on upfork.dev"; the planner on the folder gives `turnrail-clothing-rail-react-native` again, 0 problems.
+- **Do:** after any edit to LISTING.md, run the planner on the folder and compare the title, URL name, categories and demos; never name a row in a later table after a listing field (Kind, Title, URL name, Summary, Categories, Tags, Plan, Files, Demos, Packages).
