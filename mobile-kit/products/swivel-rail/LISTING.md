@@ -2,23 +2,24 @@
 
 What goes into Admin → New product. Drop this folder (or its ZIP from `npm run pack`) on the form: the title, URL
 name, summary, description, categories and tags below fill in from this file, and the code goes to the editor.
+The description below has no code fence, so it can be copied as it is; the same words are in
+`work/swivel-rail/LISTING-description.md` (outside the ZIP). Pick the categories in this order, Commerce last: the form makes the last one picked the card's.
 
 | Field | Value |
 | --- | --- |
 | Kind | Mobile component |
-| Title | Turnrail — Clothing Rail & Product Detail for React Native & Expo |
-| URL name | `turnrail-clothing-rail-react-native` |
-| Summary | A clothing store's rail for React Native: garments hang on a curved rail, turn to face you as they pass the front and bunch at the ends. Open one and it flies off its hook into a detail sheet with every view, zoom, colours, sizes with stock and a size guide; add it and it flies into the bag. Light and dark, right to left, reduced motion. |
-| Categories | Commerce, Carousels, Gestures |
-| Tags | react-native, expo, reanimated, ecommerce, clothing, product-detail, shopping-bag, shared-element, carousel |
-| Plan | Ramin's choice |
+| Title | Turnrail — Fashion Shop Product Carousel & Detail Sheet for React Native and Expo |
+| URL name | `fashion-shop-product-carousel-react-native` |
+| Summary | A clothing shop's rail for React Native and Expo: garments hang on a curved rail and turn to face you as they pass the front. Open one and it flies into a detail sheet with views, zoom, colours and sizes; add it and it flies into the bag. Light and dark. |
+| Categories | Carousels, Gestures, Commerce |
+| Tags | react-native, expo, reanimated, ecommerce, clothing-store, product-detail, shopping-bag, shared-element |
+| License | MIT; free |
 | Files | `components/turnrail/` (18 files) and `lib/use-scheme.ts`; the demos also use `lib/demo-garments.ts` and `lib/use-demo-fonts.ts` |
 | Demos | `demos/store.tsx`, `demos/in-a-page.tsx`, `demos/front-only.tsx` |
 | Packages | `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `react-native-svg`, `react-native-safe-area-context`, `expo-haptics` (the demos also use `expo-font`) |
 
 ## Description
 
-```markdown
 Turnrail is a clothing store's rail for your app: garments hang on hangers along a short, curved rail across the top of the screen. The piece in front faces you and can be bought right under the rail; its neighbours hang side-on, and the rest bunch at the brackets like hangers pushed aside.
 
 - **A rail that moves like one.** Drag it 1:1 from the first pixel, flick it, tap a piece or step with the arrows: pieces turn as they pass the front, the bunches give and take, and each piece swings a little as the rail stops. Steps chain into one move, and a hand on a moving rail catches it where it is.
@@ -31,7 +32,6 @@ Turnrail is a clothing store's rail for your app: garments hang on hangers along
 - **Your catalogue.** A plain data shape with pictures for 1x and 2x screens, front and side photos with a hook point each (the README says how to make them), and `fromShopifyProducts` for Storefront API products, which hang with a front-only turn.
 
 Three demos: the whole store, the rail as one section of a scrolling page, and the rail for a shop with only front photos. The demo garments are AI-generated pictures; replace them with your own.
-```
 
 ## The ZIP
 
