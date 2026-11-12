@@ -274,7 +274,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, 
         <>
           {/* The edge is the garment's own picture, darkened, so it reads as cloth with its own
               colours and shading. A flat fill of its darkened average read as a slab of card
-              beside a cream sleeve (supervisor, strip A frames 13-16; LESSONS 24). */}
+              beside a cream sleeve. */}
           <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, edgeStyle]} />
           <Animated.Image source={frontSrc} resizeMode="stretch" style={[styles.abs, ff, fo, { tintColor: '#000000' }, edgeShade]} />
         </>

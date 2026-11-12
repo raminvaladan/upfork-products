@@ -7,7 +7,7 @@ import { cornerOf, useFace, useSkin } from './skin';
 import type { TurnrailColours } from './types';
 
 /**
- * The swing tags (polish §1, and Ramin's review of it): a small card on a thread from a hanger's
+ * The swing tags: a small card on a thread from a hanger's
  * neck, above every piece, moving and swinging with its piece. At rest only the front piece shows
  * one, the full tag beside the neck (price, old price, badge). Any other piece shows its price
  * only while it is pointed at (a mouse over it, a finger resting on it): that one tag unfurls from

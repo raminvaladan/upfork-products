@@ -198,7 +198,7 @@ export default function Turnrail(props: TurnrailProps) {
   // (after the mount window exists), read by the drawing and by a tap alike.
   const tagSizes = useSharedValue<number[]>(new Array(n * 4).fill(0));
   const tagBoxes = useSharedValue<TagBox[]>([]);
-  // The one piece pointed at (Ramin's review of the tags): its price unfurls while a mouse rests on
+  // The one piece pointed at: its price unfurls while a mouse rests on
   // it, or a finger. `hoverT` is how far, `hoverP` the rail's place then, `hoverOff` 1 while it goes.
   const hoverIdx = useSharedValue(-1);
   const hoverT = useSharedValue(0);
@@ -305,7 +305,7 @@ export default function Turnrail(props: TurnrailProps) {
   );
 
   // For the filmstrip checks only: a test page that sets `__turnrailDebug` before loading can read
-  // every frame (scripts/qa). Nothing is exposed otherwise.
+  // every frame. Nothing is exposed otherwise.
   useEffect(() => {
     const g = globalThis as { __turnrailDebug?: boolean; __turnrail?: unknown };
     if (Platform.OS !== 'web' || !g.__turnrailDebug) return;

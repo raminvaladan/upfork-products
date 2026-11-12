@@ -211,7 +211,7 @@ export function extents(s: PieceSize, theta: number): [number, number] {
   return [-left, right];
 }
 
-/** Model A, the turn at the middle (Ramin's choice at P1): the angle follows the distance to the front. */
+/** Model A, the turn at the middle (the one chosen): the angle follows the distance to the front. */
 export function middleAngle(s: PieceSize, d: number): number {
   'worklet';
   return s.rest * smooth(Math.abs(d));

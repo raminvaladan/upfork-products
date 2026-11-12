@@ -4,7 +4,7 @@ Every garment picture in `assets/garments/` is **AI-generated**. None is a photo
 
 | | |
 |---|---|
-| Made by | Ramin Valadan, for UpFork, with an AI image tool, from one shared set of prompts (front, side, back, worn and close views of each piece, one hanger, one light, a plain grey backdrop) |
+| Made by | UpFork, with an AI image tool, from one shared set of prompts (front, side, back, worn and close views of each piece, one hanger, one light, a plain grey backdrop) |
 | Made on | 2026-11-06 (the four jackets), 2026-11-09 and 2026-11-11 (the other ten pieces) |
 | Pieces | Cropped puffer jacket in butter and in ice blue, varsity jacket, boxy leather jacket, denim jacket, hoodie in washed sage and in washed black, half-zip fleece, shell jacket, knit polo, striped shirt, mohair cardigan, satin slip dress, wool bomber jacket, baggy jeans and parachute cargo trousers (each front, side, back, worn and close-up; the denim jacket's back is left out) |
 | Changed after | Cut out from the grey backdrop, the photo's own hook removed, levelled, colour of three views matched to their front (a back and a side the tool made in another shade), sized for phones. The pictures are otherwise as made |
@@ -12,7 +12,7 @@ Every garment picture in `assets/garments/` is **AI-generated**. None is a photo
 
 ## Every picture
 
-Every picture below is **AI-generated** by Ramin Valadan for UpFork between 2026-11-06 and 2026-11-11, from the shared prompts above. Each row is one view and the files made from it (sizes for 1x, 2x and 3x screens, a smaller rail size, and a blurred shadow mask for the views that hang on the rail).
+Every picture below is **AI-generated** by UpFork between 2026-11-06 and 2026-11-11, from the shared prompts above. Each row is one view and the files made from it (sizes for 1x, 2x and 3x screens, a smaller rail size, and a blurred shadow mask for the views that hang on the rail).
 
 | View | Piece and colour | Shows | Files |
 |---|---|---|---|
@@ -96,9 +96,9 @@ Every picture below is **AI-generated** by Ramin Valadan for UpFork between 2026
 | `g14-side` | Ilvan parachute cargos in Khaki, from the side | side view, on its hanger | `g14-side-rail.webp`, `g14-side-rail@2x.webp`, `g14-side-rail@3x.webp`, `g14-side-shadow.png`, `g14-side.webp`, `g14-side@2x.webp` |
 | `g14-worn` | Ilvan parachute cargos in Khaki, worn | worn by an invented figure, face not shown | `g14-worn.webp`, `g14-worn@2x.webp` |
 
-`assets/walls/`: the wall's limewash behind the rail (a black shade tile for a light wall and a white one for a dark wall, at 1x and 2x), made by our own seeded script from periodic noise and a woven pattern (`work/swivel-rail/scripts/photos/walls.py`, not shipped). No third-party source.
+`assets/walls/`: the wall's limewash behind the rail (a black shade tile for a light wall and a white one for a dark wall, at 1x and 2x), made by our own seeded script from periodic noise and a woven pattern (not shipped). No third-party source.
 
-`assets/noise.png`: the light pool's grain, random black and white pixels at alpha 5, made by our own seeded script (`work/swivel-rail/scripts/photos/noise.py`, not shipped). No third-party source.
+`assets/noise.png`: the light pool's grain, random black and white pixels at alpha 5, made by our own seeded script (not shipped). No third-party source.
 
 **Terms not checked.** The image tool's terms for shipping its pictures inside an MIT-licensed product have not been checked. Before you use these pictures in a shop of your own, replace them with your own photographs (see the README: matched front and side views, cut out, with hook points), or check the terms yourself.
 
