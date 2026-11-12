@@ -798,3 +798,18 @@ Ramin, relayed by the supervisor: «هر دو کامپوننت اوکی هستن
 **Left for Ramin:** to list it on UpFork (Admin → New product, the ZIP or the folder), and nothing else from this step. Nothing was listed, posted or published.
 
 **Lessons: 88 entries in `LESSONS.md`** (35 design, 22 tools, 18 my-mistake, 13 not-in-docs); this step's are 86–88.
+
+### The listing values, fixed by the supervisor (2026-11-12, later)
+
+Ramin, relayed: «اوکی آمادش کن مقادیر رو بده نامی که سئوی خوبی داشته باشه سامری تگ ها و کتگوری ها دیسکریپشن و آدرس فایل زیپ». He lists it himself in Admin → New product.
+
+- **LISTING.md now has:**
+  - Title "Turnrail — Fashion Shop Product Carousel & Detail Sheet for React Native and Expo";
+  - URL name `fashion-shop-product-carousel-react-native` (404 on upfork.dev, so free), replacing `turnrail-clothing-rail-react-native`;
+  - a 254-character summary (the form takes 280; the old one had 345);
+  - categories Carousels, Gestures, Commerce, with Commerce picked last;
+  - tags react-native, expo, reanimated, ecommerce, clothing-store, product-detail, shopping-bag, shared-element;
+  - MIT, free.
+- **The description has no fence now**, so it copies as it is; the planner reads it either way. It is the same as `work/swivel-rail/LISTING-description.md`.
+- **A note in a row is part of the value:** "Commerce (pick Commerce last…)" became a category's name; the note moved above the table (LESSONS 88).
+- **The ZIP again, from `db5551c`:** 324 files, 9,748,824 bytes, sha256 `f23fdb70932c4493504f8469906585b83d443026afa057825c0cba85bd1eab11`, 0 CRs. The planner on it gives 0 problems, the new title, URL name and categories, 21 files and 295 assets (150 base, 113 @2x, 32 @3x). It replaces the ZIP from `24bce7c` (`b34fd19f…`).
