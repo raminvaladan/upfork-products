@@ -100,7 +100,7 @@ export function tagLayout(frames: RailFrame[], sizes: number[], swing: number[] 
   // Two tags at most: a pointed-at one that would lie on the front's is held below it, by the whole
   // of the overlap while they share width, easing off over 6 pt as they part (no jump). Each is
   // taken as the box of its paper as drawn, tilted (its swing, and an unfurling tag's swing in):
-  // upright boxes let tilted corners touch, 1-3 pt² in a film (LESSONS 85).
+  // upright boxes let tilted corners touch, 1-3 pt² in a film.
   const order: number[] = [];
   for (let i = 0; i < out.length; i++) if (out[i].on && out[i].h > 0) order.push(i);
   order.sort((a, b) => Math.abs(frames[a].d) - Math.abs(frames[b].d));

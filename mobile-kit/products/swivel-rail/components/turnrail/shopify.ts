@@ -4,7 +4,7 @@ import type { Colourway, GalleryShot, Garment, Size } from './types';
  * Products from Shopify's Storefront API, as its GraphQL answers them, turned into garments.
  *
  * A plain mapper: it makes no network calls and keeps no state. The garments it makes are
- * front-only (Shopify has no side photo), so each turns with the front-only turn (§6.2). For the
+ * front-only (Shopify has no side photo), so each turns with the front-only turn. For the
  * rail, product photos must be cut out on transparency (a PNG or WebP with no background): a photo
  * on white hangs as a white card. See README "Photos".
  *

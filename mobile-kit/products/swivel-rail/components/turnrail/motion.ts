@@ -2,7 +2,7 @@
  * How the rail moves: the snap, the flick and the swing, all on the UI thread.
  *
  * Rail position is the only variable a move has, so a flick, a tap on a piece and the chevrons
- * all aim one critically damped spring, and several steps chain into one continuous move (§7.3).
+ * all aim one critically damped spring, and several steps chain into one continuous move.
  * Each piece is a damped pendulum about where its hook meets the rail, pushed by the rail's
  * acceleration, a little later the further it hangs from the front, as on a real rail.
  *
@@ -11,11 +11,11 @@
 
 /**
  * Critically damped (damping = 2 sqrt(stiffness) for mass 1), so it never overshoots a piece. One
- * step settles in about 700 ms: inside the 550-750 ms of §7.3, and a touch softer on landing than
- * the first 650 (polish §2: an eased landing, never a stop). Arrow steps use the same spring.
+ * step settles in about 700 ms: inside the 550-750 ms aimed for, and a touch softer on landing than
+ * the first 650 (an eased landing, never a stop). Arrow steps use the same spring.
  */
 export const SNAP = { stiffness: 90, damping: 18.97, mass: 1, restDisplacementThreshold: 0.002, restSpeedThreshold: 0.004 };
-/** Reduced motion: no spring, a short settle (§12). */
+/** Reduced motion: no spring, a short settle. */
 export const REDUCED = { duration: 160 };
 /** How far a flick carries, in seconds of its speed: a flick at 6 steps a second goes about 2. */
 export const FLICK_CARRY = 0.32;
@@ -42,7 +42,7 @@ export function trackedSpeed(samples: number[]): number {
 
 /**
  * Pendulum constants: about 1.3 swings a second. Damped at 0.68 of critical, a garment's second
- * swing is about 5% of its first: one small swing on landing (polish §2), where 0.5 rocked it back
+ * swing is about 5% of its first: one small swing on landing, where 0.5 rocked it back
  * by a fifth.
  */
 export const SWING = {

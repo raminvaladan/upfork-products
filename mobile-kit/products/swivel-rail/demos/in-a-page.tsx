@@ -8,7 +8,7 @@ import { useDemoFonts } from '../lib/use-demo-fonts';
 import { type Scheme, useScheme } from '../lib/use-scheme';
 
 /**
- * Turnrail as one section of a store's page (§11 section mode): the page scrolls past it, and a
+ * Turnrail as one section of a store's page (section mode): the page scrolls past it, and a
  * vertical drag that starts on the rail scrolls the page. The page has its own header with its own
  * bag button (`chrome="none"`): the bag is the page's, and an add flies into the page's button.
  */

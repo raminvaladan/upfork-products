@@ -19,12 +19,12 @@ import { useFace } from './skin';
 import type { GalleryShot, TurnrailColours, TurnrailLabels } from './types';
 
 /**
- * The detail's gallery: Front, Side, Back, Worn and Up close, whatever the data has (§8.2).
+ * The detail's gallery: Front, Side, Back, Worn and Up close, whatever the data has.
  *
  * One pan does it all, as in Filmstrip's viewer: sideways it pages; downwards on the first page it
  * pulls the whole sheet down to close (the caller's `dismiss`); on a zoomed picture it looks
  * around. Double-tap (double-click) zooms 2.5x about that point and back; a pinch zooms about its
- * focus. Hanging views hang from a short drawn rod, never from a hook running off the screen (V20).
+ * focus. Hanging views hang from a short drawn rod, never from a hook running off the screen.
  * Pages are placed by transforms from one shared position, so nothing re-renders while it moves.
  */
 
@@ -62,7 +62,7 @@ type Props = {
   /** The sheet's pull-down, in points, which this gallery writes while a swipe down closes it. */
   dismiss: SharedValue<number>;
   onDismiss: () => void;
-  /** Hidden while the flight lands on the first picture, so the piece is drawn once (V12). */
+  /** Hidden while the flight lands on the first picture, so the piece is drawn once. */
   heroShown: Readonly<SharedValue<number>>;
   dir: number;
   /** Written here: the page in view, or -1 while a picture is zoomed (the flight back needs page 0). */
@@ -75,7 +75,7 @@ type Props = {
 
 function GalleryImpl({ shots, hooks, box, colours, accent, labels, textFont, dismiss, onDismiss, heroShown, dir, view, onLoaded, settled = true }: Props) {
   // The other views wait until the sheet is up: mounting all five in the tap that opened it made
-  // that frame 138 ms, and the flight started one long frame late (LESSONS 46).
+  // that frame 138 ms, and the flight started one long frame late.
   const [all, setAll] = useState(settled);
   if (settled && !all) setAll(true);
   const n = shots.length;

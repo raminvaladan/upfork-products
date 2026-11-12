@@ -23,7 +23,7 @@ export function spaceKey(onPress: () => void) {
 
 /**
  * The size a name is set at so it fits in two lines at this width: it wraps first, then shrinks to
- * no less than 70%, and is never cut off (§11). Worked out from the letters' average width in the
+ * no less than 70%, and is never cut off. Worked out from the letters' average width in the
  * serif (0.47 em) and the phone's text size, since web Text cannot shrink to fit.
  */
 export function nameSize(name: string, width: number, base: number, fontScale = 1): number {

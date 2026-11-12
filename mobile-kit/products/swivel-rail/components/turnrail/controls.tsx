@@ -11,11 +11,11 @@ import type { Size, TurnrailColours, TurnrailLabels } from './types';
 type Common = { colours: TurnrailColours; accent: string; labels: TurnrailLabels; textFont?: string };
 
 /**
- * Size chips in the data's own order (V18). None is chosen until the shopper chooses one, unless
- * the piece has a single size (V17). The chosen fill is one mark that slides from the old chip to
- * the new, so exactly one looks chosen in every frame (V19). Low stock says "2 left" under the
+ * Size chips in the data's own order. None is chosen until the shopper chooses one, unless
+ * the piece has a single size. The chosen fill is one mark that slides from the old chip to
+ * the new, so exactly one looks chosen in every frame. Low stock says "2 left" under the
  * chip; a sold-out size is struck through but still focusable and announced. `nudge` (a count)
- * lights the row briefly when someone presses the pill before choosing: no shaking (§9.1).
+ * lights the row briefly when someone presses the pill before choosing: no shaking.
  */
 export function SizeChips({ sizes, value, onChange, colours, accent, labels, textFont, compact, nudge = 0 }: Common & {
   sizes: Size[];
@@ -60,7 +60,7 @@ export function SizeChips({ sizes, value, onChange, colours, accent, labels, tex
   }, [nudge, glow]);
   // The mark is a window onto a second row of labels in the on-accent colour, slid back by as much
   // as the mark moves, so a label is light exactly where the mark covers it: during the slide no
-  // label is light on the pale chip it is leaving or reaching (V19).
+  // label is light on the pale chip it is leaving or reaching.
   const mark = useAnimatedStyle(() => ({ opacity: markO.value, width: markW.value, transform: [{ translateX: markX.value }, { translateY: markY.value }] }));
   const inside = useAnimatedStyle(() => ({ transform: [{ translateX: -markX.value }, { translateY: -markY.value }] }));
   const row = useAnimatedStyle(() => ({ backgroundColor: accent, opacity: glow.value * 0.14 }));
@@ -74,7 +74,7 @@ export function SizeChips({ sizes, value, onChange, colours, accent, labels, tex
         const on = s.label === chosen;
         const out = s.stock <= 0;
         const low = !out && s.stock <= 2;
-        // Spoken in words: "Medium, 2 left", "Large, sold out" (§12).
+        // Spoken in words: "Medium, 2 left", "Large, sold out".
         const spoken = labels.sizeName(s.label);
         const a11y = out ? `${spoken}, ${labels.soldOut}` : low ? `${spoken}, ${labels.left(s.stock)}` : spoken;
         return (
@@ -133,8 +133,8 @@ function outCubic(t: number) {
 export type PillState = 'choose' | 'ready' | 'adding' | 'added' | 'again' | 'failed';
 
 /**
- * The add-to-bag pill: it keeps its colour and width in every state (V21). After an add, "View bag"
- * comes in at its right end for a few seconds (§9.2): inside the pill, so nothing around it moves,
+ * The add-to-bag pill: it keeps its colour and width in every state. After an add, "View bag"
+ * comes in at its right end for a few seconds: inside the pill, so nothing around it moves,
  * and the label slides over by half the segment instead of jumping to a new centre.
  */
 export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours, accent, labels, textFont }: Common & {
@@ -142,7 +142,7 @@ export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours
   price: string;
   reason?: string;
   onPress: () => void;
-  /** Shown while set: the bag is one tap away, and never opens by itself (V23). */
+  /** Shown while set: the bag is one tap away, and never opens by itself. */
   onViewBag?: () => void;
 }) {
   const text =
@@ -174,7 +174,7 @@ export function AddToBagPill({ state, price, reason, onPress, onViewBag, colours
   const seg = useAnimatedStyle(() => ({ opacity: segO.value }));
   return (
     <Animated.View style={[styles.pill, { backgroundColor: accent, borderRadius: cornerOf(skin, 52) }, press.style]}>
-      {/* Its words are announced as they change: "In your bag", or a failure's reason (§12). */}
+      {/* Its words are announced as they change: "In your bag", or a failure's reason. */}
       <Pressable onPress={onPress} onPressIn={press.onPressIn} onPressOut={press.onPressOut} accessibilityRole="button" accessibilityLabel={text} accessibilityLiveRegion="polite"
         {...ring(accent)} style={({ pressed }) => [styles.pillHit, { borderRadius: cornerOf(skin, 52) }, pressed && styles.pillPressed]}>
         <Animated.View style={[styles.pillRow, label]}>
@@ -222,7 +222,7 @@ function Working({ colour }: { colour: string }) {
 
 /**
  * Where the flight to the bag can land. Every bag button registers itself while mounted: Turnrail's
- * own (its top bar, the detail's), and a host's placed anywhere with `chrome="none"` (§10). The
+ * own (its top bar, the detail's), and a host's placed anywhere with `chrome="none"`. The
  * flight measures the one it picks in the window, so a host's button outside Turnrail works too.
  */
 export type BagTarget = {
@@ -234,7 +234,7 @@ export type BagTarget = {
   hold: () => void;
   /** It has landed: the count rolls to the new number and the button bumps once. */
   land: () => void;
-  /** Takes focus back when the bag closes (§12). */
+  /** Takes focus back when the bag closes. */
   focus: () => void;
 };
 const targets = new Set<BagTarget>();
@@ -248,7 +248,7 @@ export function findBagTarget(owner: number, detailUp: boolean): BagTarget | und
 }
 
 /**
- * The bag button with its count. The flight to the bag lands here (§9.2): it bumps once (a spring
+ * The bag button with its count. The flight to the bag lands here: it bumps once (a spring
  * to about 1.12x) and the count rolls to the new number. A host passes `count` and `onPress`.
  */
 export function BagButton({ count, onPress, colours, labels, textFont, accent, owner, role = 'host' }: Common & {

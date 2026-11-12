@@ -15,11 +15,11 @@ type Fonts = { display?: string; text?: string };
 type Common = { colours: TurnrailColours; accent: string; labels: TurnrailLabels; fonts: Fonts; formatPrice: (a: number, c: string) => string };
 
 /**
- * A sheet over the rail: a dim layer the rail shows through (never the sheet itself, V15), and a
- * sheet sized to its content up to `max` of the height, with a grab handle (§9.3). It rises with
- * everything on it already laid out: the container moves, not its contents (L-KEX9, V16).
+ * A sheet over the rail: a dim layer the rail shows through (never the sheet itself), and a
+ * sheet sized to its content up to `max` of the height, with a grab handle. It rises with
+ * everything on it already laid out: the container moves, not its contents (L-KEX9).
  * `progress` runs 0 (below the screen) to 1 (up); `dismiss` is a pull-down in points that it
- * follows. Under reduced motion it is up or down at once, and only the dim layer fades (§12).
+ * follows. Under reduced motion it is up or down at once, and only the dim layer fades.
  */
 export function Sheet({ children, head, onClose, colours, height, max = 0.9, full, side, bottomInset, labels, progress, dismiss, reduceMotion, testID, live = true }: {
   children: ReactNode;
@@ -42,7 +42,7 @@ export function Sheet({ children, head, onClose, colours, height, max = 0.9, ful
   live?: boolean;
 }) {
   // A pull down on the grab area: the sheet follows the finger, and past 90 pt (or a quick swipe)
-  // it closes from where it is; short of that it springs back (§9.3). From absoluteY, not from
+  // it closes from where it is; short of that it springs back. From absoluteY, not from
   // the pan's translation, which on the web starts at activation (L-S7AS).
   const grabbed = useSharedValue(0);
   const startY = useSharedValue(0);
@@ -79,8 +79,8 @@ export function Sheet({ children, head, onClose, colours, height, max = 0.9, ful
   // A closing sheet is inert on the web too: its disabled steppers would take taps through 'none' (useInert).
   const inertRef = useInert(!live);
   return (
-    // Beside a side panel (tablet, landscape) the rail stays live (§11): the dim is lighter, takes no
-    // touches, and the panel is not modal. Over a phone's rail the sheet is modal (§12).
+    // Beside a side panel (tablet, landscape) the rail stays live: the dim is lighter, takes no
+    // touches, and the panel is not modal. Over a phone's rail the sheet is modal.
     <View ref={inertRef} style={StyleSheet.absoluteFill} accessibilityViewIsModal={live && !side} pointerEvents={!live ? 'none' : side ? 'box-none' : 'auto'}
       // The web knows a modal sheet only by these: accessibilityViewIsModal sets nothing there.
       role={live && !side ? 'dialog' : undefined} aria-modal={live && !side ? true : undefined}>
@@ -115,7 +115,7 @@ export function Sheet({ children, head, onClose, colours, height, max = 0.9, ful
   );
 }
 
-/** Focus moves into a sheet as it opens: to its close control (§12). */
+/** Focus moves into a sheet as it opens: to its close control. */
 function useFocusIn(when: boolean) {
   const ref = useRef<View>(null);
   useEffect(() => {
@@ -181,7 +181,7 @@ export type DetailProps = Common & {
   dir: number;
   /** Written by the gallery: the page in view, -1 while zoomed. */
   view: SharedValue<number>;
-  /** The hero picture is decoded: the flight can start (§8.1). */
+  /** The hero picture is decoded: the flight can start. */
   onHeroReady?: () => void;
   /** Open (or opening) for the shopper: closing, or down and waiting to unmount, it is not. */
   live: boolean;
@@ -194,7 +194,7 @@ export type DetailProps = Common & {
 
 type Swap = { shot: GalleryShot; hook?: [number, number]; key: number; dir: number; page: number };
 
-/** A piece up close: the hero hanging from its rod, the gallery, buying and the details (§8.2). */
+/** A piece up close: the hero hanging from its rod, the gallery, buying and the details. */
 export function DetailSheet(p: DetailProps) {
   const skin = useSkin();
   const face = useFace();
@@ -207,7 +207,7 @@ export function DetailSheet(p: DetailProps) {
   const hooks = useMemo<Partial<Record<GalleryShot['kind'], [number, number]>>>(() => ({ front: cw.front.hook, side: cw.side?.hook }), [cw]);
   // A new piece (the counter) or colourway: the old page stays drawn over the gallery and is wiped
   // away once the new picture under it has loaded, so two opaque pictures meet at a moving edge and
-  // nothing is ever see-through or blank (§9). Worked out during render, so no frame shows the new
+  // nothing is ever see-through or blank. Worked out during render, so no frame shows the new
   // picture before the old one is laid over it.
   const pageRef = useRef(0);
   const notePage = (v: number) => {
@@ -249,7 +249,7 @@ export function DetailSheet(p: DetailProps) {
   const onScroll = useAnimatedScrollHandler((e) => {
     p.scrollY.value = e.contentOffset.y;
   });
-  // The hero shrinks a little as the sheet scrolls (§8.2), from its top centre.
+  // The hero shrinks a little as the sheet scrolls, from its top centre.
   const shrink = useAnimatedStyle(() => {
     const s = 1 - Math.min(0.18, Math.max(0, p.scrollY.value) / 900);
     return { transform: [{ scale: s }], transformOrigin: 'top' };
@@ -361,7 +361,7 @@ function Fact({ k, v, colours }: { k: string; v: string; colours: TurnrailColour
   );
 }
 
-/** Measurements in cm or inches, with the shopper's chosen size marked (§9). */
+/** Measurements in cm or inches, with the shopper's chosen size marked. */
 export function SizeGuideSheet({ garment: g, size, onClose, colours, accent, labels, fonts, height, bottomInset, progress, reduceMotion }: Common & {
   garment: Garment; size: string | null; onClose: () => void; height: number; bottomInset: number; progress: SharedValue<number>; reduceMotion?: boolean;
 }) {
@@ -415,7 +415,7 @@ export function SizeGuideSheet({ garment: g, size, onClose, colours, accent, lab
 }
 
 /**
- * The bag: a sheet sized to its lines, never an empty page (V23). A removed line leaves an "Undo"
+ * The bag: a sheet sized to its lines, never an empty page. A removed line leaves an "Undo"
  * row of its own height for five seconds (a timer, so the same under reduced motion), then folds
  * away; the subtotal leaves it out at once. A quantity goes no higher than that size's stock.
  */
@@ -511,7 +511,7 @@ export function BagSheet({ lines, garments, onClose, onQuantity, onRemove, onRes
                 </View>
                 <View style={styles.linePrices}>
                   <Text style={[styles.linePrice, face('600'), { color: colours.ink}]}>{formatPrice(l.price * l.quantity, l.currency)}</Text>
-                  {/* A sale piece keeps its calm old price under the new one, as on the rail (§9.3). */}
+                  {/* A sale piece keeps its calm old price under the new one, as on the rail. */}
                   {g?.compareAtPrice && g.compareAtPrice > l.price ? (
                     <Text style={[styles.lineWas, face('400'), { color: colours.muted}]}>{formatPrice(g.compareAtPrice * l.quantity, l.currency)}</Text>
                   ) : null}
@@ -563,7 +563,7 @@ function UndoRow({ g, onUndo, onDone, colours, labels, reduceMotion }: {
     </Animated.View>
   );
 }
-/** The undo window: five seconds (§9.3), not motion, so the same under reduced motion. */
+/** The undo window: five seconds, not motion, so the same under reduced motion. */
 const UNDO_MS = 5000;
 
 const styles = StyleSheet.create({

@@ -4,8 +4,8 @@
  * Rail position `p` is a float index: 2 means piece 2 hangs in front, 2.5 halfway to piece 3.
  * Each piece's turn angle comes from its distance to the front, its visible extents from that
  * angle, and its place on the rail from the extents of the pieces between it and the front, so
- * the neighbours make room in the same motion as the turn (V11, V12). Towards the brackets the
- * places compress, so pieces bunch up instead of running off the rail (V6).
+ * the neighbours make room in the same motion as the turn. Towards the brackets the
+ * places compress, so pieces bunch up instead of running off the rail.
  *
  * Worklet helpers come before the worklets that call them (kit README, L-RK0B).
  */
@@ -99,8 +99,8 @@ export type Faces = {
  * hook; at 0° the front's does.
  *
  * Near either end of the turn one face is a sliver, and the two outlines do not meet along a
- * straight fold, so the sliver floated beside the other face as a stray line (first strip,
- * LESSONS 20). So the thinner face slides under the other, by an overlap that is largest at
+ * straight fold, so the sliver floated beside the other face as a stray line. So the thinner
+ * face slides under the other, by an overlap that is largest at
  * 0° and 90° and nothing at 45°, where the two swap which is drawn on top: the swap happens with
  * no overlap, so it cannot pop.
  * The front-only turn (rest 70°) has no second picture: its edge is drawn beside the front.
@@ -121,7 +121,7 @@ export function turnFaces(s: PieceSize, theta: number): Faces {
   // Where the top face is too narrow to cover it, the lower face comes out on its own true edge:
   // the front at the leading edge, the side at the trailing one. A first rule that tucked only a
   // share of the thinner face left the varsity's side as a strip with the surface showing
-  // between it and the sleeve (LESSONS 20).
+  // between it and the sleeve.
   const insetF = 0.06 * fw;
   const insetS = 0.06 * sw;
   const o = frontOnTop
@@ -145,7 +145,7 @@ export function turnFaces(s: PieceSize, theta: number): Faces {
 /**
  * The drawn edge's depth for the perspective turn, as a share of the front's width. The edge is
  * the front's own outline pushed back by this much (an extrusion), not a squeezed copy of the
- * picture: a squeezed copy read as a second, thin jacket beside the first (LESSONS 20).
+ * picture: a squeezed copy read as a second, thin jacket beside the first.
  */
 export const EDGE = 0.045;
 /** The wipe from the turned front to the side photo, in degrees of turn. */
@@ -165,10 +165,10 @@ export type Turn = {
 /**
  * The perspective turn (draw 0). Two photos of a whole garment cannot be joined as the faces of
  * a box: each is a full view, so between 35° and 55° the composite drew two jackets side by side
- * (LESSONS 20). Instead the front picture turns in perspective with a drawn edge, narrowing until
+ *. Instead the front picture turns in perspective with a drawn edge, narrowing until
  * front and edge are exactly as wide as the side photo (angle phiSide), and near side-on a short
  * wipe hands over to the side photo at that width. One silhouette at a time, both opaque, and
- * never narrower than the side photo, which is a third or more of the front (V9).
+ * never narrower than the side photo, which is a third or more of the front.
  * Without a side photo it is the front-only turn: perspective and edge all the way to 70°.
  */
 export function perspectiveTurn(s: PieceSize, theta: number): Turn {
@@ -181,7 +181,7 @@ export function perspectiveTurn(s: PieceSize, theta: number): Turn {
   }
   // The front hands over a little narrower than the side photo (88%), so its outline sits inside
   // the side's while the wipe line crosses: at full width its leading edge stood a hair outside
-  // and showed as a line (LESSONS 20). Never under a third of the front's width (V9).
+  // and showed as a line. Never under a third of the front's width.
   // wf cos φ + e sin φ = target, as R cos(φ − α) = target.
   const target = Math.max(0.88 * s.ws, 0.34 * s.wf);
   const R = Math.hypot(s.wf, e);
@@ -287,7 +287,7 @@ export function railFrames(sizes: PieceSize[], shape: RailShape, p: number, mode
   }
   // Stacking by rank: the piece nearest the front on top. A z from the distance itself changed on
   // nearly every frame for every piece, and each change made Chrome repaint and re-layer the rail
-  // (LESSONS 46); a rank changes only when two pieces swap order, at the half-way points.
+  //; a rank changes only when two pieces swap order, at the half-way points.
   const order: number[] = [];
   for (let i = 0; i < n; i++) order.push(i);
   order.sort((a, b) => Math.abs(a - pc) - Math.abs(b - pc) || a - b);

@@ -15,7 +15,7 @@ import type { GarmentPhoto, TurnrailColours } from './types';
  * edge drawn from it so it never reads as paper; near side-on a short wipe hands over to the
  * side photo at the same width. The wipe is two clipping boxes that slide past each other while
  * their pictures stay put (kit README: never animate a width). Every picture is opaque in every
- * frame (V10). Shading is the same picture again, tinted, so it never spills past the outline.
+ * frame. Shading is the same picture again, tinted, so it never spills past the outline.
  * `draw: 1` is the box composite of both photos, kept only to compare on the strips.
  */
 
@@ -60,7 +60,7 @@ type Old = { src: Props['front']['source']; box: { left: number; top: number; wi
 const PERSPECTIVE = 900;
 // A front turning to face left (as every side photo does) brings its right edge towards you and
 // shows its right side beyond it: rotateY(-φ). The first strips turned it the other way, so the
-// leading edge came forward and poked out past the side photo at the wipe (LESSONS 20).
+// leading edge came forward and poked out past the side photo at the wipe.
 
 function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, big = false, swing, hide, reduceMotion, name, onFrontLoad, outlines }: Props) {
   const [failed, setFailed] = useState(false);
@@ -75,7 +75,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, 
 
   // Every animated style below reads `frames.value` itself. A helper that read it for them hid the
   // shared value from Reanimated, which then never re-ran those styles: on the web the pieces slid
-  // along the rail but did not turn until a re-render after the move (L-YPAV; LESSONS 25).
+  // along the rail but did not turn until a re-render after the move (L-YPAV).
   const thetaOf = (f: RailFrame | undefined) => {
     'worklet';
     return f ? f.theta : geo.rest;
@@ -89,7 +89,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, 
   // they stop changing (a piece in a bunch keeps its angle while the rail moves on), and a shared
   // value set to the number it already holds tells no one, so those styles do not run again. Every
   // style that read the frames itself was worked out and written to the page on every frame for
-  // every piece: about 250 style writes a frame, the slowest part of a drag (LESSONS 46).
+  // every piece: about 250 style writes a frame, the slowest part of a drag.
   const thV = useDerivedValue(() => thetaOf(frames.value[index]));
   const bunchV = useDerivedValue(() => {
     const f = frames.value[index];
@@ -108,7 +108,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, 
   });
   // On the web the worklets run on the page's own thread, so the root writes its transform to its
   // element directly, and only when it changed: through a style mapper, React Native Web converted
-  // the whole style for every piece on every frame (polish §2). A phone keeps the mapper.
+  // the whole style for every piece on every frame. A phone keeps the mapper.
   const rootRef = useRef<View>(null);
   if (WEB) {
     // eslint-disable-next-line react-hooks/rules-of-hooks -- WEB is fixed for the app's life.
@@ -208,7 +208,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, 
   const sideClip = useAnimatedStyle(() => (composite ? {} : { transform: [{ translateX: wipeAt(thV.value) }] }));
   const sideInner = useAnimatedStyle(() => (composite ? {} : { transform: [{ translateX: -wipeAt(thV.value) }, { translateY: BIGH }] }));
 
-  // ── Soft shadows from one light above and in front: down and a little behind (§6.3) ──────────
+  // ── Soft shadows from one light above and in front: down and a little behind ──────────
   const shadowFront = useAnimatedStyle(() => {
     const th = thV.value;
     const w = composite || !two ? 0 : perspectiveTurn(geo, th).wipe;
@@ -228,7 +228,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, 
   const ff = { left: -geo.hx * geo.wf, top: -geo.hyFront * geo.hf, width: geo.wf, height: geo.hf };
 
   // A new colourway: the old front stays drawn over the new one and is wiped off once the new
-  // picture has loaded, so the swap is a moving edge between two opaque pictures (§9), never a
+  // picture has loaded, so the swap is a moving edge between two opaque pictures, never a
   // crossfade and never a frame with no picture.
   const [was, setWas] = useState({ src: frontSrc, box: ff });
   const [old, setOld] = useState<Old | null>(null);
@@ -318,7 +318,7 @@ function PieceImpl({ frames, index, geo, front, side, colours, scheme, tagFont, 
       )}
       {old ? <Wipe key={old.key} index={index} old={old} ready={ready} reduceMotion={reduceMotion} onDone={() => setOld(null)} /> : null}
       {failed ? (
-        // No broken picture: the piece keeps its place as a soft shape in its own colour (§13).
+        // No broken picture: the piece keeps its place as a soft shape in its own colour.
         <Animated.View style={[styles.abs, ff, fo, frontStyle, styles.lost, { backgroundColor: front.average ?? colours.card, borderColor: colours.line }]}>
           {name ? <Text numberOfLines={3} style={[styles.lostName, { color: colours.ink, fontFamily: tagFont }]}>{name}</Text> : null}
         </Animated.View>
@@ -367,7 +367,7 @@ function Wipe({ index, old, ready, reduceMotion, onDone }: { index: number; old:
 
 export const Piece = memo(PieceImpl);
 // Transform and opacity both, so Chrome updates a moving box's layer directly instead of laying
-// the rail's layers out again (LESSONS 46).
+// the rail's layers out again.
 const LAYER = (Platform.OS === 'web' ? { willChange: 'transform, opacity' } : {}) as object;
 const WEB = Platform.OS === 'web';
 /** The root: a plain View on the web (its ref is the element), animated on a phone. */
@@ -375,7 +375,7 @@ const Root = (WEB ? View : Animated.View) as typeof View;
 
 const styles = StyleSheet.create({
   // On the web each moving box is its own layer, so moving it is the compositor's work: left to
-  // Chrome, every frame of a drag repainted the rail and re-layered it, 4.7 ms a frame (LESSONS 46).
+  // Chrome, every frame of a drag repainted the rail and re-layered it, 4.7 ms a frame.
   root: { position: 'absolute', left: 0, top: 0, width: 0, height: 0, ...LAYER },
   abs: { position: 'absolute' },
   clip: { position: 'absolute', overflow: 'hidden', ...LAYER },

@@ -41,28 +41,28 @@ const ZERO = { top: 0, bottom: 0, left: 0, right: 0 };
 const CAN_BUZZ = Platform.OS !== 'web';
 /** Cards mounted either side of the piece in front, so a move changes the card with no render. */
 const CARD_REACH = 3;
-/** The flight to the detail and back, and the other sheets (§8.1, §9.3). */
+/** The flight to the detail and back, and the other sheets. */
 const OPEN_MS = 460;
 const CLOSE_MS = 380;
 const SHEET_IN_MS = 320;
 const SHEET_OUT_MS = 260;
 /** How far the flight's path bows upwards at its middle, in points: a short arc. */
 const ARC = 22;
-/** The rail steps back to 0.94 while the detail is up (§8.1). */
+/** The rail steps back to 0.94 while the detail is up. */
 const STEP_BACK = 0.06;
 /**
  * The rail screen is its own layer on the web, so its step back is scaled by the compositor. Left
  * to itself Chrome drew the whole rail again at each new scale: flight frames ran 35-60 ms (p95
- * 33-69 ms), against 17 ms with no step back (LESSONS 27).
+ * 33-69 ms), against 17 ms with no step back.
  */
 const LAYER = Platform.OS === 'web' ? ({ willChange: 'transform' } as object) : null;
 
-/** The flight to the bag (§9.2): its length, and how long "View bag" stays in the pill. */
+/** The flight to the bag: its length, and how long "View bag" stays in the pill. */
 const BAG_MS = 640;
 const VIEW_BAG_MS = 4000;
-/** Sheets keep their timing under reduced motion: the sheet steps, and only the dim fades (§12). */
+/** Sheets keep their timing under reduced motion: the sheet steps, and only the dim fades. */
 const SHEET_TIMING = { reduceMotion: ReduceMotion.Never };
-/** Pieces either side of the front kept mounted: what shows and about eight in each bunch (§13). */
+/** Pieces either side of the front kept mounted: what shows and about eight in each bunch. */
 const MOUNT_PHONE = 2 + 8;
 const MOUNT_TABLET = 4 + 8;
 /** Each Turnrail names its own bag buttons, so two on one page never land in each other's. */
@@ -113,7 +113,7 @@ function flightAt(rise: number, opening: boolean) {
  * piece's turn, place and swing follow from it on the UI thread. React renders when a move ends.
  */
 export default function Turnrail(props: TurnrailProps) {
-  // Counted for the test hook only: React renders during a move are a budget (§14, 0 in a drag).
+  // Counted for the test hook only: React renders during a move are a budget (0 in a drag).
   const renders = useRef(0);
   renders.current += 1;
   const { garments, chrome = 'full', storeName = 'Ostrel', dir = 'ltr', haptics = true } = props;
@@ -153,7 +153,7 @@ export default function Turnrail(props: TurnrailProps) {
   const [detailIndex, setDetailIndex] = useState(firstOpen >= 0 ? firstOpen : index);
   const [guideOn, setGuideOn] = useState(false);
   const [bagOn, setBagOn] = useState(false);
-  // Counts presses of the pill with no size chosen; the chips light up for each (§9.1).
+  // Counts presses of the pill with no size chosen; the chips light up for each.
   const [nudge, setNudge] = useState(0);
   const owner = useRef(0);
   if (!owner.current) owner.current = ++turnrails;
@@ -162,7 +162,7 @@ export default function Turnrail(props: TurnrailProps) {
   const [bagCopy, setBagCopy] = useState<{ src: ImageSourcePropType; w: number; h: number; radius: number; key: number } | null>(null);
   const rootRef = useRef<View>(null);
   const [pill, setPill] = useState<{ id: string; state: PillState; reason?: string } | null>(null);
-  // One short hint on first view, gone once the rail has moved (§5).
+  // One short hint on first view, gone once the rail has moved.
   const [moved, setMoved] = useState(false);
 
   const W = box.w;
@@ -184,7 +184,7 @@ export default function Turnrail(props: TurnrailProps) {
   const dirN = dir === 'rtl' ? -1 : 1;
   // At the end of the line: the right, or the left right to left.
   const side = tablet || landscape ? { width: Math.min(460, Math.round(W * (landscape ? 0.5 : 0.48))), start: dir === 'rtl' } : undefined;
-  // The rail steps back behind a bottom sheet. Beside a side panel it stays live (§11) and slides
+  // The rail steps back behind a bottom sheet. Beside a side panel it stays live and slides
   // over so the piece in front stands in the middle of the free side.
   const steps = !side && !reduceMotion;
   const freeShift = side ? Math.round((side.start ? (W + side.width) / 2 : (W - side.width) / 2) - railW / 2) : 0;
@@ -214,7 +214,7 @@ export default function Turnrail(props: TurnrailProps) {
   const aim = useSharedValue(index);
   // The detail: `rise` 0 (down) to 1 (up) moves its sheet, the rail's step back and the flight;
   // `flight` is 1 while it opens, -1 while it closes; `hideIdx` the piece off its hook; `flyerOn`
-  // whether this move draws the flying copy (not under reduced motion, §12).
+  // whether this move draws the flying copy (not under reduced motion).
   const rise = useSharedValue(firstOpen >= 0 ? 1 : 0);
   const flight = useSharedValue(0);
   const flyerOn = useSharedValue(0);
@@ -240,7 +240,7 @@ export default function Turnrail(props: TurnrailProps) {
   // it is made, and a later const is not there yet.
   const stopRef = useRef<() => void>(() => undefined);
   const stopSwing = useCallback(() => stopRef.current(), []);
-  // The hint goes as soon as a swipe starts, not when it settles (§5). Once: set again at every drag
+  // The hint goes as soon as a swipe starts, not when it settles. Once: set again at every drag
   // it rendered Turnrail in the middle of a flick.
   const movedRef = useRef(false);
   const markMoved = useCallback(() => {
@@ -448,7 +448,7 @@ export default function Turnrail(props: TurnrailProps) {
   const tapAt = (x: number, y = -1) => {
     'worklet';
     const f = frames.value;
-    // A tag first: tapping a garment's tag brings that garment to the front (polish §1). Then the
+    // A tag first: tapping a garment's tag brings that garment to the front. Then the
     // garment under the finger, by the same test that showed its tag while it rested there (a
     // finger that saw one piece's price brought another forward, by the column rule below).
     let best = y >= 0 ? tagAt(tagBoxes.value, x, y) : -1;
@@ -537,7 +537,7 @@ export default function Turnrail(props: TurnrailProps) {
     .onFinalize(() => pointAt(-1));
   const railGesture = Gesture.Simultaneous(Gesture.Race(pan, tap), hover);
 
-  // ── The card under the rail changes when a move passes the middle: out, then in (§7.4) ────────
+  // ── The card under the rail changes when a move passes the middle: out, then in ────────
   const cur = useSharedValue(index);
   const prev = useSharedValue(index);
   const turnT = useSharedValue(1);
@@ -592,7 +592,7 @@ export default function Turnrail(props: TurnrailProps) {
       const now = bagRef.current;
       const id = `${x.id}|${w.name}|${label}`;
       const found = now.find((l) => l.id === id);
-      // The copy leaves from the picture in the same render the line is added (§9.2).
+      // The copy leaves from the picture in the same render the line is added.
       flyRef.current(x, Math.min(ways[x.id] ?? 0, x.colourways.length - 1));
       setBag(found ? now.map((l) => (l.id === id ? { ...l, quantity: l.quantity + 1 } : l)) : [...now, { id, garmentId: x.id, colour: w.name, size: label, quantity: 1, price: x.price, currency: x.currency }]);
       setPill({ id: x.id, state: 'added' });
@@ -611,7 +611,7 @@ export default function Turnrail(props: TurnrailProps) {
     }
   };
 
-  // ── Up close: the detail sheet and the piece's flight to its hero and back (§8.1) ─────────────
+  // ── Up close: the detail sheet and the piece's flight to its hero and back ─────────────
   const dg = garments[Math.min(last, detailIndex)];
   const dcw = dg ? dg.colourways[Math.min(ways[dg.id] ?? 0, dg.colourways.length - 1)] : undefined;
   const DL = detailLayout(Math.max(1, W), Math.max(1, H), insets.top, side);
@@ -730,7 +730,7 @@ export default function Turnrail(props: TurnrailProps) {
     setDetailUp(false);
     props.onOpenChange?.(null);
     scheduleOnUI(closeWorklet, flyable);
-    // Focus goes back to the rail, on the piece it now shows (§12).
+    // Focus goes back to the rail, on the piece it now shows.
     setTimeout(() => focusOn(railRef.current), reduceMotion ? 320 : CLOSE_MS + 60);
   };
   closeRef.current = closeDetail;
@@ -745,7 +745,7 @@ export default function Turnrail(props: TurnrailProps) {
     const i = Math.min(last, Math.max(0, detailIndex + d));
     if (i === detailIndex) return;
     setDetailIndex(i);
-    // The rail moves behind the sheet to match, so closing returns to that piece (§8.2).
+    // The rail moves behind the sheet to match, so closing returns to that piece.
     springTo(i);
     scheduleOnUI(hideOnly, i);
     props.onOpenChange?.(garments[i]?.id ?? null);
@@ -768,7 +768,7 @@ export default function Turnrail(props: TurnrailProps) {
     v.value = withTiming(0, { duration: reduceMotion ? 160 : SHEET_OUT_MS, easing: outCubic, ...SHEET_TIMING }, (done) => {
       if (done) scheduleOnRN(sheetGone, which);
     });
-    // Focus goes back where it came from (§12): the bag to its button.
+    // Focus goes back where it came from: the bag to its button.
     if (which === 'bag') setTimeout(() => findBagTarget(owner.current, detailOn && detailLive)?.focus(), reduceMotion ? 200 : SHEET_OUT_MS + 40);
   };
 
@@ -781,7 +781,7 @@ export default function Turnrail(props: TurnrailProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bagWant]);
 
-  // Android's back button and Esc on the web close the top sheet first (§8.1).
+  // Android's back button and Esc on the web close the top sheet first.
   const closeTopRef = useRef<() => boolean>(() => false);
   closeTopRef.current = () => {
     if (bagOn) hideSheet('bag');
@@ -803,7 +803,7 @@ export default function Turnrail(props: TurnrailProps) {
     return () => sub.remove();
   }, []);
 
-  // The rail behind steps back as the sheet rises, never fading (§8.1, V15).
+  // The rail behind steps back as the sheet rises, never fading.
   const stepStyle = useAnimatedStyle(() => ({ transform: [{ scale: steps ? 1 - STEP_BACK * rise.value : 1 }] }));
   // Beside a side panel only the rail slides over: the store's name, the heading and the card stay
   // (moved with it, they went off the left edge).
@@ -811,7 +811,7 @@ export default function Turnrail(props: TurnrailProps) {
   const railShift = useAnimatedStyle(() => ({ transform: [{ translateX: railOffset.value }] }));
   const screenAt = useMemo(() => ({ offset: railOffset, width: W }), [railOffset, W]);
   // The copy: placed on the rail piece's own front (its frame, swing and the rail's step back) and
-  // on the hero, and carried between them on a short arc, opaque all the way (V14). Its box is the
+  // on the hero, and carried between them on a short arc, opaque all the way. Its box is the
   // hero's size, scaled down at the rail end, so no width is animated.
   const BW = hr.w;
   const BH = hr.h;
@@ -844,7 +844,7 @@ export default function Turnrail(props: TurnrailProps) {
   const flyerShadow = useAnimatedStyle(() => ({ opacity: shadowOpacity * 0.65 * (1 - rise.value) ** 2 }));
   const k0 = fgeo ? fgeo.wf / Math.max(1, BW) : 1;
 
-  // ── The flight to the bag (§9.2) ──────────────────────────────────────────────────────────────
+  // ── The flight to the bag ──────────────────────────────────────────────────────────────
   // A copy appears exactly over the picture the shopper sees (the hero page in view, or the piece
   // in front on the rail), flies on an arc to the bag button that is showing, shrinking and turning
   // a little, and goes into it; the button bumps and its count rolls. No flight under reduced
@@ -988,7 +988,7 @@ export default function Turnrail(props: TurnrailProps) {
     [reach],
   );
   // At first only the front and two each side: their pictures are asked for first and nothing else
-  // competes with them; the rest fill in once the front's picture is in (§13 loading). The first
+  // competes with them; the rest fill in once the front's picture is in (loading). The first
   // render with every piece put the front's picture 0.5-0.75 s after the scripts on fast 4G.
   const [warm, setWarm] = useState(false);
   const warmUp = useCallback((i: number) => {
@@ -1008,7 +1008,7 @@ export default function Turnrail(props: TurnrailProps) {
     [lo, hi, W, railBottom, layout.drop, dirN],
   );
 
-  // Short of room, the card drops its description first, then the swatch names (§11).
+  // Short of room, the card drops its description first, then the swatch names.
   const cardW = landscape ? W - railW : tablet ? Math.min(560, W) : W;
   const cardRoom = landscape ? H - topBar - insets.bottom : H - railBottom - insets.bottom;
   const room: 0 | 1 | 2 = cardRoom < 300 ? 2 : cardRoom < 380 ? 1 : 0;
@@ -1027,7 +1027,7 @@ export default function Turnrail(props: TurnrailProps) {
   // The cards' handlers read the latest state through a ref, so the cards are built only when what
   // they show changes: opening or closing the detail re-rendered all seven, 150-240 ms in the
   // frame a close began (strip p3, frame 310).
-  // A choice of size or colour ticks on a phone, as the rail does when a piece settles (§4 polish).
+  // A choice of size or colour ticks on a phone, as the rail does when a piece settles.
   const tick = () => { if (haptics && CAN_BUZZ) Haptics.selectionAsync().catch(() => undefined); };
   const act = useRef({ add, setWay: (id: string, i: number) => { tick(); setWays((m) => ({ ...m, [id]: i })); }, setSize: (id: string, v: string) => { tick(); setSizes((m) => ({ ...m, [id]: v })); setPill(null); } });
   act.current.add = add;
@@ -1044,7 +1044,7 @@ export default function Turnrail(props: TurnrailProps) {
         colours={colours} accent={accent} labels={labels} formatPrice={formatPrice} fonts={fonts} tight={small} width={cardW} room={room} />
     );
   };
-  // A swipe up on the buying card opens the piece (§8.1), when the card is not a scrolling list.
+  // A swipe up on the buying card opens the piece, when the card is not a scrolling list.
   const cardFits = tallest + 12 + insets.bottom <= H - railBottom;
   const swipeUp = Gesture.Pan()
     .enabled(!landscape && cardFits && n > 0)
@@ -1077,7 +1077,7 @@ export default function Turnrail(props: TurnrailProps) {
         <Animated.View testID="rail-screen" style={[StyleSheet.absoluteFill, LAYER, stepStyle]}>
           <Animated.View style={[StyleSheet.absoluteFill, railShift]} pointerEvents="box-none">
           <Pool width={W} height={H} colours={colours} reach={Math.max(260, railBottom * 1.15)} dark={scheme === 'dark'} />
-          {/* A vertical drag on the rail scrolls the page around it (§11 section mode): on the web,
+          {/* A vertical drag on the rail scrolls the page around it (section mode): on the web,
               touch-action pan-y lets the browser take it; sideways stays the rail's. */}
           <GestureDetector gesture={railGesture} touchAction="pan-y">
             <View ref={railRef} style={{ position: 'absolute', left: 0, top: topBar, width: railW, height: railBottom - topBar }}
@@ -1173,7 +1173,7 @@ const RAIL_ACTIONS = (labels: { next: string; previous: string; seePiece: string
 /**
  * One mounted card. The card of the piece in front is shown; when a move passes the middle the
  * old one leaves in 120 ms (fading, rising a few points) and only then the new one enters over
- * 180 ms: never both at once (V8). All cards share one box as tall as the tallest, so nothing
+ * 180 ms: never both at once. All cards share one box as tall as the tallest, so nothing
  * below moves.
  */
 /** Card slot renders, for the test hook's count. */

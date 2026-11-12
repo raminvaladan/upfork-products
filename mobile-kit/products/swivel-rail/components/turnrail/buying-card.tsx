@@ -30,9 +30,9 @@ export type CardProps = {
   fonts: { display?: string; text?: string };
   /** The card's width, for setting the name in two lines at most. */
   width: number;
-  /** Short of room: 1 drops the description, 2 the swatch names too (§11). */
+  /** Short of room: 1 drops the description, 2 the swatch names too. */
   room?: 0 | 1 | 2;
-  /** Small phones drop the description first, then the swatch names (§11). */
+  /** Small phones drop the description first, then the swatch names. */
   compact?: boolean;
   tight?: boolean;
 };
@@ -105,7 +105,7 @@ export function Counter({ index, count, onStep, colours, labels }: { index: numb
   );
 }
 
-/** Under the rail: the piece in front, and buying it right here (§7.1). */
+/** Under the rail: the piece in front, and buying it right here. */
 export function BuyingCard(p: CardProps) {
   const skin = useSkin();
   const face = useFace();
@@ -114,7 +114,7 @@ export function BuyingCard(p: CardProps) {
   const mark = g.badge === 'new' ? labels.newMark : g.badge === 'last-sizes' ? labels.lastSizes : null;
   const room = p.room ?? (p.tight ? 2 : 0);
   const base = p.tight ? 28 : 34;
-  // Two lines at most, then smaller, never cut off (§11, §13 long names).
+  // Two lines at most, then smaller, never cut off (long names).
   const size = nameSize(g.name, Math.max(120, p.width - 40), base, PixelRatio.getFontScale());
   return (
     <View style={styles.card}>
