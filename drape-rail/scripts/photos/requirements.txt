@@ -1,0 +1,4 @@
+pillow>=11.3
+numpy
+scipy
+opencv-python-headless

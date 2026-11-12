@@ -36,7 +36,7 @@ export function Hook({ height, id }: { height: number; id: string }) {
       </defs>
       {/* stem from the neck up and the curl over the bar. The steel is drawn behind every piece (room.tsx), so the
           curl stops at the bar's top edge, where it would pass behind the bar: the first half of the curl's far
-          side, split at its middle (polish, LESSONS 76). */}
+          side, split at its middle. */}
       <path
         d={`M ${HOOK_STEM_X} 100 L ${HOOK_STEM_X} 30 C ${HOOK_STEM_X} 19 ${HOOK_STEM_X - 3} 14.5 ${HOOK_STEM_X - 9} 14.5 C ${HOOK_STEM_X - 12} 14.5 ${HOOK_STEM_X - 14.375} 15.625 ${HOOK_STEM_X - 16} 17.5`}
         fill="none"

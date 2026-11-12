@@ -28,7 +28,7 @@ function decode(src: string, srcSet?: string, sizes?: string): Promise<void> {
   return im.decode().catch(() => undefined);
 }
 
-// a picture that fails is hidden over the plate tone (hangline.css), never shown as a broken icon (P7). The
+// a picture that fails is hidden over the plate tone (hangline.css), never shown as a broken icon. The
 // detail mounts in the browser, after hydration, so its error events always arrive (L-NK3G).
 const failed = markFailed;
 

@@ -43,7 +43,7 @@ export function usePageLock(locked: boolean) {
     const before = { hOverflow: html.style.overflowY, overscroll: html.style.overscrollBehavior, pos: body.style.position, top: body.style.top, left: body.style.left, right: body.style.right };
     // The page keeps its scrollbar (a disabled one) and the body is pinned where it was: the width never
     // changes. overflow: hidden with scrollbar-gutter: stable did not keep the gutter in Chrome inside a
-    // 390 px frame: the page widened by 15 px as a piece opened (L-VVST; LESSONS 41).
+    // 390 px frame: the page widened by 15 px as a piece opened (L-VVST).
     html.style.overflowY = bar > 0 ? "scroll" : "hidden";
     html.style.overscrollBehavior = "none";
     body.style.position = "fixed";

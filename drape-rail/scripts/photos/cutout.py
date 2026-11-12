@@ -67,7 +67,7 @@ def key(lab: np.ndarray, model: np.ndarray, light: float, dark: float, chroma: f
 
     With `shadow` set, a pixel that is darker but no more colourful than the backdrop (its chroma step under
     `shadow`), and not deeper than `shadow_depth`, is the backdrop in shade: a cast shadow beside a hat, or the
-    shaded gap between two legs. Those were keyed as material and showed as a grey rim (polish, LESSONS 78). Much
+    shaded gap between two legs. Those were keyed as material and showed as a grey rim. Much
     darker pixels stay material: black trousers are neutral too, but far deeper than any shadow on this backdrop.
     """
     d = lab - model
@@ -114,7 +114,7 @@ def soft_edge(rgb: np.ndarray, shape: np.ndarray, model_rgb: np.ndarray, band: i
     # The backdrop at each pixel is the one actually beside the piece there, not the smooth surface fitted to the
     # whole frame: a cast shadow, a shaded gap or a vignette next to the outline is what the edge pixels are mixed
     # with. Measured on pixels clearly outside (beyond the band), averaged nearby; the fitted surface only where
-    # none is near (polish, LESSONS 78).
+    # none is near.
     away = ~cv2.dilate(shape.astype(np.uint8), np.ones((2 * band + 3, 2 * band + 3), np.uint8)).astype(bool)
     sig = 3.0 * band + 3.0
     wsum = cv2.GaussianBlur(away.astype(np.float32), (0, 0), sig)
@@ -136,7 +136,7 @@ def soft_edge(rgb: np.ndarray, shape: np.ndarray, model_rgb: np.ndarray, band: i
     a = np.where(weak, shape.astype(np.float32), a)
     # A pixel that is the backdrop within its noise is backdrop, whatever the projection says: the first
     # version let those pixels keep a few per cent each and blurred the result, which drew a dark fuzz
-    # three pixels wide round a pale collar on the evening wall (LESSONS 12).
+    # three pixels wide round a pale collar on the evening wall.
     d = np.sqrt(((f - B) ** 2).sum(-1))
     a = np.where(d < 7.0, 0.0, a)
     alpha = np.where(inner, 1.0, np.where(unknown, a, 0.0)).astype(np.float32)
@@ -169,7 +169,7 @@ def hook_point(shape: np.ndarray, scale: float) -> tuple[int, int, int]:
     xs = np.nonzero(opened[y:y + max(2, r // 2)].any(0))[0]
     x = int(round(xs.mean()))
     # A clip hanger has a flat bar, and its metal clips reach above the wood at the ends: the highest wood
-    # was a clip (g13-back, g14-front, P8). The hook is always the highest part of the key, so when the
+    # was a clip (g13-back, g14-front). The hook is always the highest part of the key, so when the
     # apex found is far from it, look for the neck only under the hook.
     top0 = int(np.nonzero(shape.any(1))[0].min())
     curl = np.nonzero(shape[top0:top0 + max(2, r)].any(0))[0]

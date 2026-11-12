@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import cutout as C  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = Path(os.environ.get("HANGLINE_PHOTOS", "C:/Ramin/irinlayer/Temp/garments"))
+SRC = Path(os.environ.get("HANGLINE_PHOTOS", Path(__file__).resolve().parents[2] / "photos-source"))
 WORK = ROOT / "photos-work"
 CUT = WORK / "cut"
 ALIGNED = WORK / "aligned"
@@ -383,7 +383,7 @@ def accessory_photos(aid: str) -> dict:
 
 def ts(value, level: int = 0) -> str:
     """JSON laid out for reading: whatever fits in 100 characters stays on one line, the rest is indented.
-    Plain indent=2 made garments.ts 106,711 characters, over the 100,000 a file may have on UpFork (P7)."""
+    Plain indent=2 made garments.ts 106,711 characters, over the 100,000 a file may have on UpFork."""
     flat = json.dumps(value, ensure_ascii=False, separators=(", ", ": "))
     if len(flat) <= 100 or not isinstance(value, (dict, list)) or not value:
         return flat
@@ -503,7 +503,7 @@ def main() -> None:
               "// source folder. Do not edit by hand: change the catalogue or the pictures and run the pipeline again.\n"
               "// A piece with standIn shows another slot's pictures and data until its own pictures exist.\n")
     # The tiny previews (lqip) stay out of the modules: the component draws a picture only once it is decoded,
-    # never a blurred stand-in (LESSONS 35, 36), and they were 35,000 of garments.ts's characters (P7).
+    # never a blurred stand-in, and they were 35,000 of garments.ts's characters.
     def bare(v):
         if isinstance(v, dict):
             return {k: bare(x) for k, x in v.items() if k != "lqip"}

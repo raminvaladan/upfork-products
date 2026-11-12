@@ -1,6 +1,6 @@
-"""Measure every picture Ramin supplied, before anything is cut out. Reads only; writes to photos-work/.
+"""Measure every source picture, before anything is cut out. Reads only; writes to photos-work/.
 
-    python scripts/photos/inspect_set.py                  # C:/Ramin/irinlayer/Temp/garments
+    python scripts/photos/inspect_set.py                  # photos-source/, or HANGLINE_PHOTOS
     python scripts/photos/inspect_set.py D:/other/folder
 
 For each file: size, the metadata that names the tool that made it, the backdrop (its value, how even it is,
@@ -15,6 +15,7 @@ a first look for the report, not the cut-out: `pipeline.py` makes that.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -26,7 +27,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / "photos-work" / "inspect"
 WORK.mkdir(parents=True, exist_ok=True)
-SET = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("C:/Ramin/irinlayer/Temp/garments")
+SET = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(os.environ.get("HANGLINE_PHOTOS", Path(__file__).resolve().parents[2] / "photos-source"))
 BACKDROP = np.array([0x8C, 0x8C, 0x8C], np.uint8)
 NAME = re.compile(r"^(?P<id>[ga]\d\d[a-z]?)-(?P<view>front|back|side|side90|worn|close|top)$")
 

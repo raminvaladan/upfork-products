@@ -1,0 +1,9 @@
+docs/ export-ignore
+LISTING.md export-ignore
+LISTING-description.md export-ignore
+scripts/stills/ export-ignore
+scripts/sourcing/ export-ignore
+scripts/check-words.mjs export-ignore
+scripts/import-check.mjs export-ignore
+photos-source/ export-ignore
+photos-work/ export-ignore

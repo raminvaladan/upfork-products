@@ -6,7 +6,7 @@
 
 export type MotionOptions = {
   count: number;
-  /** an endless rail: after the last piece comes the first, and the queue never empties (polish) */
+  /** an endless rail: after the last piece comes the first, and the queue never empties */
   loop?: boolean;
   /** spring stiffness of the rail position, as an angular frequency (rad/s) */
   omega?: number;
@@ -28,7 +28,7 @@ const HOVER_OMEGA = 16;
 /** Where an endless rail's seam lies, in steps behind the front: just past the left exit, where a leaving piece
  * is already gone (u < -0.5). Its other side, count - SEAM, lies past the far end, where a piece has taken the
  * wall's tone. So a piece that leaves at the left rejoins the rail in the depth behind the last one, and comes
- * forward out of the wall's tone: never two places, never seen jumping (polish, LESSONS 79). */
+ * forward out of the wall's tone: never two places, never seen jumping. */
 export const SEAM = 0.55;
 
 /** u wrapped onto one turn of an endless rail: [-SEAM, count - SEAM). */

@@ -11,6 +11,7 @@ about 560 px tall, a queued piece about 300, a gallery image 420 and a tray piec
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -21,15 +22,14 @@ PUB = ROOT / "public"
 DATA = json.loads((ROOT / "photos-work" / "sheet-data.json").read_text(encoding="utf8")) if False else None
 ALIGNED = ROOT / "photos-work" / "aligned"
 CUT = ROOT / "photos-work" / "cut"
-SRC = Path("C:/Ramin/irinlayer/Temp/garments")
+SRC = Path(os.environ.get("HANGLINE_PHOTOS", Path(__file__).resolve().parents[2] / "photos-source"))
 THEMES = {
     "day": {"wall": (0xEC, 0xE8, 0xE1), "ink": (0x1A, 0x19, 0x17), "muted": (0x5F, 0x5B, 0x55), "plate": (0xE2, 0xDD, 0xD5),
             "tray": (0xD8, 0xC9, 0xB2), "shadow": 0.26},
     "night": {"wall": (0x1C, 0x1B, 0x19), "ink": (0xF2, 0xEF, 0xE9), "muted": (0xA8, 0xA3, 0x9B), "plate": (0x26, 0x24, 0x21),
               "tray": (0x3A, 0x31, 0x27), "shadow": 0.5},
 }
-# every garment and colour, and every accessory, in the catalogue's order (the hand-written lists of P0 showed
-# only the first batch, P8)
+# every garment and colour, and every accessory, in the catalogue's order
 _CAT = json.loads((ROOT / "scripts" / "photos" / "catalogue.json").read_text(encoding="utf8"))
 GARMENTS = [(g["id"], [c["photo"] for c in g["colourways"] if (ALIGNED / f"{c['photo']}-front.png").exists()]) for g in _CAT["garments"]]
 GARMENTS = [(gid, cols) for gid, cols in GARMENTS if cols]
@@ -67,7 +67,7 @@ def sheet(theme: str) -> Image.Image:
     y = 40
     d.text((60, y), f"Hangline, every photograph on the {'day' if theme == 'day' else 'evening'} wall", fill=t["ink"], font=font(44, True))
     y += 64
-    d.text((60, y), "Ramin's AI pictures (each file's marks in PHOTOS.md), cut out, the photo's own hook removed above the hook point (orange tick), "
+    d.text((60, y), "The AI pictures (each file's marks in PHOTOS.md), cut out, the photo's own hook removed above the hook point (orange tick), "
            "backs colour-matched to their fronts. Drawn at 1x of the planned 1440 x 900 layout.", fill=t["muted"], font=font(22))
     y += 60
     # 1. fronts at front size, with colourways

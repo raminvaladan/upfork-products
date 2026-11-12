@@ -14,11 +14,11 @@ import type { Colourway, Garment } from "./types";
 export const RAIL_T = 0.0105; // the rail's thickness, share of the scene height
 const HOVER_ROOM = 0.06; // how far the line parts behind a hovered piece, share of the scene height
 const HOVER_TURN = 16; // degrees a hovered piece turns towards you
-// What a piece's picture costs the first view (P8, LESSONS 75). A queued piece is turned edge on and stands back
+// What a piece's picture costs the first view. A queued piece is turned edge on and stands back
 // (about 0.7 of its size at the first place), so its picture is asked for at 0.75 of its width: at 1x that is the
 // 480 px file, still sharper than the screen there. It asks for its full size once it starts towards the front,
 // and keeps it. A piece beyond the far end of the line loads nothing until it is half a step from coming into
-// view, where it is still nearly the wall's tone (LESSONS 75).
+// view, where it is still nearly the wall's tone.
 const QUEUE_SIZES = 0.75;
 const REACH = 0.75; // past the last place drawn (visible + 0.25), in steps
 
@@ -75,7 +75,7 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   // On an endless rail a piece's place is wrapped (motion.ts), and every piece comes round sooner or later. The rest
   // of the rail loads too (seam, below): a fast chain of steps found a piece entering before its picture was
   // decoded, and it appeared mid-rail. On a laptop once the page has loaded; on a phone when the rail first moves,
-  // since it costs about 790 KB at 3x (polish, LESSONS 83). None of it is in the first view's pictures.
+  // since it costs about 790 KB at 3x. None of it is in the first view's pictures.
   const n = garments.length;
   const inReach = (u: number) => u >= -1 && u <= g.visible + REACH;
   const [load, setLoad] = useState<boolean[]>(() => garments.map((_, i) => inReach(loop ? wrapU(i - start, n) : i - start)));
@@ -107,7 +107,7 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
       lastMotion.current = m;
       // the line parts behind a hovered piece: each piece moves back by the hover of every piece ahead of it.
       // The parting closes again towards the far end, so the last piece never moves: moved back, a wide
-      // piece's shadow reached the panel's words (P8, LESSONS 74).
+      // piece's shadow reached the panel's words.
       let ahead = 0;
       let aheadU = 0;
       const end = g.visible + 0.25;
@@ -210,7 +210,7 @@ export const Room = memo(function Room({ g, garments, colourOf, fmt, handle, onP
   useImperativeHandle(handle, () => ({ paint }), [paint]);
   // The decode of each photograph ends long after its first render, so the callback must reach the paint of
   // the room as it is then, not as it was: a stale paint from before the phone's layout (a scene 0 px tall)
-  // drew every piece at one point when the pictures arrived (LESSONS 40).
+  // drew every piece at one point when the pictures arrived.
   const paintRef = useRef(paint);
   paintRef.current = paint;
   const onReady = useCallback((i: number) => {
@@ -311,7 +311,7 @@ function paintShadow(g: RoomGeometry, wall: WallBox, gm: Garment, cw: Colourway,
   // far from the wall the shadow is the softer, wider mask; the two cross over with the distance
   const farShare = Math.max(0, Math.min(1, 1 - Math.max(0, u) / 0.6));
   // a piece leaving through the frame's left edge takes its shadow with it: without this its wide soft
-  // shadow stayed on the wall as a grey patch after the piece had gone (LESSONS 30)
+  // shadow stayed on the wall as a grey patch after the piece had gone
   const leaving = u < -0.25 ? Math.max(0, 1 - (-u - 0.25) / 0.2) : 1;
   for (const [el, k] of [[near, (1 - farShare) * leaving], [far, farShare * leaving]] as const) {
     el.style.transform = tf;
@@ -399,7 +399,7 @@ export function settle(img: HTMLImageElement): Promise<boolean> {
   );
 }
 
-/** onError for a picture rendered in the browser: hidden by hangline.css, so the plate tone shows (P7). */
+/** onError for a picture rendered in the browser: hidden by hangline.css, so the plate tone shows. */
 export const markFailed = (e: { currentTarget: HTMLImageElement }) => e.currentTarget.setAttribute("data-failed", "");
 
 /** A colour change is a crossfade between two opaque, aligned pictures: the new one is decoded first, then
@@ -412,7 +412,7 @@ function PhotoLayers({ ph, w, onReady, onSrc, priority }: { ph: Colourway["photo
     let live = true;
     // decode() rather than the load event: a picture already in the cache before hydration never fires onLoad
     // (L-NK3G), and a decoded picture never shows half drawn (L-G4HZ). A picture that fails keeps its piece out
-    // of sight: never a broken-image icon hanging on the rail (P7, LESSONS 67).
+    // of sight: never a broken-image icon hanging on the rail.
     settle(el).then((ok) => {
       if (!live || !ok) return;
       onSrc(el.currentSrc || el.src);
@@ -472,7 +472,7 @@ function PhotoLayers({ ph, w, onReady, onSrc, priority }: { ph: Colourway["photo
 
 /** The steel, drawn flat. Chrome draws the edges of a 3D-turned box without smoothing them, in one world or in its
  * own, with or without a clear margin, so the turned bars showed stair steps at device pixel ratios 1 to 1.5
- * (polish, LESSONS 76). Each bar is drawn instead as a round tube, projected: its two edges are straight lines that
+ *. Each bar is drawn instead as a round tube, projected: its two edges are straight lines that
  * meet at the bar's vanishing point, so a band of the tube's shading is a wedge through that point. The bands are
  * stacked from the shaded side to the lit side, each spilling past the tube, and one smooth clip cuts the tube's
  * outline. The steel is a flat layer between the wall and the pieces: every hook is drawn in front of it, and a

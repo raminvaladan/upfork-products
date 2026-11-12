@@ -2,7 +2,7 @@
 
 // The tray: accessories laid out on an oak table beside the rail, seen from above. A piece lifts under the
 // pointer with its shadow; a chosen piece stays lifted and outlined while its panel is open (V18), and the
-// others dim by light, never by opacity (LESSONS 23).
+// others dim by light, never by opacity.
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AddToBagPill, Price, SizeTiles } from "./buy";

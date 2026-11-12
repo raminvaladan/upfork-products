@@ -885,13 +885,24 @@ Ramin, 2026-11-12: «هر دو کامپوننت اوکی هستند آماده �
 
 - **First view** (production build, unique files, as at P8): 853 KB at 1440 × 900 (budget 900). At 390 × 844 at 3x: 919 KB (P8: 927).
 - **Component:** 21.6 KB of JavaScript gzipped, and an 8.1 KB stylesheet.
-- **The URL name** `clothing-rail-fashion-store-react` still answers 404 on upfork.dev (2026-11-12), while listed products answer 200.
+- **The URL name**, now `clothing-store-product-carousel-react` (Ramin's values, 2026-11-12), answers 404 on upfork.dev, while listed products answer 200.
+
+## Listing values and a clean ZIP (2026-11-12)
+
+Ramin's listing values, verbatim request: «اوکی آمادش کن مقادیر رو بده نامی که سئوی خوبی داشته باشه سامری تگ ها و کتگوری ها دیسکریپشن و آدرس فایل زیپ». The title, URL name (`clothing-store-product-carousel-react`, 404 on 2026-11-12), summary, categories (Carousels picked last) and tags are in `LISTING.md`.
+
+- **The ZIP follows the kit's convention now:** `.gitattributes` leaves out `docs/`, the listing files, `scripts/stills/`, `scripts/sourcing/`, `check-words.mjs` and `import-check.mjs`, as Floodlit's and Pacewall's do. Before, the ZIP carried the build's history and the checks.
+- **What ships says nothing private and nothing untrue:**
+  - the code's comments lost their references to this build (lessons, phases, the polish round); the code without comments is byte-identical (a minified bundle and CSS fingerprint, before and after);
+  - the photo scripts read `photos-source/` (or `HANGLINE_PHOTOS`) instead of a path on this machine, with a `requirements.txt`;
+  - `PHOTOS.md` is rewritten for a buyer: every shipped source file with its marks (58 of 76 name xAI), no side views (not shipped), no names, how to run the pipeline;
+  - the README has today's numbers, and no longer points at docs or checks that do not ship;
+  - the listing text no longer calls the phone's button a pill, says 24 to 104 ms, and says what the accessories' pictures are.
 
 ## For Ramin: choices made without asking, each easy to undo
 
 - **The listing:**
-  - **Chosen:** title "Hangline — 3D Clothing Rail for Fashion Stores in React, with Sizes, Bag and an Accessory Tray"; URL name `clothing-rail-fashion-store-react` (404 on 2026-11-07); categories Carousels, Heroes and Galleries, picked in that order so the card shows Galleries; the tags (`LISTING.md`).
-  - **Alternative:** URL `3d-clothing-rail-css-react` (also free); Carousels on the card.
+  - **Decided by Ramin, 2026-11-12:** title "Hangline — 3D Clothing Store Product Carousel for React, with Sizes, Bag & Accessory Tray"; URL name `clothing-store-product-carousel-react` (404 on 2026-11-12; "product carousel" is the phrase people search for, replacing `clothing-rail-fashion-store-react`); categories Heroes, Galleries and Carousels, picked in that order so the card shows Carousels; the tags and the summary (`LISTING.md`).
 - **The wall's relief:**
   - **Chosen:** 1600 px, 193 KB. On screen it differs by at most 4 levels in 255.
   - **Alternative:** the old 2400 px, 518 KB, over the first-view budget with the rest.

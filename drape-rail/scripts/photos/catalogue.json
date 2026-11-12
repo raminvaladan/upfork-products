@@ -1,5 +1,5 @@
 {
-  "_note": "The demo's planned catalogue, one entry per slot. A slot whose front picture exists in the source folder uses its own pictures and its own entry here; a slot without one is a stand-in that shows the pictures and takes every field but its id from standIn (decided 2026-11-06 for the whole set, the same in Swivel). Names are P1 proposals, each searched on 2026-11-06 (docs/PROGRESS.md, P1).",
+  "_note": "The demo's planned catalogue, one entry per slot. A slot whose front picture exists in the source folder uses its own pictures and its own entry here; a slot without one is a stand-in that shows the pictures and takes every field but its id from standIn. The names were each searched on 2026-11-06, so none is a real brand's.",
   "currency": "EUR",
   "garments": [
     {

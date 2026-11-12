@@ -113,7 +113,7 @@ export type PillState = "idle" | "adding" | "added" | "failed";
 /** The pill: "Choose a size" until there is one, then "Add to bag", adding (only shown after 140 ms, so a
  * quick add does not flicker), a check, "In your bag", or the failure with the size kept. */
 /** "Choose a size" is an invitation: a click brings the sizes forward with a small sideways nudge, and focuses
- * the first one a keyboard would reach (polish). Not with reduced motion. */
+ * the first one a keyboard would reach. Not with reduced motion. */
 export function nudgeSizes(el: HTMLElement | null, reduced: boolean) {
   if (!el) return;
   el.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();

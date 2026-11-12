@@ -4,7 +4,8 @@
     python scripts/photos/pipeline.py g01-front       # one file
     HANGLINE_PHOTOS=D:/other python scripts/photos/pipeline.py
 
-The source folder (default C:/Ramin/irinlayer/Temp/garments) is only read. Output, all in photos-work/:
+The source folder (default photos-source/ beside this project, or HANGLINE_PHOTOS) is only read. Output, all in
+photos-work/:
   cut/<name>.png        RGBA at source size, the photo's own hook removed above the hook point
   check/<name>.jpg      the cut-out on magenta, the evening wall and the day wall, for the eye
   measures.json         per file: hook point, steel hook height, box, shoulder line, colour, backdrop
@@ -31,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import cutout as C  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = Path(os.environ.get("HANGLINE_PHOTOS", "C:/Ramin/irinlayer/Temp/garments"))
+SRC = Path(os.environ.get("HANGLINE_PHOTOS", Path(__file__).resolve().parents[2] / "photos-source"))
 WORK = ROOT / "photos-work"
 CUT, CHECK = WORK / "cut", WORK / "check"
 for d in (CUT, CHECK):
@@ -95,8 +96,8 @@ def process(stem: str, path: Path) -> dict:
     for x0, y0, x1, y1 in cfg.get("not_backdrop", []):
         away[y0:y1, x0:x1] = False
     # A cast shadow is neither the piece nor the backdrop's own surface: kept in the refit, it pulled the fitted
-    # backdrop down beside the hat, and the plain backdrop further out then read as lighter material (polish,
-    # LESSONS 78). Neutral, darker pixels stay out of the refit.
+    # backdrop down beside the hat, and the plain backdrop further out then read as lighter material. Neutral,
+    # darker pixels stay out of the refit.
     if shade["shadow"] > 0:
         d0 = lab - model
         c0 = np.hypot(d0[..., 1], d0[..., 2])
@@ -107,7 +108,7 @@ def process(stem: str, path: Path) -> dict:
     shape = fill_material_holes(shape, lab, model)
 
     # Thin steel that the key loses on a grey backdrop: a clip hanger's rods, grey on grey, which also hold its
-    # wooden bar apart from the garment, so the cleanup dropped the bar as a stray part (g13, g14, P8). Inside
+    # wooden bar apart from the garment, so the cleanup dropped the bar as a stray part (g13, g14). Inside
     # these boxes a looser key is added back, but only what joins a sizeable part of the key (the bar, the
     # clips, the garment): backdrop noise in the box stays out.
     for x0, y0, x1, y1 in cfg.get("keep", []):
@@ -127,7 +128,7 @@ def process(stem: str, path: Path) -> dict:
         shape[y0:y1, x0:x1] = False
 
     # Rings: the backdrop seen through each ring is lighter where the metal throws light on it, so patches of
-    # it key as material and hang inside the hole (a06-top, P8). A hole is backdrop the piece encloses: fit a
+    # it key as material and hang inside the hole (a06-top). A hole is backdrop the piece encloses: fit a
     # circle to it and clear everything inside, a few pixels short of the ring's inner edge.
     if cfg.get("clear_holes"):
         bg = (~shape).astype(np.uint8)
@@ -192,7 +193,7 @@ def fill_material_holes(shape: np.ndarray, lab: np.ndarray, model: np.ndarray) -
     A gap between a sleeve and the body is the backdrop exactly: flat and neutral. A highlight on leather or
     a sheen on nylon that happens to land on the backdrop's lightness is textured or tinted. The first
     version filled only holes under 400 px, which left the big highlights on g03-worn's leather and
-    g01b-worn's nylon as holes (LESSONS 13).
+    g01b-worn's nylon as holes.
     """
     from scipy import ndimage as ndi
 

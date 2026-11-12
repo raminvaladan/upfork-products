@@ -59,7 +59,7 @@ export function modeFor(width: number): Mode {
 }
 
 /** The room for a scene box of W x H. `maxVisible` caps the places drawn: an endless rail of few pieces draws
- * two fewer than it has, so the piece that rejoins at the far end is still in the wall's tone (polish). */
+ * two fewer than it has, so the piece that rejoins at the far end is still in the wall's tone. */
 export function roomGeometry(W: number, H: number, mode: Mode, stageW = W, stageH = H, maxVisible = Infinity): RoomGeometry {
   const phone = mode === "phone";
   const P = (phone ? 1.7 : 1.55) * H;

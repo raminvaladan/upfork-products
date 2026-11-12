@@ -22,7 +22,7 @@ import Hangline from "./hangline/hangline";
 />;
 ```
 
-It has been run in a Next.js 16 app (server-rendered, StrictMode) and in a plain Vite app (StrictMode). Give it a box with a height: the whole window, or a section. On a phone it lays itself out as a page, so let it grow there (`height: auto` on its parents under 700 px, as the demo's `app/globals.css` does).
+It has been run in a Next.js 16 app (server-rendered, StrictMode) and in a plain Vite app (StrictMode). Give it a box with a height: the whole window, or a section. On a phone it lays itself out as a page, so let it grow there (`height: auto` on its parents under 700 px, as the demo's `registry/ellund/ellund.css` does).
 
 **The demo store** is in `registry/demos/` (`default` is the full store, then a section in a page and a small rail of eight) and `registry/ellund/` (its data, page styles and fonts). Read it as an example; it is not part of the component.
 
@@ -40,7 +40,7 @@ This is the part that matters. **The rail needs a straight-on photograph of each
 - `shadow.near` and `shadow.far`: the picture's alpha, blurred, for the wall shadows.
 - `outline`: the garment's silhouette as the points of a CSS `polygon()`. Only that shape answers the pointer, so a piece waiting beside the front one can be pointed at. It is optional: without it the whole picture answers.
 
-`scripts/photos/` is the pipeline that made the demo's set: cut-out (shadows and shaded gaps kept out, each edge cleaned against the backdrop actually beside it), hook point, colourways registered onto one another so a colour change is a clean crossfade, backs colour-matched to their fronts, sizes in WebP and AVIF, the shadow masks and the outline. `audit_edges.py` scores every cut-out's edge and writes 300% crops of it on each ground it meets. It needs Python 3 with Pillow, NumPy, OpenCV and SciPy. Read it and adapt it to your own pictures: it is a working tool, not a product.
+`scripts/photos/` is the pipeline that made the demo's set: cut-out (shadows and shaded gaps kept out, each edge cleaned against the backdrop actually beside it), hook point, colourways registered onto one another so a colour change is a clean crossfade, backs colour-matched to their fronts, sizes in WebP and AVIF, the shadow masks and the outline. `audit_edges.py` scores every cut-out's edge and writes 300% crops of it on each ground it meets. It needs Python 3 with Pillow, NumPy, OpenCV and SciPy. Read it and adapt it to your own pictures: it is a working tool, not a product. `PHOTOS.md` shows how to run it.
 
 `fromShopifyProducts(products, { photo, swatch, gallery })` maps Shopify products to `Garment` objects. It is a plain mapper and makes no network calls. Be realistic about it: **a shop's own product photos are usually not straight-on hanger cut-outs**, and on those the rail will not look right until the pictures are redone. You pass it a `photo` function that returns the prepared hanger picture for a product in a colour.
 
@@ -48,7 +48,7 @@ This is the part that matters. **The rail needs a straight-on photograph of each
 
 The code is MIT. **The pictures are not.** They keep their own licences or terms, and each one has a row in `PHOTOS.md`.
 
-- **Every garment and accessory picture is AI-generated**, made by Ramin with AI image tools: 66 of the 92 files name xAI (Grok), and the rest carry an unnamed C2PA mark or nothing (`PHOTOS.md` lists each file's marks). We have not verified those tools' terms for this use: check them yourself, or replace the pictures. Nothing in this product says they are real photographs.
+- **Every garment and accessory picture is AI-generated**, made by us with AI image tools: 58 of the 76 source files name xAI (Grok), and the rest carry an unnamed C2PA mark or nothing (`PHOTOS.md` lists each file's marks). We have not verified those tools' terms for this use: check them yourself, or replace the pictures. Nothing in this product says they are real photographs.
 - **The demo rail has 14 garments (one of them in two colours) and the tray 6 accessories, each with its own pictures:** a front on its hanger, the back, a worn view and a close-up, or for an accessory a view from above and a close-up.
 - The wall (plaster) and the tray (oak) are real scans from Poly Haven, CC0.
 
@@ -83,25 +83,25 @@ Also exported: `SizeTiles`, `SizeGuide`, `AddToBagPill`, `BagDrawer`, `fromShopi
 
 - **Moving:** the arrows, the arrow keys (Home and End for the first and the last piece), a drag, a flick (at most three pieces), or a click on a waiting piece. Steps chain into one move, and a new command continues from where the rail is, at its speed. The rail is endless: after the last piece comes the first, and the counter runs 14 / 14, 1 / 14. A piece that leaves at the front rejoins the rail behind the last one, out of the far end's depth, so it never appears from nothing.
 - **Opening:** "See the piece", or Enter on the front piece. The rest of the rail steps aside, and the piece's view opens beside it (a card from the bottom on a phone). Esc, Back, or the browser's back closes it, and focus returns to the piece.
-- **Phones:** a vertical swipe on the scene scrolls the page and a sideways one moves the rail. The pill stays on screen, and every target is at least 44 px.
+- **Phones:** a vertical swipe on the scene scrolls the page and a sideways one moves the rail. The add-to-bag button stays on screen, and every target is at least 44 px.
 - **Reduced motion:** a step is a short dip through the wall's tone, with no travel and no swing.
 - **Without JavaScript:** a plain list of the pieces, with their pictures, names, prices and links.
 - **Right to left:** pass `dir="rtl"` and your `labels`; the room mirrors.
 
 ## Checked, with numbers
 
-On a production build in Chrome, on a laptop with Intel Iris Plus graphics (details in `docs/PROGRESS.md`, P6, measured again in P8 with all 14 pieces' own pictures):
+On a production build in Chrome, on a notebook with Intel Iris Plus graphics, with all 14 pieces' own pictures, while other work ran on the same machine:
 
 - Component JavaScript: 21.6 KB gzipped without React; the stylesheet 8.1 KB.
-- First view at 1440 × 900: 853 KB of pictures (the budget is 900). The queue loads small pictures, and a piece takes its full size on its way to the front. The rest of the endless rail follows once the page has loaded on a laptop (200 KB), and on a phone only when the rail first moves (about 790 KB at 3x, which a visitor who only looks never loads).
+- First view at 1440 × 900: 853 KB of pictures (the budget is 900). The queue loads small pictures, and a piece takes its full size on its way to the front. The rest of the endless rail follows once the page has loaded on a wide screen (200 KB), and on a phone only when the rail first moves (about 790 KB at 3x, which a visitor who only looks never loads).
 - LCP about 1.0 s on fast 4G, at 1440 and on a phone at full speed.
-- No layout shift. Steps, colours and sizes answer in 24 to 88 ms (the budget is 100). No animation frames while idle.
+- No layout shift. Steps, colours and sizes answer in 24 to 104 ms. No animation frames while idle.
 
-**Not met:** with the phone's CPU slowed four times, LCP is 2.6 to 3.3 s (P8, on a busy machine; 2.3 s at P6 with 4 different pictures). One choice of an accessory in three passes had one long frame. The room is laid out in the browser, after hydration.
+**Not met:** with the phone's CPU slowed four times, LCP is 3.0 to 3.6 s. One choice of an accessory in three passes had one long frame. The room is laid out in the browser, after hydration.
 
-## Scripts
+## Checked
 
-`scripts/stills/` holds the checks that produced these numbers: `flows.mjs` (every interaction, in both themes), `everywhere.mjs` (14 sizes, touch, right to left, reduced motion, keyboard, axe, a section, UpFork's preview frame), `motion.mjs` (frame-by-frame filmstrips of the rail), `reflow.mjs`, `contrast.mjs` and `contrast.py` (contrast on real pixels), `perf.mjs`, `nojs.mjs`, `hydration.mjs` and `vite-host.mjs`. `scripts/check-words.mjs` fails on words that must not ship. They need Playwright and an installed Chrome.
+Every interaction in both themes, 14 window sizes from 320 to 3440 px, touch, right to left, reduced motion, the keyboard and axe; frame-by-frame filmstrips of the rail, the endless rail across its seam included; no text moving by layout during a move; contrast on the real pixels behind each text; server rendering in StrictMode with deep links; the page without JavaScript; and a plain Vite app. The checks themselves (Playwright scripts) are not part of this package.
 
 ## Licence
 

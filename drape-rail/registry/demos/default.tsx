@@ -13,7 +13,7 @@ import { accessories } from "../ellund/accessories";
 import { garments } from "../ellund/garments";
 
 /** The light's pull cord: a fine cord and a turned bead. It gives a little under the pointer and pulls down when
- * pressed, and it switches the store between day and evening (polish: it used to do nothing in the demo). */
+ * pressed, and it switches the store between day and evening. */
 export function PullCord({ dark, onToggle }: { dark: boolean; onToggle?: () => void }) {
   return (
     <button type="button" className="ell-cord" aria-pressed={dark} aria-label={dark ? "Lights on" : "Lights off"} onClick={onToggle}>

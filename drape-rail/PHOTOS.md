@@ -1,18 +1,18 @@
 # Photographs and images
 
-**Status, 2026-11-06: P7.** This file records every picture the demo ships, one row each, with its source and licence. The garments and accessories are AI images Ramin made (below). The wall and the tray are real scans, chosen by Ramin when he approved P1.
+The demo store, Ellund, shows 14 garments (one of them in two colours) and 6 accessories. **Every garment and accessory picture is AI-generated.** We made them ourselves with AI image tools in November 2026. The wall and the tray behind them are real scans.
 
-None of the pictures in this product is covered by its MIT licence. Each keeps its own licence or terms, recorded below. A shop should replace them with its own.
+None of these pictures is covered by this product's MIT licence. Each keeps its own licence or terms, recorded below. A shop should replace them all with its own.
 
 ## The wall and the tray: real scans, CC0
 
 Poly Haven's licence, as read on its live page (https://polyhaven.com/license) on 2026-11-06: all its assets are CC0, "effectively Public Domain", and may be redistributed, "or even in a product you sell". Its FAQ (https://docs.polyhaven.com/en/faq) says its textures come from photogrammetry or photometric stereo, and that it makes none procedurally or with generative AI (quoted from Floodlit's reading of 2026-11-05; not re-read today). A scan is built from many real photographs, with the lighting taken out; it is not one snapshot.
 
-Shipped, as Ramin chose them (P1, 2026-11-06), made by `scripts/photos/surfaces.py`:
+Shipped, made by `scripts/photos/surfaces.py`:
 
 | File | Use | Scan | Source | Author | Licence | Changes |
 |---|---|---|---|---|---|---|
-| `public/hangline/room/wall-relief.webp` | the wall's relief, laid over the wall's own tone | plaster_grey_04 (2k) | https://polyhaven.com/a/plaster_grey_04 | Rob Tuytel | CC0 | grey, its spread evened out, one tile stretched to 1600 × 1000 (P6: from 2400, 518 KB → 193 KB) |
+| `public/hangline/room/wall-relief.webp` | the wall's relief, laid over the wall's own tone | plaster_grey_04 (2k) | https://polyhaven.com/a/plaster_grey_04 | Rob Tuytel | CC0 | grey, its spread evened out, one tile stretched to 1600 × 1000 |
 | `public/hangline/room/tray.webp` | the tray's surface | silver_oak_veneer_01 (2k) | https://polyhaven.com/a/silver_oak_veneer_01 | Jenelle van Heerden | CC0 | its large-scale shading evened out, turned so the grain runs across, 1800 × 1800 |
 
 The other candidates, not shipped:
@@ -22,121 +22,102 @@ The other candidates, not shipped:
 | Wall | painted_plaster_wall (also Floodlit's) | https://polyhaven.com/a/painted_plaster_wall | Amal Kumar | 2 m | CC0 |
 | Tray | washed_grey_oak_veneer | https://polyhaven.com/a/washed_grey_oak_veneer | Jenelle van Heerden | 1 m | CC0 |
 
-No real travertine or undyed linen was found under CC0: ambientCG's 15 travertines are all procedural, and Poly Haven's only linen is dyed blue (`docs/LESSONS.md`, 5).
+No real travertine or undyed linen was found under CC0: ambientCG's 15 travertines are all procedural, and Poly Haven's only linen is dyed blue.
 
-## Garments and accessories: AI-generated, made by Ramin
+## Garments and accessories: AI-generated
 
-**Every garment and accessory picture in this demo is AI-generated.** Ramin made them from the shared prompt file `prompt/component/clothing-image-prompts.txt`: 33 files on 2026-11-06 and 59 more on 2026-11-10, 92 in all. Of the first 33, 31 carry a C2PA manifest that names xAI and marks the content `trainedAlgorithmicMedia`; the two `a01` files are 4096 px PNGs with no manifest, re-saved through another tool. Of the 59, 26 carry a C2PA manifest (25 of them marked `trainedAlgorithmicMedia`, 16 of those naming xAI), 17 name xAI with no manifest, and 16 carry neither: each row says which. Nothing in this product says that its pictures are real photographs.
+**Every garment and accessory picture is AI-generated**, most of them with Grok (xAI). Of the 76 source files shipped, 58 name xAI, 8 carry a C2PA manifest marked as AI-made (`trainedAlgorithmicMedia`) that names no tool, and 10 carry no mark at all. Each file's marks are in the table. Nothing in this product says they are real photographs.
 
-**Not checked:** whether the image tool's terms allow its images to ship in an MIT-licensed product. The README says so too. The pictures are not covered by the MIT licence. A shop should replace them with its own.
+**Not checked:** whether the image tools' terms allow their images to ship in an MIT-licensed product. Check them yourself, or replace the pictures.
 
-**What the pipeline did** (`scripts/photos/`): it cut each picture out of its backdrop, removed the photo's own hook above the hook point (the component draws one hook for every hanger), registered every back and second colour onto its front, and moved each back's colour onto its front's. It invents no detail: no upscaling and no inpainting. The only retouches are a crop and, for the two clip hangers, boxes where thin steel is kept (`keep` in `set.json`), listed below. Since the polish round (2026-11-11), a cast shadow or a shaded gap is kept out of the piece (`shadow` in `set.json`: a01 to a06 but a03, the worn views with a gap between the legs, g12 and g14), the mohair's fuzz is solved over a wider edge (`band`), and every edge is cleaned against the backdrop beside it.
+**What the pipeline did** (`scripts/photos/`): it cut each picture out of its backdrop, removed the photo's own hook above the hook point (the component draws one hook for every hanger), registered every back and second colour onto its front, and moved each back's colour onto its front's. It invents no detail: no upscaling and no inpainting. The only retouches are a crop and, for the two clip hangers, boxes where thin steel is kept (`keep` in `set.json`), listed below. A cast shadow or a shaded gap is kept out of the piece (`shadow` in `set.json`: a01 to a06 but a03, the worn views with a gap between the legs, g12 and g14), the mohair's fuzz is solved over a wider edge (`band`), and every edge is cleaned against the backdrop beside it.
 
 | File | Used as | Source | Changes |
 |---|---|---|---|
-| `a01-close.png` | gallery: Up close | AI-generated by Ramin; the file names xAI and Adobe but carries no C2PA manifest (a 4096 px PNG, re-saved) | centre square crop |
-| `a01-top.png` | tray | AI-generated by Ramin; the file names xAI and Adobe but carries no C2PA manifest (a 4096 px PNG, re-saved) | cut out |
-| `a02-close.jpg` | gallery: Up close | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, centre square crop |
-| `a02-top.jpg` | tray | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
-| `a03-close.jpg` | gallery: Up close | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
-| `a03-top.jpg` | tray | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
-| `a04-close.jpg` | gallery: Up close | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
-| `a04-top.jpg` | tray | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
-| `a05-close.png` | gallery: Up close | AI-generated by Ramin: the file carries no manifest and no tool's name | none (already square) |
-| `a05-top.png` | tray | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out |
-| `a06-close.png` | gallery: Up close | AI-generated by Ramin: the file carries no manifest and no tool's name | none (already square) |
-| `a06-top.png` | tray | AI-generated by Ramin: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out |
-| `g01-back.jpg` | gallery: Back | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
-| `g01-close.jpg` | gallery: Up close | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
-| `g01-front.jpg` | rail and front piece | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
-| `g01-side.jpg` | not used by Hangline (Turnrail's view) | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | none |
-| `g01-worn.jpg` | gallery: Worn | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
-| `g01b-back.jpg` | gallery: Back | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
-| `g01b-close.jpg` | gallery: Up close | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
-| `g01b-front.jpg` | rail and front piece | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, aligned to g01-front |
-| `g01b-side.jpg` | not used by Hangline (Turnrail's view) | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | none |
-| `g01b-worn.jpg` | gallery: Worn | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, cropped [0, 30, 784, 1168] |
-| `g02-back.jpg` | gallery: Back | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
-| `g02-close.jpg` | gallery: Up close | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
-| `g02-front.jpg` | rail and front piece | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
-| `g02-side.jpg` | not used by Hangline (Turnrail's view) | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | none |
-| `g02-worn.jpg` | gallery: Worn | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
-| `g03-back.jpg` | gallery: Back | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
-| `g03-close.jpg` | gallery: Up close | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
-| `g03-front.jpg` | rail and front piece | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
-| `g03-side.jpg` | not used by Hangline (Turnrail's view) | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | none |
-| `g03-worn.jpg` | gallery: Worn | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
-| `g04-back.jpg` | gallery: Back | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
-| `g04-close.jpg` | gallery: Up close | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
-| `g04-front.jpg` | rail and front piece | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
-| `g04-side.jpg` | not used by Hangline (Turnrail's view) | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | none |
-| `g04-worn.jpg` | gallery: Worn | AI-generated by Ramin with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
-| `g05-back.png` | gallery: Back | AI-generated by Ramin: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point, colour matched to its front |
-| `g05-close.png` | gallery: Up close | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
-| `g05-front.png` | rail and front piece | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
-| `g05-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file carries no manifest and no tool's name | none |
-| `g05-worn.png` | gallery: Worn | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out |
-| `g05b-back.png` | gallery: Back | AI-generated by Ramin: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out, own hook removed above the hook point, colour matched to its front |
-| `g05b-close.png` | gallery: Up close | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
-| `g05b-front.png` | rail: second colour, and front piece | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point, aligned to g05-front |
-| `g05b-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file carries no manifest and no tool's name | none |
-| `g05b-worn.png` | gallery: Worn | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out |
-| `g06-back.png` | gallery: Back | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
-| `g06-close.png` | gallery: Up close | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
-| `g06-front.png` | rail and front piece | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point |
-| `g06-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file names xAI, with no C2PA manifest | none |
-| `g06-worn.png` | gallery: Worn | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out |
-| `g07-back.png` | gallery: Back | AI-generated by Ramin: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point, colour matched to its front |
-| `g07-close.png` | gallery: Up close | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
-| `g07-front.png` | rail and front piece | AI-generated by Ramin: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point |
-| `g07-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none |
-| `g07-worn.png` | gallery: Worn | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out |
-| `g08-back.png` | gallery: Back | AI-generated by Ramin: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out, own hook removed above the hook point, colour matched to its front |
-| `g08-close.png` | gallery: Up close | AI-generated by Ramin: the file names xAI, with no C2PA manifest | none (already square) |
-| `g08-front.png` | rail and front piece | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point |
-| `g08-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | none |
-| `g08-worn.png` | gallery: Worn | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out |
-| `g09-back.png` | gallery: Back | AI-generated by Ramin: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point, colour matched to its front |
-| `g09-close.png` | gallery: Up close | AI-generated by Ramin: the file names xAI, with no C2PA manifest | none (already square) |
-| `g09-front.png` | rail and front piece | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point |
-| `g09-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file carries no manifest and no tool's name | none |
-| `g09-worn.png` | gallery: Worn | AI-generated by Ramin: the file carries no manifest and no tool's name | cut out |
-| `g10-back.png` | gallery: Back | AI-generated by Ramin: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out, own hook removed above the hook point, colour matched to its front |
-| `g10-close.png` | gallery: Up close | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
-| `g10-front.png` | rail and front piece | AI-generated by Ramin: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out, own hook removed above the hook point |
-| `g10-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file carries no manifest and no tool's name | none |
-| `g10-worn.png` | gallery: Worn | AI-generated by Ramin: the file carries no manifest and no tool's name | cut out |
-| `g11-back.png` | gallery: Back | AI-generated by Ramin: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out, own hook removed above the hook point, colour matched to its front |
-| `g11-close.png` | gallery: Up close | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
-| `g11-front.png` | rail and front piece | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
-| `g11-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none |
-| `g11-worn.png` | gallery: Worn | AI-generated by Ramin: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out |
-| `g12-back.png` | gallery: Back | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point, colour matched to its front |
-| `g12-close.png` | gallery: Up close | AI-generated by Ramin: the file names xAI, with no C2PA manifest | none (already square) |
-| `g12-front.png` | rail and front piece | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point |
-| `g12-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file carries no manifest and no tool's name | none |
-| `g12-worn.png` | gallery: Worn | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out |
-| `g13-back.png` | gallery: Back | AI-generated by Ramin: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point, the clip hanger's bar and rods kept by a `keep` box in `set.json`, colour matched to its front |
-| `g13-close.png` | gallery: Up close | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
-| `g13-front.png` | rail and front piece | AI-generated by Ramin: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point, the clip hanger's bar and rods kept by a `keep` box in `set.json` |
-| `g13-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file carries no manifest and no tool's name | none |
-| `g13-worn.png` | gallery: Worn | AI-generated by Ramin: the file carries a C2PA manifest | cut out |
-| `g14-back.png` | gallery: Back | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, the clip hanger's bar and rods kept by a `keep` box in `set.json`, colour matched to its front |
-| `g14-close.png` | gallery: Up close | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
-| `g14-front.png` | rail and front piece | AI-generated by Ramin: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, the clip hanger's bar and rods kept by a `keep` box in `set.json` |
-| `g14-side.png` | not used by Hangline (Turnrail's view) | AI-generated by Ramin: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | none |
-| `g14-worn.png` | gallery: Worn | AI-generated by Ramin: the file names xAI, with no C2PA manifest | cut out |
+| `a01-close.png` | gallery: Up close | AI-generated; the file names xAI and Adobe but carries no C2PA manifest (a 4096 px PNG, re-saved) | centre square crop |
+| `a01-top.png` | tray | AI-generated; the file names xAI and Adobe but carries no C2PA manifest (a 4096 px PNG, re-saved) | cut out |
+| `a02-close.jpg` | gallery: Up close | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, centre square crop |
+| `a02-top.jpg` | tray | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
+| `a03-close.jpg` | gallery: Up close | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
+| `a03-top.jpg` | tray | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
+| `a04-close.jpg` | gallery: Up close | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
+| `a04-top.jpg` | tray | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
+| `a05-close.png` | gallery: Up close | AI-generated: the file carries no manifest and no tool's name | none (already square) |
+| `a05-top.png` | tray | AI-generated: the file names xAI, with no C2PA manifest | cut out |
+| `a06-close.png` | gallery: Up close | AI-generated: the file carries no manifest and no tool's name | none (already square) |
+| `a06-top.png` | tray | AI-generated: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out |
+| `g01-back.jpg` | gallery: Back | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
+| `g01-close.jpg` | gallery: Up close | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
+| `g01-front.jpg` | rail and front piece | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
+| `g01-worn.jpg` | gallery: Worn | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
+| `g01b-back.jpg` | gallery: Back | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
+| `g01b-close.jpg` | gallery: Up close | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
+| `g01b-front.jpg` | rail and front piece | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, aligned to g01-front |
+| `g01b-worn.jpg` | gallery: Worn | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, cropped [0, 30, 784, 1168] |
+| `g02-back.jpg` | gallery: Back | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
+| `g02-close.jpg` | gallery: Up close | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
+| `g02-front.jpg` | rail and front piece | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
+| `g02-worn.jpg` | gallery: Worn | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
+| `g03-back.jpg` | gallery: Back | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
+| `g03-close.jpg` | gallery: Up close | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
+| `g03-front.jpg` | rail and front piece | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
+| `g03-worn.jpg` | gallery: Worn | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
+| `g04-back.jpg` | gallery: Back | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
+| `g04-close.jpg` | gallery: Up close | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | centre square crop |
+| `g04-front.jpg` | rail and front piece | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
+| `g04-worn.jpg` | gallery: Worn | AI-generated with Grok (xAI): the file carries a C2PA manifest marked `trainedAlgorithmicMedia` | cut out |
+| `g05-back.png` | gallery: Back | AI-generated: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point, colour matched to its front |
+| `g05-close.png` | gallery: Up close | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
+| `g05-front.png` | rail and front piece | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
+| `g05-worn.png` | gallery: Worn | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out |
+| `g05b-back.png` | gallery: Back | AI-generated: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out, own hook removed above the hook point, colour matched to its front |
+| `g05b-close.png` | gallery: Up close | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
+| `g05b-front.png` | rail: second colour, and front piece | AI-generated: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point, aligned to g05-front |
+| `g05b-worn.png` | gallery: Worn | AI-generated: the file names xAI, with no C2PA manifest | cut out |
+| `g06-back.png` | gallery: Back | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, colour matched to its front |
+| `g06-close.png` | gallery: Up close | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
+| `g06-front.png` | rail and front piece | AI-generated: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point |
+| `g06-worn.png` | gallery: Worn | AI-generated: the file names xAI, with no C2PA manifest | cut out |
+| `g07-back.png` | gallery: Back | AI-generated: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point, colour matched to its front |
+| `g07-close.png` | gallery: Up close | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
+| `g07-front.png` | rail and front piece | AI-generated: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point |
+| `g07-worn.png` | gallery: Worn | AI-generated: the file names xAI, with no C2PA manifest | cut out |
+| `g08-back.png` | gallery: Back | AI-generated: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out, own hook removed above the hook point, colour matched to its front |
+| `g08-close.png` | gallery: Up close | AI-generated: the file names xAI, with no C2PA manifest | none (already square) |
+| `g08-front.png` | rail and front piece | AI-generated: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point |
+| `g08-worn.png` | gallery: Worn | AI-generated: the file names xAI, with no C2PA manifest | cut out |
+| `g09-back.png` | gallery: Back | AI-generated: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point, colour matched to its front |
+| `g09-close.png` | gallery: Up close | AI-generated: the file names xAI, with no C2PA manifest | none (already square) |
+| `g09-front.png` | rail and front piece | AI-generated: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point |
+| `g09-worn.png` | gallery: Worn | AI-generated: the file carries no manifest and no tool's name | cut out |
+| `g10-back.png` | gallery: Back | AI-generated: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out, own hook removed above the hook point, colour matched to its front |
+| `g10-close.png` | gallery: Up close | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
+| `g10-front.png` | rail and front piece | AI-generated: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out, own hook removed above the hook point |
+| `g10-worn.png` | gallery: Worn | AI-generated: the file carries no manifest and no tool's name | cut out |
+| `g11-back.png` | gallery: Back | AI-generated: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out, own hook removed above the hook point, colour matched to its front |
+| `g11-close.png` | gallery: Up close | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
+| `g11-front.png` | rail and front piece | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point |
+| `g11-worn.png` | gallery: Worn | AI-generated: the file carries a C2PA manifest marked `trainedAlgorithmicMedia`, naming no tool | cut out |
+| `g12-back.png` | gallery: Back | AI-generated: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point, colour matched to its front |
+| `g12-close.png` | gallery: Up close | AI-generated: the file names xAI, with no C2PA manifest | none (already square) |
+| `g12-front.png` | rail and front piece | AI-generated: the file names xAI, with no C2PA manifest | cut out, own hook removed above the hook point |
+| `g12-worn.png` | gallery: Worn | AI-generated: the file names xAI, with no C2PA manifest | cut out |
+| `g13-back.png` | gallery: Back | AI-generated: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point, the clip hanger's bar and rods kept by a `keep` box in `set.json`, colour matched to its front |
+| `g13-close.png` | gallery: Up close | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
+| `g13-front.png` | rail and front piece | AI-generated: the file carries no manifest and no tool's name | cut out, own hook removed above the hook point, the clip hanger's bar and rods kept by a `keep` box in `set.json` |
+| `g13-worn.png` | gallery: Worn | AI-generated: the file carries a C2PA manifest | cut out |
+| `g14-back.png` | gallery: Back | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, the clip hanger's bar and rods kept by a `keep` box in `set.json`, colour matched to its front |
+| `g14-close.png` | gallery: Up close | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | none (already square) |
+| `g14-front.png` | rail and front piece | AI-generated: the file carries a C2PA manifest that names xAI and marks it `trainedAlgorithmicMedia` | cut out, own hook removed above the hook point, the clip hanger's bar and rods kept by a `keep` box in `set.json` |
+| `g14-worn.png` | gallery: Worn | AI-generated: the file names xAI, with no C2PA manifest | cut out |
 
-### The places (2026-11-10)
+## Your own pictures
 
-Every place has its own pictures now: 14 garments (one of them, g05, in two colours) and 6 accessories. There are no stand-ins. The seventh accessory, a07, was removed on Ramin's decision: his image tool's limit came first, and he said it is no longer needed ("بجز اکسسوری آخری که خوردم به لیمیت و دیگه نیازی بهش نیست"). Its data and its place on the tray are gone, and the garments that led to it in "wear it with" now lead to another accessory.
+The rail needs a straight-on photograph of each garment on a hanger, on a plain backdrop. Put your pictures in `photos-source/` (or point `HANGLINE_PHOTOS` at a folder), named like the demo's (`g01-front.jpg`, `g01-back.jpg`, `a01-top.png` and so on), list them in `scripts/photos/catalogue.json`, then run:
 
-Not made in this batch, so used as they were: the five fronts that were to be enlarged (g01, g01b, g02, g03, g04 at 784 × 1168) and the five remakes asked for at P1 (g01-back, g01b-back, g04-back, g04-side, a02-close).
+    python -m venv photos-work/.venv
+    photos-work/.venv/Scripts/python.exe -m pip install -r scripts/photos/requirements.txt
+    photos-work/.venv/Scripts/python.exe scripts/photos/pipeline.py
+    photos-work/.venv/Scripts/python.exe scripts/photos/export.py
 
-**When new pictures land** in `C:\Ramin\irinlayer\Temp\garments\` under their planned names, one command switches each of those slots to its own pictures and its own planned data (`scripts/photos/catalogue.json`), with no code change:
-
-    photos-work/.venv/Scripts/python.exe scripts/photos/pipeline.py && photos-work/.venv/Scripts/python.exe scripts/photos/export.py
-
-The whole order of work after that (the stills, the flows, the commit and a new ZIP) and what to check is in `docs/NEW-PICTURES.md`.
-
-(The venv holds Pillow 13 for AVIF: `python -m venv photos-work/.venv` and `photos-work/.venv/Scripts/python.exe -m pip install "pillow>=11.3" numpy scipy opencv-python-headless`.)
+(On macOS or Linux the venv's Python is `photos-work/.venv/bin/python`.) `scripts/photos/audit_edges.py` then writes 300% crops of every cut-out's edge on each ground it meets, so you can see a fringe before a shopper does.

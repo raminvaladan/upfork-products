@@ -4,7 +4,7 @@
 // beside it. The header never moves; the room pans between the stations.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-// the component brings its own styles: a stylesheet nothing imports is left out by UpFork's importer (P7)
+// the component brings its own styles: a stylesheet nothing imports is left out by UpFork's importer
 import "./hangline.css";
 import { AddToBagPill, BagDrawer, nudgeSizes, Price, SizeGuide, SizeTiles, Swatches } from "./buy";
 import { DetailPanel, type View } from "./detail";
@@ -72,7 +72,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
 
   // where the component starts: a still for review, or the host's choice. The address bar is read after
   // hydration (below): the server, prerendering the page, cannot see it, and the first render on the client
-  // must be the server's (a deep link failed hydration in StrictMode, P7, LESSONS 65).
+  // must be the server's (a deep link failed hydration in StrictMode).
   const initial = useMemo(() => {
     const slug: string | null = props.openSlug ?? props.defaultOpenSlug ?? null;
     const gi = slug ? garments.findIndex((g) => g.slug === slug) : -1;
@@ -138,7 +138,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
   const phone = mode === "phone";
   // The room is laid out only from a scene measured in the layout it will be drawn in. The first measurement
   // of a phone is made in the server's wide layout: drawing the room from it cost a whole render of every
-  // piece, thrown away a moment later (P6: about 330 ms with a 4x slower CPU). Instead the scene is measured
+  // piece, thrown away a moment later (about 330 ms with a 4x slower CPU). Instead the scene is measured
   // again as soon as the measured mode is in the page, before it paints.
   const layoutKey = `${mode}|${short ? "true" : ""}`;
   const g = useMemo(() => (scene && scene.w > 0 && scene.layout === layoutKey ? roomBox(scene.w, scene.h, mode, loop ? garments.length - 2 : Infinity) : null), [scene, mode, layoutKey, loop, garments.length]);
@@ -367,7 +367,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
     if (accPhase === "opening") accRef.current?.querySelector<HTMLElement>(".hl-back")?.focus({ preventScroll: true });
   }, [accPhase]);
 
-  // The tray's pictures are not part of the first view (P6): they load when the shopper heads for the tray
+  // The tray's pictures are not part of the first view: they load when the shopper heads for the tray
   // (hover, focus or touch on the switch, or a piece's detail, where "wear it with" leads there). The pan
   // waits until they are decoded, at most TRAY_WAIT_MS, so the tray arrives whole, never drawn in pieces.
   const [trayWanted, setTrayWanted] = useState(false);
@@ -590,7 +590,7 @@ export default function Hangline(props: HanglineProps & { barExtra?: ReactNode }
   const lampRaw = g ? lampAt(g) : { x: 0, y: 0 };
   const lamp = g && props.dir === "rtl" ? { x: g.stageW - lampRaw.x, y: lampRaw.y } : lampRaw;
   const style = {
-    // the accent is the stylesheet's own unless the host sets one (polish: a brass note in the Gallery look)
+    // the accent is the stylesheet's own (a brass note) unless the host sets one
     ...(accent ? { "--hl-accent": accent } : {}),
     "--hl-pan-ms": `${reduced ? 0 : PAN_MS}ms`,
     ...(props.wall?.src ? { "--hl-wall-src": `url(${props.wall.src})` } : {}),
