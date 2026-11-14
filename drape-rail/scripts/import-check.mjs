@@ -48,6 +48,20 @@ function walk(dir) {
 walk(project);
 
 const plan = planImport(entries, { kind: "component" });
+
+// --save-json=<file>: the plan as the editor saves it (source-editor.tsx inputOf), for the site's own save check,
+// RegistryCode.Analyze, which neither this planner, the scan nor the build runs (it refused a global rule in a demo
+// stylesheet that all three passed)
+const saveArg = args.find((a) => a.startsWith("--save-json="));
+if (saveArg) {
+  const types = { webp: "image/webp", avif: "image/avif", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", svg: "image/svg+xml", gif: "image/gif", woff2: "font/woff2", woff: "font/woff", mp4: "video/mp4", webm: "video/webm" };
+  writeFileSync(saveArg.slice("--save-json=".length), JSON.stringify({
+    files: plan.files.map((f) => ({ path: f.path, content: f.content, demoOnly: Boolean(f.demoOnly) })),
+    demos: plan.demos.map((d) => ({ name: d.name, code: d.code, layout: d.look?.look?.layout ?? null, background: d.look?.look?.background ?? null, padding: d.look?.look?.padding ?? null })),
+    styles: plan.styles?.content ?? "",
+    assets: plan.assets.map((a) => ({ path: a.path, sha256: a.sha256, size: a.size, kind: a.kind, contentType: types[a.path.split(".").pop().toLowerCase()] ?? "application/octet-stream" })),
+  }));
+}
 const total = plan.files.reduce((sum, f) => sum + f.content.length, 0);
 const biggest = [...plan.files].sort((a, b) => b.content.length - a.content.length)[0];
 console.log(JSON.stringify({

@@ -7,16 +7,14 @@
   --hl-text: "Hanken Grotesk Variable", "Segoe UI", sans-serif;
 }
 
-html,
-body {
-  margin: 0;
-  background: #eee8de;
-}
+/* The page itself (its margin, its background) is the host's: a rule on html or body would restyle every page of
+   a buyer's site, and UpFork refuses it (styles-global). The demo app sets them on its own <body>. */
 
 /* the full store: one window tall, so the room fills it; on a phone it grows with its content */
 .ell-page {
   height: 100vh;
   height: 100svh;
+  background: #eee8de;
 }
 
 .ell-page[data-theme="dark"] {

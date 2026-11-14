@@ -899,6 +899,10 @@ Ramin's listing values, verbatim request: «اوکی آمادش کن مقادی�
   - the README has today's numbers, and no longer points at docs or checks that do not ship;
   - the listing text no longer calls the phone's button a pill, says 24 to 104 ms, and says what the accessories' pictures are.
 
+## The site refused the save: styles-global (2026-11-14)
+
+Ramin imported `drape-rail.zip` (903a21a0…) and the editor stopped the save: `components/ellund/ellund.css:10:1 "html" styles every page of the buyer's site, not just your component`. The site's own save check (`RegistryCode.Analyze`, run on the importer's plan through a test in the site's domain tests) found that one problem on the whole ZIP and no other. The demo store's `html, body` rule is gone: the page's margin and background are the demo app's own (`app/layout.tsx`) and the harness's, and `.ell-page` has its own background. The check now finds 0 problems (LESSONS 85).
+
 ## For Ramin: choices made without asking, each easy to undo
 
 - **The listing:**
@@ -963,4 +967,4 @@ Ramin's listing values, verbatim request: «اوکی آمادش کن مقادی�
 - no real phone;
 - the P6 figures were not measured again after P7 on a quiet machine. The CPU stood at 94–100% from other work, and runs on it gave phone figures of 2 to 10 s that say nothing;
 
-**Lessons:** 83 in all (seven in P7: 61–67, eight in P8: 68–75, seven in the polish round: 76–82, one at the listing prep: 83).
+**Lessons:** 85 in all (seven in P7: 61–67, eight in P8: 68–75, seven in the polish round: 76–82, three at the listing: 83–85).
