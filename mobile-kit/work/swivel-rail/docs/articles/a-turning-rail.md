@@ -82,7 +82,7 @@ const ptPerCm = Math.min(cap, room / longestCm);
 const hf = (lengthCm * ptPerCm) / (1 - hookY); // hookY: where the hook sits in the picture, 0..1
 ```
 **Check:** put a cropped cardigan (about 48 cm) beside a slip dress (about 118 cm) on the rail: the dress's hem hangs about 2.5 times as far below its hook as the cardigan's.
-**Applies to:** other: product pictures from an AI image tool or a catalogue, drawn at scale (seen in React Native 0.86)
+**Applies to:** other: product pictures from an AI image tool or a catalogue drawn at scale (seen in React Native 0.86)
 **I assumed:** the pictures' own scale would carry the garments' sizes onto the rail.
 **What happened:** every prompt asked for the garment and its hanger to fill about 85% of the picture's height, as catalogue photographs do, so a cropped mohair cardigan (about 48 cm on its hanger) and a midi slip dress (about 118 cm) arrived the same height. Drawn as they came, fifteen different pieces would have read as one length.
 **The fix:** each garment carries `length` in cm (hanger to hem); the rail's `ptPerCm` is chosen so the longest fits, at most 3 pt per cm on a phone, and every picture of a piece is scaled from that length.
@@ -511,7 +511,7 @@ const tick = (t) => {
 // plus PerformanceObserver({ type: 'long-animation-frame' }) overlapping those frames
 ```
 **Check:** run the same move twice in a row: the medians agree, and none is near 0 ms (a second sampler halves every interval).
-**Applies to:** other: Chrome's long-animation-frame entries, any requestAnimationFrame sampler
+**Applies to:** other: Chrome's long-animation-frame entries, other: any requestAnimationFrame sampler
 **I assumed:** a requestAnimationFrame sampler per move, and the review server as it was, would give the numbers.
 **What happened:** a second sampler loop left running from the move before halved every interval, giving medians near 0 ms; idle frames between moves diluted the percentiles; and the review server sent the JavaScript uncompressed (2 MB, where a site sends 472 KB), so the first view on fast 4G read 3.1–3.5 s.
 **The fix:** one sampler per run; only frames where the rail's position, the sheet's rise or the bag copy's time changed; long frames from `long-animation-frame` entries that overlap them; React renders counted through a test hook; idle checked as animation frames and DOM changes over 4 s after every timer; and a small Node server that gzips, keyed by the file's time.
@@ -529,7 +529,7 @@ for (let k = 0; k < 6; k++) for (const b of k % 2 ? [B, A] : [A, B]) results[b].
 const median = (xs) => xs.slice().sort((a, b) => a - b)[xs.length >> 1];
 ```
 **Check:** run the same build as both A and B: at 1× CPU the medians agree run to run; if they do not, the machine is too busy for that rate.
-**Applies to:** other: Chrome DevTools CPU throttling, Puppeteer or Playwright performance runs
+**Applies to:** other: Chrome DevTools CPU throttling, other: Puppeteer or Playwright performance runs
 **I assumed:** one run of each build at 4× CPU slowdown would show which was faster.
 **What happened:** while another test suite held the machine at 42–63% load, single 4× runs of the same arrow step swung from 82 to 484 ms.
 **The fix:** a paired runner alternates before and after at each CPU rate and reports medians; at 1× they agreed run to run, and the 4× rows are reported as ranges, not a verdict.

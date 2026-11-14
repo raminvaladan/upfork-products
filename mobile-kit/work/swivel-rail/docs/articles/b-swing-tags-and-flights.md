@@ -1,5 +1,5 @@
 ---
-title: "Swing tags and a flight off the hook in React Native: hit-testing by outline, shared elements, web traps"
+title: "Swing tags and a flight off the hook in React Native: outline hit-tests, shared elements, web traps"
 type: behind-the-build
 summary: "How Turnrail shows a price only where you point, by each picture's outline, flies a garment off its hook into a sheet and into the bag drawn once in every frame, and what React Native Web hides."
 ---
@@ -29,7 +29,7 @@ const full = f.theta < 45 ? 1 : 0;
 const shown = full || (i === hover && grow > 0.001);
 ```
 **Check:** at rest exactly one tag shows; with the mouse on each of 14 pieces in turn, each shows its own tag and no other, and none shows while the rail moves.
-**Applies to:** other: any carousel or rail of products with price labels (seen in React Native 0.86 and React Native Web 0.21)
+**Applies to:** react-native-web@>=0.21 <0.22, other: any product carousel or rail with price labels (seen in React Native 0.86)
 **I assumed:** every garment should carry its price on the rail, the bunches' tags stepping down in columns at the rail's ends.
 **What happened:** the developer, on seeing it, said no label needs to show on every piece: show a garment's price when the mouse comes over it. A ladder of fourteen prices drew the eye away from the garments, and its layout (columns per piece and per screen size, fixed through every move) was the hardest part of the tags.
 **The fix:** at rest only the front piece's full tag; any other piece's price only while it is pointed at, one at a time, handed over from piece to piece in the same frame, and gone 220 ms after the pointer leaves. The column ladder was removed entirely.
@@ -430,15 +430,13 @@ Each garment ships its pictures for 1×, 2× and 3× screens (`g01-front-rail.we
 **Rule:** If an asset check reports missing-file for pictures that Metro bundles fine from @2x and @3x files alone, add the 1× base file; requiring the @2x name itself fails in Metro.
 **Snippet:**
 ```ts
-// before: only density files on disk, required by the base name
-// assets/garments/g01-front-rail@2x.webp, g01-front-rail@3x.webp
-const rail = require('../assets/garments/g01-front-rail.webp'); // Metro finds @2x; a checker does not
-// after: the base file as well (also right for 1x screens)
-// assets/garments/g01-front-rail.webp, g01-front-rail@2x.webp, g01-front-rail@3x.webp
+// before: only the 2x and 3x copies on disk, required by the base name
+const rail = require('../assets/garments/g01-front-rail.webp'); // Metro finds the 2x copy; a checker does not
+// after: assets/garments/g01-front-rail.webp beside its 2x and 3x copies (also right for 1x screens)
 ```
 **Check:** run the product's checker (here UpFork's mobile kit check, `npm run check`): no missing-file report; the web export loads every density.
 **Applies to:** expo@>=57 <58, other: UpFork's mobile kit and import (2026-11)
-**I assumed:** a 2× and a 3× picture with no 1× file were enough: `require('x.webp')` resolves to `x@2x.webp` in Metro, and the web export built.
+**I assumed:** a 2× and a 3× picture with no 1× file were enough: `require('x.webp')` resolves to the `@2x` copy in Metro, and the web export built.
 **What happened:** UpFork's mobile check (and its import, which reports the same codes) said `missing-file` on every rail picture: it checks that the named file exists. Requiring the `@2x` name directly fails in Metro instead (`UnableToResolveError`). A second report, `demo-export`, came from generated data kept under `demos/`, which the rule reads as screens.
 **The fix:** the export writes the 1× file beside the 2× and 3× files, and the demo data moved to `lib/demo-garments.ts`.
 **Evidence:** the check passed: no rule problems, no type errors, 444 KB of JavaScript gzipped (commit ac5146e).

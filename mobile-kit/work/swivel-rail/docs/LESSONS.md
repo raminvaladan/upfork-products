@@ -732,3 +732,9 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
   The upload's malware scan runs only on the server.
 - **Done for Turnrail:** `save-plan.mts` writes what the form would send for the ZIP (UpFork's own planner), and a temporary test runs those checks on it (`save-check.md`). The listing ZIP (`563218a1…`) gave 21 files, 3 demos, 295 of 295 assets inspected, and no problems, so nothing changed.
 - **Do:** before saying a ZIP is ready to import, run the server's save checks on it, not only the planner.
+
+### 92. UpFork's article save: density file names read as e-mails, and Applies to is read part by part (kind: tools)
+
+- **Happened (publishing the two articles, 2026-11-14):** `update_article` refused article (b) whole: a file name like `g01-front-rail@2x.webp` (or `x@2x.webp`) "has an e-mail address" in it. Article (a) saved, but with three problems: every comma-separated part of an **Applies to** line must be `name@range` or start with `other:`, so `other: a, b` fails on `b`. And (b) then had one `other:` entry over the 100-character limit.
+- **Fix:** write the density copies as "its 2x and 3x copies", or a bare `@2x` after a space (the site took those); give each part after a comma its own `other:`, or drop the comma; keep each `other:` entry to 100 characters. An article title is at most 100 characters too, so (b)'s was cut from 104 to 99.
+- **Do:** before `update_article`, check every Applies to line part by part, keep `other:` entries under 100 characters, and write no `word@word.ext` anywhere in the text. A refused save changes nothing, and each attempt resends the whole body (about 50 KB here).

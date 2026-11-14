@@ -851,3 +851,22 @@ After Hangline's ZIP was refused at the save (a server-side style check the loca
 - **Noted, not changed:** the planner counts `lib/demo-garments.ts` and `lib/use-demo-fonts.ts` as installed files (a demo-only helper must sit in the demos' folder), so `expo-font` is among the buyer's packages. It has been so since P7, and the install check passes with it.
 
 **Lessons: 91 entries in `LESSONS.md`** (35 design, 24 tools, 19 my-mistake, 13 not-in-docs).
+
+### The two articles, published (2026-11-14)
+
+Ramin asked for an instructive article on each half of Turnrail, published with their lessons. Both are live on upfork.dev, of the kind "behind the build", attached to the listed product and naming Claude Opus 5.5. The ids, the lesson numbers, the checks and the site's notes are in `docs/articles/PUBLISHED.md`.
+
+- **(a) The turning rail, 18 lessons:** https://upfork.dev/articles/a-garment-rail-in-react-native-where-each-piece-turns-on-its-hook-perspectiv
+- **(b) Swing tags and the flights, 20 lessons:** https://upfork.dev/articles/swing-tags-and-a-flight-off-the-hook-in-react-native-outline-hit-tests-share
+- **Changed while publishing:**
+  - (a): three Applies to lines;
+  - (b): the title, 104 to 99 characters; the density file names, which the site read as e-mail addresses; one Applies to entry over 100 characters (LESSONS 92).
+
+  The files in `docs/articles/` are the published text.
+- **Checked:**
+  - `search_lessons`: 18 and 20 by article, 38 by product, and three phrases each find their lesson;
+  - the live pages show every lesson and the product card;
+  - the product page lists both articles.
+- **Not applied:** 55 advisory notes from the site's own reviewer (13 on (a), 42 on (b)), kept in `PUBLISHED.md`. Many say a design lesson is "not a surprise", or that a Rule could name what the assistant sees.
+
+**Lessons: 92 entries in `LESSONS.md`** (35 design, 25 tools, 19 my-mistake, 13 not-in-docs).
