@@ -720,3 +720,15 @@ Floodlit's and Pacewall's pipelines matte with PyMatting. It is not installed in
 - **Happened:** 4 comments named Ramin, 1 cited the supervisor, 3 pointed at `work/` scripts, and 92 cited the build's notes (LESSONS N, §N, VN). They were all in the listed code and about to be in the public repo, which no other public component does.
 - **Fix:** cleaned in the product (`d93b88d`, `5c06d51`), so the listing and the public copy stay byte for byte the same. A grep over the shipped files now finds none.
 - **Do:** write a comment for whoever reads the shipped file: say what and why in its own words, and keep the history (who chose, which note) in the notes.
+
+### 91. The importer's "0 problems" is not the site's save: run the server's checks too (kind: tools)
+
+- **Happened (to Hangline, 2026-11-14):** its ZIP planned with 0 problems, then the editor refused the save. A stylesheet rule on `html` failed the server's `styles-global` check (`RegistryStyles.cs`), which none of the local tools run: the planner, the builder and its scan.
+- **For a mobile product the save runs:**
+  - every asset's upload inspection (`RegistryAssets.Inspect`: format by its bytes, size per format, picture size);
+  - the save's kind check;
+  - `MobileCode.Analyze` (paths, counts, lengths, demos, imports, the kit's code rules).
+
+  The upload's malware scan runs only on the server.
+- **Done for Turnrail:** `save-plan.mts` writes what the form would send for the ZIP (UpFork's own planner), and a temporary test runs those checks on it (`save-check.md`). The listing ZIP (`563218a1…`) gave 21 files, 3 demos, 295 of 295 assets inspected, and no problems, so nothing changed.
+- **Do:** before saying a ZIP is ready to import, run the server's save checks on it, not only the planner.

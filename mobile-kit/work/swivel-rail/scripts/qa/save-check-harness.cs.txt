@@ -1,0 +1,57 @@
+using System.Text.Json;
+using Upfork.Domain.Delivery;
+
+namespace Upfork.Domain.Tests;
+
+/// <summary>
+/// TEMPORARY (swivel-rail listing check, 2026-11-14): the backend's save checks for a mobile product, run on what the
+/// site's form would send for a ZIP (save-plan.mts writes it). Every asset goes through the upload's inspection
+/// (RegistryAssets.Inspect, then the save's kind check), and the whole through MobileCode.Analyze, as
+/// SourceCodeService.SaveAsync does. Runs only when UPFORK_SAVE_PLAN names the plan; writes UPFORK_SAVE_OUT.
+/// </summary>
+public class TempMobileSaveHarness
+{
+    private sealed record PlanFile(string Path, string Content, bool DemoOnly);
+    private sealed record PlanDemo(string Name, string Code);
+    private sealed record PlanAsset(string Path, string Sha256, long Size, string? File);
+    private sealed record Plan(PlanFile[] Files, PlanDemo[] Demos, PlanAsset[] Assets);
+
+    [Fact]
+    public void Save_checks_on_a_planned_zip()
+    {
+        var planPath = Environment.GetEnvironmentVariable("UPFORK_SAVE_PLAN");
+        var outPath = Environment.GetEnvironmentVariable("UPFORK_SAVE_OUT");
+        if (string.IsNullOrEmpty(planPath) || string.IsNullOrEmpty(outPath))
+            return;
+        var plan = JsonSerializer.Deserialize<Plan>(File.ReadAllText(planPath), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        var lines = new List<string>();
+        var assets = new List<SourceAsset>();
+        foreach (var a in plan.Assets)
+        {
+            if (a.File is null)
+            {
+                lines.Add($"upload: {a.Path}: no file");
+                continue;
+            }
+            var bytes = File.ReadAllBytes(a.File);
+            var inspection = RegistryAssets.Inspect(Path.GetFileName(a.Path), bytes, bytes.Length, complete: true);
+            if (inspection.Problem is not null || inspection.Format is null)
+            {
+                lines.Add($"upload: {a.Path}: {inspection.Problem} {inspection.Hint}");
+                continue;
+            }
+            // The save's own check: the name says one kind, the content another.
+            if (RegistryAssets.FormatOf(RegistryAssets.Extension(a.Path)) is { } named && named.Kind != inspection.Format.Kind)
+                lines.Add($"save: {a.Path}: named a {named.Kind}, is a {inspection.Format.Kind}");
+            assets.Add(new SourceAsset(a.Path, a.Sha256, inspection.Format.Kind, inspection.Format.ContentType, bytes.Length, inspection.Width, inspection.Height));
+        }
+        var files = plan.Files.Select(f => new SourceFile(f.Path.Trim(), f.Content, f.DemoOnly)).ToList();
+        var demos = plan.Demos.Select(d => new SourceDemo(d.Name.Trim(), d.Code)).ToList();
+        var analysis = MobileCode.Analyze(files, demos, string.Empty, assets);
+        foreach (var p in analysis.Problems)
+            lines.Add($"save: {p.Code} {p.Severity} {p.File}:{p.Line}:{p.Column} {p.Message} | {p.Hint}");
+        lines.Insert(0, $"checked: {files.Count} files, {demos.Count} demos, {assets.Count} of {plan.Assets.Length} assets inspected; "
+                        + $"dependencies: {string.Join(", ", analysis.Dependencies)}; preview: {string.Join(", ", analysis.PreviewDependencies)}");
+        File.WriteAllLines(outPath, lines);
+    }
+}

@@ -836,3 +836,18 @@ Ramin, relayed: «در ریپو عمومی هم منتشرشون کن هر چی 
 - **free-components README:** Turnrail's row after Confirm Button's, and its section after Confirm Button's section: the picture, what it is (and that the pictures are AI-generated, not under MIT), the install line, the live preview and the source. The intro's counts are left to the supervisor. Previews: `.github/previews/turnrail-light.webp` and `turnrail-dark.webp`, 750 × 1624 like the other mobile ones (UpFork's builder's posters).
 
 **Lessons: 90 entries in `LESSONS.md`** (35 design, 23 tools, 19 my-mistake, 13 not-in-docs); this step's are 86–90.
+
+### The site's save checks on the ZIP (2026-11-14)
+
+After Hangline's ZIP was refused at the save (a server-side style check the local tools never run), the supervisor asked for the backend's whole save path to be run on Turnrail's ZIP.
+
+- **The path for a mobile product:** `ManagedProductsController.SaveSource`, then `SourceCodeService.SaveAsync`:
+  - the assets: uploaded, and the kind named matching the content;
+  - `MobileCode.Analyze`: files, demos, Styles (none for mobile), the assets' paths, count (300) and size (100 MB), imports, and the kit's rules;
+  - the preview font.
+
+  Before the save, every asset's upload runs `RegistryAssets.Inspect` (and a malware scan, server only).
+- **Run locally** (`scripts/qa/save-plan.mts` and a temporary test, `scripts/qa/save-check.md`) on `dist/swivel-rail.zip`, sha256 `563218a160c7b065f424f4c7fcc396917c14b09c7527f534df95ef58319c5ae2`: 21 files, 3 demos, 295 of 295 assets inspected, **no problems**. Nothing changed; that ZIP is the one to import.
+- **Noted, not changed:** the planner counts `lib/demo-garments.ts` and `lib/use-demo-fonts.ts` as installed files (a demo-only helper must sit in the demos' folder), so `expo-font` is among the buyer's packages. It has been so since P7, and the install check passes with it.
+
+**Lessons: 91 entries in `LESSONS.md`** (35 design, 24 tools, 19 my-mistake, 13 not-in-docs).
