@@ -7,3 +7,4 @@ scripts/check-words.mjs export-ignore
 scripts/import-check.mjs export-ignore
 photos-source/ export-ignore
 photos-work/ export-ignore
+scripts/ProductSaveCheck.cs export-ignore
