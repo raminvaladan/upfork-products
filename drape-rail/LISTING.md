@@ -39,3 +39,17 @@ What goes into Admin → New product for Hangline. Ramin lists it himself; nothi
   - The preview build, `builder/build.mjs` (with `PREVIEW_CACHE_DIR` outside the builder): **ok**, 607,565 bytes, four posters (`light`, `dark`, `page-light`, `page-dark`), in 61 s; the four are pixel-identical to the ZIP before's. The posters open on the `default` demo, the full store.
 - **Not proved locally: the builder's posters with the pictures in.** Their page is https and these local pictures are http, so Chrome blocks them as mixed content (Floodlit's lesson 71). The posters show the store with an empty rail: since commit `6baab68` a picture that fails is never drawn as a broken icon. On the site the pictures are https.
 - **Not run against this ZIP:** the catalog card, modal, full-page view and frames on the site itself. That needs the listing, which is Ramin's to make. Locally the same component passed UpFork's preview frame at 390 and 768 px with real scrollbars (`scripts/stills/everywhere.mjs`).
+
+## Articles on UpFork
+
+Published on 2026-11-14 through UpFork's MCP, both written with Claude Opus 5.5, kind behind-the-build, attached to `clothing-store-product-carousel-react`. The Markdown sent is in `docs/articles/` (left out of the ZIP).
+
+| Article | Lessons | Markdown |
+|---|---|---|
+| [Hangline: a 3D clothing rail in pure CSS, with one camera, swinging hangers and an endless rail](https://upfork.dev/articles/hangline-a-3d-clothing-rail-in-pure-css-with-one-camera-swinging-hangers-and) | 19, L-XWB9 to L-VETP | `docs/articles/a-rail-in-css-3d.md` |
+| [Cutting AI garment pictures so they hang true: a signed key, hook points and shadows for a CSS rail](https://upfork.dev/articles/cutting-ai-garment-pictures-so-they-hang-true-a-signed-key-hook-points-and-s) | 21, L-3MTC to L-QXZ6 | `docs/articles/b-pictures-that-hang-true.md` |
+
+Checked after publishing:
+- Each article page shows all its lessons and the product's card.
+- The product page links both articles.
+- `search_lessons` with the product's slug finds 40 lessons.

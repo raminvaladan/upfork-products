@@ -308,7 +308,7 @@ C = np.where(unknown[..., None], 0.35 * C + 0.65 * F, f)
 
 Three of those lines are there because the first version drew a fuzz.
 
-:::lesson{title="Alpha by colour projection gives backdrop noise a few per cent, and a blur spreads it: zero it within the noise" kind="my-mistake" by="ai" packages="other: per-pixel alpha estimation by colour projection (NumPy, OpenCV)"}
+:::lesson{title="Alpha by colour projection gives backdrop noise a few per cent, and a blur spreads it: zero it within the noise" kind="my-mistake" by="ai" packages="other: per-pixel alpha estimation by colour projection (NumPy and OpenCV)"}
 **Rule:** If a cut-out has a faint fuzz a few pixels wide on the opposite ground, backdrop noise got alpha: zero it within B's noise, smooth only inwards, clamp the edge colour both ways.
 **Snippet:**
 ```python
@@ -321,7 +321,7 @@ alpha = np.minimum(alpha, cv2.GaussianBlur(alpha, (0, 0), 0.55))
 C = np.clip(C, F - rim_allow, F + rim_allow)  # brighter is a halo at night, darker a line by day
 ```
 **Check:** Read a column of alpha values across the edge, over pixels that are plainly backdrop: they are 0.
-**Applies to:** other: per-pixel alpha estimation by colour projection (NumPy, OpenCV)
+**Applies to:** other: per-pixel alpha estimation by colour projection (NumPy and OpenCV)
 **I assumed:** pixels that are the backdrop project to alpha 0 anyway, so a light blur only smooths the outline.
 **What happened:** on the dark wall a yellow puffer's collar had a dark fuzz three pixels wide. The pixels there were the backdrop exactly (L* 70 to 73 against 70), but the projection gave each 1 to 10%, and the blur spread them by another pixel.
 **The fix:** a pixel within 7 RGB levels of the backdrop is backdrop, whatever the projection says. The outline is smoothed only inwards, `min(alpha, blur(alpha))`, and the edge colour is clamped both ways against the material inside: brighter would be a halo on the night wall, darker a line on the day wall.
@@ -330,7 +330,7 @@ C = np.clip(C, F - rim_allow, F + rim_allow)  # brighter is a halo at night, dar
 
 The second lesson about the edge was about `B` itself.
 
-:::lesson{title="Solve a cut-out's edge against the backdrop actually beside it, not the surface fitted to the whole frame" kind="my-mistake" by="ai" packages="other: per-pixel alpha estimation by colour projection (NumPy, OpenCV)"}
+:::lesson{title="Solve a cut-out's edge against the backdrop actually beside it, not the surface fitted to the whole frame" kind="my-mistake" by="ai" packages="other: per-pixel alpha estimation by colour projection (NumPy and OpenCV)"}
 **Rule:** If a cut-out keeps a grey rim where it met a shadow, a shaded gap or a vignette, B was the frame's fit: average B from nearby pixels clearly outside, the fit only where none is near.
 **Snippet:**
 ```python
@@ -346,7 +346,7 @@ trust = np.clip((wsum - 0.02) / 0.1, 0.0, 1.0)[..., None]
 B = trust * local + (1.0 - trust) * model_rgb.astype(np.float32)
 ```
 **Check:** Score every cut-out's outline (the audit below) before and after: the share of rim pixels that read as backdrop grey falls.
-**Applies to:** other: per-pixel alpha estimation by colour projection (NumPy, OpenCV)
+**Applies to:** other: per-pixel alpha estimation by colour projection (NumPy and OpenCV)
 **I assumed:** the fitted surface was the backdrop at every edge pixel, since it follows the frame's gradient.
 **What happened:** next to a cast shadow, a gap in shade or a vignette, the edge pixels are mixed with that darker grey, not with the fitted one. Solved against the fit, they kept part of the grey as garment colour, and showed as a grey rim. A fluffy mohair kept grey backdrop in its fuzz.
 **The fix:** solve the edge against the local backdrop, averaged from pixels clearly outside, and give a soft material a wider solved band (`band`), so the mohair's fuzz becomes lilac at partial alpha, not grey.
@@ -616,7 +616,7 @@ t.style.setProperty("mask-image", `url("${url}")`);
 
 Every picture is exported in WebP and AVIF at 480, 960 and 1600 px where the source is wider, and at the source's own width as the largest: never wider than the source. The first view asks for the 480 px file for a queued piece and the full size only as a piece starts towards the front. The companion article covers how.
 
-:::lesson{title="Pillow 11.1 cannot write AVIF ('Unknown feature avif'): Pillow 13 has AVIF built in, in a venv" kind="tools" by="ai" packages="other: Pillow 11.1.0 and 13.0.0, Python 3.13 on Windows"}
+:::lesson{title="Pillow 11.1 cannot write AVIF ('Unknown feature avif'): Pillow 13 has AVIF built in, in a venv" kind="tools" by="ai" packages="other: Pillow 11.1.0 and 13.0.0 with Python 3.13 on Windows"}
 **Rule:** If Pillow's features.check("avif") answers "Unknown feature 'avif'", the installed Pillow predates its AVIF support: install a newer Pillow in a venv, and leave the global Python alone.
 **Snippet:**
 ```python
@@ -627,7 +627,7 @@ print(__version__, features.check("avif"))   # 11.1.0 -> ValueError: Unknown fea
 print(__version__, features.check("avif"))   # 13.0.0 True
 ```
 **Check:** Run the export: every size has an .avif beside its .webp.
-**Applies to:** other: Pillow 11.1.0 and 13.0.0, Python 3.13 on Windows
+**Applies to:** other: Pillow 11.1.0 and 13.0.0 with Python 3.13 on Windows
 **I assumed:** an export script that calls `image.save(..., "AVIF")` would run with any recent Pillow.
 **What happened:** Pillow 11.1.0 gave `Unknown feature 'avif'`, and no AVIF encoder was on the system either.
 **The fix:** a venv with `pillow>=11.3`, which installed Pillow 13.0.0 with AVIF built in. Nothing global changed.

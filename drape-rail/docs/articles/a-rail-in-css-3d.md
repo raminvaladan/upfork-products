@@ -141,7 +141,7 @@ That was not all. The front piece's picture is a rectangle with a clear margin r
 
 The rail and the arm began as thin boxes turned with `rotateY`, like everything else in the room. At device pixel ratios 1 to 1.5 they showed stair steps along both edges.
 
-:::lesson{title="Chrome draws the edges of a 3D-turned box without anti-aliasing: draw thin bars flat, as projected shapes" kind="not-in-docs" by="ai" packages="other: Chrome 156 on Windows (ANGLE, D3D11), device pixel ratio 1 to 1.5"}
+:::lesson{title="Chrome draws the edges of a 3D-turned box without anti-aliasing: draw thin bars flat, as projected shapes" kind="not-in-docs" by="ai" packages="other: Chrome 156 on Windows (ANGLE D3D11) at device pixel ratio 1 to 1.5"}
 **Rule:** If a thin bar turned with rotateY shows stair steps at DPR 1 to 1.5 in Chrome, smoothing will not reach it. Project the bar yourself and draw it flat, with a clip-path or an SVG polygon.
 **Snippet:**
 ```tsx
@@ -152,7 +152,7 @@ const pa = project(g, a), pb = project(g, b);
 <div className={`hl-steel ${className}`} style={{ left: x0, top: y0, width: w, height: h, clipPath: clip }}><svg>{bands}</svg></div>
 ```
 **Check:** Screenshot the bar at DPR 1, 1.25 and 1.5 and look at 400%: both edges are smooth, with no steps.
-**Applies to:** other: Chrome 156 on Windows (ANGLE, D3D11), device pixel ratio 1 to 1.5
+**Applies to:** other: Chrome 156 on Windows (ANGLE D3D11) at device pixel ratio 1 to 1.5
 **I assumed:** a thin bar turned with rotateY would be anti-aliased like any other drawing, or at least once it had a 3D world of its own or a clear margin inside its box.
 **What happened:** at 400% the rail and the arm stepped along both edges at DPR 1 to 1.5; at 2 and 3 the steps are too small to see. Three tries did not change it:
 - a 3 px clear margin with the steel painted inside the box: slightly softer at 1.25×, the arm unchanged, and dark specks where the arm's two faces overlapped;
@@ -576,7 +576,7 @@ UpFork's importer lists the files a product's `registry/` folder uses: the compo
 
 The import found no warnings, the code scan was clean, and the preview built, yet the save refused the product.
 
-:::lesson{title="UpFork refuses html or body rules in any product stylesheet, demo-only ones too, after a clean import and preview" kind="tools" by="ai" packages="other: UpFork product save, November 2026"}
+:::lesson{title="UpFork refuses html or body rules in any product stylesheet, demo-only ones too, after a clean import and preview" kind="tools" by="ai" packages="other: UpFork product save (November 2026)"}
 **Rule:** If UpFork's save says a selector "styles every page of the buyer's site" (styles-global), scope it to a class of the product's own, or move page styles to the demo app's layout.
 **Snippet:**
 ```css
@@ -586,7 +586,7 @@ html, body { margin: 0; background: #eee8de; }
 .ell-page { height: 100svh; background: #eee8de; }
 ```
 **Check:** Save the product in UpFork's editor: no styles-global problem, and the preview's posters look as before.
-**Applies to:** other: UpFork product save, November 2026
+**Applies to:** other: UpFork product save (November 2026)
 **I assumed:** a clean import (no warnings), a clean code scan and a preview that builds meant the save would pass, and a demo-only stylesheet could style the page.
 **What happened:** the save refused it: `components/ellund/ellund.css:10:1 "html" styles every page of the buyer's site, not just your component`. The import's planner, the scan and the preview build do not run the save's stylesheet check.
 **Why:** the save checks every stylesheet, demo-only ones included. It refuses any selector without a class, id or attribute of the product's own, unless the rule holds only custom properties. So `:root { --hl-display: … }` passes, and so does `:where(.dark) .hl[data-theme="auto"]`, which carries the product's own class. This refines L-0GKH, which met the same check on `:root` and `.dark` rules with real properties.
